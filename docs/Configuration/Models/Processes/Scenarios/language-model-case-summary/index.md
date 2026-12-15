@@ -41,17 +41,15 @@ This table is generated from the documentation inside the process diagram itself
 runs.
 
 <!-- steps:case-summary-by-language-model -->
-
-| Step                    | Kind   | What happens                                                                                                                                                                                                                   |
-|-------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Case created            | Start  | The Case created case event starts it, which supplies the case key value, status and priority.                                                                                                                                 |
-| Read the case summary   | Jube   | Reads the summary of the case, so the facts on record when the request was made are kept with the process. (jube.tool.CaseSummaryGet)                                                                                          |
-| Ask for a summary       | Jube   | Sends one request to the language model with the case key value, status and priority placed in it, and reads back a summary and an urgency. The model has no tools and sees only what the request holds. (jube.tool.LlmPrompt) |
-| Urgent?                 | Choice | Decides from the urgency in the answer. High goes to a supervisor, and anything else keeps the summary and ends. Arrows: High to Read the urgent summary; Not high to Summary recorded.                                        |
-| Read the urgent summary | Person | The language model judged this case urgent. Open the process instance, read the summary under its variables, check it against the case itself before acting on it, then press Done.                                            |
-| Summary recorded        | End    | The summary is kept with the process and nothing more is asked of anyone.                                                                                                                                                      |
-| Urgent summary read     | End    | A supervisor read the urgent summary.                                                                                                                                                                                          |
-
+| Step | Kind | What happens |
+|------|------|--------------|
+| Case created | Start | The Case created case event starts it, which supplies the case key value, status and priority. |
+| Read the case summary | Jube | Reads the summary of the case, so the facts on record when the request was made are kept with the process. (jube.tool.CaseSummaryGet) |
+| Ask for a summary | Jube | Sends one request to the language model with the case key value, status and priority placed in it, and reads back a summary and an urgency. The model has no tools and sees only what the request holds. (jube.tool.LlmPrompt) |
+| Urgent? | Choice | Decides from the urgency in the answer. High goes to a supervisor, and anything else keeps the summary and ends. Arrows: High to Read the urgent summary; Not high to Summary recorded. |
+| Read the urgent summary | Person | The language model judged this case urgent. Open the process instance, read the summary under its variables, check it against the case itself before acting on it, then press Done. |
+| Summary recorded | End | The summary is kept with the process and nothing more is asked of anyone. |
+| Urgent summary read | End | A supervisor read the urgent summary. |
 <!-- /steps -->
 
 ## Walkthrough

@@ -17,6 +17,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code.Authorization;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Dto.Payload;
 using Jube.Dto.PostgresReplicationStatus;
 using Jube.Service.Exceptions.PostgresReplicationStatus;
@@ -90,6 +91,15 @@ namespace Jube.App.Endpoints
                 }
 
                 return TypedResults.Forbid();
+            }
+            catch (SortNotRecognisedException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"GET {Base}: 400 (sort not recognised) user={user}");
+                }
+
+                return TypedResults.BadRequest(new { message = ex.Message });
             }
             catch (OperationCanceledException)
             {

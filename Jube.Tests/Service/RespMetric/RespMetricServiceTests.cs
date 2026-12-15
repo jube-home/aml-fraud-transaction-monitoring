@@ -18,6 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.Exceptions.RespMetric;
 using Jube.Service.Reactivity;
 using Jube.Service.Reactivity.Interfaces;
@@ -287,7 +288,7 @@ namespace Jube.Test.Service.RespMetric
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var instance = $"{DatabaseFixture.Prefix}Instance{Guid.NewGuid():N}";
@@ -296,14 +297,14 @@ namespace Jube.Test.Service.RespMetric
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var result = await service.ListAsync(search: instance, sortField: "connectedClients",
+            var act = () => service.ListAsync(search: instance, sortField: "connectedClients",
                 sortDirection: "banana");
 
-            result.Rows.Select(r => r.ConnectedClients).Should().Equal(2000, 1000);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var instance = $"{DatabaseFixture.Prefix}Instance{Guid.NewGuid():N}";
@@ -311,11 +312,9 @@ namespace Jube.Test.Service.RespMetric
             await CreateSampleAsync(dbContext, instance, 10, DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: instance, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: instance, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.Instance == instance).ToList();
-            mine[0].ConnectedClients.Should().Be(10);
-            mine[1].ConnectedClients.Should().Be(5);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

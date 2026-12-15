@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Service.EntityAnalysisModelAsynchronousQueueBalance;
@@ -334,7 +335,7 @@ namespace Jube.Test.Service.EntityAnalysisModelAsynchronousQueueBalance
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
@@ -343,14 +344,13 @@ namespace Jube.Test.Service.EntityAnalysisModelAsynchronousQueueBalance
             await CreateRowAsync(dbContext, modelGuid, 20);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(sortField: "archive", sortDirection: "banana");
+            var act = () => service.ListAsync(sortField: "archive", sortDirection: "banana");
 
-            var mine = result.Rows.Where(r => r.EntityAnalysisModelGuid == modelGuid).ToList();
-            mine.Select(r => r.Archive).Should().Equal(20, 10);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
@@ -359,11 +359,9 @@ namespace Jube.Test.Service.EntityAnalysisModelAsynchronousQueueBalance
             await CreateRowAsync(dbContext, modelGuid, 2, createdDate: DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(sortField: "notARealColumn");
+            var act = () => service.ListAsync(sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.EntityAnalysisModelGuid == modelGuid).ToList();
-            mine[0].Archive.Should().Be(2);
-            mine[1].Archive.Should().Be(1);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

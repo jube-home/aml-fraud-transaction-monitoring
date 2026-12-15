@@ -15,7 +15,6 @@ using Jube.BackgroundJobs.PlatformHold;
 using System.Globalization;
 using Jube.Data.Context;
 using Jube.Data.Poco;
-using Jube.Data.Query.AcquireTransactionAdvisoryLockQuery;
 using Jube.Data.Query.GetGraphBuildPairsQuery;
 using Jube.Data.Query.GetGraphBuildStartQuery;
 using Jube.Data.Query.GetGraphBuildWindowQuery;
@@ -46,7 +45,6 @@ namespace Jube.Service.Query.Graph.Jobs
         public const string ArchiveKeyIndexName = "IX_ArchiveKey_EntryGuid";
         private const int ReprocessLimit = 500;
         private const int RecomputeEventLimit = 5000;
-        private const int AdvisoryLockNamespace = 7304022;
         private static long tail;
 
         public async Task<GraphBuildResult> RunOnceAsync(CancellationToken token = default)
@@ -342,37 +340,8 @@ namespace Jube.Service.Query.Graph.Jobs
                 return (0, 0, 0);
             }
 
-            var ownsTransaction = dbContext.Transaction == null;
-
-            if (ownsTransaction)
-            {
-                await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
-            }
-
-            try
-            {
-                await new AcquireTransactionAdvisoryLockQuery(dbContext)
-                    .ExecuteAsync(AdvisoryLockNamespace, tenant, token).ConfigureAwait(false);
-
-                var applied = await ApplyLockedAsync(dbContext, tenant, definitions, pairs, token)
-                    .ConfigureAwait(false);
-
-                if (ownsTransaction)
-                {
-                    await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
-                }
-
-                return applied;
-            }
-            catch
-            {
-                if (ownsTransaction)
-                {
-                    await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
-                }
-
-                throw;
-            }
+            return await GraphAlgorithmSupport.WithTenantWriterLockAsync(dbContext, tenant,
+                () => ApplyLockedAsync(dbContext, tenant, definitions, pairs, token), token).ConfigureAwait(false);
         }
 
         private async Task<(long Events, int Edges, int Nodes)> ApplyLockedAsync(DbContext dbContext, int tenant,

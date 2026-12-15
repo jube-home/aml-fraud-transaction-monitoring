@@ -137,7 +137,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
         private static IOrderedQueryable<EntityAnalysisModelProcessingCounter> ApplySort(
             IQueryable<EntityAnalysisModelProcessingCounter> query, string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -153,7 +153,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
                 "modelTotalResponseTime" => query.OrderByField(o => o.ModelTotalResponseTime, descending),
                 "minResponseTimeMicroseconds" => query.OrderByField(o => o.MinResponseTimeMicroseconds, descending),
                 "maxResponseTimeMicroseconds" => query.OrderByField(o => o.MaxResponseTimeMicroseconds, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

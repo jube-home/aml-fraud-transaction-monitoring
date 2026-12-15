@@ -57,6 +57,38 @@ namespace Jube.Test.Audit.Platform.Middlewares
         }
 
         [Theory]
+        [InlineData("?sortField=createdDate%20ASC%20--%20")]
+        [InlineData("?sortField=createdDate'")]
+        [InlineData("?sortField=1createdDate")]
+        [InlineData("?sortField=created.date")]
+        [InlineData("?sortField=createdDate&sortField=x;y")]
+        [InlineData("?sortDirection=asc%20--")]
+        [InlineData("?sortDirection=desc'")]
+        [InlineData("?sortDirection=(SELECT%201)")]
+        public async Task ASortFieldOrSortDirectionThatIsNotAPlainNameIsRefusedWithBadRequestAsync(
+            string query)
+        {
+            var (probe, context) = await RunAsync(MiddlewareProbe.Request("GET", "/api/x", query));
+
+            context.Response.StatusCode.Should().Be(400);
+            probe.NextCalled.Should().BeFalse();
+        }
+
+        [Theory]
+        [InlineData("/api/x", "?sortField=createdDate&sortDirection=asc")]
+        [InlineData("/api/x", "?sortField=response_time1&sortDirection=DESC")]
+        [InlineData("/api/x", "?sortField=&sortDirection=")]
+        [InlineData("/api/x", "?sortField=sortField&sortDirection=sortDirection")]
+        [InlineData("/api/x", "?take=10")]
+        [InlineData("/page", "?sortField=not%20a%20name")]
+        public async Task ANamedSortAnOmittedSortAndASortOutsideTheApiArePassedOnAsync(string path, string query)
+        {
+            var (probe, _) = await RunAsync(MiddlewareProbe.Request("GET", path, query));
+
+            probe.NextCalled.Should().BeTrue();
+        }
+
+        [Theory]
         [InlineData("Sec-Fetch-Site", "cross-site")]
         [InlineData("Origin", "https://evil.test")]
         [InlineData("Referer", "https://evil.test/p")]

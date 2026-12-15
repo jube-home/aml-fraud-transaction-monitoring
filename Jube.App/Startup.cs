@@ -1918,6 +1918,8 @@ namespace Jube.App
                 c.CustomSchemaIds(SchemaId);
                 c.OperationFilter<AuthorizationHeaderParameterOperationFilter>();
                 c.OperationFilter<HttpContextParameterOperationFilter>();
+                c.OperationFilter<SortParameterOperationFilter>();
+                c.DocumentFilter<CanonicalPathDocumentFilter>();
             });
         }
 

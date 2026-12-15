@@ -134,7 +134,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<CachePayloadLatestRemovalBatchRow> ApplySort(IQueryable<CachePayloadLatestRemovalBatchRow> query,
             string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -147,7 +147,8 @@ namespace Jube.Data.Repository
                 "lastExpiredSortedSetReferenceDate" => query.OrderByField(o => o.LastExpiredSortedSetReferenceDate, descending),
                 "finishedDate" => query.OrderByField(o => o.FinishedDate, descending),
                 "durationMilliseconds" => query.OrderByField(o => o.DurationMilliseconds, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

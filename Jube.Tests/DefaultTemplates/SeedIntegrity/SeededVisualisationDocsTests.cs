@@ -19,6 +19,7 @@ using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
 using System.IO;
+using Jube.Test.Infrastructure;
 using Jube.Test.Security.PenTest;
 
 namespace Jube.Test.DefaultTemplates.SeedIntegrity;
@@ -126,6 +127,6 @@ public sealed partial class SeededVisualisationDocsTests
         start.Should().BeGreaterThan(-1);
         end.Should().BeGreaterThan(start);
 
-        text[(start + SeededInventory.Start.Length)..end].Trim().Should().Be(generated.Trim());
+        MarkdownText.Unpadded(text[(start + SeededInventory.Start.Length)..end].Trim()).Should().Be(MarkdownText.Unpadded(generated.Trim()));
     }
 }

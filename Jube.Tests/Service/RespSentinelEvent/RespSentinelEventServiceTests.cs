@@ -18,6 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.Exceptions.RespSentinelEvent;
 using Jube.Service.Reactivity;
 using Jube.Service.Reactivity.Interfaces;
@@ -287,7 +288,7 @@ namespace Jube.Test.Service.RespSentinelEvent
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var channel = $"{DatabaseFixture.Prefix}Channel{Guid.NewGuid():N}";
@@ -295,28 +296,26 @@ namespace Jube.Test.Service.RespSentinelEvent
             await CreateEntryAsync(dbContext, $"{channel}B", "message");
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: channel, sortField: "channel", sortDirection: "banana");
+            var act = () => service.ListAsync(search: channel, sortField: "channel", sortDirection: "banana");
 
-            result.Rows.Select(r => r.Channel).Should().Equal($"{channel}B", $"{channel}A");
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var channel = $"{DatabaseFixture.Prefix}Channel{Guid.NewGuid():N}";
 
-            var firstId = await CreateEntryAsync(dbContext, channel, "message",
+            await CreateEntryAsync(dbContext, channel, "message",
                 DateTime.UtcNow.AddMinutes(-30));
 
-            var secondId = await CreateEntryAsync(dbContext, channel, "message", DateTime.UtcNow);
+            await CreateEntryAsync(dbContext, channel, "message", DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: channel, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: channel, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.Id == firstId || r.Id == secondId).ToList();
-            mine[0].Id.Should().Be(secondId);
-            mine[1].Id.Should().Be(firstId);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

@@ -58,7 +58,7 @@ namespace Jube.Dto.WafAttack
         [property: ListColumn(Order = 70)]
         string MatchedField,
         [property: Key(10)] [property: Description("Truncated copy of the value that matched the signature's pattern.")]
-        [property: ListColumn(Order = 80)]
+        [property: ListColumn(Sortable = false, Order = 80)]
         string MatchedValue,
         [property: Key(11)] [property: Description("The action taken: Dropped (request refused) or Detected (request continued).")]
         [property: ListColumn(Order = 20)]

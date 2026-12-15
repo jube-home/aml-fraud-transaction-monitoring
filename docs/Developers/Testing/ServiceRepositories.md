@@ -1677,7 +1677,7 @@ Collection: Database.
 
 ### SanctionEntrySourceServiceTests
 
-`Jube.Test.Service.Repository.SanctionEntrySource.SanctionEntrySourceServiceTests` — 19 tests. Category: Service.
+`Jube.Test.Service.Repository.SanctionEntrySource.SanctionEntrySourceServiceTests` — 20 tests. Category: Service.
 Collection: Database.
 
 | Test                                                                                  | Kind | Verifies                                                                                                                                             |
@@ -1695,6 +1695,7 @@ Collection: Database.
 | `ImportWithEmptyFileThrowsDtoValidationExceptionAsync`                                | Fact | Import with empty file throws dto validation exception.                                                                                              |
 | `ImportWithUnknownSanctionEntrySourceIdThrowsDtoValidationExceptionAsync`             | Fact | Import with unknown sanction entry source id throws dto validation exception.                                                                        |
 | `ImportWithNoDelimiterConfiguredSkipsSilentlyAsync`                                   | Fact | Import with no delimiter configured skips silently.                                                                                                  |
+| `AnUploadWhoseFileNameCarriesANulCharacterIsQueuedUnderTheNameWithoutItAsync` | Fact | An upload whose file name carries a NUL character is queued, and the name is stored without the character. |
 | `ImportInsertsEntryAndRecordsSuccessfulImportRowAsync`                                | Fact | Import inserts entry and records successful import row.                                                                                              |
 | `ImportDoesNotPublishChangeEventOnValidationFailureAsync`                             | Fact | Import does not publish change event on validation failure.                                                                                          |
 | `PermissionDeniedIsLoggedAsWarnNotErrorAsync`                                         | Fact | Permission denied is logged as warn not error.                                                                                                       |

@@ -127,7 +127,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<BackgroundJobPerformanceCounter> ApplySort(IQueryable<BackgroundJobPerformanceCounter> query,
             string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -148,7 +148,8 @@ namespace Jube.Data.Repository
                 "lastCompletedDate" => query.OrderByField(o => o.LastCompletedDate, descending),
                 "lastFailedDate" => query.OrderByField(o => o.LastFailedDate, descending),
                 "lastError" => query.OrderByField(o => o.LastError, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Repository.Models;
 using System;
 using System.Collections.Generic;
@@ -317,7 +318,7 @@ namespace Jube.Test.Service.RespConnectionEvent
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var endPoint = $"{DatabaseFixture.Prefix}host{Guid.NewGuid():N}:6379";
@@ -329,30 +330,28 @@ namespace Jube.Test.Service.RespConnectionEvent
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var result = await service.ListAsync(search: endPoint, sortField: "retryCount",
+            var act = () => service.ListAsync(search: endPoint, sortField: "retryCount",
                 sortDirection: "banana");
 
-            result.Rows.Select(r => r.RetryCount).Should().Equal(2, 1);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var endPoint = $"{DatabaseFixture.Prefix}host{Guid.NewGuid():N}:6379";
 
-            var firstId = await CreateEntryAsync(dbContext, RespConnectionEventType.ConnectionFailed,
+            await CreateEntryAsync(dbContext, RespConnectionEventType.ConnectionFailed,
                 DateTime.UtcNow.AddMinutes(-30), endPoint);
 
-            var secondId = await CreateEntryAsync(dbContext, RespConnectionEventType.ConnectionFailed,
+            await CreateEntryAsync(dbContext, RespConnectionEventType.ConnectionFailed,
                 DateTime.UtcNow, endPoint);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: endPoint, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: endPoint, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.Id == firstId || r.Id == secondId).ToList();
-            mine[0].Id.Should().Be(secondId);
-            mine[1].Id.Should().Be(firstId);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

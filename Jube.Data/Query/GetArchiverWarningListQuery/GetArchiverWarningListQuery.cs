@@ -89,7 +89,7 @@ namespace Jube.Data.Query.GetArchiverWarningListQuery
         private static IOrderedQueryable<ArchiverWarning> ApplySort(
             IQueryable<ArchiverWarning> query, string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -99,7 +99,8 @@ namespace Jube.Data.Query.GetArchiverWarningListQuery
                 "durationMicroseconds" => query.OrderByField(o => o.DurationMicroseconds, descending),
                 "createdDate" => query.OrderByField(o => o.CreatedDate, descending),
                 "instance" => query.OrderByField(o => o.Instance, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

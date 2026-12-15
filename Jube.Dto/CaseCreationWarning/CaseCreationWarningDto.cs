@@ -38,10 +38,10 @@ namespace Jube.Dto.CaseCreationWarning
         [property: Key(2)] [property:
             Description(
                 "Guid of the specific invocation (EntityAnalysisModelInstanceEntry) this case was created for.")]
-        [property: ListColumn(Order = 80, Title = "Invocation Entry")]
+        [property: ListColumn(Sortable = false, Order = 80, Title = "Invocation Entry")]
         Guid EntityAnalysisModelInstanceEntryGuid,
         [property: Key(3)] [property: Description("Guid of the case workflow this case belongs to.")]
-        [property: ListColumn(Order = 50, Title = "Case Workflow")]
+        [property: ListColumn(Sortable = false, Order = 50, Title = "Case Workflow")]
         Guid CaseWorkflowGuid,
         [property: Key(4)] [property: Description("The case key field name used to find/deduplicate this case.")]
         [property: ListColumn(Order = 30)]

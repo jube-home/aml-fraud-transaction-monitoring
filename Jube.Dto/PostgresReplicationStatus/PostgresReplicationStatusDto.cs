@@ -35,7 +35,7 @@ namespace Jube.Dto.PostgresReplicationStatus
         [property: GridTimeRange]
         DateTime OccurredDate,
         [property: Key(2)] [property: Description("Process id of the WAL sender backend on the primary serving this standby.")]
-        [property: ListColumn(Order = 20, Format = GridFormat.Code)]
+        [property: ListColumn(Sortable = false, Order = 20, Format = GridFormat.Code)]
         int Pid,
         [property: Key(3)] [property: Description("Replication user the standby connected as.")]
         [property: ListColumn(Order = 30)]

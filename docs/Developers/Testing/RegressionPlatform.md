@@ -533,11 +533,13 @@ Database.
 
 ### RequestHardeningMiddlewareAuditTests
 
-`Jube.Test.Audit.Platform.Middlewares.RequestHardeningMiddlewareAuditTests` — 10 tests. Category: Unit.
+`Jube.Test.Audit.Platform.Middlewares.RequestHardeningMiddlewareAuditTests` — 12 tests. Category: Unit.
 
 | Test                                                                               | Kind   | Verifies                                                                                                                                                                                                                                    |
 |------------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `ANulInThePathOrQueryIsRefusedWithBadRequestBeforeTheNextMiddlewareAsync`          | Theory | A nul in the path or query is refused with bad request before the next middleware.                                                                                                                                                          |
+| `ASortFieldOrSortDirectionThatIsNotAPlainNameIsRefusedWithBadRequestAsync` | Theory | A sortField or a sortDirection that is not a plain name, on an API path, is refused with 400 before the next middleware. |
+| `ANamedSortAnOmittedSortAndASortOutsideTheApiArePassedOnAsync` | Theory | A named sort, an omitted or empty sort, and a sort on a path outside the API are passed on. |
 | `ACookieOnlyPostWithCrossOriginOrNoOriginEvidenceIsForbiddenAsync`                 | Theory | A cookie only post with cross origin or no origin evidence is forbidden.                                                                                                                                                                    |
 | `ACookieOnlyPostWithSameOriginEvidenceIsPassedOnAsync`                             | Theory | A cookie only post with same origin evidence is passed on.                                                                                                                                                                                  |
 | `TheSameOriginRuleBindsOnlyCookieOnlySessionsAndIsOnUnlessTheSettingIsFalseAsync`  | Fact   | The same origin rule binds only cookie only sessions and is on unless the setting is false.                                                                                                                                                 |

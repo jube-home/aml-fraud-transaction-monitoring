@@ -3327,6 +3327,15 @@ Category: Convention.
 |-------------------------------------------------|------|---------------------------------------------------------|
 | `TransactionalWorkIsNeverHeldInAnInMemoryQueue` | Fact | Transactional work is never held in an in memory queue. |
 
+### GridSortParityConventionTests
+
+`Jube.Test.Convention.GridSortParityConventionTests` — 2 tests. Category: Convention.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryColumnAGridOffersToSortByAndItsDefaultSortIsAColumnItsListSortsBy` | Fact | For every grid, each column marked sortable and the default sort are names the sort switch of its list accepts, so the grid never sends a sort the list refuses. |
+| `AHiddenColumnIsNeverOfferedAsASort` | Fact | A column a grid hides is not offered as a sort. |
+
 ### BackgroundJobRegistryConventionTests
 
 `Jube.Test.Convention.BackgroundJobRegistryConventionTests` — 3 tests. Category: Convention.

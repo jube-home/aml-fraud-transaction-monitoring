@@ -49,7 +49,7 @@ namespace Jube.Dto.UserLogin
         [property: Key(5)] [property:
             Description(
                 "Human-readable form of AuthenticationTypeId: 'Username and Password', 'Negotiate (Windows/Kerberos)', 'OAuth / OpenID Connect', or '(unknown)'.")]
-        [property: ListColumn(Order = 40, Title = "Scheme")]
+        [property: ListColumn(Sortable = false, Order = 40, Title = "Scheme")]
         string AuthenticationScheme,
         [property: Key(6)] [property:
             Description(
@@ -59,7 +59,7 @@ namespace Jube.Dto.UserLogin
         [property: Key(7)] [property:
             Description(
                 "Human-readable form of FailureTypeId (see docs/Concepts/Authentication/index.md's Login Audit Trail legend for the full list); empty when Failed is 0.")]
-        [property: ListColumn(Order = 50)]
+        [property: ListColumn(Sortable = false, Order = 50)]
         string FailureReason,
         [property: Key(8)] [property:
             Description(

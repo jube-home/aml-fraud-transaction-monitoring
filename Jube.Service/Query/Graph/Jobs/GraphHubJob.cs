@@ -61,8 +61,15 @@ namespace Jube.Service.Query.Graph.Jobs
             return new GraphHubResult(tenants.Count, hubs, reweighted, failure);
         }
 
-        public async Task<(int Hubs, int Edges)> RunTenantAsync(DbContext dbContext, int tenant,
+        public Task<(int Hubs, int Edges)> RunTenantAsync(DbContext dbContext, int tenant,
             CancellationToken token = default)
+        {
+            return GraphAlgorithmSupport.WithTenantWriterLockAsync(dbContext, tenant,
+                () => RecomputeTenantAsync(dbContext, tenant, token), token);
+        }
+
+        private async Task<(int Hubs, int Edges)> RecomputeTenantAsync(DbContext dbContext, int tenant,
+            CancellationToken token)
         {
             await new UpdateGraphEdgeRestrictedQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false);
             await new UpdateGraphNodeDegreesQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false);

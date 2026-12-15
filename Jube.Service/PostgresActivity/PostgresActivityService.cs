@@ -119,9 +119,9 @@ namespace Jube.Service.PostgresActivity
                 "Case-insensitive substring match against UserName, ApplicationName or Query; null or empty matches every row.")]
             string? search = null,
             [Description(
-                "Column to sort by (e.g. 'queryDurationSeconds', 'pid', 'state'); unrecognised or omitted falls back to oldest-query-first.")]
+                "Column to sort by (e.g. 'queryDurationSeconds', 'pid', 'state'); omitted falls back to oldest-query-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending; anything else (including omitted) sorts descending.")]
+            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
@@ -214,12 +214,12 @@ namespace Jube.Service.PostgresActivity
         internal static List<PostgresActivityDto> ApplySort(List<PostgresActivityDto> dtos, string? sortField,
             string? sortDirection)
         {
+            var descending = DynamicOrdering.IsDescending(sortDirection);
+
             if (string.IsNullOrWhiteSpace(sortField))
             {
                 return dtos;
             }
-
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
 
             IEnumerable<PostgresActivityDto> sorted = sortField switch
             {
@@ -238,7 +238,7 @@ namespace Jube.Service.PostgresActivity
                 "queryStartDate" => OrderBy(dtos, d => d.QueryStartDate, descending),
                 "queryDurationSeconds" => OrderBy(dtos, d => d.QueryDurationSeconds, descending),
                 "query" => OrderBy(dtos, d => d.Query, descending),
-                _ => dtos
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
 
             return [.. sorted];

@@ -36,8 +36,8 @@ Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                                              | Fact   | List defaults to last hour when from and to omitted.                                                                                          |
 | `ListSortsByLevelAscendingAndDescendingAsync`                                                  | Fact   | List sorts by level ascending and descending.                                                                                                 |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`                                          | Theory | List sort direction is case insensitive for ascending.                                                                                        |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`                                       | Fact   | List with garbage sort direction falls back to descending.                                                                                    |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`                                 | Fact   | List with unrecognised sort field falls back to most recent first.                                                                            |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                                                   | Fact   | List with garbage sort direction is refused.                                                                                                  |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                                                  | Fact   | List with unrecognised sort field is refused.                                                                                                 |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`                                 | Fact   | List total reflects full filtered count even when take is smaller.                                                                            |
 | `ListStatisticsIsEmptyForThisDtoAsync`                                                         | Fact   | List statistics is empty for this dto.                                                                                                        |
 
@@ -66,8 +66,8 @@ Service. Collection: Database.
 | `ListSortsByTotalMicrosecondsAscendingAndDescendingAsync`      | Fact   | List sorts by total microseconds ascending and descending.         |
 | `ListSortsByStageNameAscendingAndDescendingAsync`              | Fact   | List sorts by stage name ascending and descending.                 |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForTotalMicrosecondsAsync`   | Fact   | List statistics computes exact values for total microseconds.      |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
@@ -95,8 +95,8 @@ Service. Collection: Database.
 | `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`  | Fact   | List with hundred sample percentage includes every matching row.   |
 | `ListSortsByDurationMicrosecondsAscendingAndDescendingAsync`    | Fact   | List sorts by duration microseconds ascending and descending.      |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`           | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`        | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`  | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                    | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                   | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`  | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForDurationMicrosecondsAsync` | Fact   | List statistics computes exact values for duration microseconds.   |
 
@@ -122,8 +122,8 @@ Database.
 | `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync` | Fact   | List with hundred sample percentage includes every matching row.   |
 | `ListSortsByQueueDepthAscendingAndDescendingAsync`             | Fact   | List sorts by queue depth ascending and descending.                |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
 
@@ -149,8 +149,8 @@ Category: Service. Collection: Database.
 | `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync` | Fact   | List with hundred sample percentage includes every matching row.   |
 | `ListSortsByTotalMicrosecondsAscendingAndDescendingAsync`      | Fact   | List sorts by total microseconds ascending and descending.         |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
 
@@ -179,8 +179,8 @@ Database.
 | `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`  | Fact   | List with hundred sample percentage includes every matching row.   |
 | `ListSortsByDurationMicrosecondsAscendingAndDescendingAsync`    | Fact   | List sorts by duration microseconds ascending and descending.      |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`           | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`        | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`  | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                    | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                   | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`  | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForDurationMicrosecondsAsync` | Fact   | List statistics computes exact values for duration microseconds.   |
 
@@ -207,8 +207,8 @@ Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
 | `ListSortsByContainerNameAscendingAndDescendingAsync`          | Fact   | List sorts by container name ascending and descending.             |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsIsEmptyForThisDtoAsync`                         | Fact   | List statistics is empty for this dto.                             |
 
@@ -236,8 +236,8 @@ Database.
 | `ListIsNotTenantScopedAsync`                                   | Fact   | List is not tenant scoped.                                         |
 | `ListSortsByMemoryUsageBytesAscendingAndDescendingAsync`       | Fact   | List sorts by memory usage bytes ascending and descending.         |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForMemoryUsageBytesAsync`    | Fact   | List statistics computes exact values for memory usage bytes.      |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
@@ -265,8 +265,8 @@ Database.
 | `ListIsNotTenantScopedAsync`                                   | Fact   | List is not tenant scoped.                                         |
 | `ListSortsByActionAscendingAndDescendingAsync`                 | Fact   | List sorts by action ascending and descending.                     |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsIsEmptyForThisDtoAsync`                         | Fact   | List statistics is empty for this dto.                             |
 
@@ -293,8 +293,8 @@ Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
 | `ListSortsByMemTotalBytesAscendingAndDescendingAsync`          | Fact   | List sorts by mem total bytes ascending and descending.            |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForMemTotalBytesAsync`       | Fact   | List statistics computes exact values for mem total bytes.         |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
@@ -322,8 +322,8 @@ Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
 | `ListSortsByHeapSizeBytesAscendingAndDescendingAsync`          | Fact   | List sorts by heap size bytes ascending and descending.            |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForHeapSizeBytesAsync`       | Fact   | List statistics computes exact values for heap size bytes.         |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
@@ -352,8 +352,8 @@ tests. Category: Service. Collection: Database.
 | `ListSortsByInstanceAscendingAndDescendingAsync`                             | Fact   | List sorts by instance ascending and descending.                                                                 |
 | `ListCarriesTheProcessColumnAndSortsByItAsync`                               | Fact   | List carries the process column, sorts by it ascending and descending, and includes it in the column statistics. |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`                        | Theory | List sort direction is case insensitive for ascending.                                                           |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`                     | Fact   | List with garbage sort direction falls back to descending.                                                       |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`               | Fact   | List with unrecognised sort field falls back to most recent first.                                               |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                                 | Fact   | List with garbage sort direction is refused.                                                                     |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                                | Fact   | List with unrecognised sort field is refused.                                                                    |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`               | Fact   | List total reflects full filtered count even when take is smaller.                                               |
 | `ListShowsTheThreeColumnsThatWereStoredButHiddenAsync`                       | Fact   | List shows the three columns that were stored but hidden.                                                        |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`                   | Fact   | List statistics includes every continuous measured column.                                                       |
@@ -383,8 +383,8 @@ tests. Category: Service. Collection: Database.
 | `ListFiltersBySearchAgainstModelNameCaseInsensitivelyAsync`    | Fact   | List filters by search against model name case insensitively.      |
 | `ListSortsByArchiveAscendingAndDescendingAsync`                | Fact   | List sorts by archive ascending and descending.                    |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForArchiveAsync`             | Fact   | List statistics computes exact values for archive.                 |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
@@ -413,8 +413,8 @@ Category: Service. Collection: Database.
 | `ListFiltersBySearchAgainstModelNameCaseInsensitivelyAsync`     | Fact   | List filters by search against model name case insensitively.      |
 | `ListSortsByModelInvokeAscendingAndDescendingAsync`             | Fact   | List sorts by model invoke ascending and descending.               |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`           | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`        | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`  | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                    | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                   | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`  | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListProjectsMinAndMaxResponseTimeMicrosecondsAsync`            | Fact   | List projects min and max response time microseconds.              |
 | `ListIdIsAlwaysZeroAsync`                                       | Fact   | List id is always zero.                                            |
@@ -446,8 +446,8 @@ Category: Service. Collection: Database.
 | `ListIncludesEveryTenantForLandlordUserAsync`                  | Fact   | List includes every tenant for landlord user.                      |
 | `ListSortsByTotalMicrosecondsAscendingAndDescendingAsync`      | Fact   | List sorts by total microseconds ascending and descending.         |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForTotalMicrosecondsAsync`   | Fact   | List statistics computes exact values for total microseconds.      |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
@@ -475,8 +475,8 @@ Category: Service. Collection: Database.
 | `ListIncludesEveryTenantForLandlordUserAsync`                  | Fact   | List includes every tenant for landlord user.                      |
 | `ListSortsByTotalMicrosecondsAscendingAndDescendingAsync`      | Fact   | List sorts by total microseconds ascending and descending.         |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForTotalMicrosecondsAsync`   | Fact   | List statistics computes exact values for total microseconds.      |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
@@ -505,8 +505,8 @@ tests. Category: Service. Collection: Database.
 | `ListIncludesEveryTenantForLandlordUserAsync`                  | Fact   | List includes every tenant for landlord user.                      |
 | `ListSortsByTotalMicrosecondsAscendingAndDescendingAsync`      | Fact   | List sorts by total microseconds ascending and descending.         |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForTotalMicrosecondsAsync`   | Fact   | List statistics computes exact values for total microseconds.      |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
@@ -598,8 +598,8 @@ Service. Collection: Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
 | `ListSortsByEndpointAscendingAndDescendingAsync`               | Fact   | List sorts by endpoint ascending and descending.                   |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsIsEmptyForThisDtoAsync`                         | Fact   | List statistics is empty for this dto.                             |
 
@@ -625,8 +625,8 @@ Service. Collection: Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
 | `ListSortsByDbSizeBytesAscendingAndDescendingAsync`            | Fact   | List sorts by db size bytes ascending and descending.              |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForDbSizeBytesAsync`         | Fact   | List statistics computes exact values for db size bytes.           |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
@@ -651,8 +651,8 @@ Collection: Database.
 | `ListIsNotTenantScopedAsync`                                   | Fact | List is not tenant scoped.                                         |
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact | List defaults to last hour when from and to omitted.               |
 | `ListSortsByConnectMicrosecondsAscendingAndDescendingAsync`    | Fact | List sorts by connect microseconds ascending and descending.       |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForConnectMicrosecondsAsync` | Fact | List statistics computes exact values for connect microseconds.    |
 | `ListStatisticsIncludesOnlyConnectMicrosecondsAsync`           | Fact | List statistics includes only connect microseconds.                |
@@ -679,8 +679,8 @@ Database.
 | `ListIsNotTenantScopedAsync`                                   | Fact | List is not tenant scoped.                                         |
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact | List defaults to last hour when from and to omitted.               |
 | `ListSortsByChkFailAscendingAndDescendingAsync`                | Fact | List sorts by chk fail ascending and descending.                   |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForChkFailAsync`             | Fact | List statistics computes exact values for chk fail.                |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact | List statistics includes every continuous measured column.         |
@@ -708,8 +708,8 @@ Database.
 | `ListSortsByAllAscendingAndDescendingAsync`                    | Fact   | List sorts by all ascending and descending.                        |
 | `ListSortsByInstanceAscendingAndDescendingAsync`               | Fact   | List sorts by instance ascending and descending.                   |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
 
@@ -736,8 +736,8 @@ Database.
 | `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync` | Fact   | List with hundred sample percentage includes every matching row.   |
 | `ListSortsByElapsedMicrosecondsAscendingAndDescendingAsync`    | Fact   | List sorts by elapsed microseconds ascending and descending.       |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForElapsedMicrosecondsAsync` | Fact   | List statistics computes exact values for elapsed microseconds.    |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
@@ -848,8 +848,8 @@ Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
 | `ListSortsBySumAscendingAndDescendingAsync`                    | Fact   | List sorts by sum ascending and descending.                        |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForSumAsync`                 | Fact   | List statistics computes exact values for sum.                     |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
@@ -872,8 +872,8 @@ Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
 | `ListSortsByCountAscendingAndDescendingAsync`                  | Fact   | List sorts by count ascending and descending.                      |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
 
@@ -895,8 +895,8 @@ Collection: Database.
 | `ListFiltersByDateRangeAsync`                                  | Fact | List filters by date range.                                        |
 | `ListIsNotTenantScopedAsync`                                   | Fact | List is not tenant scoped.                                         |
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact | List defaults to last hour when from and to omitted.               |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsIsAlwaysEmptyForThisDtoAsync`                   | Fact | List statistics is always empty for this dto.                      |
 | `ListCapturesAnInconsistentRowWithItsDriftedAddressesAsync`    | Fact | List captures an inconsistent row with its drifted addresses.      |
@@ -925,8 +925,8 @@ Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
 | `ListSortsByNameAscendingAndDescendingAsync`                   | Fact   | List sorts by name ascending and descending.                       |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsIsEmptyForThisDtoAsync`                         | Fact   | List statistics is empty for this dto.                             |
 
@@ -953,8 +953,8 @@ Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
 | `ListSortsByLagBytesAscendingAndDescendingAsync`               | Fact   | List sorts by lag bytes ascending and descending.                  |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForLagBytesAsync`            | Fact   | List statistics computes exact values for lag bytes.               |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
@@ -967,7 +967,7 @@ Database.
 
 | Test                                                            | Kind | Verifies                                                                |
 |-----------------------------------------------------------------|------|-------------------------------------------------------------------------|
-| `UnrecognisedSortFieldReturnsRowsInTheirOriginalOrderUnchanged` | Fact | Unrecognised sort field returns rows in their original order unchanged. |
+| `UnrecognisedSortFieldIsRefused`                                | Fact | Unrecognised sort field is refused.                                     |
 | `NullSortFieldReturnsRowsInTheirOriginalOrderUnchanged`         | Fact | Null sort field returns rows in their original order unchanged.         |
 | `RecognisedSortFieldDefaultsToDescendingOrder`                  | Fact | Recognised sort field defaults to descending order.                     |
 | `RecognisedSortFieldWithAscSortsAscending`                      | Fact | Recognised sort field with asc sorts ascending.                         |
@@ -1005,10 +1005,10 @@ Collection: Database.
 | `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`       | Fact   | Create with unknown tenant throws not authenticated.       |
 | `ListIsNotTenantScopedAsync`                               | Fact   | List is not tenant scoped.                                 |
 | `ListSortsByIndexSizeBytesAscendingAndDescendingAsync`     | Fact   | List sorts by index size bytes ascending and descending.   |
-| `ListWithUnrecognisedSortFieldPreservesQueryOrderAsync`    | Fact   | List with unrecognised sort field preserves query order.   |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`              | Fact   | List with unrecognised sort field is refused.              |
 | `ListTotalReflectsRowCountAsync`                           | Fact   | List total reflects row count.                             |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync` | Fact   | List statistics includes every continuous measured column. |
-| `ListIgnoresInjectionInSortFieldAndSortDirectionAsync`     | Theory | List ignores injection in sort field and sort direction.   |
+| `ListRefusesInjectionInSortFieldAndSortDirectionAsync`     | Theory | List refuses injection in sort field and sort direction.   |
 
 ## Postgres log entry
 
@@ -1032,12 +1032,24 @@ Collection: Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
 | `ListSortsByLevelAscendingAndDescendingAsync`                  | Fact   | List sorts by level ascending and descending.                      |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsIsEmptyForThisDtoAsync`                         | Fact   | List statistics is empty for this dto.                             |
 
 ## Postgres metric
+
+### PostgresLockServiceApplySortTests
+
+`Jube.Test.Service.PostgresLock.PostgresLockServiceApplySortTests` — 5 tests. Category: Unit.
+
+| Test                                                                         | Kind   | Verifies                                                                                           |
+|------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------|
+| `UnrecognisedSortFieldIsRefused`                                             | Fact   | Unrecognised sort field is refused, naming sortField.                                              |
+| `ASortDirectionThatIsNotAscOrDescIsRefusedWhetherOrNotASortFieldIsGiven`     | Theory | A sort direction that is not asc or desc is refused whether or not a sort field is given.          |
+| `AnOmittedSortFieldListsTheWaitingLocksFirstAndThenByPid`                    | Fact   | An omitted sort field lists the waiting locks first and then by pid.                               |
+| `RecognisedSortFieldDefaultsToDescendingOrder`                               | Fact   | Recognised sort field defaults to descending order.                                                |
+| `RecognisedSortFieldWithAscInAnyCaseSortsAscending`                          | Theory | Recognised sort field with asc in any case sorts ascending.                                        |
 
 ### PostgresMetricServiceTests
 
@@ -1059,8 +1071,8 @@ Collection: Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
 | `ListSortsByActiveConnectionsAscendingAndDescendingAsync`      | Fact   | List sorts by active connections ascending and descending.         |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForActiveConnectionsAsync`   | Fact   | List statistics computes exact values for active connections.      |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
@@ -1088,8 +1100,8 @@ Collection: Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
 | `ListSortsByReplayLagSecondsAscendingAndDescendingAsync`       | Fact   | List sorts by replay lag seconds ascending and descending.         |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                       |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                      |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForReplayLagSecondsAsync`    | Fact   | List statistics computes exact values for replay lag seconds.      |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
@@ -1103,7 +1115,7 @@ Unit.
 
 | Test                                                            | Kind | Verifies                                                                |
 |-----------------------------------------------------------------|------|-------------------------------------------------------------------------|
-| `UnrecognisedSortFieldReturnsRowsInTheirOriginalOrderUnchanged` | Fact | Unrecognised sort field returns rows in their original order unchanged. |
+| `UnrecognisedSortFieldIsRefused`                                | Fact | Unrecognised sort field is refused.                                     |
 | `NullSortFieldReturnsRowsInTheirOriginalOrderUnchanged`         | Fact | Null sort field returns rows in their original order unchanged.         |
 | `RecognisedSortFieldDefaultsToDescendingOrder`                  | Fact | Recognised sort field defaults to descending order.                     |
 | `RecognisedSortFieldWithAscSortsAscending`                      | Fact | Recognised sort field with asc sorts ascending.                         |
@@ -1142,10 +1154,10 @@ Collection: Database.
 | `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`       | Fact   | Create with unknown tenant throws not authenticated.       |
 | `ListIsNotTenantScopedAsync`                               | Fact   | List is not tenant scoped.                                 |
 | `ListSortsByTotalSizeBytesAscendingAndDescendingAsync`     | Fact   | List sorts by total size bytes ascending and descending.   |
-| `ListWithUnrecognisedSortFieldPreservesQueryOrderAsync`    | Fact   | List with unrecognised sort field preserves query order.   |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`              | Fact   | List with unrecognised sort field is refused.              |
 | `ListTotalReflectsRowCountAsync`                           | Fact   | List total reflects row count.                             |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync` | Fact   | List statistics includes every continuous measured column. |
-| `ListIgnoresInjectionInSortFieldAndSortDirectionAsync`     | Theory | List ignores injection in sort field and sort direction.   |
+| `ListRefusesInjectionInSortFieldAndSortDirectionAsync`     | Theory | List refuses injection in sort field and sort direction.   |
 
 ## Redis call counter
 
@@ -1169,8 +1181,8 @@ Collection: Database.
 | `ListIsNotTenantScopedAsync`                                       | Fact   | List is not tenant scoped.                                              |
 | `ListSortsByCountAscendingAndDescendingAsync`                      | Fact   | List sorts by count ascending and descending.                           |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`              | Theory | List sort direction is case insensitive for ascending.                  |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`           | Fact   | List with garbage sort direction falls back to descending.              |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`     | Fact   | List with unrecognised sort field falls back to most recent first.      |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                       | Fact   | List with garbage sort direction is refused.                            |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                      | Fact   | List with unrecognised sort field is refused.                           |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`     | Fact   | List total reflects full filtered count even when take is smaller.      |
 | `ListStatisticsComputesExactValuesForCountAsync`                   | Fact   | List statistics computes exact values for count.                        |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`         | Fact   | List statistics includes every continuous measured column.              |
@@ -1201,8 +1213,8 @@ Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                  | Fact   | List defaults to last hour when from and to omitted.                    |
 | `ListSortsByRetryCountAscendingAndDescendingAsync`                 | Fact   | List sorts by retry count ascending and descending.                     |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`              | Theory | List sort direction is case insensitive for ascending.                  |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`           | Fact   | List with garbage sort direction falls back to descending.              |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`     | Fact   | List with unrecognised sort field falls back to most recent first.      |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                       | Fact   | List with garbage sort direction is refused.                            |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                      | Fact   | List with unrecognised sort field is refused.                           |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`     | Fact   | List total reflects full filtered count even when take is smaller.      |
 | `ListStatisticsComputesExactValuesForRetryCountAsync`              | Fact   | List statistics computes exact values for retry count.                  |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`         | Fact   | List statistics includes every continuous measured column.              |
@@ -1233,8 +1245,8 @@ Service. Collection: Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                  | Fact   | List defaults to last hour when from and to omitted.                    |
 | `ListSortsByTotalOutstandingAscendingAndDescendingAsync`           | Fact   | List sorts by total outstanding ascending and descending.               |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`              | Theory | List sort direction is case insensitive for ascending.                  |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`           | Fact   | List with garbage sort direction falls back to descending.              |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`     | Fact   | List with unrecognised sort field falls back to most recent first.      |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                       | Fact   | List with garbage sort direction is refused.                            |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                      | Fact   | List with unrecognised sort field is refused.                           |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`     | Fact   | List total reflects full filtered count even when take is smaller.      |
 | `ListStatisticsComputesExactValuesForTotalOutstandingAsync`        | Fact   | List statistics computes exact values for total outstanding.            |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`         | Fact   | List statistics includes every continuous measured column.              |
@@ -1275,8 +1287,8 @@ Service. Collection: Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                        | Fact   | List defaults to last hour when from and to omitted.                            |
 | `ListSortsByConnectedClientsAscendingAndDescendingAsync`                 | Fact   | List sorts by connected clients ascending and descending.                       |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`                    | Theory | List sort direction is case insensitive for ascending.                          |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`                 | Fact   | List with garbage sort direction falls back to descending.                      |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`           | Fact   | List with unrecognised sort field falls back to most recent first.              |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                             | Fact   | List with garbage sort direction is refused.                                    |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                            | Fact   | List with unrecognised sort field is refused.                                   |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`           | Fact   | List total reflects full filtered count even when take is smaller.              |
 | `ListStatisticsComputesExactValuesForConnectedClientsAsync`              | Fact   | List statistics computes exact values for connected clients.                    |
 | `ListProjectsLastAofRewriteAndLastBgSaveDatesAsync`                      | Fact   | List projects last aof rewrite and last bg save dates.                          |
@@ -1310,8 +1322,8 @@ Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                  | Fact   | List defaults to last hour when from and to omitted.                    |
 | `ListSortsByChannelAscendingAndDescendingAsync`                    | Fact   | List sorts by channel ascending and descending.                         |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`              | Theory | List sort direction is case insensitive for ascending.                  |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`           | Fact   | List with garbage sort direction falls back to descending.              |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`     | Fact   | List with unrecognised sort field falls back to most recent first.      |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                       | Fact   | List with garbage sort direction is refused.                            |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                      | Fact   | List with unrecognised sort field is refused.                           |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`     | Fact   | List total reflects full filtered count even when take is smaller.      |
 | `ListStatisticsIsEmptyForThisDtoAsync`                             | Fact   | List statistics is empty for this dto.                                  |
 | `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact   | Atenantless user is refused before any query.                           |
@@ -1342,8 +1354,8 @@ Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                  | Fact   | List defaults to last hour when from and to omitted.                    |
 | `ListSortsByReplicationLagSecondsAscendingAndDescendingAsync`      | Fact   | List sorts by replication lag seconds ascending and descending.         |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`              | Theory | List sort direction is case insensitive for ascending.                  |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`           | Fact   | List with garbage sort direction falls back to descending.              |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`     | Fact   | List with unrecognised sort field falls back to most recent first.      |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                       | Fact   | List with garbage sort direction is refused.                            |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                      | Fact   | List with unrecognised sort field is refused.                           |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`     | Fact   | List total reflects full filtered count even when take is smaller.      |
 | `ListStatisticsComputesExactValuesForReplicationLagSecondsAsync`   | Fact   | List statistics computes exact values for replication lag seconds.      |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`         | Fact   | List statistics includes every continuous measured column.              |
@@ -1386,8 +1398,8 @@ Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                  | Fact   | List defaults to last hour when from and to omitted.                    |
 | `ListSortsByDurationMicrosecondsAscendingAndDescendingAsync`       | Fact   | List sorts by duration microseconds ascending and descending.           |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`              | Theory | List sort direction is case insensitive for ascending.                  |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`           | Fact   | List with garbage sort direction falls back to descending.              |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`     | Fact   | List with unrecognised sort field falls back to most recent first.      |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                       | Fact   | List with garbage sort direction is refused.                            |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                      | Fact   | List with unrecognised sort field is refused.                           |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`     | Fact   | List total reflects full filtered count even when take is smaller.      |
 | `ListStatisticsComputesExactValuesForDurationMicrosecondsAsync`    | Fact   | List statistics computes exact values for duration microseconds.        |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`         | Fact   | List statistics includes every continuous measured column.              |
@@ -1966,7 +1978,7 @@ Database.
 | `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                | Fact | Create with null user name throws not authenticated.                     |
 | `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`               | Fact | Create with unknown tenant throws not authenticated.                     |
 | `ListDefaultsToTheLastHourAndHonoursFromAndToAsync`                | Fact | List defaults to the last hour and honours from and to.                  |
-| `ListSortsByInstanceAndIgnoresAnUnknownSortFieldAsync`             | Fact | List sorts by instance and ignores an unknown sort field.                |
+| `ListSortsByInstanceAndRefusesAnUnknownSortAsync`                  | Fact | List sorts by instance and refuses an unknown sort field or direction.   |
 | `ListSamplesAndCountsTheWholeFilteredSetAsync`                     | Fact | List samples and counts the whole filtered set.                          |
 | `ListRedactsASecretCarriedInStoredTextAsync`                       | Fact | List redacts a secret carried in stored text.                            |
 | `ListNamesEveryEnumerationAndKeepsAnAbsentEvidenceEmptyAsync`      | Fact | List names every enumeration and keeps an absent evidence empty.         |
@@ -1989,7 +2001,7 @@ Database.
 | `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                | Fact | Create with null user name throws not authenticated.                     |
 | `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`               | Fact | Create with unknown tenant throws not authenticated.                     |
 | `ListDefaultsToTheLastHourAndHonoursFromAndToAsync`                | Fact | List defaults to the last hour and honours from and to.                  |
-| `ListSortsByInstanceAndIgnoresAnUnknownSortFieldAsync`             | Fact | List sorts by instance and ignores an unknown sort field.                |
+| `ListSortsByInstanceAndRefusesAnUnknownSortAsync`                  | Fact | List sorts by instance and refuses an unknown sort field or direction.   |
 | `ListSamplesAndCountsTheWholeFilteredSetAsync`                     | Fact | List samples and counts the whole filtered set.                          |
 | `ListRedactsASecretCarriedInStoredTextAsync`                       | Fact | List redacts a secret carried in stored text.                            |
 | `ListFiltersByRoleAndNamesItAsync`                                 | Fact | List filters by role and names it.                                       |
@@ -2011,7 +2023,7 @@ Database.
 | `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                | Fact | Create with null user name throws not authenticated.                     |
 | `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`               | Fact | Create with unknown tenant throws not authenticated.                     |
 | `ListDefaultsToTheLastHourAndHonoursFromAndToAsync`                | Fact | List defaults to the last hour and honours from and to.                  |
-| `ListSortsByInstanceAndIgnoresAnUnknownSortFieldAsync`             | Fact | List sorts by instance and ignores an unknown sort field.                |
+| `ListSortsByInstanceAndRefusesAnUnknownSortAsync`                  | Fact | List sorts by instance and refuses an unknown sort field or direction.   |
 | `ListSamplesAndCountsTheWholeFilteredSetAsync`                     | Fact | List samples and counts the whole filtered set.                          |
 | `ListRedactsASecretCarriedInStoredTextAsync`                       | Fact | List redacts a secret carried in stored text.                            |
 | `ListFiltersByEventTypeAndPartyAndNamesEveryEnumerationAsync`      | Fact | List filters by event type and party and names every enumeration.        |

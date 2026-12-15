@@ -46,15 +46,15 @@ namespace Jube.Dto.EtcdMemberStatus
         [property: ListColumn(Order = 40)]
         string Name,
         [property: Key(5)] [property: Description("Comma-separated peer URLs this member advertises to other members.")]
-        [property: ListColumn(Order = 50)]
+        [property: ListColumn(Sortable = false, Order = 50)]
         string PeerUrls,
         [property: Key(6)] [property: Description("Comma-separated client URLs this member advertises to clients.")]
-        [property: ListColumn(Order = 60)]
+        [property: ListColumn(Sortable = false, Order = 60)]
         string ClientUrls,
         [property: Key(7)] [property:
             Description(
                 "Whether this member is a non-voting learner (added via member add --learner, not yet promoted).")]
-        [property: ListColumn(Order = 70)]
+        [property: ListColumn(Sortable = false, Order = 70)]
         bool? IsLearner,
         [property: Key(8)] [property: Description("This member's etcdserver version.")]
         [property: ListColumn(Order = 80)]

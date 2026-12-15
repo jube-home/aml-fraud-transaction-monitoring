@@ -148,7 +148,7 @@ function documentedKeys(): string[] {
 
   for (const line of readFileSync(shortcutsDocs, 'utf8').split('\n')) {
     if (line.startsWith('#')) current = headings[line.trim()] ?? null
-    else if (current && /^\| (?!Keys? \||---)/.test(line))
+    else if (current && /^\|(?!\s*Keys?\s*\||\s*-)/.test(line))
       found.push(`${current}:${line.split('|')[1]!.trim()}`)
   }
 

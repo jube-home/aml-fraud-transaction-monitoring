@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Repository.Models;
 using System;
 using System.Collections.Generic;
@@ -327,7 +328,7 @@ namespace Jube.Test.Service.RespSentinelStatus
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var name = $"{DatabaseFixture.Prefix}Slave{Guid.NewGuid():N}";
@@ -339,26 +340,24 @@ namespace Jube.Test.Service.RespSentinelStatus
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var result = await service.ListAsync(search: name, sortField: "replicationLagSeconds",
+            var act = () => service.ListAsync(search: name, sortField: "replicationLagSeconds",
                 sortDirection: "banana");
 
-            result.Rows.Select(r => r.ReplicationLagSeconds).Should().Equal(2, 1);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var name = $"{DatabaseFixture.Prefix}Master{Guid.NewGuid():N}";
-            var firstId = await CreateEntryAsync(dbContext, name, DateTime.UtcNow.AddMinutes(-30));
-            var secondId = await CreateEntryAsync(dbContext, name, DateTime.UtcNow);
+            await CreateEntryAsync(dbContext, name, DateTime.UtcNow.AddMinutes(-30));
+            await CreateEntryAsync(dbContext, name, DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: name, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: name, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.Id == firstId || r.Id == secondId).ToList();
-            mine[0].Id.Should().Be(secondId);
-            mine[1].Id.Should().Be(firstId);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

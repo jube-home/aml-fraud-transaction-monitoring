@@ -14,6 +14,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Dto.PostgresStatementStatistics;
 using Jube.Service.PostgresStatementStatistics;
 using Xunit;
@@ -33,13 +34,13 @@ namespace Jube.Test.Service.PostgresStatementStatistics
         }
 
         [Fact]
-        public void UnrecognisedSortFieldReturnsRowsInTheirOriginalOrderUnchanged()
+        public void UnrecognisedSortFieldIsRefused()
         {
             var rows = new List<PostgresStatementStatisticsDto> { NewRow(300), NewRow(100), NewRow(200) };
 
-            var result = PostgresStatementStatisticsService.ApplySort(rows, "notARealColumn", null);
+            var act = () => PostgresStatementStatisticsService.ApplySort(rows, "notARealColumn", null);
 
-            result.Select(r => r.QueryId).Should().Equal(300, 100, 200);
+            act.Should().Throw<SortNotRecognisedException>();
         }
 
         [Fact]

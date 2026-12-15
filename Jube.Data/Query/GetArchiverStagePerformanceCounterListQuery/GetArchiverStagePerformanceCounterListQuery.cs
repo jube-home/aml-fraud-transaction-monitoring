@@ -108,7 +108,7 @@ namespace Jube.Data.Query.GetArchiverStagePerformanceCounterListQuery
         private static IOrderedQueryable<ArchiverStagePerformanceCounter> ApplySort(
             IQueryable<ArchiverStagePerformanceCounter> query, string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -120,7 +120,8 @@ namespace Jube.Data.Query.GetArchiverStagePerformanceCounterListQuery
                 "invokeCount" => query.OrderByField(o => o.InvokeCount, descending),
                 "createdDate" => query.OrderByField(o => o.CreatedDate, descending),
                 "instance" => query.OrderByField(o => o.Instance, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

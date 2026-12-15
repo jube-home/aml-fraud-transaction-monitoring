@@ -1488,9 +1488,7 @@ Database.
 
 ### EntityAnalysisModelReleaseHookVersionHistoryServiceTests
 
-`Jube.Test.Service.Query.EntityAnalysisModelReleaseHookVersionHistory.EntityAnalysisModelReleaseHookVersionHistoryServiceTests` —
-5
-tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Query.EntityAnalysisModelReleaseHookVersionHistory.EntityAnalysisModelReleaseHookVersionHistoryServiceTests` — 5 tests. Category: Service. Collection: Database.
 
 | Test                                                                              | Kind | Verifies                                                                                    |
 |-----------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------|
@@ -2753,7 +2751,7 @@ Category: Service. Collection: Database.
 
 ### GraphJobsTests
 
-`Jube.Test.Service.Query.Graph.GraphJobsTests` — 11 tests.
+`Jube.Test.Service.Query.Graph.GraphJobsTests` — 14 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                                     | Kind | Verifies                                                                                                 |
@@ -2769,6 +2767,9 @@ Category: Service. Collection: Database.
 | `ADistanceCycleThatFailsStillAttemptsEveryTenantAndReportsTheFailureAsync`               | Fact | A failing distance cycle still attempts every tenant, logs each failure and reports it.                  |
 | `APatternCycleThatFailsStillAttemptsEveryTenantAndReportsTheFailureAsync`                | Fact | A failing pattern cycle still attempts every tenant, logs each failure and reports it.                   |
 | `AHubCycleThatFailsStillAttemptsEveryTenantAndReportsTheFailureAsync`                    | Fact | A failing hubs cycle still attempts every tenant, each with an edge of its own, and reports the failure. |
+| `TheHubCycleWaitsForTheWriterLockOfItsTenantBeforeItWritesAsync` | Fact | The hub cycle waits while another transaction holds the writer lock of its tenant, and completes once it is released. |
+| `TheDistanceCycleWaitsForTheWriterLockOfItsTenantBeforeItWritesAsync` | Fact | The distance cycle waits while another transaction holds the writer lock of its tenant, and completes once it is released. |
+| `TheCommunityCycleWaitsForTheWriterLockOfItsTenantBeforeItWritesAsync` | Fact | The community cycle waits while another transaction holds the writer lock of its tenant, and completes once it is released. |
 
 ### GraphCommunityDensityTests
 

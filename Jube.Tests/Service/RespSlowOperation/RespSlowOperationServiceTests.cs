@@ -18,6 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.Exceptions.RespSlowOperation;
 using Jube.Service.Reactivity;
 using Jube.Service.Reactivity.Interfaces;
@@ -337,7 +338,7 @@ namespace Jube.Test.Service.RespSlowOperation
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var command = $"{DatabaseFixture.Prefix}Command{Guid.NewGuid():N}";
@@ -346,14 +347,14 @@ namespace Jube.Test.Service.RespSlowOperation
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var result = await service.ListAsync(search: command, sortField: "durationMicroseconds",
+            var act = () => service.ListAsync(search: command, sortField: "durationMicroseconds",
                 sortDirection: "banana");
 
-            result.Rows.Select(r => r.DurationMicroseconds).Should().Equal(2000, 1000);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var command = $"{DatabaseFixture.Prefix}Command{Guid.NewGuid():N}";
@@ -361,11 +362,9 @@ namespace Jube.Test.Service.RespSlowOperation
             await CreateEntryAsync(dbContext, 141, command, DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: command, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: command, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.Command == command).ToList();
-            mine[0].RespSlowLogId.Should().Be(141);
-            mine[1].RespSlowLogId.Should().Be(140);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

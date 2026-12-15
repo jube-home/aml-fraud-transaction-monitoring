@@ -53,7 +53,7 @@ namespace Jube.Dto.HaProxyReachabilityProbe
         [property: ListColumn(Order = 70, Title = "HTTP Status", Format = GridFormat.Integer)]
         int? HttpStatusCode,
         [property: Key(7)] [property: Description("The exception message on failure; null on success.")]
-        [property: ListColumn(Order = 80)]
+        [property: ListColumn(Sortable = false, Order = 80)]
         string ErrorMessage,
         [property: Key(8)] [property: Description("UTC timestamp this sample was captured and flushed to the database.")]
         [property: ListColumn(Order = 10, Title = "Sampled Date")]

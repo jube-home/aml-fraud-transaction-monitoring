@@ -137,7 +137,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<DynamicSqlQueryLogRow> ApplySort(IQueryable<DynamicSqlQueryLogRow> query,
             string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -146,7 +146,8 @@ namespace Jube.Data.Repository
                 "outcome" => query.OrderByField(o => o.Outcome, descending),
                 "rowCount" => query.OrderByField(o => o.RowCount, descending),
                 "durationMs" => query.OrderByField(o => o.DurationMs, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

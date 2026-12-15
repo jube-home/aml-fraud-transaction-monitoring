@@ -323,6 +323,11 @@ network. The build, the index and each of the other jobs can be switched off by 
 (`EnableGraphBuild`, `EnableGraphArchiveKeyIndex`, `EnableGraphHubs`, `EnableGraphCommunities`, `EnableGraphDistance`,
 `EnableGraphPatterns` and `EnableGraphRetention`), all of which are True by default.
 
+The build, the hubs job, the communities job and the distance job each write the nodes of a tenant, so only one of them
+writes the nodes of a given tenant at a time and the others wait for it to finish. The build of a tenant therefore
+pauses for the length of a hubs, communities or distance cycle of that tenant and carries on afterwards from where it
+stopped, with nothing lost, and the tenants do not wait for one another.
+
 ### Changing an edge after it has been built
 
 The build remembers, for each edge definition, how far through the stored transactions it has read, and it never reads a

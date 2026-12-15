@@ -12,6 +12,7 @@
  */
 
 using Jube.Data.Context;
+using Jube.Data.Query.AcquireTransactionAdvisoryLockQuery;
 using Jube.Data.Query.GetGraphEdgeListForAlgorithmsQuery;
 using Jube.Data.Query.ReleaseAdvisoryLockQuery;
 using Jube.Data.Query.TryAcquireAdvisoryLockQuery;
@@ -22,6 +23,43 @@ namespace Jube.Service.Query.Graph.Jobs
 {
     internal static class GraphAlgorithmSupport
     {
+        private const int TenantWriterLockNamespace = 7304022;
+
+        public static async Task<T> WithTenantWriterLockAsync<T>(DbContext dbContext, int tenant,
+            Func<Task<T>> write, CancellationToken token)
+        {
+            var ownsTransaction = dbContext.Transaction == null;
+
+            if (ownsTransaction)
+            {
+                await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
+            }
+
+            try
+            {
+                await new AcquireTransactionAdvisoryLockQuery(dbContext)
+                    .ExecuteAsync(TenantWriterLockNamespace, tenant, token).ConfigureAwait(false);
+
+                var written = await write().ConfigureAwait(false);
+
+                if (ownsTransaction)
+                {
+                    await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
+                }
+
+                return written;
+            }
+            catch
+            {
+                if (ownsTransaction)
+                {
+                    await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
+                }
+
+                throw;
+            }
+        }
+
         public static Task<List<int>> TenantsAsync(DbContext dbContext, CancellationToken token)
         {
             return new GraphRegistryRepository(dbContext, 0).ListTenantRegistryIdAllTenantsActiveOnlyAsync(token);

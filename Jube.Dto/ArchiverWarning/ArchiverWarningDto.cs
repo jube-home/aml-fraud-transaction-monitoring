@@ -43,7 +43,7 @@ namespace Jube.Dto.ArchiverWarning
         [property: Key(4)] [property:
             Description(
                 "Guid of the specific invocation this item was archived for; null for BulkCopyArchiveBuffer, which operates on a batch of buffered items rather than one.")]
-        [property: ListColumn(Order = 50, Title = "Invocation Entry")]
+        [property: ListColumn(Sortable = false, Order = 50, Title = "Invocation Entry")]
         Guid? EntityAnalysisModelInstanceEntryGuid,
         [property: Key(5)] [property:
             Description("Which archiver stage was slow -- see StageName for the human-readable form.")]

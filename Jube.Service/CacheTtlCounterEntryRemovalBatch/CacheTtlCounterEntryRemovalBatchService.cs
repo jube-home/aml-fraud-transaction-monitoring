@@ -127,9 +127,9 @@ namespace Jube.Service.CacheTtlCounterEntryRemovalBatch
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row. Omit for the normal most-recent-first behaviour.")]
             double? samplePercentage = null,
             [Description(
-                "Column to sort by (e.g. 'createdDate', 'expiredHashSetCount', 'counterName'); unrecognised or omitted falls back to most-recent-first.")]
+                "Column to sort by (e.g. 'createdDate', 'expiredHashSetCount', 'counterName'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending; anything else (including omitted) sorts descending.")]
+            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {

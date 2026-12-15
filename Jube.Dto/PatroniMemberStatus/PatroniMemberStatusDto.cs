@@ -44,7 +44,7 @@ namespace Jube.Dto.PatroniMemberStatus
         [property: ListColumn(Order = 40, Format = GridFormat.Code)]
         int? Port,
         [property: Key(5)] [property: Description("Base URL of this member's Patroni REST API.")]
-        [property: ListColumn(Order = 50)]
+        [property: ListColumn(Sortable = false, Order = 50)]
         string ApiUrl,
         [property: Key(6)] [property:
             Description(

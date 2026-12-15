@@ -40,7 +40,12 @@ interface Stubs {
 
 async function stubJooby(
   page: Page,
-  options: { reply?: object[]; greeting?: object[] } = {},
+  options: {
+    reply?: object[] | ((call: number) => object[])
+    greeting?: object[]
+    me?: object
+    delayMs?: number
+  } = {},
 ): Promise<Stubs> {
   const stubs: Stubs = { sent: [], guidance: [], started: 0 }
 

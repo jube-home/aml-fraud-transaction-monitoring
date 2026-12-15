@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Repository.Models;
 using System;
 using System.Collections.Generic;
@@ -307,7 +308,7 @@ namespace Jube.Test.Service.ContainerLogEntry
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var prefix = $"{DatabaseFixture.Prefix}Cont{Guid.NewGuid():N}";
@@ -316,14 +317,14 @@ namespace Jube.Test.Service.ContainerLogEntry
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var result = await service.ListAsync(search: prefix, sortField: "containerName",
+            var act = () => service.ListAsync(search: prefix, sortField: "containerName",
                 sortDirection: "banana");
 
-            result.Rows.Select(r => r.ContainerName).Should().Equal($"{prefix}B", $"{prefix}A");
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var uniqueMessage = $"{DatabaseFixture.Prefix}first{Guid.NewGuid():N}";
@@ -336,11 +337,9 @@ namespace Jube.Test.Service.ContainerLogEntry
                 DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: DatabaseFixture.Prefix, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: DatabaseFixture.Prefix, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.Message == uniqueMessage || r.Message == uniqueMessage2).ToList();
-            mine[0].Message.Should().Be(uniqueMessage2);
-            mine[1].Message.Should().Be(uniqueMessage);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

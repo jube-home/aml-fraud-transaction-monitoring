@@ -74,7 +74,8 @@ namespace Jube.Service.Query.Graph.Jobs
             CancellationToken token = default)
         {
             var before = await DistancesAsync(dbContext, tenant, token).ConfigureAwait(false);
-            var outcome = await ComputeTenantAsync(dbContext, tenant, token).ConfigureAwait(false);
+            var outcome = await GraphAlgorithmSupport.WithTenantWriterLockAsync(dbContext, tenant,
+                () => ComputeTenantAsync(dbContext, tenant, token), token).ConfigureAwait(false);
             var after = await DistancesAsync(dbContext, tenant, token).ConfigureAwait(false);
 
             var changed = before.Keys.Union(after.Keys)

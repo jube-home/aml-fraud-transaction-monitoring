@@ -586,8 +586,8 @@ Database.
 | `ALandlordSeesTheTenantSwitchedIntoAndAttemptsByNamesThatBelongToNoTenantAsync` | Fact   | A landlord sees the tenant switched into and attempts by names that belong to no tenant. |
 | `ListSortsByCreatedUserAscendingAndDescendingAsync`                             | Fact   | List sorts by created user ascending and descending.                                     |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`                           | Theory | List sort direction is case insensitive for ascending.                                   |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`                        | Fact   | List with garbage sort direction falls back to descending.                               |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`                  | Fact   | List with unrecognised sort field falls back to most recent first.                       |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                                    | Fact   | List with garbage sort direction is refused.                                             |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                                   | Fact   | List with unrecognised sort field is refused.                                            |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`                  | Fact   | List total reflects full filtered count even when take is smaller.                       |
 | `ListStatisticsIsEmptyForThisDtoAsync`                                          | Fact   | List statistics is empty for this dto.                                                   |
 | `ListEmitsOneAuditLineAndOneSpanAndNoChangeEventAsync`                          | Fact   | List emits one audit line and one span and no change event.                              |
@@ -621,9 +621,9 @@ Database.
 | `ALandlordSeesOnlyTheSessionsCutInTheTenantSwitchedIntoAsync`  | Fact   | A landlord sees only the sessions cut in the tenant switched into.     |
 | `ListSortsByCreatedUserAscendingAndDescendingAsync`            | Fact   | List sorts by created user ascending and descending.                   |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.                 |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.             |
+| `ListWithGarbageSortDirectionIsRefusedAsync`                   | Fact   | List with garbage sort direction is refused.                           |
 | `ListSortsByEveryDocumentedColumnWithoutErrorAsync`            | Theory | List sorts by every documented column without error.                   |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first.     |
+| `ListWithUnrecognisedSortFieldIsRefusedAsync`                  | Fact   | List with unrecognised sort field is refused.                          |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller.     |
 | `ListStatisticsIsEmptyForThisDtoAsync`                         | Fact   | List statistics is empty for this dto.                                 |
 | `ListEmitsOneAuditLineAndOneSpanAndNoChangeEventAsync`         | Fact   | List emits one audit line and one span and no change event.            |

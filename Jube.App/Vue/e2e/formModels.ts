@@ -115,7 +115,7 @@ export function modelOf(overrides: ModelOverrides) {
   }
 }
 
-export async function stubFormModels(page: Page, models: ReturnType<typeof modelOf>[]) {
+export async function stubFormModels(page: Page, models: { area: string }[]) {
   await page.route('**/api/FormModel', (route) => route.fulfill({ json: models }))
 }
 

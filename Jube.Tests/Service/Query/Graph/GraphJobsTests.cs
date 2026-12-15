@@ -160,6 +160,44 @@ namespace Jube.Test.Service.Query.Graph
                 true);
         }
 
+        [Fact]
+        public Task TheHubCycleWaitsForTheWriterLockOfItsTenantBeforeItWritesAsync()
+        {
+            return TheCycleWaitsForTheWriterLockOfItsTenantAsync((dbContext, tenant) =>
+                new GraphHubJob(fx.ConnectionString, TestLog.NoOp, 2.0, 1).RunTenantAsync(dbContext, tenant));
+        }
+
+        [Fact]
+        public Task TheDistanceCycleWaitsForTheWriterLockOfItsTenantBeforeItWritesAsync()
+        {
+            return TheCycleWaitsForTheWriterLockOfItsTenantAsync((dbContext, tenant) =>
+                new GraphDistanceJob(fx.ConnectionString, TestLog.NoOp, 4, 1000).RunTenantAsync(dbContext, tenant));
+        }
+
+        [Fact]
+        public Task TheCommunityCycleWaitsForTheWriterLockOfItsTenantBeforeItWritesAsync()
+        {
+            return TheCycleWaitsForTheWriterLockOfItsTenantAsync((dbContext, tenant) =>
+                new GraphCommunityJob(fx.ConnectionString, TestLog.NoOp, 1.0, 1000).RunTenantAsync(dbContext, tenant));
+        }
+
+        private async Task TheCycleWaitsForTheWriterLockOfItsTenantAsync(Func<DbContext, int, Task> run)
+        {
+            var tenant = Random.Shared.Next(800000, 900000);
+            await using var holder = fx.GetDbContext();
+            await holder.BeginTransactionAsync();
+            await holder.ExecuteAsync($"select pg_advisory_xact_lock(7304022, {tenant})");
+
+            await using var dbContext = fx.GetDbContext();
+            var cycle = run(dbContext, tenant);
+
+            (await TransientStep.HoldsAsync(() => cycle.IsCompleted, TimeSpan.FromMilliseconds(750))).Should()
+                .BeFalse("the cycle writes the nodes of the tenant only under the lock the build holds");
+
+            await holder.CommitTransactionAsync();
+            await cycle.WaitAsync(TimeSpan.FromSeconds(60));
+        }
+
         private async Task EveryTenantIsAttemptedWhenEachFailsAsync(string cycle,
             Func<TestLog, Task<Exception?>> run, bool withEdges = false)
         {

@@ -17,6 +17,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Dto.Repository.DynamicSqlQueryLog;
 using Jube.Dto.Payload;
 using Jube.Service.Exceptions.Repository.DynamicSqlQueryLog;
@@ -90,6 +91,15 @@ namespace Jube.App.Endpoints.Repository
                 }
 
                 return TypedResults.Forbid();
+            }
+            catch (SortNotRecognisedException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"GET {Base}: 400 (sort not recognised) user={user}");
+                }
+
+                return TypedResults.BadRequest(new { message = ex.Message });
             }
             catch (OperationCanceledException)
             {

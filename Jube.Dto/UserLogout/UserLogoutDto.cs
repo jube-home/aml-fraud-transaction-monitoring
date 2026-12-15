@@ -48,7 +48,7 @@ namespace Jube.Dto.UserLogout
         [property: Key(5)] [property:
             Description(
                 "Human-readable form of ReasonId: 'User logout', 'Tokens revoked by an administrator', 'Password change', or '(unknown)'.")]
-        [property: ListColumn(Order = 30)]
+        [property: ListColumn(Sortable = false, Order = 30)]
         string Reason,
         [property: Key(6)] [property:
             Description(
@@ -58,7 +58,7 @@ namespace Jube.Dto.UserLogout
         [property: Key(7)] [property:
             Description(
                 "Human-readable form of OutcomeId: 'Revoked', 'No session (cookies cleared only)', 'Revocation failed (cookies cleared)', or '(unknown)'.")]
-        [property: ListColumn(Order = 40)]
+        [property: ListColumn(Sortable = false, Order = 40)]
         string Outcome,
         [property: Key(8)] [property: Description("Remote (caller) IP address recorded for the request, when available.")]
         [property: ListColumn(Order = 90)]
@@ -77,7 +77,7 @@ namespace Jube.Dto.UserLogout
         [property: Key(12)] [property:
             Description(
                 "How long the session lived in whole seconds (CreatedDate minus SessionStartDate); null when the start is unknown.")]
-        [property: ListColumn(Order = 60, Title = "Session", Unit = "s", Format = GridFormat.Integer)]
+        [property: ListColumn(Sortable = false, Order = 60, Title = "Session", Unit = "s", Format = GridFormat.Integer)]
         long? SessionSeconds,
         [property: Key(13)] [property: Description("The administrator who revoked the tokens, for a revocation by an administrator only.")]
         [property: ListColumn(Order = 70, Title = "Cut By")]

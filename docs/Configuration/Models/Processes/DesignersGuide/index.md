@@ -799,130 +799,116 @@ and this page cannot drift from it. A test fails if they differ.
 **Review and decide** (`decision-review`)
 
 <!-- steps:decision-review -->
-
-| Step               | Kind   | What happens                                                                                                                                            |
-|--------------------|--------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Requested          | Start  | A decision request is made on a case and a binding starts this process for it.                                                                          |
-| Review the request | Person | Read the request and its reason. Approve it if the action should go ahead, or reject it and say why.                                                    |
-| Rejected?          | Choice | Decides whether the reviewer rejected the request. A rejection goes to Reject, anything else is applied. Arrows: Rejected to Reject; Approved to Apply. |
-| P7D                | Wait   | Waits seven days for the review. If nobody has reviewed the request by then it expires.                                                                 |
-| Reject             | Jube   | Rejects the request and tells the person who made it. (jube.decision.reject)                                                                            |
-| Apply              | Jube   | Applies the requested decision to the case, once enough people other than the requester have approved it. (jube.decision.apply)                         |
-| Expire             | Jube   | Expires the request because nobody reviewed it in time. (jube.decision.expire)                                                                          |
-| Rejected           | End    | The request was rejected and the person who made it was told.                                                                                           |
-| Applied            | End    | The request was approved and applied to the case.                                                                                                       |
-| Expired            | End    | Nobody reviewed the request in seven days, so it expired.                                                                                               |
-
+| Step | Kind | What happens |
+|------|------|--------------|
+| Requested | Start | A decision request is made on a case and a binding starts this process for it. |
+| Review the request | Person | Read the request and its reason. Approve it if the action should go ahead, or reject it and say why. |
+| Rejected? | Choice | Decides whether the reviewer rejected the request. A rejection goes to Reject, anything else is applied. Arrows: Rejected to Reject; Approved to Apply. |
+| P7D | Wait | Waits seven days for the review. If nobody has reviewed the request by then it expires. |
+| Reject | Jube | Rejects the request and tells the person who made it. (jube.decision.reject) |
+| Apply | Jube | Applies the requested decision to the case, once enough people other than the requester have approved it. (jube.decision.apply) |
+| Expire | Jube | Expires the request because nobody reviewed it in time. (jube.decision.expire) |
+| Rejected | End | The request was rejected and the person who made it was told. |
+| Applied | End | The request was approved and applied to the case. |
+| Expired | End | Nobody reviewed the request in seven days, so it expired. |
 <!-- /steps -->
 
 **Two reviews then decide** (`decision-two-reviews`)
 
 <!-- steps:decision-two-reviews -->
-
-| Step          | Kind   | What happens                                                                                                                                                                                                                     |
-|---------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Requested     | Start  | A decision request is made on a case and a binding that asks for two approvers starts this process for it.                                                                                                                       |
-| First review  | Person | Read the request and its reason. Approve it if the action should go ahead, or reject it and say why. A second person reviews it after you.                                                                                       |
-| Rejected?     | Choice | Decides whether the first reviewer rejected the request. A rejection goes to Reject, anything else goes to the second review. Arrows: Rejected by the first reviewer to Reject; Approved by the first reviewer to Second review. |
-| P7D           | Wait   | Waits seven days for the first review. If nobody has reviewed the request by then it expires.                                                                                                                                    |
-| Reject        | Jube   | Rejects the request and tells the person who made it. (jube.decision.reject)                                                                                                                                                     |
-| Second review | Person | Read the request and its reason. The first reviewer approved it. Approve it if the action should go ahead, or reject it and say why.                                                                                             |
-| Expire        | Jube   | Expires the request because nobody reviewed it in time. (jube.decision.expire)                                                                                                                                                   |
-| Rejected      | End    | A reviewer rejected the request and the person who made it was told.                                                                                                                                                             |
-| Rejected?     | Choice | Decides whether the second reviewer rejected the request. A rejection goes to Reject, anything else is applied. Arrows: Rejected by the second reviewer to Reject; Approved by both reviewers to Apply.                          |
-| P7D           | Wait   | Waits seven days for the second review. If nobody has reviewed the request by then it expires.                                                                                                                                   |
-| Expired       | End    | Nobody reviewed the request in time, so it expired.                                                                                                                                                                              |
-| Apply         | Jube   | Applies the requested decision to the case, once both reviewers have approved it. (jube.decision.apply)                                                                                                                          |
-| Applied       | End    | Both reviewers approved and the request was applied to the case.                                                                                                                                                                 |
-
+| Step | Kind | What happens |
+|------|------|--------------|
+| Requested | Start | A decision request is made on a case and a binding that asks for two approvers starts this process for it. |
+| First review | Person | Read the request and its reason. Approve it if the action should go ahead, or reject it and say why. A second person reviews it after you. |
+| Rejected? | Choice | Decides whether the first reviewer rejected the request. A rejection goes to Reject, anything else goes to the second review. Arrows: Rejected by the first reviewer to Reject; Approved by the first reviewer to Second review. |
+| P7D | Wait | Waits seven days for the first review. If nobody has reviewed the request by then it expires. |
+| Reject | Jube | Rejects the request and tells the person who made it. (jube.decision.reject) |
+| Second review | Person | Read the request and its reason. The first reviewer approved it. Approve it if the action should go ahead, or reject it and say why. |
+| Expire | Jube | Expires the request because nobody reviewed it in time. (jube.decision.expire) |
+| Rejected | End | A reviewer rejected the request and the person who made it was told. |
+| Rejected? | Choice | Decides whether the second reviewer rejected the request. A rejection goes to Reject, anything else is applied. Arrows: Rejected by the second reviewer to Reject; Approved by both reviewers to Apply. |
+| P7D | Wait | Waits seven days for the second review. If nobody has reviewed the request by then it expires. |
+| Expired | End | Nobody reviewed the request in time, so it expired. |
+| Apply | Jube | Applies the requested decision to the case, once both reviewers have approved it. (jube.decision.apply) |
+| Applied | End | Both reviewers approved and the request was applied to the case. |
 <!-- /steps -->
 
 **Approve a change** (`approval-review`)
 
 <!-- steps:approval-review -->
-
-| Step                       | Kind   | What happens                                                                                                                                              |
-|----------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Sent for approval          | Start  | A change to a model is sent for approval and a binding on the model starts this process for it.                                                           |
-| Review the change          | Person | Check the change and its version. Approve it if it should go live, or reject it and say why.                                                              |
-| Rejected?                  | Choice | Decides whether the reviewer rejected the change. A rejection goes to Reject, anything else is approved. Arrows: Rejected to Reject; Approved to Approve. |
-| P7D                        | Wait   | Waits seven days for the review. If nobody has reviewed the change by then it is left for ordinary approval.                                              |
-| Reject                     | Jube   | Rejects the change through the ordinary approval service. (jube.approval.reject)                                                                          |
-| Approve                    | Jube   | Records the approval as each reviewer, through the ordinary approval service, so a stale version or a maker is refused. (jube.approval.approve)           |
-| Left for ordinary approval | End    | Nobody reviewed the change in seven days, so the process ends and the change waits for ordinary approval.                                                 |
-| Rejected                   | End    | The change was rejected and stays as it was.                                                                                                              |
-| Approved                   | End    | The change was approved and is now in force.                                                                                                              |
-
+| Step | Kind | What happens |
+|------|------|--------------|
+| Sent for approval | Start | A change to a model is sent for approval and a binding on the model starts this process for it. |
+| Review the change | Person | Check the change and its version. Approve it if it should go live, or reject it and say why. |
+| Rejected? | Choice | Decides whether the reviewer rejected the change. A rejection goes to Reject, anything else is approved. Arrows: Rejected to Reject; Approved to Approve. |
+| P7D | Wait | Waits seven days for the review. If nobody has reviewed the change by then it is left for ordinary approval. |
+| Reject | Jube | Rejects the change through the ordinary approval service. (jube.approval.reject) |
+| Approve | Jube | Records the approval as each reviewer, through the ordinary approval service, so a stale version or a maker is refused. (jube.approval.approve) |
+| Left for ordinary approval | End | Nobody reviewed the change in seven days, so the process ends and the change waits for ordinary approval. |
+| Rejected | End | The change was rejected and stays as it was. |
+| Approved | End | The change was approved and is now in force. |
 <!-- /steps -->
 
 **Escalate on breach** (`escalate-on-breach`)
 
 <!-- steps:escalate-on-breach -->
-
-| Step                 | Kind   | What happens                                                                                                                                                            |
-|----------------------|--------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Service level missed | Start  | A case checklist item breaches its service level and a hook starts this process.                                                                                        |
-| Review the breach    | Person | A case checklist item has missed its service level. Find out why, then choose Breach resolved if it is dealt with, or Escalate and say why a supervisor must take over. |
-| Escalate?            | Choice | Decides whether the reviewer chose to escalate. Escalate goes to a supervisor, anything else ends as reviewed. Arrows: Resolved to Reviewed; Escalate to Escalated.     |
-| Reviewed             | End    | The reviewer found the breach resolved, so nothing more is needed.                                                                                                      |
-| Escalated            | End    | The reviewer escalated the breach.                                                                                                                                      |
-
+| Step | Kind | What happens |
+|------|------|--------------|
+| Service level missed | Start | A case checklist item breaches its service level and a hook starts this process. |
+| Review the breach | Person | A case checklist item has missed its service level. Find out why, then choose Breach resolved if it is dealt with, or Escalate and say why a supervisor must take over. |
+| Escalate? | Choice | Decides whether the reviewer chose to escalate. Escalate goes to a supervisor, anything else ends as reviewed. Arrows: Resolved to Reviewed; Escalate to Escalated. |
+| Reviewed | End | The reviewer found the breach resolved, so nothing more is needed. |
+| Escalated | End | The reviewer escalated the breach. |
 <!-- /steps -->
 
 **Request information** (`request-information`)
 
 <!-- steps:request-information -->
-
-| Step                    | Kind   | What happens                                                                                                                                                    |
-|-------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Information needed      | Start  | A person starts it by hand on a case. A hook that correlates the message information-received delivers the reply.                                               |
-| Ask for the information | Person | Contact the person who holds the information, record what you asked for and when in a case note, then press Done.                                               |
-| Reply?                  | Choice | Waits for whichever happens first: the reply message arrives, or three days pass in silence. Arrows: (unnamed) to Reply received; (unnamed) to 3 days.          |
-| Reply received          | Wait   | The process carries on as soon as the reply arrives, which is the information-received message sent when a note is added to the case.                           |
-| 3 days                  | Wait   | Waits three days for the reply. If none has arrived by then the information is chased.                                                                          |
-| Review the reply        | Person | Read the reply that arrived as a case note and decide whether it answers the question, then choose one outcome.                                                 |
-| Chase the information   | Person | The reply is overdue. Contact the person again and record it in a case note, then press Done.                                                                   |
-| Answered?               | Choice | Decides whether the reply answers the question. If it does not, the information is chased. Arrows: Answered to Reviewed; Not answered to Chase the information. |
-| Chased                  | End    | Three days passed without a reply and the chase task was done, so the process ends.                                                                             |
-| Reviewed                | End    | The reply was checked and no further chase is needed.                                                                                                           |
-
+| Step | Kind | What happens |
+|------|------|--------------|
+| Information needed | Start | A person starts it by hand on a case. A hook that correlates the message information-received delivers the reply. |
+| Ask for the information | Person | Contact the person who holds the information, record what you asked for and when in a case note, then press Done. |
+| Reply? | Choice | Waits for whichever happens first: the reply message arrives, or three days pass in silence. Arrows: (unnamed) to Reply received; (unnamed) to 3 days. |
+| Reply received | Wait | The process carries on as soon as the reply arrives, which is the information-received message sent when a note is added to the case. |
+| 3 days | Wait | Waits three days for the reply. If none has arrived by then the information is chased. |
+| Review the reply | Person | Read the reply that arrived as a case note and decide whether it answers the question, then choose one outcome. |
+| Chase the information | Person | The reply is overdue. Contact the person again and record it in a case note, then press Done. |
+| Answered? | Choice | Decides whether the reply answers the question. If it does not, the information is chased. Arrows: Answered to Reviewed; Not answered to Chase the information. |
+| Chased | End | Three days passed without a reply and the chase task was done, so the process ends. |
+| Reviewed | End | The reply was checked and no further chase is needed. |
 <!-- /steps -->
 
 **Platform health review** (`platform-health-review`)
 
 <!-- steps:platform-health-review -->
-
-| Step                             | Kind   | What happens                                                                                                                                                                                                                                                             |
-|----------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Health check requested           | Start  | A person starts it from a case with Start a process, naming who to tell if there is a problem.                                                                                                                                                                           |
-| Assess the platform              | Jube   | Asks the Process Observer agent to review the engine, its task backlog, event queue and step outcomes, and to begin its reply with a verdict of OK, DEGRADED or CRITICAL. (jube.agent.process-observer)                                                                  |
-| Verdict?                         | Choice | Decides from the agent's verdict. OK ends the process, CRITICAL emails engineering first, and anything else goes to a person to review. Arrows: OK to No action needed; Critical to Tell engineering it is critical; Degraded or unclear to Review the platform summary. |
-| No action needed                 | End    | The platform is healthy, so no action is needed.                                                                                                                                                                                                                         |
-| Tell engineering it is critical  | Jube   | Emails the people named when the process was started to say the platform review found a critical problem. (jube.notify.email)                                                                                                                                            |
-| Review the platform summary      | Person | Read the evidence. Fix what you can, then say what you did.                                                                                                                                                                                                              |
-| Escalate?                        | Choice | Decides from the reviewer's outcome. Escalate emails engineering, false alarm ends as a false alarm, and anything else ends as acknowledged. Arrows: Escalate to Tell engineering it is escalated; False alarm to False alarm; Acknowledged to Acknowledged.             |
-| PT30M                            | Wait   | Waits thirty minutes for a person to review the summary. If nobody has, it is escalated.                                                                                                                                                                                 |
-| Tell engineering it is escalated | Jube   | Emails the people named when the process was started to say the review was escalated or went unanswered. (jube.notify.email)                                                                                                                                             |
-| False alarm                      | End    | The summary was read and judged a false alarm.                                                                                                                                                                                                                           |
-| Acknowledged                     | End    | The summary was read and acknowledged.                                                                                                                                                                                                                                   |
-| Escalated                        | End    | The review was escalated and engineering was told.                                                                                                                                                                                                                       |
-
+| Step | Kind | What happens |
+|------|------|--------------|
+| Health check requested | Start | A person starts it from a case with Start a process, naming who to tell if there is a problem. |
+| Assess the platform | Jube | Asks the Process Observer agent to review the engine, its task backlog, event queue and step outcomes, and to begin its reply with a verdict of OK, DEGRADED or CRITICAL. (jube.agent.process-observer) |
+| Verdict? | Choice | Decides from the agent's verdict. OK ends the process, CRITICAL emails engineering first, and anything else goes to a person to review. Arrows: OK to No action needed; Critical to Tell engineering it is critical; Degraded or unclear to Review the platform summary. |
+| No action needed | End | The platform is healthy, so no action is needed. |
+| Tell engineering it is critical | Jube | Emails the people named when the process was started to say the platform review found a critical problem. (jube.notify.email) |
+| Review the platform summary | Person | Read the evidence. Fix what you can, then say what you did. |
+| Escalate? | Choice | Decides from the reviewer's outcome. Escalate emails engineering, false alarm ends as a false alarm, and anything else ends as acknowledged. Arrows: Escalate to Tell engineering it is escalated; False alarm to False alarm; Acknowledged to Acknowledged. |
+| PT30M | Wait | Waits thirty minutes for a person to review the summary. If nobody has, it is escalated. |
+| Tell engineering it is escalated | Jube | Emails the people named when the process was started to say the review was escalated or went unanswered. (jube.notify.email) |
+| False alarm | End | The summary was read and judged a false alarm. |
+| Acknowledged | End | The summary was read and acknowledged. |
+| Escalated | End | The review was escalated and engineering was told. |
 <!-- /steps -->
 
 **Triage a new case** (`triage-new-case`)
 
 <!-- steps:triage-new-case -->
-
-| Step           | Kind           | What happens                                                                                                                                                                    |
-|----------------|----------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Case created   | Start          | A case is created and a hook starts this process.                                                                                                                               |
-| Find the queue | Decision table | Applies the decision table review_routing.                                                                                                                                      |
-| Senior?        | Choice         | Decides from the review queue the routing table named. Senior goes to a senior review, anything else to a standard review. Arrows: Senior to Senior review; Standard to Review. |
-| Senior review  | Person         | This is a senior case. Review it now, decide what happens next and record the decision in a case note, then press Done.                                                         |
-| Review         | Person         | Review the case, decide what happens next and record the decision in a case note, then press Done.                                                                              |
-| Reviewed       | End            | The senior review was done.                                                                                                                                                     |
-| Reviewed       | End            | The standard review was done.                                                                                                                                                   |
-
+| Step | Kind | What happens |
+|------|------|--------------|
+| Case created | Start | A case is created and a hook starts this process. |
+| Find the queue | Decision table | Applies the decision table review_routing. |
+| Senior? | Choice | Decides from the review queue the routing table named. Senior goes to a senior review, anything else to a standard review. Arrows: Senior to Senior review; Standard to Review. |
+| Senior review | Person | This is a senior case. Review it now, decide what happens next and record the decision in a case note, then press Done. |
+| Review | Person | Review the case, decide what happens next and record the decision in a case note, then press Done. |
+| Reviewed | End | The senior review was done. |
+| Reviewed | End | The standard review was done. |
 <!-- /steps -->
 
 ## Approving a model's changes with a process

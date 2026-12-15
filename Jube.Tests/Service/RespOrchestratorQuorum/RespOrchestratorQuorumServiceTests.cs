@@ -18,6 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Repository.Models;
 using Jube.Service.Exceptions.RespOrchestratorQuorum;
 using Jube.Service.Reactivity;
@@ -173,7 +174,7 @@ namespace Jube.Test.Service.RespOrchestratorQuorum
         }
 
         [Fact]
-        public async Task ListSortsByInstanceAndIgnoresAnUnknownSortFieldAsync()
+        public async Task ListSortsByInstanceAndRefusesAnUnknownSortAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var tag = Tag();
@@ -184,10 +185,12 @@ namespace Jube.Test.Service.RespOrchestratorQuorum
 
             (await service.ListAsync(search: tag.ToUpperInvariant(), sortField: "instance", sortDirection: "ASC"))
                 .Rows.Select(r => r.Instance).Should().Equal($"{tag}a", $"{tag}b");
-            (await service.ListAsync(search: tag, sortField: "instance", sortDirection: "banana"))
-                .Rows.Select(r => r.Instance).Should().Equal($"{tag}b", $"{tag}a");
-            (await service.ListAsync(search: tag, sortField: "notARealColumn"))
-                .Rows.Select(r => r.Instance).Should().Equal($"{tag}a", $"{tag}b");
+
+            var direction = () => service.ListAsync(search: tag, sortField: "instance", sortDirection: "banana");
+            var field = () => service.ListAsync(search: tag, sortField: "notARealColumn");
+
+            await direction.Should().ThrowAsync<SortNotRecognisedException>();
+            await field.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

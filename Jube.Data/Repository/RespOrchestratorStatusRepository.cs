@@ -111,7 +111,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<RespOrchestratorStatus> ApplySort(IQueryable<RespOrchestratorStatus> query,
             string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -127,7 +127,8 @@ namespace Jube.Data.Repository
                 "replicationOffset" => query.OrderByField(o => o.ReplicationOffset, descending),
                 "lagBytes" => query.OrderByField(o => o.LagBytes, descending),
                 "primaryLinkUp" => query.OrderByField(o => o.PrimaryLinkUp, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

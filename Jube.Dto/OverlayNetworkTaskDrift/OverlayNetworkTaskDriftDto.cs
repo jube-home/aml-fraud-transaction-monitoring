@@ -38,22 +38,22 @@ namespace Jube.Dto.OverlayNetworkTaskDrift
         [property: Key(3)] [property:
             Description(
                 "Comma-separated overlay addresses returned by resolving \"tasks.<ServiceName>\" (Swarm's per-task DNS convention, bypassing any VIP) at the time of this check.")]
-        [property: ListColumn(Order = 50, Title = "DNS Addresses")]
+        [property: ListColumn(Sortable = false, Order = 50, Title = "DNS Addresses")]
         string DnsResolvedAddresses,
         [property: Key(4)] [property:
             Description(
                 "Comma-separated overlay addresses of every task the Swarm API currently reports as running for this service.")]
-        [property: ListColumn(Order = 60)]
+        [property: ListColumn(Sortable = false, Order = 60)]
         string SwarmTaskAddresses,
         [property: Key(5)] [property:
             Description(
                 "Addresses DNS returned that no running Swarm task currently has -- a stale/cached DNS answer pointing at a task that no longer exists.")]
-        [property: ListColumn(Order = 70, Title = "Only In DNS")]
+        [property: ListColumn(Sortable = false, Order = 70, Title = "Only In DNS")]
         string AddressesOnlyInDns,
         [property: Key(6)] [property:
             Description(
                 "Addresses a running Swarm task currently has that DNS did not return -- a newly-scheduled task the DNS layer has not caught up to yet.")]
-        [property: ListColumn(Order = 80, Title = "Only In Swarm")]
+        [property: ListColumn(Sortable = false, Order = 80, Title = "Only In Swarm")]
         string AddressesOnlyInSwarm,
         [property: Key(7)] [property:
             Description(

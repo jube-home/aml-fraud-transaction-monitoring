@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.ApplicationLogEntry;
 using Jube.Service.Exceptions.ApplicationLogEntry;
 using Jube.Service.Reactivity;
@@ -345,7 +346,7 @@ namespace Jube.Test.Service.ApplicationLogEntry
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var loggerName = $"{DatabaseFixture.Prefix}Some.Class{Guid.NewGuid():N}";
@@ -354,14 +355,14 @@ namespace Jube.Test.Service.ApplicationLogEntry
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var result = await service.ListAsync(search: loggerName, sortField: "level",
+            var act = () => service.ListAsync(search: loggerName, sortField: "level",
                 sortDirection: "banana");
 
-            result.Rows.Select(r => r.Level).Should().Equal("WARN", "ERROR");
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var loggerName = $"{DatabaseFixture.Prefix}Some.Class{Guid.NewGuid():N}";
@@ -372,11 +373,9 @@ namespace Jube.Test.Service.ApplicationLogEntry
             await CreateEntryAsync(dbContext, "ERROR", loggerName, "second message", DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: loggerName, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: loggerName, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.LoggerName == loggerName).ToList();
-            mine[0].Message.Should().Be("second message");
-            mine[1].Message.Should().Be("first message");
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

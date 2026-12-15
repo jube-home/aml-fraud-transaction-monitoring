@@ -286,6 +286,23 @@ namespace Jube.Test.Service.Repository.SanctionEntrySource
         }
 
         [Fact]
+        public async Task AnUploadWhoseFileNameCarriesANulCharacterIsQueuedUnderTheNameWithoutItAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var sourceId = await CreateSourceAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
+            var (stream, length) = BuildCsv("Name,Reference\r\nRobert Mugabe,REF001\r\n");
+
+            await using (stream)
+            {
+                var queued = await service.ImportAsync(stream, length, sourceId, "sd\0n.csv\0");
+
+                queued!.StatusId.Should().Be((int)SanctionEntryImportStatus.Pending);
+                queued.FileName.Should().Be("sdn.csv");
+            }
+        }
+
+        [Fact]
         public async Task ImportInsertsEntryAndRecordsSuccessfulImportRowAsync()
         {
             await using var dbContext = fx.GetDbContext();

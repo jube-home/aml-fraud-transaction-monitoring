@@ -18,6 +18,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using FluentAssertions;
 using Jube.Test.DefaultTemplates.Provision.Support;
+using Jube.Test.Infrastructure;
 using Xunit;
 
 namespace Jube.Test.DefaultTemplates.Docs
@@ -86,7 +87,7 @@ namespace Jube.Test.DefaultTemplates.Docs
         [Fact]
         public void ThePermissionTableListsNinetyThreeToNinetySixWithTheNamesTheMigrationSeeds()
         {
-            var page = DefaultReportsPage();
+            var page = MarkdownText.Unpadded(DefaultReportsPage());
             var source = Read("Jube.Migrations", "Branches", "VueVapor", "Helpers", "PermissionData.cs");
 
             foreach (var id in new[] { 93, 94, 95, 96 })

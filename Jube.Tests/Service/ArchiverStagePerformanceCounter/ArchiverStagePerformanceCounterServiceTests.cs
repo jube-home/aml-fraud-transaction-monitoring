@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers.Exceptions;
 using Jube.Dto.Options;
 using System;
 using System.Collections.Generic;
@@ -364,7 +365,7 @@ namespace Jube.Test.Service.ArchiverStagePerformanceCounter
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
@@ -373,14 +374,13 @@ namespace Jube.Test.Service.ArchiverStagePerformanceCounter
             await CreateCounterAsync(dbContext, modelGuid, ArchiverStage.RdbmsArchiveWrite, 2000, 1);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(sortField: "totalMicroseconds", sortDirection: "banana");
+            var act = () => service.ListAsync(sortField: "totalMicroseconds", sortDirection: "banana");
 
-            var mine = result.Rows.Where(r => r.EntityAnalysisModelGuid == modelGuid).ToList();
-            mine.Select(r => r.TotalMicroseconds).Should().Equal(2000, 1000);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
@@ -389,11 +389,9 @@ namespace Jube.Test.Service.ArchiverStagePerformanceCounter
             await CreateCounterAsync(dbContext, modelGuid, ArchiverStage.RdbmsArchiveWrite, 2000, 1);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(sortField: "notARealColumn");
+            var act = () => service.ListAsync(sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.EntityAnalysisModelGuid == modelGuid).ToList();
-            mine[0].StageName.Should().Be("RdbmsArchiveWrite");
-            mine[1].StageName.Should().Be("BuildArchiveJson");
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

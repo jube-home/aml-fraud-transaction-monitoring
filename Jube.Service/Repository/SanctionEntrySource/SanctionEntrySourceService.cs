@@ -383,6 +383,13 @@ namespace Jube.Service.Repository.SanctionEntrySource
             }
         }
 
+        private static string? StorableFileName(string? fileName)
+        {
+            var storable = fileName?.Replace("\0", string.Empty);
+
+            return storable is { Length: > MaximumFileNameLength } ? storable[..MaximumFileNameLength] : storable;
+        }
+
         public async Task<SanctionEntryImportDto?> ImportAsync(Stream? file, long fileLength,
             int sanctionEntrySourceId, string? fileName = null, CancellationToken token = default)
         {
@@ -494,9 +501,7 @@ namespace Jube.Service.Repository.SanctionEntrySource
                     SanctionEntrySourceId = sanctionEntrySource.Id,
                     Guid = Guid.NewGuid(),
                     StatusId = (short)SanctionEntryImportStatus.Pending,
-                    FileName = fileName is { Length: > MaximumFileNameLength }
-                        ? fileName[..MaximumFileNameLength]
-                        : fileName,
+                    FileName = StorableFileName(fileName),
                     CreatedUser = userName,
                     CreatedDate = DateTime.UtcNow
                 }, token).ConfigureAwait(false);

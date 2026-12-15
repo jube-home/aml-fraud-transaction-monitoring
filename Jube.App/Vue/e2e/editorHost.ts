@@ -11,7 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import { expect, type Page } from '@playwright/test'
-import { formField, identityGroup, modelOf, nameListColumn, stubFormModels } from './formModels'
+import {
+  formField,
+  identityGroup,
+  modelOf,
+  nameListColumn,
+  stubFormModels,
+  type ModelField,
+} from './formModels'
 
 export type HostEditor = 'rule' | 'case' | 'exhaustive' | 'datasource' | 'caseSql' | 'caseTemplate'
 
@@ -30,7 +37,7 @@ export interface Sent {
 const claimed = (name: string, editor: string, type = 'string', order = 50) =>
   formField({ name, label: name, type, order, editor })
 
-const editorFields: Record<HostEditor, unknown[]> = {
+const editorFields: Record<HostEditor, ModelField[]> = {
   rule: [
     claimed('functionScript', 'ruleBuilder'),
     claimed('builderText', 'ruleBuilder', 'string', 51),

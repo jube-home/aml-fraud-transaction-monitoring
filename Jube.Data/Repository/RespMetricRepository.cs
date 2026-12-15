@@ -185,7 +185,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<RespMetric> ApplySort(IQueryable<RespMetric> query, string sortField,
             string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -213,7 +213,8 @@ namespace Jube.Data.Repository
                 "lastAofRewriteDate" => query.OrderByField(o => o.LastAofRewriteDate, descending),
                 "lastBgSaveDate" => query.OrderByField(o => o.LastBgSaveDate, descending),
                 "createdDate" => query.OrderByField(o => o.CreatedDate, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

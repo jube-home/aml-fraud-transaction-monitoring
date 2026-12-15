@@ -20,6 +20,7 @@ using Jube.Process.Abstractions.Models;
 using Jube.Process.Guard;
 using Jube.Service.Process.Library;
 using Jube.Service.Process.Tools;
+using Jube.Test.Infrastructure;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -109,7 +110,7 @@ namespace Jube.Test.Process
                 var end = guide.IndexOf(LibraryStepsTable.EndMarker, start, StringComparison.Ordinal) + LibraryStepsTable.EndMarker.Length;
                 var actual = guide[start..end];
 
-                if (actual == expected)
+                if (MarkdownText.Unpadded(actual) == MarkdownText.Unpadded(expected))
                 {
                     continue;
                 }

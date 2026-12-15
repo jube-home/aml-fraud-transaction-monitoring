@@ -75,6 +75,29 @@ describe('grid state', () => {
     })
   })
 
+  it('asks the server for a sort only by a column the list sorts by, and for its own sort otherwise', () => {
+    const listed = model({
+      snapshot: true,
+      timeField: null,
+      columns: [
+        column({ field: 'instance' }),
+        column({ field: 'average', sortable: false, numerator: 'total', denominator: 'count' }),
+      ],
+    })
+    const sorted = (field: string) =>
+      requestParams(listed, { ...defaultState(listed), sort: { field, dir: 'asc' } })
+
+    expect(sorted('instance')).toEqual({ sortField: 'instance', sortDirection: 'asc' })
+    expect(sorted('average')).toEqual({ sortField: 'createdDate', sortDirection: 'desc' })
+    expect(sorted('unknown')).toEqual({ sortField: 'createdDate', sortDirection: 'desc' })
+    expect(
+      requestParams(
+        { ...listed, sortField: '' },
+        { ...defaultState(listed), sort: { field: 'average', dir: 'asc' } },
+      ),
+    ).toEqual({})
+  })
+
   it('leaves out empty filters, an empty search, and the window and limit of a snapshot', () => {
     const snapshot = model({ snapshot: true, timeField: null })
 

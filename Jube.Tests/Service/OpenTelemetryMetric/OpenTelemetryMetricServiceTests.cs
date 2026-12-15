@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.Exceptions.OpenTelemetryMetric;
 using Jube.Service.OpenTelemetryMetric;
 using Jube.Service.Reactivity;
@@ -320,7 +321,7 @@ namespace Jube.Test.Service.OpenTelemetryMetric
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var metricName = $"{DatabaseFixture.Prefix}Metric{Guid.NewGuid():N}";
@@ -328,13 +329,13 @@ namespace Jube.Test.Service.OpenTelemetryMetric
             await CreateEntryAsync(dbContext, metricName, "stage=Gateway", sum: 2000);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: metricName, sortField: "sum", sortDirection: "banana");
+            var act = () => service.ListAsync(search: metricName, sortField: "sum", sortDirection: "banana");
 
-            result.Rows.Select(r => r.Sum).Should().Equal(2000, 1000);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var metricName = $"{DatabaseFixture.Prefix}Metric{Guid.NewGuid():N}";
@@ -345,11 +346,9 @@ namespace Jube.Test.Service.OpenTelemetryMetric
             await CreateEntryAsync(dbContext, metricName, "stage=Activation", DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: metricName, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: metricName, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.MetricName == metricName).ToList();
-            mine[0].Tags.Should().Be("stage=Activation");
-            mine[1].Tags.Should().Be("stage=Gateway");
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

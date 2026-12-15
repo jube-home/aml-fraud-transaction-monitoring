@@ -75,6 +75,7 @@ namespace Jube.Dto.PostgresActivity
         [property:
             Description(
                 "Process ids of the other backends currently blocking this one (from pg_blocking_pids()) -- empty when not blocked. This is the actual 'who is blocking whom' answer, not just 'this one is waiting'.")]
+        [property: ListColumn(Sortable = false)]
         int[] BlockedByPids,
         [property: Key(10)]
         [property: Description("UTC timestamp this backend's connection was established.")]

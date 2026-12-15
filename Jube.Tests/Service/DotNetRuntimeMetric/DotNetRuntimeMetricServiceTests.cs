@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.DotNetRuntimeMetric;
 using Jube.Service.Exceptions.DotNetRuntimeMetric;
 using Jube.Service.Reactivity;
@@ -285,7 +286,7 @@ namespace Jube.Test.Service.DotNetRuntimeMetric
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var instance = $"{DatabaseFixture.Prefix}Instance{Guid.NewGuid():N}";
@@ -294,14 +295,14 @@ namespace Jube.Test.Service.DotNetRuntimeMetric
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            var result = await service.ListAsync(search: instance, sortField: "heapSizeBytes",
+            var act = () => service.ListAsync(search: instance, sortField: "heapSizeBytes",
                 sortDirection: "banana");
 
-            result.Rows.Select(r => r.HeapSizeBytes).Should().Equal(2000, 1000);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var instance = $"{DatabaseFixture.Prefix}Instance{Guid.NewGuid():N}";
@@ -309,11 +310,9 @@ namespace Jube.Test.Service.DotNetRuntimeMetric
             await CreateSampleAsync(dbContext, instance, 8, DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: instance, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: instance, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.Instance == instance).ToList();
-            mine[0].ProcessorCount.Should().Be(8);
-            mine[1].ProcessorCount.Should().Be(4);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

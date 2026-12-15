@@ -103,7 +103,7 @@ namespace Jube.Service.Query.GridModel
                     Format = FormatName(list?.Format ?? GridFormat.Default, clientType),
                     Unit = list?.Unit,
                     Order = list is { Order: > 0 } ? list.Order : (index + 1) * 10,
-                    Sortable = list?.Sortable ?? true,
+                    Sortable = list is not { Hidden: true } && (list?.Sortable ?? true),
                     Hidden = list?.Hidden ?? false
                 });
 
@@ -201,6 +201,7 @@ namespace Jube.Service.Query.GridModel
                     Format = FormatName(ratio.Format, "number"),
                     Unit = ratio.Unit,
                     Order = ratio.Order > 0 ? ratio.Order : (properties.Count + 1) * 10,
+                    Sortable = false,
                     Numerator = numerator,
                     Denominator = denominator
                 });

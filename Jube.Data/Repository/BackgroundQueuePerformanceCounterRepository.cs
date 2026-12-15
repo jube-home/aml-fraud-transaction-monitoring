@@ -115,7 +115,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<BackgroundQueuePerformanceCounter> ApplySort(IQueryable<BackgroundQueuePerformanceCounter> query,
             string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -128,7 +128,8 @@ namespace Jube.Data.Repository
                 "dequeued" => query.OrderByField(o => o.Dequeued, descending),
                 "dropped" => query.OrderByField(o => o.Dropped, descending),
                 "oldestMilliseconds" => query.OrderByField(o => o.OldestMilliseconds, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

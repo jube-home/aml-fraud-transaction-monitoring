@@ -51,7 +51,7 @@ performance counter in the Engine family of the Performance page. The endpoint a
 | stageId                  | An exact match on the stage, as numbered in the table above.                                                                                                                                                       |
 | take                     | The maximum number of rows returned, clamped to 100000.                                                                                                                                                            |
 | samplePercentage         | From 0 to 100, clamped, for the purposes of an agent drawing an unbiased baseline sample.                                                                                                                          |
-| sortField, sortDirection | Any column the grid displays. `sortDirection` is case-insensitive, `asc` being ascending and anything else, including omitted, descending. An unrecognised or omitted `sortField` falls back to most-recent-first. |
+| sortField, sortDirection | Any column the grid sorts by. `sortDirection` is `asc` or `desc` in any case, and descending when omitted. An omitted `sortField` gives most-recent-first. A `sortField` that is not a column the list sorts by, or a `sortDirection` that is neither `asc` nor `desc`, is refused with 400 and a message naming the parameter. |
 
 The response is an envelope of the form `{ rows, total, statistics }`, where `rows` respects `take`, `total` is the full
 filtered count regardless of `take`, and `statistics` (Min, Max, Mean, Median and StandardDeviation plus a 10-bucket

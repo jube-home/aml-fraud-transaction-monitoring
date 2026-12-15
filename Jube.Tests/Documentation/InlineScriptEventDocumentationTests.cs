@@ -63,7 +63,7 @@ namespace Jube.Test.Documentation
         [Fact]
         public void EveryEventHasASectionAndARowInTheTableOfEvents()
         {
-            var page = Page();
+            var page = MarkdownText.Unpadded(Page());
 
             var attributes = typeof(InlineScriptEventAttribute).Assembly.GetTypes()
                 .Where(t => !t.IsAbstract && typeof(InlineScriptEventAttribute).IsAssignableFrom(t))
@@ -82,7 +82,7 @@ namespace Jube.Test.Documentation
         [Fact]
         public void ThePhasesGivenForEachEventAreThePhasesTheEngineRaises()
         {
-            var page = Page();
+            var page = MarkdownText.Unpadded(Page());
 
             foreach (var (kind, descriptor) in InlineScriptEventCatalogue.All)
             {

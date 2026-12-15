@@ -35,7 +35,7 @@ namespace Jube.Dto.DockerContainerMetric
         [property: GridTimeRange]
         DateTime OccurredDate,
         [property: Key(2)] [property: Description("The full Docker container id.")]
-        [property: ListColumn(Order = 220)]
+        [property: ListColumn(Sortable = false, Order = 220)]
         string ContainerId,
         [property: Key(3)] [property: Description("The container's name (leading slash stripped).")]
         [property: ListColumn(Order = 20)]
@@ -54,13 +54,13 @@ namespace Jube.Dto.DockerContainerMetric
         [property: ListColumn(Order = 70, Format = GridFormat.Integer)]
         int RestartCount,
         [property: Key(8)] [property: Description("Whether the container's last exit was due to an out-of-memory kill.")]
-        [property: ListColumn(Order = 80)]
+        [property: ListColumn(Sortable = false, Order = 80)]
         bool OomKilled,
         [property: Key(9)] [property: Description("The container's last exit code.")]
         [property: ListColumn(Order = 90, Format = GridFormat.Integer)]
         int ExitCode,
         [property: Key(10)] [property: Description("UTC timestamp the container was last started, if it has ever been started.")]
-        [property: ListColumn(Order = 210)]
+        [property: ListColumn(Sortable = false, Order = 210)]
         DateTime? StartedAt,
         [property: Key(11)] [property:
             Description(

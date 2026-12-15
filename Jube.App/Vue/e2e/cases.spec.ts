@@ -954,7 +954,11 @@ const stuckLocks = [
 
 async function stubFormatting(page: Page) {
   await page.route(/\/api\/CaseKeyJournal\/Rows$/, (route) => {
-    const body = journalRows('payload')
+    const body: {
+      rows: Record<string, unknown>[]
+      meta: Record<string, unknown>
+      columns: Record<string, unknown>[]
+    } = journalRows('payload')
 
     body.rows[1] = {
       ...body.rows[1]!,
@@ -986,7 +990,11 @@ async function stubLocation(page: Page, calls?: URLSearchParams[]) {
 
     calls?.push(params)
 
-    const body = journalRows('payload')
+    const body: {
+      rows: Record<string, unknown>[]
+      meta: Record<string, unknown>
+      columns: Record<string, unknown>[]
+    } = journalRows('payload')
 
     body.meta = {
       ...body.meta,

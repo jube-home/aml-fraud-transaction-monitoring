@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.Exceptions.PatroniMemberStatus;
 using Jube.Service.PatroniMemberStatus;
 using Jube.Service.Reactivity;
@@ -292,7 +293,7 @@ namespace Jube.Test.Service.PatroniMemberStatus
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var name = $"{DatabaseFixture.Prefix}Node{Guid.NewGuid():N}";
@@ -300,25 +301,23 @@ namespace Jube.Test.Service.PatroniMemberStatus
             await CreateEntryAsync(dbContext, name, lagBytes: 2000);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: name, sortField: "lagBytes", sortDirection: "banana");
+            var act = () => service.ListAsync(search: name, sortField: "lagBytes", sortDirection: "banana");
 
-            result.Rows.Select(r => r.LagBytes).Should().Equal(2000, 1000);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var name = $"{DatabaseFixture.Prefix}Node{Guid.NewGuid():N}";
-            var firstId = await CreateEntryAsync(dbContext, name, DateTime.UtcNow.AddMinutes(-30));
-            var secondId = await CreateEntryAsync(dbContext, name, DateTime.UtcNow);
+            await CreateEntryAsync(dbContext, name, DateTime.UtcNow.AddMinutes(-30));
+            await CreateEntryAsync(dbContext, name, DateTime.UtcNow);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: name, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: name, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.Id == firstId || r.Id == secondId).ToList();
-            mine[0].Id.Should().Be(secondId);
-            mine[1].Id.Should().Be(firstId);
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

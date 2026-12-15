@@ -32,6 +32,8 @@ namespace Jube.App.Middlewares
             "/api/Invoke/EntityAnalysisModel/Callback", "/api/Session/Extend"
         ];
 
+        private const int MaximumSortNameLength = 128;
+
         private static readonly string[] rewriteHeaders = ["X-Original-URL", "X-Rewrite-URL"];
 
         public async Task InvokeAsync(HttpContext context)
@@ -56,7 +58,8 @@ namespace Jube.App.Middlewares
 
             if (ContainsNul(request.QueryString.Value) || ContainsNul(request.Path.Value)
                                                        || rewriteHeaders.Any(name =>
-                                                           RedirectsToAnotherApiPath(request, name)))
+                                                           RedirectsToAnotherApiPath(request, name))
+                                                       || (api && HasMalformedSort(request.Query)))
             {
                 context.Response.StatusCode = StatusCodes.Status400BadRequest;
 
@@ -291,6 +294,19 @@ namespace Jube.App.Middlewares
             return Code.ClientShellPath.NamesApi(target)
                    && !string.Equals(target, request.PathBase.Add(request.Path).Value,
                        StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool HasMalformedSort(IQueryCollection query)
+        {
+            return query["sortField"].Any(field => !IsSortName(field))
+                   || query["sortDirection"].Any(direction => !IsSortName(direction));
+        }
+
+        private static bool IsSortName(string name)
+        {
+            return string.IsNullOrEmpty(name)
+                   || (name.Length <= MaximumSortNameLength && char.IsAsciiLetter(name[0])
+                                                            && name.All(c => char.IsAsciiLetterOrDigit(c) || c == '_'));
         }
 
         private static bool ContainsNul(string value)

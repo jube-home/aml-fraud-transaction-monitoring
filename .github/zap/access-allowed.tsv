@@ -16,11 +16,11 @@ restricted	POST	/api/Authentication/Logout	Any signed-in user may sign out
 restricted	GET	/api/Me	Any signed-in user may read its own name, tenant and permissions (here: none)
 restricted	GET	/api/Session/Extend	Any signed-in user may extend its own session
 restricted	GET	/api/AntiforgeryToken	Any signed-in user needs an antiforgery token for its own uploads
-restricted	GET	/api/UserNotification/	Any signed-in user may read its own notifications
+restricted	GET	/api/UserNotification	Any signed-in user may read its own notifications
 restricted	GET	/api/ServiceChange/Stream	Any signed-in user may hold the change stream, which is scoped to its own tenant (ServiceChangeStreamAuthorizationService)
-restricted	GET	/api/FormModel/	The client protocol: the shape of the forms, no row of any tenant
-restricted	GET	/api/GridModel/	The client protocol: the shape of the grids, no row of any tenant
-restricted	GET	/api/WireSchema/	The client protocol: the wire types, no row of any tenant
+restricted	GET	/api/FormModel	The client protocol: the shape of the forms, no row of any tenant
+restricted	GET	/api/GridModel	The client protocol: the shape of the grids, no row of any tenant
+restricted	GET	/api/WireSchema	The client protocol: the wire types, no row of any tenant
 restricted	GET	/api/QueryBuilder/Operators	The operator list of the query builder, a constant
 restricted	PUT	/api/UserNotification/ReadAll	Any signed-in user may mark its own notifications read
 restricted	PUT	/api/UserNotification/Read/{guid}	Any signed-in user may mark one of its own notifications read; the row is looked up by the signed-in user, so another user's guid is not found

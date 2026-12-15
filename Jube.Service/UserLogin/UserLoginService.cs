@@ -130,10 +130,10 @@ namespace Jube.Service.UserLogin
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row -- e.g. 10 returns roughly a random one-tenth of matching rows, not the newest tenth. Omit for the normal most-recent-first behaviour.")]
             double? samplePercentage = null,
             [Description(
-                "Column to sort by: createdDate, createdUser, failed, authenticationTypeId, failureTypeId, failureMessage, remoteIp, localIp or userAgent. Unrecognised or omitted falls back to Id descending.")]
+                "Column to sort by: createdDate, createdUser, failed, authenticationTypeId, failureTypeId, failureMessage, remoteIp, localIp or userAgent. Omitted sorts by Id descending, and a name that is not one of these is refused.")]
             string? sortField = null,
             [Description(
-                "Sort direction, case-insensitive: 'asc' for ascending, anything else (including omitted) for descending.")]
+                "Sort direction, case-insensitive: 'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {

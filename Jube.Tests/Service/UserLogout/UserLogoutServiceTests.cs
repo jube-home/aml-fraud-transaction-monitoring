@@ -19,6 +19,7 @@ using System.Reflection;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.Agent.Models;
 using Jube.Service.Agent.ServiceToolCatalogue;
 using Jube.Service.Exceptions.UserLogout;
@@ -420,7 +421,7 @@ namespace Jube.Test.Service.UserLogout
         }
 
         [Fact]
-        public async Task ListWithGarbageSortDirectionFallsBackToDescendingAsync()
+        public async Task ListWithGarbageSortDirectionIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var prefix = $"{DatabaseFixture.Prefix}Sort{Guid.NewGuid():N}";
@@ -430,10 +431,10 @@ namespace Jube.Test.Service.UserLogout
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var result = await service.ListAsync(search: prefix, sortField: "createdUser",
+            var act = () => service.ListAsync(search: prefix, sortField: "createdUser",
                 sortDirection: "garbage");
 
-            result.Rows.Select(r => r.CreatedUser).Should().BeInDescendingOrder();
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Theory]
@@ -465,7 +466,7 @@ namespace Jube.Test.Service.UserLogout
         }
 
         [Fact]
-        public async Task ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync()
+        public async Task ListWithUnrecognisedSortFieldIsRefusedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var user = NewUser();
@@ -476,11 +477,9 @@ namespace Jube.Test.Service.UserLogout
             await CreateSampleAsync(dbContext, user, tenant, createdDate: newer);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
-            var result = await service.ListAsync(search: user, sortField: "notARealColumn");
+            var act = () => service.ListAsync(search: user, sortField: "notARealColumn");
 
-            var mine = result.Rows.Where(r => r.CreatedUser == user).ToList();
-            mine[0].CreatedDate.Should().BeCloseTo(newer, TimeSpan.FromSeconds(1));
-            mine[1].CreatedDate.Should().BeCloseTo(older, TimeSpan.FromSeconds(1));
+            await act.Should().ThrowAsync<SortNotRecognisedException>();
         }
 
         [Fact]

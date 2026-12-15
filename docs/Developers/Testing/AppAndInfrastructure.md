@@ -62,6 +62,24 @@ validations and the web application firewall.
 | `AWindowOutsideOneToSixtyMinutesIsRefused`                   | Theory | A window outside one to sixty minutes is refused.                     |
 | `KnownFamiliesAreAcceptedAndUnknownOrRepeatedOnesAreRefused` | Fact   | Known families are accepted and unknown or repeated ones are refused. |
 
+### CanonicalPathDocumentFilterTests
+
+`Jube.Test.App.Code.CanonicalPathDocumentFilterTests` — 2 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `APathPublishedWithATrailingSlashIsPublishedWithoutItAndEveryOtherPathIsLeftAsItIs` | Fact | A path of the OpenAPI document that ends in a slash is published without it; a path with a parameter and the root are left as they are. |
+| `APathPublishedBothWaysKeepsTheOperationsOfBothUnderTheOneWithoutTheSlash` | Fact | A path published with and without the slash becomes one path holding the operations of both. |
+
+### SortParameterOperationFilterTests
+
+`Jube.Test.App.Code.SortParameterOperationFilterTests` — 2 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheSortOfAListIsPublishedAsTheColumnsItsGridSortsByWithTheDefaultFirstAndTheTwoDirections` | Fact | The OpenAPI document gives the sortField of a list as the columns its grid sorts by, the default first, and sortDirection as desc and asc, each with its first value as the example; other parameters are left alone. |
+| `APathThatIsNotTheListOfAGridKeepsItsSortFieldFreeAndStillPublishesTheTwoDirections` | Fact | A path with no grid keeps a free sortField with no example and still publishes the two directions. |
+
 ### WafAttackFlushServiceTests
 
 `Jube.Test.App.Code.WafAttackFlushServiceTests` — 2 tests. Category: Service. Collection: Database.
@@ -835,8 +853,7 @@ EvalExpressionRegistry.
 
 ### EntityAnalysisModelHttpAdaptationTests
 
-`Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.EntityAnalysisModelHttpAdaptationTests` — 12
-tests. Category: Unit. Collection: WallClock. Each test serves a canned response from a loopback socket.
+`Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.EntityAnalysisModelHttpAdaptationTests` — 12 tests. Category: Unit. Collection: WallClock. Each test serves a canned response from a loopback socket.
 
 | Test                                                                          | Kind   | Verifies                                                                            |
 |-------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------|

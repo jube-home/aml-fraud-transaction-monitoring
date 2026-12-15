@@ -60,7 +60,7 @@ export const test = base.extend({
     await stubWireSchema(page)
     await stubChartingStylesheet(page)
 
-    page.route = (async (url, handler, options) => {
+    page.route = (async (...[url, handler, options]: Parameters<Page['route']>) => {
       await route(url, handler, options)
 
       if (typeof url !== 'string') {
@@ -69,7 +69,7 @@ export const test = base.extend({
         await stubWireSchema(page)
         await stubChartingStylesheet(page)
       }
-    }) as Page['route']
+    }) as unknown as Page['route']
 
     const unrouteAll = page.unrouteAll.bind(page)
 

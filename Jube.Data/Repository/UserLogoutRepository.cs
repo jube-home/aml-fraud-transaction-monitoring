@@ -105,7 +105,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<UserLogout> ApplySort(IQueryable<UserLogout> query, string sortField,
             string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -119,7 +119,8 @@ namespace Jube.Data.Repository
                 "cutByUser" => query.OrderByField(o => o.CutByUser, descending),
                 "message" => query.OrderByField(o => o.Message, descending),
                 "createdDate" => query.OrderByField(o => o.CreatedDate, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

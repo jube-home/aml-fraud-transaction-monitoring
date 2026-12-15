@@ -27,6 +27,7 @@ using Jube.Service.Process.Library;
 using Jube.Service.Process.Library.Models;
 using Jube.Service.Process.Tools;
 using Jube.Service.Process.Tools.Models;
+using Jube.Test.Infrastructure;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
@@ -275,7 +276,7 @@ namespace Jube.Test.Process
                               + LibraryStepsTable.EndMarker.Length;
                     var actual = page[start..end];
 
-                    if (actual == expected)
+                    if (MarkdownText.Unpadded(actual) == MarkdownText.Unpadded(expected))
                     {
                         continue;
                     }
@@ -344,7 +345,7 @@ namespace Jube.Test.Process
             List<string> missing =
             [
                 .. ProcessScenarioCatalogue.All
-                    .SelectMany(scenario => BoldLabelRegex().Matches(Page(scenario.Slug))
+                    .SelectMany(scenario => BoldLabelRegex().Matches(MarkdownText.Unwrapped(Page(scenario.Slug)))
                         .Select(match => (scenario.Slug, Label: match.Groups[1].Value)))
                     .Where(w => !values.Contains(w.Label) && !prefixes.Contains(w.Label))
                     .Select(s => $"{s.Slug}: {s.Label}")

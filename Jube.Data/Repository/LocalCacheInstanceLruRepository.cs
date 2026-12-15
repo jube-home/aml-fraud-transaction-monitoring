@@ -158,7 +158,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<LocalCacheInstanceLruRow> ApplySort(IQueryable<LocalCacheInstanceLruRow> query,
             string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -176,7 +176,8 @@ namespace Jube.Data.Repository
                 "evictionCount" => query.OrderByField(o => o.EvictionCount, descending),
                 "updateBytes" => query.OrderByField(o => o.UpdateBytes, descending),
                 "updateCount" => query.OrderByField(o => o.UpdateCount, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

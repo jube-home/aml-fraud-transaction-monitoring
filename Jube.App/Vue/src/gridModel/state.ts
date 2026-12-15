@@ -24,12 +24,26 @@ export function defaultState(model: GridModel, now: Date = new Date()): GridStat
   }
 }
 
+function serverSort(model: GridModel, state: GridState): GridState['sort'] {
+  const sort = state.sort
+
+  if (!sort) return undefined
+
+  const offered = model.columns.some((column) => column.field === sort.field && column.sortable)
+
+  if (offered || sort.field === model.sortField) return sort
+
+  return model.sortField ? { field: model.sortField, dir: model.sortDirection } : undefined
+}
+
 export function requestParams(model: GridModel, state: GridState): Record<string, string | number> {
   const params: Record<string, string | number> = {}
 
-  if (state.sort) {
-    params.sortField = state.sort.field
-    params.sortDirection = state.sort.dir
+  const sort = serverSort(model, state)
+
+  if (sort) {
+    params.sortField = sort.field
+    params.sortDirection = sort.dir
   }
 
   if (!model.snapshot) {

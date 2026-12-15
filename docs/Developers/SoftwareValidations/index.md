@@ -628,8 +628,8 @@ against the area's own baseline plus six seconds, comfortably under the eight-se
 a wide multiplier would be capable of stepping over a genuine finding.
 
 A bound is only meaningful where the request's own cost is bounded, so a sweep whose subject is parameter handling sends
-`take=5`. The observability sort, search and identifier-filter sweeps assert that an unrecognised sort field falls back
-to ordering by identifier and that a hostile value is never concatenated into a statement, neither of which needs the
+`take=5`. The observability sort, search and identifier-filter sweeps assert that a sort field that is not a column of
+the list is refused and that a hostile value is never concatenated into a statement, neither of which needs the
 hundred thousand row default; response size and clamping are proved where they belong, in the paging test that
 deliberately asks for a hundred thousand rows, the widest date range and a burst.
 

@@ -76,36 +76,11 @@ namespace Jube.Service.Query.Graph.Jobs
             return new GraphCommunityResult(tenants.Count, nodes, communities, skipped, failure);
         }
 
-        public async Task<(int Nodes, int Communities)> RunTenantAsync(DbContext dbContext, int tenant,
+        public Task<(int Nodes, int Communities)> RunTenantAsync(DbContext dbContext, int tenant,
             CancellationToken token = default)
         {
-            var ownsTransaction = dbContext.Transaction == null;
-
-            if (ownsTransaction)
-            {
-                await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
-            }
-
-            try
-            {
-                var outcome = await RecomputeTenantAsync(dbContext, tenant, token).ConfigureAwait(false);
-
-                if (ownsTransaction)
-                {
-                    await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
-                }
-
-                return outcome;
-            }
-            catch
-            {
-                if (ownsTransaction)
-                {
-                    await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
-                }
-
-                throw;
-            }
+            return GraphAlgorithmSupport.WithTenantWriterLockAsync(dbContext, tenant,
+                () => RecomputeTenantAsync(dbContext, tenant, token), token);
         }
 
         internal static double Density(int inside, int size)

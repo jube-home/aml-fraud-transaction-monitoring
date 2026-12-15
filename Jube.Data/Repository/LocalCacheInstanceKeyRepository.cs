@@ -147,7 +147,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<LocalCacheInstanceKeyRow> ApplySort(IQueryable<LocalCacheInstanceKeyRow> query,
             string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -163,7 +163,8 @@ namespace Jube.Data.Repository
                 "hashRemoveSubscription" => query.OrderByField(o => o.HashRemoveSubscription, descending),
                 "hashRemoveSubscriptionMiss" => query.OrderByField(o => o.HashRemoveSubscriptionMiss, descending),
                 "dualMiss" => query.OrderByField(o => o.DualMiss, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
     }

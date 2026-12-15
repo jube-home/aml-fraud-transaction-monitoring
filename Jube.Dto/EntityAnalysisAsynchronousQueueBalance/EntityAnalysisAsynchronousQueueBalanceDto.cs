@@ -41,7 +41,7 @@ namespace Jube.Dto.EntityAnalysisAsynchronousQueueBalance
         [property: Key(3)] [property: Description(
             "Always 0 -- carried forward unchanged from the legacy DTO, whose mapping never matched the " +
             "underlying AsynchronousInvoke column name.")]
-        [property: ListColumn(Order = 60, Title = "Asynchronous Model Invoke", Format = GridFormat.Integer)]
+        [property: ListColumn(Sortable = false, Order = 60, Title = "Asynchronous Model Invoke", Format = GridFormat.Integer)]
         int AsynchronousEntityInvoke,
         [property: Key(4)] [property: Description("Count of items queued for asynchronous Case Creation in this interval.")]
         [property: ListColumn(Order = 40, Format = GridFormat.Integer)]

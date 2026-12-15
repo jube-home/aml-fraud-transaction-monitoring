@@ -53,7 +53,7 @@ namespace Jube.Data.Repository
         private static IOrderedQueryable<HttpProcessingCounter> ApplySort(
             IQueryable<HttpProcessingCounter> query, string sortField, string sortDirection)
         {
-            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+            var descending = DynamicOrdering.IsDescending(sortDirection);
 
             return sortField switch
             {
@@ -66,7 +66,8 @@ namespace Jube.Data.Repository
                 "sanction" => query.OrderByField(o => o.Sanction, descending),
                 "exhaustive" => query.OrderByField(o => o.Exhaustive, descending),
                 "all" => query.OrderByField(o => o.All, descending),
-                _ => query.OrderByField(o => o.Id, true)
+                null or "" => query.OrderByField(o => o.Id, true),
+                _ => throw DynamicOrdering.NotAColumn(sortField)
             };
         }
 
