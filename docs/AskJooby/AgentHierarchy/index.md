@@ -28,17 +28,17 @@ operations by kind) that other pages and the website quote, so that a count is r
 
 ## Shape
 
-|                                      |                                                                                                     |
-|--------------------------------------|-----------------------------------------------------------------------------------------------------|
-| tools assigned                       | 1768, over 1396 distinct operations                                                                  |
-| leaf agents                          | 233                                                                                                 |
-| supervisors                          | 42                                                                                                  |
-| leaves attached straight to a domain | 23                                                                                                  |
-| domains                              | 10                                                                                                  |
+|                                      |                                                                                                                                                                                |
+|--------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| tools assigned                       | 1768, over 1396 distinct operations                                                                                                                                            |
+| leaf agents                          | 233                                                                                                                                                                            |
+| supervisors                          | 42                                                                                                                                                                             |
+| leaves attached straight to a domain | 23                                                                                                                                                                             |
+| domains                              | 10                                                                                                                                                                             |
 | delegation hops                      | root → domain → supervisor → leaf is three hops and the web researcher a fourth, so the default `AskJoobyMaxSpawnDepth` (`RunContext.MaxDepth`) is 4; a collapsed slice is two |
-| widest fan-out                       | 10 at the root and 9 below it, counting cross-domain reach; `RunContext.MaxFanOut` caps one spawn call at 8, not the roster |
-| largest toolbox                      | 15                                                                                                  |
-| shared reads                         | 372 assignments, all idempotent and non-destructive; no change is shared                            |
+| widest fan-out                       | 10 at the root and 9 below it, counting cross-domain reach; `RunContext.MaxFanOut` caps one spawn call at 8, not the roster                                                    |
+| largest toolbox                      | 15                                                                                                                                                                             |
+| shared reads                         | 372 assignments, all idempotent and non-destructive; no change is shared                                                                                                       |
 
 ### Cross-domain reach
 
@@ -75,7 +75,8 @@ it holds no change at all.
   the one domain that owns the data behind it.
 - **Semantic Routing Keywords:** (routes everything)
 - **Toolbox (Max 15):** none — routing only
-- **Downstream Dependencies:** access-admin, assistant-admin, calculation-desk, case-analyst, case-workflow-admin, data-analyst,
+- **Downstream Dependencies:** access-admin, assistant-admin, calculation-desk, case-analyst, case-workflow-admin,
+  data-analyst,
   model-admin, model-risk, model-support, platform-ops
 
 ---
@@ -90,7 +91,8 @@ it holds no change at all.
 - **Semantic Routing Keywords:** user, role, permission, tenant, API key, login, logout, entitlement, segregation of
   duties, access
 - **Toolbox (Max 15):** none — routes to 3 supervisors and 2 leaf agents covering 57 tools
-- **Downstream Dependencies:** `access-admin.entitlement`, `access-admin.identity`, `access-admin.tenancy`, `erasure-requests`, `preservation-summary`
+- **Downstream Dependencies:** `access-admin.entitlement`, `access-admin.identity`, `access-admin.tenancy`,
+  `erasure-requests`, `preservation-summary`
 
 #### Entitlement Supervisor
 
@@ -112,12 +114,12 @@ it holds no change at all.
 - **Toolbox (Max 15):**
     * `RoleRegistryList`: Lists Roles visible to the caller's tenant, keyset-paged and capped. _(permissions from
       `RoleRegistryService.ListPermissions`)_
-    * `RoleRegistryFilterFields`: Lists the fields a query builder JSON filter over Role Registrys may use. _(
-      permissions from `RoleRegistryService.ListPermissions`)_
-    * `RoleRegistryFilter`: Returns the Role Registrys matching query builder JSON, keyset-paged and capped. _(
-      permissions from `RoleRegistryService.ListPermissions`)_
-    * `RoleRegistryCount`: Counts the Role Registrys matching query builder JSON, optionally grouped by a field. _(
-      permissions from `RoleRegistryService.ListPermissions`)_
+    * `RoleRegistryFilterFields`: Lists the fields a query builder JSON filter over Role Registrys may use.
+      _(permissions from `RoleRegistryService.ListPermissions`)_
+    * `RoleRegistryFilter`: Returns the Role Registrys matching query builder JSON, keyset-paged and capped.
+      _(permissions from `RoleRegistryService.ListPermissions`)_
+    * `RoleRegistryCount`: Counts the Role Registrys matching query builder JSON, optionally grouped by a field.
+      _(permissions from `RoleRegistryService.ListPermissions`)_
     * `RoleRegistryGet`: Returns a single Role by Id. _(permissions from `RoleRegistryService.RequiredPermissions`)_
     * `RoleRegistryGetByGuid`: Returns a single Role by Id. _(permissions from
       `RoleRegistryService.RequiredPermissions`)_
@@ -146,12 +148,12 @@ it holds no change at all.
 - **Toolbox (Max 15):**
     * `RoleRegistryList`: Lists Roles visible to the caller's tenant, keyset-paged and capped. _(permissions from
       `RoleRegistryService.ListPermissions`)_
-    * `RoleRegistryFilterFields`: Lists the fields a query builder JSON filter over Role Registrys may use. _(
-      permissions from `RoleRegistryService.ListPermissions`)_
-    * `RoleRegistryFilter`: Returns the Role Registrys matching query builder JSON, keyset-paged and capped. _(
-      permissions from `RoleRegistryService.ListPermissions`)_
-    * `RoleRegistryCount`: Counts the Role Registrys matching query builder JSON, optionally grouped by a field. _(
-      permissions from `RoleRegistryService.ListPermissions`)_
+    * `RoleRegistryFilterFields`: Lists the fields a query builder JSON filter over Role Registrys may use.
+      _(permissions from `RoleRegistryService.ListPermissions`)_
+    * `RoleRegistryFilter`: Returns the Role Registrys matching query builder JSON, keyset-paged and capped.
+      _(permissions from `RoleRegistryService.ListPermissions`)_
+    * `RoleRegistryCount`: Counts the Role Registrys matching query builder JSON, optionally grouped by a field.
+      _(permissions from `RoleRegistryService.ListPermissions`)_
     * `RoleRegistryGet`: Returns a single Role by Id. _(permissions from `RoleRegistryService.RequiredPermissions`)_
     * `RoleRegistryGetByGuid`: Returns a single Role by Id. _(permissions from
       `RoleRegistryService.RequiredPermissions`)_
@@ -159,13 +161,23 @@ it holds no change at all.
       `RoleRegistryService.RequiredPermissions`)_
     * `RoleRegistryCreate`: Creates a Role; calling twice creates two. **Write — confirmation required** _(permissions
       from `RoleRegistryService.RequiredPermissions`)_
-    * `RoleRegistryUpdate`: Updates a Role; overwrites, writes a version-audit row. **Write — confirmation required** _(
-      permissions from `RoleRegistryService.RequiredPermissions`)_
+    * `RoleRegistryUpdate`: Updates a Role; overwrites, writes a version-audit row. **Write — confirmation required**
+      _(permissions from `RoleRegistryService.RequiredPermissions`)_
     * `RoleRegistryDelete`: Soft-deletes a Role; reversible only by direct database action. **Write — confirmation
       required** _(permissions from `RoleRegistryService.RequiredPermissions`)_
-    * `DefaultProvisionRoleState`: Returns whether the default security roles with their permissions have been provisioned for the tenant, who did it and when, and what a reset would do: how many are still as shipped, how many a person has changed and how many are missing. Changes nothing. _(permissions from `DefaultProvisionService.RoleStateRequiredPermissions`)_
-    * `DefaultProvisionRoleProvision`: Copies the default security roles with their permissions into the tenant, once. Refused unless the caller holds every permission the default roles carry. A tenant that has already been provisioned cannot be provisioned again and must reset instead. Nothing is removed. **Write — confirmation required** _(permissions from `DefaultProvisionService.RoleRequiredPermissions`)_
-    * `DefaultProvisionRoleReset`: Brings the tenant's provisioned default security roles back to what the platform ships. Each default role gets its default permissions and its default name back, its users stay in it, a locked role is left as it is, a deleted default role is created again, and a role a person created is never touched. Only for a tenant that has already been provisioned. **Write — confirmation required** _(permissions from `DefaultProvisionService.RoleRequiredPermissions`)_
+    * `DefaultProvisionRoleState`: Returns whether the default security roles with their permissions have been
+      provisioned for the tenant, who did it and when, and what a reset would do: how many are still as shipped, how
+      many a person has changed and how many are missing. Changes nothing. _(permissions from
+      `DefaultProvisionService.RoleStateRequiredPermissions`)_
+    * `DefaultProvisionRoleProvision`: Copies the default security roles with their permissions into the tenant, once.
+      Refused unless the caller holds every permission the default roles carry. A tenant that has already been
+      provisioned cannot be provisioned again and must reset instead. Nothing is removed. **Write — confirmation
+      required** _(permissions from `DefaultProvisionService.RoleRequiredPermissions`)_
+    * `DefaultProvisionRoleReset`: Brings the tenant's provisioned default security roles back to what the platform
+      ships. Each default role gets its default permissions and its default name back, its users stay in it, a locked
+      role is left as it is, a deleted default role is created again, and a role a person created is never touched. Only
+      for a tenant that has already been provisioned. **Write — confirmation required** _(permissions from
+      `DefaultProvisionService.RoleRequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Role Registry Permission Inspector (`role-registry-permission-inspector`)
@@ -261,12 +273,12 @@ it holds no change at all.
 - **Toolbox (Max 15):**
     * `UserRegistryList`: Lists user accounts for the caller's tenant, keyset-paged and capped. _(permissions from
       `UserRegistryService.RequiredPermissions`)_
-    * `UserRegistryFilterFields`: Lists the fields a query builder JSON filter over User Registrys may use. _(
-      permissions from `UserRegistryService.RequiredPermissions`)_
-    * `UserRegistryFilter`: Returns the User Registrys matching query builder JSON, keyset-paged and capped. _(
-      permissions from `UserRegistryService.RequiredPermissions`)_
-    * `UserRegistryCount`: Counts the User Registrys matching query builder JSON, optionally grouped by a field. _(
-      permissions from `UserRegistryService.RequiredPermissions`)_
+    * `UserRegistryFilterFields`: Lists the fields a query builder JSON filter over User Registrys may use.
+      _(permissions from `UserRegistryService.RequiredPermissions`)_
+    * `UserRegistryFilter`: Returns the User Registrys matching query builder JSON, keyset-paged and capped.
+      _(permissions from `UserRegistryService.RequiredPermissions`)_
+    * `UserRegistryCount`: Counts the User Registrys matching query builder JSON, optionally grouped by a field.
+      _(permissions from `UserRegistryService.RequiredPermissions`)_
     * `UserRegistryGet`: Returns one user account by id, scoped to the caller's tenant. _(permissions from
       `UserRegistryService.RequiredPermissions`)_
     * `UserRegistryGetByGuid`: Returns one user account by Guid, scoped to the caller's tenant. _(permissions from
@@ -297,12 +309,12 @@ it holds no change at all.
 - **Toolbox (Max 15):**
     * `UserRegistryList`: Lists user accounts for the caller's tenant, keyset-paged and capped. _(permissions from
       `UserRegistryService.RequiredPermissions`)_
-    * `UserRegistryFilterFields`: Lists the fields a query builder JSON filter over User Registrys may use. _(
-      permissions from `UserRegistryService.RequiredPermissions`)_
-    * `UserRegistryFilter`: Returns the User Registrys matching query builder JSON, keyset-paged and capped. _(
-      permissions from `UserRegistryService.RequiredPermissions`)_
-    * `UserRegistryCount`: Counts the User Registrys matching query builder JSON, optionally grouped by a field. _(
-      permissions from `UserRegistryService.RequiredPermissions`)_
+    * `UserRegistryFilterFields`: Lists the fields a query builder JSON filter over User Registrys may use.
+      _(permissions from `UserRegistryService.RequiredPermissions`)_
+    * `UserRegistryFilter`: Returns the User Registrys matching query builder JSON, keyset-paged and capped.
+      _(permissions from `UserRegistryService.RequiredPermissions`)_
+    * `UserRegistryCount`: Counts the User Registrys matching query builder JSON, optionally grouped by a field.
+      _(permissions from `UserRegistryService.RequiredPermissions`)_
     * `UserRegistryGet`: Returns one user account by id, scoped to the caller's tenant. _(permissions from
       `UserRegistryService.RequiredPermissions`)_
     * `UserRegistryGetByGuid`: Returns one user account by Guid, scoped to the caller's tenant. _(permissions from
@@ -328,8 +340,8 @@ it holds no change at all.
 - **Toolbox (Max 15):**
     * `UserInTenantList`: Lists the users allocated to the caller's own tenant, keyset-paged and capped. _(permissions
       from `UserInTenantService.RequiredPermissions`)_
-    * `UserInTenantGetCurrentTenantRegistry`: Returns the caller's own tenant allocation, or nothing if unallocated. _(
-      permissions from `UserInTenantService.RequiredPermissions`)_
+    * `UserInTenantGetCurrentTenantRegistry`: Returns the caller's own tenant allocation, or nothing if unallocated.
+      _(permissions from `UserInTenantService.RequiredPermissions`)_
     * `UserInTenantSwitchTenant`: Switches the caller to a different tenant; restricted to a Landlord caller. **Write —
       confirmation required** _(permissions from `UserInTenantService.RequiredPermissions`)_
     * `UserRegistryApiKeyListByUserRegistryId`: Lists the API keys issued against a UserRegistry, masked to an
@@ -378,7 +390,8 @@ it holds no change at all.
     * `PreservationSummary`: Describes what an export of the caller's tenant would carry, section by section, with
       sizes, including the three large switches (Exhaustive training detail, Exhaustive dataset rows and dataset upload
       content, all on by default and needing Exhaustive), the largest package it will export, and a warning naming any
-      Exhaustive instances that are queued or still training. Nothing is exported. _(permissions from `PreservationService.RequiredPermissions`)_
+      Exhaustive instances that are queued or still training. Nothing is exported. _(permissions from
+      `PreservationService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Tenancy Supervisor
@@ -397,14 +410,14 @@ it holds no change at all.
   for any question about current state.
 - **Semantic Routing Keywords:** tenant, registry, inspector
 - **Toolbox (Max 15):**
-    * `TenantRegistryList`: Lists registered Tenants, Id-ascending, keyset-paged and capped. Landlord-only. _(
-      permissions from `TenantRegistryService.RequiredPermissions`)_
-    * `TenantRegistryFilterFields`: Lists the fields a query builder JSON filter over Tenant Registrys may use. _(
-      permissions from `TenantRegistryService.RequiredPermissions`)_
-    * `TenantRegistryFilter`: Returns the Tenant Registrys matching query builder JSON, keyset-paged and capped. _(
-      permissions from `TenantRegistryService.RequiredPermissions`)_
-    * `TenantRegistryCount`: Counts the Tenant Registrys matching query builder JSON, optionally grouped by a field. _(
-      permissions from `TenantRegistryService.RequiredPermissions`)_
+    * `TenantRegistryList`: Lists registered Tenants, Id-ascending, keyset-paged and capped. Landlord-only.
+      _(permissions from `TenantRegistryService.RequiredPermissions`)_
+    * `TenantRegistryFilterFields`: Lists the fields a query builder JSON filter over Tenant Registrys may use.
+      _(permissions from `TenantRegistryService.RequiredPermissions`)_
+    * `TenantRegistryFilter`: Returns the Tenant Registrys matching query builder JSON, keyset-paged and capped.
+      _(permissions from `TenantRegistryService.RequiredPermissions`)_
+    * `TenantRegistryCount`: Counts the Tenant Registrys matching query builder JSON, optionally grouped by a field.
+      _(permissions from `TenantRegistryService.RequiredPermissions`)_
     * `TenantRegistryGet`: Returns a single Tenant by Id. Landlord-only. _(permissions from
       `TenantRegistryService.RequiredPermissions`)_
     * `TenantRegistryListVersions`: Lists the saved versions of one Tenant, newest first and capped at the newest 200.
@@ -429,14 +442,14 @@ it holds no change at all.
   explicit confirmation and, where the slice is preservation-managed, a pre-change snapshot.
 - **Semantic Routing Keywords:** tenant, registry, author
 - **Toolbox (Max 15):**
-    * `TenantRegistryList`: Lists registered Tenants, Id-ascending, keyset-paged and capped. Landlord-only. _(
-      permissions from `TenantRegistryService.RequiredPermissions`)_
-    * `TenantRegistryFilterFields`: Lists the fields a query builder JSON filter over Tenant Registrys may use. _(
-      permissions from `TenantRegistryService.RequiredPermissions`)_
-    * `TenantRegistryFilter`: Returns the Tenant Registrys matching query builder JSON, keyset-paged and capped. _(
-      permissions from `TenantRegistryService.RequiredPermissions`)_
-    * `TenantRegistryCount`: Counts the Tenant Registrys matching query builder JSON, optionally grouped by a field. _(
-      permissions from `TenantRegistryService.RequiredPermissions`)_
+    * `TenantRegistryList`: Lists registered Tenants, Id-ascending, keyset-paged and capped. Landlord-only.
+      _(permissions from `TenantRegistryService.RequiredPermissions`)_
+    * `TenantRegistryFilterFields`: Lists the fields a query builder JSON filter over Tenant Registrys may use.
+      _(permissions from `TenantRegistryService.RequiredPermissions`)_
+    * `TenantRegistryFilter`: Returns the Tenant Registrys matching query builder JSON, keyset-paged and capped.
+      _(permissions from `TenantRegistryService.RequiredPermissions`)_
+    * `TenantRegistryCount`: Counts the Tenant Registrys matching query builder JSON, optionally grouped by a field.
+      _(permissions from `TenantRegistryService.RequiredPermissions`)_
     * `TenantRegistryGet`: Returns a single Tenant by Id. Landlord-only. _(permissions from
       `TenantRegistryService.RequiredPermissions`)_
     * `TenantRegistryValidate`: Validates a Tenant Registry without saving it and returns every failure. _(permissions
@@ -469,8 +482,8 @@ it holds no change at all.
   stay with one agent. It holds 2 mutating tools, so a confirmation is required before any of them runs.
 - **Semantic Routing Keywords:** ask, jooby, conversation, rag, chunk
 - **Toolbox (Max 15):**
-    * `AskJoobyConversationList`: Lists AskJooby conversations for the caller's tenant, most recently active first. _(
-      permissions from `AskJoobyConversationService.RequiredPermissions`)_
+    * `AskJoobyConversationList`: Lists AskJooby conversations for the caller's tenant, most recently active first.
+      _(permissions from `AskJoobyConversationService.RequiredPermissions`)_
     * `AskJoobyConversationCreate`: Starts a new, empty, untitled AskJooby conversation in the caller's tenant.
       **Write — confirmation required** _(permissions from `AskJoobyConversationService.RequiredPermissions`)_
     * `AskJoobyConversationGetMessages`: Returns the full transcript of one conversation, oldest first. _(permissions
@@ -487,24 +500,54 @@ it holds no change at all.
 #### Ask Jooby Model Benchmark (`ask-jooby-model-benchmark`)
 
 - **Hierarchy Placement:** Level 3, child of Assistant Conversation Administration
-- **Semantic Persona:** Owns the compatibility check and benchmark of the models Ask Jooby can run on. A model profile names a candidate model and the endpoint it is served from; a check finds whether the model can run Ask Jooby at all and what it can be trusted with, and a benchmark runs the golden asks against it. Landlord only, because the prompts of a run leave the platform and spend tokens. It holds 4 mutating tools, so a confirmation is required before any of them runs.
-- **Semantic Routing Keywords:** model, benchmark, compatibility, profile, endpoint, probe, golden asks, recommendation, memory tier
+- **Semantic Persona:** Owns the compatibility check and benchmark of the models Ask Jooby can run on. A model profile
+  names a candidate model and the endpoint it is served from; a check finds whether the model can run Ask Jooby at all
+  and what it can be trusted with, and a benchmark runs the golden asks against it. Landlord only, because the prompts
+  of a run leave the platform and spend tokens. It holds 4 mutating tools, so a confirmation is required before any of
+  them runs.
+- **Semantic Routing Keywords:** model, benchmark, compatibility, profile, endpoint, probe, golden asks, recommendation,
+  memory tier
 - **Toolbox (Max 15):**
-    * `AskJoobyModelProfileList`: Lists the model profiles: candidate models and the endpoints they are served from, with their reasoning setup, memory tier and prices. Keys are never returned. Landlord only. _(permissions from `AskJoobyModelProfileService.RequiredPermissions`)_
-    * `AskJoobyModelProfileGet`: Returns one model profile by its numeric identifier. Landlord only. _(permissions from `AskJoobyModelProfileService.RequiredPermissions`)_
-    * `AskJoobyModelProfileGetByGuid`: Returns one model profile by its guid. Landlord only. _(permissions from `AskJoobyModelProfileService.RequiredPermissions`)_
-    * `AskJoobyModelProfileValidate`: Checks a model profile without saving it and returns the findings. Landlord only. _(permissions from `AskJoobyModelProfileService.RequiredPermissions`)_
-    * `AskJoobyModelProfileCreate`: Creates a model profile. The key is set separately in the page and never through an agent. Landlord only. **Write — confirmation required** _(permissions from `AskJoobyModelProfileService.RequiredPermissions`)_
-    * `AskJoobyModelProfileUpdate`: Changes a model profile. Landlord only. **Write — confirmation required** _(permissions from `AskJoobyModelProfileService.RequiredPermissions`)_
-    * `AskJoobyModelProfileDelete`: Removes a model profile and its stored key. Refused while a run of it is active. Landlord only. **Write — confirmation required** _(permissions from `AskJoobyModelProfileService.RequiredPermissions`)_
-    * `AskJoobyBenchmarkInstanceStart`: Queues a compatibility check or a benchmark of a model profile. The prompts of the run are sent to the endpoint of the profile and tokens are spent, so ConfirmExternalEgress must be true. Landlord only. **Write — confirmation required** _(permissions from `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
-    * `AskJoobyBenchmarkInstanceList`: Lists the compatibility checks and benchmark runs, newest first, with status, progress and counts. Landlord only. _(permissions from `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
-    * `AskJoobyBenchmarkInstanceGet`: Returns one run with its status, progress, stop cause and tokens, optionally waiting up to 30 seconds for it to finish. Landlord only. _(permissions from `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
-    * `AskJoobyBenchmarkInstanceListProbeResults`: Lists the probes of a compatibility check with their outcome, what was observed and what to change. Landlord only. _(permissions from `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
-    * `AskJoobyBenchmarkInstanceListAskResults`: Lists the asks of a benchmark run with pass or fail, tools called against expected, tokens, time and failures. Landlord only. _(permissions from `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
-    * `AskJoobyBenchmarkInstanceSummary`: Summarises a benchmark run per capability area, or the roles a model can fill for a compatibility check. Landlord only. _(permissions from `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
-    * `AskJoobyBenchmarkInstanceCompare`: Compares benchmark runs side by side and recommends the smallest model that clears the bar per role and memory tier. Landlord only. _(permissions from `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
-    * `AskJoobyBenchmarkInstanceCancel`: Stops a pending or running run, keeping any partial result. Landlord only. **Write — confirmation required** _(permissions from `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
+    * `AskJoobyModelProfileList`: Lists the model profiles: candidate models and the endpoints they are served from,
+      with their reasoning setup, memory tier and prices. Keys are never returned. Landlord only. _(permissions from
+      `AskJoobyModelProfileService.RequiredPermissions`)_
+    * `AskJoobyModelProfileGet`: Returns one model profile by its numeric identifier. Landlord only. _(permissions from
+      `AskJoobyModelProfileService.RequiredPermissions`)_
+    * `AskJoobyModelProfileGetByGuid`: Returns one model profile by its guid. Landlord only. _(permissions from
+      `AskJoobyModelProfileService.RequiredPermissions`)_
+    * `AskJoobyModelProfileValidate`: Checks a model profile without saving it and returns the findings. Landlord only.
+      _(permissions from `AskJoobyModelProfileService.RequiredPermissions`)_
+    * `AskJoobyModelProfileCreate`: Creates a model profile. The key is set separately in the page and never through an
+      agent. Landlord only. **Write — confirmation required** _(permissions from
+      `AskJoobyModelProfileService.RequiredPermissions`)_
+    * `AskJoobyModelProfileUpdate`: Changes a model profile. Landlord only. **Write — confirmation required**
+      _(permissions from `AskJoobyModelProfileService.RequiredPermissions`)_
+    * `AskJoobyModelProfileDelete`: Removes a model profile and its stored key. Refused while a run of it is active.
+      Landlord only. **Write — confirmation required** _(permissions from
+      `AskJoobyModelProfileService.RequiredPermissions`)_
+    * `AskJoobyBenchmarkInstanceStart`: Queues a compatibility check or a benchmark of a model profile. The prompts of
+      the run are sent to the endpoint of the profile and tokens are spent, so ConfirmExternalEgress must be true.
+      Landlord only. **Write — confirmation required** _(permissions from
+      `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
+    * `AskJoobyBenchmarkInstanceList`: Lists the compatibility checks and benchmark runs, newest first, with status,
+      progress and counts. Landlord only. _(permissions from `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
+    * `AskJoobyBenchmarkInstanceGet`: Returns one run with its status, progress, stop cause and tokens, optionally
+      waiting up to 30 seconds for it to finish. Landlord only. _(permissions from
+      `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
+    * `AskJoobyBenchmarkInstanceListProbeResults`: Lists the probes of a compatibility check with their outcome, what
+      was observed and what to change. Landlord only. _(permissions from
+      `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
+    * `AskJoobyBenchmarkInstanceListAskResults`: Lists the asks of a benchmark run with pass or fail, tools called
+      against expected, tokens, time and failures. Landlord only. _(permissions from
+      `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
+    * `AskJoobyBenchmarkInstanceSummary`: Summarises a benchmark run per capability area, or the roles a model can fill
+      for a compatibility check. Landlord only. _(permissions from
+      `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
+    * `AskJoobyBenchmarkInstanceCompare`: Compares benchmark runs side by side and recommends the smallest model that
+      clears the bar per role and memory tier. Landlord only. _(permissions from
+      `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
+    * `AskJoobyBenchmarkInstanceCancel`: Stops a pending or running run, keeping any partial result. Landlord only.
+      **Write — confirmation required** _(permissions from `AskJoobyBenchmarkInstanceService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 ---
@@ -576,8 +619,8 @@ it holds no change at all.
       skipping weekends; Friday plus 1 is Monday. Public holidays are not known and are not skipped. _(permissions from
       `FunctionToolPermissions.Required`)_
     * `BusinessDaysBetween`: Number of Monday-to-Friday days after the start date up to and including the end date;
-      negative when the end is earlier. Wednesday to the following Wednesday is 5. Public holidays are not known.
-      _(permissions from `FunctionToolPermissions.Required`)_
+      negative when the end is earlier. Wednesday to the following Wednesday is 5. Public holidays are not known. _(
+      permissions from `FunctionToolPermissions.Required`)_
     * `TimeBetween`: Exact elapsed time from a start to an end date-time in several units at once: total days, hours,
       minutes and seconds (fractional), plus completed whole months and whole years. Values are negative when the end
       is earlier. _(permissions from `FunctionToolPermissions.Required`)_
@@ -699,8 +742,8 @@ it holds no change at all.
       returns its country, check digits, basic bank account number and print format in groups of four. A valid checksum
       does not prove the account exists. _(permissions from `FunctionToolPermissions.Required`)_
     * `ValidateBic`: Checks the format of a BIC (SWIFT code, 8 or 11 characters) and, when valid, splits it into
-      institution, country, location and branch codes; an 8-character BIC is the primary office, branch XXX.
-      _(permissions from `FunctionToolPermissions.Required`)_
+      institution, country, location and branch codes; an 8-character BIC is the primary office, branch XXX. _(
+      permissions from `FunctionToolPermissions.Required`)_
     * `ValidateCardNumber`: Checks a payment card number with the Luhn algorithm (spaces and hyphens allowed) and
       reports the card network from its prefix, the 6 and 8 digit issuer identification numbers and a masked form
       showing only the last four digits. _(permissions from `FunctionToolPermissions.Required`)_
@@ -738,8 +781,8 @@ it holds no change at all.
       structuring pattern; 9600 is just below 10000 with a 5 percent margin. _(permissions from
       `FunctionToolPermissions.Required`)_
     * `HeadroomToLimit`: Remaining room under a limit (limit minus used), negative once the limit is breached; 700 used
-      against 1000 leaves 300 and 1200 used leaves -200. Use it for available balance or remaining allowance.
-      _(permissions from `FunctionToolPermissions.Required`)_
+      against 1000 leaves 300 and 1200 used leaves -200. Use it for available balance or remaining allowance. _(
+      permissions from `FunctionToolPermissions.Required`)_
     * `ExcessOverLimit`: How much an amount exceeds a limit, never negative; 1200 against a 1000 limit is 200 over. Use
       it to size a breach. _(permissions from `FunctionToolPermissions.Required`)_
     * `ShortfallBelowMinimum`: How much an amount falls short of a required minimum, never negative; 80 against a
@@ -884,8 +927,8 @@ it holds no change at all.
       Rupert are both R163. _(permissions from `FunctionToolPermissions.Required`)_
     * `NamesSoundAlike`: Whether two names sound alike word by word under Soundex after case and accent folding;
       'Robert Smith' and 'Rupert Smyth' do. _(permissions from `FunctionToolPermissions.Required`)_
-    * `InitialsOf`: The initials of a name, one uppercase letter per word; 'john ronald reuel tolkien' gives JRRT.
-      _(permissions from `FunctionToolPermissions.Required`)_
+    * `InitialsOf`: The initials of a name, one uppercase letter per word; 'john ronald reuel tolkien' gives JRRT. _(
+      permissions from `FunctionToolPermissions.Required`)_
     * `NormaliseNameForMatching`: The canonical form used for name matching: lowercase, accents and punctuation
       removed, leading titles (Mr, Dr, Frau) and trailing company suffixes (Ltd, GmbH, LLC) dropped; 'Dr. José Núñez'
       gives 'jose nunez'. _(permissions from `FunctionToolPermissions.Required`)_
@@ -935,8 +978,8 @@ it holds no change at all.
     * `RegexFindAll`: Every match of a .NET regular expression in a text, in order, as the matched texts (up to 10000).
       Matching is time-limited. _(permissions from `FunctionToolPermissions.Required`)_
     * `RegexCapture`: The text captured by a numbered group of the first match of a .NET regular expression, or empty
-      if there is no match; group 1 of 'order-([0-9]+)' in 'order-12345-x' is '12345'. Group 0 is the whole match.
-      _(permissions from `FunctionToolPermissions.Required`)_
+      if there is no match; group 1 of 'order-([0-9]+)' in 'order-12345-x' is '12345'. Group 0 is the whole match. _(
+      permissions from `FunctionToolPermissions.Required`)_
     * `RegexCountMatches`: Number of non-overlapping matches of a .NET regular expression in a text. Matching is
       time-limited. _(permissions from `FunctionToolPermissions.Required`)_
     * `RegexReplaceAll`: Replaces every match of a .NET regular expression; the replacement may use $1, $2 for groups.
@@ -1006,8 +1049,8 @@ it holds no change at all.
       gives '4407911123456'. _(permissions from `FunctionToolPermissions.Required`)_
     * `KeepOnlyLetters`: Keeps only the letters of a text, in any alphabet, dropping digits, spaces and punctuation;
       'AB-12 cd' gives 'ABcd'. _(permissions from `FunctionToolPermissions.Required`)_
-    * `RemoveDigits`: Removes every numeric character from a text, keeping letters, spaces and punctuation.
-      _(permissions from `FunctionToolPermissions.Required`)_
+    * `RemoveDigits`: Removes every numeric character from a text, keeping letters, spaces and punctuation. _(
+      permissions from `FunctionToolPermissions.Required`)_
     * `RemoveLetters`: Removes every letter from a text, keeping digits, spaces and punctuation. _(permissions from
       `FunctionToolPermissions.Required`)_
     * `ToSlug`: Turns text into a lowercase ASCII slug of letters and digits joined by hyphens; 'Crème Brûlée & Co.!'
@@ -1087,13 +1130,13 @@ it holds no change at all.
     * `CountOccurrences`: Counts non-overlapping, case-sensitive occurrences of a substring in a text; 'aba' occurs
       twice in 'abababa'. _(permissions from `FunctionToolPermissions.Required`)_
     * `HasSequentialDigits`: Whether a text contains a run of consecutive ascending or descending digits of at least a
-      given length, such as 1234 or 9876. Common in weak PINs, test card numbers and fabricated identifiers.
-      _(permissions from `FunctionToolPermissions.Required`)_
+      given length, such as 1234 or 9876. Common in weak PINs, test card numbers and fabricated identifiers. _(
+      permissions from `FunctionToolPermissions.Required`)_
     * `IsPalindrome`: Whether a text reads the same backwards, ignoring case, spaces and punctuation; 'A man, a plan, a
       canal: Panama' is a palindrome. _(permissions from `FunctionToolPermissions.Required`)_
     * `AreAnagrams`: Whether two texts use exactly the same characters the same number of times, case-sensitive and
-      counting spaces; 'listen' and 'silent' are anagrams. Normalise case first if case should not matter.
-      _(permissions from `FunctionToolPermissions.Required`)_
+      counting spaces; 'listen' and 'silent' are anagrams. Normalise case first if case should not matter. _(permissions
+      from `FunctionToolPermissions.Required`)_
     * `EqualsIgnoringCase`: Whether two texts are equal when upper and lower case are ignored (ordinal,
       culture-independent comparison). _(permissions from `FunctionToolPermissions.Required`)_
     * `ContainsAllOf`: Whether a text contains every one of several substrings, optionally ignoring case. Use it for
@@ -1170,7 +1213,7 @@ it holds no change at all.
     * `DecodeGeohash`: The centre latitude and longitude of the cell a geohash names. _(permissions from
       `FunctionToolPermissions.Required`)_
     * `IsValidCoordinate`: Whether a latitude and longitude pair is in range: latitude -90 to 90 and longitude -180 to
-      180. Swapped coordinates often fail this check. _(permissions from `FunctionToolPermissions.Required`)_
+        180. Swapped coordinates often fail this check. _(permissions from `FunctionToolPermissions.Required`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Encoding and Hashing (`calc-encoding-and-hashing`)
@@ -1180,9 +1223,9 @@ it holds no change at all.
   function over values the caller supplies and changes nothing.
 - **Semantic Routing Keywords:** Base64, hex, hash, checksum, UUID
 - **Toolbox (Max 15):**
-    * `EncodeText`: Encodes UTF-8 text in a scheme: Base64, Base64Url (URL-safe, no padding), Hex (lowercase), Url
-      (form encoding, spaces as +), Html, XmlEscape or JavaScript (string-literal escaping). Use DecodeText to reverse.
-      _(permissions from `FunctionToolPermissions.Required`)_
+    * `EncodeText`: Encodes UTF-8 text in a scheme: Base64, Base64Url (URL-safe, no padding), Hex (lowercase), Url (form
+      encoding, spaces as +), Html, XmlEscape or JavaScript (string-literal escaping). Use DecodeText to reverse. _(
+      permissions from `FunctionToolPermissions.Required`)_
     * `DecodeText`: Decodes text from a scheme back to UTF-8 text: Base64, Base64Url, Hex (an optional 0x prefix is
       allowed), Url or Html. Malformed input is refused with the reason. _(permissions from
       `FunctionToolPermissions.Required`)_
@@ -1216,10 +1259,10 @@ it holds no change at all.
       Uses the same paths as JsonValueAtPath. _(permissions from `FunctionToolPermissions.Required`)_
     * `JsonArrayLengthAtPath`: Number of elements in the array at a path in a JSON document; -1 when the path is
       missing or not an array. _(permissions from `FunctionToolPermissions.Required`)_
-    * `JsonHasPath`: Whether a path exists and is not null in a JSON document; the same paths as JsonValueAtPath.
-      _(permissions from `FunctionToolPermissions.Required`)_
-    * `MinifyJson`: Removes insignificant whitespace from a JSON document; refused when the text is not valid JSON.
-      _(permissions from `FunctionToolPermissions.Required`)_
+    * `JsonHasPath`: Whether a path exists and is not null in a JSON document; the same paths as JsonValueAtPath. _(
+      permissions from `FunctionToolPermissions.Required`)_
+    * `MinifyJson`: Removes insignificant whitespace from a JSON document; refused when the text is not valid JSON. _(
+      permissions from `FunctionToolPermissions.Required`)_
     * `IsValidXml`: Whether a text is a well-formed XML document without a DTD (up to 1,000,000 characters). Documents
       declaring a DTD or entities are refused for safety. _(permissions from `FunctionToolPermissions.Required`)_
     * `XmlValueAtXPath`: Text content of the first node selected by an XPath 1.0 expression, such as
@@ -1263,8 +1306,8 @@ it holds no change at all.
   stay with one agent. It holds 6 mutating tools, so a confirmation is required before any of them runs.
 - **Semantic Routing Keywords:** case, file
 - **Toolbox (Max 15):**
-    * `CaseSearchWorkflows`: Lists the Case Workflows the caller may search cases in, each with its guid and name.
-      _(permissions from `CaseSearchService.RequiredPermissions`)_
+    * `CaseSearchWorkflows`: Lists the Case Workflows the caller may search cases in, each with its guid and name. _(
+      permissions from `CaseSearchService.RequiredPermissions`)_
     * `CaseList`: Lists active cases for the caller's tenant, keyset-paged and capped. _(permissions from
       `CaseService.RequiredPermissions`)_
     * `CaseGet`: Returns a single active case by Id, scoped to the caller's tenant and role. _(permissions from
@@ -1539,9 +1582,12 @@ it holds no change at all.
       capped. _(permissions from `SanctionEntrySourceService.RequiredPermissions`)_
     * `SanctionEntrySourceCount`: Counts the Sanction Entry Sources matching query builder JSON, optionally grouped by a
       field. _(permissions from `SanctionEntrySourceService.RequiredPermissions`)_
-    * `SanctionEntryImportList`: Lists the loads of sanctions lists, newest first: files uploaded for import and lists downloaded by the sanctions loader, each with its status and counts of entries inserted, revived, unchanged, removed and rejected. Landlord only. _(permissions from
+    * `SanctionEntryImportList`: Lists the loads of sanctions lists, newest first: files uploaded for import and lists
+      downloaded by the sanctions loader, each with its status and counts of entries inserted, revived, unchanged,
+      removed and rejected. Landlord only. _(permissions from
       `SanctionEntryImportService.RequiredPermissions`)_
-    * `SanctionEntryImportGet`: Returns one load of a sanctions list with its status and counts, waiting for an uploaded file to finish importing when asked to. Landlord only. _(permissions from
+    * `SanctionEntryImportGet`: Returns one load of a sanctions list with its status and counts, waiting for an uploaded
+      file to finish importing when asked to. Landlord only. _(permissions from
       `SanctionEntryImportService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
@@ -1612,8 +1658,8 @@ it holds no change at all.
     * `CaseSupervisionStuckLocks`: Lists open cases that have stayed locked to someone with no activity for a given
       number
       of minutes, longest idle first. _(permissions from `CaseSupervisionService.RequiredPermissions`)_
-    * `CaseSupervisionGetLegalHold`: Says whether a case is under legal hold, since when, and for what reason.
-      _(permissions from `CaseSupervisionService.RequiredPermissions`)_
+    * `CaseSupervisionGetLegalHold`: Says whether a case is under legal hold, since when, and for what reason. _(
+      permissions from `CaseSupervisionService.RequiredPermissions`)_
     * `CaseSupervisionBreakLock`: Releases the lock held on an open case so that anyone may take it, recording who broke
       it
       and why in the case journal. **Write — confirmation required** _(permissions from
@@ -1700,7 +1746,8 @@ it holds no change at all.
 - **Semantic Persona:** Owns the case assessments and links slice: the cases an analyst has linked as related, the
   analyst's own view of how likely a case is to be confirmed (kept beside, never replacing, the computed likelihood),
   the quality review of closed cases picked for sampling, the cases of the same workflow that resemble a case, and the
-  triage agent's recommendations on a case, which it only reads because accepting or overriding one is a human act. It holds 5 mutating tools, so a confirmation is
+  triage agent's recommendations on a case, which it only reads because accepting or overriding one is a human act. It
+  holds 5 mutating tools, so a confirmation is
   required before any of them runs.
 - **Semantic Routing Keywords:** case, link, related, assessment, likelihood, analyst view, quality review, QA, triage,
   recommendation, similar, alike
@@ -1754,7 +1801,8 @@ it holds no change at all.
     * `CaseAgentReplayListResults`: Lists the result of every case in one replay: what the model recommended against
       what people decided, whether the two agreed, and any audit disposition recorded. _(permissions from
       `CaseAgentReplayService.RequiredPermissions`)_
-    * `CaseAgentReplayListNotes`: Lists the audit notes added to one result of a replay, with who wrote each. _(permissions from
+    * `CaseAgentReplayListNotes`: Lists the audit notes added to one result of a replay, with who wrote each. _(
+      permissions from
       `CaseAgentReplayService.RequiredPermissions`)_
     * `CaseAgentReplayStart`: Queues a replay of the case triage prompt over cases already closed in a date window, to
       compare what the model would have recommended with what people decided. **Write — confirmation required**
@@ -1835,10 +1883,12 @@ it holds no change at all.
     * `CaseSuppressionCandidatesListKeys`: Lists the keys a suppression can be made on from a case: the case key of the
       case, with whether it is flagged Enable Override and so can be suppressed, then every other request XPath of the
       case workflow model that is. _(permissions from `CaseSuppressionCandidatesService.RequiredPermissions`)_
-    * `CaseSuppressionCandidatesListValues`: Lists the distinct values of one override key across the journal of a case, with
+    * `CaseSuppressionCandidatesListValues`: Lists the distinct values of one override key across the journal of a case,
+      with
       how many transactions on the case carry each and, where indexed, how widely each is carried. _(permissions from
       `CaseSuppressionCandidatesService.RequiredPermissions`)_
-    * `CaseSuppressionCandidatesListTransactions`: Lists the transactions in the journal of a case that carry one value of an
+    * `CaseSuppressionCandidatesListTransactions`: Lists the transactions in the journal of a case that carry one value
+      of an
       override key, with the archive ids to send back as evidence. _(permissions from
       `CaseSuppressionCandidatesService.RequiredPermissions`)_
     * `CaseSuppressionCandidatesListInForce`: Lists the overrides already in force, set from any case or on the Override
@@ -1849,11 +1899,13 @@ it holds no change at all.
       carried, and the expiry. _(permissions from `CaseSuppressionCandidatesService.RequiredPermissions`)_
     * `CaseSuppressionRequest`: Requests that an override key and value be suppressed or forced on models and
       activation rules, from a case. Nothing changes until different people with the approval permission approve it. The
-      value must be one the case journal carries, proved by archive ids from CaseSuppressionCandidatesListTransactions; a
+      value must be one the case journal carries, proved by archive ids from CaseSuppressionCandidatesListTransactions;
+      a
       reason and a future expiry are required. Flagged as written by AskJooby. **Write — confirmation required**
       _(permissions from `CaseSuppressionService.RequiredPermissions`)_
     * `CaseSuppressionRetract`: Withdraws a suppression request that is still pending, by the person who made it. The
-      request moves to retracted with the note recorded, and it can be resubmitted after. Only the maker may do this, and
+      request moves to retracted with the note recorded, and it can be resubmitted after. Only the maker may do this,
+      and
       never once a request has been decided. **Write — confirmation required** _(permissions from
       `CaseSuppressionService.RequiredPermissions`)_
     * `CaseSuppressionResubmit`: Resubmits a suppression request that was rejected or retracted, by the person who made
@@ -1916,7 +1968,8 @@ it holds no change at all.
 - **Semantic Routing Keywords:** case workflow, status, queue, routing, form, macro, action, display, XPath extraction,
   workflow role, process, process instance, process task, BPMN, DMN
 - **Toolbox (Max 15):** none — routes to 8 supervisors covering 193 tools
-- **Downstream Dependencies:** `case-workflow-admin.definition`, `case-workflow-admin.process`, `case-workflow-admin.entitlement`,
+- **Downstream Dependencies:** `case-workflow-admin.definition`, `case-workflow-admin.process`,
+  `case-workflow-admin.entitlement`,
   `case-workflow-admin.interaction.actions`, `case-workflow-admin.interaction.forms`,
   `case-workflow-admin.interaction.macros`, `case-workflow-admin.routing.extraction`,
   `case-workflow-admin.routing.status`
@@ -1953,8 +2006,8 @@ it holds no change at all.
     * `CaseWorkflowGetByGuid`: Returns a single Case Workflow by Id. _(permissions from
       `CaseWorkflowService.RequiredPermissions`)_
     * `CaseWorkflowListVersions`: Lists the saved versions of one Case Workflow, newest first and capped at the newest
-      200. Use it for any question about a Case Workflow's versions, never a SQL query over the version tables.
-      _(permissions from `CaseWorkflowVersionHistoryService.RequiredPermissions`)_
+        200. Use it for any question about a Case Workflow's versions, never a SQL query over the version tables. _(
+             permissions from `CaseWorkflowVersionHistoryService.RequiredPermissions`)_
     * `CaseWorkflowRiskSummaryGet`: Returns, for one Case Workflow, whether its statuses let case risk learn and each
       ranking setting with the value in force. _(permissions from `CaseWorkflowRiskSummaryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
@@ -2012,23 +2065,42 @@ it holds no change at all.
   before it runs. It never uploads, approves or deletes a definition.
 - **Semantic Routing Keywords:** process, BPMN, DMN, decision table, hook, instance, workflow engine, Fluxnova, start
 - **Toolbox (Max 15):**
-    * `ProcessDefinitionList`: Lists the BPMN processes and DMN decision tables in the catalogue with their newest version, its approval state and the version currently approved. _(permissions from `ProcessDefinitionService.RequiredPermissions`)_
-    * `ProcessDefinitionListVersions`: Lists every version of one process or decision table with who uploaded, submitted and decided it, its run-as user, required permissions and deployment state. _(permissions from `ProcessDefinitionService.RequiredPermissions`)_
-    * `ProcessHookList`: Lists the case events: which platform event starts which process, the variable mapping, whether each is enabled, and its start rate and concurrency caps. _(permissions from `ProcessHookService.RequiredPermissions`)_
-    * `ProcessHookListEvents`: Lists the platform events a case event can listen to and the variables each event exposes to the process it starts. _(permissions from `ProcessHookService.RequiredPermissions`)_
-    * `ProcessHookListByCaseWorkflowId`: Lists the case events of one case workflow: those that belong to it and the older ones that apply to every case workflow. _(permissions from `ProcessHookService.RequiredPermissions`)_
-    * `ProcessBindingList`: Lists the processes attached to case workflow forms, macros, statuses, workflows and actions: which entity, which process, whether it is enabled and how its variables are mapped. _(permissions from `ProcessBindingService.RequiredPermissions`)_
-    * `ProcessBindingGet`: Returns the process attached to one case workflow form, macro, status, workflow or action, or nothing when none is. _(permissions from `ProcessBindingService.RequiredPermissions`)_
-    * `ProcessInstanceList`: Lists the process instances the caller may see, newest first, optionally for one business key such as a case id, with the engine's state for each. _(permissions from `ProcessInstanceService.RequiredPermissions`)_
-    * `CaseDecisionRequestList`: Lists the decisions on cases that were asked for and are being driven to a final state by a process rather than taking effect at once, optionally for one case, state or kind, with what was asked, by whom and whether each is pending, applied, rejected, expired, failed or withdrawn. _(permissions from `CaseDecisionRequestService.RequiredPermissions`)_
+    * `ProcessDefinitionList`: Lists the BPMN processes and DMN decision tables in the catalogue with their newest
+      version, its approval state and the version currently approved. _(permissions from
+      `ProcessDefinitionService.RequiredPermissions`)_
+    * `ProcessDefinitionListVersions`: Lists every version of one process or decision table with who uploaded, submitted
+      and decided it, its run-as user, required permissions and deployment state. _(permissions from
+      `ProcessDefinitionService.RequiredPermissions`)_
+    * `ProcessHookList`: Lists the case events: which platform event starts which process, the variable mapping, whether
+      each is enabled, and its start rate and concurrency caps. _(permissions from
+      `ProcessHookService.RequiredPermissions`)_
+    * `ProcessHookListEvents`: Lists the platform events a case event can listen to and the variables each event exposes
+      to the process it starts. _(permissions from `ProcessHookService.RequiredPermissions`)_
+    * `ProcessHookListByCaseWorkflowId`: Lists the case events of one case workflow: those that belong to it and the
+      older ones that apply to every case workflow. _(permissions from `ProcessHookService.RequiredPermissions`)_
+    * `ProcessBindingList`: Lists the processes attached to case workflow forms, macros, statuses, workflows and
+      actions: which entity, which process, whether it is enabled and how its variables are mapped. _(permissions from
+      `ProcessBindingService.RequiredPermissions`)_
+    * `ProcessBindingGet`: Returns the process attached to one case workflow form, macro, status, workflow or action, or
+      nothing when none is. _(permissions from `ProcessBindingService.RequiredPermissions`)_
+    * `ProcessInstanceList`: Lists the process instances the caller may see, newest first, optionally for one business
+      key such as a case id, with the engine's state for each. _(permissions from
+      `ProcessInstanceService.RequiredPermissions`)_
+    * `CaseDecisionRequestList`: Lists the decisions on cases that were asked for and are being driven to a final state
+      by a process rather than taking effect at once, optionally for one case, state or kind, with what was asked, by
+      whom and whether each is pending, applied, rejected, expired, failed or withdrawn. _(permissions from
+      `CaseDecisionRequestService.RequiredPermissions`)_
     * `CaseDecisionRequestListWaiting`: Lists the decision requests still waiting for a process to decide them (a case
       close, a status move, a payment hold release and so on), with who asked and when they expire. _(permissions from
       `CaseDecisionRequestService.RequiredPermissions`)_
-    * `CaseDecisionRequestGet`: Returns one decision request with exactly what it would apply, who asked, its state and the process instance driving it. _(permissions from `CaseDecisionRequestService.RequiredPermissions`)_
+    * `CaseDecisionRequestGet`: Returns one decision request with exactly what it would apply, who asked, its state and
+      the process instance driving it. _(permissions from `CaseDecisionRequestService.RequiredPermissions`)_
     * `CaseDecisionRequestGetDetail`: Returns one case decision request with the process deciding it: its diagram, the
       steps it has been through, the people who completed its tasks and the step it is waiting at. _(permissions from
       `CaseDecisionRequestService.RequiredPermissions`)_
-    * `ProcessInstanceStart`: Starts one instance of an approved BPMN process on the process engine, for the caller, who must hold every permission the process requires. **Write — confirmation required** _(permissions from `ProcessInstanceService.RequiredPermissions`)_
+    * `ProcessInstanceStart`: Starts one instance of an approved BPMN process on the process engine, for the caller, who
+      must hold every permission the process requires. **Write — confirmation required** _(permissions from
+      `ProcessInstanceService.RequiredPermissions`)_
     * `CaseDecisionRequestWithdraw`: Withdraws a decision request the caller made while it is still waiting, with a
       reason, so the process stops deciding it. **Write — confirmation required** _(permissions from
       `CaseDecisionRequestService.RequiredPermissions`)_
@@ -2045,16 +2117,28 @@ it holds no change at all.
 - **Semantic Routing Keywords:** process, stuck, engine, backlog, incident, dead letter, outbox, trace, instance, step,
   backtest
 - **Toolbox (Max 15):**
-    * `ProcessMonitoringGetEngineStatus`: Reports the process engine's health and load, the external task backlog, the event queue and dead letters, step outcomes, hooks and per-process counts in one view. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
-    * `ProcessMonitoringGetBacklog`: Lists the external task backlog per topic with tasks waiting, tasks held by a worker and the oldest wait in seconds. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
-    * `ProcessMonitoringListOutbox`: Lists the events waiting to be matched to process hooks, optionally by status, with attempts, reason codes and hooks fired; dead rows need a person. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
-    * `ProcessMonitoringListEmission`: Lists the attempts to hand platform events to the process machinery, optionally only failures or one business key, each with the event as it was. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
-    * `ProcessMonitoringGetMetrics`: Returns this node's process counters since it started: instances started, steps by outcome and events handled, held back, retried or dead. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
-    * `ProcessInstanceList`: Lists the process instances the caller may see, newest first, optionally for one business key such as a case id, with the engine's state for each. _(permissions from `ProcessInstanceService.RequiredPermissions`)_
-    * `ProcessInstanceGet`: Traces one process instance: engine state, activities, incidents, the steps Jube ran with outcome codes, and variables. _(permissions from `ProcessInstanceService.RequiredPermissions`)_
+    * `ProcessMonitoringGetEngineStatus`: Reports the process engine's health and load, the external task backlog, the
+      event queue and dead letters, step outcomes, hooks and per-process counts in one view. _(permissions from
+      `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessMonitoringGetBacklog`: Lists the external task backlog per topic with tasks waiting, tasks held by a
+      worker and the oldest wait in seconds. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessMonitoringListOutbox`: Lists the events waiting to be matched to process hooks, optionally by status, with
+      attempts, reason codes and hooks fired; dead rows need a person. _(permissions from
+      `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessMonitoringListEmission`: Lists the attempts to hand platform events to the process machinery, optionally
+      only failures or one business key, each with the event as it was. _(permissions from
+      `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessMonitoringGetMetrics`: Returns this node's process counters since it started: instances started, steps by
+      outcome and events handled, held back, retried or dead. _(permissions from
+      `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessInstanceList`: Lists the process instances the caller may see, newest first, optionally for one business
+      key such as a case id, with the engine's state for each. _(permissions from
+      `ProcessInstanceService.RequiredPermissions`)_
+    * `ProcessInstanceGet`: Traces one process instance: engine state, activities, incidents, the steps Jube ran with
+      outcome codes, and variables. _(permissions from `ProcessInstanceService.RequiredPermissions`)_
     * `ProcessSearchList`: Searches process instances by state (running, completed or all), process, business key, case,
-      starter, who they wait on, step, overdue and incident, and returns the matches, capped by the optional limit.
-      _(permissions from `ProcessSearchService.RequiredPermissions`)_
+      starter, who they wait on, step, overdue and incident, and returns the matches, capped by the optional limit. _(
+      permissions from `ProcessSearchService.RequiredPermissions`)_
     * `ProcessSearchGetStatistics`: Counts, for every process and each of its steps, the instances running, overdue and
       with an incident, instances finished in the last 24 hours and the average minutes a step takes. _(permissions from
       `ProcessSearchService.RequiredPermissions`)_
@@ -2065,8 +2149,8 @@ it holds no change at all.
     * `ProcessTaskGetDiagram`: Returns the BPMN diagram of the version of the process a task belongs to, and the
       activity that is waiting for it. _(permissions from `ProcessTaskService.RequiredPermissions`)_
     * `ProcessBacktestRunVersion`: Replays a stored version of a process over a sample of existing cases and reports the
-      paths it would have taken and how often, without starting an instance or changing a case. No document is sent.
-      _(permissions from `ProcessBacktestService.RequiredPermissions`)_
+      paths it would have taken and how often, without starting an instance or changing a case. No document is sent. _(
+      permissions from `ProcessBacktestService.RequiredPermissions`)_
     * `ProcessBacktestListScopes`: Lists the case workflows a process backtest may sample cases from. _(permissions from
       `ProcessBacktestService.RequiredPermissions`)_
     * `ProcessBacktestRun`: Replays a process document over a sample of existing cases and reports the paths it would
@@ -2085,16 +2169,25 @@ it holds no change at all.
 - **Semantic Routing Keywords:** process map, what starts a process, bound process, hook, binding, case workflow,
   running instances, waiting on me
 - **Toolbox (Max 15):**
-    * `ProcessMapGet`: Returns the process map of the caller's tenant as data: the Models, Case Workflows, statuses, forms, macros, actions and hooks that start a process, the processes they start and the lines between them, with instances running now and started in the last 24 hours. Optionally for one Model. Data, not the drawn picture. _(permissions from `ProcessMapService.RequiredPermissions`)_
-    * `ProcessMapGetByCaseWorkflowGuid`: Returns the process map of one Case Workflow as data: what starts a process on its statuses, forms, macros, actions and hooks, the processes started and the instances running now and in the last 24 hours. Empty when the Case Workflow is unknown. _(permissions from `ProcessMapService.RequiredPermissions`)_
-    * `ProcessMapListCaseStates`: For up to 200 case ids, says how many process instances are running for each case the caller may see and whether one waits on a process task the caller can take. _(permissions from `ProcessMapService.RequiredPermissions`)_
+    * `ProcessMapGet`: Returns the process map of the caller's tenant as data: the Models, Case Workflows, statuses,
+      forms, macros, actions and hooks that start a process, the processes they start and the lines between them, with
+      instances running now and started in the last 24 hours. Optionally for one Model. Data, not the drawn picture. _(
+      permissions from `ProcessMapService.RequiredPermissions`)_
+    * `ProcessMapGetByCaseWorkflowGuid`: Returns the process map of one Case Workflow as data: what starts a process on
+      its statuses, forms, macros, actions and hooks, the processes started and the instances running now and in the
+      last 24 hours. Empty when the Case Workflow is unknown. _(permissions from
+      `ProcessMapService.RequiredPermissions`)_
+    * `ProcessMapListCaseStates`: For up to 200 case ids, says how many process instances are running for each case the
+      caller may see and whether one waits on a process task the caller can take. _(permissions from
+      `ProcessMapService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Process Supervisor
 
 - **Hierarchy Placement:** Level 3, child of Case Workflow Governance
 - **Semantic Persona:** Routes within the process slice of case workflow governance: starting and watching processes,
-  reading the process map, designing definitions, hooks and bindings, offers and calendars, and recovering instances. Holds no tools; it exists
+  reading the process map, designing definitions, hooks and bindings, offers and calendars, and recovering instances.
+  Holds no tools; it exists
   so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** process, instance, definition, hook, binding, offer, calendar, recovery, incident,
   outbox
@@ -2121,7 +2214,8 @@ it holds no change at all.
     * `ProcessDefinitionGetElementTemplates`: Returns the element templates (JSON) the process designer offers for
       service tasks and events, which say what each Jube step needs configured. _(permissions from
       `ProcessDefinitionService.RequiredPermissions`)_
-    * `ProcessHookGet`: Returns one case event: the platform event it listens to, its case workflow, whether it starts a new
+    * `ProcessHookGet`: Returns one case event: the platform event it listens to, its case workflow, whether it starts a
+      new
       instance or correlates a message into a waiting one, and the variable mapping. _(permissions from
       `ProcessHookService.RequiredPermissions`)_
     * `ProcessBindingListByEntityGuid`: Lists the process bindings attached to one case workflow form, macro, status,
@@ -2175,8 +2269,11 @@ it holds no change at all.
       started, as the case page offers them. _(permissions from `ProcessOfferService.RequiredPermissions`)_
     * `WorkingCalendarGet`: Returns the working calendar the tenant's process deadlines are counted in: its time zone,
       working periods for each weekday and holidays. _(permissions from `WorkingCalendarService.RequiredPermissions`)_
-    * `ProcessBindingListProcessesByEntityGuid`: Lists the approved processes that can be bound to one entity: approval processes for a model, case processes and processes with no type for a case workflow entity. _(permissions from `ProcessBindingService.RequiredPermissions`)_
-    * `ProcessHookListProcesses`: Lists the approved processes a case event can start or wake: case processes and processes with no type. _(permissions from `ProcessHookService.RequiredPermissions`)_
+    * `ProcessBindingListProcessesByEntityGuid`: Lists the approved processes that can be bound to one entity: approval
+      processes for a model, case processes and processes with no type for a case workflow entity. _(permissions from
+      `ProcessBindingService.RequiredPermissions`)_
+    * `ProcessHookListProcesses`: Lists the approved processes a case event can start or wake: case processes and
+      processes with no type. _(permissions from `ProcessHookService.RequiredPermissions`)_
     * `ProcessDryRunRun`: Runs a process document in simulation, with the variables, choices and results given, and
       reports the path it takes and the guard findings, without starting an instance, calling a tool or changing
       anything. _(permissions from `ProcessDryRunService.RequiredPermissions`)_
@@ -2190,9 +2287,19 @@ it holds no change at all.
       `ProcessOfferService.RequiredPermissions`)_
     * `WorkingCalendarReplace`: Replaces the tenant's working calendar with the time zone, working periods and holidays
       given. **Write — confirmation required** _(permissions from `WorkingCalendarService.RequiredPermissions`)_
-    * `DefaultProvisionWorkingCalendarState`: Returns whether the default working calendar that process deadlines are counted in have been provisioned for the tenant, who did it and when, and what a reset would do: how many are still as shipped, how many a person has changed and how many are missing. Changes nothing. _(permissions from `DefaultProvisionService.WorkingCalendarStateRequiredPermissions`)_
-    * `DefaultProvisionWorkingCalendarProvision`: Copies the default working calendar that process deadlines are counted in into the tenant, once. A calendar the tenant already has is adopted as it stands. A tenant that has already been provisioned cannot be provisioned again and must reset instead. Nothing is removed. **Write — confirmation required** _(permissions from `DefaultProvisionService.WorkingCalendarRequiredPermissions`)_
-    * `DefaultProvisionWorkingCalendarReset`: Brings the tenant's provisioned default working calendar back to what the platform ships. The working hours go back to the standard week, the time zone and the holidays are kept as they are, and a calendar a person created is never touched. Only for a tenant that has already been provisioned. **Write — confirmation required** _(permissions from `DefaultProvisionService.WorkingCalendarRequiredPermissions`)_
+    * `DefaultProvisionWorkingCalendarState`: Returns whether the default working calendar that process deadlines are
+      counted in have been provisioned for the tenant, who did it and when, and what a reset would do: how many are
+      still as shipped, how many a person has changed and how many are missing. Changes nothing. _(permissions from
+      `DefaultProvisionService.WorkingCalendarStateRequiredPermissions`)_
+    * `DefaultProvisionWorkingCalendarProvision`: Copies the default working calendar that process deadlines are counted
+      in into the tenant, once. A calendar the tenant already has is adopted as it stands. A tenant that has already
+      been provisioned cannot be provisioned again and must reset instead. Nothing is removed. **Write — confirmation
+      required** _(permissions from `DefaultProvisionService.WorkingCalendarRequiredPermissions`)_
+    * `DefaultProvisionWorkingCalendarReset`: Brings the tenant's provisioned default working calendar back to what the
+      platform ships. The working hours go back to the standard week, the time zone and the holidays are kept as they
+      are, and a calendar a person created is never touched. Only for a tenant that has already been provisioned.
+      **Write — confirmation required** _(permissions from
+      `DefaultProvisionService.WorkingCalendarRequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Process Recovery (`process-recovery`)
@@ -2213,9 +2320,20 @@ it holds no change at all.
     * `ProcessMonitoringRequeueOutbox`: Puts one dead process outbox row (an event that gave up after its attempts) back
       to be sent again. **Write — confirmation required** _(permissions from
       `ProcessMonitoringService.RequiredPermissions`)_
-    * `DefaultProvisionProcessState`: Returns whether the default processes and decision tables of the process library have been provisioned for the tenant, who did it and when, and what a reset would do: how many are still as shipped, how many a person has changed and how many are missing. Changes nothing. _(permissions from `DefaultProvisionService.ProcessStateRequiredPermissions`)_
-    * `DefaultProvisionProcessProvision`: Copies the default processes and decision tables of the process library into the tenant, once. The copies arrive approved, as version 1. A tenant that has already been provisioned cannot be provisioned again and must reset instead. Nothing is removed. **Write — confirmation required** _(permissions from `DefaultProvisionService.ProcessRequiredPermissions`)_
-    * `DefaultProvisionProcessReset`: Brings the tenant's provisioned default processes back to what the platform ships. Unchanged default processes are replaced with a fresh approved version, a default process a person edited, suspended or retired stays exactly where it is under its own key, unrenamed and reported as kept, because other processes call a process by its key, so nothing a person changed is lost, deleted defaults come back, and a process a person created is never touched. Only for a tenant that has already been provisioned. **Write — confirmation required** _(permissions from `DefaultProvisionService.ProcessRequiredPermissions`)_
+    * `DefaultProvisionProcessState`: Returns whether the default processes and decision tables of the process library
+      have been provisioned for the tenant, who did it and when, and what a reset would do: how many are still as
+      shipped, how many a person has changed and how many are missing. Changes nothing. _(permissions from
+      `DefaultProvisionService.ProcessStateRequiredPermissions`)_
+    * `DefaultProvisionProcessProvision`: Copies the default processes and decision tables of the process library into
+      the tenant, once. The copies arrive approved, as version 1. A tenant that has already been provisioned cannot be
+      provisioned again and must reset instead. Nothing is removed. **Write — confirmation required** _(permissions from
+      `DefaultProvisionService.ProcessRequiredPermissions`)_
+    * `DefaultProvisionProcessReset`: Brings the tenant's provisioned default processes back to what the platform ships.
+      Unchanged default processes are replaced with a fresh approved version, a default process a person edited,
+      suspended or retired stays exactly where it is under its own key, unrenamed and reported as kept, because other
+      processes call a process by its key, so nothing a person changed is lost, deleted defaults come back, and a
+      process a person created is never touched. Only for a tenant that has already been provisioned. **Write —
+      confirmation required** _(permissions from `DefaultProvisionService.ProcessRequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entitlement Supervisor
@@ -3066,7 +3184,8 @@ it holds no change at all.
 
 - **Hierarchy Placement:** Level 2, child of Jooby
 - **Semantic Persona:** Owns the visualisation registry with the role grants that decide who sees it and its tiles and
-  parameters, its datasources and parameters, and the graph registry with its edges. Produces and governs the reporting surface, and reads detection output without ever altering it.
+  parameters, its datasources and parameters, and the graph registry with its edges. Produces and governs the reporting
+  surface, and reads detection output without ever altering it.
 - **Semantic Routing Keywords:** visualisation, dashboard, chart, report, datasource, parameter, series, directory
 - **Toolbox (Max 15):** none — routes to 3 supervisors and 2 leaf agents covering 71 tools
 - **Downstream Dependencies:** `data-analyst.visualisation.definition`, `data-analyst.visualisation.parameters`,
@@ -3162,9 +3281,20 @@ it holds no change at all.
       confirmation required** _(permissions from `VisualisationRegistryService.WritePermissions`)_
     * `VisualisationRegistryDelete`: Soft-deletes a Visualisation Registry; reversible only by direct database action.
       **Write — confirmation required** _(permissions from `VisualisationRegistryService.WritePermissions`)_
-    * `DefaultProvisionVisualisationState`: Returns whether the default dashboards of the report library have been provisioned for the tenant, who did it and when, and what a reset would do: how many are still as shipped, how many a person has changed and how many are missing. Changes nothing. _(permissions from `DefaultProvisionService.VisualisationStateRequiredPermissions`)_
-    * `DefaultProvisionVisualisationProvision`: Copies the default dashboards of the report library into the tenant, once. The copies are granted to the caller's own role. A tenant that has already been provisioned cannot be provisioned again and must reset instead. Nothing is removed. **Write — confirmation required** _(permissions from `DefaultProvisionService.VisualisationRequiredPermissions`)_
-    * `DefaultProvisionVisualisationReset`: Brings the tenant's provisioned default dashboards back to what the platform ships. Unchanged default dashboards are replaced with a fresh copy, a default dashboard a person changed is kept as the tenant's own renamed copy with a fresh default beside it, so nothing a person changed is lost, deleted defaults come back, and a dashboard a person created is never touched. Only for a tenant that has already been provisioned. **Write — confirmation required** _(permissions from `DefaultProvisionService.VisualisationRequiredPermissions`)_
+    * `DefaultProvisionVisualisationState`: Returns whether the default dashboards of the report library have been
+      provisioned for the tenant, who did it and when, and what a reset would do: how many are still as shipped, how
+      many a person has changed and how many are missing. Changes nothing. _(permissions from
+      `DefaultProvisionService.VisualisationStateRequiredPermissions`)_
+    * `DefaultProvisionVisualisationProvision`: Copies the default dashboards of the report library into the tenant,
+      once. The copies are granted to the caller's own role. A tenant that has already been provisioned cannot be
+      provisioned again and must reset instead. Nothing is removed. **Write — confirmation required** _(permissions from
+      `DefaultProvisionService.VisualisationRequiredPermissions`)_
+    * `DefaultProvisionVisualisationReset`: Brings the tenant's provisioned default dashboards back to what the platform
+      ships. Unchanged default dashboards are replaced with a fresh copy, a default dashboard a person changed is kept
+      as the tenant's own renamed copy with a fresh default beside it, so nothing a person changed is lost, deleted
+      defaults come back, and a dashboard a person created is never touched. Only for a tenant that has already been
+      provisioned. **Write — confirmation required** _(permissions from
+      `DefaultProvisionService.VisualisationRequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Visualisation Role Grants and Execution (`visualisation-role-grants-and-execution`)
@@ -3280,7 +3410,8 @@ it holds no change at all.
       `VisualisationRegistryParameterService.RequiredPermissions`)_
     * `VisualisationRegistryParameterUpdate`: Updates a Parameter in the caller's tenant by id. A change of name
       rewrites the @name token in the SQL of every tile of the same visualisation in the same transaction, and is
-      refused when a locked tile uses it. **Write — confirmation required** _(permissions from `VisualisationRegistryParameterService.RequiredPermissions`)_
+      refused when a locked tile uses it. **Write — confirmation required** _(permissions from
+      `VisualisationRegistryParameterService.RequiredPermissions`)_
     * `VisualisationRegistryParameterDelete`: Soft-deletes a Parameter in the caller's tenant by id. **Write —
       confirmation required** _(permissions from `VisualisationRegistryParameterService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
@@ -3320,7 +3451,8 @@ it holds no change at all.
       Visualisation Registry, scoped to the caller's tenant. _(permissions from
       `VisualisationRegistryDatasourceService.ReadByParentPermissions`)_
     * `VisualisationRegistryDatasourceGetByVisualisationRegistryIdActiveOnly`: Lists the active Datasources belonging
-      to a given Visualisation Registry when the caller holds a role granted on that Visualisation Registry. _(permissions from
+      to a given Visualisation Registry when the caller holds a role granted on that Visualisation Registry. _(
+      permissions from
       `VisualisationRegistryDatasourceService.ReadByParentPermissions`)_
     * `VisualisationRegistryDatasourceListVersions`: Lists the saved versions of one Visualisation Registry Datasource,
       newest first and capped at the newest 200. _(permissions from
@@ -3372,7 +3504,8 @@ it holds no change at all.
       Visualisation Registry, scoped to the caller's tenant. _(permissions from
       `VisualisationRegistryDatasourceService.ReadByParentPermissions`)_
     * `VisualisationRegistryDatasourceGetByVisualisationRegistryIdActiveOnly`: Lists the active Datasources belonging
-      to a given Visualisation Registry when the caller holds a role granted on that Visualisation Registry. _(permissions from
+      to a given Visualisation Registry when the caller holds a role granted on that Visualisation Registry. _(
+      permissions from
       `VisualisationRegistryDatasourceService.ReadByParentPermissions`)_
     * `VisualisationRegistryDatasourceValidate`: Validates a Visualisation Registry Datasource without saving it and
       returns every failure. _(permissions from `VisualisationRegistryDatasourceService.WritePermissions`)_
@@ -3457,11 +3590,14 @@ it holds no change at all.
       `GraphRegistryEdgeService.ReadPermissions`)_
     * `GraphRegistryEdgeKeys`: Lists the report keys an edge definition may name, with the models each is flagged
       Archive Key on. _(permissions from `GraphRegistryEdgeService.WritePermissions`)_
-    * `GraphRegistryEdgeModels`: Lists the models an edge definition may name, with how many fields of each are flagged Archive Key. _(permissions from
+    * `GraphRegistryEdgeModels`: Lists the models an edge definition may name, with how many fields of each are flagged
+      Archive Key. _(permissions from
       `GraphRegistryEdgeService.WritePermissions`)_
-    * `GraphRegistryEdgeFields`: Lists the fields of one model that From, To and Amount of an edge definition may name. _(permissions from
+    * `GraphRegistryEdgeFields`: Lists the fields of one model that From, To and Amount of an edge definition may name.
+      _(permissions from
       `GraphRegistryEdgeService.WritePermissions`)_
-    * `GraphRegistryEdgeNodes`: Lists the nodes a Graph Registry already has, for filing From or To under a node with another name. _(permissions from
+    * `GraphRegistryEdgeNodes`: Lists the nodes a Graph Registry already has, for filing From or To under a node with
+      another name. _(permissions from
       `GraphRegistryEdgeService.WritePermissions`)_
     * `GraphRegistryEdgeValidate`: Validates a Graph Registry Edge without saving it and returns every failure. _(
       permissions from `GraphRegistryEdgeService.WritePermissions`)_
@@ -4085,8 +4221,8 @@ it holds no change at all.
   once another person approves it.
 - **Semantic Routing Keywords:** model, release, hook, payment, hold, author
 - **Toolbox (Max 15):**
-    * `EntityAnalysisModelReleaseHookList`: Lists every Model release hook visible to the caller's tenant.
-      _(permissions from `EntityAnalysisModelReleaseHookService.RequiredPermissions`)_
+    * `EntityAnalysisModelReleaseHookList`: Lists every Model release hook visible to the caller's tenant. _(permissions
+      from `EntityAnalysisModelReleaseHookService.RequiredPermissions`)_
     * `EntityAnalysisModelReleaseHookGetByEntityAnalysisModelId`: Lists the release hooks of a Model, each chosen by a
       field of the payload of a held transaction. _(permissions from
       `EntityAnalysisModelReleaseHookService.RequiredPermissions`)_
@@ -4159,7 +4295,7 @@ it holds no change at all.
     * `EntityAnalysisModelGet`: Returns one Model by id, scoped to the caller's tenant. _(permissions from
       `EntityAnalysisModelService.RequiredPermissions`)_
     * `EntityAnalysisModelListVersions`: Lists the saved versions of one Model, newest first and capped at the newest
-      200. _(permissions from `EntityAnalysisModelVersionHistoryService.RequiredPermissions`)_
+        200. _(permissions from `EntityAnalysisModelVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Test Bench (`entity-analysis-model-test-bench`)
@@ -4643,7 +4779,8 @@ it holds no change at all.
     * `EntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeGet`: Lists the String and Float fields of
       an Entity Analysis Model usable as search keys. _(permissions from
       `EntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeService.RequiredPermissions`)_
-    * `EntityAnalysisModelNumericRequestXPathNamesGet`: Lists the numeric request fields of an Entity Analysis Model, for the
+    * `EntityAnalysisModelNumericRequestXPathNamesGet`: Lists the numeric request fields of an Entity Analysis Model,
+      for the
       Case Workflow Value field. _(permissions from
       `EntityAnalysisModelNumericRequestXPathNamesService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
@@ -4756,7 +4893,7 @@ it holds no change at all.
     * `EntityAnalysisModelTagGetByEntityAnalysisModelId`: Lists the Active Tags belonging to a given Model, ordered by
       Name, scoped to the caller's tenant. _(permissions from `EntityAnalysisModelTagService.RequiredPermissions`)_
     * `EntityAnalysisModelTagListVersions`: Lists the saved versions of one Tag, newest first and capped at the newest
-      200. _(permissions from `EntityAnalysisModelTagVersionHistoryService.RequiredPermissions`)_
+        200. _(permissions from `EntityAnalysisModelTagVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Tag Test Bench (`entity-analysis-model-tag-test-bench`)
@@ -4921,7 +5058,8 @@ it holds no change at all.
   regressor, clusterer, model integrity, drift, explainability
 - **Toolbox (Max 15):** none — routes to 4 supervisors and 3 leaf agents covering 165 tools
 - **Downstream Dependencies:** `model-risk.advanced-analytics`, `model-risk.advanced-analytics-training`,
-  `model-risk.exhaustive`, `model-risk.validation`, `advanced-analytics-training-data`, `svirfd-author`, `model-governance`
+  `model-risk.exhaustive`, `model-risk.validation`, `advanced-analytics-training-data`, `svirfd-author`,
+  `model-governance`
 - **Cross-Domain Reach:** `completions`
 
 #### Advanced Analytics Training Data (`advanced-analytics-training-data`)
@@ -6129,7 +6267,7 @@ it holds no change at all.
     * `EntityAnalysisModelListGetByEntityAnalysisModelId`: Lists the Lists belonging to a given Model, ordered by Id,
       scoped to the caller's tenant. _(permissions from `EntityAnalysisModelListService.RequiredPermissions`)_
     * `EntityAnalysisModelListListVersions`: Lists the saved versions of one List, newest first and capped at the newest
-      200. _(permissions from `EntityAnalysisModelListVersionHistoryService.RequiredPermissions`)_
+        200. _(permissions from `EntityAnalysisModelListVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model List Test Bench (`entity-analysis-model-list-test-bench`)
@@ -6623,7 +6761,8 @@ it holds no change at all.
       and returns every failure. _(permissions from
       `EntityAnalysisModelReprocessingRuleInstanceService.TriggerPermissions`)_
     * `EntityAnalysisModelReprocessingRuleInstanceCreate`: Requests a reprocessing run of a Reprocessing Rule, which
-      rewrites the archive records it matches; refused while any run on the same Model is unfinished or the rule or Model
+      rewrites the archive records it matches; refused while any run on the same Model is unfinished or the rule or
+      Model
       is inactive; waits while the platform is held. **Write — confirmation required** _(permissions from
       `EntityAnalysisModelReprocessingRuleInstanceService.TriggerPermissions`)_
     * `EntityAnalysisModelReprocessingRuleInstanceInsertByExistingUpdateUncompleted`: Requests a reprocessing run of a
@@ -6649,7 +6788,8 @@ it holds no change at all.
 - **Semantic Routing Keywords:** postgres, redis, etcd, patroni, docker, haproxy, overlay network, telemetry, OTLP, log,
   queue balance, latency, throughput, replication lag, WAF
 - **Toolbox (Max 15):** none — routes to 2 supervisors and 7 leaf agents covering 75 tools
-- **Downstream Dependencies:** `first-responder`, `platform-ops.engine-health`, `platform-ops.telemetry`, `application-and-container-logs`,
+- **Downstream Dependencies:** `first-responder`, `platform-ops.engine-health`, `platform-ops.telemetry`,
+  `application-and-container-logs`,
   `containers-load-balancer-and-overlay-network`, `etcd-and-patroni-cluster-state`, `postgres-observability`,
   `resp-observability`, `resp-high-availability`
 
@@ -6739,8 +6879,8 @@ it holds no change at all.
       counter administration that removed expired hash-set entries of a TTL counter from the cache -- most recent
       first,… _(permissions from `CacheTtlCounterEntryRemovalBatchService.RequiredPermissions`)_
     * `LocalCacheInstanceKeyList`: Lists per-key local (in-process) cache counters -- one row per cache key per node per
-      flush with the requests and misses the node's local cache saw for that key, the time spent unpacking…
-      _(permissions from `LocalCacheInstanceKeyService.RequiredPermissions`)_
+      flush with the requests and misses the node's local cache saw for that key, the time spent unpacking… _(
+      permissions from `LocalCacheInstanceKeyService.RequiredPermissions`)_
     * `LocalCacheInstanceLruList`: Lists local (in-process) cache LRU counters -- one row per node per flush with the
       size and entry count of the node's local cache and the reads, adds, removals, least-recently-used… _(permissions
       from `LocalCacheInstanceLruService.RequiredPermissions`)_
@@ -6896,28 +7036,44 @@ it holds no change at all.
 - **Semantic Routing Keywords:** first responder, health check, platform checks, what is wrong, anything outside
   bounds, alerts, thresholds, departures, new since, incident, triage, slow, timing out
 - **Toolbox (Max 15):**
-    * `HealthGet`: Returns the health of the platform now: every first responder check evaluated over a window ending now, each with its value, threshold and status, and one breach flag. Timed out and errored sources are reported and never count as a breach. Nothing is kept. Landlord only. _(permissions from
+    * `HealthGet`: Returns the health of the platform now: every first responder check evaluated over a window ending
+      now, each with its value, threshold and status, and one breach flag. Timed out and errored sources are reported
+      and never count as a breach. Nothing is kept. Landlord only. _(permissions from
       `HealthService.RequiredPermissions`)_
-    * `FirstResponderInstanceStart`: Queues a run of the first responder report: every deterministic platform check evaluated over a window of time and over a contrast window, keeping only the checks that matched. Landlord only. **Write — confirmation required** _(permissions from
+    * `FirstResponderInstanceStart`: Queues a run of the first responder report: every deterministic platform check
+      evaluated over a window of time and over a contrast window, keeping only the checks that matched. Landlord only.
+      **Write — confirmation required** _(permissions from
       `FirstResponderInstanceService.RequiredPermissions`)_
-    * `FirstResponderInstanceList`: Lists the runs of the first responder report, newest first, with their windows, status and counts of alerts, new alerts and notes. Landlord only. _(permissions from
+    * `FirstResponderInstanceList`: Lists the runs of the first responder report, newest first, with their windows,
+      status and counts of alerts, new alerts and notes. Landlord only. _(permissions from
       `FirstResponderInstanceService.RequiredPermissions`)_
-    * `FirstResponderInstanceGet`: Returns one run of the first responder report with its status, progress and counts. Landlord only. _(permissions from
+    * `FirstResponderInstanceGet`: Returns one run of the first responder report with its status, progress and counts.
+      Landlord only. _(permissions from
       `FirstResponderInstanceService.RequiredPermissions`)_
-    * `FirstResponderInstanceListResults`: Lists the checks that matched in one run of the first responder report, each with its subject, value, threshold, unit, contrast value and whether it is new or ongoing. Landlord only. _(permissions from
+    * `FirstResponderInstanceListResults`: Lists the checks that matched in one run of the first responder report, each
+      with its subject, value, threshold, unit, contrast value and whether it is new or ongoing. Landlord only. _(
+      permissions from
       `FirstResponderInstanceService.RequiredPermissions`)_
-    * `FirstResponderInstanceCancel`: Stops a pending or running run of the first responder report. Landlord only. **Write — confirmation required** _(permissions from `FirstResponderInstanceService.RequiredPermissions`)_
-    * `FirstResponderInstanceDelete`: Removes one finished run of the first responder report from the list. Landlord only. **Write — confirmation required** _(permissions from
+    * `FirstResponderInstanceCancel`: Stops a pending or running run of the first responder report. Landlord only.
+      **Write — confirmation required** _(permissions from `FirstResponderInstanceService.RequiredPermissions`)_
+    * `FirstResponderInstanceDelete`: Removes one finished run of the first responder report from the list. Landlord
+      only. **Write — confirmation required** _(permissions from
       `FirstResponderInstanceService.RequiredPermissions`)_
-    * `FirstResponderThresholdList`: Lists the threshold of every first responder check: its default, any override, the threshold in force and whether the check is evaluated or switched off. Landlord only. _(permissions from
+    * `FirstResponderThresholdList`: Lists the threshold of every first responder check: its default, any override, the
+      threshold in force and whether the check is evaluated or switched off. Landlord only. _(permissions from
       `FirstResponderThresholdService.RequiredPermissions`)_
-    * `FirstResponderThresholdVersions`: Lists the history of changes to the threshold of one first responder check, newest first, with who made each change, when and why. Landlord only. _(permissions from
+    * `FirstResponderThresholdVersions`: Lists the history of changes to the threshold of one first responder check,
+      newest first, with who made each change, when and why. Landlord only. _(permissions from
       `FirstResponderThresholdService.RequiredPermissions`)_
-    * `FirstResponderThresholdSet`: Sets the threshold of one first responder check in place of its default, or switches the check off, for the whole installation, with a note saying why. Landlord only. **Write — confirmation required** _(permissions from
+    * `FirstResponderThresholdSet`: Sets the threshold of one first responder check in place of its default, or switches
+      the check off, for the whole installation, with a note saying why. Landlord only. **Write — confirmation
+      required** _(permissions from
       `FirstResponderThresholdService.RequiredPermissions`)_
-    * `FirstResponderThresholdReset`: Resets one first responder check to its default threshold and switches it back on, with a note saying why. Landlord only. **Write — confirmation required** _(permissions from
+    * `FirstResponderThresholdReset`: Resets one first responder check to its default threshold and switches it back on,
+      with a note saying why. Landlord only. **Write — confirmation required** _(permissions from
       `FirstResponderThresholdService.RequiredPermissions`)_
-    * `FirstResponderThresholdRevert`: Restores the threshold an earlier version of one first responder check set, with a note saying why. Landlord only. **Write — confirmation required** _(permissions from
+    * `FirstResponderThresholdRevert`: Restores the threshold an earlier version of one first responder check set, with
+      a note saying why. Landlord only. **Write — confirmation required** _(permissions from
       `FirstResponderThresholdService.RequiredPermissions`)_
 
 #### Containers, Load Balancer and Overlay Network (`containers-load-balancer-and-overlay-network`)
@@ -7006,17 +7162,21 @@ it holds no change at all.
 - **Semantic Routing Keywords:** postgres, activity, index, statistics, log, entry, metric, replication, status,
   statement, table, archive key, reindex
 - **Toolbox (Max 15):**
-    * `ArchiveKeyReindexGet`: Returns one Archive Keys record with its status, progress and counts, optionally waiting up to 150 seconds for
+    * `ArchiveKeyReindexGet`: Returns one Archive Keys record with its status, progress and counts, optionally waiting
+      up to 150 seconds for
       its build to finish so a build can be followed in one call. _(permissions from
       `ArchiveKeyReindexService.RequiredPermissions`)_
-    * `ArchiveKeyReindexList`: Lists the Archive Keys records, one per flagged field, with the model, the field, its status (awaiting
+    * `ArchiveKeyReindexList`: Lists the Archive Keys records, one per flagged field, with the model, the field, its
+      status (awaiting
       synchronisation, pending, running, indexed, failed, retired), how far the build has got as a percentage and the
       counts from its last build. The platform owner sees every tenant. _(permissions from
       `ArchiveKeyReindexService.RequiredPermissions`)_
-    * `ArchiveKeyReindexRequest`: Asks for the Archive Keys of one field to be built again from the archived transactions. Only an indexed or
+    * `ArchiveKeyReindexRequest`: Asks for the Archive Keys of one field to be built again from the archived
+      transactions. Only an indexed or
       failed field can be asked again; it goes back to pending and the background job is woken. Landlord only. **Write
       — confirmation required** _(permissions from `ArchiveKeyReindexService.RequestRequiredPermissions`)_
-    * `ArchiveKeyStatisticsGet`: Returns the state of the Archive Keys across the platform from the database catalogue without counting them:
+    * `ArchiveKeyStatisticsGet`: Returns the state of the Archive Keys across the platform from the database catalogue
+      without counting them:
       table and index sizes, index validity and filters, estimated rows per key name, the counts of each field's last
       build, and findings, each with a severity, what it means and what to do. Landlord only. _(permissions from
       `ArchiveKeyStatisticsService.RequiredPermissions`)_
@@ -7059,11 +7219,11 @@ it holds no change at all.
   removal batch, memory
 - **Toolbox (Max 15):**
     * `CachePayloadLatestRemovalBatchList`: Lists Redis latest-payload cache removal batches -- each row is one pruning
-      pass that removed expired entries from a model's latest-count sorted set -- most recent first, with the model,…
-      _(permissions from `CachePayloadLatestRemovalBatchService.RequiredPermissions`)_
+      pass that removed expired entries from a model's latest-count sorted set -- most recent first, with the model,… _(
+      permissions from `CachePayloadLatestRemovalBatchService.RequiredPermissions`)_
     * `CachePayloadRemovalBatchList`: Lists Redis payload cache removal batches -- each row is one pruning pass that
-      removed expired entries from a model's payload sorted set -- most recent first, with the model, the reference…
-      _(permissions from `CachePayloadRemovalBatchService.RequiredPermissions`)_
+      removed expired entries from a model's payload sorted set -- most recent first, with the model, the reference… _(
+      permissions from `CachePayloadRemovalBatchService.RequiredPermissions`)_
     * `RespCallCounterList`: Lists per-minute Redis call counters -- one row per distinct "call" label (a Jube.Cache
       repository method, e.g. _(permissions from `RespCallCounterService.RequiredPermissions`)_
     * `RespConnectionEventList`: Lists captured CacheService ConnectionMultiplexer events (ConnectionFailed,
@@ -7135,13 +7295,17 @@ it holds no change at all.
 
 Four things in the runtime determine how the tree above executes:
 
-* `RunContext.MaxDepth` is set from `AskJoobyMaxSpawnDepth`, which defaults to 4, and `AgentFactory` only offers a delegation tool while `depth < context.MaxDepth`,
-  so root to domain to supervisor to leaf, plus the web researcher a hop below a leaf, is exactly the budget and there is no room for a further tier; the nine slices
+* `RunContext.MaxDepth` is set from `AskJoobyMaxSpawnDepth`, which defaults to 4, and `AgentFactory` only offers a
+  delegation tool while `depth < context.MaxDepth`,
+  so root to domain to supervisor to leaf, plus the web researcher a hop below a leaf, is exactly the budget and there
+  is no room for a further tier; the nine slices
   that reduced to a single leaf are attached straight to their domain rather than kept behind a supervisor that would
   route to one child, which also buys back a hop for them.
 * `RunContext.MaxFanOut` defaults to 8 and `SpawnAgentTool` rejects a *single spawn call* that exceeds it, which is a
-  cap on how many specialists are asked at once and not on how many an agent may choose between; the root offers one entry for each of the ten
-  domains and no roster below it exceeds nine, counting cross-domain reach, and `model-admin` and `model-support` are separate domains specifically so that the
+  cap on how many specialists are asked at once and not on how many an agent may choose between; the root offers one
+  entry for each of the ten
+  domains and no roster below it exceeds nine, counting cross-domain reach, and `model-admin` and `model-support` are
+  separate domains specifically so that the
   slice rosters stay within eight before any cross-domain edge is added.
 * `AgentToolDefinition.RequiresSnapshot` is already derived from the owning operation being `Write` or `Delete`, and
   `SnapshotOnWriteAiFunction` wraps those tools; the 176 tools flagged above are that same set, so the flag is a

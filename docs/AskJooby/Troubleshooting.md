@@ -7,7 +7,9 @@ parent: Ask Jooby
 
 # Ask Jooby troubleshooting
 
-Each entry gives what you see, why, and what to do. The [Ask Jooby conversations page](Administering/ConversationSearch.md) shows what a run actually did and why it ended, and is the place to look before judging an answer.
+Each entry gives what you see, why, and what to do.
+The [Ask Jooby conversations page](Administering/ConversationSearch.md) shows what a run actually did and why it ended,
+and is the place to look before judging an answer.
 
 ## Ask Jooby is missing, or says it is not configured
 
@@ -23,13 +25,16 @@ Each entry gives what you see, why, and what to do. The [Ask Jooby conversations
 
 ## A search finds nothing that should be there
 
-*Cause:* the relevance floor (`AskJoobyRelevanceFloor`) is set too high for the reranker, or the page has not reached the corpus.
+*Cause:* the relevance floor (`AskJoobyRelevanceFloor`) is set too high for the reranker, or the page has not reached
+the corpus.
 
-*Do:* unset the floor and calibrate it as described in [Relevance and Continue](HowARunWorks/RelevanceAndResume.md#calibrating-the-floor).
+*Do:* unset the floor and calibrate it as described
+in [Relevance and Continue](HowARunWorks/RelevanceAndResume.md#calibrating-the-floor).
 
 ## A run does far too much, or repeats itself
 
-*Do:* see [Tuning](Administering/Tuning.md) and the table of symptoms in [Settings and Run Limits](Administering/Settings.md).
+*Do:* see [Tuning](Administering/Tuning.md) and the table of symptoms
+in [Settings and Run Limits](Administering/Settings.md).
 
 ## A run ends early
 
@@ -41,9 +46,13 @@ Each entry gives what you see, why, and what to do. The [Ask Jooby conversations
 
 ## A model cannot run Ask Jooby, or its benchmark shows no score
 
-*Cause:* the compatibility check of the model failed a blocking probe, which holds its viability score at zero, or there is no baseline run to measure it against, or the asks of the run were lost to provider errors, which are not counted as the model's failures.
+*Cause:* the compatibility check of the model failed a blocking probe, which holds its viability score at zero, or there
+is no baseline run to measure it against, or the asks of the run were lost to provider errors, which are not counted as
+the model's failures.
 
-*Do:* open the record of the check, read the probe that failed and what to change, and see [Model compatibility check](Administering/ModelCompatibility.md). Mark one profile as the baseline and run its benchmark to give every other model a score. See [Model benchmark](Administering/ModelBenchmark.md).
+*Do:* open the record of the check, read the probe that failed and what to change, and
+see [Model compatibility check](Administering/ModelCompatibility.md). Mark one profile as the baseline and run its
+benchmark to give every other model a score. See [Model benchmark](Administering/ModelBenchmark.md).
 
 ## A message is refused with a wait
 
@@ -59,6 +68,7 @@ Each entry gives what you see, why, and what to do. The [Ask Jooby conversations
 
 ## A file is refused
 
-*Cause:* its content does not match its extension, it is over a limit, or it is a protected, unreadable or screened document.
+*Cause:* its content does not match its extension, it is over a limit, or it is a protected, unreadable or screened
+document.
 
 *Do:* see the [attachment limits](Using/index.md#attachments).

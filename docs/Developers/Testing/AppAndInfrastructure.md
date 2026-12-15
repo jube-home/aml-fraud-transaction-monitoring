@@ -66,10 +66,10 @@ validations and the web application firewall.
 
 `Jube.Test.App.Code.WafAttackFlushServiceTests` — 2 tests. Category: Service. Collection: Database.
 
-| Test                                                                   | Kind | Verifies                                                                                                                                                                            |
-|------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `AttacksCapturedBeforeTheJobIsCancelledAreFlushedByTheFinalFlushAsync` | Fact | Attacks still queued when the job is cancelled, after requests have drained, are written by the final flush, which runs in a finally because the timer wait throws on cancellation. |
-| `AnAttackCarryingANulCharacterIsStoredWithTheCharacterMadeVisibleAsync` | Fact | An attack whose matched value carries a NUL character is stored with the character written as a visible backslash and zero, so the flush of the others does not fail. |
+| Test                                                                    | Kind | Verifies                                                                                                                                                                            |
+|-------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `AttacksCapturedBeforeTheJobIsCancelledAreFlushedByTheFinalFlushAsync`  | Fact | Attacks still queued when the job is cancelled, after requests have drained, are written by the final flush, which runs in a finally because the timer wait throws on cancellation. |
+| `AnAttackCarryingANulCharacterIsStoredWithTheCharacterMadeVisibleAsync` | Fact | An attack whose matched value carries a NUL character is stored with the character written as a visible backslash and zero, so the flush of the others does not fail.               |
 
 ### GraphFirstBuildGateTests
 

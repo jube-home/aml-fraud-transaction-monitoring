@@ -46,32 +46,32 @@ Database.
 
 `Jube.Test.Security.Monitoring.PenTestFirstResponderThreshold` — 6 tests. Category: PenTest. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `Matrix_OnlyTheLandlordMayUseAnyRouteAsync` | Theory | Matrix only the landlord may use any route. |
-| `Refused_AWriteByATenantUserChangesNothingAsync` | Fact | Refused a write by a tenant user changes nothing. |
-| `Authorised_HostileKeysAreNotFoundAndNeverAServerErrorAsync` | Fact | Authorised hostile keys are not found and never a server error. |
-| `Authorised_ValuesOutsideTheLimitsAndMalformedBodiesAreRefusedAsync` | Fact | Authorised values outside the limits and malformed bodies are refused. |
-| `Authorised_ASetTakesOnlyTheFieldsItOwnsAndAStaleVersionConflictsAsync` | Fact | Authorised a set takes only the fields it owns and a stale version conflicts. |
-| `VerbTampering_AndMissingAntiforgery_AreRefusedAsync` | Fact | Verb tampering and missing antiforgery are refused. |
+| Test                                                                    | Kind   | Verifies                                                                      |
+|-------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------|
+| `Matrix_OnlyTheLandlordMayUseAnyRouteAsync`                             | Theory | Matrix only the landlord may use any route.                                   |
+| `Refused_AWriteByATenantUserChangesNothingAsync`                        | Fact   | Refused a write by a tenant user changes nothing.                             |
+| `Authorised_HostileKeysAreNotFoundAndNeverAServerErrorAsync`            | Fact   | Authorised hostile keys are not found and never a server error.               |
+| `Authorised_ValuesOutsideTheLimitsAndMalformedBodiesAreRefusedAsync`    | Fact   | Authorised values outside the limits and malformed bodies are refused.        |
+| `Authorised_ASetTakesOnlyTheFieldsItOwnsAndAStaleVersionConflictsAsync` | Fact   | Authorised a set takes only the fields it owns and a stale version conflicts. |
+| `VerbTampering_AndMissingAntiforgery_AreRefusedAsync`                   | Fact   | Verb tampering and missing antiforgery are refused.                           |
 
 ### PenTestHealth
 
 `Jube.Test.Security.Monitoring.PenTestHealth` — 4 tests. Category: PenTest. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `Disabled_ByDefaultTheRouteIsNotFoundWhateverTheCallerSendsAsync` | Fact | Disabled by default the route is not found whatever the caller sends. |
+| Test                                                                           | Kind | Verifies                                                                              |
+|--------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------|
+| `Disabled_ByDefaultTheRouteIsNotFoundWhateverTheCallerSendsAsync`              | Fact | Disabled by default the route is not found whatever the caller sends.                 |
 | `Enabled_AnAnonymousMonitorGetsEveryCheckWithABreachFlagAndNothingIsKeptAsync` | Fact | Enabled an anonymous monitor gets every check with a breach flag and nothing is kept. |
-| `Enabled_HostileQueriesAreRefusedAndNeverAServerErrorAsync` | Fact | Enabled hostile queries are refused and never a server error. |
-| `Enabled_OnlyGetIsServedAndConcurrentMonitorsGetAnAnswerOrARetryAsync` | Fact | Enabled only get is served and concurrent monitors get an answer or a retry. |
+| `Enabled_HostileQueriesAreRefusedAndNeverAServerErrorAsync`                    | Fact | Enabled hostile queries are refused and never a server error.                         |
+| `Enabled_OnlyGetIsServedAndConcurrentMonitorsGetAnAnswerOrARetryAsync`         | Fact | Enabled only get is served and concurrent monitors get an answer or a retry.          |
 
 ### PenTestLegacyAdvancedAnalyticsRoutes
 
 `Jube.Test.Security.AdvancedAnalytics.PenTestLegacyAdvancedAnalyticsRoutes` — 1 test. Category: PenTest. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                                            | Kind | Verifies                                                                                                                                                                                              |
+|---------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `TheSpellingMasterShippedAnswersLikeTheCurrentOneAndRefusesTheSameCallersAsync` | Fact | The /api/AdvancedAnalyticsInstance and /api/AdvancedAnalyticsModel routes answer as the AskJooby spelling does, refuse the same callers with the same status and list for a holder of the permission. |
 
 ### PenTestAskJoobyAnalyticsInstanceActive
@@ -221,61 +221,61 @@ Database.
 
 `Jube.Test.Security.Case.PenTestCaseSummary` — 4 tests. Category: PenTest. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `Summary_AnonymousUnprivilegedAndTenantlessCallersAreRefusedAsync` | Fact | The summary read and the waterfall refuse anonymous, unprivileged and tenantless callers. |
-| `Summary_AnotherTenantsCaseIsIndistinguishableFromAMissingCaseAsync` | Fact | Another tenant gets the same answer for a foreign case as for a missing one and the case is unchanged. |
-| `Summary_HostileIdentifiersAndBodiesAreRefusedWithoutA5xxAsync` | Fact | Hostile identifiers and malformed waterfall bodies are refused without a 5xx. |
-| `Summary_ReadsWriteNothingAndWrongVerbsAndMissingAntiforgeryAreRefusedAsync` | Fact | Wrong verbs are refused and a waterfall without antiforgery evidence is refused. |
+| Test                                                                         | Kind | Verifies                                                                                               |
+|------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------|
+| `Summary_AnonymousUnprivilegedAndTenantlessCallersAreRefusedAsync`           | Fact | The summary read and the waterfall refuse anonymous, unprivileged and tenantless callers.              |
+| `Summary_AnotherTenantsCaseIsIndistinguishableFromAMissingCaseAsync`         | Fact | Another tenant gets the same answer for a foreign case as for a missing one and the case is unchanged. |
+| `Summary_HostileIdentifiersAndBodiesAreRefusedWithoutA5xxAsync`              | Fact | Hostile identifiers and malformed waterfall bodies are refused without a 5xx.                          |
+| `Summary_ReadsWriteNothingAndWrongVerbsAndMissingAntiforgeryAreRefusedAsync` | Fact | Wrong verbs are refused and a waterfall without antiforgery evidence is refused.                       |
 
 ### PenTestCaseTag
 
 `Jube.Test.Security.Case.PenTestCaseTag` — 4 tests. Category: PenTest. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `Tags_AnonymousUnprivilegedAndTenantlessCallersAreRefusedAsync` | Fact | The tag reads and merge refuse anonymous, unprivileged and tenantless callers. |
-| `Tags_AnotherTenantCannotReadChooseOrMergeAndTheCaseIsUntouchedAsync` | Fact | Another tenant cannot read, choose or merge tags on a foreign case, which answers as a missing case, and nothing is stored. |
-| `Tags_UnknownVocabularyOversizeAndHostileTagsAreRefusedWithoutA5xxAndNothingIsStoredAsync` | Fact | Tags outside the vocabulary, over long, too many, hostile or malformed are refused and nothing is stored. |
-| `Tags_MassAssignmentAndWrongVerbsAndMissingAntiforgeryAreRefusedAsync` | Fact | Wrong verbs and a missing antiforgery token are refused and audit fields in the body are ignored. |
+| Test                                                                                       | Kind | Verifies                                                                                                                    |
+|--------------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------|
+| `Tags_AnonymousUnprivilegedAndTenantlessCallersAreRefusedAsync`                            | Fact | The tag reads and merge refuse anonymous, unprivileged and tenantless callers.                                              |
+| `Tags_AnotherTenantCannotReadChooseOrMergeAndTheCaseIsUntouchedAsync`                      | Fact | Another tenant cannot read, choose or merge tags on a foreign case, which answers as a missing case, and nothing is stored. |
+| `Tags_UnknownVocabularyOversizeAndHostileTagsAreRefusedWithoutA5xxAndNothingIsStoredAsync` | Fact | Tags outside the vocabulary, over long, too many, hostile or malformed are refused and nothing is stored.                   |
+| `Tags_MassAssignmentAndWrongVerbsAndMissingAntiforgeryAreRefusedAsync`                     | Fact | Wrong verbs and a missing antiforgery token are refused and audit fields in the body are ignored.                           |
 
 ### PenTestCaseSuppression
 
 `Jube.Test.Security.Case.PenTestCaseSuppression` — 15 tests. Category: PenTest. Collection: Database.
 
-| Test                                                                                | Kind | Verifies                                                                                |
-|-------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------|
-| `Request_Matrix_EveryPrincipalAsync`                                                | Fact | Request matrix every principal.                                                         |
-| `Request_ForeignGatedHiddenAndMissingCases_BehaveIdenticallyAndStoreNothingAsync`   | Fact | Request foreign gated hidden and missing cases behave identically and store nothing.    |
-| `Request_ForgedStateVersionMakerSourceAndApprovalsAreIgnoredAsync`                  | Fact | Request forged state version maker source and approvals are ignored.                    |
-| `Request_ATargetOfAnotherTenantsModelOrANoteWithScript_NeverLandsAsync`             | Fact | Request a target of another tenants model or a note with script never lands.            |
-| `Request_HostileKeysValuesReasonsAndEvidence_AreRefusedAndStoreNothingAsync`        | Fact | Request hostile keys values reasons and evidence are refused and store nothing.         |
-| `Request_HostileBodies_AreRefusedCleanlyAsync`                                      | Fact | Request hostile bodies are refused cleanly.                                             |
-| `Decide_UsersWithoutTheApprovalPermissionTheMakerAndOtherTenants_CannotDecideAsync` | Fact | Decide users without the approval permission the maker and other tenants cannot decide. |
-| `Read_IsRoleTenantAndPermissionScopedAsync`                                         | Fact | Read is role tenant and permission scoped.                                              |
-| `Candidates_AreCaseVisibilityScopedAndHostileInputIsRefusedAsync`                   | Fact | Candidates are case visibility scoped and hostile input is refused.                     |
-| `Retract_ParallelAndReplayedDecisionsRecordExactlyOneOutcomeAsync`                  | Fact | Retract parallel and replayed decisions record exactly one outcome.                     |
-| `Request_WithoutAnAntiforgeryTokenIsRefusedAsync`                                   | Fact | Request without an antiforgery token is refused.                                        |
+| Test                                                                                | Kind | Verifies                                                                                                                   |
+|-------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------------------------|
+| `Request_Matrix_EveryPrincipalAsync`                                                | Fact | Request matrix every principal.                                                                                            |
+| `Request_ForeignGatedHiddenAndMissingCases_BehaveIdenticallyAndStoreNothingAsync`   | Fact | Request foreign gated hidden and missing cases behave identically and store nothing.                                       |
+| `Request_ForgedStateVersionMakerSourceAndApprovalsAreIgnoredAsync`                  | Fact | Request forged state version maker source and approvals are ignored.                                                       |
+| `Request_ATargetOfAnotherTenantsModelOrANoteWithScript_NeverLandsAsync`             | Fact | Request a target of another tenants model or a note with script never lands.                                               |
+| `Request_HostileKeysValuesReasonsAndEvidence_AreRefusedAndStoreNothingAsync`        | Fact | Request hostile keys values reasons and evidence are refused and store nothing.                                            |
+| `Request_HostileBodies_AreRefusedCleanlyAsync`                                      | Fact | Request hostile bodies are refused cleanly.                                                                                |
+| `Decide_UsersWithoutTheApprovalPermissionTheMakerAndOtherTenants_CannotDecideAsync` | Fact | Decide users without the approval permission the maker and other tenants cannot decide.                                    |
+| `Read_IsRoleTenantAndPermissionScopedAsync`                                         | Fact | Read is role tenant and permission scoped.                                                                                 |
+| `Candidates_AreCaseVisibilityScopedAndHostileInputIsRefusedAsync`                   | Fact | Candidates are case visibility scoped and hostile input is refused.                                                        |
+| `Retract_ParallelAndReplayedDecisionsRecordExactlyOneOutcomeAsync`                  | Fact | Retract parallel and replayed decisions record exactly one outcome.                                                        |
+| `Request_WithoutAnAntiforgeryTokenIsRefusedAsync`                                   | Fact | Request without an antiforgery token is refused.                                                                           |
 | `Decide_AMakerDemotedAfterTheRequestNeverGetsAnOverrideThroughAnApproverAsync`      | Fact | A maker who lost permission 2 or 62, or is not a user, never gets an override through an approver, and Reject still works. |
-| `Read_TheMakersStandingIsShownOnlyToAnApproverAsync`                                | Fact | The makers standing is shown only to a caller holding permission 70, and tenant B gets the answer for a missing request. |
-| `Decide_AnOverrideIsNeverWrittenIntoAnotherTenantAsync`                             | Fact | A maker working in another tenant is refused and no override is written in either tenant. |
-| `Read_TheDecisionFieldsAreServerDerivedAndForgedValuesAreIgnoredAsync`              | Fact | Forged decision fields on a request or a decision are ignored. |
+| `Read_TheMakersStandingIsShownOnlyToAnApproverAsync`                                | Fact | The makers standing is shown only to a caller holding permission 70, and tenant B gets the answer for a missing request.   |
+| `Decide_AnOverrideIsNeverWrittenIntoAnotherTenantAsync`                             | Fact | A maker working in another tenant is refused and no override is written in either tenant.                                  |
+| `Read_TheDecisionFieldsAreServerDerivedAndForgedValuesAreIgnoredAsync`              | Fact | Forged decision fields on a request or a decision are ignored.                                                             |
 
 ### PenTestCaseResearch
 
 `Jube.Test.Security.Case.PenTestCaseResearch` — 9 tests. Category: PenTest. Collection: Database.
 
-| Test                                                                             | Kind | Verifies                                                                             |
-|----------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------|
-| `Create_Matrix_EveryPrincipalAsync`                                              | Fact | Create matrix every principal.                                                       |
-| `Create_ForeignGatedHiddenAndMissingCases_BehaveIdenticallyAndStoreNothingAsync` | Fact | Create foreign gated hidden and missing cases behave identically and store nothing.  |
-| `Create_ForgedSourceKeyAuthorAndIdAreIgnoredAsync`                               | Fact | Create forged source key author and id are ignored.                                  |
-| `Create_HostileAddressesTitlesCountsAndTopics_AreRefusedAndStoreNothingAsync`    | Fact | Create hostile addresses titles counts and topics are refused and store nothing.     |
-| `Create_HostileBodies_AreRefusedCleanlyAsync`                                    | Fact | Create hostile bodies are refused cleanly.                                           |
-| `List_IsTenantAndRoleScopedAndStoredMarkupNeverComesBackActiveAsync`             | Fact | List is tenant and role scoped and stored markup never comes back active.            |
-| `Files_OnResearch_OwnerOnly_ForeignAskJoobyBothAndMissingParentsAreRefusedAsync` | Fact | Files on research owner only foreign ask jooby both and missing parents are refused. |
-| `Files_DownloadAcrossParentKinds_IsTenantScopedAndListedWithTheResearchAsync`    | Fact | Files download across parent kinds is tenant scoped and listed with the research.    |
-| `List_AMissingKeyOrValueIsRefusedNotAnsweredWithTheRowsThatHaveNoKeyAsync` | Fact | List a missing key or value is refused and not answered with the rows that have no key. |
+| Test                                                                             | Kind | Verifies                                                                                |
+|----------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------|
+| `Create_Matrix_EveryPrincipalAsync`                                              | Fact | Create matrix every principal.                                                          |
+| `Create_ForeignGatedHiddenAndMissingCases_BehaveIdenticallyAndStoreNothingAsync` | Fact | Create foreign gated hidden and missing cases behave identically and store nothing.     |
+| `Create_ForgedSourceKeyAuthorAndIdAreIgnoredAsync`                               | Fact | Create forged source key author and id are ignored.                                     |
+| `Create_HostileAddressesTitlesCountsAndTopics_AreRefusedAndStoreNothingAsync`    | Fact | Create hostile addresses titles counts and topics are refused and store nothing.        |
+| `Create_HostileBodies_AreRefusedCleanlyAsync`                                    | Fact | Create hostile bodies are refused cleanly.                                              |
+| `List_IsTenantAndRoleScopedAndStoredMarkupNeverComesBackActiveAsync`             | Fact | List is tenant and role scoped and stored markup never comes back active.               |
+| `Files_OnResearch_OwnerOnly_ForeignAskJoobyBothAndMissingParentsAreRefusedAsync` | Fact | Files on research owner only foreign ask jooby both and missing parents are refused.    |
+| `Files_DownloadAcrossParentKinds_IsTenantScopedAndListedWithTheResearchAsync`    | Fact | Files download across parent kinds is tenant scoped and listed with the research.       |
+| `List_AMissingKeyOrValueIsRefusedNotAnsweredWithTheRowsThatHaveNoKeyAsync`       | Fact | List a missing key or value is refused and not answered with the rows that have no key. |
 
 ### PenTestCaseWorkflow
 
@@ -473,11 +473,11 @@ Database.
 
 `Jube.Test.Security.Case.PenTestCaseTakeOver` — 3 tests. Category: PenTest. Collection: Database.
 
-| Test                                                                                          | Kind | Verifies                                                                                                                                                              |
-|-----------------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `TakeOver_AnonymousAndTokenlessCallersAreRefusedAndTheCaseIsUntouchedAsync`                   | Fact | An anonymous caller, a garbage bearer token and a cookie session without the antiforgery token are all refused and the held case is unchanged.                        |
-| `TakeOver_WithoutPermission18OrFromAnotherTenantIsRefusedAndTheCaseIsUntouchedAsync`          | Fact | A user without permission 18 gets 403, tenant B and a tenant A supervisor reaching a tenant B case get 404, a missing case gets 404 and no case changes.               |
-| `TakeOver_RejectsBadInputIgnoresExtraFieldsAndASecondTakeOverIsAConflictAsync`                | Fact | A missing, blank or oversize reason, a zero case id and a type-confused body get 400, extra body fields never reach the case, a replayed take over gets 409 and GET is refused. |
+| Test                                                                                 | Kind | Verifies                                                                                                                                                                        |
+|--------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TakeOver_AnonymousAndTokenlessCallersAreRefusedAndTheCaseIsUntouchedAsync`          | Fact | An anonymous caller, a garbage bearer token and a cookie session without the antiforgery token are all refused and the held case is unchanged.                                  |
+| `TakeOver_WithoutPermission18OrFromAnotherTenantIsRefusedAndTheCaseIsUntouchedAsync` | Fact | A user without permission 18 gets 403, tenant B and a tenant A supervisor reaching a tenant B case get 404, a missing case gets 404 and no case changes.                        |
+| `TakeOver_RejectsBadInputIgnoresExtraFieldsAndASecondTakeOverIsAConflictAsync`       | Fact | A missing, blank or oversize reason, a zero case id and a type-confused body get 400, extra body fields never reach the case, a replayed take over gets 409 and GET is refused. |
 
 ### PenTestCaseWorkspace
 
@@ -522,7 +522,8 @@ Database.
 
 ### PenTestCaseWorkflowChecklist
 
-`Jube.Test.Security.Case.PenTestCaseWorkflowChecklist` — 8 tests (inherited from `PenTestCaseWorkflowGuidChildBase`). Category: PenTest. Collection: PenTest. Route `/api/CaseWorkflowChecklist`.
+`Jube.Test.Security.Case.PenTestCaseWorkflowChecklist` — 8 tests (inherited from `PenTestCaseWorkflowGuidChildBase`).
+Category: PenTest. Collection: PenTest. Route `/api/CaseWorkflowChecklist`.
 
 | Test                                                                               | Kind | Verifies                                                                              |
 |------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------|
@@ -537,7 +538,8 @@ Database.
 
 ### PenTestCaseWorkflowChecklistItem
 
-`Jube.Test.Security.Case.PenTestCaseWorkflowChecklistItem` — 8 tests (inherited from `PenTestCaseWorkflowGuidChildBase`). Category: PenTest. Collection: PenTest. Route `/api/CaseWorkflowChecklistItem`.
+`Jube.Test.Security.Case.PenTestCaseWorkflowChecklistItem` — 8 tests (inherited from
+`PenTestCaseWorkflowGuidChildBase`). Category: PenTest. Collection: PenTest. Route `/api/CaseWorkflowChecklistItem`.
 
 | Test                                                                               | Kind | Verifies                                                                              |
 |------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------|
@@ -552,7 +554,8 @@ Database.
 
 ### PenTestCaseWorkflowFormValidator
 
-`Jube.Test.Security.Case.PenTestCaseWorkflowFormValidator` — 8 tests (inherited from `PenTestCaseWorkflowGuidChildBase`). Category: PenTest. Collection: PenTest. Route `/api/CaseWorkflowFormValidator`.
+`Jube.Test.Security.Case.PenTestCaseWorkflowFormValidator` — 8 tests (inherited from
+`PenTestCaseWorkflowGuidChildBase`). Category: PenTest. Collection: PenTest. Route `/api/CaseWorkflowFormValidator`.
 
 | Test                                                                               | Kind | Verifies                                                                              |
 |------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------|
@@ -590,11 +593,11 @@ Database.
 
 `Jube.Test.Security.Case.PenTestCaseWorkflowRiskSummary` — 3 tests. Category: PenTest. Collection: Database.
 
-| Test                                                                                                | Kind | Verifies                                                                                                                                   |
-|-----------------------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------------------------------|
-| `RiskSummary_AnonymousUnprivilegedAndTenantlessCallersAreRefusedAsync`                              | Fact | Anonymous, garbage bearer, no permission and no tenant callers are refused the ranking summary of a case workflow.                         |
-| `RiskSummary_AnotherTenantsWorkflowIsIndistinguishableFromAMissingWorkflowAsync`                    | Fact | The owner reads their own summary, another tenant's workflow answers exactly like a missing one in both directions and a read changes nothing. |
-| `RiskSummary_HostileIdentifiersVerbsAndMissingAntiforgeryAreRefusedWithoutA5xxAsync`                | Fact | Hostile identifiers are client errors, write verbs and a tokenless post are refused, and no refused call changes the workflow.             |
+| Test                                                                                 | Kind | Verifies                                                                                                                                       |
+|--------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| `RiskSummary_AnonymousUnprivilegedAndTenantlessCallersAreRefusedAsync`               | Fact | Anonymous, garbage bearer, no permission and no tenant callers are refused the ranking summary of a case workflow.                             |
+| `RiskSummary_AnotherTenantsWorkflowIsIndistinguishableFromAMissingWorkflowAsync`     | Fact | The owner reads their own summary, another tenant's workflow answers exactly like a missing one in both directions and a read changes nothing. |
+| `RiskSummary_HostileIdentifiersVerbsAndMissingAntiforgeryAreRefusedWithoutA5xxAsync` | Fact | Hostile identifiers are client errors, write verbs and a tokenless post are refused, and no refused call changes the workflow.                 |
 
 ### PenTestCaseWorkflowRole
 
@@ -661,8 +664,8 @@ Database.
 | `Get_ByWorkflowRoutes_ArePermissionedAndTenantIsolatedAsync`    | Fact | Get by workflow routes are permissioned and tenant isolated.     |
 | `Get_ById_IsPermissionedAndObjectLevelAuthorisedAsync`          | Fact | Get by id is permissioned and object level authorised.           |
 | `Get_List_IsPermissionedAndTenantIsolatedAsync`                 | Fact | Get list is permissioned and tenant isolated.                    |
-| `Preview_IsPermissionedTenantIsolatedAndRefusesBadInputAsync` | Fact | Preview is permissioned tenant isolated and refuses bad input. |
-| `Composition_TreatsHostileTextAsDataAndRefusesBadShapesAsync` | Fact | Composition treats hostile text as data and refuses bad shapes. |
+| `Preview_IsPermissionedTenantIsolatedAndRefusesBadInputAsync`   | Fact | Preview is permissioned tenant isolated and refuses bad input.   |
+| `Composition_TreatsHostileTextAsDataAndRefusesBadShapesAsync`   | Fact | Composition treats hostile text as data and refuses bad shapes.  |
 
 ### PenTestCaseWorkflowXPathRole
 
@@ -801,18 +804,18 @@ Database.
 
 `Jube.Test.Security.DynamicSql.PenTestVisualisationRegistryDatasourceCommandExecution` — 10 tests. Category: PenTest.
 
-| Test                                                                                    | Kind | Verifies                                                                                      |
-|-----------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------|
-| `Execute_MastersRouteIsServedAndGuardedLikeTheCardAsync` | Fact | Master's execute route is served, refuses every unauthenticated or unpermitted caller, leaks no foreign tenant data or SQL and answers 400 to a malformed body. |
-| `Card_AuthenticationAndTenantIsolationMatrixAsync`                                      | Fact | Card authentication and tenant isolation matrix.                                              |
-| `Card_MalformedBodiesAndHostileValuesNeverProduceA500Async`                             | Fact | Card malformed bodies and hostile values never produce a500.                                  |
-| `ExecutePath_NeverRunsAWriteAsync`                                                      | Fact | Execute path never runs a write.                                                              |
-| `LegitimateDatasourcesStillReturnTheirRowsAsync`                                        | Fact | Legitimate datasources still return their rows.                                               |
-| `Parameters_AreBoundAsTypedValues_AnInjectedValueNeverChangesTheStatementAsync`         | Fact | Parameters are bound as typed values an injected value never changes the statement.           |
-| `BadParameterBodies_AreAClientErrorNeverA500Async`                                      | Fact | Bad parameter bodies are a client error never a 500.                                          |
-| `StatementTimeout_And_RowLimit_BoundTheCostAsync`                                       | Fact | Statement timeout and row limit bound the cost.                                               |
-| `FailingLegitimateSql_DoesNotLeakSchemaOrConnectionDetailsAsync`                        | Fact | Failing legitimate sql does not leak schema or connection details.                            |
-| `ExecutionsAreLoggedWithTheirParameters_AndOnlyForTheCallersOwnVisibleDatasourcesAsync` | Fact | Executions are logged with their parameters and only for the callers own visible datasources. |
+| Test                                                                                    | Kind | Verifies                                                                                                                                                        |
+|-----------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Execute_MastersRouteIsServedAndGuardedLikeTheCardAsync`                                | Fact | Master's execute route is served, refuses every unauthenticated or unpermitted caller, leaks no foreign tenant data or SQL and answers 400 to a malformed body. |
+| `Card_AuthenticationAndTenantIsolationMatrixAsync`                                      | Fact | Card authentication and tenant isolation matrix.                                                                                                                |
+| `Card_MalformedBodiesAndHostileValuesNeverProduceA500Async`                             | Fact | Card malformed bodies and hostile values never produce a500.                                                                                                    |
+| `ExecutePath_NeverRunsAWriteAsync`                                                      | Fact | Execute path never runs a write.                                                                                                                                |
+| `LegitimateDatasourcesStillReturnTheirRowsAsync`                                        | Fact | Legitimate datasources still return their rows.                                                                                                                 |
+| `Parameters_AreBoundAsTypedValues_AnInjectedValueNeverChangesTheStatementAsync`         | Fact | Parameters are bound as typed values an injected value never changes the statement.                                                                             |
+| `BadParameterBodies_AreAClientErrorNeverA500Async`                                      | Fact | Bad parameter bodies are a client error never a 500.                                                                                                            |
+| `StatementTimeout_And_RowLimit_BoundTheCostAsync`                                       | Fact | Statement timeout and row limit bound the cost.                                                                                                                 |
+| `FailingLegitimateSql_DoesNotLeakSchemaOrConnectionDetailsAsync`                        | Fact | Failing legitimate sql does not leak schema or connection details.                                                                                              |
+| `ExecutionsAreLoggedWithTheirParameters_AndOnlyForTheCallersOwnVisibleDatasourcesAsync` | Fact | Executions are logged with their parameters and only for the callers own visible datasources.                                                                   |
 
 ## Entity approval
 
@@ -869,9 +872,9 @@ Database.
 
 `Jube.Test.Security.EntityApproval.PenTestVersionHistoryEveryGroupTenancy` — 1 test. Category: PenTest. Collection: Database.
 
-| Test                                                                                           | Kind   | Verifies                                                                                                                                                             |
-|------------------------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `EveryHistoryGroup_ArchivedVersionsOfOneTenantsRowsAreNotReadableByAnotherTenantAsync`          | Theory | For every version history group on the running host, archived versions the owning tenant can read are refused or empty for another tenant by parent, latest, date range and version id. |
+| Test                                                                                   | Kind   | Verifies                                                                                                                                                                                |
+|----------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `EveryHistoryGroup_ArchivedVersionsOfOneTenantsRowsAreNotReadableByAnotherTenantAsync` | Theory | For every version history group on the running host, archived versions the owning tenant can read are refused or empty for another tenant by parent, latest, date range and version id. |
 
 ### PenTestVersionHistoryTenancy
 
@@ -1219,27 +1222,27 @@ Database.
 
 `Jube.Test.Security.Model.PenTestExhaustiveSearchInstance` — 19 tests. Category: PenTest. Collection: Database.
 
-| Test                                                                                | Kind | Verifies                                                                                |
-|-------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------|
-| `Stop_ForeignGuid_LooksLikeMissing_AndDoesNotTouchTheRowAsync`                      | Fact | Stop foreign guid looks like missing and does not touch the row.                        |
-| `SetActive_ForeignId_LooksLikeMissing_AndDoesNotTouchTheRowAsync`                   | Fact | Set active foreign id looks like missing and does not touch the row.                    |
-| `FilterDefinition_MustBeAPlainBooleanExpression_AndValidJsonAsync`                  | Fact | Filter definition must be a plain boolean expression and valid json.                    |
-| `AnomalyDetectorFields_AreValidated_AndTheReportIsServerWrittenAsync`               | Fact | Anomaly detector fields are validated and the report is server written.                 |
-| `OversizedBodies_AreRefusedQuicklyAsync`                                            | Fact | Oversized bodies are refused quickly.                                                   |
-| `ConcurrentUpdatesAndDoubleSubmit_NeverServerError_AndStayConsistentAsync`          | Fact | Concurrent updates and double submit never server error and stay consistent.            |
-| `LockedRows_CannotBeUpdatedOrDeletedAsync`                                          | Fact | Locked rows cannot be updated or deleted.                                               |
-| `RouteAndQueryParameterAbuse_NeverServerErrors_OrTouchesRowsAsync`                  | Fact | Route and query parameter abuse never server errors or touches rows.                    |
-| `MalformedBodiesAndContentTypes_AreRejectedWithoutServerErrorsAsync`                | Fact | Malformed bodies and content types are rejected without server errors.                  |
-| `TypeConfusionAndBoundaries_NeverProduceServerErrors_OrSideEffectsAsync`            | Fact | Type confusion and boundaries never produce server errors or side effects.              |
-| `LengthBoundaries_AcceptTheMaximum_AndRefuseOneMoreAsync`                           | Fact | Length boundaries accept the maximum and refuse one more.                               |
-| `JsonColumns_RefuseInvalidJson_InsteadOfFailingInTheDatabaseAsync`                  | Fact | Json columns refuse invalid json instead of failing in the database.                    |
-| `Injection_EveryTextField_IsStoredOrRejectedAsDataAsync`                            | Fact | Injection every text field is stored or rejected as data.                               |
-| `MassAssignment_ServerOwnedFields_AreNotHonouredAsync`                              | Fact | Mass assignment server owned fields are not honoured.                                   |
-| `CrossTenantParent_CreateUnderForeignParent_AndMoveToForeignParent_AreRefusedAsync` | Fact | Cross tenant parent create under foreign parent and move to foreign parent are refused. |
-| `CrossTenant_ReadUpdateDeleteReset_BehaveLikeNotFoundAsync`                         | Fact | Cross tenant read update delete reset behave like not found.                            |
-| `Lifecycle_CreateReadUpdateDelete_HasSoftDeleteAndVersionSemanticsAsync`            | Fact | Lifecycle create read update delete has soft delete and version semantics.              |
-| `AuthenticationAndAuthorisationMatrix_RefusesEveryone_ButThePermittedUserAsync`     | Fact | Authentication and authorisation matrix refuses everyone but the permitted user.        |
-| `SetMonitoringThreshold_ForeignIdOrNoPermission_DoesNotTouchTheRowAsync` | Fact | Setting the monitoring threshold of a foreign id, or without permission, does not touch the row. |
+| Test                                                                                | Kind | Verifies                                                                                         |
+|-------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------|
+| `Stop_ForeignGuid_LooksLikeMissing_AndDoesNotTouchTheRowAsync`                      | Fact | Stop foreign guid looks like missing and does not touch the row.                                 |
+| `SetActive_ForeignId_LooksLikeMissing_AndDoesNotTouchTheRowAsync`                   | Fact | Set active foreign id looks like missing and does not touch the row.                             |
+| `FilterDefinition_MustBeAPlainBooleanExpression_AndValidJsonAsync`                  | Fact | Filter definition must be a plain boolean expression and valid json.                             |
+| `AnomalyDetectorFields_AreValidated_AndTheReportIsServerWrittenAsync`               | Fact | Anomaly detector fields are validated and the report is server written.                          |
+| `OversizedBodies_AreRefusedQuicklyAsync`                                            | Fact | Oversized bodies are refused quickly.                                                            |
+| `ConcurrentUpdatesAndDoubleSubmit_NeverServerError_AndStayConsistentAsync`          | Fact | Concurrent updates and double submit never server error and stay consistent.                     |
+| `LockedRows_CannotBeUpdatedOrDeletedAsync`                                          | Fact | Locked rows cannot be updated or deleted.                                                        |
+| `RouteAndQueryParameterAbuse_NeverServerErrors_OrTouchesRowsAsync`                  | Fact | Route and query parameter abuse never server errors or touches rows.                             |
+| `MalformedBodiesAndContentTypes_AreRejectedWithoutServerErrorsAsync`                | Fact | Malformed bodies and content types are rejected without server errors.                           |
+| `TypeConfusionAndBoundaries_NeverProduceServerErrors_OrSideEffectsAsync`            | Fact | Type confusion and boundaries never produce server errors or side effects.                       |
+| `LengthBoundaries_AcceptTheMaximum_AndRefuseOneMoreAsync`                           | Fact | Length boundaries accept the maximum and refuse one more.                                        |
+| `JsonColumns_RefuseInvalidJson_InsteadOfFailingInTheDatabaseAsync`                  | Fact | Json columns refuse invalid json instead of failing in the database.                             |
+| `Injection_EveryTextField_IsStoredOrRejectedAsDataAsync`                            | Fact | Injection every text field is stored or rejected as data.                                        |
+| `MassAssignment_ServerOwnedFields_AreNotHonouredAsync`                              | Fact | Mass assignment server owned fields are not honoured.                                            |
+| `CrossTenantParent_CreateUnderForeignParent_AndMoveToForeignParent_AreRefusedAsync` | Fact | Cross tenant parent create under foreign parent and move to foreign parent are refused.          |
+| `CrossTenant_ReadUpdateDeleteReset_BehaveLikeNotFoundAsync`                         | Fact | Cross tenant read update delete reset behave like not found.                                     |
+| `Lifecycle_CreateReadUpdateDelete_HasSoftDeleteAndVersionSemanticsAsync`            | Fact | Lifecycle create read update delete has soft delete and version semantics.                       |
+| `AuthenticationAndAuthorisationMatrix_RefusesEveryone_ButThePermittedUserAsync`     | Fact | Authentication and authorisation matrix refuses everyone but the permitted user.                 |
+| `SetMonitoringThreshold_ForeignIdOrNoPermission_DoesNotTouchTheRowAsync`            | Fact | Setting the monitoring threshold of a foreign id, or without permission, does not touch the row. |
 
 ### PenTestModelInlineFunction
 
@@ -1377,21 +1380,21 @@ Database.
 
 `Jube.Test.Security.Model.PenTestModelReprocessingRuleInstance` — 14 tests. Category: PenTest. Collection: Database.
 
-| Test                                                         | Kind | Verifies                                                        |
-|--------------------------------------------------------------|------|-----------------------------------------------------------------|
-| `Trigger_OnlyForOwnTenantsRuleAndServerAssignsRunStateAsync` | Fact | Trigger only for own tenants rule and server assigns run state. |
-| `RunState_EnumsCountsAndDatesAreBoundedAsync`                | Fact | Run state enums counts and dates are bounded.                   |
-| `Consumption_ListsAndParametersAreBoundedAsync`              | Fact | Consumption lists and parameters are bounded.                   |
-| `Limits_MaxLengthOversizeAndHostileExpressionsAsync`         | Fact | Limits max length oversize and hostile expressions.             |
-| `BusinessFlow_DeleteReplayAndSoftDeleteAreConsistentAsync`   | Fact | Business flow delete replay and soft delete are consistent.     |
-| `RequestStructure_MalformedBodiesAndContentTypesAsync`       | Fact | Request structure malformed bodies and content types.           |
-| `TypeConfusion_EveryFieldEveryRawValueAsync`                 | Fact | Type confusion every field every raw value.                     |
-| `Injection_RouteAndQueryParametersAsync`                     | Fact | Injection route and query parameters.                           |
-| `Injection_StringFieldsStayDataAndRoundTripAsync`            | Fact | Injection string fields stay data and round trip.               |
-| `MassAssignment_ServerOwnedFieldsAreNotHonouredAsync`        | Fact | Mass assignment server owned fields are not honoured.           |
-| `Bola_ForeignParentReferencesAreRefusedAsync`                | Fact | Bola foreign parent references are refused.                     |
-| `Bola_ForeignTenantIdsBehaveLikeAbsentIdsAsync`              | Fact | Bola foreign tenant ids behave like absent ids.                 |
-| `Matrix_EveryRouteEveryRoleAsync`                            | Fact | Matrix every route every role.                                  |
+| Test                                                           | Kind | Verifies                                                                                                  |
+|----------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------|
+| `Trigger_OnlyForOwnTenantsRuleAndServerAssignsRunStateAsync`   | Fact | Trigger only for own tenants rule and server assigns run state.                                           |
+| `RunState_EnumsCountsAndDatesAreBoundedAsync`                  | Fact | Run state enums counts and dates are bounded.                                                             |
+| `Consumption_ListsAndParametersAreBoundedAsync`                | Fact | Consumption lists and parameters are bounded.                                                             |
+| `Limits_MaxLengthOversizeAndHostileExpressionsAsync`           | Fact | Limits max length oversize and hostile expressions.                                                       |
+| `BusinessFlow_DeleteReplayAndSoftDeleteAreConsistentAsync`     | Fact | Business flow delete replay and soft delete are consistent.                                               |
+| `RequestStructure_MalformedBodiesAndContentTypesAsync`         | Fact | Request structure malformed bodies and content types.                                                     |
+| `TypeConfusion_EveryFieldEveryRawValueAsync`                   | Fact | Type confusion every field every raw value.                                                               |
+| `Injection_RouteAndQueryParametersAsync`                       | Fact | Injection route and query parameters.                                                                     |
+| `Injection_StringFieldsStayDataAndRoundTripAsync`              | Fact | Injection string fields stay data and round trip.                                                         |
+| `MassAssignment_ServerOwnedFieldsAreNotHonouredAsync`          | Fact | Mass assignment server owned fields are not honoured.                                                     |
+| `Bola_ForeignParentReferencesAreRefusedAsync`                  | Fact | Bola foreign parent references are refused.                                                               |
+| `Bola_ForeignTenantIdsBehaveLikeAbsentIdsAsync`                | Fact | Bola foreign tenant ids behave like absent ids.                                                           |
+| `Matrix_EveryRouteEveryRoleAsync`                              | Fact | Matrix every route every role.                                                                            |
 | `RunRecords_AreReadableOnlyByTheOwningTenantOnEveryRouteAsync` | Fact | Run records cannot be read or removed by another tenant or a caller without permission on any read route. |
 
 ### PenTestModelRequestXPath
@@ -1456,31 +1459,31 @@ Database.
 
 `Jube.Test.Security.Model.PenTestModelReleaseHook` — 13 tests. Category: PenTest. Collection: Database.
 
-| Test                                                       | Kind | Verifies                                                    |
-|------------------------------------------------------------|------|-------------------------------------------------------------|
-| `Consumption_ListsAndParametersAreBoundedAsync`            | Fact | Consumption lists and parameters are bounded.               |
-| `Limits_MaxLengthOversizeAndHostileExpressionsAsync`       | Fact | Limits max length oversize and hostile expressions.         |
-| `BusinessFlow_DeleteReplayAndSoftDeleteAreConsistentAsync` | Fact | Business flow delete replay and soft delete are consistent. |
-| `RequestStructure_MalformedBodiesAndContentTypesAsync`     | Fact | Request structure malformed bodies and content types.       |
-| `TypeConfusion_EveryFieldEveryRawValueAsync`               | Fact | Type confusion every field every raw value.                 |
-| `Injection_RouteAndQueryParametersAsync`                   | Fact | Injection route and query parameters.                       |
-| `Injection_StringFieldsStayDataAndRoundTripAsync`          | Fact | Injection string fields stay data and round trip.           |
-| `MassAssignment_ServerOwnedFieldsAreNotHonouredAsync`      | Fact | Mass assignment server owned fields are not honoured.       |
-| `Bola_ForeignParentReferencesAreRefusedAsync`              | Fact | Bola foreign parent references are refused.                 |
-| `Bola_ForeignTenantIdsBehaveLikeAbsentIdsAsync`            | Fact | Bola foreign tenant ids behave like absent ids.             |
-| `Matrix_EveryRouteEveryRoleAsync`                          | Fact | Matrix every route every role.                              |
+| Test                                                                       | Kind | Verifies                                                                                |
+|----------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------|
+| `Consumption_ListsAndParametersAreBoundedAsync`                            | Fact | Consumption lists and parameters are bounded.                                           |
+| `Limits_MaxLengthOversizeAndHostileExpressionsAsync`                       | Fact | Limits max length oversize and hostile expressions.                                     |
+| `BusinessFlow_DeleteReplayAndSoftDeleteAreConsistentAsync`                 | Fact | Business flow delete replay and soft delete are consistent.                             |
+| `RequestStructure_MalformedBodiesAndContentTypesAsync`                     | Fact | Request structure malformed bodies and content types.                                   |
+| `TypeConfusion_EveryFieldEveryRawValueAsync`                               | Fact | Type confusion every field every raw value.                                             |
+| `Injection_RouteAndQueryParametersAsync`                                   | Fact | Injection route and query parameters.                                                   |
+| `Injection_StringFieldsStayDataAndRoundTripAsync`                          | Fact | Injection string fields stay data and round trip.                                       |
+| `MassAssignment_ServerOwnedFieldsAreNotHonouredAsync`                      | Fact | Mass assignment server owned fields are not honoured.                                   |
+| `Bola_ForeignParentReferencesAreRefusedAsync`                              | Fact | Bola foreign parent references are refused.                                             |
+| `Bola_ForeignTenantIdsBehaveLikeAbsentIdsAsync`                            | Fact | Bola foreign tenant ids behave like absent ids.                                         |
+| `Matrix_EveryRouteEveryRoleAsync`                                          | Fact | Matrix every route every role.                                                          |
 | `Post_CredentialVariable_NeverNamesAnythingButTheTenantsHookVariableAsync` | Fact | A release hook credential variable never names anything but the tenant's hook variable. |
-| `Post_ReleaseUrl_RefusesAHostThatIsInternalOrNotWrittenOutLiterallyAsync` | Fact | A release address that is internal or not written out literally is refused. |
+| `Post_ReleaseUrl_RefusesAHostThatIsInternalOrNotWrittenOutLiterallyAsync`  | Fact | A release address that is internal or not written out literally is refused.             |
 
 ### PenTestModelReleaseHookValidate
 
 `Jube.Test.Security.Model.PenTestModelReleaseHookValidate` — 3 tests. Category: PenTest. Collection: Database.
 
-| Test                                                                                              | Kind | Verifies                                                                                                                                  |
-|---------------------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------------------|
-| `Validate_AnonymousUnprivilegedAndOtherPermissionCallersAreRefusedAndNothingPersistsAsync`        | Fact | Anonymous, garbage bearer, no permission, no tenant, unknown and every-permission-but-69 callers are refused and no release hook is written. |
-| `Validate_AForeignModelAnswersLikeAMissingModelAndWritesNothingAsync`                             | Fact | A release hook naming another tenant's model is indistinguishable from one naming a missing model in status and body, and nothing is written. |
-| `Validate_HostileBodiesAndFieldsAreRefusedCleanlyAndNothingPersistsAsync`                         | Fact | Malformed, oversized and type confused bodies, hostile field values and wrong verbs never cause a server error and nothing is written.   |
+| Test                                                                                       | Kind | Verifies                                                                                                                                      |
+|--------------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| `Validate_AnonymousUnprivilegedAndOtherPermissionCallersAreRefusedAndNothingPersistsAsync` | Fact | Anonymous, garbage bearer, no permission, no tenant, unknown and every-permission-but-69 callers are refused and no release hook is written.  |
+| `Validate_AForeignModelAnswersLikeAMissingModelAndWritesNothingAsync`                      | Fact | A release hook naming another tenant's model is indistinguishable from one naming a missing model in status and body, and nothing is written. |
+| `Validate_HostileBodiesAndFieldsAreRefusedCleanlyAndNothingPersistsAsync`                  | Fact | Malformed, oversized and type confused bodies, hostile field values and wrong verbs never cause a server error and nothing is written.        |
 
 ### PenTestModelTag
 
@@ -1526,25 +1529,25 @@ Database.
 
 `Jube.Test.Security.Monitoring.PenTestFirstResponder` — 5 tests. Category: PenTest. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `Matrix_OnlyTheLandlordMayUseAnyRouteAsync` | Theory | Matrix only the landlord may use any route. |
-| `Authorised_ReadsReturnTheReportAndItsResultsAndUnknownIdentitiesAreNotFoundAsync` | Fact | Authorised reads return the report and its results and unknown identities are not found. |
-| `Authorised_StartValidatesTheWindowRefusesASecondReportAndIgnoresFieldsItDoesNotOwnAsync` | Fact | Authorised start validates the window refuses a second report and ignores fields it does not own. |
-| `Authorised_DeleteIsLogicalAndARunningReportCannotBeDeletedAsync` | Fact | Authorised delete is logical and a running report cannot be deleted. |
-| `Authorised_CancelStopsAPendingReportAsksARunningOneToStopAndLeavesAFinishedOneAloneAsync` | Fact | Authorised cancel stops a pending report asks a running one to stop and leaves a finished one alone. |
+| Test                                                                                       | Kind   | Verifies                                                                                             |
+|--------------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------|
+| `Matrix_OnlyTheLandlordMayUseAnyRouteAsync`                                                | Theory | Matrix only the landlord may use any route.                                                          |
+| `Authorised_ReadsReturnTheReportAndItsResultsAndUnknownIdentitiesAreNotFoundAsync`         | Fact   | Authorised reads return the report and its results and unknown identities are not found.             |
+| `Authorised_StartValidatesTheWindowRefusesASecondReportAndIgnoresFieldsItDoesNotOwnAsync`  | Fact   | Authorised start validates the window refuses a second report and ignores fields it does not own.    |
+| `Authorised_DeleteIsLogicalAndARunningReportCannotBeDeletedAsync`                          | Fact   | Authorised delete is logical and a running report cannot be deleted.                                 |
+| `Authorised_CancelStopsAPendingReportAsksARunningOneToStopAndLeavesAFinishedOneAloneAsync` | Fact   | Authorised cancel stops a pending report asks a running one to stop and leaves a finished one alone. |
 
 ### PenTestArchiveKeyReindex
 
 `Jube.Test.Security.Monitoring.PenTestArchiveKeyReindex` — 5 tests. Category: PenTest. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `Matrix_AnonymousAndUnknownCallersAreRefusedOnEveryRouteAsync` | Theory | Matrix anonymous and unknown callers are refused on every route. |
-| `Matrix_ARequestAndTheStatisticsAreForTheLandlordOnlyAndAUserWithoutModelPermissionReadsNothingAsync` | Fact | Matrix a request and the statistics are for the landlord only and a user without model permission reads nothing. |
-| `Tenant_ListAndGetAndByFieldAndByModelNeverReachAnotherTenantsRecordsAsync` | Fact | Tenant list and get and by field and by model never reach another tenants records. |
-| `Authorised_RequestQueuesAnIndexedRecordRefusesASecondAndIgnoresFieldsItDoesNotOwnAsync` | Fact | Authorised request queues an indexed record refuses a second and ignores fields it does not own. |
-| `Hostile_PathAndQueryValuesAreRefusedWithoutServerErrorsOrDataAsync` | Fact | Hostile path and query values are refused without server errors or data. |
+| Test                                                                                                  | Kind   | Verifies                                                                                                         |
+|-------------------------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------|
+| `Matrix_AnonymousAndUnknownCallersAreRefusedOnEveryRouteAsync`                                        | Theory | Matrix anonymous and unknown callers are refused on every route.                                                 |
+| `Matrix_ARequestAndTheStatisticsAreForTheLandlordOnlyAndAUserWithoutModelPermissionReadsNothingAsync` | Fact   | Matrix a request and the statistics are for the landlord only and a user without model permission reads nothing. |
+| `Tenant_ListAndGetAndByFieldAndByModelNeverReachAnotherTenantsRecordsAsync`                           | Fact   | Tenant list and get and by field and by model never reach another tenants records.                               |
+| `Authorised_RequestQueuesAnIndexedRecordRefusesASecondAndIgnoresFieldsItDoesNotOwnAsync`              | Fact   | Authorised request queues an indexed record refuses a second and ignores fields it does not own.                 |
+| `Hostile_PathAndQueryValuesAreRefusedWithoutServerErrorsOrDataAsync`                                  | Fact   | Hostile path and query values are refused without server errors or data.                                         |
 
 ### PenTestOpenTelemetryExclude
 
@@ -1581,25 +1584,25 @@ Database.
 
 `Jube.Test.Security.Monitoring.PenTestPlatformMonitoring` — 4 tests. Category: PenTest. Collection: Database.
 
-| Test                                                                    | Kind   | Verifies                                                                   |
-|-------------------------------------------------------------------------|--------|----------------------------------------------------------------------------|
+| Test                                                                    | Kind   | Verifies                                                                                                                                                                             |
+|-------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `AuthorizationMatrixForAreaAsync`                                       | Theory | Authorization matrix for area; spoofed identity headers are refused with 401 or 403, and an X-Original-URL or X-Rewrite-URL naming another api path is refused with 400 and no rows. |
-| `ParameterAbuseForAreaAsync`                                            | Theory | Parameter abuse for area.                                                  |
-| `ConsumptionAndVerbsForAreaAsync`                                       | Theory | Consumption and verbs for area.                                            |
-| `PatroniClusterEvent_StoredCredentialsAreRedactedAndMarkupIsInertAsync` | Fact   | Patroni cluster event stored credentials are redacted and markup is inert. |
+| `ParameterAbuseForAreaAsync`                                            | Theory | Parameter abuse for area.                                                                                                                                                            |
+| `ConsumptionAndVerbsForAreaAsync`                                       | Theory | Consumption and verbs for area.                                                                                                                                                      |
+| `PatroniClusterEvent_StoredCredentialsAreRedactedAndMarkupIsInertAsync` | Fact   | Patroni cluster event stored credentials are redacted and markup is inert.                                                                                                           |
 
 ### PenTestPostgresMonitoring
 
 `Jube.Test.Security.Monitoring.PenTestPostgresMonitoring` — 6 tests. Category: PenTest. Collection: Database.
 
-| Test                                                                 | Kind   | Verifies                                                                |
-|----------------------------------------------------------------------|--------|-------------------------------------------------------------------------|
+| Test                                                                 | Kind   | Verifies                                                                                                                                                                             |
+|----------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `AuthorizationMatrixForAreaAsync`                                    | Theory | Authorization matrix for area; spoofed identity headers are refused with 401 or 403, and an X-Original-URL or X-Rewrite-URL naming another api path is refused with 400 and no rows. |
-| `ParameterAbuseForAreaAsync`                                         | Theory | Parameter abuse for area.                                               |
-| `ConsumptionAndVerbsForAreaAsync`                                    | Theory | Consumption and verbs for area.                                         |
-| `PostgresActivity_LiveQueryCredentialsAreRedactedAsync`              | Fact   | Postgres activity live query credentials are redacted.                  |
-| `PostgresLogEntry_StoredCredentialsAreRedactedAndMarkupIsInertAsync` | Fact   | Postgres log entry stored credentials are redacted and markup is inert. |
-| `SortFieldAndSortDirectionCannotAlterTheRowSetAsync`                 | Theory | Sort field and sort direction cannot alter the row set.                 |
+| `ParameterAbuseForAreaAsync`                                         | Theory | Parameter abuse for area.                                                                                                                                                            |
+| `ConsumptionAndVerbsForAreaAsync`                                    | Theory | Consumption and verbs for area.                                                                                                                                                      |
+| `PostgresActivity_LiveQueryCredentialsAreRedactedAsync`              | Fact   | Postgres activity live query credentials are redacted.                                                                                                                               |
+| `PostgresLogEntry_StoredCredentialsAreRedactedAndMarkupIsInertAsync` | Fact   | Postgres log entry stored credentials are redacted and markup is inert.                                                                                                              |
+| `SortFieldAndSortDirectionCannotAlterTheRowSetAsync`                 | Theory | Sort field and sort direction cannot alter the row set.                                                                                                                              |
 
 ### PenTestQueryParsing
 
@@ -1616,13 +1619,13 @@ Database.
 
 `Jube.Test.Security.Monitoring.PenTestRespMonitoring` — 5 tests. Category: PenTest. Collection: Database. The three theories also run for the seven Redis spellings of the same routes that the previous release shipped.
 
-| Test                                                          | Kind   | Verifies                                                       |
-|---------------------------------------------------------------|--------|----------------------------------------------------------------|
+| Test                                                          | Kind   | Verifies                                                                                                                                                                             |
+|---------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `AuthorizationMatrixForAreaAsync`                             | Theory | Authorization matrix for area; spoofed identity headers are refused with 401 or 403, and an X-Original-URL or X-Rewrite-URL naming another api path is refused with 400 and no rows. |
-| `ParameterAbuseForAreaAsync`                                  | Theory | Parameter abuse for area.                                      |
-| `ConsumptionAndVerbsForAreaAsync`                             | Theory | Consumption and verbs for area.                                |
-| `RespSlowOperation_AuthenticationArgumentsAreRedactedAsync`   | Fact   | Redis slow operation authentication arguments are redacted.    |
-| `RespConnectionAndSentinelEvents_CredentialsAreRedactedAsync` | Fact   | Redis connection and sentinel events credentials are redacted. |
+| `ParameterAbuseForAreaAsync`                                  | Theory | Parameter abuse for area.                                                                                                                                                            |
+| `ConsumptionAndVerbsForAreaAsync`                             | Theory | Consumption and verbs for area.                                                                                                                                                      |
+| `RespSlowOperation_AuthenticationArgumentsAreRedactedAsync`   | Fact   | Redis slow operation authentication arguments are redacted.                                                                                                                          |
+| `RespConnectionAndSentinelEvents_CredentialsAreRedactedAsync` | Fact   | Redis connection and sentinel events credentials are redacted.                                                                                                                       |
 
 ### PenTestSensitiveTextRedactor
 
@@ -1671,60 +1674,60 @@ Database.
 
 `Jube.Test.Security.QueryCase.PenTestCaseByCaseKeyValue` — 8 tests. Category: PenTest. Collection: Database.
 
-| Test                                                                 | Kind | Verifies                                                                 |
-|----------------------------------------------------------------------|------|--------------------------------------------------------------------------|
-| `ReplayAndConcurrentRequestsAreConsistentAsync`                      | Fact | Replay and concurrent requests are consistent.                           |
-| `OtherVerbsNeverSucceedAndDoNotChangeTheRowSetAsync`                 | Fact | Other verbs never succeed and do not change the row set.                 |
-| `ResponseExposesOnlyTheDocumentedPropertiesAsync`                    | Fact | Response exposes only the documented properties.                         |
+| Test                                                                 | Kind | Verifies                                                                                                                                     |
+|----------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| `ReplayAndConcurrentRequestsAreConsistentAsync`                      | Fact | Replay and concurrent requests are consistent.                                                                                               |
+| `OtherVerbsNeverSucceedAndDoNotChangeTheRowSetAsync`                 | Fact | Other verbs never succeed and do not change the row set.                                                                                     |
+| `ResponseExposesOnlyTheDocumentedPropertiesAsync`                    | Fact | Response exposes only the documented properties.                                                                                             |
 | `ParameterTypeConfusionAndBoundariesAsync`                           | Fact | Parameter type confusion and boundaries; an X-Original-URL or X-Rewrite-URL naming another api path is refused with 400 and returns no case. |
-| `InjectionInKeyAndValueNeverMatchesLeaksOrDelaysAsync`               | Fact | Injection in key and value never matches leaks or delays.                |
-| `CaseVisibilityRequiresWorkflowRoleAndStatusRoleAndLiveParentsAsync` | Fact | Case visibility requires workflow role and status role and live parents. |
-| `ExactMatchOnlyAndTenantIsolationForIdenticalKeyValueAsync`          | Fact | Exact match only and tenant isolation for identical key value.           |
-| `AuthenticationAndAuthorisationMatrixAsync`                          | Fact | Authentication and authorisation matrix.                                 |
+| `InjectionInKeyAndValueNeverMatchesLeaksOrDelaysAsync`               | Fact | Injection in key and value never matches leaks or delays.                                                                                    |
+| `CaseVisibilityRequiresWorkflowRoleAndStatusRoleAndLiveParentsAsync` | Fact | Case visibility requires workflow role and status role and live parents.                                                                     |
+| `ExactMatchOnlyAndTenantIsolationForIdenticalKeyValueAsync`          | Fact | Exact match only and tenant isolation for identical key value.                                                                               |
+| `AuthenticationAndAuthorisationMatrixAsync`                          | Fact | Authentication and authorisation matrix.                                                                                                     |
 
 ### PenTestCaseById
 
 `Jube.Test.Security.QueryCase.PenTestCaseById` — 7 tests. Category: PenTest. Collection: Database.
 
-| Test                                                                          | Kind | Verifies                                                                         |
-|-------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------|
-| `AuthenticationAndAuthorisationMatrixWritesEventsOnlyForAuthorisedViewsAsync` | Fact | Authentication and authorisation matrix writes events only for authorised views. |
-| `UnknownForeignAndInvisibleCasesAreIndistinguishableNotFoundAsync`            | Fact | Unknown foreign and invisible cases are indistinguishable not found.             |
-| `RouteParameterAbuseIsRefusedWithoutSideEffectsAsync`                         | Fact | Route parameter abuse is refused without side effects.                           |
-| `OtherVerbsNeverSucceedAndWriteNoEventsAsync`                                 | Fact | Other verbs never succeed and write no events.                                   |
-| `StoredPayloadIsReturnedAsInertDataAndCorruptJsonDoesNotCrashAsync`           | Fact | Stored payload is returned as inert data and corrupt json does not crash.        |
-| `ResponseShapeAndHeadersAsync`                                                | Fact | Response shape and headers.                                                      |
-| `ViewingRecordsEventsAttributedToTheAuthenticatedUserOnlyAsync` | Fact | An X-Original-URL or X-Rewrite-URL naming another case is refused with 400 and writes no viewed event, immediate repeats by one user are one view, a first look sent as a refresh is still recorded, parallel views record between one and twenty events, and every event names the authenticated user whatever identity headers are sent. |
+| Test                                                                          | Kind | Verifies                                                                                                                                                                                                                                                                                                                                   |
+|-------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `AuthenticationAndAuthorisationMatrixWritesEventsOnlyForAuthorisedViewsAsync` | Fact | Authentication and authorisation matrix writes events only for authorised views.                                                                                                                                                                                                                                                           |
+| `UnknownForeignAndInvisibleCasesAreIndistinguishableNotFoundAsync`            | Fact | Unknown foreign and invisible cases are indistinguishable not found.                                                                                                                                                                                                                                                                       |
+| `RouteParameterAbuseIsRefusedWithoutSideEffectsAsync`                         | Fact | Route parameter abuse is refused without side effects.                                                                                                                                                                                                                                                                                     |
+| `OtherVerbsNeverSucceedAndWriteNoEventsAsync`                                 | Fact | Other verbs never succeed and write no events.                                                                                                                                                                                                                                                                                             |
+| `StoredPayloadIsReturnedAsInertDataAndCorruptJsonDoesNotCrashAsync`           | Fact | Stored payload is returned as inert data and corrupt json does not crash.                                                                                                                                                                                                                                                                  |
+| `ResponseShapeAndHeadersAsync`                                                | Fact | Response shape and headers.                                                                                                                                                                                                                                                                                                                |
+| `ViewingRecordsEventsAttributedToTheAuthenticatedUserOnlyAsync`               | Fact | An X-Original-URL or X-Rewrite-URL naming another case is refused with 400 and writes no viewed event, immediate repeats by one user are one view, a first look sent as a refresh is still recorded, parallel views record between one and twenty events, and every event names the authenticated user whatever identity headers are sent. |
 
 ### PenTestCaseEventByCaseKeyValue
 
 `Jube.Test.Security.QueryCase.PenTestCaseEventByCaseKeyValue` — 8 tests. Category: PenTest. Collection: Database.
 
-| Test                                                                 | Kind | Verifies                                                                 |
-|----------------------------------------------------------------------|------|--------------------------------------------------------------------------|
-| `ReplayAndConcurrentRequestsAreConsistentAsync`                      | Fact | Replay and concurrent requests are consistent.                           |
-| `OtherVerbsNeverSucceedAndDoNotChangeTheRowSetAsync`                 | Fact | Other verbs never succeed and do not change the row set.                 |
-| `ResponseExposesOnlyTheDocumentedPropertiesAsync`                    | Fact | Response exposes only the documented properties.                         |
+| Test                                                                 | Kind | Verifies                                                                                                                                     |
+|----------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| `ReplayAndConcurrentRequestsAreConsistentAsync`                      | Fact | Replay and concurrent requests are consistent.                                                                                               |
+| `OtherVerbsNeverSucceedAndDoNotChangeTheRowSetAsync`                 | Fact | Other verbs never succeed and do not change the row set.                                                                                     |
+| `ResponseExposesOnlyTheDocumentedPropertiesAsync`                    | Fact | Response exposes only the documented properties.                                                                                             |
 | `ParameterTypeConfusionAndBoundariesAsync`                           | Fact | Parameter type confusion and boundaries; an X-Original-URL or X-Rewrite-URL naming another api path is refused with 400 and returns no case. |
-| `InjectionInKeyAndValueNeverMatchesLeaksOrDelaysAsync`               | Fact | Injection in key and value never matches leaks or delays.                |
-| `CaseVisibilityRequiresWorkflowRoleAndStatusRoleAndLiveParentsAsync` | Fact | Case visibility requires workflow role and status role and live parents. |
-| `ExactMatchOnlyAndTenantIsolationForIdenticalKeyValueAsync`          | Fact | Exact match only and tenant isolation for identical key value.           |
-| `AuthenticationAndAuthorisationMatrixAsync`                          | Fact | Authentication and authorisation matrix.                                 |
+| `InjectionInKeyAndValueNeverMatchesLeaksOrDelaysAsync`               | Fact | Injection in key and value never matches leaks or delays.                                                                                    |
+| `CaseVisibilityRequiresWorkflowRoleAndStatusRoleAndLiveParentsAsync` | Fact | Case visibility requires workflow role and status role and live parents.                                                                     |
+| `ExactMatchOnlyAndTenantIsolationForIdenticalKeyValueAsync`          | Fact | Exact match only and tenant isolation for identical key value.                                                                               |
+| `AuthenticationAndAuthorisationMatrixAsync`                          | Fact | Authentication and authorisation matrix.                                                                                                     |
 
 ### PenTestCaseNoteByCaseKeyValue
 
 `Jube.Test.Security.QueryCase.PenTestCaseNoteByCaseKeyValue` — 8 tests. Category: PenTest. Collection: Database.
 
-| Test                                                                 | Kind | Verifies                                                                 |
-|----------------------------------------------------------------------|------|--------------------------------------------------------------------------|
-| `ReplayAndConcurrentRequestsAreConsistentAsync`                      | Fact | Replay and concurrent requests are consistent.                           |
-| `OtherVerbsNeverSucceedAndDoNotChangeTheRowSetAsync`                 | Fact | Other verbs never succeed and do not change the row set.                 |
-| `ResponseExposesOnlyTheDocumentedPropertiesAsync`                    | Fact | Response exposes only the documented properties.                         |
+| Test                                                                 | Kind | Verifies                                                                                                                                     |
+|----------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| `ReplayAndConcurrentRequestsAreConsistentAsync`                      | Fact | Replay and concurrent requests are consistent.                                                                                               |
+| `OtherVerbsNeverSucceedAndDoNotChangeTheRowSetAsync`                 | Fact | Other verbs never succeed and do not change the row set.                                                                                     |
+| `ResponseExposesOnlyTheDocumentedPropertiesAsync`                    | Fact | Response exposes only the documented properties.                                                                                             |
 | `ParameterTypeConfusionAndBoundariesAsync`                           | Fact | Parameter type confusion and boundaries; an X-Original-URL or X-Rewrite-URL naming another api path is refused with 400 and returns no case. |
-| `InjectionInKeyAndValueNeverMatchesLeaksOrDelaysAsync`               | Fact | Injection in key and value never matches leaks or delays.                |
-| `CaseVisibilityRequiresWorkflowRoleAndStatusRoleAndLiveParentsAsync` | Fact | Case visibility requires workflow role and status role and live parents. |
-| `ExactMatchOnlyAndTenantIsolationForIdenticalKeyValueAsync`          | Fact | Exact match only and tenant isolation for identical key value.           |
-| `AuthenticationAndAuthorisationMatrixAsync`                          | Fact | Authentication and authorisation matrix.                                 |
+| `InjectionInKeyAndValueNeverMatchesLeaksOrDelaysAsync`               | Fact | Injection in key and value never matches leaks or delays.                                                                                    |
+| `CaseVisibilityRequiresWorkflowRoleAndStatusRoleAndLiveParentsAsync` | Fact | Case visibility requires workflow role and status role and live parents.                                                                     |
+| `ExactMatchOnlyAndTenantIsolationForIdenticalKeyValueAsync`          | Fact | Exact match only and tenant isolation for identical key value.                                                                               |
+| `AuthenticationAndAuthorisationMatrixAsync`                          | Fact | Authentication and authorisation matrix.                                                                                                     |
 
 ### PenTestCaseWorkflowDisplayExecution
 
@@ -1743,16 +1746,16 @@ Database.
 
 `Jube.Test.Security.QueryCase.PenTestCaseWorkflowFormEntryByCaseKeyValue` — 8 tests. Category: PenTest. Collection: Database.
 
-| Test                                                                 | Kind | Verifies                                                                 |
-|----------------------------------------------------------------------|------|--------------------------------------------------------------------------|
-| `ReplayAndConcurrentRequestsAreConsistentAsync`                      | Fact | Replay and concurrent requests are consistent.                           |
-| `OtherVerbsNeverSucceedAndDoNotChangeTheRowSetAsync`                 | Fact | Other verbs never succeed and do not change the row set.                 |
-| `ResponseExposesOnlyTheDocumentedPropertiesAsync`                    | Fact | Response exposes only the documented properties.                         |
+| Test                                                                 | Kind | Verifies                                                                                                                                     |
+|----------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| `ReplayAndConcurrentRequestsAreConsistentAsync`                      | Fact | Replay and concurrent requests are consistent.                                                                                               |
+| `OtherVerbsNeverSucceedAndDoNotChangeTheRowSetAsync`                 | Fact | Other verbs never succeed and do not change the row set.                                                                                     |
+| `ResponseExposesOnlyTheDocumentedPropertiesAsync`                    | Fact | Response exposes only the documented properties.                                                                                             |
 | `ParameterTypeConfusionAndBoundariesAsync`                           | Fact | Parameter type confusion and boundaries; an X-Original-URL or X-Rewrite-URL naming another api path is refused with 400 and returns no case. |
-| `InjectionInKeyAndValueNeverMatchesLeaksOrDelaysAsync`               | Fact | Injection in key and value never matches leaks or delays.                |
-| `CaseVisibilityRequiresWorkflowRoleAndStatusRoleAndLiveParentsAsync` | Fact | Case visibility requires workflow role and status role and live parents. |
-| `ExactMatchOnlyAndTenantIsolationForIdenticalKeyValueAsync`          | Fact | Exact match only and tenant isolation for identical key value.           |
-| `AuthenticationAndAuthorisationMatrixAsync`                          | Fact | Authentication and authorisation matrix.                                 |
+| `InjectionInKeyAndValueNeverMatchesLeaksOrDelaysAsync`               | Fact | Injection in key and value never matches leaks or delays.                                                                                    |
+| `CaseVisibilityRequiresWorkflowRoleAndStatusRoleAndLiveParentsAsync` | Fact | Case visibility requires workflow role and status role and live parents.                                                                     |
+| `ExactMatchOnlyAndTenantIsolationForIdenticalKeyValueAsync`          | Fact | Exact match only and tenant isolation for identical key value.                                                                               |
+| `AuthenticationAndAuthorisationMatrixAsync`                          | Fact | Authentication and authorisation matrix.                                                                                                     |
 
 ### PenTestCaseWorkflowMacroExecution
 
@@ -2639,22 +2642,22 @@ Database.
 
 `Jube.Test.Security.Visualisation.PenTestVisualisationAccessAtTheVisualisation` — 4 tests. Category: PenTest. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `FullAccessPath_RegistryTileParameterAndCard_OnlyForAGrantedRoleAsync` | Fact | The visualisation by guid, the directory, its tiles, its parameters and a card answer a user whose role the visualisation is granted to, and none of them answer a user outside that role or another tenant. |
-| `Orphan_IsUnreachableByIdOrGuidForAnOrdinaryUser_AndReachableForALandlordAsync` | Theory | A visualisation with no grant, a deleted grant, a grant to a missing role or a grant to another tenant's role is unreachable by id or guid for an ordinary user and reachable for a landlord. |
-| `ALandlord_NeverReachesAVisualisationAnotherRoleHoldsAsync` | Fact | A landlord never reaches a visualisation that has a live grant to a role the landlord does not hold. |
-| `TheSixRetiredTileAndParameterGrantRoutes_AnswerNotFoundAsync` | Fact | The six retired tile and parameter grant routes answer not found. |
+| Test                                                                            | Kind   | Verifies                                                                                                                                                                                                     |
+|---------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `FullAccessPath_RegistryTileParameterAndCard_OnlyForAGrantedRoleAsync`          | Fact   | The visualisation by guid, the directory, its tiles, its parameters and a card answer a user whose role the visualisation is granted to, and none of them answer a user outside that role or another tenant. |
+| `Orphan_IsUnreachableByIdOrGuidForAnOrdinaryUser_AndReachableForALandlordAsync` | Theory | A visualisation with no grant, a deleted grant, a grant to a missing role or a grant to another tenant's role is unreachable by id or guid for an ordinary user and reachable for a landlord.                |
+| `ALandlord_NeverReachesAVisualisationAnotherRoleHoldsAsync`                     | Fact   | A landlord never reaches a visualisation that has a live grant to a role the landlord does not hold.                                                                                                         |
+| `TheSixRetiredTileAndParameterGrantRoutes_AnswerNotFoundAsync`                  | Fact   | The six retired tile and parameter grant routes answer not found.                                                                                                                                            |
 
 ### PenTestVisualisationRegistryDatasourceLayoutIsolation
 
 `Jube.Test.Security.Visualisation.PenTestVisualisationRegistryDatasourceLayoutIsolation` — 3 tests. Category: PenTest.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                                      | Kind | Verifies                                                                                                                       |
+|---------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------------------|
 | `ForeignTenantTilesCannotBeArrangedAndTheRefusalMatchesAMissingTileAsync` | Fact | Another tenant cannot arrange a tile or a dashboard, a foreign tile is refused exactly as a missing one is, and nothing moves. |
-| `MassAssignmentCannotChangeTheQueryTheNameOrTheOwnerThroughALayoutAsync` | Fact | The query, name, lock, owner, guid and audit fields sent with a layout are ignored. |
-| `AForgedVersionIsRefusedWithAConflictAndChangesNothingAsync` | Fact | A forged version is refused with a conflict and nothing changes. |
+| `MassAssignmentCannotChangeTheQueryTheNameOrTheOwnerThroughALayoutAsync`  | Fact | The query, name, lock, owner, guid and audit fields sent with a layout are ignored.                                            |
+| `AForgedVersionIsRefusedWithAConflictAndChangesNothingAsync`              | Fact | A forged version is refused with a conflict and nothing changes.                                                               |
 
 ### PenTestVisualisationRegistryRole
 
@@ -2675,13 +2678,13 @@ Database.
 
 `Jube.Test.Security.Case.PenTestChartEmptyBody` — 5 tests. Category: PenTest. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `TheCaseAnalyticsChartOfAWindowWithNoCasesAnswers200WithTheDocumentedBodyAsync` | Fact | The case analytics chart of a window with no cases is 200 with the text There is nothing to chart for this view. |
-| `TheRiskMatrixChartOfNoCasesAnswers200WithTheDocumentedBodyAsync` | Fact | The risk matrix chart of no cases is 200 with the same text. |
-| `TheJournalChartOfAKeyWithNoTransactionsAnswers200WithTheDocumentedBodyAsync` | Theory | The gaps, drift and correlation charts of a key with no transactions are 200 with their There is no ... to chart text. |
+| Test                                                                                     | Kind   | Verifies                                                                                                                        |
+|------------------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------------------------------------|
+| `TheCaseAnalyticsChartOfAWindowWithNoCasesAnswers200WithTheDocumentedBodyAsync`          | Fact   | The case analytics chart of a window with no cases is 200 with the text There is nothing to chart for this view.                |
+| `TheRiskMatrixChartOfNoCasesAnswers200WithTheDocumentedBodyAsync`                        | Fact   | The risk matrix chart of no cases is 200 with the same text.                                                                    |
+| `TheJournalChartOfAKeyWithNoTransactionsAnswers200WithTheDocumentedBodyAsync`            | Theory | The gaps, drift and correlation charts of a key with no transactions are 200 with their There is no ... to chart text.          |
 | `TheTransactionChartOfAnAdaptationWithNothingToDrawAnswers200WithTheDocumentedBodyAsync` | Theory | The contribution and calibration charts of an adaptation with nothing to draw are 200 with their There is no ... to chart text. |
-| `AChartThatDoesNotExistIsStillAClientErrorAndNotAnEmptyChartAsync` | Fact | A chart that does not exist is still a client error. |
+| `AChartThatDoesNotExistIsStillAClientErrorAndNotAnEmptyChartAsync`                       | Fact   | A chart that does not exist is still a client error.                                                                            |
 
 ### PenTestCaseKeyJournal
 
@@ -2735,29 +2738,29 @@ Database.
 
 `Jube.Test.Security.Monitoring.PenTestEnvironmentSetting` — 3 tests. Category: PenTest. Collection: PenTest.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `Matrix_OnlyTheLandlordMayUseAnyRouteAsync` | Theory | Matrix only the landlord may use any route. |
-| `Authorised_ReadsReturnTheSettingsAndUnknownInstancesAreNotFoundAsync` | Fact | Authorised reads return the settings and unknown instances are not found. |
-| `Authorised_PutValidatesRefusesStaleVersionsAndIgnoresFieldsItDoesNotOwnAsync` | Fact | Authorised put validates refuses stale versions and ignores fields it does not own. |
+| Test                                                                           | Kind   | Verifies                                                                            |
+|--------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------|
+| `Matrix_OnlyTheLandlordMayUseAnyRouteAsync`                                    | Theory | Matrix only the landlord may use any route.                                         |
+| `Authorised_ReadsReturnTheSettingsAndUnknownInstancesAreNotFoundAsync`         | Fact   | Authorised reads return the settings and unknown instances are not found.           |
+| `Authorised_PutValidatesRefusesStaleVersionsAndIgnoresFieldsItDoesNotOwnAsync` | Fact   | Authorised put validates refuses stale versions and ignores fields it does not own. |
 
 ### PenTestPlatformHold
 
 `Jube.Test.Security.Monitoring.PenTestPlatformHold` — 4 tests. Category: PenTest. Collection: PenTest.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `Matrix_OnlyTheLandlordMayUseAnyRouteAsync` | Theory | Matrix only the landlord may use any route. |
-| `Anonymous_StatusAnswersOnlyHeldAndLeaksNothingElseAsync` | Fact | Anonymous status answers only held and leaks nothing else. |
-| `Authorised_GetAndHistoryReturnTheSwitchTheNodesAndTheChangesAsync` | Fact | Authorised get and history return the switch the nodes and the changes. |
-| `Authorised_PutValidatesRefusesStaleVersionsAndIgnoresFieldsItDoesNotOwnAsync` | Fact | Authorised put validates refuses stale versions and ignores fields it does not own. |
+| Test                                                                           | Kind   | Verifies                                                                            |
+|--------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------|
+| `Matrix_OnlyTheLandlordMayUseAnyRouteAsync`                                    | Theory | Matrix only the landlord may use any route.                                         |
+| `Anonymous_StatusAnswersOnlyHeldAndLeaksNothingElseAsync`                      | Fact   | Anonymous status answers only held and leaks nothing else.                          |
+| `Authorised_GetAndHistoryReturnTheSwitchTheNodesAndTheChangesAsync`            | Fact   | Authorised get and history return the switch the nodes and the changes.             |
+| `Authorised_PutValidatesRefusesStaleVersionsAndIgnoresFieldsItDoesNotOwnAsync` | Fact   | Authorised put validates refuses stale versions and ignores fields it does not own. |
 
 ### PenTestEntityAnalysisModelNumericRequestXPathNames
 
 `Jube.Test.Security.QueryCase.PenTestEntityAnalysisModelNumericRequestXPathNames` — 3 tests. Category: PenTest. Collection: Database.
 
-| Test                                                                        | Kind   | Verifies                                                           |
-|-----------------------------------------------------------------------------|--------|--------------------------------------------------------------------|
-| `AuthenticationAndAuthorisationMatrixAsync`                                 | Fact   | The authentication and authorisation matrix holds.                 |
-| `CrossTenantModelsAreIndistinguishableFromUnknownAndContentIsFilteredAsync` | Fact   | Another tenant model looks unknown and only numeric fields return. |
-| `ResponseShapeRouteAbuseAndVerbsAsync`                                      | Fact   | The response shape, hostile route values and other verbs are safe. |
+| Test                                                                        | Kind | Verifies                                                           |
+|-----------------------------------------------------------------------------|------|--------------------------------------------------------------------|
+| `AuthenticationAndAuthorisationMatrixAsync`                                 | Fact | The authentication and authorisation matrix holds.                 |
+| `CrossTenantModelsAreIndistinguishableFromUnknownAndContentIsFilteredAsync` | Fact | Another tenant model looks unknown and only numeric fields return. |
+| `ResponseShapeRouteAbuseAndVerbsAsync`                                      | Fact | The response shape, hostile route values and other verbs are safe. |

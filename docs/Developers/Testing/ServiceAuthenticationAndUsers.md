@@ -136,20 +136,20 @@ Tests of authentication, login and logout, role grants and the user-facing secur
 | `WhenTheNegotiateSchemeIsNotRegistered_TheRoutesFailWith500NotAnAccidentalOpenAsync`     | Fact   | When the negotiate scheme is not registered the routes fail with500 not an accidental open.     |
 | `UserNamePassword_WithMfa_RightCode200_WrongCode401_MissingCode400Async`                 | Fact   | User name password with mfa right code200 wrong code401 missing code400.                        |
 | `AProviderOutage_DuringMfa_Is500_AndNeverAnAuthenticationAsync`                          | Fact   | A provider outage during mfa is500 and never an authentication.                                 |
-| `MethodsServesNoPasswordPublicKeyWhenPasswordEncryptionIsOffAsync` | Fact | Methods serves no password public key when password encryption is off. |
-| `MethodsServesThePublicKeyAndNeedsNoSessionWhenPasswordEncryptionIsOnAsync` | Fact | Methods serves the public key and needs no session when password encryption is on. |
+| `MethodsServesNoPasswordPublicKeyWhenPasswordEncryptionIsOffAsync`                       | Fact   | Methods serves no password public key when password encryption is off.                          |
+| `MethodsServesThePublicKeyAndNeedsNoSessionWhenPasswordEncryptionIsOnAsync`              | Fact   | Methods serves the public key and needs no session when password encryption is on.              |
 
 ### UserStateChangeSignalTests
 
 `Jube.Test.Service.Authentication.UserStateChangeSignalTests` — 5 tests. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ALockoutByFailedPasswordsIsAnnouncedForThatUserAsync` | Fact | A lockout by failed passwords is announced for that user. |
-| `AFailedPasswordThatDoesNotLockIsNotAnnouncedAsync` | Fact | A failed password that does not lock is not announced. |
-| `TheAutomaticUnlockOfAnExpiredLockoutIsAnnouncedForThatUserAsync` | Fact | The automatic unlock of an expired lockout is announced for that user. |
+| Test                                                               | Kind   | Verifies                                                                                                           |
+|--------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------|
+| `ALockoutByFailedPasswordsIsAnnouncedForThatUserAsync`             | Fact   | A lockout by failed passwords is announced for that user.                                                          |
+| `AFailedPasswordThatDoesNotLockIsNotAnnouncedAsync`                | Fact   | A failed password that does not lock is not announced.                                                             |
+| `TheAutomaticUnlockOfAnExpiredLockoutIsAnnouncedForThatUserAsync`  | Fact   | The automatic unlock of an expired lockout is announced for that user.                                             |
 | `AWriteToAnythingThatDecidesWhatAUserMayDoIsAnnouncedForEveryUser` | Theory | A successful write to users, roles, role permissions, tenants or the tenants of users is announced for every user. |
-| `AWriteElsewhereOrOneThatFailedIsNotAnnounced` | Fact | A write to anything else, or one that failed, is not announced. |
+| `AWriteElsewhereOrOneThatFailedIsNotAnnounced`                     | Fact   | A write to anything else, or one that failed, is not announced.                                                    |
 
 ### AuthenticationLockoutTests
 
@@ -300,58 +300,58 @@ Tests of authentication, login and logout, role grants and the user-facing secur
 `Jube.Test.Service.Authentication.AuthenticationPasswordSchemeTests` — 50 tests. Category: Service. Collection:
 Database.
 
-| Test                                                                                           | Kind   | Verifies                                                                                              |
-|------------------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------|
-| `Argon2_HashesVerify_AreSalted_AndCarryTheArgon2Prefix`                                        | Fact   | Argon2 hashes verify are salted and carry the argon2 prefix.                                          |
-| `Argon2_Verify_IsExactOnPasswordAndKey`                                                        | Theory | Argon2 verify is exact on password and key.                                                           |
-| `Argon2_NullKey_NeverVerifies_EvenTheRightPassword`                                            | Fact   | Argon2 null key never verifies even the right password.                                               |
-| `Argon2_EmptyKey_UsesTheUnkeyedForm_AndDoesNotVerifyAgainstAKeyedHash`                         | Fact   | Argon2 empty key uses the unkeyed form and does not verify against a keyed hash.                      |
-| `Argon2_HandlesUnusualPasswords_ExactlyAndFailsClosedOnNeighbours`                             | Theory | Argon2 handles unusual passwords exactly and fails closed on neighbours.                              |
-| `Argon2_OneMegabytePassword_HashesAndVerifies`                                                 | Fact   | Argon2 one megabyte password hashes and verifies.                                                     |
-| `Argon2_ATamperedHash_FailsClosed_NeverVerifies`                                               | Fact   | Argon2 a tampered hash fails closed never verifies.                                                   |
-| `Sha256_ProducesLowerCaseHexOfTheUtf8Bytes`                                                    | Theory | Sha256 produces lower case hex of the utf8 bytes.                                                     |
-| `Sha256_IsDeterministic_AndUnicodeSafe`                                                        | Fact   | Sha256 is deterministic and unicode safe.                                                             |
-| `RealArgon2_EndToEndLogin_AcceptsTheRightPasswordAndRejectsTheWrongOneAsync`                   | Fact   | Real argon2 end to end login accepts the right password and rejects the wrong one.                    |
-| `RealArgon2_NewPasswordIsStoredAsAnArgon2Hash_AndVerifiesAfterwardsAsync`                      | Fact   | Real argon2 new password is stored as an argon2 hash and verifies afterwards.                         |
-| `AWrongPasswordCostsTheSameHashWorkAsARightOne_ForAKnownUserAsync`                             | Fact   | A wrong password costs the same hash work as a right one for a known user.                            |
-| `WirePasswordHash_ReflectsTheUsersFlag_AndUnknownAndDeletedUsersLookLikeWireUsersAsync`        | Theory | Wire password hash reflects the users flag and unknown and deleted users look like wire users.        |
-| `WirePasswordHash_NullUserName_IsFalse_WithoutTouchingTheDatabaseAsync`                        | Fact   | Wire password hash null user name is false without touching the database.                             |
-| `Weakness_WirePasswordHash_ProbeDistinguishesWireZeroUsersFromUnknownOnesAsync`                | Fact   | Weakness wire password hash probe distinguishes wire zero users from unknown ones.                    |
-| `WirePasswordHash_IsAlways404_WhenAnotherSchemeIsEnabled_EvenForAnAuthenticatedCallerAsync`    | Theory | Wire password hash is always404 when another scheme is enabled even for an authenticated caller.      |
-| `Encryption_On_ACorrectlyEncryptedPassword_AuthenticatesAsync`                                 | Fact   | Encryption on a correctly encrypted password authenticates.                                           |
-| `Encryption_On_AnEncryptedWrongPassword_IsABadCredential_AndCountsAsync`                       | Fact   | Encryption on an encrypted wrong password is a bad credential and counts.                             |
-| `Encryption_On_UnicodePassword_RoundTripsAsync`                                                | Fact   | Encryption on unicode password round trips.                                                           |
-| `Encryption_On_ThePlaintextPassword_IsNotAcceptable_AndLeavesNoTraceAsync`                     | Fact   | Encryption on the plaintext password is not acceptable and leaves no trace.                           |
-| `Encryption_On_ACiphertextForTheWrongPrivateKey_IsRejectedAsync`                               | Fact   | Encryption on a ciphertext for the wrong private key is rejected.                                     |
-| `Encryption_On_TamperedOrGarbledCiphertext_NeverAuthenticatesAsync`                            | Theory | Encryption on tampered or garbled ciphertext never authenticates.                                     |
-| `Encryption_On_WhitespaceInsideTheBase64_IsIgnoredByTheDecoder_SoStillAuthenticatesAsync`      | Fact   | Encryption on whitespace inside the base64 is ignored by the decoder so still authenticates.          |
-| `UndecryptableCiphertext_IsACountedFailure_LocksTheAccount_AndLeavesAHistoryRowAsync`          | Fact   | Undecryptable ciphertext is a counted failure locks the account and leaves a history row.             |
-| `Encryption_Off_ACiphertextIsJustAWrongPasswordAsync`                                          | Fact   | Encryption off a ciphertext is just a wrong password.                                                 |
-| `Encryption_Off_ThePlaintextAuthenticatesAsync`                                                | Fact   | Encryption off the plaintext authenticates.                                                           |
-| `Weakness_EncryptionOnWithoutAPrivateKey_SilentlyAcceptsPlaintextPasswordsAsync`               | Fact   | Weakness encryption on without a private key silently accepts plaintext passwords.                    |
-| `Encryption_On_TheNewPasswordIsDecryptedBeforeItIsHashedAndStoredAsync`                        | Fact   | Encryption on the new password is decrypted before it is hashed and stored.                           |
-| `Encryption_On_AnUndecryptableNewPassword_ThrowsAfterTheOldOneVerified_AndChangesNothingAsync` | Fact   | Encryption on an undecryptable new password throws after the old one verified and changes nothing.    |
-| `CorrectPasswordWithANewOne_ChangesThePassword_ResetsCounters_AndExtendsExpiryBy90DaysAsync`   | Fact   | Correct password with a new one changes the password resets counters and extends expiry by90 days.    |
-| `AnExpiredPassword_CanBeReplaced_ByPresentingTheOldOneWithANewOneAsync`                        | Fact   | An expired password can be replaced by presenting the old one with a new one.                         |
-| `AWeakNewPassword_IsRejectedWithTheSpecificRule_AndNothingChangesAsync`                        | Theory | A weak new password is rejected with the specific rule and nothing changes.                           |
-| `ANewPasswordLongerThan128Characters_IsRejectedAsync`                                          | Fact   | A new password longer than128 characters is rejected.                                                 |
-| `ManyWeaknesses_AreAllReportedTogetherAsync`                                                   | Fact   | Many weaknesses are all reported together.                                                            |
-| `WirePasswordHashUsers_AClearWeakNewPassword_IsRefusedAsync` | Fact | A clear weak value from a hashed format user is refused. |
-| `ANewPasswordWithAWrongCurrentOne_ChangesNothingAsync`                                         | Fact   | A new password with a wrong current one changes nothing.                                              |
-| `ALockedUser_CannotChangeThePasswordThroughLoginAsync`                                         | Fact   | A locked user cannot change the password through login.                                               |
-| `PasswordChangeState_WithABlankPassword_IsAPasswordEmptyFailure_Type6Async`                    | Fact   | Password change state with a blank password is a password empty failure type6.                        |
-| `PasswordChangeState_WithoutANewPassword_FailsValidationAsync`                                 | Fact   | Password change state without a new password fails validation.                                        |
-| `ChangePassword_CorrectCurrentAndStrongNew_ReplacesTheHash_WithAnEmptySuccessAsync`            | Fact   | Change password correct current and strong new replaces the hash with an empty success.               |
-| `ChangePassword_WrongCurrent_IsCounted_AuditedAndLocksLikeSignInAsync` | Fact | A wrong existing password is counted, audited and locks the account as sign in does. |
-| `ChangePassword_MissingNewPassword_IsAStrengthFailureAsync`                                    | Theory | Change password missing new password is a strength failure.                                           |
-| `ChangePassword_WeakNew_ListsTheBrokenRulesAsync`                                              | Fact   | Change password weak new lists the broken rules.                                                      |
-| `ChangePassword_CorrectCurrentWithAWeakNew_ClearsTheCounterAsync` | Fact | A correct existing password clears the failed attempt count even when the new one is weak. |
-| `ChangePassword_IsForbidden_WhenAnotherSchemeOwnsIdentityAsync`                                | Theory | Change password is forbidden when another scheme owns identity.                                       |
-| `ChangePassword_WithoutAnIdentityName_IsABadRequestWithTheLegacyMessageAsync`                  | Fact   | Change password without an identity name is a bad request with the legacy message.                    |
-| `ChangePassword_EmptyCurrentPassword_IsABadRequest_NotAnExceptionAsync`                        | Fact   | Change password empty current password is a bad request not an exception.                             |
-| `ChangePassword_ForAnIdentityWithNoUserRecord_IsUnauthorised_WithEquivalentHashWorkAsync`      | Fact   | Change password for an identity with no user record is unauthorised with equivalent hash work.        |
-| `ChangePassword_ALockedAccount_IsRefusedAsAWrongPasswordIs_AndStaysLockedAsync` | Fact | A locked account is refused with the same answer as a wrong password and stays locked. |
-| `ChangePassword_EncryptedCurrentAndNew_AreDecryptedAsync`                                      | Fact   | Change password encrypted current and new are decrypted.                                              |
+| Test                                                                                           | Kind   | Verifies                                                                                           |
+|------------------------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------|
+| `Argon2_HashesVerify_AreSalted_AndCarryTheArgon2Prefix`                                        | Fact   | Argon2 hashes verify are salted and carry the argon2 prefix.                                       |
+| `Argon2_Verify_IsExactOnPasswordAndKey`                                                        | Theory | Argon2 verify is exact on password and key.                                                        |
+| `Argon2_NullKey_NeverVerifies_EvenTheRightPassword`                                            | Fact   | Argon2 null key never verifies even the right password.                                            |
+| `Argon2_EmptyKey_UsesTheUnkeyedForm_AndDoesNotVerifyAgainstAKeyedHash`                         | Fact   | Argon2 empty key uses the unkeyed form and does not verify against a keyed hash.                   |
+| `Argon2_HandlesUnusualPasswords_ExactlyAndFailsClosedOnNeighbours`                             | Theory | Argon2 handles unusual passwords exactly and fails closed on neighbours.                           |
+| `Argon2_OneMegabytePassword_HashesAndVerifies`                                                 | Fact   | Argon2 one megabyte password hashes and verifies.                                                  |
+| `Argon2_ATamperedHash_FailsClosed_NeverVerifies`                                               | Fact   | Argon2 a tampered hash fails closed never verifies.                                                |
+| `Sha256_ProducesLowerCaseHexOfTheUtf8Bytes`                                                    | Theory | Sha256 produces lower case hex of the utf8 bytes.                                                  |
+| `Sha256_IsDeterministic_AndUnicodeSafe`                                                        | Fact   | Sha256 is deterministic and unicode safe.                                                          |
+| `RealArgon2_EndToEndLogin_AcceptsTheRightPasswordAndRejectsTheWrongOneAsync`                   | Fact   | Real argon2 end to end login accepts the right password and rejects the wrong one.                 |
+| `RealArgon2_NewPasswordIsStoredAsAnArgon2Hash_AndVerifiesAfterwardsAsync`                      | Fact   | Real argon2 new password is stored as an argon2 hash and verifies afterwards.                      |
+| `AWrongPasswordCostsTheSameHashWorkAsARightOne_ForAKnownUserAsync`                             | Fact   | A wrong password costs the same hash work as a right one for a known user.                         |
+| `WirePasswordHash_ReflectsTheUsersFlag_AndUnknownAndDeletedUsersLookLikeWireUsersAsync`        | Theory | Wire password hash reflects the users flag and unknown and deleted users look like wire users.     |
+| `WirePasswordHash_NullUserName_IsFalse_WithoutTouchingTheDatabaseAsync`                        | Fact   | Wire password hash null user name is false without touching the database.                          |
+| `Weakness_WirePasswordHash_ProbeDistinguishesWireZeroUsersFromUnknownOnesAsync`                | Fact   | Weakness wire password hash probe distinguishes wire zero users from unknown ones.                 |
+| `WirePasswordHash_IsAlways404_WhenAnotherSchemeIsEnabled_EvenForAnAuthenticatedCallerAsync`    | Theory | Wire password hash is always404 when another scheme is enabled even for an authenticated caller.   |
+| `Encryption_On_ACorrectlyEncryptedPassword_AuthenticatesAsync`                                 | Fact   | Encryption on a correctly encrypted password authenticates.                                        |
+| `Encryption_On_AnEncryptedWrongPassword_IsABadCredential_AndCountsAsync`                       | Fact   | Encryption on an encrypted wrong password is a bad credential and counts.                          |
+| `Encryption_On_UnicodePassword_RoundTripsAsync`                                                | Fact   | Encryption on unicode password round trips.                                                        |
+| `Encryption_On_ThePlaintextPassword_IsNotAcceptable_AndLeavesNoTraceAsync`                     | Fact   | Encryption on the plaintext password is not acceptable and leaves no trace.                        |
+| `Encryption_On_ACiphertextForTheWrongPrivateKey_IsRejectedAsync`                               | Fact   | Encryption on a ciphertext for the wrong private key is rejected.                                  |
+| `Encryption_On_TamperedOrGarbledCiphertext_NeverAuthenticatesAsync`                            | Theory | Encryption on tampered or garbled ciphertext never authenticates.                                  |
+| `Encryption_On_WhitespaceInsideTheBase64_IsIgnoredByTheDecoder_SoStillAuthenticatesAsync`      | Fact   | Encryption on whitespace inside the base64 is ignored by the decoder so still authenticates.       |
+| `UndecryptableCiphertext_IsACountedFailure_LocksTheAccount_AndLeavesAHistoryRowAsync`          | Fact   | Undecryptable ciphertext is a counted failure locks the account and leaves a history row.          |
+| `Encryption_Off_ACiphertextIsJustAWrongPasswordAsync`                                          | Fact   | Encryption off a ciphertext is just a wrong password.                                              |
+| `Encryption_Off_ThePlaintextAuthenticatesAsync`                                                | Fact   | Encryption off the plaintext authenticates.                                                        |
+| `Weakness_EncryptionOnWithoutAPrivateKey_SilentlyAcceptsPlaintextPasswordsAsync`               | Fact   | Weakness encryption on without a private key silently accepts plaintext passwords.                 |
+| `Encryption_On_TheNewPasswordIsDecryptedBeforeItIsHashedAndStoredAsync`                        | Fact   | Encryption on the new password is decrypted before it is hashed and stored.                        |
+| `Encryption_On_AnUndecryptableNewPassword_ThrowsAfterTheOldOneVerified_AndChangesNothingAsync` | Fact   | Encryption on an undecryptable new password throws after the old one verified and changes nothing. |
+| `CorrectPasswordWithANewOne_ChangesThePassword_ResetsCounters_AndExtendsExpiryBy90DaysAsync`   | Fact   | Correct password with a new one changes the password resets counters and extends expiry by90 days. |
+| `AnExpiredPassword_CanBeReplaced_ByPresentingTheOldOneWithANewOneAsync`                        | Fact   | An expired password can be replaced by presenting the old one with a new one.                      |
+| `AWeakNewPassword_IsRejectedWithTheSpecificRule_AndNothingChangesAsync`                        | Theory | A weak new password is rejected with the specific rule and nothing changes.                        |
+| `ANewPasswordLongerThan128Characters_IsRejectedAsync`                                          | Fact   | A new password longer than128 characters is rejected.                                              |
+| `ManyWeaknesses_AreAllReportedTogetherAsync`                                                   | Fact   | Many weaknesses are all reported together.                                                         |
+| `WirePasswordHashUsers_AClearWeakNewPassword_IsRefusedAsync`                                   | Fact   | A clear weak value from a hashed format user is refused.                                           |
+| `ANewPasswordWithAWrongCurrentOne_ChangesNothingAsync`                                         | Fact   | A new password with a wrong current one changes nothing.                                           |
+| `ALockedUser_CannotChangeThePasswordThroughLoginAsync`                                         | Fact   | A locked user cannot change the password through login.                                            |
+| `PasswordChangeState_WithABlankPassword_IsAPasswordEmptyFailure_Type6Async`                    | Fact   | Password change state with a blank password is a password empty failure type6.                     |
+| `PasswordChangeState_WithoutANewPassword_FailsValidationAsync`                                 | Fact   | Password change state without a new password fails validation.                                     |
+| `ChangePassword_CorrectCurrentAndStrongNew_ReplacesTheHash_WithAnEmptySuccessAsync`            | Fact   | Change password correct current and strong new replaces the hash with an empty success.            |
+| `ChangePassword_WrongCurrent_IsCounted_AuditedAndLocksLikeSignInAsync`                         | Fact   | A wrong existing password is counted, audited and locks the account as sign in does.               |
+| `ChangePassword_MissingNewPassword_IsAStrengthFailureAsync`                                    | Theory | Change password missing new password is a strength failure.                                        |
+| `ChangePassword_WeakNew_ListsTheBrokenRulesAsync`                                              | Fact   | Change password weak new lists the broken rules.                                                   |
+| `ChangePassword_CorrectCurrentWithAWeakNew_ClearsTheCounterAsync`                              | Fact   | A correct existing password clears the failed attempt count even when the new one is weak.         |
+| `ChangePassword_IsForbidden_WhenAnotherSchemeOwnsIdentityAsync`                                | Theory | Change password is forbidden when another scheme owns identity.                                    |
+| `ChangePassword_WithoutAnIdentityName_IsABadRequestWithTheLegacyMessageAsync`                  | Fact   | Change password without an identity name is a bad request with the legacy message.                 |
+| `ChangePassword_EmptyCurrentPassword_IsABadRequest_NotAnExceptionAsync`                        | Fact   | Change password empty current password is a bad request not an exception.                          |
+| `ChangePassword_ForAnIdentityWithNoUserRecord_IsUnauthorised_WithEquivalentHashWorkAsync`      | Fact   | Change password for an identity with no user record is unauthorised with equivalent hash work.     |
+| `ChangePassword_ALockedAccount_IsRefusedAsAWrongPasswordIs_AndStaysLockedAsync`                | Fact   | A locked account is refused with the same answer as a wrong password and stays locked.             |
+| `ChangePassword_EncryptedCurrentAndNew_AreDecryptedAsync`                                      | Fact   | Change password encrypted current and new are decrypted.                                           |
 
 ### AuthenticationRsaMfaLockoutTests
 
@@ -393,9 +393,9 @@ Database.
 
 `Jube.Test.Service.Authentication.NewPasswordStrengthTests` — 2 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
-| `AClearWeakValue_IsRefused` | Theory | A weak new password the server can read is refused on either wire format. |
+| Test                                                 | Kind   | Verifies                                                                     |
+|------------------------------------------------------|--------|------------------------------------------------------------------------------|
+| `AClearWeakValue_IsRefused`                          | Theory | A weak new password the server can read is refused on either wire format.    |
 | `ADigestOnTheHashedFormat_OrAStrongValue_IsAccepted` | Theory | A SHA-256 digest on the hashed format, or a strong clear value, is accepted. |
 
 ### LoginSourceIpThrottleTests
@@ -415,19 +415,19 @@ Database.
 
 `Jube.Test.Service.Authentication.TenantLockoutTests` — 11 tests. Category: Service. Collection: Database.
 
-| Test                                                                                 | Kind   | Verifies                                                                           |
-|--------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------|
-| `SignInForADisabledTenantIsTheSameUnauthorisedOutcomeAsBadCredentialsAsync`          | Theory | Sign-in for an inactive or deleted tenant is the plain Unauthorized outcome.       |
-| `SignInForADisabledTenantDoesDummyHashWorkOnlySoTimingDoesNotRevealTheStateAsync`    | Theory | Same single dummy hash verification and failure type as an inactive user.          |
-| `NegotiateSignInForADisabledTenantIsRefusedAsync`                                    | Theory | Negotiate sign-in is refused for an inactive or deleted tenant.                    |
-| `SignInReturnsOnceTheTenantIsReactivatedAsync`                                       | Fact   | Sign-in works again after reactivation.                                            |
-| `SignInIsUnaffectedForAUserOfAnotherTenantAsync`                                     | Fact   | A user of another tenant is unaffected.                                            |
-| `SignInIsNeverRefusedForALandlordTenantAsync`                                        | Theory | A landlord tenant is never locked out by this rule.                                |
-| `AnExistingSessionIsBlockedTheMomentTheTenantIsDisabledAsync`                        | Theory | The per-request revocation check and the sweeper state report blocked immediately. |
-| `AnExistingSessionIsLiveAgainOnceTheTenantIsReactivatedAsync`                        | Fact   | The session is live again after reactivation.                                      |
-| `AnExistingSessionOfAnotherTenantOrALandlordIsNeverBlockedAsync`                     | Fact   | Other tenants and landlord sessions are never blocked.                             |
-| `PermissionsAreEmptyAndTheUserInactiveWhileTheTenantIsDisabledAsync`                 | Theory | Permission lookup returns nothing and ActiveUser false for a disabled tenant.      |
-| `PermissionsAreKeptForALandlordTenantAndForAnotherTenantAsync`                       | Fact   | Landlord and other tenant keep their permissions.                                  |
+| Test                                                                              | Kind   | Verifies                                                                           |
+|-----------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------|
+| `SignInForADisabledTenantIsTheSameUnauthorisedOutcomeAsBadCredentialsAsync`       | Theory | Sign-in for an inactive or deleted tenant is the plain Unauthorized outcome.       |
+| `SignInForADisabledTenantDoesDummyHashWorkOnlySoTimingDoesNotRevealTheStateAsync` | Theory | Same single dummy hash verification and failure type as an inactive user.          |
+| `NegotiateSignInForADisabledTenantIsRefusedAsync`                                 | Theory | Negotiate sign-in is refused for an inactive or deleted tenant.                    |
+| `SignInReturnsOnceTheTenantIsReactivatedAsync`                                    | Fact   | Sign-in works again after reactivation.                                            |
+| `SignInIsUnaffectedForAUserOfAnotherTenantAsync`                                  | Fact   | A user of another tenant is unaffected.                                            |
+| `SignInIsNeverRefusedForALandlordTenantAsync`                                     | Theory | A landlord tenant is never locked out by this rule.                                |
+| `AnExistingSessionIsBlockedTheMomentTheTenantIsDisabledAsync`                     | Theory | The per-request revocation check and the sweeper state report blocked immediately. |
+| `AnExistingSessionIsLiveAgainOnceTheTenantIsReactivatedAsync`                     | Fact   | The session is live again after reactivation.                                      |
+| `AnExistingSessionOfAnotherTenantOrALandlordIsNeverBlockedAsync`                  | Fact   | Other tenants and landlord sessions are never blocked.                             |
+| `PermissionsAreEmptyAndTheUserInactiveWhileTheTenantIsDisabledAsync`              | Theory | Permission lookup returns nothing and ActiveUser false for a disabled tenant.      |
+| `PermissionsAreKeptForALandlordTenantAndForAnotherTenantAsync`                    | Fact   | Landlord and other tenant keep their permissions.                                  |
 
 ### PermissionValidationTenantTests
 
@@ -467,13 +467,13 @@ Database.
 
 `Jube.Test.Service.Authentication.OAuthUserNameResolverTests` — 5 tests. Category: Unit.
 
-| Test                                                                        | Kind   | Verifies                                                                                          |
-|-----------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------|
-| `ADisplayNameTheUserCanEditIsNeverTakenAsTheUserName`                       | Fact   | A name or display-name claim of Administrator is ignored in favour of preferred_username.         |
-| `AProviderThatSendsOnlyADisplayNameYieldsNoUserName`                        | Fact   | A provider that sends only a display name gives no user name, so the sign-in is refused.          |
-| `TheStableClaimsAreTriedInOrderOfHowLikelyTheyAreToNameTheUser`             | Theory | preferred_username, upn, email and sub each name the user when they are the only stable claim.    |
-| `APreferredUserNameWinsOverEveryOtherStableClaim`                           | Fact   | preferred_username wins over email and sub.                                                       |
-| `ANullPrincipalYieldsNoUserName`                                            | Fact   | A null principal yields no user name.                                                             |
+| Test                                                            | Kind   | Verifies                                                                                       |
+|-----------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------|
+| `ADisplayNameTheUserCanEditIsNeverTakenAsTheUserName`           | Fact   | A name or display-name claim of Administrator is ignored in favour of preferred_username.      |
+| `AProviderThatSendsOnlyADisplayNameYieldsNoUserName`            | Fact   | A provider that sends only a display name gives no user name, so the sign-in is refused.       |
+| `TheStableClaimsAreTriedInOrderOfHowLikelyTheyAreToNameTheUser` | Theory | preferred_username, upn, email and sub each name the user when they are the only stable claim. |
+| `APreferredUserNameWinsOverEveryOtherStableClaim`               | Fact   | preferred_username wins over email and sub.                                                    |
+| `ANullPrincipalYieldsNoUserName`                                | Fact   | A null principal yields no user name.                                                          |
 
 ### OAuthSignInInterstitialTests
 
@@ -522,15 +522,15 @@ Database.
 
 `Jube.Test.Service.RoleGrantAccess.VisualisationOrphanAccessTests` — 7 tests.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                                               | Kind | Verifies                                                                                                                                            |
+|------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `AGrantOnTheVisualisationAloneShowsEveryActiveTileAndParameterToThatRoleOnlyAsync` | Fact | A grant on the visualisation alone shows its visualisation, every active tile and every active parameter to that role, and nothing to another role. |
-| `AVisualisationWithNoGrantsIsHiddenFromAnOrdinaryUserAndShownToALandlordAsync` | Fact | A visualisation with no grants is hidden, with its tiles and parameters, from an ordinary user and shown to a landlord. |
-| `AVisualisationWhoseOnlyGrantIsDeletedIsAnOrphanAsync` | Fact | A visualisation whose only grant is deleted is an orphan, seen by a landlord only. |
-| `AVisualisationGrantedOnlyToDeletedRolesIsAnOrphanAsync` | Fact | A visualisation granted only to deleted roles is an orphan, seen by a landlord only. |
-| `AVisualisationGrantedOnlyToRolesThatDoNotExistIsAnOrphanAsync` | Fact | A visualisation granted only to roles that do not exist is an orphan, seen by a landlord only. |
-| `AVisualisationGrantedOnlyToAnotherTenantsRoleIsAnOrphanAsync` | Fact | A visualisation granted only to another tenant's role is an orphan, seen by a landlord only. |
-| `AVisualisationWithOneLiveGrantIsHiddenFromALandlordWhoLacksThatRoleAsync` | Fact | A visualisation with one live grant is hidden from a landlord who does not hold that role. |
+| `AVisualisationWithNoGrantsIsHiddenFromAnOrdinaryUserAndShownToALandlordAsync`     | Fact | A visualisation with no grants is hidden, with its tiles and parameters, from an ordinary user and shown to a landlord.                             |
+| `AVisualisationWhoseOnlyGrantIsDeletedIsAnOrphanAsync`                             | Fact | A visualisation whose only grant is deleted is an orphan, seen by a landlord only.                                                                  |
+| `AVisualisationGrantedOnlyToDeletedRolesIsAnOrphanAsync`                           | Fact | A visualisation granted only to deleted roles is an orphan, seen by a landlord only.                                                                |
+| `AVisualisationGrantedOnlyToRolesThatDoNotExistIsAnOrphanAsync`                    | Fact | A visualisation granted only to roles that do not exist is an orphan, seen by a landlord only.                                                      |
+| `AVisualisationGrantedOnlyToAnotherTenantsRoleIsAnOrphanAsync`                     | Fact | A visualisation granted only to another tenant's role is an orphan, seen by a landlord only.                                                        |
+| `AVisualisationWithOneLiveGrantIsHiddenFromALandlordWhoLacksThatRoleAsync`         | Fact | A visualisation with one live grant is hidden from a landlord who does not hold that role.                                                          |
 
 ### VisualisationRoleGrantAccessTests
 
@@ -568,31 +568,31 @@ Database.
 
 `Jube.Test.Service.UserLogin.UserLoginServiceTests` — 23 tests. Category: Service. Collection: Database.
 
-| Test                                                           | Kind   | Verifies                                                               |
-|----------------------------------------------------------------|--------|------------------------------------------------------------------------|
-| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`             | Fact   | List returns most recent first and projects fields.                    |
-| `ListDescribesOAuthFailureWithMessageAsync`                    | Fact   | List describes o auth failure with message.                            |
-| `ListDescribesMfaFailureApartFromTheOAuthClaimFailureAsync`    | Theory | List describes MFA failure apart from the o auth claim failure.        |
-| `ListClampsTakeToOneHundredThousandAsync`                      | Fact   | List clamps take to one hundred thousand.                              |
-| `ListWithoutPermissionThrowsForbiddenAsync`                    | Fact   | List without permission throws forbidden.                              |
-| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`            | Fact   | Create with null user name throws not authenticated.                   |
-| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`           | Fact   | Create with unknown tenant throws not authenticated.                   |
-| `ListFiltersByDateRangeAsync`                                  | Fact   | List filters by date range.                                            |
-| `ListFiltersBySearchAsync`                                     | Fact   | List filters by search.                                                |
-| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`    | Fact   | List with zero sample percentage excludes every matching row.          |
-| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync` | Fact   | List with hundred sample percentage includes every matching row.       |
-| `ListIsScopedToTheCallersTenantAsync`                          | Fact   | List is scoped to the callers tenant.                                  |
-| `AttemptsAgainstUnknownNamesAreVisibleToALandlordOnlyAsync`    | Fact   | Attempts against unknown names are visible to a landlord only.         |
-| `ALandlordSeesTheTenantSwitchedIntoAndAttemptsByNamesThatBelongToNoTenantAsync` | Fact | A landlord sees the tenant switched into and attempts by names that belong to no tenant. |
-| `ListSortsByCreatedUserAscendingAndDescendingAsync`            | Fact   | List sorts by created user ascending and descending.                   |
-| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.                 |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.             |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first.     |
-| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller.     |
-| `ListStatisticsIsEmptyForThisDtoAsync`                         | Fact   | List statistics is empty for this dto.                                 |
-| `ListEmitsOneAuditLineAndOneSpanAndNoChangeEventAsync`         | Fact   | List emits one audit line and one span and no change event.            |
-| `ForbiddenListIsAuditedAsForbiddenAsync`                       | Fact   | Forbidden list is audited as forbidden.                                |
-| `ToolIsDeclaredOnTheServiceMethodAndPublishedByTheCatalogue`   | Fact   | Tool is declared on the service method and published by the catalogue. |
+| Test                                                                            | Kind   | Verifies                                                                                 |
+|---------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`                              | Fact   | List returns most recent first and projects fields.                                      |
+| `ListDescribesOAuthFailureWithMessageAsync`                                     | Fact   | List describes o auth failure with message.                                              |
+| `ListDescribesMfaFailureApartFromTheOAuthClaimFailureAsync`                     | Theory | List describes MFA failure apart from the o auth claim failure.                          |
+| `ListClampsTakeToOneHundredThousandAsync`                                       | Fact   | List clamps take to one hundred thousand.                                                |
+| `ListWithoutPermissionThrowsForbiddenAsync`                                     | Fact   | List without permission throws forbidden.                                                |
+| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                             | Fact   | Create with null user name throws not authenticated.                                     |
+| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`                            | Fact   | Create with unknown tenant throws not authenticated.                                     |
+| `ListFiltersByDateRangeAsync`                                                   | Fact   | List filters by date range.                                                              |
+| `ListFiltersBySearchAsync`                                                      | Fact   | List filters by search.                                                                  |
+| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`                     | Fact   | List with zero sample percentage excludes every matching row.                            |
+| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`                  | Fact   | List with hundred sample percentage includes every matching row.                         |
+| `ListIsScopedToTheCallersTenantAsync`                                           | Fact   | List is scoped to the callers tenant.                                                    |
+| `AttemptsAgainstUnknownNamesAreVisibleToALandlordOnlyAsync`                     | Fact   | Attempts against unknown names are visible to a landlord only.                           |
+| `ALandlordSeesTheTenantSwitchedIntoAndAttemptsByNamesThatBelongToNoTenantAsync` | Fact   | A landlord sees the tenant switched into and attempts by names that belong to no tenant. |
+| `ListSortsByCreatedUserAscendingAndDescendingAsync`                             | Fact   | List sorts by created user ascending and descending.                                     |
+| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`                           | Theory | List sort direction is case insensitive for ascending.                                   |
+| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`                        | Fact   | List with garbage sort direction falls back to descending.                               |
+| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`                  | Fact   | List with unrecognised sort field falls back to most recent first.                       |
+| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`                  | Fact   | List total reflects full filtered count even when take is smaller.                       |
+| `ListStatisticsIsEmptyForThisDtoAsync`                                          | Fact   | List statistics is empty for this dto.                                                   |
+| `ListEmitsOneAuditLineAndOneSpanAndNoChangeEventAsync`                          | Fact   | List emits one audit line and one span and no change event.                              |
+| `ForbiddenListIsAuditedAsForbiddenAsync`                                        | Fact   | Forbidden list is audited as forbidden.                                                  |
+| `ToolIsDeclaredOnTheServiceMethodAndPublishedByTheCatalogue`                    | Fact   | Tool is declared on the service method and published by the catalogue.                   |
 
 ## User logout
 
@@ -618,7 +618,7 @@ Database.
 | `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync` | Fact   | List with hundred sample percentage includes every matching row.       |
 | `ListIsScopedToTheCallersTenantAsync`                          | Fact   | List is scoped to the callers tenant.                                  |
 | `RowsOfNoTenantAreVisibleToALandlordOnlyAsync`                 | Fact   | Rows of no tenant are visible to a landlord only.                      |
-| `ALandlordSeesOnlyTheSessionsCutInTheTenantSwitchedIntoAsync` | Fact | A landlord sees only the sessions cut in the tenant switched into. |
+| `ALandlordSeesOnlyTheSessionsCutInTheTenantSwitchedIntoAsync`  | Fact   | A landlord sees only the sessions cut in the tenant switched into.     |
 | `ListSortsByCreatedUserAscendingAndDescendingAsync`            | Fact   | List sorts by created user ascending and descending.                   |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.                 |
 | `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.             |
@@ -682,71 +682,71 @@ Category: Service. Collection: Database.
 
 `Jube.Test.Mfa.TotpAuthenticatorTests` — 16 tests. Category: Unit.
 
-| Test                                                           | Kind   | Verifies                                                                 |
-|----------------------------------------------------------------|--------|--------------------------------------------------------------------------|
-| `TheRfc6238TestVectorsVerifyAtTheirOwnTime`                    | Theory | The RFC 6238 test vectors verify at their own time.                      |
-| `ACodeFromTheNeighbouringStepIsAcceptedToAllowForClockDrift`   | Fact   | A code from the neighbouring step is accepted to allow for clock drift.  |
-| `ACodeFurtherAwayThanOneStepIsRefused`                         | Fact   | A code further away than one step is refused.                            |
-| `ACodeCanNeverBeUsedTwice`                                     | Fact   | A code can never be used twice.                                          |
-| `TheDriftWindowIsExactlyOneStepEitherSideOfTheCodesOwnStep`    | Theory | The drift window is exactly one step either side of the step the code belongs to, at both ends of each step, and the step reported is the code's own. |
-| `TheCodeOfTheStepBeforeTheLastAcceptedOneIsRefusedEvenInsideTheWindow` | Fact | The code of a step before the last accepted one is refused even inside the window, and the code of a later step is accepted. |
-| `ACodeFromADifferentSecretIsRefused`                           | Fact   | A code from a different secret is refused.                               |
-| `TheCodeVerifiedFollowsTheParametersTheProvisioningUriDeclares` | Fact  | A code made with the algorithm, digits and period the provisioning URI declares verifies. |
-| `TheDefaultsAreTheOnesRfc6238NamesAndTheDriftIsOneStep`        | Fact   | The defaults are SHA-1 parameters of six digits and 30 seconds, and the drift is one step. |
-| `ACodeThatIsNotSixAsciiDigitsIsRefusedWithoutCalculating`      | Theory | A code that is not six ASCII digits is refused without calculating.      |
-| `AGeneratedSecretIsTwentyRandomBytes`                          | Fact   | A generated secret is twenty random bytes.                               |
-| `TheProvisioningUriCarriesTheIssuerAccountSecretAndParameters` | Fact   | The provisioning URI carries the issuer, account, secret and parameters. |
-| `ASecretProtectedUnderAKeyComesBackUnderThatKeyOnly`           | Fact   | A secret protected under a key comes back under that key only.           |
-| `ProtectingTheSameSecretTwiceGivesDifferentCiphertext`         | Fact   | Protecting the same secret twice gives different ciphertext.             |
-| `ATamperedProtectedSecretIsRefused`                            | Fact   | A tampered protected secret is refused.                                  |
-| `ABlankKeyIsRefusedSoNoSecretIsEverProtectedWithoutOne`        | Theory | A blank key is refused so no secret is ever protected without one.       |
+| Test                                                                   | Kind   | Verifies                                                                                                                                              |
+|------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TheRfc6238TestVectorsVerifyAtTheirOwnTime`                            | Theory | The RFC 6238 test vectors verify at their own time.                                                                                                   |
+| `ACodeFromTheNeighbouringStepIsAcceptedToAllowForClockDrift`           | Fact   | A code from the neighbouring step is accepted to allow for clock drift.                                                                               |
+| `ACodeFurtherAwayThanOneStepIsRefused`                                 | Fact   | A code further away than one step is refused.                                                                                                         |
+| `ACodeCanNeverBeUsedTwice`                                             | Fact   | A code can never be used twice.                                                                                                                       |
+| `TheDriftWindowIsExactlyOneStepEitherSideOfTheCodesOwnStep`            | Theory | The drift window is exactly one step either side of the step the code belongs to, at both ends of each step, and the step reported is the code's own. |
+| `TheCodeOfTheStepBeforeTheLastAcceptedOneIsRefusedEvenInsideTheWindow` | Fact   | The code of a step before the last accepted one is refused even inside the window, and the code of a later step is accepted.                          |
+| `ACodeFromADifferentSecretIsRefused`                                   | Fact   | A code from a different secret is refused.                                                                                                            |
+| `TheCodeVerifiedFollowsTheParametersTheProvisioningUriDeclares`        | Fact   | A code made with the algorithm, digits and period the provisioning URI declares verifies.                                                             |
+| `TheDefaultsAreTheOnesRfc6238NamesAndTheDriftIsOneStep`                | Fact   | The defaults are SHA-1 parameters of six digits and 30 seconds, and the drift is one step.                                                            |
+| `ACodeThatIsNotSixAsciiDigitsIsRefusedWithoutCalculating`              | Theory | A code that is not six ASCII digits is refused without calculating.                                                                                   |
+| `AGeneratedSecretIsTwentyRandomBytes`                                  | Fact   | A generated secret is twenty random bytes.                                                                                                            |
+| `TheProvisioningUriCarriesTheIssuerAccountSecretAndParameters`         | Fact   | The provisioning URI carries the issuer, account, secret and parameters.                                                                              |
+| `ASecretProtectedUnderAKeyComesBackUnderThatKeyOnly`                   | Fact   | A secret protected under a key comes back under that key only.                                                                                        |
+| `ProtectingTheSameSecretTwiceGivesDifferentCiphertext`                 | Fact   | Protecting the same secret twice gives different ciphertext.                                                                                          |
+| `ATamperedProtectedSecretIsRefused`                                    | Fact   | A tampered protected secret is refused.                                                                                                               |
+| `ABlankKeyIsRefusedSoNoSecretIsEverProtectedWithoutOne`                | Theory | A blank key is refused so no secret is ever protected without one.                                                                                    |
 
 ### AuthenticationTotpTests
 
 `Jube.Test.Service.Authentication.AuthenticationTotpTests` — 26 tests. Category: Service.
 
-| Test                                                                         | Kind   | Verifies                                                                           |
-|------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------|
-| `ACorrectPasswordReturnsAnOtpauthLinkAndStoresAnEncryptedPendingSecretAsync` | Fact   | A correct password returns an otpauth link and stores an encrypted pending secret. |
-| `AWrongPasswordRevealsNothingAndStoresNothingAsync`                          | Fact   | A wrong password reveals nothing and stores nothing.                               |
-| `EnrolmentCountsWrongPasswordsTowardsTheAccountLockoutAsync`                 | Fact   | Enrolment counts wrong passwords towards the account lockout.                      |
-| `ANewEnrolmentCodeBeforeTheFirstCodeReplacesThePendingSecretAsync`           | Fact   | A new enrolment code before the first code replaces the pending secret.            |
-| `AUserWhoHasProvedTheirAuthenticatorCannotEnrolAgainWithoutAResetAsync`      | Fact   | A user who has proved their authenticator cannot enrol again without a reset.      |
-| `EnrolmentIsNotFoundUnlessMfaWithTotpIsOnAsync`                              | Theory | Enrolment is not found unless MFA with Totp is on.                                 |
-| `EnrolmentWithNoEncryptionKeyConfiguredFailsAndStoresNothingAsync`           | Fact   | Enrolment with no encryption key configured fails and stores nothing.              |
-| `TheRepositoryAcceptsAStepOnceAndMarksTheUserEnrolledAsync`                  | Fact   | The repository confirms an authenticator once, and accepts a later step once, never for an unconfirmed secret. |
-| `ResettingClearsTheSecretSoTheUserCanEnrolAgainAsync`                        | Fact   | Resetting clears the secret so the user can enrol again.                           |
-| `EnrolmentWithNoCodeOrAWrongCodeIsRefusedAndStoresNothingAsync`              | Fact   | Enrolment with no code or a wrong code is refused and stores nothing.              |
-| `AnEnrolmentCodeLetsAUserStartAgainUntilTheAuthenticatorIsConfirmedAndNeverAfterwardsAsync` | Fact | An enrolment code is kept while the set up is pending so the user can start again, is consumed by confirming the authenticator, and cannot then start another enrolment. |
-| `AReplacedEnrolmentCodeStopsWorkingAndTheNewOneEnrolsAsync`                  | Fact   | A replaced enrolment code stops working and the new one enrols.                    |
-| `ACodeIsAcceptedWhateverTheCaseOrGroupingTheUserTypesAsync`                  | Fact   | A code is accepted whatever the case or grouping the user types.                   |
-| `TheFirstValidCodeConfirmsTheSecretSignsTheUserInAndTheSameCodeIsNotReusableAsync` | Fact | The first valid code confirms the secret, signs the user in, and cannot confirm twice. |
-| `AWrongCodeLeavesTheSecretUnconfirmedAndSignsNobodyInAsync` | Fact | A wrong code leaves the secret unconfirmed and signs nobody in. |
-| `ConfirmingWithAWrongPasswordOrWithNothingPendingIsRefusedAndConfirmsNothingAsync` | Fact | A wrong password, or nothing pending, is refused and confirms nothing. |
-| `ConfirmIsNotFoundUnlessMfaWithTotpIsOnAsync` | Fact | The confirm step is not found unless MFA with Totp is on. |
-| `ConfirmingWithTheCodeOfAnotherUsersPendingSecretIsRefusedAndConfirmsNeitherAsync` | Fact | A code from another user's pending secret confirms neither user, and each user's own code still confirms their own. |
-| `ConfirmationAttemptsCountTowardsTheAccountLockoutLikeLoginCodesAsync` | Fact | Wrong confirmation codes lock the account like wrong login codes, and a locked account confirms nothing. |
-| `ConfirmationFailuresCountTowardsTheSourceAddressRateLimitAsync` | Fact | Wrong confirmation codes count towards the source address rate limit, after which even the right code is refused. |
-| `AnExpiredEnrolmentCodeRefusesStartingAndConfirmingAndAnAdministratorResetRecoversAsync` | Fact | An expired enrolment code refuses both starting and confirming with the reason logged, and a reset issues a code that works. |
-| `TheEnrolmentCodeLifetimeIsASettingAndDefaultsToSeventyTwoHoursAsync` | Fact | The lifetime comes from MfaTotpEnrolmentCodeLifetimeHours and is 72 hours when unset. |
-| `AMalformedConfirmationIsRejectedWithTheValidationResultAndCountsNoAttemptAsync` | Fact | A confirmation with a missing field or a code that is not six digits is a validation failure that counts no password attempt. |
-| `EveryRefusedConfirmationLooksTheSameOutsideAndLogsItsOwnReasonAsync` | Fact | A confirmation with nothing pending and one with a wrong code give the same plain refusal and log different reasons. |
-| `AnAdministratorResetRecoversAUserWhoWasLeftWithAPendingSecretAsync` | Fact | A reset clears an abandoned pending secret and the user then enrols and confirms with the new code. |
-| `AnAdministratorResetRecoversAConfirmedUserWhoLostTheirDeviceAsync` | Fact | A reset clears a confirmed authenticator and the user then enrols and confirms again. |
+| Test                                                                                        | Kind   | Verifies                                                                                                                                                                 |
+|---------------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ACorrectPasswordReturnsAnOtpauthLinkAndStoresAnEncryptedPendingSecretAsync`                | Fact   | A correct password returns an otpauth link and stores an encrypted pending secret.                                                                                       |
+| `AWrongPasswordRevealsNothingAndStoresNothingAsync`                                         | Fact   | A wrong password reveals nothing and stores nothing.                                                                                                                     |
+| `EnrolmentCountsWrongPasswordsTowardsTheAccountLockoutAsync`                                | Fact   | Enrolment counts wrong passwords towards the account lockout.                                                                                                            |
+| `ANewEnrolmentCodeBeforeTheFirstCodeReplacesThePendingSecretAsync`                          | Fact   | A new enrolment code before the first code replaces the pending secret.                                                                                                  |
+| `AUserWhoHasProvedTheirAuthenticatorCannotEnrolAgainWithoutAResetAsync`                     | Fact   | A user who has proved their authenticator cannot enrol again without a reset.                                                                                            |
+| `EnrolmentIsNotFoundUnlessMfaWithTotpIsOnAsync`                                             | Theory | Enrolment is not found unless MFA with Totp is on.                                                                                                                       |
+| `EnrolmentWithNoEncryptionKeyConfiguredFailsAndStoresNothingAsync`                          | Fact   | Enrolment with no encryption key configured fails and stores nothing.                                                                                                    |
+| `TheRepositoryAcceptsAStepOnceAndMarksTheUserEnrolledAsync`                                 | Fact   | The repository confirms an authenticator once, and accepts a later step once, never for an unconfirmed secret.                                                           |
+| `ResettingClearsTheSecretSoTheUserCanEnrolAgainAsync`                                       | Fact   | Resetting clears the secret so the user can enrol again.                                                                                                                 |
+| `EnrolmentWithNoCodeOrAWrongCodeIsRefusedAndStoresNothingAsync`                             | Fact   | Enrolment with no code or a wrong code is refused and stores nothing.                                                                                                    |
+| `AnEnrolmentCodeLetsAUserStartAgainUntilTheAuthenticatorIsConfirmedAndNeverAfterwardsAsync` | Fact   | An enrolment code is kept while the set up is pending so the user can start again, is consumed by confirming the authenticator, and cannot then start another enrolment. |
+| `AReplacedEnrolmentCodeStopsWorkingAndTheNewOneEnrolsAsync`                                 | Fact   | A replaced enrolment code stops working and the new one enrols.                                                                                                          |
+| `ACodeIsAcceptedWhateverTheCaseOrGroupingTheUserTypesAsync`                                 | Fact   | A code is accepted whatever the case or grouping the user types.                                                                                                         |
+| `TheFirstValidCodeConfirmsTheSecretSignsTheUserInAndTheSameCodeIsNotReusableAsync`          | Fact   | The first valid code confirms the secret, signs the user in, and cannot confirm twice.                                                                                   |
+| `AWrongCodeLeavesTheSecretUnconfirmedAndSignsNobodyInAsync`                                 | Fact   | A wrong code leaves the secret unconfirmed and signs nobody in.                                                                                                          |
+| `ConfirmingWithAWrongPasswordOrWithNothingPendingIsRefusedAndConfirmsNothingAsync`          | Fact   | A wrong password, or nothing pending, is refused and confirms nothing.                                                                                                   |
+| `ConfirmIsNotFoundUnlessMfaWithTotpIsOnAsync`                                               | Fact   | The confirm step is not found unless MFA with Totp is on.                                                                                                                |
+| `ConfirmingWithTheCodeOfAnotherUsersPendingSecretIsRefusedAndConfirmsNeitherAsync`          | Fact   | A code from another user's pending secret confirms neither user, and each user's own code still confirms their own.                                                      |
+| `ConfirmationAttemptsCountTowardsTheAccountLockoutLikeLoginCodesAsync`                      | Fact   | Wrong confirmation codes lock the account like wrong login codes, and a locked account confirms nothing.                                                                 |
+| `ConfirmationFailuresCountTowardsTheSourceAddressRateLimitAsync`                            | Fact   | Wrong confirmation codes count towards the source address rate limit, after which even the right code is refused.                                                        |
+| `AnExpiredEnrolmentCodeRefusesStartingAndConfirmingAndAnAdministratorResetRecoversAsync`    | Fact   | An expired enrolment code refuses both starting and confirming with the reason logged, and a reset issues a code that works.                                             |
+| `TheEnrolmentCodeLifetimeIsASettingAndDefaultsToSeventyTwoHoursAsync`                       | Fact   | The lifetime comes from MfaTotpEnrolmentCodeLifetimeHours and is 72 hours when unset.                                                                                    |
+| `AMalformedConfirmationIsRejectedWithTheValidationResultAndCountsNoAttemptAsync`            | Fact   | A confirmation with a missing field or a code that is not six digits is a validation failure that counts no password attempt.                                            |
+| `EveryRefusedConfirmationLooksTheSameOutsideAndLogsItsOwnReasonAsync`                       | Fact   | A confirmation with nothing pending and one with a wrong code give the same plain refusal and log different reasons.                                                     |
+| `AnAdministratorResetRecoversAUserWhoWasLeftWithAPendingSecretAsync`                        | Fact   | A reset clears an abandoned pending secret and the user then enrols and confirms with the new code.                                                                      |
+| `AnAdministratorResetRecoversAConfirmedUserWhoLostTheirDeviceAsync`                         | Fact   | A reset clears a confirmed authenticator and the user then enrols and confirms again.                                                                                    |
 
 ### TotpMfaVerifierTests
 
 `Jube.Test.Service.Authentication.TotpMfaVerifierTests` — 10 tests. Category: Service.
 
-| Test                                                                  | Kind | Verifies                                                                      |
-|-----------------------------------------------------------------------|------|-------------------------------------------------------------------------------|
-| `AUserWithNoAuthenticatorCannotPassAsync`                             | Fact | A user with no authenticator cannot pass.                                     |
-| `AValidCodeIsAcceptedOnceForAConfirmedAuthenticatorAndNeverTwiceAsync` | Fact | A valid code is accepted once for a confirmed authenticator and never twice. |
-| `AnUnconfirmedSecretIsRefusedEvenForTheRightCodeAndStaysUnconfirmedAsync` | Fact | An unconfirmed secret is refused even for the right code and stays unconfirmed. |
-| `APendingSecretIsRefusedWithTheReasonLoggedOnTheServerAsync` | Fact | A pending secret is refused for the right code and the reason, naming the user, is logged as a warning. |
-| `AUserWithNoSecretIsRefusedWithTheReasonLoggedOnTheServerAsync` | Fact | A user with no secret is refused and the reason is logged as a warning. |
-| `OrdinaryLoginWithTheCorrectCodeOfAPendingSecretIsRefusedAndDoesNotEnrolAsync` | Fact | Ordinary sign-in with the correct code of a pending secret is refused like a wrong code and sets neither the enrolled date nor a step. |
-| `TheCodeThatConfirmedTheAuthenticatorCannotBeReplayedAtLoginButTheNextOneWorksAsync` | Fact | The code that confirmed the authenticator is refused at sign-in, and the next code is accepted. |
-| `AWrongCodeIsRefusedAndDoesNotCompleteSetUpAsync`                     | Fact | A wrong code is refused and does not complete set up.                         |
-| `ACodeForAnotherUsersSecretIsRefusedAsync`                            | Fact | A code for another user secret is refused.                                    |
-| `AWrongEncryptionKeyFailsClosedWithoutThrowingAsync`                  | Fact | A wrong or blank encryption key fails closed without throwing.                |
+| Test                                                                                 | Kind | Verifies                                                                                                                               |
+|--------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------------------------------------|
+| `AUserWithNoAuthenticatorCannotPassAsync`                                            | Fact | A user with no authenticator cannot pass.                                                                                              |
+| `AValidCodeIsAcceptedOnceForAConfirmedAuthenticatorAndNeverTwiceAsync`               | Fact | A valid code is accepted once for a confirmed authenticator and never twice.                                                           |
+| `AnUnconfirmedSecretIsRefusedEvenForTheRightCodeAndStaysUnconfirmedAsync`            | Fact | An unconfirmed secret is refused even for the right code and stays unconfirmed.                                                        |
+| `APendingSecretIsRefusedWithTheReasonLoggedOnTheServerAsync`                         | Fact | A pending secret is refused for the right code and the reason, naming the user, is logged as a warning.                                |
+| `AUserWithNoSecretIsRefusedWithTheReasonLoggedOnTheServerAsync`                      | Fact | A user with no secret is refused and the reason is logged as a warning.                                                                |
+| `OrdinaryLoginWithTheCorrectCodeOfAPendingSecretIsRefusedAndDoesNotEnrolAsync`       | Fact | Ordinary sign-in with the correct code of a pending secret is refused like a wrong code and sets neither the enrolled date nor a step. |
+| `TheCodeThatConfirmedTheAuthenticatorCannotBeReplayedAtLoginButTheNextOneWorksAsync` | Fact | The code that confirmed the authenticator is refused at sign-in, and the next code is accepted.                                        |
+| `AWrongCodeIsRefusedAndDoesNotCompleteSetUpAsync`                                    | Fact | A wrong code is refused and does not complete set up.                                                                                  |
+| `ACodeForAnotherUsersSecretIsRefusedAsync`                                           | Fact | A code for another user secret is refused.                                                                                             |
+| `AWrongEncryptionKeyFailsClosedWithoutThrowingAsync`                                 | Fact | A wrong or blank encryption key fails closed without throwing.                                                                         |

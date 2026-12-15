@@ -20,7 +20,8 @@ Monte Carlo simulation reuses a model that already has a real `AdvancedAnalytics
 end to end.
 
 The Bayesian network material does not have a *native tool-layer* path. `AdvancedAnalytics` has one shipped
-Bayesian-classifier-shaped model, Tree-Augmented Naive Bayes (`AdvancedAnalyticsTreeAugmentedNaiveBayesClassifierTrainingService`,
+Bayesian-classifier-shaped model, Tree-Augmented Naive Bayes
+(`AdvancedAnalyticsTreeAugmentedNaiveBayesClassifierTrainingService`,
 see [BayesianAnalysisWithBnlearn.md](../BayesianAnalysisWithBnlearn.md)); it has no general Bayesian network as an
 `[AdvancedAnalyticsTool]` — arbitrary structure, hand-set or learned CPTs, multi-node querying and intervention —
 because general Bayesian-network structure search is out of scope
@@ -33,7 +34,8 @@ The R script execution job pattern (`Jube.R`, the sandboxed R server, plus the `
 agent tools — see [R Server](../RServer/index.md)) is the real way to run this: an agent can submit an arbitrary
 `bnlearn` script (structure learning, hand-set or learned CPTs, `cpquery` in either direction, `mutilated()`
 intervention) as a job, poll it, and read back the result — exactly the operations `BayesianNetworks/` catalogues as
-`bnlearn`-only with no native tool-layer path. [Governance, KPIs and Model Validation](../GovernanceKpisAndModelValidation.md)
+`bnlearn`-only with no native tool-layer
+path. [Governance, KPIs and Model Validation](../GovernanceKpisAndModelValidation.md)
 carries the full compliance guidance naming Bayesian networks as "the primary probabilistic framework for both
 anomaly detection and prescriptive analytics," specifically as the fallback methodology for weak or absent labels:
 unsupervised, probabilistic detection via conditional probabilities over feature states, refined by supervised

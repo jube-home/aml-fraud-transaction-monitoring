@@ -32,17 +32,17 @@ not empty review_outcome and review_outcome eq 'reject'
 priority ge 4 or (status eq 1 and not blocked)
 ```
 
-| What | How it is written |
-|------|-------------------|
-| Join | `and`, `or` |
-| Negate | `not` |
-| Has no value, or is empty text or an empty list | `empty name` |
-| Compare | `eq`, `ne`, `lt`, `le`, `gt`, `ge` |
-| Group | `(` and `)`, up to 8 deep |
-| Variable | Letters, digits and underscores, not starting with a digit, up to 64 characters |
-| Text | Between single quotation marks, up to 200 characters |
-| Number | `4`, `-2.5` |
-| Other values | `true`, `false`, `null` |
+| What                                            | How it is written                                                               |
+|-------------------------------------------------|---------------------------------------------------------------------------------|
+| Join                                            | `and`, `or`                                                                     |
+| Negate                                          | `not`                                                                           |
+| Has no value, or is empty text or an empty list | `empty name`                                                                    |
+| Compare                                         | `eq`, `ne`, `lt`, `le`, `gt`, `ge`                                              |
+| Group                                           | `(` and `)`, up to 8 deep                                                       |
+| Variable                                        | Letters, digits and underscores, not starting with a digit, up to 64 characters |
+| Text                                            | Between single quotation marks, up to 200 characters                            |
+| Number                                          | `4`, `-2.5`                                                                     |
+| Other values                                    | `true`, `false`, `null`                                                         |
 
 - Words are lower case and separated by single spaces or brackets.
 - Text may hold letters, digits, spaces and `_ . : / @ + , -` only.
@@ -78,7 +78,8 @@ beginning with `jube`, cannot be declared.
 
 ## Template markers
 
-No name, note, comment, attribute or text of a definition may hold `${`, `#{`, {% raw %}`{{`{% endraw %}, {% raw %}`}}`{% endraw %}, `<%` or `%>`. This includes
+No name, note, comment, attribute or text of a definition may hold `${`, `#{`, {% raw %}`{{`{% endraw %}, {% raw
+%}`}}`{% endraw %}, `<%` or `%>`. This includes
 a JSON value typed into a parameter that happens to close two objects together: write a space between the brackets.
 
 ## Timers
@@ -91,11 +92,11 @@ optional count, a slash and a duration, such as `R3/PT1H`.
 Every cell of a decision table is read by the engine as FEEL, which the server states on each cell. Only a part of FEEL
 can be written:
 
-| Cell | What it may hold |
-|------|------------------|
-| Input expression | One variable name |
-| Input entry | Empty or `-`, or one or more tests separated by commas, optionally inside `not(...)`: a value such as `"senior"`, `4` or `true`, a comparison such as `>= 4`, or a range such as `[1..10]` |
-| Output entry and literal expression | One value: text in double quotation marks, a number, `true`, `false` or `null` |
+| Cell                                | What it may hold                                                                                                                                                                           |
+|-------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Input expression                    | One variable name                                                                                                                                                                          |
+| Input entry                         | Empty or `-`, or one or more tests separated by commas, optionally inside `not(...)`: a value such as `"senior"`, `4` or `true`, a comparison such as `>= 4`, or a range such as `[1..10]` |
+| Output entry and literal expression | One value: text in double quotation marks, a number, `true`, `false` or `null`                                                                                                             |
 
 There are no functions, paths, contexts, loops or arithmetic.
 

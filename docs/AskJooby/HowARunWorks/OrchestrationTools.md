@@ -27,13 +27,16 @@ step the agent is on and the plan stays as it was. The plan is held in `TurnActi
 restates the plan at the end of the model's messages. See [The plan and the anchor](RunPlan.html).
 
 This is a hard gate, not just a prompt convention. `AgentFactory.cs` adds a `PlanTool` for an agent only when
-delegation is actually possible for it, and which plan the tool records against depends on depth: at depth 0
-(Jooby itself, the root orchestrator) it records against `context.TurnActivity`, the whole run's plan; at depth 1
+delegation is actually possible for it, and which plan the tool records against depends on depth: at depth 0 (Jooby
+itself, the root orchestrator) it records against `context.TurnActivity`, the whole run's plan; at depth 1
 or deeper (a stable supervisor delegating within its own stable) it records a *stable-scoped* plan instead, via the
 `ownerStable` constructor argument, and `WritePlan` refuses any step there whose specialist does not belong to that
-same stable -- "hand that step back to Jooby rather than planning it here." With `AskJoobyPlanMode` at 2 (required) the first handover, or the third tool call, is refused once until a plan exists; at the default of 1 an unplanned single handover is allowed and counted, and a handover to several stables at once still needs a plan.
+same stable -- "hand that step back to Jooby rather than planning it here." With `AskJoobyPlanMode` at 2 (required) the
+first handover, or the third tool call, is refused once until a plan exists; at the default of 1 an unplanned single
+handover is allowed and counted, and a handover to several stables at once still needs a plan.
 
-`WritePlan` validates its own input before recording anything: between 1 and `AskJoobyPlanMaxSteps` steps (8 unless changed), every step
+`WritePlan` validates its own input before recording anything: between 1 and `AskJoobyPlanMaxSteps` steps (8 unless
+changed), every step
 needs both a description and a check, and a step's named `Specialist` is resolved against
 `AgentDefinitions.HierarchyDomainOf` -- if the specialist's real owning stable disagrees with a `Stable` the caller
 also supplied, the call is rejected outright rather than silently preferring one or the other.
@@ -54,11 +57,12 @@ instruction back to the model rather than a bare error:
 * **Token budget exhaustion.** `childContext.TokenBudget?.IsExhausted` stops further spawning outright and tells
   the model to take stock, report what it has established, name what it was about to delegate next, and ask
   whether it is on the right lines -- rather than silently truncating the run.
-* **Delegation not allowed.** `RefuseDelegateNotAllowed` checks the spawning agent's own `AllowedDelegates` list
-  (from `AgentDefinitions.All`); an `agentType` not on that list, or the current caller not being permitted to use
+* **Delegation not allowed.** `RefuseDelegateNotAllowed` checks the spawning agent's own `AllowedDelegates` list (from
+  `AgentDefinitions.All`); an `agentType` not on that list, or the current caller not being permitted to use
   it, is refused by name.
 * **No plan yet.** `RefuseWithoutPlan` -- at depth 0, a single `SpawnAgent` call is allowed without a plan (only
-  `SpawnAgents` whose tasks span more than one stable strictly requires one at the root), but every unplanned handover is still
+  `SpawnAgents` whose tasks span more than one stable strictly requires one at the root), but every unplanned handover
+  is still
   counted (`NoteUnplannedHandover`) in `UnplannedHandovers`.
 * **Fan-out without a stable-scoped plan.** `RefuseFanOutWithoutStablePlan` -- a stable supervisor (depth 1) sending
   several Joobriks of its own stable at once must first call `WritePlan` for that stable specifically.
@@ -117,7 +121,8 @@ answer." -- and the tool's own `[Description]` repeats the same thing even more 
 reply for this run -- after calling it, write nothing further and call no other tool."
 
 This is also the one tool named by name in `ToolCallAndResultGuardChatClient`'s `SkippedTools` list
-(`docs/AskJooby/HowARunWorks/AgentGuard.md`), exempted from the generic tool-*result* injection guard specifically because its
+(`docs/AskJooby/HowARunWorks/AgentGuard.md`), exempted from the generic tool-*result* injection guard specifically
+because its
 JSON result's hardcoded `"instruction": "..."` field is exactly the literal shape ("JSON-style role injection") that
 guard exists to catch in a genuinely external tool result -- but this tool's result is never externally supplied;
 the `instruction` text never varies and the `question`/`options` are the model's own prior arguments, already
@@ -153,7 +158,9 @@ not redone and do not waste the budget that stopped the previous run in the firs
 
 ## `DescribeSystemContext`: what the platform attached to the run
 
-`SystemContextTool.DescribeSystemContext` lists the structured context that came with the request itself: the page the caller is on, its purpose, and the record behind it when there is one. None of it comes from the Pasture, so a claim that traces to one of these fields is already confirmed, and an empty documentation search about it is not a gap.
+`SystemContextTool.DescribeSystemContext` lists the structured context that came with the request itself: the page the
+caller is on, its purpose, and the record behind it when there is one. None of it comes from the Pasture, so a claim
+that traces to one of these fields is already confirmed, and an empty documentation search about it is not a gap.
 
 ## The run governor: limits across the whole run, and what happens when one is reached
 
@@ -165,7 +172,8 @@ and shared by every agent in it, so its limits hold across the whole tree.
 It counts model calls (through `GovernedChatClient`, which wraps every agent's chat client), tool calls and agents
 sent out (through the run activity ledger), hand-backs, the wall clock, the token budget, and identical repeated
 tool calls (through `BudgetedAiFunction`). Each limit is a setting, listed in the environment variables page under
-`AskJoobyRootWallClockSeconds`, `AskJoobyMaxModelCallsPerTurn` and the others that follow it; the smallest value of each is 1, and
+`AskJoobyRootWallClockSeconds`, `AskJoobyMaxModelCallsPerTurn` and the others that follow it; the smallest value of each
+is 1, and
 zero never means unlimited.
 
 Reaching a limit happens in two stages. At `AskJoobyTurnSoftLimitPercent` of a limit, the next model call is given
@@ -185,32 +193,43 @@ comment), and an early end is shown to the caller as a step saying so.
 
 ## Who a task is handed to for the records people keep
 
-`SpawnAgent` and `SpawnAgents` name a specialist from the roster under the agent that sends it, and the specialists that hold the tools for the records people make about cases, processes, queues and erasure are these. Each holds only the tools of its own slice, keeps the permission of each tool, and does a write only after the person has confirmed it. The approval of a maker-checker change, which is always a person's act, is held by none of them, though the maker's own retract and resubmit of a suppression request is held by the suppression specialist.
+`SpawnAgent` and `SpawnAgents` name a specialist from the roster under the agent that sends it, and the specialists that
+hold the tools for the records people make about cases, processes, queues and erasure are these. Each holds only the
+tools of its own slice, keeps the permission of each tool, and does a write only after the person has confirmed it. The
+approval of a maker-checker change, which is always a person's act, is held by none of them, though the maker's own
+retract and resubmit of a suppression request is held by the suppression specialist.
 
-| Specialist | Sits under | Holds |
-|---|---|---|
-| `case-analyst.review` | Case Investigation Desk | A supervisor of the five case review specialists below, so that the desk does not reach more delegates than one agent can choose between. |
-| `case-assessments-and-links` | `case-analyst.review` | Links between cases, the analyst's own assessment of a case, quality reviews and the triage recommendation (read only). |
-| `case-agent-replay` | `case-analyst.review` | Replays of the triage prompt over closed cases, their results, dispositions and notes. |
-| `case-reporting` | `case-analyst.review` | The life cycle of a regulatory report, its approval request, submission and the feedback of the FIU, and the report profiles it starts from. |
-| `case-suppression-requests` | `case-analyst.review` | Suppression requests, from the candidate values to the maker's retract and resubmit. |
-| `entity-risk-and-sanction-exemptions` | `case-analyst.review` | Entity risk ratings, and sanction exemptions, each proposed for a second person to decide. |
-| `case-workflow-admin.process` | Case Workflow Governance | A supervisor of the process operations and process observer specialists and of the four process specialists below. |
-| `process-map` | `case-workflow-admin.process` | The process map as data: what starts each process, the instances running, and which cases have a process running or waiting on the caller. |
-| `process-design` | `case-workflow-admin.process` | Process definitions, their hooks and bindings. |
-| `process-configuration` | `case-workflow-admin.process` | The processes offered on a status, the working calendar, triggers, and the dry run and backtest that rehearse a process. |
-| `process-recovery` | `case-workflow-admin.process` | Running instances and the outbox: cancelling an instance, retrying an incident and putting an event back. |
-| `model-governance` | Model Risk and Analytics | The governance statement of a model: owner, intended purpose, risk tier and human oversight. |
-| `inbound-queue-admin` | Engine Health Supervisor | The inbound transaction queue and its dead rows, including putting them back to be retried and discarding them. |
-| `erasure-requests` | Access Control and Tenancy | The erasure requests of the tenant, the preview of what an erasure of a subject would meet, a request to erase, and the retraction of the caller's own pending request. |
+| Specialist                            | Sits under                    | Holds                                                                                                                                                                   |
+|---------------------------------------|-------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `case-analyst.review`                 | Case Investigation Desk       | A supervisor of the five case review specialists below, so that the desk does not reach more delegates than one agent can choose between.                               |
+| `case-assessments-and-links`          | `case-analyst.review`         | Links between cases, the analyst's own assessment of a case, quality reviews and the triage recommendation (read only).                                                 |
+| `case-agent-replay`                   | `case-analyst.review`         | Replays of the triage prompt over closed cases, their results, dispositions and notes.                                                                                  |
+| `case-reporting`                      | `case-analyst.review`         | The life cycle of a regulatory report, its approval request, submission and the feedback of the FIU, and the report profiles it starts from.                            |
+| `case-suppression-requests`           | `case-analyst.review`         | Suppression requests, from the candidate values to the maker's retract and resubmit.                                                                                    |
+| `entity-risk-and-sanction-exemptions` | `case-analyst.review`         | Entity risk ratings, and sanction exemptions, each proposed for a second person to decide.                                                                              |
+| `case-workflow-admin.process`         | Case Workflow Governance      | A supervisor of the process operations and process observer specialists and of the four process specialists below.                                                      |
+| `process-map`                         | `case-workflow-admin.process` | The process map as data: what starts each process, the instances running, and which cases have a process running or waiting on the caller.                              |
+| `process-design`                      | `case-workflow-admin.process` | Process definitions, their hooks and bindings.                                                                                                                          |
+| `process-configuration`               | `case-workflow-admin.process` | The processes offered on a status, the working calendar, triggers, and the dry run and backtest that rehearse a process.                                                |
+| `process-recovery`                    | `case-workflow-admin.process` | Running instances and the outbox: cancelling an instance, retrying an incident and putting an event back.                                                               |
+| `model-governance`                    | Model Risk and Analytics      | The governance statement of a model: owner, intended purpose, risk tier and human oversight.                                                                            |
+| `inbound-queue-admin`                 | Engine Health Supervisor      | The inbound transaction queue and its dead rows, including putting them back to be retried and discarding them.                                                         |
+| `erasure-requests`                    | Access Control and Tenancy    | The erasure requests of the tenant, the preview of what an erasure of a subject would meet, a request to erase, and the retraction of the caller's own pending request. |
 
-Every tool of these specialists, with its permission and whether it reads or writes, is in the [tool inventory](../AgentHierarchy/tool-inventory.html), and the agents in the [agent hierarchy](../AgentHierarchy/index.html). The routing rules send an unmistakable ask straight to the one that holds its tools, as described in [Routing and context](RoutingAndContext.html), and the capabilities each can offer, with the ranked gaps, are in [Capabilities](../Using/Capabilities.html).
+Every tool of these specialists, with its permission and whether it reads or writes, is in
+the [tool inventory](../AgentHierarchy/tool-inventory.html), and the agents in
+the [agent hierarchy](../AgentHierarchy/index.html). The routing rules send an unmistakable ask straight to the one that
+holds its tools, as described in [Routing and context](RoutingAndContext.html), and the capabilities each can offer,
+with the ranked gaps, are in [Capabilities](../Using/Capabilities.html).
 
 ## Cross-reference
 
-* `docs/AskJooby/Tools/DataPointerCache.md` -- `CacheAssembledTable`, which `HandBack`/`SpawnAgent`/`SpawnAgents` all tell
+* `docs/AskJooby/Tools/DataPointerCache.md` -- `CacheAssembledTable`, which `HandBack`/`SpawnAgent`/`SpawnAgents` all
+  tell
   the model to reach for before passing several gathered numbers upward.
-* `docs/AskJooby/HowARunWorks/AgentGuard.md` -- `AskClarifyingQuestion`'s exemption from the tool-result guard, and the guard
+* `docs/AskJooby/HowARunWorks/AgentGuard.md` -- `AskClarifyingQuestion`'s exemption from the tool-result guard, and the
+  guard
   pipelines the rest of this tool family's retrieved/forwarded content runs through.
-* `docs/AskJooby/AgentHierarchy/index.md` and `docs/AskJooby/AgentHierarchy/orchestration.md` -- the hierarchy and stables that
+* `docs/AskJooby/AgentHierarchy/index.md` and `docs/AskJooby/AgentHierarchy/orchestration.md` -- the hierarchy and
+  stables that
   `WritePlan`/`SpawnAgent`/`HandBack` route across, and the plan gate's models and status.

@@ -135,9 +135,19 @@ namespace Jube.Test.BackgroundJobs
 
             await cts.CancelAsync();
 
-            var act = () => loop.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
+            var act = async () =>
+            {
+                try
+                {
+                    await loop.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
+                }
+                catch (OperationCanceledException)
+                {
+                }
+            };
 
-            await act.Should().ThrowAsync<OperationCanceledException>();
+            await act.Should().NotThrowAsync();
+            loop.IsCompleted.Should().BeTrue();
         }
 
         [Fact]

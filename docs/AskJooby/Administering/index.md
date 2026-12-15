@@ -8,7 +8,8 @@ parent: Ask Jooby
 
 # Administering Ask Jooby
 
-The Ask Jooby hub under Administration holds three cards: Ask Jooby settings (with the Prompt additions tab), Ask Jooby conversations and, for the landlord, Model benchmark.
+The Ask Jooby hub under Administration holds three cards: Ask Jooby settings (with the Prompt additions tab), Ask Jooby
+conversations and, for the landlord, Model benchmark.
 
 * [Settings and run limits](Settings.md)
 * [Conversations and runs](ConversationSearch.md)

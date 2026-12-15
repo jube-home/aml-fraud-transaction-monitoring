@@ -74,7 +74,8 @@ public Task<CachedTable?> GetAsync(string pointerKey, CancellationToken token = 
 A pointer AskJooby itself minted always looks like `tbl_<32-hex-digit guid>` (see "Minting a pointer" below) and is
 never a bare GUID, so it always falls through to `GetFromOwnStoreAsync`. A bare GUID -- no `tbl_` prefix -- is
 instead routed to `IAdvancedAnalyticsCachedTableReader`, the read side of the separate cache that
-`AdvancedAnalyticsTrainingDataPut` (`Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.AdvancedAnalyticsTrainingData.cs`)
+`AdvancedAnalyticsTrainingDataPut`
+(`Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.AdvancedAnalyticsTrainingData.cs`)
 and the statistical/training tool layer under `Jube.Service/Agent/AdvancedAnalyticsTools` use for cached numeric
 training data. The practical effect: a pointer produced by `AdvancedAnalyticsTrainingDataPut` can be read straight
 back by `InspectDataSchema`, `PreviewDataRows`, `QueryCachedData`, `RenderChart` or `ExportCachedTableToCsv` -- the
@@ -138,15 +139,18 @@ key (`InferType` appears, nearly verbatim, in `RunSqlQueryTool`, `CacheAssembled
   reasoning -- without `CacheAssembledTable`, a number the model derived by combining several tool results could be
   *stated* in prose but never charted or exported. `HandBackTool` and `SpawnAgentTool`'s own descriptions both tell
   the model to reach for `CacheAssembledTable` before handing several gathered facts upward, for exactly this reason
-  -- see `docs/AskJooby/HowARunWorks/OrchestrationTools.md`. `Jube.AskJooby/Prompts/DataPointerPreference.cs` states the general
+  -- see `docs/AskJooby/HowARunWorks/OrchestrationTools.md`. `Jube.AskJooby/Prompts/DataPointerPreference.cs` states the
+  general
   rule this tool exists to serve: "Data that might end up charted or exported should be reached through a
   data_pointer, not carried as numbers in prose... CacheAssembledTable is there for the rest -- facts you have
   gathered yourself, or assembled from several specialists' separate hand-back answers."
-* **`AdvancedAnalyticsTrainingDataPut`** (`Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.AdvancedAnalyticsTrainingData.cs`)
+* **`AdvancedAnalyticsTrainingDataPut`**
+  (`Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.AdvancedAnalyticsTrainingData.cs`)
   -- outside the AskJooby chat-tool namespace, but shares the same read side: turns a cached table into the numeric
   training data a training run reads, keyed by a bare GUID pointer rather than a `tbl_`-prefixed one (see "The two
   pointer families" above).
-* **General bound service operations, via `LargeResultPointer`** (`Jube.Service/Agent/PageAgentToolBinder/LargeResultPointer.cs`,
+* **General bound service operations, via `LargeResultPointer`**
+  (`Jube.Service/Agent/PageAgentToolBinder/LargeResultPointer.cs`,
   internal) -- this is the mechanism described, in passing, by the `AskJoobyMaxToolResultCharacters` row of
   `docs/Concepts/EnvironmentVariables/index.md`: any one of the several hundred catalogued service tool operations
   (list/filter/count operations across the whole platform, not only AskJooby's own chat tools) whose serialised
@@ -203,7 +207,8 @@ bytes and cannot inspect them. `ExportCachedTableToCsv` additionally refuses any
 (`MaxExportBytes`) with a instruction to narrow the table with `QueryCachedData` first.
 
 `RenderChart`'s own mechanic -- chart types, how `categoryColumn`/`valueColumns` map onto a pointer's columns, and
-exactly how the resulting SVG reaches the person's screen -- is documented in full in `docs/AskJooby/Tools/RenderChart.md`,
+exactly how the resulting SVG reaches the person's screen -- is documented in full in
+`docs/AskJooby/Tools/RenderChart.md`,
 since it is substantial enough, and specific enough to charting, to deserve its own page; this page stops at "it
 reads a pointer and never hands rows back."
 
@@ -227,11 +232,13 @@ something to be built, saved, or embedded rather than merely shown once.
 
 ## Cross-reference
 
-* `docs/AskJooby/Tools/SqlQueryTools.md` -- `RunSqlQuery`'s sibling read-only SQL tools (listing, validating, explaining,
+* `docs/AskJooby/Tools/SqlQueryTools.md` -- `RunSqlQuery`'s sibling read-only SQL tools (listing, validating,
+  explaining,
   table/query statistics), and the allow-list/AST validator that scopes what `RunSqlQuery` itself may touch.
 * `docs/AskJooby/Tools/RenderChart.md` -- the chart-rendering tool and the run-wide attachment mechanic it shares with
   `ExportCachedTableToCsv`.
-* `docs/AskJooby/HowARunWorks/OrchestrationTools.md` -- `SpawnAgent`/`SpawnAgents`/`HandBack`, whose own descriptions tell the
+* `docs/AskJooby/HowARunWorks/OrchestrationTools.md` -- `SpawnAgent`/`SpawnAgents`/`HandBack`, whose own descriptions
+  tell the
   model to reach for `CacheAssembledTable` before passing several gathered numbers upward.
 * `docs/Concepts/EnvironmentVariables/index.md` -- `AskJoobyMaxToolResultCharacters`, the general-service-tool side
   of this same mechanism (`LargeResultPointer`).

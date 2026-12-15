@@ -8,7 +8,8 @@ grand_parent: Models
 
 # Process troubleshooting
 
-Each entry gives what you see, why, and what to do. The Process status page shows the engine, the outbox, decisions waiting and dead letters, and the [Operator's Guide](../OperatorsGuide/index.md) explains each of them.
+Each entry gives what you see, why, and what to do. The Process status page shows the engine, the outbox, decisions
+waiting and dead letters, and the [Operator's Guide](../OperatorsGuide/index.md) explains each of them.
 
 ## The process pages say the engine is off
 
@@ -20,15 +21,20 @@ Each entry gives what you see, why, and what to do. The Process status page show
 
 *You see:* the pages say the engine cannot be reached.
 
-*Cause:* the engine is starting, stopped or misconfigured. In the Docker quickstart the `fluxnova` container stays in the state Created until `jube` is healthy. A container restarting with `no schema has been selected to create in` was started before the migration that creates its schema had run.
+*Cause:* the engine is starting, stopped or misconfigured. In the Docker quickstart the `fluxnova` container stays in
+the state Created until `jube` is healthy. A container restarting with `no schema has been selected to create in` was
+started before the migration that creates its schema had run.
 
-*Do:* wait for `jube` to report healthy, then check `docker compose ps` and `docker compose logs fluxnova`. Check `ProcessEngineUrl`, `ProcessEngineUser` and `ProcessEnginePassword`.
+*Do:* wait for `jube` to report healthy, then check `docker compose ps` and `docker compose logs fluxnova`. Check
+`ProcessEngineUrl`, `ProcessEngineUser` and `ProcessEnginePassword`.
 
 ## An event started nothing
 
-*Cause:* the case event is disabled, no approved version of the process exists, a limit on starts was reached, or the event could not be delivered.
+*Cause:* the case event is disabled, no approved version of the process exists, a limit on starts was reached, or the
+event could not be delivered.
 
-*Do:* look it up on the emissions of the [Operator's Guide](../OperatorsGuide/index.md#where-an-event-went-emissions). A dead letter is requeued with permission 84 once the cause is fixed.
+*Do:* look it up on the emissions of the [Operator's Guide](../OperatorsGuide/index.md#where-an-event-went-emissions). A
+dead letter is requeued with permission 84 once the cause is fixed.
 
 ## A process stopped part way
 
@@ -42,7 +48,8 @@ Each entry gives what you see, why, and what to do. The Process status page show
 
 *Cause:* a running process holds the case, or it has an open person task.
 
-*Do:* complete the task, or cancel the instance with a reason (permission 84). See [releasing a held case](../OperatorsGuide/index.md#completion-policies-and-releasing-a-held-case).
+*Do:* complete the task, or cancel the instance with a reason (permission 84).
+See [releasing a held case](../OperatorsGuide/index.md#completion-policies-and-releasing-a-held-case).
 
 ## An action is refused as the review process is unavailable
 

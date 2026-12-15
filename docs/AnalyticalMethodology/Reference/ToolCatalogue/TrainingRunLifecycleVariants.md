@@ -10,7 +10,8 @@ grand_parent: Analytical Methodology
 
 Every trainable model family in Advanced Analytics exposes a `Submit<Family>Training` tool that queues an
 asynchronous training run, and every one of those tools is already documented in full, by name, in
-`docs/AskJooby/AgentHierarchy/tool-inventory.md`. Once a run is queued, the ordinary way to follow it is the three generic
+`docs/AskJooby/AgentHierarchy/tool-inventory.md`. Once a run is queued, the ordinary way to follow it is the three
+generic
 lifecycle tools that work across every family uniformly -- `GetAdvancedAnalyticsTrainingRunStatus`,
 `CancelAdvancedAnalyticsTrainingRun` and `GetAdvancedAnalyticsTrainingRunResult` -- which are also fully documented
 there, and several families additionally have their `Submit` tool discussed in depth in their own methodology page

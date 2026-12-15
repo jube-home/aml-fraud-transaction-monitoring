@@ -7,38 +7,68 @@ parent: Developers
 
 # Extensions and Helpers Agent Tools
 
-An agent should not work out a weekday, a percentage change, an IBAN checksum or a time zone offset by reasoning, as it will on occasion be wrong. The platform therefore holds 178 small, exact and pure functions written as agent tools, in 22 groups of between 7 and 10 tools, each group being intended for one agent. Statistical, numerical and machine learning tools are not found here, being instead the separate AskJooby Analytics tool layer.
+An agent should not work out a weekday, a percentage change, an IBAN checksum or a time zone offset by reasoning, as it
+will on occasion be wrong. The platform therefore holds 178 small, exact and pure functions written as agent tools, in
+22 groups of between 7 and 10 tools, each group being intended for one agent. Statistical, numerical and machine
+learning tools are not found here, being instead the separate AskJooby Analytics tool layer.
 
-Their logic is what the rule language uses too, so a rule and a function cannot disagree. Ask Jooby holds them in the [Exact Calculation Desk](../../../AskJooby/AgentHierarchy/index.html#exact-calculation-desk-calculation-desk) of the agent hierarchy, where each group is one agent. `HmacText` is the one function not offered to agents, because its key is a secret and a call would write it to the transcript, the run events, the audit and the model provider.
+Their logic is what the rule language uses too, so a rule and a function cannot disagree. Ask Jooby holds them in
+the [Exact Calculation Desk](../../../AskJooby/AgentHierarchy/index.html#exact-calculation-desk-calculation-desk) of the
+agent hierarchy, where each group is one agent. `HmacText` is the one function not offered to agents, because its key is
+a secret and a call would write it to the transcript, the run events, the audit and the model provider.
 
 ## Where the logic lives
 
 The logic is held in three places, as follows:
 
-* `Jube.Dictionary.Extensions` holds the logic as extension methods, which are also the tokens of the rule language (see [Rule Compilation Algorithm](../../../Configuration/Models/RuleCompilationAlgorithm/index.html#reference-identifier-and-utility-extensions)), which is to say that a rule and an agent tool run the same code and cannot disagree.
-* `Jube.Service.Extensions.<Group>` is a thin facade over those methods, where each tool adds a description orientated towards the LLM, input limits and errors in plain English, and on occasion combines several extension calls into one small result record, as is the case for `ValidateIban`.
-* `Jube.Service.Helpers.<Group>` holds the few functions that are not extension methods, these being the reading of the clock, the creation of UUIDs and the set operations over lists of text.
+* `Jube.Dictionary.Extensions` holds the logic as extension methods, which are also the tokens of the rule language
+  (see [Rule Compilation Algorithm](../../../Configuration/Models/RuleCompilationAlgorithm/index.html#reference-identifier-and-utility-extensions)),
+  which is to say that a rule and an agent tool run the same code and cannot disagree.
+* `Jube.Service.Extensions.<Group>` is a thin facade over those methods, where each tool adds a description orientated
+  towards the LLM, input limits and errors in plain English, and on occasion combines several extension calls into one
+  small result record, as is the case for `ValidateIban`.
+* `Jube.Service.Helpers.<Group>` holds the few functions that are not extension methods, these being the reading of the
+  clock, the creation of UUIDs and the set operations over lists of text.
 
 ## Contract
 
 The tools are held to a common contract, set out as follows:
 
-* Tools are marked with `[FunctionToolGroup(name, description)]` on the class and `[FunctionTool(name)]` with `[Description]` on each method and parameter, and tests hold that decoration to a standard, requiring descriptions of at least 30 characters (8 for parameters), tool names that are globally unique, a group size of between 7 and 20, and a namespace that ends in the group name. `FunctionToolCatalogue` discovers the groups and `FunctionToolBinder` binds them as agent functions, beside the service tool binder, each carrying the Ask Jooby access permission.
-* Errors are written for the model, such that invalid input, and any result that would be undefined (division by zero, an unknown currency, a skipped local time), throws `ArgumentException` carrying the reason and, where useful, the valid options. The binder returns that message to the model as the tool result, and results never contain `NaN` or infinity.
-* Input is bounded, with text limited to 100,000 characters (1,000 for names in fuzzy matching and 1,000,000 for JSON and XML documents) and lists limited to 10,000 items, while regular expressions time out after 250 ms and XML carrying a DTD is refused.
-* The functions are pure, which is enforced by unit tests that read the compiled IL of every facade and rule library type, failing on any reference to file, network, process, environment, dynamic loading, `Activator`, `Reflection.Emit`, native interop or Win32, or on any platform invoke. Extension facades are also barred from the clock and from random sources, henceforth they always return the same answer for the same input, and only `Helpers.ClockAndIdentifiers` reads the clock, doing so through an injectable `TimeProvider`.
-* The host is Linux containers only, keeping in mind that time zones are IANA ids resolved from the tzdata of the image, and that Unicode normalisation and international host names rely upon ICU, both of which are carried in the runtime image.
-* Every tool is named by at least one test through `[Trait("Covers", "<ToolName>")]`, and a catalogue test fails where a tool is not so named.
+* Tools are marked with `[FunctionToolGroup(name, description)]` on the class and `[FunctionTool(name)]` with
+  `[Description]` on each method and parameter, and tests hold that decoration to a standard, requiring descriptions of
+  at least 30 characters (8 for parameters), tool names that are globally unique, a group size of between 7 and 20, and
+  a namespace that ends in the group name. `FunctionToolCatalogue` discovers the groups and `FunctionToolBinder` binds
+  them as agent functions, beside the service tool binder, each carrying the Ask Jooby access permission.
+* Errors are written for the model, such that invalid input, and any result that would be undefined (division by zero,
+  an unknown currency, a skipped local time), throws `ArgumentException` carrying the reason and, where useful, the
+  valid options. The binder returns that message to the model as the tool result, and results never contain `NaN` or
+  infinity.
+* Input is bounded, with text limited to 100,000 characters (1,000 for names in fuzzy matching and 1,000,000 for JSON
+  and XML documents) and lists limited to 10,000 items, while regular expressions time out after 250 ms and XML carrying
+  a DTD is refused.
+* The functions are pure, which is enforced by unit tests that read the compiled IL of every facade and rule library
+  type, failing on any reference to file, network, process, environment, dynamic loading, `Activator`,
+  `Reflection.Emit`, native interop or Win32, or on any platform invoke. Extension facades are also barred from the
+  clock and from random sources, henceforth they always return the same answer for the same input, and only
+  `Helpers.ClockAndIdentifiers` reads the clock, doing so through an injectable `TimeProvider`.
+* The host is Linux containers only, keeping in mind that time zones are IANA ids resolved from the tzdata of the image,
+  and that Unicode normalisation and international host names rely upon ICU, both of which are carried in the runtime
+  image.
+* Every tool is named by at least one test through `[Trait("Covers", "<ToolName>")]`, and a catalogue test fails where a
+  tool is not so named.
 
 ## Extension groups
 
-Each group is set out below under its namespace, followed by the description of the group exactly as it is given to the agent in `[FunctionToolGroup]`, and then a table of its tools carrying the description of each tool exactly as it is given in `[Description]`.
+Each group is set out below under its namespace, followed by the description of the group exactly as it is given to the
+agent in `[FunctionToolGroup]`, and then a table of its tools carrying the description of each tool exactly as it is
+given in `[Description]`.
 
 ### CalendarFacts
 
 Agent: `calc-calendar-facts`.
 
-`Jube.Service.Extensions.CalendarFacts`: Calendar facts about a date: weekday, week number, quarter, fiscal period, month length, leap years, business hours and the start and end of its day, week, month, quarter or year.
+`Jube.Service.Extensions.CalendarFacts`: Calendar facts about a date: weekday, week number, quarter, fiscal period,
+month length, leap years, business hours and the start and end of its day, week, month, quarter or year.
 
 | Tool                    | What it does                                                                                                                                                                                                                                                                              |
 |-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -54,7 +84,8 @@ Agent: `calc-calendar-facts`.
 
 Agent: `calc-currency-and-country`.
 
-`Jube.Service.Extensions.CurrencyAndCountry`: ISO 4217 currency and ISO 3166 country reference data with exact minor-unit money conversion, from tables embedded in the product.
+`Jube.Service.Extensions.CurrencyAndCountry`: ISO 4217 currency and ISO 3166 country reference data with exact
+minor-unit money conversion, from tables embedded in the product.
 
 | Tool                      | What it does                                                                                                                                                 |
 |---------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -71,7 +102,8 @@ Agent: `calc-currency-and-country`.
 
 Agent: `calc-date-arithmetic`.
 
-`Jube.Service.Extensions.DateArithmetic`: Adds time to dates and measures the time between them exactly, including business days, whole months and years, ages as of a date, and interval overlap.
+`Jube.Service.Extensions.DateArithmetic`: Adds time to dates and measures the time between them exactly, including
+business days, whole months and years, ages as of a date, and interval overlap.
 
 | Tool                  | What it does                                                                                                                                                                                                                 |
 |-----------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -87,7 +119,8 @@ Agent: `calc-date-arithmetic`.
 
 Agent: `calc-encoding-and-hashing`. `HmacText` is not offered to it.
 
-`Jube.Service.Extensions.EncodingAndHashing`: Encodes and decodes text (Base64, Base64Url, hex, URL, HTML, XML, JavaScript) and computes digests, HMACs and checksums over UTF-8 text.
+`Jube.Service.Extensions.EncodingAndHashing`: Encodes and decodes text (Base64, Base64Url, hex, URL, HTML, XML,
+JavaScript) and computes digests, HMACs and checksums over UTF-8 text.
 
 | Tool            | What it does                                                                                                                                                                                                                                 |
 |-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -103,7 +136,8 @@ Agent: `calc-encoding-and-hashing`. `HmacText` is not offered to it.
 
 Agent: `calc-financial-identifiers`.
 
-`Jube.Service.Extensions.FinancialIdentifiers`: Validates and dissects payment and securities identifiers: IBAN, BIC/SWIFT, card numbers and expiry, Luhn check digits, ABA routing numbers, ISIN, LEI, CUSIP and SEDOL.
+`Jube.Service.Extensions.FinancialIdentifiers`: Validates and dissects payment and securities identifiers: IBAN,
+BIC/SWIFT, card numbers and expiry, Luhn check digits, ABA routing numbers, ISIN, LEI, CUSIP and SEDOL.
 
 | Tool                      | What it does                                                                                                                                                                                                                                       |
 |---------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -122,7 +156,8 @@ Agent: `calc-financial-identifiers`.
 
 Agent: `calc-geospatial`.
 
-`Jube.Service.Extensions.Geospatial`: Great-circle geometry on latitude and longitude: distances, radius checks, implied travel speed for impossible-travel analysis, bearings and geohashes.
+`Jube.Service.Extensions.Geospatial`: Great-circle geometry on latitude and longitude: distances, radius checks, implied
+travel speed for impossible-travel analysis, bearings and geohashes.
 
 | Tool                    | What it does                                                                                                                                                                                                                      |
 |-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -138,7 +173,8 @@ Agent: `calc-geospatial`.
 
 Agent: `calc-list-screening`.
 
-`Jube.Service.Extensions.ListScreening`: Screens a name or text against a list, such as a watch list or allow list, with configurable fuzzy matching, and reports the best match, its score and how many entries matched.
+`Jube.Service.Extensions.ListScreening`: Screens a name or text against a list, such as a watch list or allow list, with
+configurable fuzzy matching, and reports the best match, its score and how many entries matched.
 
 | Tool                       | What it does                                                                                                                                                                                                                                                           |
 |----------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -154,7 +190,8 @@ Agent: `calc-list-screening`.
 
 Agent: `calc-name-similarity`.
 
-`Jube.Service.Extensions.NameSimilarity`: Scores how alike two names or references are with edit-distance, phonetic and token algorithms, and normalises names for matching; for pairwise comparison rather than screening a list.
+`Jube.Service.Extensions.NameSimilarity`: Scores how alike two names or references are with edit-distance, phonetic and
+token algorithms, and normalises names for matching; for pairwise comparison rather than screening a list.
 
 | Tool                       | What it does                                                                                                                                                                                                                                                                                                  |
 |----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -172,7 +209,9 @@ Agent: `calc-name-similarity`.
 
 Agent: `calc-online-identifiers`.
 
-`Jube.Service.Extensions.OnlineIdentifiers`: Validates and dissects digital identifiers: email addresses and plus-aliases, phone numbers, domain names, URLs, IPv4 and IPv6 addresses and CIDR network ranges. Pure parsing; nothing is looked up on the network.
+`Jube.Service.Extensions.OnlineIdentifiers`: Validates and dissects digital identifiers: email addresses and
+plus-aliases, phone numbers, domain names, URLs, IPv4 and IPv6 addresses and CIDR network ranges. Pure parsing; nothing
+is looked up on the network.
 
 | Tool                                 | What it does                                                                                                                                                                                                                                                                                      |
 |--------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -190,7 +229,8 @@ Agent: `calc-online-identifiers`.
 
 Agent: `calc-pattern-matching`.
 
-`Jube.Service.Extensions.PatternMatching`: Regular-expression and wildcard matching with a hard time limit per call: test, find, capture, count, replace and escape.
+`Jube.Service.Extensions.PatternMatching`: Regular-expression and wildcard matching with a hard time limit per call:
+test, find, capture, count, replace and escape.
 
 | Tool                | What it does                                                                                                                                                                                                         |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -206,7 +246,8 @@ Agent: `calc-pattern-matching`.
 
 Agent: `calc-percentages-and-changes`.
 
-`Jube.Service.Extensions.PercentagesAndChanges`: Percentages, ratios and growth between two figures, such as the change from last month or the share of a total, computed exactly.
+`Jube.Service.Extensions.PercentagesAndChanges`: Percentages, ratios and growth between two figures, such as the change
+from last month or the share of a total, computed exactly.
 
 | Tool                          | What it does                                                                                                                                                     |
 |-------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -225,7 +266,8 @@ Agent: `calc-percentages-and-changes`.
 
 Agent: `calc-rounding-and-powers`.
 
-`Jube.Service.Extensions.RoundingAndPowers`: Exact rounding, clamping, powers, roots and logarithms of single numbers, so an answer never depends on mental arithmetic.
+`Jube.Service.Extensions.RoundingAndPowers`: Exact rounding, clamping, powers, roots and logarithms of single numbers,
+so an answer never depends on mental arithmetic.
 
 | Tool                      | What it does                                                                                                                                                                                                                                                  |
 |---------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -243,7 +285,8 @@ Agent: `calc-rounding-and-powers`.
 
 Agent: `calc-structured-data`.
 
-`Jube.Service.Extensions.StructuredData`: Reads values out of JSON and XML documents by path without loading them into the conversation, and checks that documents are well formed. DTDs and external entities are refused.
+`Jube.Service.Extensions.StructuredData`: Reads values out of JSON and XML documents by path without loading them into
+the conversation, and checks that documents are well formed. DTDs and external entities are refused.
 
 | Tool                    | What it does                                                                                                                                                                                                                                                                        |
 |-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -260,7 +303,8 @@ Agent: `calc-structured-data`.
 
 Agent: `calc-text-cleaning`.
 
-`Jube.Service.Extensions.TextCleaning`: Cleans and normalises text before comparison or storage: accents, whitespace, control characters, Unicode forms, keeping or removing letters and digits, and URL slugs.
+`Jube.Service.Extensions.TextCleaning`: Cleans and normalises text before comparison or storage: accents, whitespace,
+control characters, Unicode forms, keeping or removing letters and digits, and URL slugs.
 
 | Tool                      | What it does                                                                                                                                                                                                                                                       |
 |---------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -272,13 +316,14 @@ Agent: `calc-text-cleaning`.
 | `KeepOnlyLetters`         | Keeps only the letters of a text, in any alphabet, dropping digits, spaces and punctuation; 'AB-12 cd' gives 'ABcd'.                                                                                                                                               |
 | `RemoveDigits`            | Removes every numeric character from a text, keeping letters, spaces and punctuation.                                                                                                                                                                              |
 | `RemoveLetters`           | Removes every letter from a text, keeping digits, spaces and punctuation.                                                                                                                                                                                          |
-| `ToSlug`                  | Runs text into a lowercase ASCII slug of letters and digits joined by hyphens; 'Crème Brûlée & Co.!' becomes 'creme-brulee-co'. Useful for stable keys and file-safe names.                                                                                       |
+| `ToSlug`                  | Runs text into a lowercase ASCII slug of letters and digits joined by hyphens; 'Crème Brûlée & Co.!' becomes 'creme-brulee-co'. Useful for stable keys and file-safe names.                                                                                        |
 
 ### TextEditing
 
 Agent: `calc-text-editing`.
 
-`Jube.Service.Extensions.TextEditing`: Edits text exactly: case, reversing, repeating, truncating, taking the left or right characters, masking and replacing the first or last occurrence.
+`Jube.Service.Extensions.TextEditing`: Edits text exactly: case, reversing, repeating, truncating, taking the left or
+right characters, masking and replacing the first or last occurrence.
 
 | Tool                     | What it does                                                                                                                                                                           |
 |--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -296,7 +341,8 @@ Agent: `calc-text-editing`.
 
 Agent: `calc-text-extraction`.
 
-`Jube.Service.Extensions.TextExtraction`: Pulls pieces out of text: the part before, after or between markers, the n-th token, all tokens, and numbers written inside free text.
+`Jube.Service.Extensions.TextExtraction`: Pulls pieces out of text: the part before, after or between markers, the n-th
+token, all tokens, and numbers written inside free text.
 
 | Tool                  | What it does                                                                                                                                                                                                                |
 |-----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -313,7 +359,8 @@ Agent: `calc-text-extraction`.
 
 Agent: `calc-text-inspection`.
 
-`Jube.Service.Extensions.TextInspection`: Counts and tests on text: words, lines, letters, digits, character variety, entropy, repeated or sequential characters, palindromes, anagrams and containment.
+`Jube.Service.Extensions.TextInspection`: Counts and tests on text: words, lines, letters, digits, character variety,
+entropy, repeated or sequential characters, palindromes, anagrams and containment.
 
 | Tool                  | What it does                                                                                                                                                                                                                                                                                                                            |
 |-----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -330,7 +377,8 @@ Agent: `calc-text-inspection`.
 
 Agent: `calc-thresholds-and-limits`.
 
-`Jube.Service.Extensions.ThresholdsAndLimits`: Amount-against-limit arithmetic for structuring, smurfing and limit monitoring: distance and headroom to a threshold, excess and shortfall, round amounts and position in a range.
+`Jube.Service.Extensions.ThresholdsAndLimits`: Amount-against-limit arithmetic for structuring, smurfing and limit
+monitoring: distance and headroom to a threshold, excess and shortfall, round amounts and position in a range.
 
 | Tool                      | What it does                                                                                                                                                                                           |
 |---------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -348,7 +396,8 @@ Agent: `calc-thresholds-and-limits`.
 
 Agent: `calc-time-zones-and-formats`.
 
-`Jube.Service.Extensions.TimeZonesAndFormats`: Converts date-times between UTC and IANA time zones, reports offsets and daylight saving, and converts to and from Unix epoch and standard text formats.
+`Jube.Service.Extensions.TimeZonesAndFormats`: Converts date-times between UTC and IANA time zones, reports offsets and
+daylight saving, and converts to and from Unix epoch and standard text formats.
 
 | Tool                      | What it does                                                                                                                                                                                                       |
 |---------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -366,7 +415,8 @@ Agent: `calc-time-zones-and-formats`.
 
 Agent: `calc-units-and-numerals`.
 
-`Jube.Service.Extensions.UnitsAndNumerals`: Converts measurements between units and whole numbers between Roman numerals and other bases, plus simple whole-number facts.
+`Jube.Service.Extensions.UnitsAndNumerals`: Converts measurements between units and whole numbers between Roman numerals
+and other bases, plus simple whole-number facts.
 
 | Tool                     | What it does                                                                                                                                                                                                                                                                                         |
 |--------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -386,7 +436,9 @@ The helper groups are set out in the same manner as the extension groups above.
 
 Agent: `calc-clock-and-identifiers`.
 
-`Jube.Service.Helpers.ClockAndIdentifiers`: The current date and time in UTC or any time zone, the list of time zone ids, and fresh random or time-ordered UUIDs; the only tools here that are not repeatable, because they read the clock or a random source.
+`Jube.Service.Helpers.ClockAndIdentifiers`: The current date and time in UTC or any time zone, the list of time zone
+ids, and fresh random or time-ordered UUIDs; the only tools here that are not repeatable, because they read the clock or
+a random source.
 
 | Tool                    | What it does                                                                                                                                                                                                         |
 |-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -402,7 +454,9 @@ Agent: `calc-clock-and-identifiers`.
 
 Agent: `calc-text-lists`.
 
-`Jube.Service.Helpers.TextLists`: Exact set operations on lists of text values: distinct values, union, intersection, difference, symmetric difference, joining and comparing lists, optionally ignoring case. Numeric sorting and frequency tables are analytics tools.
+`Jube.Service.Helpers.TextLists`: Exact set operations on lists of text values: distinct values, union, intersection,
+difference, symmetric difference, joining and comparing lists, optionally ignoring case. Numeric sorting and frequency
+tables are analytics tools.
 
 | Tool                  | What it does                                                                                                                                               |
 |-----------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|

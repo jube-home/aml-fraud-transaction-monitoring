@@ -15,7 +15,8 @@ sequence and pattern analysis, series anomaly and change detection, dependence a
 series transforms and filters, spectral and signal analysis, and transaction-timing statistics. None of these 111
 names appears anywhere else under `docs/`, which means Jadek, the validator agent that fact-checks every
 AskJooby reply against a RAG-indexed corpus built from this documentation tree, cannot confirm a claim about
-any of them without it. This page covers every tool. Two supporting files in the same directory, `MarkovMath.cs` (matrix and
+any of them without it. This page covers every tool. Two supporting files in the same directory, `MarkovMath.cs` (matrix
+and
 stationary-distribution helpers) and `TimeSeriesGuard.cs` (input validation and shared statistics), are not tools
 themselves and are not catalogued here.
 
@@ -175,8 +176,9 @@ and Levenshtein edit distance). Symbol sequences are compared exactly (ordinal, 
 **NGramFrequencyTable** counts the most frequent runs of `n` (default 2) consecutive symbols in an ordered categorical
 sequence, such as transaction types, channels or event codes, to find recurring behavioural patterns (for example a
 typical three-step path before a chargeback). `NGrams[i]`, `Counts[i]` and `Shares[i]` describe the `topK` (default
+
 20) most frequent patterns, ties broken alphabetically; `DistinctNGrams` and `TotalNGrams` (length minus n plus 1)
-describe the whole table. Needs at least `n` symbols.
+    describe the whole table. Needs at least `n` symbols.
 
 **SymbolSequenceEntropyProfile** computes the Shannon entropy profile of a symbol sequence: how unpredictable it is
 on its own (`BlockEntropiesBits`, entropy of blocks of k symbols) and once earlier symbols are known
@@ -234,8 +236,8 @@ empty give distance 0 and similarity 1.
 Eight tools for detecting change, drift and anomalies in a numeric series: four control-chart style monitors (CUSUM,
 Page-Hinkley, EWMA, Shewhart), a general-purpose spike detector, a level-shift scanner, a binary-segmentation
 change-point finder, and drawdown analysis. The control-chart tools share a `Baseline` helper: when `targetMean` or
-`standardDeviation` is left `NaN` (the default for both), they are estimated from the first `baselineCount` values
-(0 default means the first half of the series, up to 30 points), and the call throws if the resulting baseline
+`standardDeviation` is left `NaN` (the default for both), they are estimated from the first `baselineCount` values (0
+default means the first half of the series, up to 30 points), and the call throws if the resulting baseline
 standard deviation is 0 or undefined (a constant or too-short baseline).
 
 **CusumChangeDetection** is a two-sided CUSUM control chart that detects a sustained shift in a series' mean, up or
@@ -285,8 +287,8 @@ are added greedily, largest gain first, up to `maxChangePoints` (default 5). `Ch
 significant shift was found.
 
 **DrawdownAnalysis** measures, for a level series such as an account balance or cumulative total, how far it falls
-below its previous high-water mark and for how long. `Drawdowns[t]` is the level minus the running maximum up to t
-(0 at a new high); `MaximumDrawdown` (in level units) and `MaximumDrawdownFraction` (of the peak it fell from, `NaN`
+below its previous high-water mark and for how long. `Drawdowns[t]` is the level minus the running maximum up to t (0 at
+a new high); `MaximumDrawdown` (in level units) and `MaximumDrawdownFraction` (of the peak it fell from, `NaN`
 if that peak is 0 or negative) locate the worst fall via `PeakIndex` and `TroughIndex`; `RecoveryIndex` is the first
 later point back at that peak level (-1 if it never recovered); `LongestUnderwaterSteps` and
 `CurrentUnderwaterSteps` (the run in progress at the series end) measure duration.
@@ -456,8 +458,8 @@ least `3 x holdOut` and 8 points in total.
 ## SeriesTransformTools.cs
 
 Twenty-two general-purpose series transforms and filters: lag/lead and differencing operators, cumulative and
-percentage-change series, moving-average and exponential-smoothing families, rolling and expanding window statistics
-(a shared fourteen-statistic vocabulary: Mean, Sum, Minimum, Maximum, Median, StandardDeviation, Variance, Range,
+percentage-change series, moving-average and exponential-smoothing families, rolling and expanding window statistics (a
+shared fourteen-statistic vocabulary: Mean, Sum, Minimum, Maximum, Median, StandardDeviation, Variance, Range,
 MedianAbsoluteDeviation, Skewness, Kurtosis, Count, Quantile, CoefficientOfVariation), detrending, missing-value
 filling, three denoising filters (median, Hampel, Savitzky-Golay), the Box-Cox power transform, a Kalman local-level
 filter, and a one-call series profile.
@@ -696,7 +698,8 @@ looks like it is in milliseconds rather than seconds.
 included), the format every other tool in this class expects. Strings with an offset or `Z` convert to UTC; strings
 with none are assumed already UTC. The call fails, naming the position, if any string cannot be parsed.
 
-**FormatEpochSecondsAsIso** is the inverse: it formats epoch seconds as ISO 8601 UTC strings (`yyyy-MM-ddTHH:mm:ss.FFFFFFFZ`,
+**FormatEpochSecondsAsIso** is the inverse: it formats epoch seconds as ISO 8601 UTC strings
+(`yyyy-MM-ddTHH:mm:ss.FFFFFFFZ`,
 fractional seconds to 100 nanoseconds) so results from the timing tools can be read as dates.
 
 **TimestampCalendarFeatures** breaks epoch-second timestamps into calendar features — hour, ISO day of week (1

@@ -9,7 +9,8 @@ grand_parent: Ask Jooby
 # RunScriptTool: the AskJooby side of the R sandbox
 
 `RunScriptTool` (`Jube.AskJooby/Tools/ScriptExecution/RunScriptTool.cs`) is the AskJooby-facing wrapper around the
-sandboxed R execution server documented in full at `docs/AnalyticalMethodology/RServer/index.md` -- that page covers the server itself in
+sandboxed R execution server documented in full at `docs/AnalyticalMethodology/RServer/index.md` -- that page covers the
+server itself in
 depth (the sandbox model, timeouts, concurrency, the unauthenticated-by-design boundary); this page covers the
 `.NET` tool surface a model actually calls, which that page does not mention by name at all. Nothing below repeats
 the sandbox internals; it only covers what is specific to calling that server as an AskJooby tool: four methods, and
@@ -17,8 +18,8 @@ the pointer/variable binding convention that gets real data into a script.
 
 ## The four methods
 
-* **`CheckRServerHealth()`** -- liveness, R/Plumber version, uptime, and the *real, current* script-safety rules
-  (size limit, nesting-depth limit, forbidden function names), read straight from the server's own `/health`
+* **`CheckRServerHealth()`** -- liveness, R/Plumber version, uptime, and the *real, current* script-safety rules (size
+  limit, nesting-depth limit, forbidden function names), read straight from the server's own `/health`
   endpoint rather than from separate documentation that can drift out of date. The tool's description frames this
   as the thing to call first: confirm the server is reachable and learn its actual current limits before writing a
   script against it.
@@ -35,7 +36,8 @@ the pointer/variable binding convention that gets real data into a script.
   `timeoutSeconds` (1-300) is passed straight through to the server's own wall-clock/CPU limit; left unset, the
   server's own default applies. The result reports whether it succeeded, the full console output, any warnings, how
   long it took, the R version it ran on, a structured result if the script printed one between the
-  `<<<JUBE_RESULT_START>>>`/`<<<JUBE_RESULT_END>>>` markers (see `docs/AnalyticalMethodology/RServer/index.md`'s own section on this
+  `<<<JUBE_RESULT_START>>>`/`<<<JUBE_RESULT_END>>>` markers (see `docs/AnalyticalMethodology/RServer/index.md`'s own
+  section on this
   convention), and, on failure, the error and whether it was specifically a timeout. The tool's description
   explicitly steers an agent away from using it to train, fit or search for a classifier, regressor, clusterer or
   anomaly model -- that is what Advanced Analytics and Exhaustive are for, with their own instance, promotion
@@ -80,8 +82,10 @@ model already guards it, and the generic cross-language regex cannot tell R synt
 
 ## Cross-reference
 
-* `docs/AnalyticalMethodology/RServer/index.md` -- the R server itself: the sandbox model, the four HTTP endpoints, timeouts and
+* `docs/AnalyticalMethodology/RServer/index.md` -- the R server itself: the sandbox model, the four HTTP endpoints,
+  timeouts and
   concurrency, and the `<<<JUBE_RESULT_START>>>` structured-result convention this tool's `RunScript` surfaces.
 * `docs/AskJooby/Tools/DataPointerCache.md` -- what a `data_pointer` is, and every other tool that produces or consumes
   one; `dataframes` is one more consumer of the same mechanic.
-* `docs/AskJooby/HowARunWorks/AgentGuard.md` -- how a live `RunScript` binding changes the strictness of the tool-call guard.
+* `docs/AskJooby/HowARunWorks/AgentGuard.md` -- how a live `RunScript` binding changes the strictness of the tool-call
+  guard.

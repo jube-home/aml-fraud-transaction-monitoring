@@ -134,30 +134,31 @@ documentation.
 Each entity operation takes the icon of its domain. Domains are checked in the order below, so the first match wins.
 Tree navigation operations (`TreeChildren…`) take the icon of the entity they navigate.
 
-| Domain                        | Icon                 | Covers                                                                                                                                     |
-|-------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
-| Warnings and alerts           | `triangle-alert`     | `*Warning`, WAF attacks                                                                                                                    |
-| Logs and telemetry            | `scroll-text`        | OpenTelemetry, OTLP, container, Postgres and application log entries, dynamic SQL query logs, activation watcher replay, cache removal batches and the hash cache journal |
-| Performance and counters      | `gauge`              | `*Metric`, performance and processing counters, RESP call and HTTP processing counters, queue balances                                    |
-| Platform infrastructure       | `server`             | RESP, Postgres tables, statements, indexes and activity, Patroni, etcd, HAProxy, Docker, overlay network, .NET runtime, capture queue, the local cache and the inbound queue |
-| Ask Jooby                     | `bot`                | Conversations, memory, RAG chunks, files                                                                                                   |
-| Case management               | `briefcase`          | Cases, case workflows, session case journals                                                                                               |
-| Processes                     | `git-branch`         | Process definitions, hooks, bindings, instances, tasks, offers, search, monitoring, dry runs and backtests, and the working calendar |
-| Data preservation and archive | `archive`            | Preservation snapshots and recovery, archive tags                                                                                          |
-| Access and tenancy            | `key-round`          | Users, roles, tenants, permission specifications, erasure requests |
-| Visualisation                 | `layout-dashboard`   | Visualisation registries, parameters and datasources                                                                                       |
-| Graph                         | `network`            | Graph registries, edges, communities, patterns, entity matches and explorations |
-| Svirfd                        | `globe`              | Svirfd lookups and status, and the model settings of Svirfd |
-| Model testing and analytics   | `flask-conical`      | AskJooby Analytics instances and models, exhaustive search, model governance, backtests, history simulations, invocation contexts, integrity checks, samples |
-| Authoring helpers             | `book-open-text`     | Rule vocabulary, query builder operators, parser, icons, completions                                                                       |
+| Domain                        | Icon                 | Covers                                                                                                                                                                                                                        |
+|-------------------------------|----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Warnings and alerts           | `triangle-alert`     | `*Warning`, WAF attacks                                                                                                                                                                                                       |
+| Logs and telemetry            | `scroll-text`        | OpenTelemetry, OTLP, container, Postgres and application log entries, dynamic SQL query logs, activation watcher replay, cache removal batches and the hash cache journal                                                     |
+| Performance and counters      | `gauge`              | `*Metric`, performance and processing counters, RESP call and HTTP processing counters, queue balances                                                                                                                        |
+| Platform infrastructure       | `server`             | RESP, Postgres tables, statements, indexes and activity, Patroni, etcd, HAProxy, Docker, overlay network, .NET runtime, capture queue, the local cache and the inbound queue                                                  |
+| Ask Jooby                     | `bot`                | Conversations, memory, RAG chunks, files                                                                                                                                                                                      |
+| Case management               | `briefcase`          | Cases, case workflows, session case journals                                                                                                                                                                                  |
+| Processes                     | `git-branch`         | Process definitions, hooks, bindings, instances, tasks, offers, search, monitoring, dry runs and backtests, and the working calendar                                                                                          |
+| Data preservation and archive | `archive`            | Preservation snapshots and recovery, archive tags                                                                                                                                                                             |
+| Access and tenancy            | `key-round`          | Users, roles, tenants, permission specifications, erasure requests                                                                                                                                                            |
+| Visualisation                 | `layout-dashboard`   | Visualisation registries, parameters and datasources                                                                                                                                                                          |
+| Graph                         | `network`            | Graph registries, edges, communities, patterns, entity matches and explorations                                                                                                                                               |
+| Svirfd                        | `globe`              | Svirfd lookups and status, and the model settings of Svirfd                                                                                                                                                                   |
+| Model testing and analytics   | `flask-conical`      | AskJooby Analytics instances and models, exhaustive search, model governance, backtests, history simulations, invocation contexts, integrity checks, samples                                                                  |
+| Authoring helpers             | `book-open-text`     | Rule vocabulary, query builder operators, parser, icons, completions                                                                                                                                                          |
 | Rules and models              | `sliders-horizontal` | Entity analysis models and their rules, lists, dictionaries, tags, scripts and inline functions, overrides, synchronisation and dependencies, adaptations, reprocessing, sanction entries and exemptions, entity risk ratings |
-| Tree root                     | `list-tree`          | The bare tree navigation root                                                                                                              |
+| Tree root                     | `list-tree`          | The bare tree navigation root                                                                                                                                                                                                 |
 
 ## 4. Function-tool groups
 
 The 22 `FunctionTool` groups under `Jube.Service/Extensions` and `Jube.Service/Helpers` each have one icon, in
 `Jube.Service/Agent/FunctionToolGroupIcons.cs`. The icon is registered against each tool name when
-`FunctionToolCatalogue` is first read, so a calculation call shows the icon of its group. A test fails if any group is added without an icon.
+`FunctionToolCatalogue` is first read, so a calculation call shows the icon of its group. A test fails if any group is
+added without an icon.
 
 | Group                | Icon            | Group                 | Icon            |
 |----------------------|-----------------|-----------------------|-----------------|
@@ -175,9 +176,21 @@ The 22 `FunctionTool` groups under `Jube.Service/Extensions` and `Jube.Service/H
 
 ## 5. What the pill says
 
-Beside its icon, the pill says what the tool is doing while it runs and what it did when it finished, such as *Listing Postgres activity* and then *Listed Postgres activity*, or *Fetching a case by ID* and then *Fetched a case by ID*. The sentence is made from the name of the tool by `Jube.AskJooby/Agents/AgentToolNarration.cs`: the name is split into words, the last word that is a recognised operation (list, count, filter, search, get, create, update, delete, validate, execute, run, invoke, parse, compile, replay, insert, upload, reset, stop, remove, build, switch, send, allocate, deallocate, reallocate, rollback, submit, explain, describe, check, calculate, archive, compare, promote, capture, exclude, show, set, and a few dozen more such as cancel, retract, link, restore, record and test) before any `By` becomes the verb, and the rest becomes its subject, with acronyms and product names kept as they are written (`HTTP`, `TTL`, `XPath`, `Ask Jooby`) and an article put before a singular subject.
+Beside its icon, the pill says what the tool is doing while it runs and what it did when it finished, such as *Listing
+Postgres activity* and then *Listed Postgres activity*, or *Fetching a case by ID* and then *Fetched a case by ID*. The
+sentence is made from the name of the tool by `Jube.AskJooby/Agents/AgentToolNarration.cs`: the name is split into
+words, the last word that is a recognised operation (list, count, filter, search, get, create, update, delete, validate,
+execute, run, invoke, parse, compile, replay, insert, upload, reset, stop, remove, build, switch, send, allocate,
+deallocate, reallocate, rollback, submit, explain, describe, check, calculate, archive, compare, promote, capture,
+exclude, show, set, and a few dozen more such as cancel, retract, link, restore, record and test) before any `By`
+becomes the verb, and the rest becomes its subject, with acronyms and product names kept as they are written (`HTTP`,
+`TTL`, `XPath`, `Ask Jooby`) and an article put before a singular subject.
 
-A tool whose name does not read well that way has a sentence written for it in `Jube.AskJooby/Agents/AgentToolSentences.cs`, which is looked at first. That is the case for operations that are acts of a person on a record rather than reads and writes of a table, such as `ErasureRequest` (*Requesting an erasure*) and `CaseSupervisionBreakLock` (*Breaking a case lock*). A tool whose name holds none of the recognised words and has no written sentence has no sentence, and its pill shows the name of the tool as it is written.
+A tool whose name does not read well that way has a sentence written for it in
+`Jube.AskJooby/Agents/AgentToolSentences.cs`, which is looked at first. That is the case for operations that are acts of
+a person on a record rather than reads and writes of a table, such as `ErasureRequest` (*Requesting an erasure*) and
+`CaseSupervisionBreakLock` (*Breaking a case lock*). A tool whose name holds none of the recognised words and has no
+written sentence has no sentence, and its pill shows the name of the tool as it is written.
 
 ## Attribution
 
@@ -194,8 +207,10 @@ ISC licence (Lucide):
 >
 > THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL
 > IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
-> INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-> ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+> INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+> AN
+> ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE
+> OF
 > THIS SOFTWARE.
 
 MIT licence (the icons derived from Feather):

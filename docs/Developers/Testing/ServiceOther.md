@@ -36,49 +36,49 @@ Tests of the remaining service surface: agent helpers, extension methods and sha
 
 `Jube.Test.Service.Agent.FunctionTools.FunctionToolBinderTests` — 8 tests. Category: Unit.
 
-| Test                                                   | Kind   | Verifies                                                        |
-|--------------------------------------------------------|--------|-----------------------------------------------------------------|
-| `EveryAgentBindsExactlyItsOwnNamesWithARealPermission` | Fact   | Every agent binds exactly its own names with a real permission. |
-| `AnExcludedToolIsNeverBoundEvenWhenNamed`              | Fact   | An excluded tool is never bound even when named.                |
-| `ABoundCallReturnsTheRealAnswerAsync`                  | Fact   | A bound call returns the real answer.                           |
-| `TheClockIsReadThroughTheSuppliedTimeProviderAsync`    | Fact   | The clock is read through the supplied time provider.           |
-| `ARefusalReachesTheModelAsWordsAsync`                  | Fact   | A refusal reaches the model as words.                           |
-| `AnyOtherFailureStillThrowsAsync`                      | Fact   | Any other failure still throws.                                 |
-| `EveryBoundToolResolvesToAnIconOfItsOwnGroup`          | Fact   | Every bound tool resolves to an icon of its own group.          |
-| `NoSupervisorCarriesMoreSchemaThanTheBudget`           | Fact   | No supervisor carries more schema than the budget.              |
+| Test                                                   | Kind | Verifies                                                        |
+|--------------------------------------------------------|------|-----------------------------------------------------------------|
+| `EveryAgentBindsExactlyItsOwnNamesWithARealPermission` | Fact | Every agent binds exactly its own names with a real permission. |
+| `AnExcludedToolIsNeverBoundEvenWhenNamed`              | Fact | An excluded tool is never bound even when named.                |
+| `ABoundCallReturnsTheRealAnswerAsync`                  | Fact | A bound call returns the real answer.                           |
+| `TheClockIsReadThroughTheSuppliedTimeProviderAsync`    | Fact | The clock is read through the supplied time provider.           |
+| `ARefusalReachesTheModelAsWordsAsync`                  | Fact | A refusal reaches the model as words.                           |
+| `AnyOtherFailureStillThrowsAsync`                      | Fact | Any other failure still throws.                                 |
+| `EveryBoundToolResolvesToAnIconOfItsOwnGroup`          | Fact | Every bound tool resolves to an icon of its own group.          |
+| `NoSupervisorCarriesMoreSchemaThanTheBudget`           | Fact | No supervisor carries more schema than the budget.              |
 
 ### FunctionToolCatalogueTests
 
 `Jube.Test.Service.Agent.FunctionTools.FunctionToolCatalogueTests` — 4 tests. Category: Unit.
 
-| Test                                                              | Kind   | Verifies                                                                    |
-|-------------------------------------------------------------------|--------|-----------------------------------------------------------------------------|
-| `EveryDecoratedMethodIsDiscoveredOnceWithItsGroupAndADescription` | Fact   | Every decorated method is discovered once with its group and a description. |
-| `EveryToolIsHeldByExactlyOneAgentOrExcludedWithAReason`           | Fact   | Every tool is held by exactly one agent or excluded with a reason.          |
-| `EveryGroupIsMappedToExactlyOneAgent`                             | Fact   | Every group is mapped to exactly one agent.                                 |
-| `NoFunctionToolNameCollidesWithAnotherToolFamily`                 | Fact   | No function tool name collides with another tool family.                    |
+| Test                                                              | Kind | Verifies                                                                    |
+|-------------------------------------------------------------------|------|-----------------------------------------------------------------------------|
+| `EveryDecoratedMethodIsDiscoveredOnceWithItsGroupAndADescription` | Fact | Every decorated method is discovered once with its group and a description. |
+| `EveryToolIsHeldByExactlyOneAgentOrExcludedWithAReason`           | Fact | Every tool is held by exactly one agent or excluded with a reason.          |
+| `EveryGroupIsMappedToExactlyOneAgent`                             | Fact | Every group is mapped to exactly one agent.                                 |
+| `NoFunctionToolNameCollidesWithAnotherToolFamily`                 | Fact | No function tool name collides with another tool family.                    |
 
 ### ReprocessingToolDescriptionTests
 
 `Jube.Test.Service.Agent.ReprocessingToolDescriptionTests` — 3 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
-| `ThereIsNoToolThatUpdatesARun` | Fact | No catalogued tool and no agent roster names an update of a reprocessing run. |
-| `NoRunToolSaysThatCallingTwiceCreatesTwo` | Fact | No reprocessing run tool says calling twice creates two. |
-| `RequestingARunSaysItRewritesArchiveRecords` | Theory | Both tools that request a run say it rewrites archive records. |
+| Test                                         | Kind   | Verifies                                                                      |
+|----------------------------------------------|--------|-------------------------------------------------------------------------------|
+| `ThereIsNoToolThatUpdatesARun`               | Fact   | No catalogued tool and no agent roster names an update of a reprocessing run. |
+| `NoRunToolSaysThatCallingTwiceCreatesTwo`    | Fact   | No reprocessing run tool says calling twice creates two.                      |
+| `RequestingARunSaysItRewritesArchiveRecords` | Theory | Both tools that request a run say it rewrites archive records.                |
 
 ### AddedToolDescriptionTests
 
 `Jube.Test.Service.Agent.AddedToolDescriptionTests` — 5 tests. Category: Unit. Each runs once for every tool the agent audit exposed.
 
-| Test                                                                   | Kind   | Verifies                                                                                     |
-|------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------|
-| `TheToolMethodIsDescribedWellEnoughToChooseBy`                         | Theory | The tool method carries a description long enough to choose by that does not restate its name. |
-| `EveryParameterOfTheToolIsDescribed`                                   | Theory | Every parameter of the tool, except the cancellation token, carries a description.            |
-| `TheCatalogueAndTheMethodAgreeOnTheFlagsTheHostAsksFirstOn`            | Theory | The catalogue and the method agree on kind, idempotence and destructiveness, a delete is destructive and a read idempotent. |
-| `TheToolIsHeldByALeafAndAChangeByExactlyOne`                           | Theory | The tool is held by a leaf agent and a change by exactly one.                                 |
-| `TheDescriptorTakesItsPermissionsFromTheServiceItsRouteUses`           | Theory | The descriptor takes its permissions from the service's own field.                            |
+| Test                                                         | Kind   | Verifies                                                                                                                    |
+|--------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------|
+| `TheToolMethodIsDescribedWellEnoughToChooseBy`               | Theory | The tool method carries a description long enough to choose by that does not restate its name.                              |
+| `EveryParameterOfTheToolIsDescribed`                         | Theory | Every parameter of the tool, except the cancellation token, carries a description.                                          |
+| `TheCatalogueAndTheMethodAgreeOnTheFlagsTheHostAsksFirstOn`  | Theory | The catalogue and the method agree on kind, idempotence and destructiveness, a delete is destructive and a read idempotent. |
+| `TheToolIsHeldByALeafAndAChangeByExactlyOne`                 | Theory | The tool is held by a leaf agent and a change by exactly one.                                                               |
+| `TheDescriptorTakesItsPermissionsFromTheServiceItsRouteUses` | Theory | The descriptor takes its permissions from the service's own field.                                                          |
 
 ### AgentHierarchyDocumentTests
 
@@ -124,36 +124,36 @@ Tests of the remaining service surface: agent helpers, extension methods and sha
 
 `Jube.Test.Service.Agent.HierarchyAgentDefinitionsTests` — 14 tests. Category: Unit.
 
-| Test                                                                       | Kind | Verifies                                                                                |
-|----------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------|
-| `TheHierarchyIsRegisteredAlongsideTheOriginalThreeAgents`                  | Fact | The hierarchy is registered alongside the original three agents.                        |
-| `EveryCataloguedToolIsClaimedByAtLeastOneLeafAgent`                        | Fact | Every catalogued tool is claimed by at least one leaf agent.                            |
-| `EveryMutatingToolIsClaimedByExactlyOneLeafAgent`                          | Fact | Every mutating tool is claimed by exactly one leaf agent.                               |
-| `OnlyIdempotentNonDestructiveReadsAreSharedBetweenLeafAgents`              | Fact | Only idempotent non destructive reads are shared between leaf agents.                   |
-| `NoLeafAgentClaimsMoreThanFifteenTools`                                    | Fact | No leaf agent claims more than fifteen tools.                                           |
-| `EveryLeafThatWritesAnObjectCanAlsoReadAndValidateIt`                      | Fact | Every leaf that writes an object can also read and validate it.                         |
-| `EveryDelegateNamedByAnAgentExists`                                        | Fact | Every delegate named by an agent exists.                                                |
-| `TheRootDelegatesOnlyToTheTenDomainsSoItsPromptDoesNotListEveryAgent`      | Fact | The root delegates only to the ten domains so its prompt does not list every agent.     |
-| `EveryLeafIsReachableFromTheRootWithinTheDelegationDepthBudget`            | Fact | Every leaf is reachable from the root within the delegation depth budget.               |
-| `NoParentExceedsTheFanOutBudget`                                           | Fact | No parent exceeds the fan out budget.                                                   |
-| `AnAgentHoldingAMutatingToolRequiresAPreservationSnapshot`                 | Fact | An agent holding a mutating tool requires a preservation snapshot.                      |
-| `TheYokeCountReportsTheWholeBoundToolSurfaceNotJustTheGeneralistsOwnTools` | Fact | The yoke count reports the whole bound tool surface not just the generalists own tools. |
-| `EveryLeafDeclaresThePermissionsItsOwnToolsRequire`                        | Fact | Every leaf declares the permissions its own tools require.                              |
+| Test                                                                          | Kind | Verifies                                                                                                           |
+|-------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------|
+| `TheHierarchyIsRegisteredAlongsideTheOriginalThreeAgents`                     | Fact | The hierarchy is registered alongside the original three agents.                                                   |
+| `EveryCataloguedToolIsClaimedByAtLeastOneLeafAgent`                           | Fact | Every catalogued tool is claimed by at least one leaf agent.                                                       |
+| `EveryMutatingToolIsClaimedByExactlyOneLeafAgent`                             | Fact | Every mutating tool is claimed by exactly one leaf agent.                                                          |
+| `OnlyIdempotentNonDestructiveReadsAreSharedBetweenLeafAgents`                 | Fact | Only idempotent non destructive reads are shared between leaf agents.                                              |
+| `NoLeafAgentClaimsMoreThanFifteenTools`                                       | Fact | No leaf agent claims more than fifteen tools.                                                                      |
+| `EveryLeafThatWritesAnObjectCanAlsoReadAndValidateIt`                         | Fact | Every leaf that writes an object can also read and validate it.                                                    |
+| `EveryDelegateNamedByAnAgentExists`                                           | Fact | Every delegate named by an agent exists.                                                                           |
+| `TheRootDelegatesOnlyToTheTenDomainsSoItsPromptDoesNotListEveryAgent`         | Fact | The root delegates only to the ten domains so its prompt does not list every agent.                                |
+| `EveryLeafIsReachableFromTheRootWithinTheDelegationDepthBudget`               | Fact | Every leaf is reachable from the root within the delegation depth budget.                                          |
+| `NoParentExceedsTheFanOutBudget`                                              | Fact | No parent exceeds the fan out budget.                                                                              |
+| `AnAgentHoldingAMutatingToolRequiresAPreservationSnapshot`                    | Fact | An agent holding a mutating tool requires a preservation snapshot.                                                 |
+| `TheYokeCountReportsTheWholeBoundToolSurfaceNotJustTheGeneralistsOwnTools`    | Fact | The yoke count reports the whole bound tool surface not just the generalists own tools.                            |
+| `EveryLeafDeclaresThePermissionsItsOwnToolsRequire`                           | Fact | Every leaf declares the permissions its own tools require.                                                         |
 | `TheAgentThatFilesCaseNotesCanListTheActionsAndPrioritiesANoteIsFiledAgainst` | Fact | The agent that files case notes holds the read tools that list the actions and priorities a note is filed against. |
 
 ### PageAgentToolBinderBindTests
 
 `Jube.Test.Service.Agent.PageAgentToolBinderBindTests` — 8 tests. Category: Service. Collection: Database.
 
-| Test                                                                            | Kind | Verifies                                                                              |
-|---------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------|
-| `ABoundToolTakesItsNameAndPermissionsFromTheCatalogue`                          | Fact | A bound tool takes its name and permissions from the catalogue.                       |
-| `ABoundWriteToolRequiresASnapshotAndIsSkippedEntirelyWhenReadOnly`              | Fact | A bound write tool requires a snapshot and is skipped entirely when read only.        |
-| `TheGeneratedSchemaCarriesTheParameterDescriptionsTheServiceDeclares`           | Fact | The generated schema carries the parameter descriptions the service declares.         |
-| `InvokingABoundReadToolConstructsTheServiceAndReturnsItsResultAsync`            | Fact | Invoking a bound read tool constructs the service and returns its result.             |
-| `TheProcessLookupAndTheDirectorySummaryAreBoundReadToolsThatAnswerAsync`        | Fact | The activation rule process lookup and the visualisation directory summary bind as read tools and answer. |
-| `InvokingABoundWriteToolReturnsItsResultWithoutWalkingTheAssociationGraphAsync` | Fact | Invoking a bound write tool returns its result without walking the association graph. |
-| `InvokingABoundToolAsAUserWithoutThePermissionIsRefusedByTheServiceAsync`       | Fact | Invoking a bound tool as a user without the permission is refused by the service.     |
+| Test                                                                                                   | Kind | Verifies                                                                                                       |
+|--------------------------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------------|
+| `ABoundToolTakesItsNameAndPermissionsFromTheCatalogue`                                                 | Fact | A bound tool takes its name and permissions from the catalogue.                                                |
+| `ABoundWriteToolRequiresASnapshotAndIsSkippedEntirelyWhenReadOnly`                                     | Fact | A bound write tool requires a snapshot and is skipped entirely when read only.                                 |
+| `TheGeneratedSchemaCarriesTheParameterDescriptionsTheServiceDeclares`                                  | Fact | The generated schema carries the parameter descriptions the service declares.                                  |
+| `InvokingABoundReadToolConstructsTheServiceAndReturnsItsResultAsync`                                   | Fact | Invoking a bound read tool constructs the service and returns its result.                                      |
+| `TheProcessLookupAndTheDirectorySummaryAreBoundReadToolsThatAnswerAsync`                               | Fact | The activation rule process lookup and the visualisation directory summary bind as read tools and answer.      |
+| `InvokingABoundWriteToolReturnsItsResultWithoutWalkingTheAssociationGraphAsync`                        | Fact | Invoking a bound write tool returns its result without walking the association graph.                          |
+| `InvokingABoundToolAsAUserWithoutThePermissionIsRefusedByTheServiceAsync`                              | Fact | Invoking a bound tool as a user without the permission is refused by the service.                              |
 | `ThePreservationSummaryAndTheVersionReadsAreBoundReadsAndTheUnlockAndShadowVariantAreBoundWritesAsync` | Fact | The preservation summary and the sql check are bound reads and the unlock and shadow variant are bound writes. |
 
 ### PageAgentToolBinderTests
@@ -237,18 +237,19 @@ Tests of the remaining service surface: agent helpers, extension methods and sha
 
 `Jube.Test.Service.Invoke.InvokeDatabaseOutageTests` — 10 tests. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ATagFromACallerSeenBeforeTheOutageIsEnqueuedUnderTheirTenantAsync` | Fact | A tag from a caller seen before the outage is queued under that caller's tenant only. |
-| `ATagFromACallerNotYetSeenIsRefusedAndNotEnqueuedAsync` | Fact | A tag from a caller whose state is not held is refused during an outage and nothing is queued. |
-| `ATagFromACallerByTokenReadsTheDatabaseAndFailsWhenItIsUnreachableAsync` | Fact | A tag from a caller who authenticated by token reads the database and fails when it is unreachable. |
-| `ATagFromACallerWithNoTenantByAnyMeansIsRefusedAndNotEnqueuedAsync` | Fact | A tag from a caller whose tenant cannot be established is forbidden and nothing is queued. |
-| `ACallbackIsRefusedWhenNothingIsKnownAsync` | Fact | During an outage a callback is returned only to a caller of the tenant it belongs to whose state is held; others time out. |
-| `ACallbackOfTheTenantOfACallerSeenBeforeTheOutageIsAnsweredAsync` | Fact | A callback of the tenant of a caller seen before the outage is answered. |
-| `ASanctionRefusalKnownBeforeTheOutageStaysRefusedAsync` | Fact | A sanction search refusal known before the outage stays refused. |
-| `ASanctionSearchByACallerNotYetSeenIsRefusedAsync` | Fact | A sanction search by a caller not seen before is refused during an outage. |
-| `ASanctionSearchAllowedBeforeTheOutageStaysAllowedAsync` | Fact | A sanction search allowed before the outage stays allowed during it. |
-| `ARecallByACallerNotOnTheModelIsRefusedWhenNothingIsKnownAsync` | Fact | A recall by a caller not on the model is forbidden, while a permitted caller reaches body validation. |
+| Test                                                                     | Kind | Verifies                                                                                                                   |
+|--------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------------------------|
+| `ATagFromACallerSeenBeforeTheOutageIsEnqueuedUnderTheirTenantAsync`      | Fact | A tag from a caller seen before the outage is queued under that caller's tenant only.                                      |
+| `ATagFromACallerNotYetSeenIsRefusedAndNotEnqueuedAsync`                  | Fact | A tag from a caller whose state is not held is refused during an outage and nothing is queued.                             |
+| `ATagFromACallerByTokenReadsTheDatabaseAndFailsWhenItIsUnreachableAsync` | Fact | A tag from a caller who authenticated by token reads the database and fails when it is unreachable.                        |
+| `ATagFromACallerWithNoTenantByAnyMeansIsRefusedAndNotEnqueuedAsync`      | Fact | A tag from a caller whose tenant cannot be established is forbidden and nothing is queued.                                 |
+| `ACallbackIsRefusedWhenNothingIsKnownAsync`                              | Fact | During an outage a callback is returned only to a caller of the tenant it belongs to whose state is held; others time out. |
+| `ACallbackOfTheTenantOfACallerSeenBeforeTheOutageIsAnsweredAsync`        | Fact | A callback of the tenant of a caller seen before the outage is answered.                                                   |
+| `ASanctionRefusalKnownBeforeTheOutageStaysRefusedAsync`                  | Fact | A sanction search refusal known before the outage stays refused.                                                           |
+| `ASanctionSearchByACallerNotYetSeenIsRefusedAsync`                       | Fact | A sanction search by a caller not seen before is refused during an outage.                                                 |
+| `ASanctionSearchAllowedBeforeTheOutageStaysAllowedAsync`                 | Fact | A sanction search allowed before the outage stays allowed during it.                                                       |
+| `ARecallByACallerNotOnTheModelIsRefusedWhenNothingIsKnownAsync`          | Fact | A recall by a caller not on the model is forbidden, while a permitted caller reaches body validation.                      |
+
 ## Dependency
 
 ### ModelEntityDeleteGuardTests
@@ -530,6 +531,6 @@ Tests of the remaining service surface: agent helpers, extension methods and sha
 
 `Jube.Test.Service.Reactivity.ServiceModelSynchronisationSignalTests` — 1 test. Category: Unit.
 
-| Test                                                          | Kind   | Verifies                                                                        |
-|---------------------------------------------------------------|--------|---------------------------------------------------------------------------------|
-| `EachPhasePublishesOneTenantScopedEventWithNoPayload`         | Theory | Each phase publishes one tenant scoped event with no payload.                   |
+| Test                                                  | Kind   | Verifies                                                      |
+|-------------------------------------------------------|--------|---------------------------------------------------------------|
+| `EachPhasePublishesOneTenantScopedEventWithNoPayload` | Theory | Each phase publishes one tenant scoped event with no payload. |

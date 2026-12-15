@@ -8,7 +8,9 @@ parent: Ask Jooby
 
 # How a run works
 
-What happens between a message and its answer, in the order it happens: the message is routed to a specialist, a plan is written, specialists are sent out, the run is watched for effort and direction, long jobs are waited for in one call, and everything going in and out is screened.
+What happens between a message and its answer, in the order it happens: the message is routed to a specialist, a plan is
+written, specialists are sent out, the run is watched for effort and direction, long jobs are waited for in one call,
+and everything going in and out is screened.
 
 * [Routing and context](RoutingAndContext.md)
 * [The plan and the anchor](RunPlan.md)

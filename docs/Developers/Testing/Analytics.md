@@ -395,17 +395,17 @@ categorical encoding.
 
 `Jube.Test.Analytics.Aggregation.AggregationMathTests` — 9 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `SumAddsTheValuesAndIsZeroWhenThereAreNone` | Fact | Sum adds the values and is zero when there are none. |
-| `MeanIsTheAverageAndNotANumberWhenThereAreNoValues` | Fact | Mean is the average and not a number when there are no values. |
-| `SortedReturnsACopyInAscendingOrderAndLeavesTheInputAlone` | Fact | Sorted returns a copy in ascending order and leaves the input alone. |
+| Test                                                                   | Kind | Verifies                                                                               |
+|------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------|
+| `SumAddsTheValuesAndIsZeroWhenThereAreNone`                            | Fact | Sum adds the values and is zero when there are none.                                   |
+| `MeanIsTheAverageAndNotANumberWhenThereAreNoValues`                    | Fact | Mean is the average and not a number when there are no values.                         |
+| `SortedReturnsACopyInAscendingOrderAndLeavesTheInputAlone`             | Fact | Sorted returns a copy in ascending order and leaves the input alone.                   |
 | `MedianIsTheMiddleValueOrTheMeanOfTheMiddlePairAndNotANumberWhenEmpty` | Fact | Median is the middle value or the mean of the middle pair and not a number when empty. |
-| `VarianceDividesByTheCountOrByTheCountLessOneWhenUnbiased` | Fact | Variance divides by the count, or by the count less one when unbiased. |
-| `VarianceIsNotANumberWhenTheDivisorWouldBeZeroOrNegative` | Fact | Variance is not a number when the divisor would be zero or negative. |
-| `RawMedianAbsoluteDeviationIsTheMedianDistanceFromTheMedian` | Fact | The raw median absolute deviation is the median distance from the median. |
-| `AllButLastDropsTheFinalValueAndIsEmptyForOneOrNoValues` | Fact | AllButLast drops the final value and is empty for one or no values. |
-| `TheNormalConsistencyConstantIsTheReciprocalOfTheNormalThirdQuartile` | Fact | The normal consistency constant is the reciprocal of the normal third quartile. |
+| `VarianceDividesByTheCountOrByTheCountLessOneWhenUnbiased`             | Fact | Variance divides by the count, or by the count less one when unbiased.                 |
+| `VarianceIsNotANumberWhenTheDivisorWouldBeZeroOrNegative`              | Fact | Variance is not a number when the divisor would be zero or negative.                   |
+| `RawMedianAbsoluteDeviationIsTheMedianDistanceFromTheMedian`           | Fact | The raw median absolute deviation is the median distance from the median.              |
+| `AllButLastDropsTheFinalValueAndIsEmptyForOneOrNoValues`               | Fact | AllButLast drops the final value and is empty for one or no values.                    |
+| `TheNormalConsistencyConstantIsTheReciprocalOfTheNormalThirdQuartile`  | Fact | The normal consistency constant is the reciprocal of the normal third quartile.        |
 
 ### AggregationCatalogueTests
 

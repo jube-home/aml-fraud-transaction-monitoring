@@ -36,7 +36,10 @@ Failures not tied to a specific rule row (general synchronisation errors) are in
 `EntityAnalysisModelSynchronisationError` table (`SynchronisationStepId`, `ErrorMessage`, `CreatedDate`), also only
 queryable directly.
 
-Where a rule is refused on save, each error is returned with its position, in two forms. `Start` and `Length` are positions in the text of the rule after its translation to the internal form described below, whereas `Line`, `Column` and `EndColumn` are positions in the line as the author typed it. It follows that it is `Column` and `EndColumn` that the Coder uses to underline the error in the rule.
+Where a rule is refused on save, each error is returned with its position, in two forms. `Start` and `Length` are
+positions in the text of the rule after its translation to the internal form described below, whereas `Line`, `Column`
+and `EndColumn` are positions in the line as the author typed it. It follows that it is `Column` and `EndColumn` that
+the Coder uses to underline the error in the rule.
 
 ## Compiled Assembly Cache Observability
 
@@ -77,22 +80,22 @@ parentheses, and three of the internal-only names (`Data`, `KVP`, `Calculation`)
 rule** - they only ever exist after translation. The full mapping, verified against
 `Jube.Parser.Parser.TranslateFromDotNotation`:
 
-| Written by the rule author         | Compiled to internally                                                                                                                        |
-|------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| `Payload.FieldName`                | `Data("FieldName").AsString()` (or `.AsInt()` / `.AsDouble()` / `.AsDateTime()` / `.AsBool`, chosen automatically from the field's data type) |
-| `Abstraction.FieldName`            | `Abstraction("FieldName")`                                                                                                                    |
-| `AbstractionCalculation.FieldName` | `Calculation("FieldName")`                                                                                                                    |
-| `Activation.FieldName`             | `Activation.Contains("FieldName")`                                                                                                            |
-| `ThresholdBreach.FieldName`        | `ThresholdBreach.Contains("FieldName")`                                                                                                       |
-| `TTLCounter.FieldName`             | `TTLCounter("FieldName")`                                                                                                                     |
-| `List.FieldName`                   | `List("FieldName")`                                                                                                                           |
-| `Dictionary.FieldName`             | `KVP("FieldName")`                                                                                                                            |
-| `Sanction.FieldName`               | `Sanctions.GetValueOrThrow("FieldName")`                                                                                                      |
-| `ExhaustiveAdaptation.FieldName`   | `ExhaustiveAdaptation("FieldName")`                                                                                                           |
-| `AdvancedAnalyticsAdaptation.FieldName` | `AdvancedAnalyticsAdaptation("FieldName")`                                                                                          |
-| `Graph.FieldName.Member`           | `Graph("FieldName")` followed by the member (see [Graph Recall](../GraphRecall/index.html))                                                   |
-| `Svirfd.FieldName.Member`          | `Svirfd` entity followed by `?.` and the member path (see [Svirfd](../Svirfd/index.html))                                                     |
-| `HttpAdaptation.FieldName`         | `(HTTPAdaptation("FieldName")?.Value)`, a nullable number, null where the adaptation was suppressed (see [HTTP Adaptation Protocol](../HTTPAdaptationProtocol/index.html)) |
+| Written by the rule author              | Compiled to internally                                                                                                                                                     |
+|-----------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Payload.FieldName`                     | `Data("FieldName").AsString()` (or `.AsInt()` / `.AsDouble()` / `.AsDateTime()` / `.AsBool`, chosen automatically from the field's data type)                              |
+| `Abstraction.FieldName`                 | `Abstraction("FieldName")`                                                                                                                                                 |
+| `AbstractionCalculation.FieldName`      | `Calculation("FieldName")`                                                                                                                                                 |
+| `Activation.FieldName`                  | `Activation.Contains("FieldName")`                                                                                                                                         |
+| `ThresholdBreach.FieldName`             | `ThresholdBreach.Contains("FieldName")`                                                                                                                                    |
+| `TTLCounter.FieldName`                  | `TTLCounter("FieldName")`                                                                                                                                                  |
+| `List.FieldName`                        | `List("FieldName")`                                                                                                                                                        |
+| `Dictionary.FieldName`                  | `KVP("FieldName")`                                                                                                                                                         |
+| `Sanction.FieldName`                    | `Sanctions.GetValueOrThrow("FieldName")`                                                                                                                                   |
+| `ExhaustiveAdaptation.FieldName`        | `ExhaustiveAdaptation("FieldName")`                                                                                                                                        |
+| `AdvancedAnalyticsAdaptation.FieldName` | `AdvancedAnalyticsAdaptation("FieldName")`                                                                                                                                 |
+| `Graph.FieldName.Member`                | `Graph("FieldName")` followed by the member (see [Graph Recall](../GraphRecall/index.html))                                                                                |
+| `Svirfd.FieldName.Member`               | `Svirfd` entity followed by `?.` and the member path (see [Svirfd](../Svirfd/index.html))                                                                                  |
+| `HttpAdaptation.FieldName`              | `(HTTPAdaptation("FieldName")?.Value)`, a nullable number, null where the adaptation was suppressed (see [HTTP Adaptation Protocol](../HTTPAdaptationProtocol/index.html)) |
 
 If you are writing a rule, use the left-hand column - that is the only syntax a rule author should ever copy from this
 page. The rest of this section documents the right-hand column, i.e. what the integrity check actually validates, purely
@@ -107,10 +110,13 @@ from "RuleScriptToken"
 
 There are some default tokens which are embedded into the parser already, supporting the basic logic statements and the
 internal names produced by the translation above. The following tokens are hard coded (verified against
-`Jube.Parser.Parser`'s constructor), to which the name of every method of `Jube.Dictionary.Extensions.Extensions` is added, as described under Extensions below:
+`Jube.Parser.Parser`'s constructor), to which the name of every method of `Jube.Dictionary.Extensions.Extensions` is
+added, as described under Extensions below:
 
-{"Return","Matched","If","Then","End If","False","True","Payload","Abstraction","Activation","ThresholdBreach","ExhaustiveAdaptation",
-"HttpAdaptation","Value","?","Else","ElseIf","AdvancedAnalyticsAdaptation","Graph","Svirfd","Select","Case","End Select",
+{"Return","Matched","If","Then","End
+If","False","True","Payload","Abstraction","Activation","ThresholdBreach","ExhaustiveAdaptation",
+"HttpAdaptation","Value","?","Else","ElseIf","AdvancedAnalyticsAdaptation","Graph","Svirfd","Select","Case","End
+Select",
 "Contains","StartsWith","EndsWith","Sanctions","KVP","List","TTLCounter","String","Double","Integer","DateTime","AsString",
 "AsInt","AsDouble","AsDateTime","AsBool","Data","Calculation","Not","AND","OR","GetValueOrThrow"}
 
@@ -121,10 +127,15 @@ since a well-formed rule has already had them rewritten by the translation step 
 `KVP`, `Calculation`, `Sanctions`, `GetValueOrThrow`, `AsString`, `AsInt`, `AsDouble`, `AsDateTime` and `AsBool`
 exist purely so the *translated* text can pass the check; a rule author has no reason to type any of them.
 
-The words `Cursor` (with `Index`, `Position`, `Size`, `Matches`, `IsFirst`, `IsLast`, `IsCurrent` and `Result`), `Exit For` and `Continue For`, and the declarations `Dim` and `Static`, are accepted in the rules of Abstraction Rules only, and are described in [Abstraction Rules](../AbstractionRules/index.html#the-rule-cursor). They are refused in Gateway Rules, Activation Rules, Abstraction Calculations and Inline Functions.
+The words `Cursor` (with `Index`, `Position`, `Size`, `Matches`, `IsFirst`, `IsLast`, `IsCurrent` and `Result`),
+`Exit For` and `Continue For`, and the declarations `Dim` and `Static`, are accepted in the rules of Abstraction Rules
+only, and are described in [Abstraction Rules](../AbstractionRules/index.html#the-rule-cursor). They are refused in
+Gateway Rules, Activation Rules, Abstraction Calculations and Inline Functions.
 
 `HttpAdaptation` carries the full HTTP Adaptation Protocol response, not a bare score - see the
-[HTTP Adaptation Protocol](../HTTPAdaptationProtocol/index.html) page. The translation writes `(HTTPAdaptation("Name")?.Value)`, which is the score of the adaptation as a nullable number, null where the adaptation was suppressed, so a rule author does not type `.Value`.
+[HTTP Adaptation Protocol](../HTTPAdaptationProtocol/index.html) page. The translation writes
+`(HTTPAdaptation("Name")?.Value)`, which is the score of the adaptation as a nullable number, null where the adaptation
+was suppressed, so a rule author does not type `.Value`.
 
 The parse function takes a string containing a VB .Net code fragment and performs several steps to parse for integrity.
 For the purposes of this example, the following rule will be parsed for integrity:
@@ -915,7 +926,7 @@ The following extension methods are available:
 | `WordCount(this string @this)`                                                                                                   | Number of whitespace-separated words.                                                                                                                                                                                                                                                                                                                               |                                                                                                                                                                                                                                                                                                           |
 | `XmlTextAt(this string @this, string xpath)`                                                                                     | Text of the first node selected by an XPath expression, otherwise empty; DTDs and entities are refused.                                                                                                                                                                                                                                                             | `xpath`: The XPath to the text.                                                                                                                                                                                                                                                                           |
 | **Nullable Extensions**                                                                                                          |                                                                                                                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                                                                                                           |
-| `OrNaN(this double? @this)`                                                                                                      | Reads a nullable number, `NaN` when it is null or not finite. For an HTTP Adaptation, `HttpAdaptation.Name.OrNaN()`, without `.Value`, which does not compile.                                                                                                                                                                                                                                          |                                                                                                                                                                                                                                                                                                           |
+| `OrNaN(this double? @this)`                                                                                                      | Reads a nullable number, `NaN` when it is null or not finite. For an HTTP Adaptation, `HttpAdaptation.Name.OrNaN()`, without `.Value`, which does not compile.                                                                                                                                                                                                      |                                                                                                                                                                                                                                                                                                           |
 | `OrZero(this double? @this)`                                                                                                     | Reads a nullable number, zero when it is null or not finite. Use it only where a missing value should read as zero.                                                                                                                                                                                                                                                 |                                                                                                                                                                                                                                                                                                           |
 | **Pipeline Extensions**                                                                                                          |                                                                                                                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                                                                                                           |
 | `Start(this double, int, string, DateTime or bool @this)`                                                                        | Optional. Begins a pipeline explicitly. Every typed test step called on a plain value begins one itself.                                                                                                                                                                                                                                                            |                                                                                                                                                                                                                                                                                                           |
@@ -1286,4 +1297,6 @@ rule -- for example `Payload.TaxId.DigitCount() = 9` to enforce a fixed-length n
 `Payload.Amount.LeadingSignificantDigit()` to build a Benford's Law check against an expected first-digit frequency
 table held elsewhere in the rule.
 
-The extension methods of this page are held to the code by a test, `ExtensionReferenceDocumentationTests`, which fails where a plain extension method has no row, where a row differs from the description or parameters of its method, and where a row names a method that no longer exists.
+The extension methods of this page are held to the code by a test, `ExtensionReferenceDocumentationTests`, which fails
+where a plain extension method has no row, where a row differs from the description or parameters of its method, and
+where a row names a method that no longer exists.

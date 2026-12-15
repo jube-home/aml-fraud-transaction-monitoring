@@ -155,7 +155,8 @@ zeros supplied.
 ratios of a binary rule or alert from its confusion counts, each with a log-scale interval, plus the diagnostic odds
 ratio. The positive likelihood ratio (sensitivity over one minus specificity) says how much a flag multiplies the odds
 of the event; the negative likelihood ratio says how much a *non*-flag multiplies them, with values well below 1
-being reassuring. `PostTestProbabilityAfterPositive`/`AfterNegative` apply Bayes' rule at an optional `pretestProbability`
+being reassuring. `PostTestProbabilityAfterPositive`/`AfterNegative` apply Bayes' rule at an optional
+`pretestProbability`
 you supply, or at the sample prevalence when left empty; zero cells can make an interval infinite or `NaN`.
 
 **AnalyseTwoByTwoTable** runs every standard analysis of a 2-by-2 table in one call: the odds ratio, risk ratio, risk
@@ -202,8 +203,8 @@ usually small correction term (within-bin forecast variance minus twice the with
 outcome, zero when every probability inside a bin is identical) such that Brier equals
 `Reliability - Resolution + Uncertainty + WithinBinTerm`. `BrierSkillScore` is one minus the Brier score over the
 Brier score of always predicting the base rate: 0 means no better than the base rate, 1 is perfect, negative is worse.
-Use it to tell whether a model's error comes from poor calibration (large `Reliability`) or poor discrimination
-(small `Resolution`).
+Use it to tell whether a model's error comes from poor calibration (large `Reliability`) or poor discrimination (small
+`Resolution`).
 
 **CalculateProbabilityScoringRules** scores predicted probabilities with the two standard proper scoring rules — Brier
 score and log loss — each compared with the trivial model that always predicts the base rate via `BrierSkillScore` and
@@ -260,8 +261,8 @@ carry information value. `WeightOfEvidenceIsMonotonic` reports whether risk rise
 order, which scorecard development usually requires.
 
 **CalculatePopulationStabilityIndexFromCounts**, **CalculatePopulationStabilityIndexForNumericValues** and
-**CalculatePopulationStabilityIndexForCategories** are three entry points to the same Population Stability Index
-(PSI): the sum over bins of `(current share - baseline share) * log(current share / baseline share)`, with the shared
+**CalculatePopulationStabilityIndexForCategories** are three entry points to the same Population Stability Index (PSI):
+the sum over bins of `(current share - baseline share) * log(current share / baseline share)`, with the shared
 interpretation below 0.1 stable, 0.1 to 0.25 a moderate shift worth investigating, above 0.25 a significant shift.
 `FromCounts` takes pre-binned baseline and current counts directly (at least two bins, each count non-negative).
 `ForNumericValues` instead learns bin edges from the baseline sample only (`EqualFrequency` by default, 2 to 100 bins),
@@ -355,7 +356,8 @@ to inspect specific cut-offs, or leave them empty to get up to `maxThresholds` (
 across the distinct scores observed. This is the tool to see the whole trade-off curve before choosing an operating
 point; the `SelectThreshold*` tools below automate that choice.
 
-**SelectThresholdMaximisingFBeta**, **SelectThresholdMaximisingYoudenIndex**, **SelectThresholdMaximisingMatthewsCorrelation**
+**SelectThresholdMaximisingFBeta**, **SelectThresholdMaximisingYoudenIndex**,
+**SelectThresholdMaximisingMatthewsCorrelation**
 and **SelectThresholdMinimisingCost** each search every distinct score as a candidate threshold and return the one
 that optimises a different objective, all sharing the result shape `ThresholdSelectionResult` (`Objective`,
 `Threshold`, `ObjectiveValue`, `Achievable`, `Note`, the full `Metrics` at that point, and, for the cost variant,

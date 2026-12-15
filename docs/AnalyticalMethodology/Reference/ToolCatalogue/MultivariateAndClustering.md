@@ -350,11 +350,12 @@ bounded between 0 and 1, which is the natural field to threshold when fuzzy-matc
 descriptions that may carry typing errors.
 
 **"FindClosestStringMatches"** ranks a list of `candidates` against one `query` string and returns the `top` (default
+
 5) closest, nearest first, under the same three edit-distance algorithms as `ComputeStringDistance`. Similarity is 1
-minus the distance divided by the longer of the two lengths being compared, so an exact match scores 1; `Hamming`
-candidates whose length differs from the query are silently skipped rather than erroring, since Hamming distance is
-undefined between strings of different lengths. Ties in distance preserve the original candidate order. Bounded to
-5,000 candidates of at most 2,000 characters each, and `top` is capped at 1,000.
+   minus the distance divided by the longer of the two lengths being compared, so an exact match scores 1; `Hamming`
+   candidates whose length differs from the query are silently skipped rather than erroring, since Hamming distance is
+   undefined between strings of different lengths. Ties in distance preserve the original candidate order. Bounded to
+   5,000 candidates of at most 2,000 characters each, and `top` is capped at 1,000.
 
 **"ComputeStringDistanceMatrix"** computes the full pairwise edit-distance matrix across one list of strings,
 symmetric with a zero diagonal, under any of the three algorithms above; for `Hamming`, every string in the list must
@@ -402,14 +403,15 @@ profile. `maxPerQuery` (default 100) caps the list returned per query, keeping t
 exceeds it. Bounded the same as `FindKNearestNeighbours`.
 
 **"ClassifyByNearestNeighbours"** classifies each row of `newData` by a majority vote among its `neighbours` (default
+
 5) nearest labelled training rows, with nothing about the model persisted anywhere. It returns the predicted label per
-new row (the plurality class among the neighbours, with ties broken in favour of the closer neighbours); per row, the
-share of the k neighbours voting for each class in the order of `ClassLabels` (a value of 0.6 means 6 of 10
-neighbours belong to that class); and per row a distance-weighted share, where each neighbour contributes `1 / (1 +
+   new row (the plurality class among the neighbours, with ties broken in favour of the closer neighbours); per row, the
+   share of the k neighbours voting for each class in the order of `ClassLabels` (a value of 0.6 means 6 of 10
+   neighbours belong to that class); and per row a distance-weighted share, where each neighbour contributes `1 / (1 +
 distance)` so that nearer neighbours count for more than farther ones. It is offered as a transparent baseline
-classifier, and the per-class vote shares are also useful on their own as a measure of how mixed or unambiguous a
-case's neighbourhood is. Training labels can be any integers; scaling is again the caller's responsibility. Bounded
-to 100,000 training rows, 5,000 rows to classify, and 1,000 neighbours.
+   classifier, and the per-class vote shares are also useful on their own as a measure of how mixed or unambiguous a
+   case's neighbourhood is. Training labels can be any integers; scaling is again the caller's responsibility. Bounded
+   to 100,000 training rows, 5,000 rows to classify, and 1,000 neighbours.
 
 **"DetectOutliersByNearestNeighbourDistance"** is a density-based outlier check: for every row it computes the
 distance to its own k-th nearest other row (`neighbours`, default 5) and the mean distance to its k nearest, then

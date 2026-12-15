@@ -70,35 +70,35 @@ conventions.
 
 `Jube.Test.AdvancedAnalytics.Engine.AdvancedAnalyticsRecallInPipelineTests` — 27 tests. Category: Unit.
 
-| Test                                                                               | Kind   | Verifies                                                                                          |
-|------------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------|
-| `AbsentValueIsPassedAsNaNSoTheRecallImputesAsTrainedForEveryProcessingTypeAsync`   | Theory | Absent value is passed as na n so the recall imputes as trained for every processing type.        |
-| `APresentZeroIsUsedAsZeroAndNotTreatedAsAbsentAsync`                               | Theory | A present zero is used as zero and not treated as absent.                                         |
-| `APresentValueIsPassedRawFromItsOwnProcessingTypeSourceAsync`                      | Theory | A present value is passed raw from its own processing type source.                                |
-| `AValueHeldInADifferentSourceThanTheProcessingTypeIsNotSeenAsync`                  | Theory | A value held in a different source than the processing type is not seen.                          |
-| `ThePayloadValueIsReadAsADoubleWhenTheStoredValueIsAnIntegerAsync`                 | Fact   | The payload value is read as a double when the stored value is an integer.                        |
-| `InputVectorFollowsTheStoredVariableOrderAndNotTheNameOrderAsync`                  | Fact   | Input vector follows the stored variable order and not the name order.                            |
-| `EachVariableIsResolvedFromItsOwnProcessingTypeInOneVectorAsync`                   | Fact   | Each variable is resolved from its own processing type in one vector.                             |
-| `OnlySomeVariablesAbsentPassesNaNAtExactlyThosePositionsAsync`                     | Fact   | Only some variables absent passes na n at exactly those positions.                                |
-| `OnlyTheSecondDotSegmentIsUsedAsTheLookupKeyAsync`                                 | Theory | Only the second dot segment is used as the lookup key.                                            |
-| `LookupIsCaseSensitiveAsync`                                                       | Fact   | Lookup is case sensitive.                                                                         |
-| `ARecallThatThrowsOmitsOnlyThatModelAndDoesNotRaiseAsync`                          | Fact   | A recall that throws omits only that model and does not raise.                                    |
-| `AModelTrainedToRejectMissingValuesOmitsTheEntryWhenAValueIsAbsentAsync`           | Fact   | A model trained to reject missing values omits the entry when a value is absent.                  |
-| `ANullRecallOmitsTheEntryButStillRecordsTimingAsync`                               | Fact   | A null recall omits the entry but still records timing.                                           |
-| `ModelsAreKeyedByNameAndEachScoredIndependentlyAsync`                              | Fact   | Models are keyed by name and each scored independently.                                           |
-| `TimingIsRecordedPerModelWithDurationAndAllocationAndAStageTotalAsync`             | Fact   | Timing is recorded per model with duration and allocation and a stage total.                      |
-| `AnUnsampledInvocationRecordsNoStageTimingAsync`                                   | Fact   | An unsampled invocation records no stage timing.                                                  |
-| `NoModelsLeavesTheScoresEmptyAsync`                                                | Fact   | No models leaves the scores empty.                                                                |
-| `ExhaustedBudgetSkipsEveryModelAndLeavesNoScoreAsync`                              | Fact   | Exhausted budget skips every model and leaves no score.                                           |
-| `ExhaustedBudgetDoesNotRecordTimingForSkippedModelsAsync`                          | Fact   | Exhausted budget does not record timing for skipped models.                                       |
-| `GenerousBudgetScoresEveryModelAsync`                                              | Fact   | Generous budget scores every model.                                                               |
-| `TheBudgetIsCheckedBetweenModelsSoALaterModelIsSkippedOnceTheBudgetIsSpentAsync`   | Fact   | The budget is checked between models so a later model is skipped once the budget is spent.        |
+| Test                                                                                    | Kind   | Verifies                                                                                          |
+|-----------------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------|
+| `AbsentValueIsPassedAsNaNSoTheRecallImputesAsTrainedForEveryProcessingTypeAsync`        | Theory | Absent value is passed as na n so the recall imputes as trained for every processing type.        |
+| `APresentZeroIsUsedAsZeroAndNotTreatedAsAbsentAsync`                                    | Theory | A present zero is used as zero and not treated as absent.                                         |
+| `APresentValueIsPassedRawFromItsOwnProcessingTypeSourceAsync`                           | Theory | A present value is passed raw from its own processing type source.                                |
+| `AValueHeldInADifferentSourceThanTheProcessingTypeIsNotSeenAsync`                       | Theory | A value held in a different source than the processing type is not seen.                          |
+| `ThePayloadValueIsReadAsADoubleWhenTheStoredValueIsAnIntegerAsync`                      | Fact   | The payload value is read as a double when the stored value is an integer.                        |
+| `InputVectorFollowsTheStoredVariableOrderAndNotTheNameOrderAsync`                       | Fact   | Input vector follows the stored variable order and not the name order.                            |
+| `EachVariableIsResolvedFromItsOwnProcessingTypeInOneVectorAsync`                        | Fact   | Each variable is resolved from its own processing type in one vector.                             |
+| `OnlySomeVariablesAbsentPassesNaNAtExactlyThosePositionsAsync`                          | Fact   | Only some variables absent passes na n at exactly those positions.                                |
+| `OnlyTheSecondDotSegmentIsUsedAsTheLookupKeyAsync`                                      | Theory | Only the second dot segment is used as the lookup key.                                            |
+| `LookupIsCaseSensitiveAsync`                                                            | Fact   | Lookup is case sensitive.                                                                         |
+| `ARecallThatThrowsOmitsOnlyThatModelAndDoesNotRaiseAsync`                               | Fact   | A recall that throws omits only that model and does not raise.                                    |
+| `AModelTrainedToRejectMissingValuesOmitsTheEntryWhenAValueIsAbsentAsync`                | Fact   | A model trained to reject missing values omits the entry when a value is absent.                  |
+| `ANullRecallOmitsTheEntryButStillRecordsTimingAsync`                                    | Fact   | A null recall omits the entry but still records timing.                                           |
+| `ModelsAreKeyedByNameAndEachScoredIndependentlyAsync`                                   | Fact   | Models are keyed by name and each scored independently.                                           |
+| `TimingIsRecordedPerModelWithDurationAndAllocationAndAStageTotalAsync`                  | Fact   | Timing is recorded per model with duration and allocation and a stage total.                      |
+| `AnUnsampledInvocationRecordsNoStageTimingAsync`                                        | Fact   | An unsampled invocation records no stage timing.                                                  |
+| `NoModelsLeavesTheScoresEmptyAsync`                                                     | Fact   | No models leaves the scores empty.                                                                |
+| `ExhaustedBudgetSkipsEveryModelAndLeavesNoScoreAsync`                                   | Fact   | Exhausted budget skips every model and leaves no score.                                           |
+| `ExhaustedBudgetDoesNotRecordTimingForSkippedModelsAsync`                               | Fact   | Exhausted budget does not record timing for skipped models.                                       |
+| `GenerousBudgetScoresEveryModelAsync`                                                   | Fact   | Generous budget scores every model.                                                               |
+| `TheBudgetIsCheckedBetweenModelsSoALaterModelIsSkippedOnceTheBudgetIsSpentAsync`        | Fact   | The budget is checked between models so a later model is skipped once the budget is spent.        |
 | `TheBudgetIsCheckedBetweenInputExtractionsSoAnOverrunModelLeavesNoScoreButIsTimedAsync` | Fact   | The budget is checked between input extractions so an overrun model leaves no score but is timed. |
-| `WithoutEnvironmentTheBudgetIsTheDefault`                                          | Fact   | Without environment the budget is the default.                                                    |
-| `TheEnvironmentDefaultIsOneSecond`                                                 | Fact   | The environment default is one second.                                                            |
-| `TheConfiguredStageTimeoutIsUsedAndZeroDisablesTheBudget`                          | Fact   | The configured stage timeout is used and zero disables the budget.                                |
-| `TheStageOutputSitsBesideTheExhaustiveAdaptationAndDoesNotTouchItAsync`            | Fact   | The stage output sits beside the exhaustive adaptation and does not touch it.                     |
-| `TheStageRunsAfterExhaustiveAndBeforeHttpAdaptationInTheRegisteredStageSequence`   | Fact   | The stage runs after exhaustive and before http adaptation in the registered stage sequence.      |
+| `WithoutEnvironmentTheBudgetIsTheDefault`                                               | Fact   | Without environment the budget is the default.                                                    |
+| `TheEnvironmentDefaultIsOneSecond`                                                      | Fact   | The environment default is one second.                                                            |
+| `TheConfiguredStageTimeoutIsUsedAndZeroDisablesTheBudget`                               | Fact   | The configured stage timeout is used and zero disables the budget.                                |
+| `TheStageOutputSitsBesideTheExhaustiveAdaptationAndDoesNotTouchItAsync`                 | Fact   | The stage output sits beside the exhaustive adaptation and does not touch it.                     |
+| `TheStageRunsAfterExhaustiveAndBeforeHttpAdaptationInTheRegisteredStageSequence`        | Fact   | The stage runs after exhaustive and before http adaptation in the registered stage sequence.      |
 
 ### AdvancedAnalyticsRecallScoreTests
 
@@ -161,31 +161,31 @@ conventions.
 `Jube.Test.AdvancedAnalytics.Engine.AdvancedAnalyticsVariableTransformationRecallEdgeCaseTests` — 5 tests. Category:
 Unit.
 
-| Test                                                                                            | Kind   | Verifies                                                                                                        |
-|-------------------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------|
-| `AModelMixingUntransformedAndTransformedVariablesResolvesEverySlotIndependentlyAsync`           | Fact   | A model mixing untransformed and transformed variables resolves every slot independently.                       |
-| `AOneHotExpandedVariableAlongsideOrdinaryVariablesKeepsEverySlotAtTheCorrectIndexAsync`         | Fact   | A one hot expanded variable alongside ordinary variables keeps every slot at the correct index.                 |
+| Test                                                                                                 | Kind   | Verifies                                                                                                        |
+|------------------------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------|
+| `AModelMixingUntransformedAndTransformedVariablesResolvesEverySlotIndependentlyAsync`                | Fact   | A model mixing untransformed and transformed variables resolves every slot independently.                       |
+| `AOneHotExpandedVariableAlongsideOrdinaryVariablesKeepsEverySlotAtTheCorrectIndexAsync`              | Fact   | A one hot expanded variable alongside ordinary variables keeps every slot at the correct index.                 |
 | `AMalformedTransformationParametersJsonOnOneVariableDoesNotStopTheOtherVariablesOfTheSameModelAsync` | Fact   | A malformed transformation parameters json on one variable does not stop the other variables of the same model. |
-| `ATransformedVariableWithNoPayloadFieldAtAllReachesRecallAsNaNJustLikeUntransformedTodayAsync`  | Fact   | A transformed variable with no payload field at all reaches recall as na n just like untransformed today.       |
-| `ACategoricalTransformationWithAnUnseenLiveCategoryNeverThrowsAndStillProducesAScoreAsync`      | Theory | A categorical transformation with an unseen live category never throws and still produces a score.              |
+| `ATransformedVariableWithNoPayloadFieldAtAllReachesRecallAsNaNJustLikeUntransformedTodayAsync`       | Fact   | A transformed variable with no payload field at all reaches recall as na n just like untransformed today.       |
+| `ACategoricalTransformationWithAnUnseenLiveCategoryNeverThrowsAndStillProducesAScoreAsync`           | Theory | A categorical transformation with an unseen live category never throws and still produces a score.              |
 
 ### AdvancedAnalyticsVariableTransformationRecallTests
 
 `Jube.Test.AdvancedAnalytics.Engine.AdvancedAnalyticsVariableTransformationRecallTests` — 12 tests. Category: Unit.
 
-| Test                                                                           | Kind | Verifies                                                                                   |
-|--------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------|
-| `NoneTransformationLeavesThePayloadValueUnchangedAsync`                        | Fact | None transformation leaves the payload value unchanged.                                    |
-| `NoneTransformationLeavesAMissingValueAsNaNAsync`                              | Fact | None transformation leaves a missing value as na n.                                        |
-| `LogTransformationIsAppliedBeforeReachingRecallAsync`                          | Fact | Log transformation is applied before reaching recall.                                      |
-| `ZScoreStandardTransformationIsAppliedBeforeReachingRecallAsync`               | Fact | Z score standard transformation is applied before reaching recall.                         |
-| `WinsoriseClipsAboveTheUpperBoundBeforeReachingRecallAsync`                    | Fact | Winsorise clips above the upper bound before reaching recall.                              |
-| `DiscretiseCustomEdgesReturnsTheBinIndexBeforeReachingRecallAsync`             | Fact | Discretise custom edges returns the bin index before reaching recall.                      |
-| `CyclicalSinAndCosAreComputedFromTheSamePayloadFieldAsync`                     | Fact | Cyclical sin and cos are computed from the same payload field.                             |
-| `OneHotIndicatorIsOneOnlyWhenTheTextMatchesTheStoredCategoryAsync`             | Fact | One hot indicator is one only when the text matches the stored category.                   |
-| `OneHotIndicatorIsZeroWhenTheTextDoesNotMatchAsync`                            | Fact | One hot indicator is zero when the text does not match.                                    |
-| `WeightOfEvidenceLooksUpTheStoredCategoryValueAsync`                           | Fact | Weight of evidence looks up the stored category value.                                     |
-| `WeightOfEvidenceFallsBackToTheDefaultValueForAnUnseenCategoryAsync`           | Fact | Weight of evidence falls back to the default value for an unseen category.                 |
+| Test                                                                                | Kind | Verifies                                                                                   |
+|-------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------|
+| `NoneTransformationLeavesThePayloadValueUnchangedAsync`                             | Fact | None transformation leaves the payload value unchanged.                                    |
+| `NoneTransformationLeavesAMissingValueAsNaNAsync`                                   | Fact | None transformation leaves a missing value as na n.                                        |
+| `LogTransformationIsAppliedBeforeReachingRecallAsync`                               | Fact | Log transformation is applied before reaching recall.                                      |
+| `ZScoreStandardTransformationIsAppliedBeforeReachingRecallAsync`                    | Fact | Z score standard transformation is applied before reaching recall.                         |
+| `WinsoriseClipsAboveTheUpperBoundBeforeReachingRecallAsync`                         | Fact | Winsorise clips above the upper bound before reaching recall.                              |
+| `DiscretiseCustomEdgesReturnsTheBinIndexBeforeReachingRecallAsync`                  | Fact | Discretise custom edges returns the bin index before reaching recall.                      |
+| `CyclicalSinAndCosAreComputedFromTheSamePayloadFieldAsync`                          | Fact | Cyclical sin and cos are computed from the same payload field.                             |
+| `OneHotIndicatorIsOneOnlyWhenTheTextMatchesTheStoredCategoryAsync`                  | Fact | One hot indicator is one only when the text matches the stored category.                   |
+| `OneHotIndicatorIsZeroWhenTheTextDoesNotMatchAsync`                                 | Fact | One hot indicator is zero when the text does not match.                                    |
+| `WeightOfEvidenceLooksUpTheStoredCategoryValueAsync`                                | Fact | Weight of evidence looks up the stored category value.                                     |
+| `WeightOfEvidenceFallsBackToTheDefaultValueForAnUnseenCategoryAsync`                | Fact | Weight of evidence falls back to the default value for an unseen category.                 |
 | `ACategoricalTransformationWithAMissingPayloadFieldFallsBackToTheDefaultValueAsync` | Fact | A categorical transformation with a missing payload field falls back to the default value. |
 
 ### VariableTransformationDisplayNameTests
@@ -306,22 +306,22 @@ Unit.
 `Jube.Test.AdvancedAnalytics.Repository.AdvancedAnalyticsCacheRepositoryTests` — 14 tests. Category: Service.
 Collection: Database.
 
-| Test                                                                             | Kind | Verifies                                                                               |
-|----------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------|
-| `PutThenGetRoundTripsPackedDoublesBitExactlyAsync`                               | Fact | Put then get round trips packed doubles bit exactly.                                   |
-| `ForeignTenantKeyLooksLikeNotFoundAsync`                                         | Fact | Foreign tenant key looks like not found.                                               |
-| `ExpiredEntryLooksLikeNotFoundAndIsLogicallyDeletedByCleanupAsync`               | Fact | Expired entry looks like not found and is logically deleted by cleanup, its stored table emptied. |
-| `TenantCleanupLeavesOtherTenantsExpiredRowsAndAllTenantsCleanupLogicallyDeletesThemAsync` | Fact | Tenant cleanup leaves other tenants expired rows and all tenants cleanup logically deletes them. |
-| `CleanupNeverRemovesLiveEntriesAsync`                                            | Fact | Cleanup never removes live entries.                                                    |
-| `TtlComesFromLimitsAndCanBeOverriddenPerEntryAsync`                              | Fact | Ttl comes from limits and can be overridden per entry.                                 |
-| `ShortRealTtlExpiresAsync`                                                       | Fact | Short real ttl expires.                                                                |
-| `EntryLargerThanTheEntryLimitIsRejectedAndNothingIsStoredAsync`                  | Fact | Entry larger than the entry limit is rejected and nothing is stored.                   |
-| `EntryAtTheEntryLimitIsAcceptedAsync`                                            | Fact | Entry at the entry limit is accepted.                                                  |
-| `TenantTotalLimitIsEnforcedPerTenantAndIgnoresExpiredEntriesAsync`               | Fact | Tenant total limit is enforced per tenant and ignores expired entries.                 |
-| `ShapeMustMatchTheDataLengthAsync`                                               | Fact | Shape must match the data length.                                                      |
-| `NonPositiveTtlIsRejectedAsync`                                                  | Fact | Non positive ttl is rejected.                                                          |
-| `MetadataOmitsTheDataAndDeleteRemovesTheEntryAsync`                              | Fact | Metadata omits the data and delete removes the entry.                                  |
-| `CancelledTokenStopsEveryOperationAsync`                                         | Fact | Cancelled token stops every operation.                                                 |
+| Test                                                                                      | Kind | Verifies                                                                                          |
+|-------------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------|
+| `PutThenGetRoundTripsPackedDoublesBitExactlyAsync`                                        | Fact | Put then get round trips packed doubles bit exactly.                                              |
+| `ForeignTenantKeyLooksLikeNotFoundAsync`                                                  | Fact | Foreign tenant key looks like not found.                                                          |
+| `ExpiredEntryLooksLikeNotFoundAndIsLogicallyDeletedByCleanupAsync`                        | Fact | Expired entry looks like not found and is logically deleted by cleanup, its stored table emptied. |
+| `TenantCleanupLeavesOtherTenantsExpiredRowsAndAllTenantsCleanupLogicallyDeletesThemAsync` | Fact | Tenant cleanup leaves other tenants expired rows and all tenants cleanup logically deletes them.  |
+| `CleanupNeverRemovesLiveEntriesAsync`                                                     | Fact | Cleanup never removes live entries.                                                               |
+| `TtlComesFromLimitsAndCanBeOverriddenPerEntryAsync`                                       | Fact | Ttl comes from limits and can be overridden per entry.                                            |
+| `ShortRealTtlExpiresAsync`                                                                | Fact | Short real ttl expires.                                                                           |
+| `EntryLargerThanTheEntryLimitIsRejectedAndNothingIsStoredAsync`                           | Fact | Entry larger than the entry limit is rejected and nothing is stored.                              |
+| `EntryAtTheEntryLimitIsAcceptedAsync`                                                     | Fact | Entry at the entry limit is accepted.                                                             |
+| `TenantTotalLimitIsEnforcedPerTenantAndIgnoresExpiredEntriesAsync`                        | Fact | Tenant total limit is enforced per tenant and ignores expired entries.                            |
+| `ShapeMustMatchTheDataLengthAsync`                                                        | Fact | Shape must match the data length.                                                                 |
+| `NonPositiveTtlIsRejectedAsync`                                                           | Fact | Non positive ttl is rejected.                                                                     |
+| `MetadataOmitsTheDataAndDeleteRemovesTheEntryAsync`                                       | Fact | Metadata omits the data and delete removes the entry.                                             |
+| `CancelledTokenStopsEveryOperationAsync`                                                  | Fact | Cancelled token stops every operation.                                                            |
 
 ### AdvancedAnalyticsCacheSettingsTests
 
@@ -617,23 +617,23 @@ Category: Service. Collection: Database.
 `Jube.Test.AdvancedAnalytics.Service.AskJoobyAnalyticsInstanceActiveSwitchTests` — 15 tests. Category: Service.
 Collection: Database.
 
-| Test                                                                                 | Kind   | Verifies                                                                                     |
-|--------------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------|
-| `SwitchingOnAndOffRoundTripsBumpsTheVersionAndChangesNothingElseAsync`               | Fact   | Switching on and off round trips bumps the version and changes nothing else.                 |
-| `ListAndGetReturnTheActiveFlagAsync`                                                 | Fact   | List and get return the active flag.                                                         |
-| `RepeatingTheSameStateChangesNothingAndPublishesNoEventAsync`                        | Fact   | Repeating the same state changes nothing and publishes no event.                             |
-| `ASwitchPublishesOneUpdatedInstanceEventLikeAllocationDoesAsync`                     | Fact   | A switch publishes one updated instance event like allocation does.                          |
-| `ASwitchWritesAnAuditLineNamingTheActorAndTheStateAsync`                             | Fact   | A switch writes an audit line naming the actor and the state.                                |
-| `SwitchingAnUnallocatedInstanceOnIsRefusedWithAValidationErrorButOffIsHarmlessAsync` | Fact   | Switching an unallocated instance on is refused with a validation error but off is harmless. |
-| `PermissionFortyEightAloneCannotSwitchAndFortySevenAloneCanAsync`                    | Fact   | Permission forty eight alone cannot switch and forty seven alone can.                        |
-| `TheUpdateOperationTheLlmUsesStillNeedsFortySevenToChangeActiveAsync`                | Fact   | The update operation the llm uses still needs forty seven to change active.                  |
-| `AnotherTenantCannotSwitchAnInstanceAndSeesItAsNotFoundAsync`                        | Fact   | Another tenant cannot switch an instance and sees it as not found.                           |
-| `AnInvalidIdIsNotFoundAsync`                                                         | Theory | An invalid id is not found.                                                                  |
-| `ASwitchedOffInstanceCanStillBeDeletedAndADeletedOneCannotBeSwitchedAsync`           | Fact   | A switched off instance can still be deleted and a deleted one cannot be switched.           |
-| `TheOperationIsNotAnLlmToolAndCarriesItsDescriptionAndPermissionFortySeven` | Fact | The active switch is not an agent tool (a person must make it) and carries its description and permission forty seven. |
-| `SwitchingOffUnloadsTheModelOnTheNextSyncAndSwitchingOnLoadsItAgainAsync`            | Fact   | Switching off unloads the model on the next sync and switching on loads it again.            |
-| `ThePipelineStageWritesNothingForASwitchedOffInstanceAndScoresOnceItIsOnAsync`       | Fact   | The pipeline stage writes nothing for a switched off instance and scores once it is on.      |
-| `ARecallHeldAcrossASwitchOffAndSyncStillCompletesAndNewLookupsFailClearlyAsync`      | Fact   | A recall held across a switch off and sync still completes and new lookups fail clearly.     |
+| Test                                                                                 | Kind   | Verifies                                                                                                               |
+|--------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------------|
+| `SwitchingOnAndOffRoundTripsBumpsTheVersionAndChangesNothingElseAsync`               | Fact   | Switching on and off round trips bumps the version and changes nothing else.                                           |
+| `ListAndGetReturnTheActiveFlagAsync`                                                 | Fact   | List and get return the active flag.                                                                                   |
+| `RepeatingTheSameStateChangesNothingAndPublishesNoEventAsync`                        | Fact   | Repeating the same state changes nothing and publishes no event.                                                       |
+| `ASwitchPublishesOneUpdatedInstanceEventLikeAllocationDoesAsync`                     | Fact   | A switch publishes one updated instance event like allocation does.                                                    |
+| `ASwitchWritesAnAuditLineNamingTheActorAndTheStateAsync`                             | Fact   | A switch writes an audit line naming the actor and the state.                                                          |
+| `SwitchingAnUnallocatedInstanceOnIsRefusedWithAValidationErrorButOffIsHarmlessAsync` | Fact   | Switching an unallocated instance on is refused with a validation error but off is harmless.                           |
+| `PermissionFortyEightAloneCannotSwitchAndFortySevenAloneCanAsync`                    | Fact   | Permission forty eight alone cannot switch and forty seven alone can.                                                  |
+| `TheUpdateOperationTheLlmUsesStillNeedsFortySevenToChangeActiveAsync`                | Fact   | The update operation the llm uses still needs forty seven to change active.                                            |
+| `AnotherTenantCannotSwitchAnInstanceAndSeesItAsNotFoundAsync`                        | Fact   | Another tenant cannot switch an instance and sees it as not found.                                                     |
+| `AnInvalidIdIsNotFoundAsync`                                                         | Theory | An invalid id is not found.                                                                                            |
+| `ASwitchedOffInstanceCanStillBeDeletedAndADeletedOneCannotBeSwitchedAsync`           | Fact   | A switched off instance can still be deleted and a deleted one cannot be switched.                                     |
+| `TheOperationIsNotAnLlmToolAndCarriesItsDescriptionAndPermissionFortySeven`          | Fact   | The active switch is not an agent tool (a person must make it) and carries its description and permission forty seven. |
+| `SwitchingOffUnloadsTheModelOnTheNextSyncAndSwitchingOnLoadsItAgainAsync`            | Fact   | Switching off unloads the model on the next sync and switching on loads it again.                                      |
+| `ThePipelineStageWritesNothingForASwitchedOffInstanceAndScoresOnceItIsOnAsync`       | Fact   | The pipeline stage writes nothing for a switched off instance and scores once it is on.                                |
+| `ARecallHeldAcrossASwitchOffAndSyncStillCompletesAndNewLookupsFailClearlyAsync`      | Fact   | A recall held across a switch off and sync still completes and new lookups fail clearly.                               |
 
 ### AskJoobyAnalyticsInstanceServiceTests
 
@@ -665,7 +665,7 @@ Database.
 | `EachCallEmitsASpanADurationMeasurementAndOneAuditLineAsync`                      | Fact | Each call emits a span a duration measurement and one audit line.                     |
 | `ReadsAndFailuresPublishNoChangeEventAsync`                                       | Fact | Reads and failures publish no change event.                                           |
 | `PreCancelledTokenThrowsOperationCanceledAsync`                                   | Fact | Pre cancelled token throws operation canceled.                                        |
-| `ChangingTheMonitoringThresholdNeedsThePromotePermissionAndMustBeFiniteAsync` | Fact | Changing the monitoring threshold needs the promote permission and a finite number. |
+| `ChangingTheMonitoringThresholdNeedsThePromotePermissionAndMustBeFiniteAsync`     | Fact | Changing the monitoring threshold needs the promote permission and a finite number.   |
 
 ### AdvancedAnalyticsIsolationForestAnomalyTrainingServiceTests
 
@@ -765,16 +765,16 @@ Service. Collection: Database.
 
 `Jube.Test.AdvancedAnalytics.Service.AskJoobyAnalyticsModelMapperTests` — 8 tests. Category: Unit.
 
-| Test                                                                           | Kind   | Verifies                                                                                 |
-|--------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------|
-| `ReadEvidence_ReturnsNullForMissingOrUnusableJson`                             | Theory | Read evidence returns null for missing or unusable json.                                 |
-| `ReadEvidenceReturnsTheLogisticEvidenceForALogisticKind`                       | Fact   | Read evidence returns the logistic evidence for a logistic kind.                         |
-| `ReadEvidenceSaysNothingRatherThanOverreachForAnUnknownKind`                   | Fact   | Read evidence says nothing rather than overreach for an unknown kind.                    |
-| `ToPromotionEvidenceDispatchesLogisticEvidenceToTheLogisticDto`                | Fact   | To promotion evidence dispatches logistic evidence to the logistic dto.                  |
-| `TransformedVariableCountLabel_ReturnsNullWhenThereIsNothingUsableToCount`     | Theory | Transformed variable count label returns null when there is nothing usable to count.     |
-| `TransformedVariableCountLabelCountsOnlyRowsWithATransformationOtherThanNone`  | Fact   | Transformed variable count label counts only rows with a transformation other than none. |
-| `TransformedVariableCountLabelTreatsAnAbsentTransformationIdPropertyAsNone`    | Fact   | Transformed variable count label treats an absent transformation id property as none.    |
-| `TransformedVariableCountLabelAllVariablesTransformedIsReportedInFull`         | Fact   | Transformed variable count label all variables transformed is reported in full.          |
+| Test                                                                          | Kind   | Verifies                                                                                 |
+|-------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------|
+| `ReadEvidence_ReturnsNullForMissingOrUnusableJson`                            | Theory | Read evidence returns null for missing or unusable json.                                 |
+| `ReadEvidenceReturnsTheLogisticEvidenceForALogisticKind`                      | Fact   | Read evidence returns the logistic evidence for a logistic kind.                         |
+| `ReadEvidenceSaysNothingRatherThanOverreachForAnUnknownKind`                  | Fact   | Read evidence says nothing rather than overreach for an unknown kind.                    |
+| `ToPromotionEvidenceDispatchesLogisticEvidenceToTheLogisticDto`               | Fact   | To promotion evidence dispatches logistic evidence to the logistic dto.                  |
+| `TransformedVariableCountLabel_ReturnsNullWhenThereIsNothingUsableToCount`    | Theory | Transformed variable count label returns null when there is nothing usable to count.     |
+| `TransformedVariableCountLabelCountsOnlyRowsWithATransformationOtherThanNone` | Fact   | Transformed variable count label counts only rows with a transformation other than none. |
+| `TransformedVariableCountLabelTreatsAnAbsentTransformationIdPropertyAsNone`   | Fact   | Transformed variable count label treats an absent transformation id property as none.    |
+| `TransformedVariableCountLabelAllVariablesTransformedIsReportedInFull`        | Fact   | Transformed variable count label all variables transformed is reported in full.          |
 
 ### AskJoobyAnalyticsModelServiceTests
 
@@ -1054,7 +1054,7 @@ Database.
 | `StatusToolReadsTheRunStatusAsync`                                | Fact   | Status tool reads the run status.                                             |
 | `CancelToolCancelsTheRunAsync`                                    | Fact   | Cancel tool cancels the run.                                                  |
 | `ResultToolReadsTheResultAsync`                                   | Fact   | Result tool reads the result.                                                 |
-| `TheResultToolWaitsForTheRunBeforeReadingItAndSaysSoAsync` | Fact | The result tool waits for the run before reading it and says so. |
+| `TheResultToolWaitsForTheRunBeforeReadingItAndSaysSoAsync`        | Fact   | The result tool waits for the run before reading it and says so.              |
 
 ### AdvancedAnalyticsTrainingToolEndToEndTests
 
@@ -1071,35 +1071,35 @@ Collection: Database.
 `Jube.Test.AdvancedAnalytics.Worker.AdvancedAnalyticsTrainingWorkerTests` — 30 tests. Category: Service. Collection:
 Database.
 
-| Test                                                                              | Kind | Verifies                                                                                  |
-|-----------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------|
-| `TheWorkerTrainsAnInlineRunEndToEndAndRecordsWhatTheSynchronousPathRecordsAsync`  | Fact | The worker trains an inline run end to end and records what the synchronous path records. |
-| `TheWorkerAndTheSynchronousPathProduceIdenticalModelsForTheSameSeedAsync`         | Fact | The worker and the synchronous path produce identical models for the same seed.           |
-| `ACachePointerRunTrainsIdenticallyToTheInlineRunAsync`                            | Fact | A cache pointer run trains identically to the inline run.                                 |
-| `AnExpiredCachePointerFailsTheRunClearlyAndStoresNoModelAsync`                    | Fact | An expired cache pointer fails the run clearly and stores no model.                       |
-| `ADatasetInputRunReportsNotSupportedAndStoresNoModelAsync`                        | Fact | A dataset input run reports not supported and stores no model.                            |
-| `ARunWithNoUsableArgumentsFailsAndTheWorkerCarriesOnAsync`                        | Fact | A run with no usable arguments fails and the worker carries on.                           |
-| `AFailedRunRecordsTheErrorAndStoresNoModelAsync`                                  | Fact | A failed run records the error and stores no model.                                       |
-| `AnUnexpectedTrainerExceptionFailsTheRunGenericallyAndTheNextRunStillTrainsAsync` | Fact | An unexpected trainer exception fails the run generically and the next run still trains.  |
-| `CancellingAPendingRunCancelsItAtOnceAndTheWorkerNeverPicksItUpAsync`             | Fact | Cancelling a pending run cancels it at once and the worker never picks it up.             |
-| `StoppingByGuidBehavesLikeCancellingByIdAsync`                                    | Fact | Stopping by guid behaves like cancelling by id.                                           |
-| `CancellingARunningRunStopsTheTrainerAndStoresNoModelAsync`                       | Fact | Cancelling a running run stops the trainer and stores no model.                           |
-| `ARunOverTheMaximumDurationIsCancelledAndFailedWithAClearReasonAsync`             | Fact | A run over the maximum duration is cancelled and failed with a clear reason.              |
-| `ARunningRunKeepsItsHeartbeatFreshAsync`                                          | Fact | A running run keeps its heartbeat fresh.                                                  |
-| `ShuttingDownCancelsTheRunningRunAndStoresNoModelAsync`                           | Fact | Shutting down cancels the running run and stores no model.                                |
-| `ARunRecoveredAsStaleWhileItsWorkerIsAliveNeverStoresAModelAsync`                 | Fact | A run recovered as stale while its worker is alive never stores a model.                  |
-| `StaleRunningRunsAreRecoveredAtStartAndOnlyBatchRunsWithAnOldHeartbeatAsync`      | Fact | Stale running runs are recovered at start and only batch runs with an old heartbeat.      |
-| `StaleRecoveryUsesTheInjectedClockAsync`                                          | Fact | Stale recovery uses the injected clock.                                                   |
-| `TheLoopSurvivesDatabaseErrorsBacksOffAndThenTrainsTheRunAsync`                   | Fact | The loop survives database errors backs off and then trains the run.                      |
-| `TheBackOffGrowsAfterErrorsAndIsCapped`                                           | Fact | The back off grows after errors and is capped.                                            |
-| `TheGlobalConcurrencyCapHoldsSecondRunsBackUntilASlotFreesAsync`                  | Fact | The global concurrency cap holds second runs back until a slot frees.                     |
-| `OneTenantCannotExceedItsConcurrencyCapWhileAnotherTenantStillGetsServedAsync`    | Fact | One tenant cannot exceed its concurrency cap while another tenant still gets served.      |
-| `PickupIsOldestFirstWithinATenantAndRoundRobinAcrossTenantsAsync`                 | Fact | Pickup is oldest first within a tenant and round robin across tenants.                    |
-| `ATenantWithAHugeBacklogCannotStarveAnotherTenantAsync`                           | Fact | A tenant with a huge backlog cannot starve another tenant.                                |
-| `ManyConcurrentClaimersClaimEveryRunExactlyOnceAsync`                             | Fact | Many concurrent claimers claim every run exactly once.                                    |
-| `ConcurrentClaimersNeverExceedTheTenantCapAsync`                                  | Fact | Concurrent claimers never exceed the tenant cap.                                          |
-| `TheClaimStampsTheRunAsRunningWithAStartAHeartbeatAndTheClaimingNodeAsync`        | Fact | The claim stamps the run as running with a start a heartbeat and the claiming node.       |
-| `OnlineRunsAndDeletedRunsAreNeverClaimedAsync`                                    | Fact | Online runs and deleted runs are never claimed.                                           |
-| `TwoWorkersOnTheSameQueueNeverRunTheSameRunTwiceAsync`                            | Fact | Two workers on the same queue never run the same run twice.                               |
-| `TwoIndependentNodesRunningTheLoopBothMakeProgressAndNeverShareARunAsync`         | Fact | Two independent nodes running the loop both make progress and never share a run.          |
+| Test                                                                                         | Kind | Verifies                                                                                                 |
+|----------------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------|
+| `TheWorkerTrainsAnInlineRunEndToEndAndRecordsWhatTheSynchronousPathRecordsAsync`             | Fact | The worker trains an inline run end to end and records what the synchronous path records.                |
+| `TheWorkerAndTheSynchronousPathProduceIdenticalModelsForTheSameSeedAsync`                    | Fact | The worker and the synchronous path produce identical models for the same seed.                          |
+| `ACachePointerRunTrainsIdenticallyToTheInlineRunAsync`                                       | Fact | A cache pointer run trains identically to the inline run.                                                |
+| `AnExpiredCachePointerFailsTheRunClearlyAndStoresNoModelAsync`                               | Fact | An expired cache pointer fails the run clearly and stores no model.                                      |
+| `ADatasetInputRunReportsNotSupportedAndStoresNoModelAsync`                                   | Fact | A dataset input run reports not supported and stores no model.                                           |
+| `ARunWithNoUsableArgumentsFailsAndTheWorkerCarriesOnAsync`                                   | Fact | A run with no usable arguments fails and the worker carries on.                                          |
+| `AFailedRunRecordsTheErrorAndStoresNoModelAsync`                                             | Fact | A failed run records the error and stores no model.                                                      |
+| `AnUnexpectedTrainerExceptionFailsTheRunGenericallyAndTheNextRunStillTrainsAsync`            | Fact | An unexpected trainer exception fails the run generically and the next run still trains.                 |
+| `CancellingAPendingRunCancelsItAtOnceAndTheWorkerNeverPicksItUpAsync`                        | Fact | Cancelling a pending run cancels it at once and the worker never picks it up.                            |
+| `StoppingByGuidBehavesLikeCancellingByIdAsync`                                               | Fact | Stopping by guid behaves like cancelling by id.                                                          |
+| `CancellingARunningRunStopsTheTrainerAndStoresNoModelAsync`                                  | Fact | Cancelling a running run stops the trainer and stores no model.                                          |
+| `ARunOverTheMaximumDurationIsCancelledAndFailedWithAClearReasonAsync`                        | Fact | A run over the maximum duration is cancelled and failed with a clear reason.                             |
+| `ARunningRunKeepsItsHeartbeatFreshAsync`                                                     | Fact | A running run keeps its heartbeat fresh.                                                                 |
+| `ShuttingDownCancelsTheRunningRunAndStoresNoModelAsync`                                      | Fact | Shutting down cancels the running run and stores no model.                                               |
+| `ARunRecoveredAsStaleWhileItsWorkerIsAliveNeverStoresAModelAsync`                            | Fact | A run recovered as stale while its worker is alive never stores a model.                                 |
+| `StaleRunningRunsAreRecoveredAtStartAndOnlyBatchRunsWithAnOldHeartbeatAsync`                 | Fact | Stale running runs are recovered at start and only batch runs with an old heartbeat.                     |
+| `StaleRecoveryUsesTheInjectedClockAsync`                                                     | Fact | Stale recovery uses the injected clock.                                                                  |
+| `TheLoopSurvivesDatabaseErrorsBacksOffAndThenTrainsTheRunAsync`                              | Fact | The loop survives database errors backs off and then trains the run.                                     |
+| `TheBackOffGrowsAfterErrorsAndIsCapped`                                                      | Fact | The back off grows after errors and is capped.                                                           |
+| `TheGlobalConcurrencyCapHoldsSecondRunsBackUntilASlotFreesAsync`                             | Fact | The global concurrency cap holds second runs back until a slot frees.                                    |
+| `OneTenantCannotExceedItsConcurrencyCapWhileAnotherTenantStillGetsServedAsync`               | Fact | One tenant cannot exceed its concurrency cap while another tenant still gets served.                     |
+| `PickupIsOldestFirstWithinATenantAndRoundRobinAcrossTenantsAsync`                            | Fact | Pickup is oldest first within a tenant and round robin across tenants.                                   |
+| `ATenantWithAHugeBacklogCannotStarveAnotherTenantAsync`                                      | Fact | A tenant with a huge backlog cannot starve another tenant.                                               |
+| `ManyConcurrentClaimersClaimEveryRunExactlyOnceAsync`                                        | Fact | Many concurrent claimers claim every run exactly once.                                                   |
+| `ConcurrentClaimersNeverExceedTheTenantCapAsync`                                             | Fact | Concurrent claimers never exceed the tenant cap.                                                         |
+| `TheClaimStampsTheRunAsRunningWithAStartAHeartbeatAndTheClaimingNodeAsync`                   | Fact | The claim stamps the run as running with a start a heartbeat and the claiming node.                      |
+| `OnlineRunsAndDeletedRunsAreNeverClaimedAsync`                                               | Fact | Online runs and deleted runs are never claimed.                                                          |
+| `TwoWorkersOnTheSameQueueNeverRunTheSameRunTwiceAsync`                                       | Fact | Two workers on the same queue never run the same run twice.                                              |
+| `TwoIndependentNodesRunningTheLoopBothMakeProgressAndNeverShareARunAsync`                    | Fact | Two independent nodes running the loop both make progress and never share a run.                         |
 | `AShutdownThatBeginsAsARunIsClaimedNeverLeavesTheWorkerWaitingOrFailingTheDisposedGateAsync` | Fact | A shutdown that begins as a run is claimed never leaves the worker waiting or failing the disposed gate. |

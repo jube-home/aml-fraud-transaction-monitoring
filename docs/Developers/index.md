@@ -13,7 +13,7 @@ How the platform is built, for the person who validates it or extends it.
 * [Extensions and helpers agent tools](ServiceLayer/Extensions/index.md)
 * [Validation patterns](SoftwareValidations/index.md)
 * [Vue protocols](VueProtocols/index.md)
-  * [Client service worker](VueProtocols/ClientServiceWorker/index.md)
+    * [Client service worker](VueProtocols/ClientServiceWorker/index.md)
 * [Enterprise application patterns](DesignPatterns/index.md)
 * [Supply chain assurance](SupplyChain/index.md)
 * [Testing](Testing/index.md)

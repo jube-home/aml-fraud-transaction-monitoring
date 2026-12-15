@@ -379,7 +379,8 @@ depend on one other predictor, with that single-parent structure discovered auto
 maximum-spanning-tree search over the predictors' class-conditional mutual information, rather than assumed independent.
 It was purpose-built for `AdvancedAnalytics` specifically because neither the vendored nor the pinned-upstream
 Accord.NET had any Bayesian-network code at all — see the "Owner additions" and "Bayesian classifier research" sections
-of `docs/AnalyticalMethodology/Reference/ModelCatalogue.md`, which also records why a fully general Bayesian network with unrestricted
+of `docs/AnalyticalMethodology/Reference/ModelCatalogue.md`, which also records why a fully general Bayesian network
+with unrestricted
 structure search was deliberately dropped in favour of TAN (plus the researched-but-not-yet-built KDB, AODE and
 hidden-naive-Bayes family). This procedure's Laplace-smoothed naive Bayesian network is, in that sense, TAN's direct
 conceptual ancestor. [Bayesian Analysis with bnlearn](BayesianAnalysisWithBnlearn.md) goes much further into that

@@ -127,8 +127,8 @@ the error mean square), `RandomEffects` (both factors tested against the interac
 `FactorAFixedFactorBRandom` (the mixed model); the tool deliberately remaps the underlying library's own, swapped,
 enum values onto these textbook-correct labels (documented as a correctness fix on the family's conceptual page).
 It returns a dedicated `HypothesisTwoWayAnovaResult` with an F statistic, p-value and partial eta squared for
-factor A, factor B and the interaction separately, plus level counts and the replicate count; an unbalanced design
-(any cell with a different replicate count from cell [0,0]) is rejected with the offending combination named.
+factor A, factor B and the interaction separately, plus level counts and the replicate count; an unbalanced design (any
+cell with a different replicate count from cell [0,0]) is rejected with the offending combination named.
 
 **`GrubbsOutlierTest`** tests for a single outlier in a sample (at least 3 values, some spread) assumed normal.
 `side` chooses `Either` (default, tests whichever extreme is more extreme), `Maximum` or `Minimum`. Statistic G is
@@ -218,8 +218,8 @@ from the sample count, with sparse bins merged; degrees of freedom are bins minu
 Kolmogorov-Smirnov and Anderson-Darling tests for continuous data but is the classic choice for binned checks, and
 again the reference parameters must be fixed in advance, not fitted from the same sample.
 
-**`KruskalWallisTest`** is the non-parametric counterpart to `OneWayAnova`: all values across the supplied groups
-(at least 2 groups, at least 1 value each) are ranked together and statistic H, with a tie correction, is compared
+**`KruskalWallisTest`** is the non-parametric counterpart to `OneWayAnova`: all values across the supplied groups (at
+least 2 groups, at least 1 value each) are ranked together and statistic H, with a tie correction, is compared
 with chi-square at groups-1 degrees of freedom; the library has no native Kruskal-Wallis test, so H is computed
 directly from ranks and tie-corrected by the tool (another documented correctness item). `EffectSize` is epsilon
 squared, H/(N-1); a group with fewer than 5 values triggers a warning that the chi-square approximation is rough,
@@ -245,8 +245,8 @@ tiny or lopsided tables where the chi-square approximation fails. Statistic is t
 a warning). The two-sided p-value sums every table arrangement no more likely than the one observed.
 
 **`McNemarTest`** tests paired binary outcomes from a 2x2 `table` [[both yes, first yes only], [second yes only,
-both no]], using only the discordant cells b and c: statistic (b-c)^2/(b+c), or the Yates-corrected
-(|b-c|-0.5)^2/(b+c) when `yatesCorrection` is true, at 1 degree of freedom. No discordant pairs at all (b+c=0) is
+both no]], using only the discordant cells b and c: statistic (b-c)^2/(b+c), or the Yates-corrected (|b-c|-0.5)^2/(b+c)
+when `yatesCorrection` is true, at 1 degree of freedom. No discordant pairs at all (b+c=0) is
 rejected as undefined; fewer than 25 discordant pairs triggers a warning recommending the exact
 `BinomialExactTest` on b out of b+c against probability 0.5 instead.
 
@@ -266,8 +266,8 @@ singular and is rejected.
 the same table shape and degrees of freedom, using a statistic that is asymptotically more powerful.
 
 **`CohensKappaTest`** measures and tests agreement between two raters classifying the same cases into the same
-categories (a square `table` of at least 2x2), correcting for chance agreement. `EstimatedValue` is Cohen's kappa
-(1 perfect, 0 chance-level, negative worse than chance); with `hypothesizedKappa` left at its default 0 the
+categories (a square `table` of at least 2x2), correcting for chance agreement. `EstimatedValue` is Cohen's kappa (1
+perfect, 0 chance-level, negative worse than chance); with `hypothesizedKappa` left at its default 0 the
 p-value uses the standard error under no agreement, otherwise the general standard error is used, and the default
 tail is `Greater` (testing for agreement above the hypothesised value) rather than two-sided. The detail text
 names the Landis-Koch band (slight, fair, moderate, substantial, almost perfect); a table where either rater used

@@ -29,14 +29,17 @@ guide's citations already use (`CentralTendencyTools`, `QuantileRankAndFrequency
 
 ## Already documented elsewhere
 
-- **Mean**, **Median** and **MinimumMaximumRange** (`CentralTendencyTools`) — [Summary Statistics](../../SummaryStatistics.md),
+- **Mean**, **Median** and **MinimumMaximumRange**
+  (`CentralTendencyTools`) — [Summary Statistics](../../SummaryStatistics.md),
   Procedures 2 and 4.
-- **FiveNumberSummary** (`QuantileRankAndFrequencyTools`) — [Summary Statistics](../../SummaryStatistics.md), Procedure 3.
+- **FiveNumberSummary** (`QuantileRankAndFrequencyTools`) — [Summary Statistics](../../SummaryStatistics.md),
+  Procedure 3.
 - **FrequencyTableOfCategories** (`QuantileRankAndFrequencyTools`) — [Charting](../../Charting.md), the `table()`
   equivalent.
 - **Variance**, **StandardDeviation**, **InterquartileRange**, **Skewness**, **ExcessKurtosis** and **Kurtosis**
   (`SpreadAndShapeTools`) — [Summary Statistics](../../SummaryStatistics.md), Procedures 3, 7 and 10.
-- **DescribeColumn**, **SummariseColumns** and **ZScores** (`TableAndTransformTools`) — [Summary Statistics](../../SummaryStatistics.md),
+- **DescribeColumn**, **SummariseColumns** and **ZScores**
+  (`TableAndTransformTools`) — [Summary Statistics](../../SummaryStatistics.md),
   Procedures 7 and 8, and [Monte Carlo Simulation](../../PrescriptiveAnalytics/MonteCarloSimulation.md).
 
 A convention shared by almost every tool below: a `bool ignoreMissing` parameter (default `false` unless stated
@@ -150,8 +153,9 @@ order; **Percentiles** is the same thing expressed as percent levels from 0 to 1
 rather than 0-to-1 probabilities.
 
 **EqualProbabilityCutPoints** returns the `parts - 1` interior cut points that divide the data into `parts` (2 to
+
 1000) equal-sized groups — 4 for quartiles, 10 for deciles, 100 for percentiles — together with the matching
-probabilities, for binning a variable into equal-frequency bands.
+      probabilities, for binning a variable into equal-frequency bands.
 
 **InterpercentileRange** is the distance between two arbitrary percentiles, such as the 10th-to-90th range, which
 ignores the most extreme tails while remaining a flexible, outlier-resistant spread measure; `lowerPercent` must be
@@ -242,8 +246,8 @@ clustered), below 1 under-dispersed (unusually regular). It is undefined when th
 standard deviation, though still less robust than the median-based measure below.
 
 **MedianAbsoluteDeviation** (MAD) is the median of the absolute distances from the median itself, a spread measure
-robust enough that up to half the data can be contaminated without destroying it. With `scaleToNormal` true
-(default) the raw MAD is multiplied by 1.4826 so it estimates the standard deviation under normality; false returns
+robust enough that up to half the data can be contaminated without destroying it. With `scaleToNormal` true (default)
+the raw MAD is multiplied by 1.4826 so it estimates the standard deviation under normality; false returns
 the raw value. A result of exactly 0 means more than half the values are identical.
 
 **QuartileCoefficientOfDispersion** is `(Q3 - Q1) / (Q3 + Q1)`, a robust unit-free relative-spread measure analogous
@@ -310,8 +314,8 @@ single headline figure is all that is wanted, with the identical input constrain
 
 ## Table-wide summaries, correlation and transforms (TableAndTransformTools)
 
-**DescribeTable** is the one-call overview of an entire numeric table before deeper analysis: a per-column summary
-(the same shape `SummariseColumns` returns), a missing-value profile, the strongest pairwise correlations (computed
+**DescribeTable** is the one-call overview of an entire numeric table before deeper analysis: a per-column summary (the
+same shape `SummariseColumns` returns), a missing-value profile, the strongest pairwise correlations (computed
 on rows complete in each pair, listed only when the absolute correlation is at least 0.5, up to 10 pairs), and lists
 of constant columns, skewed columns (absolute skewness above 1), columns with IQR-fence outliers and columns with any
 missing values. Use it to orient on a new dataset before choosing a deeper analysis.
@@ -390,11 +394,12 @@ it, keeping every observation in the series while limiting the influence of outl
 `Centre`/`Scale` in the result hold the lower and upper cap values actually used.
 
 **FlagOutliersByZScore** flags values whose z-score `(value - mean) / standard deviation` exceeds `threshold` (default
+
 3) in either direction — simple and widely understood, but the mean and standard deviation it is built on are
-themselves distorted by the very outliers being sought, so `FlagOutliersByMedianAbsoluteDeviation` is preferred on
-small or heavy-tailed data. It returns `IsOutlier` per value in original order, the outlier indices and values, each
-value's own z-score in `Scores`, and the `LowerBound`/`UpperBound` value limits implied by the threshold; `NaN`
-values are never flagged.
+   themselves distorted by the very outliers being sought, so `FlagOutliersByMedianAbsoluteDeviation` is preferred on
+   small or heavy-tailed data. It returns `IsOutlier` per value in original order, the outlier indices and values, each
+   value's own z-score in `Scores`, and the `LowerBound`/`UpperBound` value limits implied by the threshold; `NaN`
+   values are never flagged.
 
 **FlagOutliersByIqrFence** flags values outside Tukey's fences — below `Q1 - k*IQR` or above `Q3 + k*IQR`, with the
 multiplier `fenceMultiplier` (default 1.5 for ordinary outliers, 3 for extreme ones, the classic box-plot rule).

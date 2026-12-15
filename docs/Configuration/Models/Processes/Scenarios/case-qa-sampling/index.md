@@ -10,37 +10,51 @@ grand_parent: Processes
 
 ## What this teaches
 
-Quality assurance as a process. A supervisor scores a sampled case; a failure sends it back to the analyst and a pass with coaching records what was said.
+Quality assurance as a process. A supervisor scores a sampled case; a failure sends it back to the analyst and a pass
+with coaching records what was said.
 
 ## The demonstration data
 
-Case key: `PRC-QA-1`. `PRC-QA-1`, an open case in *Supervisor Review*, with a *Sample a case for quality* instance running at *Score the case*, due in three working days.
+Case key: `PRC-QA-1`. `PRC-QA-1`, an open case in *Supervisor Review*, with a *Sample a case for quality* instance
+running at *Score the case*, due in three working days.
 
-The demonstration data holds all of this in every tenant that has the demonstration model, and editing or deleting an item is never undone. The processes are installed approved and run as the Administrator account, so their automatic steps work when the process engine is on, which it is in the Docker quickstart. The *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, have the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role, so that every walkthrough can be followed by the person it names.
+The demonstration data holds all of this in every tenant that has the demonstration model, and editing or deleting an
+item is never undone. The processes are installed approved and run as the Administrator account, so their automatic
+steps work when the process engine is on, which it is in the Docker quickstart. The *Process Supervisor* and *Process
+Analyst* roles, which the `Supervisor` and `Analyst` users hold, have the same access to the workflow, its statuses,
+actions, forms, macros, displays, filters and fields as the Administrator role, so that every walkthrough can be
+followed by the person it names.
 
 ## Who signs in
 
 - `Supervisor`
 - `Analyst`
 
-The demonstration users `Reviewer`, `Supervisor` and `Analyst` users have a password that nobody knows. Before signing in as one of them, sign in as `Administrator`, open Administration, then Platform, then Security, then Users, choose the user and choose Temporary password on the Sign-in tile; the one time password shown is the one to sign in with, and it must be changed at the first sign-in (see the [Analyst's guide](../../AnalystsGuide/index.md#trying-it-with-the-demonstration-data)).
+The demonstration users `Reviewer`, `Supervisor` and `Analyst` users have a password that nobody knows. Before signing
+in as one of them, sign in as `Administrator`, open Administration, then Platform, then Security, then Users, choose the
+user and choose Temporary password on the Sign-in tile; the one time password shown is the one to sign in with, and it
+must be changed at the first sign-in (see
+the [Analyst's guide](../../AnalystsGuide/index.md#trying-it-with-the-demonstration-data)).
 
 ## The steps
 
-This table is generated from the documentation inside the process diagram itself, so it always matches the diagram that runs.
+This table is generated from the documentation inside the process diagram itself, so it always matches the diagram that
+runs.
 
 <!-- steps:case-qa-sampling -->
-| Step | Kind | What happens |
-|------|------|--------------|
-| Case sampled | Start | A person starts it by hand on a case chosen for quality sampling. |
-| Read the case summary | Jube | Reads the summary of the case so the scorer sees what was decided and why. (jube.tool.CaseSummaryGet) |
-| Score the case | Person | Read the notes, the evidence and the decision. Choose Meets the standard, Pass with coaching, or Fails the standard, and say what was wrong for the last two. |
-| Score? | Choice | Decides from the score. A failure goes back for correction, coaching is recorded, and anything else passes. Arrows: Fails the standard to Correct the case; Pass with coaching to Record the coaching; Meets the standard to Meets the standard. |
-| Correct the case | Person | The case failed the standard. Correct what the scorer found wrong, record it in a case note and press Done. |
-| Record the coaching | Person | Talk the analyst through what could be better, record what you said in a case note and press Done. |
-| Meets the standard | End | The case meets the quality standard. |
-| Corrected | End | The case was corrected. |
-| Passed with coaching | End | The case passed and coaching was recorded for the analyst. |
+
+| Step                  | Kind   | What happens                                                                                                                                                                                                                                     |
+|-----------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Case sampled          | Start  | A person starts it by hand on a case chosen for quality sampling.                                                                                                                                                                                |
+| Read the case summary | Jube   | Reads the summary of the case so the scorer sees what was decided and why. (jube.tool.CaseSummaryGet)                                                                                                                                            |
+| Score the case        | Person | Read the notes, the evidence and the decision. Choose Meets the standard, Pass with coaching, or Fails the standard, and say what was wrong for the last two.                                                                                    |
+| Score?                | Choice | Decides from the score. A failure goes back for correction, coaching is recorded, and anything else passes. Arrows: Fails the standard to Correct the case; Pass with coaching to Record the coaching; Meets the standard to Meets the standard. |
+| Correct the case      | Person | The case failed the standard. Correct what the scorer found wrong, record it in a case note and press Done.                                                                                                                                      |
+| Record the coaching   | Person | Talk the analyst through what could be better, record what you said in a case note and press Done.                                                                                                                                               |
+| Meets the standard    | End    | The case meets the quality standard.                                                                                                                                                                                                             |
+| Corrected             | End    | The case was corrected.                                                                                                                                                                                                                          |
+| Passed with coaching  | End    | The case passed and coaching was recorded for the analyst.                                                                                                                                                                                       |
+
 <!-- /steps -->
 
 ## Walkthrough
@@ -49,7 +63,8 @@ This table is generated from the documentation inside the process diagram itself
 2. Open **Cases** and search by case key for `PRC-QA-1`, then open the case.
 3. In the **Next steps** card of **Decide**, choose the tile *Next step: Score the case*.
 4. Under **Outcome** choose *Fails the standard*, write the **Reason (required)** and press **Done**.
-5. Sign out and sign in as `Analyst`. In the **Next steps** card of **Decide**, choose the tile *Next step: Correct the case*.
+5. Sign out and sign in as `Analyst`. In the **Next steps** card of **Decide**, choose the tile *Next step: Correct the
+   case*.
 6. Press **Done**. The process ends as *Corrected*.
 
 {% comment %}SHOT id=scenario-case-qa-sampling-needs-action
@@ -62,11 +77,13 @@ This table is generated from the documentation inside the process diagram itself
 
 ![The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time](scenario-case-qa-sampling-needs-action.png)
 
-What you will see: *Pass with coaching* goes to *Record the coaching* and ends as *Passed with coaching*; *Meets the standard* ends as *Meets the standard*.
+What you will see: *Pass with coaching* goes to *Record the coaching* and ends as *Passed with coaching*; *Meets the
+standard* ends as *Meets the standard*.
 
 ## What to look at afterwards
 
-- **Process instances**: search for the case key and filter on the process *Sample a case for quality* to see the instance, its diagram with the path taken, who completed each step and the variables.
+- **Process instances**: search for the case key and filter on the process *Sample a case for quality* to see the
+  instance, its diagram with the path taken, who completed each step and the variables.
 
 {% comment %}SHOT id=scenario-case-qa-sampling-instances
      route=/administration/processes/instances
@@ -80,4 +97,6 @@ What you will see: *Pass with coaching* goes to *Record the coaching* and ends a
 
 ## How to reset
 
-Start the process again by hand from **Decide**, **Start a process** on the same case once the first instance has finished, or recreate the database volumes of the stack to return the demonstration case and instance to their first state.
+Start the process again by hand from **Decide**, **Start a process** on the same case once the first instance has
+finished, or recreate the database volumes of the stack to return the demonstration case and instance to their first
+state.

@@ -8,7 +8,8 @@ parent: Concepts
 
 # API and Ingestion
 
-How a transaction gets into a model and the answer gets back, over HTTP or a queue, and how the client and server agree a format.
+How a transaction gets into a model and the answer gets back, over HTTP or a queue, and how the client and server agree
+a format.
 
 * [HTTP API concepts](HTTPAPIConcepts/index.md)
 * [Getting transactions in](../Ingestion/index.md)

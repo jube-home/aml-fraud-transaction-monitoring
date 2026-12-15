@@ -1425,10 +1425,10 @@ dependency.
 
 `Jube.Test.Schema.Rendering.SchemaAreasTests` — 2 tests. Category: Unit.
 
-| Test                                                                 | Kind | Verifies                                                                 |
-|----------------------------------------------------------------------|------|--------------------------------------------------------------------------|
-| `ARelationMatchingNoPrefixBelongsToOtherAndDoesNotThrow`             | Fact | A relation matching no prefix belongs to other and does not throw.       |
-| `ARelationMatchingAPrefixBelongsToTheAreaThatOwnsIt`                 | Fact | A relation matching a prefix belongs to the area that owns it.           |
+| Test                                                     | Kind | Verifies                                                           |
+|----------------------------------------------------------|------|--------------------------------------------------------------------|
+| `ARelationMatchingNoPrefixBelongsToOtherAndDoesNotThrow` | Fact | A relation matching no prefix belongs to other and does not throw. |
+| `ARelationMatchingAPrefixBelongsToTheAreaThatOwnsIt`     | Fact | A relation matching a prefix belongs to the area that owns it.     |
 
 ### SchemaPageSetTests
 

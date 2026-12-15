@@ -222,7 +222,8 @@ same permutation can be applied to other parallel arrays by hand. NaN values are
 value by the sort, and up to 200,000 values are accepted. This tool, together with `SortValuesByKeys`, is also
 discussed as the closest AdvancedAnalytics primitive to a dataframe's `arrange()`/row-sort in
 [Data Frames vs. Accord Arrays](../../DataFramesVsAccordArrays.html#arrange---sort-the-whole-table-by-a-column)
-and [Loading, Shaping and Merging](../../LoadingShapingMerging.html#procedure-11-sorting-a-data-frame-with-the-arrange--function), which note that
+and [Loading, Shaping and Merging](../../LoadingShapingMerging.html#procedure-11-sorting-a-data-frame-with-the-arrange--function),
+which note that
 both tools operate on a single vector rather than a whole table: reordering a multi-column table by one column's
 sort order needs the caller to apply `OriginalIndices` to every other column itself, since no tool here takes a
 table plus a row-index permutation and returns the reordered table.
@@ -279,8 +280,8 @@ default `Forward`) selects which way, and `Inverse` undoes `Forward` exactly inc
 a Forward result's `Real`/`Imaginary` pair back through `Inverse` recovers the original signal. The worked example in
 the description — `Forward([1, 2, 3, 4])` gives `10, -2+2i, -2, -2-2i` — pins down the convention and scaling used.
 
-**NumericsDiscreteCosineTransform** computes the orthonormal type-II discrete cosine transform of a real sequence
-(up to 20,000 values), which concentrates energy from smooth signals into the first few coefficients (coefficient 0
+**NumericsDiscreteCosineTransform** computes the orthonormal type-II discrete cosine transform of a real sequence (up to
+20,000 values), which concentrates energy from smooth signals into the first few coefficients (coefficient 0
 is the scaled mean level) and underlies image and audio compression; `Inverse` undoes `Forward` exactly.
 
 **NumericsDiscreteSineTransform** computes the discrete sine transform of a real sequence (up to 20,000 values),
@@ -317,8 +318,8 @@ the tool for applying a linear map or computing fitted values from a design matr
 **MatrixTranspose** returns the transpose of an `m`-by-`n` matrix as an `n`-by-`m` matrix, for reshaping before a
 multiply whose dimensions would not otherwise line up.
 
-**MatrixElementwiseOperation** applies one of `Add`, `Subtract`, `Multiply` (the Hadamard, entrywise product,
-*not* matrix multiplication — `MatrixMultiply` is the tool for that), `Divide` or `Power` (each element of `a` raised
+**MatrixElementwiseOperation** applies one of `Add`, `Subtract`, `Multiply` (the Hadamard, entrywise product, *not*
+matrix multiplication — `MatrixMultiply` is the tool for that), `Divide` or `Power` (each element of `a` raised
 to the matching element of `b`) between two identically shaped matrices (default `Add`). Division by zero or a
 negative base with a fractional exponent produces NaN or infinity in that cell rather than throwing, which a caller
 inspecting the result should be aware of.
@@ -411,8 +412,8 @@ before feeding it to a stricter tool.
 matrix), or `Vandermonde` (needs a separate `nodes` array; row `i` is powers of `nodes[i]`, so the result has one row
 per node and `size` columns rather than being square). Size is capped at 300.
 
-**MatrixPower** raises a square matrix to a non-negative integer `power` (up to 1,000,000) by repeated squaring
-(binary exponentiation) rather than naive repeated multiplication, so very high powers are still cheap; power 0
+**MatrixPower** raises a square matrix to a non-negative integer `power` (up to 1,000,000) by repeated squaring (binary
+exponentiation) rather than naive repeated multiplication, so very high powers are still cheap; power 0
 returns the identity. Large powers of an unstable matrix (spectral radius above 1) overflow entries to infinity, and
 the description names Markov transition matrices and graph path counting as the typical uses.
 
@@ -532,8 +533,8 @@ simplex size — the description recommends roughly the scale of the expected so
 200,000 and wall-clock time at 20 seconds.
 
 **MinimiseWithSubplex** runs the Subplex method — Nelder-Mead applied repeatedly to rotating subspaces of the
-variables — which the description states is markedly better than plain Nelder-Mead once there are many variables
-(10 to 50), still without needing a gradient. Parameters and caps mirror `MinimiseWithNelderMead`.
+variables — which the description states is markedly better than plain Nelder-Mead once there are many variables (10 to
+50), still without needing a gradient. Parameters and caps mirror `MinimiseWithNelderMead`.
 
 **CompareUnconstrainedOptimisers** runs all five unconstrained methods (limited-memory BFGS, conjugate gradient,
 gradient descent, Nelder-Mead, Subplex) on the same built-in objective and `start` point (up to 20 variables, tighter
@@ -579,8 +580,8 @@ fewer data points than parameters. Because the underlying families are non-linea
 the starting guess; the description recommends trying several starts. `StandardErrors` gives the approximate
 standard error of each fitted parameter, and `RootMeanSquaredError` expresses the fit error in the same units as y.
 
-**SolveAssignmentProblemMunkres** solves the assignment problem — one row (worker) matched to at most one column
-(task) minimising (or, with `maximise` true, maximising) total cost — with the Hungarian/Munkres algorithm, after
+**SolveAssignmentProblemMunkres** solves the assignment problem — one row (worker) matched to at most one column (task)
+minimising (or, with `maximise` true, maximising) total cost — with the Hungarian/Munkres algorithm, after
 padding a non-square `costMatrix` to square with zero-cost dummy entries internally. `ColumnForRow[i]` is the task
 assigned to worker `i`, or `-1` for a worker left unassigned when there are more rows than columns (confirmed by the
 test suite: a 3-worker, 2-task matrix assigns only 2 and reports `-1` for the third); `TotalCost` sums only the real,
@@ -674,8 +675,8 @@ rejecting any value that is negative, non-integral, or exceeds the representable
 beyond where the factorial itself would not.
 
 **BinomialCoefficient** returns `n choose k` for each pair of whole numbers from two equal-length arrays (or its
-natural log when `logScale` is true, avoiding overflow for large `n`); `k > n` for a given pair returns exactly 0
-(or negative infinity in log scale) rather than throwing, and both `n` and `k` are capped at 1,000,000 with up to
+natural log when `logScale` is true, avoiding overflow for large `n`); `k > n` for a given pair returns exactly 0 (or
+negative infinity in log scale) rather than throwing, and both `n` and `k` are capped at 1,000,000 with up to
 200,000 pairs per call.
 
 **LogSumExp** computes `ln(sum(exp(v_i)))` in one numerically stable pass — the standard trick for adding
@@ -730,9 +731,10 @@ than calling the closed-form implementation, so a caller can observe how quickly
 give higher accuracy, and convergence is explicitly noted as slower for larger argument magnitudes.
 
 **BSplineBasisFunction** evaluates the centred cardinal B-spline basis function of a given integer `order` (0 to
+
 20) at each `x`: order 0 is a box function, order 1 a triangle, order 3 the familiar cubic B-spline; the function is
-exactly zero outside `(-(order+1)/2, (order+1)/2)`. Used to build smooth basis expansions for curve fitting or
-density smoothing.
+    exactly zero outside `(-(order+1)/2, (order+1)/2)`. Used to build smooth basis expansions for curve fitting or
+    density smoothing.
 
 **StableHypotenuse** computes `sqrt(a^2 + b^2)` for pairs of numbers without the overflow or underflow that squaring
 very large or very small values directly would cause, even around magnitudes of `1e200` — the stable route to vector

@@ -395,12 +395,12 @@ Tests of the SVG charting library and the model diagram renderers built on it.
 
 `Jube.Test.Charting.ChartResourceLocalisationTests` — 4 tests. Category: Unit.
 
-| Test                                                                       | Kind   | Verifies                                                                                                                                                           |
-|----------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Test                                                                       | Kind   | Verifies                                                                                                                                                          |
+|----------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `EveryConstantHasAnEnglishEntryAndEveryLocaleTranslatesExactlyTheSameKeys` | Theory | Each server chart resource class has an English entry per constant and all nine other locales carry exactly the same keys, non-empty, with the same placeholders. |
-| `ACaseKeyJournalChartIsTitledInThePageLanguage`                            | Theory | A Case Key Journal chart is titled in the page language for each of the nine non-English locales.                                                                  |
-| `ACaseAnalyticsRiskMatrixIsTitledInThePageLanguage`                        | Theory | A Case Analytics risk matrix is titled in the page language for each of the nine non-English locales.                                                              |
-| `WithoutALocalizerTheEnglishTextIsUnchanged`                               | Fact   | Without a localizer the English chart text is unchanged.                                                                                                           |
+| `ACaseKeyJournalChartIsTitledInThePageLanguage`                            | Theory | A Case Key Journal chart is titled in the page language for each of the nine non-English locales.                                                                 |
+| `ACaseAnalyticsRiskMatrixIsTitledInThePageLanguage`                        | Theory | A Case Analytics risk matrix is titled in the page language for each of the nine non-English locales.                                                             |
+| `WithoutALocalizerTheEnglishTextIsUnchanged`                               | Fact   | Without a localizer the English chart text is unchanged.                                                                                                          |
 
 ### DatasourceChartLocalisationTests
 
@@ -587,9 +587,9 @@ ar, ka, id, sv, ur, hi and es). Category: Unit.
 `Jube.Test.Charting.Diagrams.GraphChartRendererTests` — 2 tests.
 Category: Unit.
 
-| Test                                                                               | Kind | Verifies                                                                                           |
-|------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------|
-| `ACollapsedClusterHungOnANodeTheCapDroppedIsLeftOutInsteadOfBreakingTheRender`     | Fact | A collapsed cluster hung on a node the cap dropped is left out instead of breaking the render.     |
+| Test                                                                               | Kind   | Verifies                                                                                           |
+|------------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------|
+| `ACollapsedClusterHungOnANodeTheCapDroppedIsLeftOutInsteadOfBreakingTheRender`     | Fact   | A collapsed cluster hung on a node the cap dropped is left out instead of breaking the render.     |
 | `TwoDefinitionsLinkingTheSamePairOfNodesAreDrawnOnceInALayoutThatNeedsUniquePairs` | Theory | Two definitions linking the same pair of nodes are drawn once in a layout that needs unique pairs. |
 
 ### GraphDiagramDirectionTests
@@ -736,24 +736,24 @@ Category: Unit.
 
 `Jube.Test.Charting.External.ExternalStyleTests` — 16 tests. Category: Unit.
 
-| Test                                                       | Kind   | Verifies                                                          |
-|------------------------------------------------------------|--------|-------------------------------------------------------------------|
-| `EverySampleRendersWellFormedWithoutAStyleElement`         | Theory | Every sample renders well formed without a style element or a style attribute. |
-| `OutputIsDeterministic`                                    | Theory | Output is deterministic.                                          |
-| `ClassesAreStableAndNeverHashed`                           | Theory | Classes are stable and never hashed.                              |
-| `OutputIsSmallerThanInline`                                | Theory | Output is smaller than inline.                                    |
-| `SizesAcrossAllSamplesAreMateriallySmaller`                | Fact   | Sizes across all samples are materially smaller.                  |
-| `InlineIsTheDefaultAndKeepsItsStyleElement`                | Fact   | Inline is the default and keeps its style element.                |
-| `ExternalStylesShortcutMatchesTheOption`                   | Fact   | External styles shortcut matches the option.                      |
-| `EveryBuilderAndDiagramAcceptsTheStyleMode`                | Fact   | Every builder and diagram accepts the style mode.                 |
-| `DefaultPaletteChartsCarryNoStyleAttribute`                | Fact   | Default palette charts carry no style attribute.                  |
+| Test                                                       | Kind   | Verifies                                                                                                               |
+|------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------------|
+| `EverySampleRendersWellFormedWithoutAStyleElement`         | Theory | Every sample renders well formed without a style element or a style attribute.                                         |
+| `OutputIsDeterministic`                                    | Theory | Output is deterministic.                                                                                               |
+| `ClassesAreStableAndNeverHashed`                           | Theory | Classes are stable and never hashed.                                                                                   |
+| `OutputIsSmallerThanInline`                                | Theory | Output is smaller than inline.                                                                                         |
+| `SizesAcrossAllSamplesAreMateriallySmaller`                | Fact   | Sizes across all samples are materially smaller.                                                                       |
+| `InlineIsTheDefaultAndKeepsItsStyleElement`                | Fact   | Inline is the default and keeps its style element.                                                                     |
+| `ExternalStylesShortcutMatchesTheOption`                   | Fact   | External styles shortcut matches the option.                                                                           |
+| `EveryBuilderAndDiagramAcceptsTheStyleMode`                | Fact   | Every builder and diagram accepts the style mode.                                                                      |
+| `DefaultPaletteChartsCarryNoStyleAttribute`                | Fact   | Default palette charts carry no style attribute.                                                                       |
 | `CustomSeriesColoursAreCustomPropertiesOnTheRootOnly`      | Fact   | Custom series colours are custom properties on the root only, carried in a data attribute and never a style attribute. |
 | `PerPointColoursUseTheSeriesCustomPropertyOnTheMark`       | Fact   | Per point colours use the series custom property on the mark, carried in a data attribute and never a style attribute. |
-| `ExplicitIdsKeepTheTitleAndDescriptionIdsUniquePerChart`   | Fact   | Explicit ids keep the title and description ids unique per chart. |
-| `ExplicitThemeStaysAnAttributeOnTheRoot`                   | Fact   | Explicit theme stays an attribute on the root.                    |
-| `FacetPanelsAreNestedExternalCharts`                       | Fact   | Facet panels are nested external charts.                          |
-| `EveryFamilyClassIsDocumentedByTheStylesheet`              | Fact   | Every family class is documented by the stylesheet.               |
-| `SeriesClassesBeyondEightStillResolveAgainstTheStylesheet` | Fact   | Series classes beyond eight still resolve against the stylesheet. |
+| `ExplicitIdsKeepTheTitleAndDescriptionIdsUniquePerChart`   | Fact   | Explicit ids keep the title and description ids unique per chart.                                                      |
+| `ExplicitThemeStaysAnAttributeOnTheRoot`                   | Fact   | Explicit theme stays an attribute on the root.                                                                         |
+| `FacetPanelsAreNestedExternalCharts`                       | Fact   | Facet panels are nested external charts.                                                                               |
+| `EveryFamilyClassIsDocumentedByTheStylesheet`              | Fact   | Every family class is documented by the stylesheet.                                                                    |
+| `SeriesClassesBeyondEightStillResolveAgainstTheStylesheet` | Fact   | Series classes beyond eight still resolve against the stylesheet.                                                      |
 
 ## Charting more
 

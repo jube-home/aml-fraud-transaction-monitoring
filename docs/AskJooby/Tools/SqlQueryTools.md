@@ -14,7 +14,8 @@ that give a table's exact structure and joins, four
 that inspect or sanity-check a statement without running it, and one, `RunSqlQuery` itself, that actually runs it and
 caches the result. `RunSqlQuery`'s own description calls this tool "A FALLBACK, not your first reach" -- every
 agent is told to prefer a typed, bound service operation (one of the several hundred catalogued operations
-documented in `docs/AskJooby/AgentHierarchy/tool-inventory.md`) wherever one exists, and to reach for raw SQL only for an ad
+documented in `docs/AskJooby/AgentHierarchy/tool-inventory.md`) wherever one exists, and to reach for raw SQL only for
+an ad
 hoc aggregate, a cross-area join, or a question no bound operation was written for.
 
 This page covers the tool itself and the two-layer safety net underneath `RunSqlQuery` specifically: what it will
@@ -36,7 +37,8 @@ and will not let through, and why there are two independent checks rather than o
   table, from the validator's protected list and from this caller's own access (`DynamicSqlTableAccess`), and a name
   that is not a table is answered with the nearest names, never a guess. How they are built and why is in
   [Constituting the schema](../RagCorpus/Schema/index.html).
-* **`ValidateSqlQuery(sql)`** -- the validator, which is optional: `RunSqlQuery` validates a statement itself, so an agent calls this only to get findings without running anything. It first runs
+* **`ValidateSqlQuery(sql)`** -- the validator, which is optional: `RunSqlQuery` validates a statement itself, so an
+  agent calls this only to get findings without running anything. It first runs
   the schema-aware, parse-only checker (`SqlSchemaChecker` in `Jube.Data/Reporting/Check`), which walks the real
   Postgres parse tree against a cached catalogue snapshot (tables, columns with types, primary keys, function
   signatures, type names) and refuses an unknown table, column, alias or function, an ambiguous column, a wrong
@@ -46,8 +48,10 @@ and will not let through, and why there are two independent checks rather than o
   see. Findings are authoritative: the agent fixes exactly what each names and validates again until clean. Only a
   statement the checker passes is then planned (`EXPLAIN`), as a last-resort second check; if the database still
   rejects it, that is logged at warning as a "validator gap", and the agent receives the SQLSTATE alone, never the
-  error text. A clean validation is recorded in a per-conversation ledger (`SqlValidationLedger`), so a statement that has
-  already passed is not checked again. It says nothing about whether the query answers the actual question, only that it is sound.
+  error text. A clean validation is recorded in a per-conversation ledger (`SqlValidationLedger`), so a statement that
+  has
+  already passed is not checked again. It says nothing about whether the query answers the actual question, only that it
+  is sound.
 * **`ExplainSqlQuery(sql)`** -- returns Postgres's own plan and cost estimate without running the query: total and
   startup cost, estimated row count, and which of the touched tables get a sequential scan versus an index scan.
   Worth calling before anything expected to be expensive (a wide date range, a multi-area join, an unfiltered
@@ -72,7 +76,8 @@ and will not let through, and why there are two independent checks rather than o
   that finding and the agent fixes it and calls again, so nothing runs unvalidated. It then runs the
   statement, infers a `CachedColumn` list from the first returned row's keys, and caches the full result through
   `IToolResultCache.StoreAsync` exactly as `CacheAssembledTable` and `GetDemoDataset` do -- see
-  `docs/AskJooby/Tools/DataPointerCache.md` for the pointer mechanic this feeds into, and `docs/AskJooby/Tools/RenderChart.md`
+  `docs/AskJooby/Tools/DataPointerCache.md` for the pointer mechanic this feeds into, and
+  `docs/AskJooby/Tools/RenderChart.md`
   for what happens to a pointer afterwards. The method returns only a `data_pointer`, the row/column counts, and a
   three-row preview; the model is told to use `InspectDataSchema`/`PreviewDataRows`/`QueryCachedData` against the
   pointer to actually look at what came back, "never assume you can see the raw rows here."
@@ -111,7 +116,8 @@ nothing to do with each other and catch different classes of problem:
    bare table name, but the query Jube actually runs when that table is referenced, pre-joined to
    `TenantRegistry`/`UserInTenant` (and, for model-scoped tables, `EntityAnalysisModelRole`) so that every row
    returned is already filtered to rows this caller's tenant, and this caller's own model-role grants, can see.
-   `{% raw %}{{ESCAPED_USER}}{% endraw %}` and `{% raw %}{{CONVERSATION_ID}}{% endraw %}` are substituted into the template at query time -- the caller's SQL
+   `{% raw %}{{ESCAPED_USER}}{% endraw %}` and `{% raw %}{{CONVERSATION_ID}}{% endraw %}` are substituted into the
+   template at query time -- the caller's SQL
    never supplies or controls either value, which is exactly why the tool's description says a caller "never needs
    to, and never can, filter by tenant or user yourself." A table referenced in the caller's SQL that is not a key
    in this dictionary fails the whole query with a clear error naming the table, whether or not it exists in the
@@ -134,7 +140,8 @@ reporting query never returns a removed row. The process configuration tables (`
 `WorkingCalendarDay` and `WorkingCalendarHoliday`) are on the protected-relations list with the rest of the process
 family (`ProcessDefinition`, `ProcessBinding`, `ProcessHook` and `ProcessTaskEmail`): they hold configuration with no
 analytical value that an agent or a report author should read, and a calendar query that skipped the `Deleted`
-filter would expose rows an administrator has removed, so they are denied rather than templated. `TransactionInboundQueue`
+filter would expose rows an administrator has removed, so they are denied rather than templated.
+`TransactionInboundQueue`
 and `CacheSetHash` were already denied.
 
 ## Cross-reference
@@ -142,7 +149,8 @@ and `CacheSetHash` were already denied.
 * `docs/AskJooby/Tools/DataPointerCache.md` -- what `RunSqlQuery`'s `data_pointer` actually is, how long it lives, and
   every other tool that reads one back.
 * `docs/AskJooby/Tools/RenderChart.md` -- the most common thing a `RunSqlQuery` pointer is used for next.
-* `docs/AskJooby/HowARunWorks/AgentGuard.md` -- why `RunSqlQuery`'s own `sql` argument is exempt from the generic tool-call
+* `docs/AskJooby/HowARunWorks/AgentGuard.md` -- why `RunSqlQuery`'s own `sql` argument is exempt from the generic
+  tool-call
   injection guard, and what else in this tool's own pipeline (`ToolCallAndResultGuardChatClient`) still runs.
 * `docs/AskJooby/AgentHierarchy/tool-inventory.md` -- the catalogue of bound, typed operations `RunSqlQuery` exists as a
   fallback for.

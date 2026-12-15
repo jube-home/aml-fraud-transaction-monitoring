@@ -20,6 +20,7 @@ The pages above describe this product's statistical and model-training methodolo
 layer in `Jube.Service/Agent/AdvancedAnalyticsTools` -- 817 individual `[AdvancedAnalyticsTool("...")]`-attributed
 methods an LLM agent calls directly by that literal name -- is a separate, much larger surface that none of the
 pages above name tool-by-tool, and which `docs/AskJooby/AgentHierarchy/tool-inventory.md` does not cover at all (that
-inventory documents a different, CRUD-style tool surface). The Tool Catalogue pages in this section name every one of those 817 tools
+inventory documents a different, CRUD-style tool surface). The Tool Catalogue pages in this section name every one of
+those 817 tools
 individually: what each computes, its parameters, its return shape, and real edge-case behaviour, cross-referencing
 a conceptual page above instead of repeating it wherever one already covers the same tool.

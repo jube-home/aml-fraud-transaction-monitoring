@@ -89,15 +89,15 @@ promotion and model recall in the engine.
 
 `Jube.Test.Exhaustive.ChallengerCategoricalRecallTests` — 7 tests. Category: Unit.
 
-| Test                                                                         | Kind   | Verifies                                                                               |
-|------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------|
-| `Sync_AChallengerKindBuildsChallengerRecallNotATopologyNetwork`              | Fact   | Sync a challenger kind builds challenger recall not a topology network.                |
-| `PipelineAndExternalRecallComputeIdenticalScoresForAChallengerModelAsync`    | Theory | Pipeline and external recall compute identical scores for a challenger model.          |
-| `ChallengerCategoricalIndicatorIsNeverZScored`                               | Fact   | Challenger categorical indicator is never z scored.                                    |
-| `ChallengerContinuousVariableIsNotStandardisedEither`                        | Fact   | Challenger continuous variable is not standardised either.                             |
+| Test                                                                              | Kind   | Verifies                                                                               |
+|-----------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------|
+| `Sync_AChallengerKindBuildsChallengerRecallNotATopologyNetwork`                   | Fact   | Sync a challenger kind builds challenger recall not a topology network.                |
+| `PipelineAndExternalRecallComputeIdenticalScoresForAChallengerModelAsync`         | Theory | Pipeline and external recall compute identical scores for a challenger model.          |
+| `ChallengerCategoricalIndicatorIsNeverZScored`                                    | Fact   | Challenger categorical indicator is never z scored.                                    |
+| `ChallengerContinuousVariableIsNotStandardisedEither`                             | Fact   | Challenger continuous variable is not standardised either.                             |
 | `Pipeline_AbsentPayloadValueFallsBackToTheReferenceIndicatorAndTrainingMeanAsync` | Fact   | Pipeline absent payload value falls back to the reference indicator and training mean. |
 | `Pipeline_NumericPayloadValueBecomesItsInvariantStringForAChallengerModelAsync`   | Fact   | Pipeline numeric payload value becomes its invariant string for a challenger model.    |
-| `HostileStringsNeverThrowOrProduceNonFiniteInputsForAChallengerModelAsync`   | Fact   | Hostile strings never throw or produce non finite inputs for a challenger model.       |
+| `HostileStringsNeverThrowOrProduceNonFiniteInputsForAChallengerModelAsync`        | Fact   | Hostile strings never throw or produce non finite inputs for a challenger model.       |
 
 ### ChallengerModelTests
 
@@ -219,36 +219,36 @@ promotion and model recall in the engine.
 
 `Jube.Test.Exhaustive.ExhaustiveZScoreClipBoundResolverTests` — 9 tests. Category: Unit.
 
-| Test                                                                 | Kind   | Verifies                                          |
-|----------------------------------------------------------------------|--------|---------------------------------------------------|
-| `ResolveNullEnvironmentFallsBackToTheDefaultBound`                   | Fact   | A null environment gives the default bound of 5.  |
-| `ResolveUsesTheCodeDefaultFromANewlyConstructedEnvironment`          | Fact   | A new environment has the code default.           |
-| `ResolveHonoursAConfiguredOverride`                                  | Fact   | A configured override is used.                    |
-| `ResolveUnparsableOverrideFallsBackToTheDefaultBound`                | Fact   | An unparsable override falls back.                |
-| `ResolveANonPositiveOrNonFiniteOverrideFallsBackToTheDefaultBound`   | Theory | Zero, negative, NaN and Infinity fall back.       |
-| `ZScoreAnIndicatorWithinTheBoundIsNotMovedByTheClamp`                | Fact   | A 0 and 1 indicator is not moved by the clamp.    |
-| `ClampBoundsToTheSymmetricRange`                                     | Theory | Clamp is symmetric.                               |
-| `StaticZScoreAppliesTheClampOnlyWhenStandardised`                    | Theory | The static z-score clamps only when standardised. |
-| `StaticZScoreHonoursAnExplicitClipBound`                             | Fact   | An explicit bound is honoured.                    |
+| Test                                                               | Kind   | Verifies                                          |
+|--------------------------------------------------------------------|--------|---------------------------------------------------|
+| `ResolveNullEnvironmentFallsBackToTheDefaultBound`                 | Fact   | A null environment gives the default bound of 5.  |
+| `ResolveUsesTheCodeDefaultFromANewlyConstructedEnvironment`        | Fact   | A new environment has the code default.           |
+| `ResolveHonoursAConfiguredOverride`                                | Fact   | A configured override is used.                    |
+| `ResolveUnparsableOverrideFallsBackToTheDefaultBound`              | Fact   | An unparsable override falls back.                |
+| `ResolveANonPositiveOrNonFiniteOverrideFallsBackToTheDefaultBound` | Theory | Zero, negative, NaN and Infinity fall back.       |
+| `ZScoreAnIndicatorWithinTheBoundIsNotMovedByTheClamp`              | Fact   | A 0 and 1 indicator is not moved by the clamp.    |
+| `ClampBoundsToTheSymmetricRange`                                   | Theory | Clamp is symmetric.                               |
+| `StaticZScoreAppliesTheClampOnlyWhenStandardised`                  | Theory | The static z-score clamps only when standardised. |
+| `StaticZScoreHonoursAnExplicitClipBound`                           | Fact   | An explicit bound is honoured.                    |
 
 ### ExhaustiveRecallTests
 
 `Jube.Test.Exhaustive.ExhaustiveRecallTests` — 12 tests. Category: Unit.
 
-| Test                                                                                  | Kind   | Verifies                                                                      |
-|---------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------|
-| `BuildScoreInputs_AllPresent_StandardisesType2Only`                                   | Fact   | Build score inputs all present standardises type2 only.                       |
-| `BuildScoreInputs_MissingKeys_AreMeanImputed_NotZero`                                 | Fact   | Build score inputs missing keys are mean imputed not zero.                    |
-| `BuildScoreInputs_MissingMatchesInPipelineFallback`                                   | Fact   | Build score inputs missing matches in pipeline fallback.                      |
-| `BuildScoreInputs_JsonNullAndUnconvertibleValues_AreTreatedAsMissing`                 | Fact   | Build score inputs json null and unconvertible values are treated as missing. |
-| `BuildScoreInputs_MatchIsCaseSensitiveAndExact`                                       | Fact   | Build score inputs match is case sensitive and exact.                         |
-| `BuildScoreInputsExtremeContinuousValueIsClampedToTheConfiguredBoundBothDirections`   | Fact   | An extreme continuous value is clamped to the bound.                          |
-| `BuildScoreInputsExtremeNegativeContinuousValueIsClampedToTheConfiguredBound`         | Fact   | An extreme negative value is clamped to the negative bound.                   |
-| `ZScoreExtremeValueIsClampedToTheConfiguredBoundInBothDirections`                     | Fact   | A promoted variable clamps an extreme z-score both ways.                      |
-| `ZScoreValueExactlyAtTheBoundIsUnaffected`                                            | Fact   | A value exactly at the bound is unaffected.                                   |
-| `ZScoreValueWithinTheBoundIsByteIdenticalToTheUnclampedZScore`                        | Fact   | A value within the bound equals the unclamped z-score.                        |
-| `ZScoreNonStandardisedVariableIsNeverClampedEvenWhenLarge`                            | Theory | A non standardised variable is never clamped.                                 |
-| `ZScoreUsesTheVariablesConfiguredClipBoundNotAHardcodedFive`                          | Fact   | The variable uses its configured clip bound.                                  |
+| Test                                                                                | Kind   | Verifies                                                                      |
+|-------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------|
+| `BuildScoreInputs_AllPresent_StandardisesType2Only`                                 | Fact   | Build score inputs all present standardises type2 only.                       |
+| `BuildScoreInputs_MissingKeys_AreMeanImputed_NotZero`                               | Fact   | Build score inputs missing keys are mean imputed not zero.                    |
+| `BuildScoreInputs_MissingMatchesInPipelineFallback`                                 | Fact   | Build score inputs missing matches in pipeline fallback.                      |
+| `BuildScoreInputs_JsonNullAndUnconvertibleValues_AreTreatedAsMissing`               | Fact   | Build score inputs json null and unconvertible values are treated as missing. |
+| `BuildScoreInputs_MatchIsCaseSensitiveAndExact`                                     | Fact   | Build score inputs match is case sensitive and exact.                         |
+| `BuildScoreInputsExtremeContinuousValueIsClampedToTheConfiguredBoundBothDirections` | Fact   | An extreme continuous value is clamped to the bound.                          |
+| `BuildScoreInputsExtremeNegativeContinuousValueIsClampedToTheConfiguredBound`       | Fact   | An extreme negative value is clamped to the negative bound.                   |
+| `ZScoreExtremeValueIsClampedToTheConfiguredBoundInBothDirections`                   | Fact   | A promoted variable clamps an extreme z-score both ways.                      |
+| `ZScoreValueExactlyAtTheBoundIsUnaffected`                                          | Fact   | A value exactly at the bound is unaffected.                                   |
+| `ZScoreValueWithinTheBoundIsByteIdenticalToTheUnclampedZScore`                      | Fact   | A value within the bound equals the unclamped z-score.                        |
+| `ZScoreNonStandardisedVariableIsNeverClampedEvenWhenLarge`                          | Theory | A non standardised variable is never clamped.                                 |
+| `ZScoreUsesTheVariablesConfiguredClipBoundNotAHardcodedFive`                        | Fact   | The variable uses its configured clip bound.                                  |
 
 ### InactiveModelRecallHttpTests
 
@@ -407,8 +407,8 @@ promotion and model recall in the engine.
 
 `Jube.Test.Exhaustive.RecallChainTests` — 1 test. Category: Service. Collection: Database.
 
-| Test                                                               | Kind | Verifies                                                                |
-|--------------------------------------------------------------------|------|-------------------------------------------------------------------------|
+| Test                                                               | Kind | Verifies                                                                                                                                                                                                                |
+|--------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `ATrainedAndPromotedModelIsSyncedAndRecalledThroughBothPathsAsync` | Fact | A trained and promoted model is synced and recalled through both paths, with scores varying and not all zero (a saturated network rounds to exactly 0 or 1 at the extremes, so a zero among the scores is not a fault). |
 
 ### RecallExplainabilityTests
@@ -453,30 +453,30 @@ promotion and model recall in the engine.
 
 `Jube.Test.Exhaustive.RecallInPipelineTests` — 22 tests. Category: Unit.
 
-| Test                                                                             | Kind   | Verifies                                                                                         |
-|----------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------|
+| Test                                                                                  | Kind   | Verifies                                                                                         |
+|---------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------|
 | `AbsentValue_WithoutStandardisation_FallsBackToTheRawMeanForEveryProcessingTypeAsync` | Theory | Absent value without standardisation falls back to the raw mean for every processing type.       |
-| `AbsentValue_WithStandardisation_ImputesTheMeanAndStandardisesToExactlyZeroAsync`| Theory | Absent value with standardisation imputes the mean and standardises to exactly zero.             |
+| `AbsentValue_WithStandardisation_ImputesTheMeanAndStandardisesToExactlyZeroAsync`     | Theory | Absent value with standardisation imputes the mean and standardises to exactly zero.             |
 | `AValueHeldInADifferentSourceThanTheProcessingTypeIsNotSeenAndTheMeanIsImputedAsync`  | Theory | A value held in a different source than the processing type is not seen and the mean is imputed. |
-| `APresentZeroIsUsedAsZeroAndNotTreatedAsAbsentAsync`                             | Theory | A present zero is used as zero and not treated as absent.                                        |
-| `PresentValue_WithStandardisation_IsStandardisedAgainstTheStoredMeanAndSdAsync`  | Theory | Present value with standardisation is standardised against the stored mean and sd.               |
-| `PresentValue_WithConstantColumnSd_StandardisesToZeroRatherThanNonFiniteAsync`   | Fact   | Present value with constant column sd standardises to zero rather than non finite.               |
-| `InputVectorFollowsTheStoredVariableOrderAndNotTheNameOrderAsync`                | Fact   | Input vector follows the stored variable order and not the name order.                           |
-| `EachVariableIsResolvedFromItsOwnProcessingTypeInOneVectorAsync`                 | Fact   | Each variable is resolved from its own processing type in one vector.                            |
-| `OnlyTheSecondDotSegmentIsUsedAsTheLookupKeyAsync`                               | Theory | Only the second dot segment is used as the lookup key.                                           |
-| `ADottedNameIsNotFoundUnderItsFullPrefixedKeyAsync`                              | Fact   | A dotted name is not found under its full prefixed key.                                          |
-| `LookupIsCaseSensitiveAsync`                                                     | Fact   | Lookup is case sensitive.                                                                        |
-| `ANetworkThatThrowsOmitsTheEntryAndDoesNotRaiseAsync`                            | Fact   | A network that throws omits the entry and does not raise.                                        |
-| `AModelWithoutANetworkOmitsTheEntryButStillRecordsTimingAsync`                   | Fact   | A model without a network omits the entry but still records timing.                              |
-| `AFailingModelDoesNotStopTheNextOneFromBeingRecalledAsync`                       | Fact   | A failing model does not stop the next one from being recalled.                                  |
-| `ANonFiniteScoreIsStoredUnchangedWithoutAnyFinitenessCheckAsync`                 | Fact   | A non finite score is stored unchanged without any finiteness check.                             |
-| `TheScoreIsNotRoundedInThePipelineAsync`                                         | Fact   | The score is not rounded in the pipeline.                                                        |
-| `ThePayloadValueIsReadAsADoubleWhenTheStoredValueIsAnIntegerAsync`               | Fact   | The payload value is read as a double when the stored value is an integer.                       |
-| `ModelsAreKeyedByNameAndEachScoredIndependentlyAsync`                            | Fact   | Models are keyed by name and each scored independently.                                          |
-| `ExhaustedBudget_SkipsEveryModelAndLeavesNoScoreAsync`                           | Fact   | Exhausted budget skips every model and leaves no score.                                          |
-| `GenerousBudget_ScoresEveryModelAsync`                                           | Fact   | Generous budget scores every model.                                                              |
-| `ExhaustedBudget_DoesNotRecordTimingForSkippedModelsAsync`                       | Fact   | Exhausted budget does not record timing for skipped models.                                      |
-| `WithoutEnvironment_TheBudgetIsTheDefault`                                       | Fact   | Without environment the budget is the default.                                                   |
+| `APresentZeroIsUsedAsZeroAndNotTreatedAsAbsentAsync`                                  | Theory | A present zero is used as zero and not treated as absent.                                        |
+| `PresentValue_WithStandardisation_IsStandardisedAgainstTheStoredMeanAndSdAsync`       | Theory | Present value with standardisation is standardised against the stored mean and sd.               |
+| `PresentValue_WithConstantColumnSd_StandardisesToZeroRatherThanNonFiniteAsync`        | Fact   | Present value with constant column sd standardises to zero rather than non finite.               |
+| `InputVectorFollowsTheStoredVariableOrderAndNotTheNameOrderAsync`                     | Fact   | Input vector follows the stored variable order and not the name order.                           |
+| `EachVariableIsResolvedFromItsOwnProcessingTypeInOneVectorAsync`                      | Fact   | Each variable is resolved from its own processing type in one vector.                            |
+| `OnlyTheSecondDotSegmentIsUsedAsTheLookupKeyAsync`                                    | Theory | Only the second dot segment is used as the lookup key.                                           |
+| `ADottedNameIsNotFoundUnderItsFullPrefixedKeyAsync`                                   | Fact   | A dotted name is not found under its full prefixed key.                                          |
+| `LookupIsCaseSensitiveAsync`                                                          | Fact   | Lookup is case sensitive.                                                                        |
+| `ANetworkThatThrowsOmitsTheEntryAndDoesNotRaiseAsync`                                 | Fact   | A network that throws omits the entry and does not raise.                                        |
+| `AModelWithoutANetworkOmitsTheEntryButStillRecordsTimingAsync`                        | Fact   | A model without a network omits the entry but still records timing.                              |
+| `AFailingModelDoesNotStopTheNextOneFromBeingRecalledAsync`                            | Fact   | A failing model does not stop the next one from being recalled.                                  |
+| `ANonFiniteScoreIsStoredUnchangedWithoutAnyFinitenessCheckAsync`                      | Fact   | A non finite score is stored unchanged without any finiteness check.                             |
+| `TheScoreIsNotRoundedInThePipelineAsync`                                              | Fact   | The score is not rounded in the pipeline.                                                        |
+| `ThePayloadValueIsReadAsADoubleWhenTheStoredValueIsAnIntegerAsync`                    | Fact   | The payload value is read as a double when the stored value is an integer.                       |
+| `ModelsAreKeyedByNameAndEachScoredIndependentlyAsync`                                 | Fact   | Models are keyed by name and each scored independently.                                          |
+| `ExhaustedBudget_SkipsEveryModelAndLeavesNoScoreAsync`                                | Fact   | Exhausted budget skips every model and leaves no score.                                          |
+| `GenerousBudget_ScoresEveryModelAsync`                                                | Fact   | Generous budget scores every model.                                                              |
+| `ExhaustedBudget_DoesNotRecordTimingForSkippedModelsAsync`                            | Fact   | Exhausted budget does not record timing for skipped models.                                      |
+| `WithoutEnvironment_TheBudgetIsTheDefault`                                            | Fact   | Without environment the budget is the default.                                                   |
 
 ### RecallPermissionTests
 
@@ -619,17 +619,17 @@ promotion and model recall in the engine.
 
 `Jube.Test.Exhaustive.TrainDbRecorderTests` — 9 tests. Collection: Database. Category: Service.
 
-| Test                                                                                                  | Kind   | Verifies                                                                                                       |
-|-------------------------------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------|
-| `IsStopRequested_IsTrueOnlyForStoppingAndStoppedStatusesAsync`                                        | Theory | Is stop requested is true only for stopping and stopped statuses.                                              |
-| `InstanceUpdates_PersistScoreModelsAndModelsSinceBestAsync`                                           | Fact   | Instance updates persist score models and models since best.                                                   |
-| `Recorder_InsertsEveryTrialArtefactAndReturnsTheGeneratedIdsAsync`                                    | Fact   | Recorder inserts every trial artefact and returns the generated ids.                                           |
-| `TrialVariables_InsertThenMarkRemovedAsync`                                                           | Fact   | Trial variables insert then mark removed.                                                                      |
-| `MarkTrialVariableRemoved_ForAnUnknownPair_ThrowsAsync`                                               | Fact   | Mark trial variable removed for an unknown pair throws.                                                        |
-| `DeleteTrialVariables_SoftDeletesTheRowsOfThatTrialOnlyAsync`                                         | Fact   | Delete trial variables soft deletes the rows of that trial only.                                               |
-| `ReselectingTrialVariablesNeverLeavesTheSoftDeletedRowsInThePromotedVariableListTheEngineLoadsAsync`  | Fact   | Reselecting trial variables never leaves the soft deleted rows in the promoted variable list the engine loads. |
-| `PromotedVariableHistogram_IsInsertedAgainstThePromotedVariableAsync`                                 | Fact   | Promoted variable histogram is inserted against the promoted variable.                                         |
-| `PromotedVariableHistogram_ForAnUnknownPromotedVariable_ViolatesTheForeignKeyAsync`                   | Fact   | Promoted variable histogram for an unknown promoted variable violates the foreign key.                         |
+| Test                                                                                                 | Kind   | Verifies                                                                                                       |
+|------------------------------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------|
+| `IsStopRequested_IsTrueOnlyForStoppingAndStoppedStatusesAsync`                                       | Theory | Is stop requested is true only for stopping and stopped statuses.                                              |
+| `InstanceUpdates_PersistScoreModelsAndModelsSinceBestAsync`                                          | Fact   | Instance updates persist score models and models since best.                                                   |
+| `Recorder_InsertsEveryTrialArtefactAndReturnsTheGeneratedIdsAsync`                                   | Fact   | Recorder inserts every trial artefact and returns the generated ids.                                           |
+| `TrialVariables_InsertThenMarkRemovedAsync`                                                          | Fact   | Trial variables insert then mark removed.                                                                      |
+| `MarkTrialVariableRemoved_ForAnUnknownPair_ThrowsAsync`                                              | Fact   | Mark trial variable removed for an unknown pair throws.                                                        |
+| `DeleteTrialVariables_SoftDeletesTheRowsOfThatTrialOnlyAsync`                                        | Fact   | Delete trial variables soft deletes the rows of that trial only.                                               |
+| `ReselectingTrialVariablesNeverLeavesTheSoftDeletedRowsInThePromotedVariableListTheEngineLoadsAsync` | Fact   | Reselecting trial variables never leaves the soft deleted rows in the promoted variable list the engine loads. |
+| `PromotedVariableHistogram_IsInsertedAgainstThePromotedVariableAsync`                                | Fact   | Promoted variable histogram is inserted against the promoted variable.                                         |
+| `PromotedVariableHistogram_ForAnUnknownPromotedVariable_ViolatesTheForeignKeyAsync`                  | Fact   | Promoted variable histogram for an unknown promoted variable violates the foreign key.                         |
 
 ### TrainInstanceRunTests
 
@@ -650,11 +650,11 @@ promotion and model recall in the engine.
 | `StartAsync_ARunThatThrows_IsSurvivedAndPollingContinuesAsync`                                    | Fact | Start async a run that throws is survived and polling continues.                                        |
 | `StartAsync_CancelledBeforeStart_ReturnsImmediatelyWithoutPollingAsync`                           | Fact | Start async cancelled before start returns immediately without polling.                                 |
 | `StartAsync_AnAnomalyInstanceThatFlagsNothing_CompletesAtStatusSeventeenAndPollingContinuesAsync` | Fact | Start async an anomaly instance that flags nothing completes at status seventeen and polling continues. |
-| `RunOneInstanceWithinLimitATinyLimitStopsTheRunMarksItStoppedAndFailsTheJobRunAsync`  | Fact | Run one instance within limit a tiny limit stops the run, marks it stopped and fails the job run. |
-| `RunOneInstanceWithinLimitAHostCancellationStillPropagatesAndIsNotATimeLimitAsync`  | Fact | Run one instance within limit a host cancellation still propagates and is not a time limit. |
-| `RunOneInstanceWithinLimitZeroDisablesTheLimitAndAStoppedInstanceStillEndsNormallyAsync`  | Fact | Run one instance within limit zero disables the limit and a stopped instance still ends normally. |
-| `MaxRunDefaultsToSixHoursAndZeroDisablesTheLimit`  | Fact | Max run defaults to six hours and zero disables the limit. |
-| `StartAsyncARunOverTheTimeLimitIsRecordedAsStoppedAndFailedAndPollingContinuesAsync`  | Fact | Start async a run over the time limit is recorded as stopped and failed and polling continues. |
+| `RunOneInstanceWithinLimitATinyLimitStopsTheRunMarksItStoppedAndFailsTheJobRunAsync`              | Fact | Run one instance within limit a tiny limit stops the run, marks it stopped and fails the job run.       |
+| `RunOneInstanceWithinLimitAHostCancellationStillPropagatesAndIsNotATimeLimitAsync`                | Fact | Run one instance within limit a host cancellation still propagates and is not a time limit.             |
+| `RunOneInstanceWithinLimitZeroDisablesTheLimitAndAStoppedInstanceStillEndsNormallyAsync`          | Fact | Run one instance within limit zero disables the limit and a stopped instance still ends normally.       |
+| `MaxRunDefaultsToSixHoursAndZeroDisablesTheLimit`                                                 | Fact | Max run defaults to six hours and zero disables the limit.                                              |
+| `StartAsyncARunOverTheTimeLimitIsRecordedAsStoppedAndFailedAndPollingContinuesAsync`              | Fact | Start async a run over the time limit is recorded as stopped and failed and polling continues.          |
 
 ### TrainLoopTests
 
@@ -806,13 +806,16 @@ promotion and model recall in the engine.
 
 `Jube.Test.Exhaustive.TrainedExhaustiveInstanceTests` — 3 tests. Category: Service. Collection: Database.
 
-| Test                                                                          | Kind | Verifies                                                                                                                            |
-|-------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------------|
-| `AnInstanceInsertedInMemoryIsDroppedByTheNextSynchronisationAsync`            | Fact | An instance added to the snapshot in memory is dropped by the next synchronisation, which is why the recall tests do not do it.     |
-| `ATrainedInstanceIsHeldByTheEngineAndSurvivesFurtherSynchronisationsAsync`    | Fact | A trained instance stored in the database stays in the engine through three further synchronisations and answers 200 each time.     |
-| `ATrainedInstanceIsDroppedFromTheEngineOnceItsRowsAreRemovedAsync`            | Fact | A trained instance leaves the engine at the next synchronisation once its rows are removed.                                         |
+| Test                                                                       | Kind | Verifies                                                                                                                        |
+|----------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------------------------------------|
+| `AnInstanceInsertedInMemoryIsDroppedByTheNextSynchronisationAsync`         | Fact | An instance added to the snapshot in memory is dropped by the next synchronisation, which is why the recall tests do not do it. |
+| `ATrainedInstanceIsHeldByTheEngineAndSurvivesFurtherSynchronisationsAsync` | Fact | A trained instance stored in the database stays in the engine through three further synchronisations and answers 200 each time. |
+| `ATrainedInstanceIsDroppedFromTheEngineOnceItsRowsAreRemovedAsync`         | Fact | A trained instance leaves the engine at the next synchronisation once its rows are removed.                                     |
 
-The four HTTP recall classes (`RecallHttpTests`, `RecallBatchHttpTests`, `CategoricalRecallHttpTests`, `InvokeEndpointTests`) create their instance through `TrainedExhaustiveInstance`: a real approved instance with a promoted trial, its variables, optional calibration and categorical fields, synchronised into the engine, so a rebuild of the snapshot no longer removes it.
+The four HTTP recall classes (`RecallHttpTests`, `RecallBatchHttpTests`, `CategoricalRecallHttpTests`,
+`InvokeEndpointTests`) create their instance through `TrainedExhaustiveInstance`: a real approved instance with a
+promoted trial, its variables, optional calibration and categorical fields, synchronised into the engine, so a rebuild
+of the snapshot no longer removes it.
 
 ### TrainingRepairTests
 

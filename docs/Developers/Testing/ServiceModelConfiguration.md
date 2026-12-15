@@ -318,11 +318,11 @@ Category: Service. Collection: Database.
 | `CoderModeDoesNotRequireBuilderRuleScriptOrJsonAsync`                                 | Fact    | Coder mode does not require builder rule script or json.                                                                                      |
 | `CaseWorkflowFieldsRequiredWhenEnableCaseWorkflowTrueAsync`                           | Fact    | Case workflow fields required when enable case workflow true.                                                                                 |
 | `CaseWorkflowFieldsNotRequiredWhenEnableCaseWorkflowFalseAsync`                       | Fact    | Case workflow fields not required when enable case workflow false.                                                                            |
-| `ProcessKeyRequiredWhenEnableProcessTrueAndNotRequiredWhenFalseAsync` | Fact | A process key is required when Enable Process is on and not required when it is off. |
-| `ProcessKeyLongerThanSixtyFourCharactersIsRejectedAsync` | Fact | A process key longer than sixty four characters is rejected. |
-| `ProcessKeyThatIsNotAnApprovedProcessInTheTenantIsRejectedAsync` | Fact | A process key that is not an approved process in the tenant, whether unknown or still a draft, is rejected. |
-| `ProcessSettingsRoundTripAndAreCopiedToTheVersionRowOnUpdateAsync` | Fact | The process settings round trip with the key trimmed, and the previous settings are copied to the version row on update. |
-| `TheProcessLookupListsOnlyApprovedProcessesOfTheTenantAsync` | Fact | The process lookup lists only approved processes of the tenant. |
+| `ProcessKeyRequiredWhenEnableProcessTrueAndNotRequiredWhenFalseAsync`                 | Fact    | A process key is required when Enable Process is on and not required when it is off.                                                          |
+| `ProcessKeyLongerThanSixtyFourCharactersIsRejectedAsync`                              | Fact    | A process key longer than sixty four characters is rejected.                                                                                  |
+| `ProcessKeyThatIsNotAnApprovedProcessInTheTenantIsRejectedAsync`                      | Fact    | A process key that is not an approved process in the tenant, whether unknown or still a draft, is rejected.                                   |
+| `ProcessSettingsRoundTripAndAreCopiedToTheVersionRowOnUpdateAsync`                    | Fact    | The process settings round trip with the key trimmed, and the previous settings are copied to the version row on update.                      |
+| `TheProcessLookupListsOnlyApprovedProcessesOfTheTenantAsync`                          | Fact    | The process lookup lists only approved processes of the tenant.                                                                               |
 | `BypassFieldsValidatedOnlyWhenCaseWorkflowAndBypassEnabledAsync`                      | Fact    | Bypass fields validated only when case workflow and bypass enabled.                                                                           |
 | `ResponseElevationFieldsRequiredWhenEnabledAndSentToActivationWatcherAsync`           | Fact    | Response elevation fields required when enabled and sent to activation watcher.                                                               |
 | `ResponseElevationColorsMustBeHexAsync`                                               | Fact    | Response elevation colors must be hex.                                                                                                        |
@@ -499,24 +499,24 @@ Service. Collection: Database.
 `Jube.Test.Service.EntityAnalysisModelDictionaryKvp.EntityAnalysisModelDictionaryKvpCsvUploadServiceTests` — 16 tests.
 Category: Service. Collection: Database.
 
-| Test                                                                                  | Kind | Verifies                                                                                       |
-|---------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------|
-| `ValidCsvInsertsRowsAndRecordsUploadAsync`                                            | Fact | Valid csv inserts rows and records upload.                                                     |
-| `ExistingKeyIsUpdatedAndExpiryKeptWhenNotSpecifiedAsync`                              | Fact | Existing key is updated and expiry kept when not specified.                                    |
-| `ReuploadingAnIdenticalKeyValueAndExpiryDateIsIgnoredAndOpensNoNewApprovalCycleAsync` | Fact | Reuploading an identical key value and expiry date is ignored and opens no new approval cycle. |
-| `UploadCsvDoesNotInsertARowWhoseKeyIsAwaitingDeletionApprovalAsync`                   | Fact | Upload csv does not insert a row whose key is awaiting deletion approval.                      |
-| `MalformedRowsAreLoggedSkippedAndNotCountedAsync`                                     | Fact | Malformed rows are logged skipped and not counted.                                             |
-| `EmptyFileWritesUploadRecordWithZeroRecordsAsync`                                     | Fact | Empty file writes upload record with zero records.                                             |
-| `NoFilesIsANoOpAsync`                                                                 | Fact | No files is a no op.                                                                           |
-| `MultipleFilesEachGetAnUploadRecordAndOneEventAsync`                                  | Fact | Multiple files each get an upload record and one event.                                        |
-| `ParentInOtherTenantBehavesAsNotFoundAndWritesNothingAsync`                           | Fact | Parent in other tenant behaves as not found and writes nothing.                                |
-| `UnknownDictionaryThrowsNotFoundAsync`                                                | Fact | Unknown dictionary throws not found.                                                           |
-| `WithoutPermissionThrowsForbiddenAndWritesNothingAsync`                               | Fact | Without permission throws forbidden and writes nothing.                                        |
-| `NullFilesThrowsArgumentNullAsync`                                                    | Fact | Null files throws argument null.                                                               |
-| `CancelledTokenThrowsAndPublishesNothingAsync`                                        | Fact | Cancelled token throws and publishes nothing.                                                  |
-| `WritesExactlyOneAuditRecordAsync`                                                    | Fact | Writes exactly one audit record.                                                               |
-| `CatalogueListsUploadToolOnce`                                                        | Fact | Catalogue lists upload tool once.                                                              |
-| `UploadCsvTheScanRefusesImportsNothingAsync` | Fact | A Dictionary CSV file the upload scan cannot scan imports no key, and a cleared one is imported. |
+| Test                                                                                  | Kind | Verifies                                                                                         |
+|---------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------|
+| `ValidCsvInsertsRowsAndRecordsUploadAsync`                                            | Fact | Valid csv inserts rows and records upload.                                                       |
+| `ExistingKeyIsUpdatedAndExpiryKeptWhenNotSpecifiedAsync`                              | Fact | Existing key is updated and expiry kept when not specified.                                      |
+| `ReuploadingAnIdenticalKeyValueAndExpiryDateIsIgnoredAndOpensNoNewApprovalCycleAsync` | Fact | Reuploading an identical key value and expiry date is ignored and opens no new approval cycle.   |
+| `UploadCsvDoesNotInsertARowWhoseKeyIsAwaitingDeletionApprovalAsync`                   | Fact | Upload csv does not insert a row whose key is awaiting deletion approval.                        |
+| `MalformedRowsAreLoggedSkippedAndNotCountedAsync`                                     | Fact | Malformed rows are logged skipped and not counted.                                               |
+| `EmptyFileWritesUploadRecordWithZeroRecordsAsync`                                     | Fact | Empty file writes upload record with zero records.                                               |
+| `NoFilesIsANoOpAsync`                                                                 | Fact | No files is a no op.                                                                             |
+| `MultipleFilesEachGetAnUploadRecordAndOneEventAsync`                                  | Fact | Multiple files each get an upload record and one event.                                          |
+| `ParentInOtherTenantBehavesAsNotFoundAndWritesNothingAsync`                           | Fact | Parent in other tenant behaves as not found and writes nothing.                                  |
+| `UnknownDictionaryThrowsNotFoundAsync`                                                | Fact | Unknown dictionary throws not found.                                                             |
+| `WithoutPermissionThrowsForbiddenAndWritesNothingAsync`                               | Fact | Without permission throws forbidden and writes nothing.                                          |
+| `NullFilesThrowsArgumentNullAsync`                                                    | Fact | Null files throws argument null.                                                                 |
+| `CancelledTokenThrowsAndPublishesNothingAsync`                                        | Fact | Cancelled token throws and publishes nothing.                                                    |
+| `WritesExactlyOneAuditRecordAsync`                                                    | Fact | Writes exactly one audit record.                                                                 |
+| `CatalogueListsUploadToolOnce`                                                        | Fact | Catalogue lists upload tool once.                                                                |
+| `UploadCsvTheScanRefusesImportsNothingAsync`                                          | Fact | A Dictionary CSV file the upload scan cannot scan imports no key, and a cleared one is imported. |
 
 ### EntityAnalysisModelDictionaryKvpServiceTests
 
@@ -586,12 +586,12 @@ Service. Collection: Database.
 
 `Jube.Test.Service.EntityAnalysisModelGatewayRule.EntityAnalysisModelGatewayRuleDescriptionTests` — 4 tests. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `InsertPersistsTheDescriptionAndGetByIdAndListReturnItAsync` | Fact | Insert persists the description and get by id and list return it. |
-| `UpdateChangesTheDescriptionAndTheVersionRowCarriesTheSupersededOneAsync` | Fact | Update changes the description and the version row carries the superseded one. |
-| `ADescriptionOfFiveHundredCharactersIsAcceptedAndFiveHundredAndOneIsRefusedAsync` | Fact | A description of five hundred characters is accepted and five hundred and one is refused with the localised validation error. |
-| `AnEmptyOrNullDescriptionIsAcceptedAsync` | Theory | An empty or null description is accepted. |
+| Test                                                                              | Kind   | Verifies                                                                                                                      |
+|-----------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------------------------------|
+| `InsertPersistsTheDescriptionAndGetByIdAndListReturnItAsync`                      | Fact   | Insert persists the description and get by id and list return it.                                                             |
+| `UpdateChangesTheDescriptionAndTheVersionRowCarriesTheSupersededOneAsync`         | Fact   | Update changes the description and the version row carries the superseded one.                                                |
+| `ADescriptionOfFiveHundredCharactersIsAcceptedAndFiveHundredAndOneIsRefusedAsync` | Fact   | A description of five hundred characters is accepted and five hundred and one is refused with the localised validation error. |
+| `AnEmptyOrNullDescriptionIsAcceptedAsync`                                         | Theory | An empty or null description is accepted.                                                                                     |
 
 ### EntityAnalysisModelGatewayRuleServiceTests
 
@@ -718,7 +718,7 @@ Category: Service. Collection: Database.
 | `ReadsAndFailuresPublishNothingAsync`                                                 | Fact   | Reads and failures publish nothing.                                                         |
 | `CatalogueRegistersUniquePascalCaseNoUnderscoreNames`                                 | Fact   | Catalogue registers unique pascal case no underscore names.                                 |
 | `ListAsyncClampsTakeAndPaginatesDeterministicallyAsync`                               | Fact   | List async clamps take and paginates deterministically.                                     |
-| `TheMonitoringThresholdRoundTripsAndIsKeptInTheVersionRowAsync` | Fact | The monitoring threshold round trips and the replaced value is kept in the version row. |
+| `TheMonitoringThresholdRoundTripsAndIsKeptInTheVersionRowAsync`                       | Fact   | The monitoring threshold round trips and the replaced value is kept in the version row.     |
 
 ## Entity analysis model inline function
 
@@ -787,56 +787,56 @@ Category: Service. Collection: Database.
 `Jube.Test.Service.EntityAnalysisModelInlineScript.EntityAnalysisModelInlineScriptServiceTests` — 48 tests. Category:
 Service. Collection: Database.
 
-| Test                                                                                  | Kind   | Verifies                                                                                    |
-|---------------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------|
-| `InsertPersistsAndReturnsVersionOneAsync`                                             | Fact   | Insert persists and returns version one.                                                    |
-| `GetAllReturnsCreatedRowAndGetByIdReturnsItAsync`                                     | Fact   | Get all returns created row and get by id returns it.                                       |
-| `GetByEntityAnalysisModelIdReturnsOnlyRowsForThatModelAsync`                          | Fact   | Get by entity analysis model id returns only rows for that model.                           |
-| `UpdateIncrementsVersionAndWritesAuditRowAsync`                                       | Fact   | Update increments version and writes audit row.                                             |
-| `DeleteKeepsRowReachableByIdAndHidesItFromListsAsync`                                 | Fact   | Delete keeps row reachable by id and hides it from lists.                                   |
-| `EveryMethodThrowsForbiddenWhenPermissionMissingAndWritesNoRowAsync`                  | Fact   | Every method throws forbidden when permission missing and writes no row.                    |
-| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync`                        | Theory | Null or blank user name throws not authenticated before any query.                          |
-| `UserWithNoUserInTenantRowThrowsNotAuthenticatedAsync`                                | Fact   | User with no user in tenant row throws not authenticated.                                   |
-| `UnknownUserThrowsNotAuthenticatedAsync`                                              | Fact   | Unknown user throws not authenticated.                                                      |
-| `UserInTenantBCannotGetUpdateOrDeleteTenantARowAsync`                                 | Fact   | User in tenant b cannot get update or delete tenant a row.                                  |
-| `GetAllAsTenantBNeverContainsTenantARowsAsync`                                        | Fact   | Get all as tenant b never contains tenant a rows.                                           |
-| `NameRequiredRejectsNullEmptyOrWhitespaceAsync`                                       | Theory | Name required rejects null empty or whitespace.                                             |
-| `NameOverMaximumLengthIsRejectedWithErrorCodeAsync`                                   | Fact   | Name over maximum length is rejected with error code.                                       |
-| `DuplicateNameWithinSameModelFailsButDifferentModelSucceedsAsync`                     | Fact   | Duplicate name within same model fails but different model succeeds.                        |
-| `DuplicateNameDifferingOnlyByCaseWithinSameModelFailsAsync`                           | Fact   | Duplicate name differing only by case within same model fails.                              |
-| `InvalidEntityAnalysisModelIdIsRejectedAsync`                                         | Fact   | Invalid entity analysis model id is rejected.                                               |
-| `ZeroEntityAnalysisInlineScriptIdIsRejectedAsync`                                     | Fact   | Zero entity analysis inline script id is rejected.                                          |
-| `NonExistentEntityAnalysisInlineScriptIdIsRejectedAsync`                              | Fact   | Non existent entity analysis inline script id is rejected.                                  |
-| `AnInlineScriptWithAPropertyNameThatIsNotATokenIsRefusedNamingThePropertyAsync` | Theory (3) | A script with a public property whose name is not a token is refused, naming the property. |
-| `AnInlineScriptWhosePropertyNamesAreTokensIsAcceptedAsync` | Fact | A script whose property names are tokens is accepted. |
-| `ARegistrationAlreadyHoldingAScriptWithAnUnusualPropertyNameCanStillBeEditedAsync` | Fact | A registration that already holds the script can still be edited. |
-| `TamperedIdentityAndAuditFieldsOnInsertHaveNoEffectAsync`                             | Fact   | Tampered identity and audit fields on insert have no effect.                                |
-| `TamperedIdentityAndAuditFieldsOnUpdateHaveNoEffectAsync`                             | Fact   | Tampered identity and audit fields on update have no effect.                                |
-| `UpdateOfLockedRowThrowsNotFoundAsync`                                                | Fact   | Update of locked row throws not found.                                                      |
-| `UpdateOfSoftDeletedRowRevivesItAsync`                                                | Fact   | Update of soft deleted row revives it.                                                      |
-| `UpdateOfNeverExistedIdThrowsNotFoundAsync`                                           | Fact   | Update of never existed id throws not found.                                                |
-| `DeleteOfMissingOrAlreadyDeletedRowThrowsNotFoundAsync`                               | Fact   | Delete of missing or already deleted row throws not found.                                  |
-| `ResubmitOfNonRejectedVersionThrowsApprovalRefusedAndWritesNoRowAsync`                | Fact   | Resubmit of non rejected version throws approval refused and writes no row.                 |
-| `ResubmitOfRejectedVersionBumpsVersionArchivesOldAndKeepsContentAsync`                | Fact   | Resubmit of rejected version bumps version archives old and keeps content.                  |
-| `ResubmitOfRejectedDeleteKeepsDeletedTrueAndReopensApprovalAsync`                     | Fact   | Resubmit of rejected delete keeps deleted true and reopens approval.                        |
-| `RetractOfNonRejectedVersionThrowsApprovalRefusedAsync`                               | Fact   | Retract of non rejected version throws approval refused.                                    |
-| `RetractWithNoApprovedBaselineThrowsApprovalRefusedAsync`                             | Fact   | Retract with no approved baseline throws approval refused.                                  |
-| `RetractOfRejectedEditRestoresLastApprovedContentAndStampsTheRejectionRetractedAsync` | Fact   | Retract of rejected edit restores last approved content and stamps the rejection retracted. |
-| `RetractOfRejectedDeleteUndeletesAsync`                                               | Fact   | Retract of rejected delete undeletes.                                                       |
-| `ActiveAndLockedRoundTripBoolToByteAndBackAsync`                                      | Fact   | Active and locked round trip bool to byte and back.                                         |
-| `GetByIdForMissingIdReturnsNullNotExceptionAsync`                                     | Fact   | Get by id for missing id returns null not exception.                                        |
-| `PreCancelledTokenOnReadThrowsOperationCanceledAsync`                                 | Fact   | Pre cancelled token on read throws operation canceled.                                      |
-| `PermissionDeniedLogsWarnNotErrorAndGatesHoldAsync`                                   | Fact   | Permission denied logs warn not error and gates hold.                                       |
-| `SuccessfulInsertLogsExactlyOneInfoAndReadsLogNoInfoAsync`                            | Fact   | Successful insert logs exactly one info and reads log no info.                              |
-| `WithGatesDisabledHappyPathRecordsNoDebugInfoOrWarnAsync`                             | Fact   | With gates disabled happy path records no debug info or warn.                               |
-| `FailureLogsErrorWithExceptionAttachedAndStillPropagatesAsync`                        | Fact   | Failure logs error with exception attached and still propagates.                            |
-| `EachCallEmitsOneSpanWithOutcomeTagAsync`                                             | Fact   | Each call emits one span with outcome tag.                                                  |
-| `EachCallRecordsOneDurationMeasurementAsync`                                          | Fact   | Each call records one duration measurement.                                                 |
-| `AuditLogGetsExactlyOneLineIncludingReadsAsync`                                       | Fact   | Audit log gets exactly one line including reads.                                            |
-| `InsertPublishesExactlyOneCreatedEventAsync`                                          | Fact   | Insert publishes exactly one created event.                                                 |
-| `ReadsAndFailuresPublishNothingAsync`                                                 | Fact   | Reads and failures publish nothing.                                                         |
-| `CatalogueRegistersUniquePascalCaseNoUnderscoreNames`                                 | Fact   | Catalogue registers unique pascal case no underscore names.                                 |
-| `ListAsyncClampsTakeAndPaginatesDeterministicallyAsync`                               | Fact   | List async clamps take and paginates deterministically.                                     |
+| Test                                                                                  | Kind       | Verifies                                                                                    |
+|---------------------------------------------------------------------------------------|------------|---------------------------------------------------------------------------------------------|
+| `InsertPersistsAndReturnsVersionOneAsync`                                             | Fact       | Insert persists and returns version one.                                                    |
+| `GetAllReturnsCreatedRowAndGetByIdReturnsItAsync`                                     | Fact       | Get all returns created row and get by id returns it.                                       |
+| `GetByEntityAnalysisModelIdReturnsOnlyRowsForThatModelAsync`                          | Fact       | Get by entity analysis model id returns only rows for that model.                           |
+| `UpdateIncrementsVersionAndWritesAuditRowAsync`                                       | Fact       | Update increments version and writes audit row.                                             |
+| `DeleteKeepsRowReachableByIdAndHidesItFromListsAsync`                                 | Fact       | Delete keeps row reachable by id and hides it from lists.                                   |
+| `EveryMethodThrowsForbiddenWhenPermissionMissingAndWritesNoRowAsync`                  | Fact       | Every method throws forbidden when permission missing and writes no row.                    |
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync`                        | Theory     | Null or blank user name throws not authenticated before any query.                          |
+| `UserWithNoUserInTenantRowThrowsNotAuthenticatedAsync`                                | Fact       | User with no user in tenant row throws not authenticated.                                   |
+| `UnknownUserThrowsNotAuthenticatedAsync`                                              | Fact       | Unknown user throws not authenticated.                                                      |
+| `UserInTenantBCannotGetUpdateOrDeleteTenantARowAsync`                                 | Fact       | User in tenant b cannot get update or delete tenant a row.                                  |
+| `GetAllAsTenantBNeverContainsTenantARowsAsync`                                        | Fact       | Get all as tenant b never contains tenant a rows.                                           |
+| `NameRequiredRejectsNullEmptyOrWhitespaceAsync`                                       | Theory     | Name required rejects null empty or whitespace.                                             |
+| `NameOverMaximumLengthIsRejectedWithErrorCodeAsync`                                   | Fact       | Name over maximum length is rejected with error code.                                       |
+| `DuplicateNameWithinSameModelFailsButDifferentModelSucceedsAsync`                     | Fact       | Duplicate name within same model fails but different model succeeds.                        |
+| `DuplicateNameDifferingOnlyByCaseWithinSameModelFailsAsync`                           | Fact       | Duplicate name differing only by case within same model fails.                              |
+| `InvalidEntityAnalysisModelIdIsRejectedAsync`                                         | Fact       | Invalid entity analysis model id is rejected.                                               |
+| `ZeroEntityAnalysisInlineScriptIdIsRejectedAsync`                                     | Fact       | Zero entity analysis inline script id is rejected.                                          |
+| `NonExistentEntityAnalysisInlineScriptIdIsRejectedAsync`                              | Fact       | Non existent entity analysis inline script id is rejected.                                  |
+| `AnInlineScriptWithAPropertyNameThatIsNotATokenIsRefusedNamingThePropertyAsync`       | Theory (3) | A script with a public property whose name is not a token is refused, naming the property.  |
+| `AnInlineScriptWhosePropertyNamesAreTokensIsAcceptedAsync`                            | Fact       | A script whose property names are tokens is accepted.                                       |
+| `ARegistrationAlreadyHoldingAScriptWithAnUnusualPropertyNameCanStillBeEditedAsync`    | Fact       | A registration that already holds the script can still be edited.                           |
+| `TamperedIdentityAndAuditFieldsOnInsertHaveNoEffectAsync`                             | Fact       | Tampered identity and audit fields on insert have no effect.                                |
+| `TamperedIdentityAndAuditFieldsOnUpdateHaveNoEffectAsync`                             | Fact       | Tampered identity and audit fields on update have no effect.                                |
+| `UpdateOfLockedRowThrowsNotFoundAsync`                                                | Fact       | Update of locked row throws not found.                                                      |
+| `UpdateOfSoftDeletedRowRevivesItAsync`                                                | Fact       | Update of soft deleted row revives it.                                                      |
+| `UpdateOfNeverExistedIdThrowsNotFoundAsync`                                           | Fact       | Update of never existed id throws not found.                                                |
+| `DeleteOfMissingOrAlreadyDeletedRowThrowsNotFoundAsync`                               | Fact       | Delete of missing or already deleted row throws not found.                                  |
+| `ResubmitOfNonRejectedVersionThrowsApprovalRefusedAndWritesNoRowAsync`                | Fact       | Resubmit of non rejected version throws approval refused and writes no row.                 |
+| `ResubmitOfRejectedVersionBumpsVersionArchivesOldAndKeepsContentAsync`                | Fact       | Resubmit of rejected version bumps version archives old and keeps content.                  |
+| `ResubmitOfRejectedDeleteKeepsDeletedTrueAndReopensApprovalAsync`                     | Fact       | Resubmit of rejected delete keeps deleted true and reopens approval.                        |
+| `RetractOfNonRejectedVersionThrowsApprovalRefusedAsync`                               | Fact       | Retract of non rejected version throws approval refused.                                    |
+| `RetractWithNoApprovedBaselineThrowsApprovalRefusedAsync`                             | Fact       | Retract with no approved baseline throws approval refused.                                  |
+| `RetractOfRejectedEditRestoresLastApprovedContentAndStampsTheRejectionRetractedAsync` | Fact       | Retract of rejected edit restores last approved content and stamps the rejection retracted. |
+| `RetractOfRejectedDeleteUndeletesAsync`                                               | Fact       | Retract of rejected delete undeletes.                                                       |
+| `ActiveAndLockedRoundTripBoolToByteAndBackAsync`                                      | Fact       | Active and locked round trip bool to byte and back.                                         |
+| `GetByIdForMissingIdReturnsNullNotExceptionAsync`                                     | Fact       | Get by id for missing id returns null not exception.                                        |
+| `PreCancelledTokenOnReadThrowsOperationCanceledAsync`                                 | Fact       | Pre cancelled token on read throws operation canceled.                                      |
+| `PermissionDeniedLogsWarnNotErrorAndGatesHoldAsync`                                   | Fact       | Permission denied logs warn not error and gates hold.                                       |
+| `SuccessfulInsertLogsExactlyOneInfoAndReadsLogNoInfoAsync`                            | Fact       | Successful insert logs exactly one info and reads log no info.                              |
+| `WithGatesDisabledHappyPathRecordsNoDebugInfoOrWarnAsync`                             | Fact       | With gates disabled happy path records no debug info or warn.                               |
+| `FailureLogsErrorWithExceptionAttachedAndStillPropagatesAsync`                        | Fact       | Failure logs error with exception attached and still propagates.                            |
+| `EachCallEmitsOneSpanWithOutcomeTagAsync`                                             | Fact       | Each call emits one span with outcome tag.                                                  |
+| `EachCallRecordsOneDurationMeasurementAsync`                                          | Fact       | Each call records one duration measurement.                                                 |
+| `AuditLogGetsExactlyOneLineIncludingReadsAsync`                                       | Fact       | Audit log gets exactly one line including reads.                                            |
+| `InsertPublishesExactlyOneCreatedEventAsync`                                          | Fact       | Insert publishes exactly one created event.                                                 |
+| `ReadsAndFailuresPublishNothingAsync`                                                 | Fact       | Reads and failures publish nothing.                                                         |
+| `CatalogueRegistersUniquePascalCaseNoUnderscoreNames`                                 | Fact       | Catalogue registers unique pascal case no underscore names.                                 |
+| `ListAsyncClampsTakeAndPaginatesDeterministicallyAsync`                               | Fact       | List async clamps take and paginates deterministically.                                     |
 
 ## Entity analysis model list
 
@@ -898,8 +898,11 @@ Collection: Database.
 | `ListAsyncClampsTakeAndPaginatesDeterministicallyAsync`                               | Fact   | List async clamps take and paginates deterministically.                                        |
 
 ## Entity analysis model list value
-| `DescriptionRoundTripsThroughInsertUpdateAndTheVersionRowAsync` | Fact | Description round trips through insert update and the version row. |
-| `ADescriptionOfFiveHundredAndOneCharactersIsRefusedWithTheLocalisedErrorAsync` | Fact | A description of five hundred and one characters is refused with the localised error. |
+
+| `DescriptionRoundTripsThroughInsertUpdateAndTheVersionRowAsync` | Fact | Description round trips through insert update
+and the version row. |
+| `ADescriptionOfFiveHundredAndOneCharactersIsRefusedWithTheLocalisedErrorAsync` | Fact | A description of five hundred
+and one characters is refused with the localised error. |
 | `AnEmptyOrNullDescriptionIsAcceptedAsync` | Theory | An empty or null description is accepted. |
 
 ### EntityAnalysisModelListValueServiceTests
@@ -907,81 +910,81 @@ Collection: Database.
 `Jube.Test.Service.EntityAnalysisModelListValue.EntityAnalysisModelListValueServiceTests` — 73 tests. Category: Service.
 Collection: Database.
 
-| Test                                                                                  | Kind   | Verifies                                                                                    |
-|---------------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------|
-| `AListValueWithACommaIsRefusedBecauseTheBuilderSplitsOnItAsync`                       | Theory | A list value with a comma is refused because the builder splits on it.                      |
-| `InsertPersistsAndReturnsVersionOneAsync`                                             | Fact   | Insert persists and returns version one.                                                    |
-| `GetAllReturnsCreatedRowAsync`                                                        | Fact   | Get all returns created row.                                                                |
-| `GetByEntityAnalysisModelListIdReturnsRowsForThatListOrderedByIdAsync`                | Fact   | Get by entity analysis model list id returns rows for that list ordered by id.              |
-| `UpdateIncrementsVersionAndWritesAuditRowAsync`                                       | Fact   | Update increments version and writes audit row.                                             |
-| `DeleteSoftDeletesAndRowDisappearsFromByListIdAsync`                                  | Fact   | Delete soft deletes and row disappears from by list id.                                     |
-| `EveryMethodThrowsForbiddenWhenPermissionMissingAndWritesNoRowAsync`                  | Fact   | Every method throws forbidden when permission missing and writes no row.                    |
-| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync`                        | Theory | Null or blank user name throws not authenticated before any query.                          |
-| `UserWithNoUserInTenantRowThrowsNotAuthenticatedAsync`                                | Fact   | User with no user in tenant row throws not authenticated.                                   |
-| `UnknownUserThrowsNotAuthenticatedAsync`                                              | Fact   | Unknown user throws not authenticated.                                                      |
-| `UserInTenantBCannotUpdateOrDeleteTenantARowAsync`                                    | Fact   | User in tenant b cannot update or delete tenant a row.                                      |
-| `GetByEntityAnalysisModelListIdAsTenantBNeverContainsTenantARowsAsync`                | Fact   | Get by entity analysis model list id as tenant b never contains tenant a rows.              |
-| `ListValueRequiredRejectsNullEmptyOrWhitespaceAsync`                                  | Theory | List value required rejects null empty or whitespace.                                       |
-| `ListValueOverMaximumLengthIsRejectedWithErrorCodeAsync`                              | Fact   | List value over maximum length is rejected with error code.                                 |
-| `InvalidEntityAnalysisModelListIdIsRejectedAsync`                                     | Fact   | Invalid entity analysis model list id is rejected.                                          |
-| `NonExistentEntityAnalysisModelListIdIsRejectedAsync`                                 | Fact   | Non existent entity analysis model list id is rejected.                                     |
-| `DeleteExpiryDateInThePastIsRejectedAsync`                                            | Fact   | Delete expiry date in the past is rejected.                                                 |
-| `DeleteExpiryDateInTheFutureIsAcceptedAndRoundTripsAsync`                             | Fact   | Delete expiry date in the future is accepted and round trips.                               |
-| `CreateDuplicateListValueInSameListIsRejectedWithErrorCodeAsync`                      | Fact   | Create duplicate list value in same list is rejected with error code.                       |
-| `CreateSameValueTextInDifferentListsIsAllowedAsync`                                   | Fact   | Create same value text in different lists is allowed.                                       |
-| `CreateSameValueDifferentCaseIsAllowedAsync`                                          | Fact   | Create same value different case is allowed.                                                |
-| `UpdateToAnotherRowsExistingValueIsRejectedAsync`                                     | Fact   | Update to another rows existing value is rejected.                                          |
-| `UpdateKeepingItsOwnUnchangedValueIsAllowedAsync`                                     | Fact   | Update keeping its own unchanged value is allowed.                                          |
-| `ReAddingTheSameValueAfterItsDeletionIsApprovedIsAllowedAsync`                        | Fact   | Re adding the same value after its deletion is approved is allowed.                         |
-| `CreateSameValueWhileItsDeletionIsAwaitingApprovalIsRejectedAsync`                    | Fact   | Create same value while its deletion is awaiting approval is rejected.                      |
-| `CreateSameValueAfterItsDeletionWasRejectedAndNotRetractedIsRejectedAsync`            | Fact   | Create same value after its deletion was rejected and not retracted is rejected.            |
-| `RepositoryInsertRacingTheLiveUniqueIndexTranslatesToAnOrdinaryExceptionAsync`        | Fact   | Repository insert racing the live unique index translates to an ordinary exception.         |
-| `ExpiredValueDisappearsFromByListIdAsync`                                             | Fact   | Expired value disappears from by list id.                                                   |
-| `TamperedIdentityAndAuditFieldsOnInsertHaveNoEffectAsync`                             | Fact   | Tampered identity and audit fields on insert have no effect.                                |
-| `TamperedIdentityAndAuditFieldsOnUpdateHaveNoEffectAsync`                             | Fact   | Tampered identity and audit fields on update have no effect.                                |
-| `UpdateOfSoftDeletedRowRevivesItAsync`                                                | Fact   | Update of soft deleted row revives it.                                                      |
-| `UpdateOfNeverExistedIdThrowsNotFoundAsync`                                           | Fact   | Update of never existed id throws not found.                                                |
-| `DeleteOfMissingOrAlreadyDeletedRowThrowsNotFoundAsync`                               | Fact   | Delete of missing or already deleted row throws not found.                                  |
-| `ResubmitOfNonRejectedVersionThrowsApprovalRefusedAndWritesNoRowAsync`                | Fact   | Resubmit of non rejected version throws approval refused and writes no row.                 |
-| `ResubmitOfRejectedVersionBumpsVersionArchivesOldAndKeepsContentAsync`                | Fact   | Resubmit of rejected version bumps version archives old and keeps content.                  |
-| `ResubmitOfRejectedDeleteKeepsDeletedTrueAndReopensApprovalAsync`                     | Fact   | Resubmit of rejected delete keeps deleted true and reopens approval.                        |
-| `RetractOfNonRejectedVersionThrowsApprovalRefusedAsync`                               | Fact   | Retract of non rejected version throws approval refused.                                    |
-| `RetractWithNoApprovedBaselineThrowsApprovalRefusedAsync`                             | Fact   | Retract with no approved baseline throws approval refused.                                  |
-| `RetractOfRejectedEditRestoresLastApprovedContentAndStampsTheRejectionRetractedAsync` | Fact   | Retract of rejected edit restores last approved content and stamps the rejection retracted. |
-| `RetractOfRejectedDeleteUndeletesAsync`                                               | Fact   | Retract of rejected delete undeletes.                                                       |
-| `RetractOfRejectedReviveAfterApprovedDeleteRestoresTheDeletedBaselineAsync`           | Fact   | Retract of rejected revive after approved delete restores the deleted baseline.             |
-| `GetByIdMatchesOnItsOwnIdNotItsParentListIdAsync`                                     | Fact   | Get by id matches on its own id not its parent list id.                                     |
-| `PreCancelledTokenOnReadThrowsOperationCanceledAsync`                                 | Fact   | Pre cancelled token on read throws operation canceled.                                      |
-| `PermissionDeniedLogsWarnNotErrorAndGatesHoldAsync`                                   | Fact   | Permission denied logs warn not error and gates hold.                                       |
-| `SuccessfulInsertLogsExactlyOneInfoAndReadsLogNoInfoAsync`                            | Fact   | Successful insert logs exactly one info and reads log no info.                              |
-| `WithGatesDisabledHappyPathRecordsNoDebugInfoOrWarnAsync`                             | Fact   | With gates disabled happy path records no debug info or warn.                               |
-| `FailureLogsErrorWithExceptionAttachedAndStillPropagatesAsync`                        | Fact   | Failure logs error with exception attached and still propagates.                            |
-| `EachCallEmitsOneSpanWithOutcomeTagAsync`                                             | Fact   | Each call emits one span with outcome tag.                                                  |
-| `EachCallRecordsOneDurationMeasurementAsync`                                          | Fact   | Each call records one duration measurement.                                                 |
-| `AuditLogGetsExactlyOneLineIncludingReadsAsync`                                       | Fact   | Audit log gets exactly one line including reads.                                            |
-| `InsertPublishesExactlyOneCreatedEventAsync`                                          | Fact   | Insert publishes exactly one created event.                                                 |
-| `ReadsAndFailuresPublishNothingAsync`                                                 | Fact   | Reads and failures publish nothing.                                                         |
-| `CatalogueRegistersUniquePascalCaseNoUnderscoreNames`                                 | Fact   | Catalogue registers unique pascal case no underscore names.                                 |
-| `ListAsyncClampsTakeAndPaginatesDeterministicallyAsync`                               | Fact   | List async clamps take and paginates deterministically.                                     |
-| `UploadCsvLoadsValidRowsAndRecordsUploadAsync`                                        | Fact   | Upload csv loads valid rows and records upload.                                             |
-| `UploadCsvParsesRoundTripExpiryDateAsUtcAsync`                                        | Fact   | Upload csv parses round trip expiry date as utc.                                            |
-| `UploadCsvCountsAnUnparseableOrPastExpiryDateAsAnErrorLineAsync` | Fact | Upload csv counts an unparseable or past expiry date as an error line. |
-| `UploadCsvIgnoresRowsThatFullyMatchAnExistingLiveValueAsync`                          | Fact   | Upload csv ignores rows that fully match an existing live value.                            |
-| `UploadCsvRejectsRowWhoseValueIsAwaitingDeletionApprovalAsAnErrorAsync`               | Fact   | Upload csv rejects row whose value is awaiting deletion approval as an error.               |
-| `UploadCsvRejectsSameValueWithADifferentExpiryDateAsAnErrorAsync`                     | Fact   | Upload csv rejects same value with a different expiry date as an error.                     |
-| `UploadCsvIgnoresRowThatMatchesExistingValueAndExpiryDateAsync`                       | Fact   | Upload csv ignores row that matches existing value and expiry date.                         |
-| `UploadCsvCountsBlankOverlongAndDatabaseRejectedRowsAsErrorsAndKeepsGoodRowsAsync`    | Fact   | Upload csv counts blank overlong and database rejected rows as errors and keeps good rows.  |
-| `UploadCsvEmptyFileRecordsZeroRowsAndStillWritesUploadAsync`                          | Fact   | Upload csv empty file records zero rows and still writes upload.                            |
-| `UploadCsvNoFilesWritesNothingAndPublishesNothingAsync`                               | Fact   | Upload csv no files writes nothing and publishes nothing.                                   |
-| `UploadCsvMultipleFilesLoadsAllPublishesOnceAndAuditsOnceAsync`                       | Fact   | Upload csv multiple files loads all publishes once and audits once.                         |
-| `UploadCsvForeignTenantParentBehavesLikeNotFoundAndWritesNothingAsync`                | Fact   | Upload csv foreign tenant parent behaves like not found and writes nothing.                 |
-| `UploadCsvMissingListIsNotFoundAsync`                                                 | Fact   | Upload csv missing list is not found.                                                       |
-| `UploadCsvWithoutPermissionIsForbiddenWritesNothingAndWarnsNotErrorsAsync`            | Fact   | Upload csv without permission is forbidden writes nothing and warns not errors.             |
-| `UploadCsvBlankUserIsNotAuthenticatedAsync`                                           | Theory | Upload csv blank user is not authenticated.                                                 |
-| `UploadCsvCancelledMidUploadRollsEverythingBackAsync`                                 | Fact   | Upload csv cancelled mid upload rolls everything back.                                      |
-| `UploadCsvPreCancelledTokenThrowsAndWritesNothingAsync`                               | Fact   | Upload csv pre cancelled token throws and writes nothing.                                   |
-| `UploadCsvUnexpectedFailureRollsBackLogsErrorAndPublishesNothingAsync`                | Fact   | Upload csv unexpected failure rolls back logs error and publishes nothing.                  |
-| `UploadCsvTheScanRefusesLoadsNothingFromAnyFileAsync` | Fact | When the upload scan refuses one of several List CSV files, no value of any of them is loaded. |
+| Test                                                                                  | Kind   | Verifies                                                                                       |
+|---------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------|
+| `AListValueWithACommaIsRefusedBecauseTheBuilderSplitsOnItAsync`                       | Theory | A list value with a comma is refused because the builder splits on it.                         |
+| `InsertPersistsAndReturnsVersionOneAsync`                                             | Fact   | Insert persists and returns version one.                                                       |
+| `GetAllReturnsCreatedRowAsync`                                                        | Fact   | Get all returns created row.                                                                   |
+| `GetByEntityAnalysisModelListIdReturnsRowsForThatListOrderedByIdAsync`                | Fact   | Get by entity analysis model list id returns rows for that list ordered by id.                 |
+| `UpdateIncrementsVersionAndWritesAuditRowAsync`                                       | Fact   | Update increments version and writes audit row.                                                |
+| `DeleteSoftDeletesAndRowDisappearsFromByListIdAsync`                                  | Fact   | Delete soft deletes and row disappears from by list id.                                        |
+| `EveryMethodThrowsForbiddenWhenPermissionMissingAndWritesNoRowAsync`                  | Fact   | Every method throws forbidden when permission missing and writes no row.                       |
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync`                        | Theory | Null or blank user name throws not authenticated before any query.                             |
+| `UserWithNoUserInTenantRowThrowsNotAuthenticatedAsync`                                | Fact   | User with no user in tenant row throws not authenticated.                                      |
+| `UnknownUserThrowsNotAuthenticatedAsync`                                              | Fact   | Unknown user throws not authenticated.                                                         |
+| `UserInTenantBCannotUpdateOrDeleteTenantARowAsync`                                    | Fact   | User in tenant b cannot update or delete tenant a row.                                         |
+| `GetByEntityAnalysisModelListIdAsTenantBNeverContainsTenantARowsAsync`                | Fact   | Get by entity analysis model list id as tenant b never contains tenant a rows.                 |
+| `ListValueRequiredRejectsNullEmptyOrWhitespaceAsync`                                  | Theory | List value required rejects null empty or whitespace.                                          |
+| `ListValueOverMaximumLengthIsRejectedWithErrorCodeAsync`                              | Fact   | List value over maximum length is rejected with error code.                                    |
+| `InvalidEntityAnalysisModelListIdIsRejectedAsync`                                     | Fact   | Invalid entity analysis model list id is rejected.                                             |
+| `NonExistentEntityAnalysisModelListIdIsRejectedAsync`                                 | Fact   | Non existent entity analysis model list id is rejected.                                        |
+| `DeleteExpiryDateInThePastIsRejectedAsync`                                            | Fact   | Delete expiry date in the past is rejected.                                                    |
+| `DeleteExpiryDateInTheFutureIsAcceptedAndRoundTripsAsync`                             | Fact   | Delete expiry date in the future is accepted and round trips.                                  |
+| `CreateDuplicateListValueInSameListIsRejectedWithErrorCodeAsync`                      | Fact   | Create duplicate list value in same list is rejected with error code.                          |
+| `CreateSameValueTextInDifferentListsIsAllowedAsync`                                   | Fact   | Create same value text in different lists is allowed.                                          |
+| `CreateSameValueDifferentCaseIsAllowedAsync`                                          | Fact   | Create same value different case is allowed.                                                   |
+| `UpdateToAnotherRowsExistingValueIsRejectedAsync`                                     | Fact   | Update to another rows existing value is rejected.                                             |
+| `UpdateKeepingItsOwnUnchangedValueIsAllowedAsync`                                     | Fact   | Update keeping its own unchanged value is allowed.                                             |
+| `ReAddingTheSameValueAfterItsDeletionIsApprovedIsAllowedAsync`                        | Fact   | Re adding the same value after its deletion is approved is allowed.                            |
+| `CreateSameValueWhileItsDeletionIsAwaitingApprovalIsRejectedAsync`                    | Fact   | Create same value while its deletion is awaiting approval is rejected.                         |
+| `CreateSameValueAfterItsDeletionWasRejectedAndNotRetractedIsRejectedAsync`            | Fact   | Create same value after its deletion was rejected and not retracted is rejected.               |
+| `RepositoryInsertRacingTheLiveUniqueIndexTranslatesToAnOrdinaryExceptionAsync`        | Fact   | Repository insert racing the live unique index translates to an ordinary exception.            |
+| `ExpiredValueDisappearsFromByListIdAsync`                                             | Fact   | Expired value disappears from by list id.                                                      |
+| `TamperedIdentityAndAuditFieldsOnInsertHaveNoEffectAsync`                             | Fact   | Tampered identity and audit fields on insert have no effect.                                   |
+| `TamperedIdentityAndAuditFieldsOnUpdateHaveNoEffectAsync`                             | Fact   | Tampered identity and audit fields on update have no effect.                                   |
+| `UpdateOfSoftDeletedRowRevivesItAsync`                                                | Fact   | Update of soft deleted row revives it.                                                         |
+| `UpdateOfNeverExistedIdThrowsNotFoundAsync`                                           | Fact   | Update of never existed id throws not found.                                                   |
+| `DeleteOfMissingOrAlreadyDeletedRowThrowsNotFoundAsync`                               | Fact   | Delete of missing or already deleted row throws not found.                                     |
+| `ResubmitOfNonRejectedVersionThrowsApprovalRefusedAndWritesNoRowAsync`                | Fact   | Resubmit of non rejected version throws approval refused and writes no row.                    |
+| `ResubmitOfRejectedVersionBumpsVersionArchivesOldAndKeepsContentAsync`                | Fact   | Resubmit of rejected version bumps version archives old and keeps content.                     |
+| `ResubmitOfRejectedDeleteKeepsDeletedTrueAndReopensApprovalAsync`                     | Fact   | Resubmit of rejected delete keeps deleted true and reopens approval.                           |
+| `RetractOfNonRejectedVersionThrowsApprovalRefusedAsync`                               | Fact   | Retract of non rejected version throws approval refused.                                       |
+| `RetractWithNoApprovedBaselineThrowsApprovalRefusedAsync`                             | Fact   | Retract with no approved baseline throws approval refused.                                     |
+| `RetractOfRejectedEditRestoresLastApprovedContentAndStampsTheRejectionRetractedAsync` | Fact   | Retract of rejected edit restores last approved content and stamps the rejection retracted.    |
+| `RetractOfRejectedDeleteUndeletesAsync`                                               | Fact   | Retract of rejected delete undeletes.                                                          |
+| `RetractOfRejectedReviveAfterApprovedDeleteRestoresTheDeletedBaselineAsync`           | Fact   | Retract of rejected revive after approved delete restores the deleted baseline.                |
+| `GetByIdMatchesOnItsOwnIdNotItsParentListIdAsync`                                     | Fact   | Get by id matches on its own id not its parent list id.                                        |
+| `PreCancelledTokenOnReadThrowsOperationCanceledAsync`                                 | Fact   | Pre cancelled token on read throws operation canceled.                                         |
+| `PermissionDeniedLogsWarnNotErrorAndGatesHoldAsync`                                   | Fact   | Permission denied logs warn not error and gates hold.                                          |
+| `SuccessfulInsertLogsExactlyOneInfoAndReadsLogNoInfoAsync`                            | Fact   | Successful insert logs exactly one info and reads log no info.                                 |
+| `WithGatesDisabledHappyPathRecordsNoDebugInfoOrWarnAsync`                             | Fact   | With gates disabled happy path records no debug info or warn.                                  |
+| `FailureLogsErrorWithExceptionAttachedAndStillPropagatesAsync`                        | Fact   | Failure logs error with exception attached and still propagates.                               |
+| `EachCallEmitsOneSpanWithOutcomeTagAsync`                                             | Fact   | Each call emits one span with outcome tag.                                                     |
+| `EachCallRecordsOneDurationMeasurementAsync`                                          | Fact   | Each call records one duration measurement.                                                    |
+| `AuditLogGetsExactlyOneLineIncludingReadsAsync`                                       | Fact   | Audit log gets exactly one line including reads.                                               |
+| `InsertPublishesExactlyOneCreatedEventAsync`                                          | Fact   | Insert publishes exactly one created event.                                                    |
+| `ReadsAndFailuresPublishNothingAsync`                                                 | Fact   | Reads and failures publish nothing.                                                            |
+| `CatalogueRegistersUniquePascalCaseNoUnderscoreNames`                                 | Fact   | Catalogue registers unique pascal case no underscore names.                                    |
+| `ListAsyncClampsTakeAndPaginatesDeterministicallyAsync`                               | Fact   | List async clamps take and paginates deterministically.                                        |
+| `UploadCsvLoadsValidRowsAndRecordsUploadAsync`                                        | Fact   | Upload csv loads valid rows and records upload.                                                |
+| `UploadCsvParsesRoundTripExpiryDateAsUtcAsync`                                        | Fact   | Upload csv parses round trip expiry date as utc.                                               |
+| `UploadCsvCountsAnUnparseableOrPastExpiryDateAsAnErrorLineAsync`                      | Fact   | Upload csv counts an unparseable or past expiry date as an error line.                         |
+| `UploadCsvIgnoresRowsThatFullyMatchAnExistingLiveValueAsync`                          | Fact   | Upload csv ignores rows that fully match an existing live value.                               |
+| `UploadCsvRejectsRowWhoseValueIsAwaitingDeletionApprovalAsAnErrorAsync`               | Fact   | Upload csv rejects row whose value is awaiting deletion approval as an error.                  |
+| `UploadCsvRejectsSameValueWithADifferentExpiryDateAsAnErrorAsync`                     | Fact   | Upload csv rejects same value with a different expiry date as an error.                        |
+| `UploadCsvIgnoresRowThatMatchesExistingValueAndExpiryDateAsync`                       | Fact   | Upload csv ignores row that matches existing value and expiry date.                            |
+| `UploadCsvCountsBlankOverlongAndDatabaseRejectedRowsAsErrorsAndKeepsGoodRowsAsync`    | Fact   | Upload csv counts blank overlong and database rejected rows as errors and keeps good rows.     |
+| `UploadCsvEmptyFileRecordsZeroRowsAndStillWritesUploadAsync`                          | Fact   | Upload csv empty file records zero rows and still writes upload.                               |
+| `UploadCsvNoFilesWritesNothingAndPublishesNothingAsync`                               | Fact   | Upload csv no files writes nothing and publishes nothing.                                      |
+| `UploadCsvMultipleFilesLoadsAllPublishesOnceAndAuditsOnceAsync`                       | Fact   | Upload csv multiple files loads all publishes once and audits once.                            |
+| `UploadCsvForeignTenantParentBehavesLikeNotFoundAndWritesNothingAsync`                | Fact   | Upload csv foreign tenant parent behaves like not found and writes nothing.                    |
+| `UploadCsvMissingListIsNotFoundAsync`                                                 | Fact   | Upload csv missing list is not found.                                                          |
+| `UploadCsvWithoutPermissionIsForbiddenWritesNothingAndWarnsNotErrorsAsync`            | Fact   | Upload csv without permission is forbidden writes nothing and warns not errors.                |
+| `UploadCsvBlankUserIsNotAuthenticatedAsync`                                           | Theory | Upload csv blank user is not authenticated.                                                    |
+| `UploadCsvCancelledMidUploadRollsEverythingBackAsync`                                 | Fact   | Upload csv cancelled mid upload rolls everything back.                                         |
+| `UploadCsvPreCancelledTokenThrowsAndWritesNothingAsync`                               | Fact   | Upload csv pre cancelled token throws and writes nothing.                                      |
+| `UploadCsvUnexpectedFailureRollsBackLogsErrorAndPublishesNothingAsync`                | Fact   | Upload csv unexpected failure rolls back logs error and publishes nothing.                     |
+| `UploadCsvTheScanRefusesLoadsNothingFromAnyFileAsync`                                 | Fact   | When the upload scan refuses one of several List CSV files, no value of any of them is loaded. |
 
 ## Entity analysis model override
 
@@ -1098,57 +1101,57 @@ Category: Service. Collection: Database.
 
 `Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance.EntityAnalysisModelReprocessingRuleInstanceServiceTests` — 38 tests. Category: Service. Collection: Database.
 
-| Test                                                                                | Kind   | Verifies                                                                                |
-|-------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------|
-| `InsertPersistsAndReturnsVersionOneAsync`                                           | Fact   | Insert persists and returns version one.                                                |
-| `GetAllReturnsCreatedRowAndGetByIdReturnsItAsync`                                   | Fact   | Get all returns created row and get by id returns it.                                   |
-| `GetByEntityAnalysisModelReprocessingIdReturnsOnlyRowsForThatRuleAsync`             | Fact   | Get by entity analysis model reprocessing id returns only rows for that rule.           |
-| `DeleteSoftDeletesAndRowDisappearsFromReadsAsync`                                   | Fact   | Delete soft deletes and row disappears from reads.                                      |
-| `InsertByExistingUpdateUncompletedCreatesInstanceAtStatusZeroAsync`                 | Fact   | Insert by existing update uncompleted creates instance at status zero.                  |
-| `InsertByExistingUpdateUncompletedThrowsConflictWhenUncompletedInstanceExistsAsync` | Fact   | Insert by existing update uncompleted throws conflict when uncompleted instance exists. |
-| `EveryMethodThrowsForbiddenWhenPermissionMissingAndWritesNoRowAsync`                | Fact   | Every method throws forbidden when permission missing and writes no row.                |
-| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync`                      | Theory | Null or blank user name throws not authenticated before any query.                      |
-| `UserWithNoUserInTenantRowThrowsNotAuthenticatedAsync`                              | Fact   | User with no user in tenant row throws not authenticated.                               |
-| `UnknownUserThrowsNotAuthenticatedAsync`                                            | Fact   | Unknown user throws not authenticated.                                                  |
-| `UserInTenantBCannotGetOrDeleteTenantARowAsync`                                     | Fact   | User in tenant b cannot get or delete tenant a row.                                    |
-| `GetAllAsTenantBNeverContainsTenantARowsAsync`                                      | Fact   | Get all as tenant b never contains tenant a rows.                                       |
-| `CrossTenantEntityAnalysisModelReprocessingRuleIdIsRejectedOnInsertAsync`           | Fact   | Cross tenant entity analysis model reprocessing rule id is rejected on insert.          |
-| `InvalidEntityAnalysisModelReprocessingRuleIdIsRejectedAsync`                       | Fact   | Invalid entity analysis model reprocessing rule id is rejected.                         |
-| `InvalidStatusIdIsRejectedAsync`                                                    | Theory | Invalid status id is rejected.                                                          |
-| `NegativeAvailableCountIsRejectedAsync`                                             | Fact   | Negative available count is rejected.                                                   |
-| `TamperedIdentityAndAuditFieldsOnInsertHaveNoEffectAsync`                           | Fact   | Tampered identity and audit fields on insert have no effect.                            |
-| `DeleteOfMissingOrAlreadyDeletedRowThrowsNotFoundAsync`                             | Fact   | Delete of missing or already deleted row throws not found.                              |
-| `GetByIdForMissingIdReturnsNullNotExceptionAsync`                                   | Fact   | Get by id for missing id returns null not exception.                                    |
-| `PreCancelledTokenOnReadThrowsOperationCanceledAsync`                               | Fact   | Pre cancelled token on read throws operation canceled.                                  |
-| `PermissionDeniedLogsWarnNotErrorAndGatesHoldAsync`                                 | Fact   | Permission denied logs warn not error and gates hold.                                   |
-| `SuccessfulInsertLogsExactlyOneInfoAndReadsLogNoInfoAsync`                          | Fact   | Successful insert logs exactly one info and reads log no info.                          |
-| `WithGatesDisabledHappyPathRecordsNoDebugInfoOrWarnAsync`                           | Fact   | With gates disabled happy path records no debug info or warn.                           |
-| `FailureLogsErrorWithExceptionAttachedAndStillPropagatesAsync`                      | Fact   | Failure logs error with exception attached and still propagates.                        |
-| `EachCallEmitsOneSpanWithOutcomeTagAsync`                                           | Fact   | Each call emits one span with outcome tag.                                              |
-| `EachCallRecordsOneDurationMeasurementAsync`                                        | Fact   | Each call records one duration measurement.                                             |
-| `AuditLogGetsExactlyOneLineIncludingReadsAsync`                                     | Fact   | Audit log gets exactly one line including reads.                                        |
-| `InsertPublishesExactlyOneCreatedEventAsync`                                        | Fact   | Insert publishes exactly one created event.                                             |
-| `ReadsAndFailuresPublishNothingAsync`                                               | Fact   | Reads and failures publish nothing.                                                     |
-| `CatalogueRegistersUniquePascalCaseNoUnderscoreNames`                               | Fact   | Catalogue registers unique pascal case no underscore names.                             |
-| `ListAsyncClampsTakeAndPaginatesDeterministicallyAsync`                             | Fact   | List async clamps take and paginates deterministically.                                 |
-| `InsertQueuesServerAssignedStateAndRefusesASecondUncompletedInstanceAsync`          | Fact   | Insert queues server-assigned state and refuses a second uncompleted instance.          |
-| `ListsNeverContainSoftDeletedRowsAsync`                                             | Fact   | Lists never contain soft-deleted rows.                                                  |
-| `AGetThatWaitsAnswersWhenReprocessingEndsAndOtherwiseReturnsTheInstanceAsItStandsAsync` | Fact | A get that waits answers when reprocessing ends and otherwise returns the instance as it stands. |
-| `ARunOnOneRuleRefusesARunOnAnotherRuleOfTheModelUntilItIsFinishedAsync` | Fact | A run on one rule refuses a run on another rule of the model until it is finished. |
-| `TwoRequestsAtOnceOnTwoRulesOfOneModelAdmitOneAsync` | Fact | Two requests at once on two rules of one model admit one. |
-| `ARunIsRefusedWhenTheRuleOrItsModelIsNotInUseAsync` | Theory | A run is refused when the rule or its model is not in use. |
-| `TheRunsOfARuleAreNewestFirstAndAtMostTwoHundredAsync` | Fact | The runs of a rule are newest first and at most two hundred. |
+| Test                                                                                    | Kind   | Verifies                                                                                         |
+|-----------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------|
+| `InsertPersistsAndReturnsVersionOneAsync`                                               | Fact   | Insert persists and returns version one.                                                         |
+| `GetAllReturnsCreatedRowAndGetByIdReturnsItAsync`                                       | Fact   | Get all returns created row and get by id returns it.                                            |
+| `GetByEntityAnalysisModelReprocessingIdReturnsOnlyRowsForThatRuleAsync`                 | Fact   | Get by entity analysis model reprocessing id returns only rows for that rule.                    |
+| `DeleteSoftDeletesAndRowDisappearsFromReadsAsync`                                       | Fact   | Delete soft deletes and row disappears from reads.                                               |
+| `InsertByExistingUpdateUncompletedCreatesInstanceAtStatusZeroAsync`                     | Fact   | Insert by existing update uncompleted creates instance at status zero.                           |
+| `InsertByExistingUpdateUncompletedThrowsConflictWhenUncompletedInstanceExistsAsync`     | Fact   | Insert by existing update uncompleted throws conflict when uncompleted instance exists.          |
+| `EveryMethodThrowsForbiddenWhenPermissionMissingAndWritesNoRowAsync`                    | Fact   | Every method throws forbidden when permission missing and writes no row.                         |
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync`                          | Theory | Null or blank user name throws not authenticated before any query.                               |
+| `UserWithNoUserInTenantRowThrowsNotAuthenticatedAsync`                                  | Fact   | User with no user in tenant row throws not authenticated.                                        |
+| `UnknownUserThrowsNotAuthenticatedAsync`                                                | Fact   | Unknown user throws not authenticated.                                                           |
+| `UserInTenantBCannotGetOrDeleteTenantARowAsync`                                         | Fact   | User in tenant b cannot get or delete tenant a row.                                              |
+| `GetAllAsTenantBNeverContainsTenantARowsAsync`                                          | Fact   | Get all as tenant b never contains tenant a rows.                                                |
+| `CrossTenantEntityAnalysisModelReprocessingRuleIdIsRejectedOnInsertAsync`               | Fact   | Cross tenant entity analysis model reprocessing rule id is rejected on insert.                   |
+| `InvalidEntityAnalysisModelReprocessingRuleIdIsRejectedAsync`                           | Fact   | Invalid entity analysis model reprocessing rule id is rejected.                                  |
+| `InvalidStatusIdIsRejectedAsync`                                                        | Theory | Invalid status id is rejected.                                                                   |
+| `NegativeAvailableCountIsRejectedAsync`                                                 | Fact   | Negative available count is rejected.                                                            |
+| `TamperedIdentityAndAuditFieldsOnInsertHaveNoEffectAsync`                               | Fact   | Tampered identity and audit fields on insert have no effect.                                     |
+| `DeleteOfMissingOrAlreadyDeletedRowThrowsNotFoundAsync`                                 | Fact   | Delete of missing or already deleted row throws not found.                                       |
+| `GetByIdForMissingIdReturnsNullNotExceptionAsync`                                       | Fact   | Get by id for missing id returns null not exception.                                             |
+| `PreCancelledTokenOnReadThrowsOperationCanceledAsync`                                   | Fact   | Pre cancelled token on read throws operation canceled.                                           |
+| `PermissionDeniedLogsWarnNotErrorAndGatesHoldAsync`                                     | Fact   | Permission denied logs warn not error and gates hold.                                            |
+| `SuccessfulInsertLogsExactlyOneInfoAndReadsLogNoInfoAsync`                              | Fact   | Successful insert logs exactly one info and reads log no info.                                   |
+| `WithGatesDisabledHappyPathRecordsNoDebugInfoOrWarnAsync`                               | Fact   | With gates disabled happy path records no debug info or warn.                                    |
+| `FailureLogsErrorWithExceptionAttachedAndStillPropagatesAsync`                          | Fact   | Failure logs error with exception attached and still propagates.                                 |
+| `EachCallEmitsOneSpanWithOutcomeTagAsync`                                               | Fact   | Each call emits one span with outcome tag.                                                       |
+| `EachCallRecordsOneDurationMeasurementAsync`                                            | Fact   | Each call records one duration measurement.                                                      |
+| `AuditLogGetsExactlyOneLineIncludingReadsAsync`                                         | Fact   | Audit log gets exactly one line including reads.                                                 |
+| `InsertPublishesExactlyOneCreatedEventAsync`                                            | Fact   | Insert publishes exactly one created event.                                                      |
+| `ReadsAndFailuresPublishNothingAsync`                                                   | Fact   | Reads and failures publish nothing.                                                              |
+| `CatalogueRegistersUniquePascalCaseNoUnderscoreNames`                                   | Fact   | Catalogue registers unique pascal case no underscore names.                                      |
+| `ListAsyncClampsTakeAndPaginatesDeterministicallyAsync`                                 | Fact   | List async clamps take and paginates deterministically.                                          |
+| `InsertQueuesServerAssignedStateAndRefusesASecondUncompletedInstanceAsync`              | Fact   | Insert queues server-assigned state and refuses a second uncompleted instance.                   |
+| `ListsNeverContainSoftDeletedRowsAsync`                                                 | Fact   | Lists never contain soft-deleted rows.                                                           |
+| `AGetThatWaitsAnswersWhenReprocessingEndsAndOtherwiseReturnsTheInstanceAsItStandsAsync` | Fact   | A get that waits answers when reprocessing ends and otherwise returns the instance as it stands. |
+| `ARunOnOneRuleRefusesARunOnAnotherRuleOfTheModelUntilItIsFinishedAsync`                 | Fact   | A run on one rule refuses a run on another rule of the model until it is finished.               |
+| `TwoRequestsAtOnceOnTwoRulesOfOneModelAdmitOneAsync`                                    | Fact   | Two requests at once on two rules of one model admit one.                                        |
+| `ARunIsRefusedWhenTheRuleOrItsModelIsNotInUseAsync`                                     | Theory | A run is refused when the rule or its model is not in use.                                       |
+| `TheRunsOfARuleAreNewestFirstAndAtMostTwoHundredAsync`                                  | Fact   | The runs of a rule are newest first and at most two hundred.                                     |
 
 ### EntityAnalysisModelReprocessingRuleInstanceMapperTests
 
 `Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance.EntityAnalysisModelReprocessingRuleInstanceMapperTests` — 4 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
-| `ACountAboveTheIntegerRangeSurvives` | Fact | Every count larger than an integer reaches the DTO unchanged. |
-| `TheRunRecordIsMapped` | Fact | The window, snapshot, rule form and text, sample and failure category of a run reach the DTO. |
-| `ARunWithoutARecordMapsToNullsAndZeroCounts` | Fact | A run with no record maps to null record members and zero counts. |
-| `NothingTheClientSuppliesForTheRecordReachesTheRow` | Fact | No record, count or failure member a client supplies reaches the row. |
+| Test                                                | Kind | Verifies                                                                                      |
+|-----------------------------------------------------|------|-----------------------------------------------------------------------------------------------|
+| `ACountAboveTheIntegerRangeSurvives`                | Fact | Every count larger than an integer reaches the DTO unchanged.                                 |
+| `TheRunRecordIsMapped`                              | Fact | The window, snapshot, rule form and text, sample and failure category of a run reach the DTO. |
+| `ARunWithoutARecordMapsToNullsAndZeroCounts`        | Fact | A run with no record maps to null record members and zero counts.                             |
+| `NothingTheClientSuppliesForTheRecordReachesTheRow` | Fact | No record, count or failure member a client supplies reaches the row.                         |
 
 ## Entity analysis model request x path
 
@@ -1432,7 +1435,7 @@ Database.
 | `ApprovingAllPendingOnTheModelApprovesThePendingActivationAsync`               | Fact | Approving all pending on the model approves the pending activation.                                        |
 | `ResubmittingARejectedDeletionReopensApprovalUnchangedAsync`                   | Fact | Resubmitting a rejected deletion reopens approval unchanged.                                               |
 | `RetractingARejectedDeletionRestoresTheLastApprovedStateImmediatelyAsync`      | Fact | Retracting a rejected deletion restores the last approved state immediately.                               |
-| `AThresholdChangeAloneIsHeldUntilACheckerApprovesItAsync` | Fact | A change of the threshold alone is held until a checker approves it. |
+| `AThresholdChangeAloneIsHeldUntilACheckerApprovesItAsync`                      | Fact | A change of the threshold alone is held until a checker approves it.                                       |
 
 ### ApprovalNoteAndHistoryTests
 
@@ -1449,18 +1452,18 @@ Database.
 
 `Jube.Test.Service.EntityApproval.EntityApprovalChangePublishTests` — 3 tests (one Theory of 3 cases). Category: Unit.
 
-| Test                                                                         | Kind   | Verifies                                                                         |
-|------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------|
-| `ADecisionIsPublishedToItsOwnTenantAndAreaAsAnUpdateOfTheDecidedVersion`     | Theory | A decision is published to its own tenant and area as an update of that version.  |
+| Test                                                                     | Kind   | Verifies                                                                         |
+|--------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------|
+| `ADecisionIsPublishedToItsOwnTenantAndAreaAsAnUpdateOfTheDecidedVersion` | Theory | A decision is published to its own tenant and area as an update of that version. |
 
 ### EntityApprovalChangeFieldsTests
 
 `Jube.Test.Service.EntityApproval.EntityApprovalChangeFieldsTests` — 2 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                                     | Kind   | Verifies                                                                                                                                                                                                                     |
+|--------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `TheFieldsTheChangesShowBeyondThePageOfTheAreaAreExactlyTheReviewedOnes` | Theory | For every approval kind with an area page, the fields the What changed diff can show that the page of the area does not are exactly a reviewed list, so a new column on a version table is never shown to a reviewer unseen. |
-| `EveryKindThatHasAnAreaHistoryRouteIsPinned` | Fact | Only the hold decision and the Ask Jooby analytics instance, which have no area page, are without a pinned list. |
+| `EveryKindThatHasAnAreaHistoryRouteIsPinned`                             | Fact   | Only the hold decision and the Ask Jooby analytics instance, which have no area page, are without a pinned list.                                                                                                             |
 
 ### EntityApprovalPipelineOrderTests
 
@@ -1512,14 +1515,14 @@ Database.
 | `ChangesShowOnlyTheFieldThatChangedAgainstTheLatestSupersededVersionAsync`                | Fact | Changes show only the field that changed against the latest superseded version.                    |
 | `ChangesDoNotReportLayoutOnlyDifferencesAsync`                                            | Fact | Changes do not report layout only differences.                                                     |
 | `AFirstVersionHasNoEarlierVersionToCompareAsync`                                          | Fact | A first version has no earlier version to compare.                                                 |
-| `AnEarlierVersionIsComparedWithItsPredecessorNotRefusedAsync` | Fact | An earlier version is compared with its predecessor and not refused. |
-| `ChangesAgainstAnEarlierVersionNameThatVersionAndKeepTheWholeValueAsync` | Fact | Changes against a named earlier version name that version and keep the whole value. |
-| `ChangesAgainstAVersionThatIsNotEarlierAreRefusedAsync` | Fact | Changes against a version that is not earlier are refused. |
-| `ChangesForAVersionThatDoesNotExistAreNotFoundAsync` | Fact | Changes for a version that does not exist are not found. |
-| `ChangesRequireTheApprovalViewPermissionAsync` | Fact | Changes require the approval view permission. |
-| `ChangesOfARecordOfAnotherTenantAreNotFoundAsync` | Fact | Changes of a record of another tenant are not found. |
-| `ChangesThatDeleteARecordSayDeletedAndListNoFieldsAsync` | Fact | Changes that delete a record say deleted and list no fields. |
-| `ChangesThatRestoreARecordSayRestoredAndListWhatDiffersAsync` | Fact | Changes that restore a record say restored and list what differs. |
+| `AnEarlierVersionIsComparedWithItsPredecessorNotRefusedAsync`                             | Fact | An earlier version is compared with its predecessor and not refused.                               |
+| `ChangesAgainstAnEarlierVersionNameThatVersionAndKeepTheWholeValueAsync`                  | Fact | Changes against a named earlier version name that version and keep the whole value.                |
+| `ChangesAgainstAVersionThatIsNotEarlierAreRefusedAsync`                                   | Fact | Changes against a version that is not earlier are refused.                                         |
+| `ChangesForAVersionThatDoesNotExistAreNotFoundAsync`                                      | Fact | Changes for a version that does not exist are not found.                                           |
+| `ChangesRequireTheApprovalViewPermissionAsync`                                            | Fact | Changes require the approval view permission.                                                      |
+| `ChangesOfARecordOfAnotherTenantAreNotFoundAsync`                                         | Fact | Changes of a record of another tenant are not found.                                               |
+| `ChangesThatDeleteARecordSayDeletedAndListNoFieldsAsync`                                  | Fact | Changes that delete a record say deleted and list no fields.                                       |
+| `ChangesThatRestoreARecordSayRestoredAndListWhatDiffersAsync`                             | Fact | Changes that restore a record say restored and list what differs.                                  |
 
 ### ForceOverrideApprovalTests
 
@@ -1592,37 +1595,37 @@ Database.
 
 `Jube.Test.Service.Invoke.InvokeIdempotencyEndpointTests` — 18 tests. Category: Service. Collection: Database.
 
-| Test                                                                     | Kind | Verifies                                                                     |
-|--------------------------------------------------------------------------|------|------------------------------------------------------------------------------|
+| Test                                                                          | Kind | Verifies                                                                            |
+|-------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------|
 | `TheSameIdempotencyKeyWithTheSameBody_IsAnsweredWithTheOriginalResponseAsync` | Fact | The same Idempotency-Key with the same body is answered with the original response. |
-| `TheSameIdempotencyKeyWithADifferentBody_Returns422AndIsNotProcessedAsync` | Fact | The same Idempotency-Key with a different body returns 422 and is not processed. |
-| `TheSameBodyUnderADifferentIdempotencyKey_IsStillADuplicateAsync` | Fact | The same body under a different Idempotency-Key is still a duplicate. |
-| `AnIdempotencyKeyOnARequestRejectedBeforeProcessing_IsFreeToUseAgainAsync` | Fact | An Idempotency-Key on a request rejected before processing is free to use again. |
-| `AMalformedIdempotencyKey_Returns400AndIsNotProcessedAsync` | Fact | A malformed Idempotency-Key returns 400 and is not processed. |
-| `WhenTheEngineIsNotReady_The503TellsTheCallerWhenToRetryAsync` | Fact | When the engine is not ready the 503 carries Retry-After. |
-| `ADuplicateWithinTheReplayWindow_IsAnsweredWithTheOriginalResponseAsync` | Fact | A duplicate within the replay window is answered with the original response. |
-| `ADifferentBody_IsProcessedAsItsOwnTransactionAsync`                     | Fact | A different body is processed as its own transaction.                        |
-| `TheSameValuesInDifferentBytes_AreADifferentRequestAsync`                | Fact | The same values in different bytes are a different request.                  |
-| `ADuplicateAfterTheReplayWindow_Returns409Async`                        | Fact | A duplicate after the replay window returns 409.                             |
-| `ADuplicateOfARequestStillInFlight_Returns409WithRetryAfterAsync`        | Fact | A duplicate of a request still in flight returns409 with retry after.        |
-| `ARetryOfARequestThatFailed_IsProcessedUnderTheOriginalGuidAsync`        | Fact | A retry of a request that failed is processed under the original guid.       |
-| `ARequestRejectedBeforeProcessing_IsNotRememberedAsync`                  | Fact | A request rejected before processing is not remembered.                      |
-| `ADuplicateAsynchronousRequest_IsGivenTheOriginalCallbackTokenAsync`     | Fact | A duplicate asynchronous request is given the original callback token.       |
-| `WhenTheCacheCannotTakeTheClaim_TheRequestIsRefusedWith503Async`         | Fact | When the cache cannot take the claim the request is refused with503.         |
-| `ManyIdenticalRequestsAtOnce_AreProcessedExactlyOnceAsync`               | Fact | Many identical requests at once are processed exactly once.                  |
-| `ASecondNode_RefusesWhatTheFirstNodeHasProcessedAsync`                   | Fact | A second node refuses what the first node has processed.                     |
-| `WithTheSwitchOff_TheSameBodyIsProcessedEveryTimeAsync`                  | Fact | With the switch off the same body is processed every time.                   |
+| `TheSameIdempotencyKeyWithADifferentBody_Returns422AndIsNotProcessedAsync`    | Fact | The same Idempotency-Key with a different body returns 422 and is not processed.    |
+| `TheSameBodyUnderADifferentIdempotencyKey_IsStillADuplicateAsync`             | Fact | The same body under a different Idempotency-Key is still a duplicate.               |
+| `AnIdempotencyKeyOnARequestRejectedBeforeProcessing_IsFreeToUseAgainAsync`    | Fact | An Idempotency-Key on a request rejected before processing is free to use again.    |
+| `AMalformedIdempotencyKey_Returns400AndIsNotProcessedAsync`                   | Fact | A malformed Idempotency-Key returns 400 and is not processed.                       |
+| `WhenTheEngineIsNotReady_The503TellsTheCallerWhenToRetryAsync`                | Fact | When the engine is not ready the 503 carries Retry-After.                           |
+| `ADuplicateWithinTheReplayWindow_IsAnsweredWithTheOriginalResponseAsync`      | Fact | A duplicate within the replay window is answered with the original response.        |
+| `ADifferentBody_IsProcessedAsItsOwnTransactionAsync`                          | Fact | A different body is processed as its own transaction.                               |
+| `TheSameValuesInDifferentBytes_AreADifferentRequestAsync`                     | Fact | The same values in different bytes are a different request.                         |
+| `ADuplicateAfterTheReplayWindow_Returns409Async`                              | Fact | A duplicate after the replay window returns 409.                                    |
+| `ADuplicateOfARequestStillInFlight_Returns409WithRetryAfterAsync`             | Fact | A duplicate of a request still in flight returns409 with retry after.               |
+| `ARetryOfARequestThatFailed_IsProcessedUnderTheOriginalGuidAsync`             | Fact | A retry of a request that failed is processed under the original guid.              |
+| `ARequestRejectedBeforeProcessing_IsNotRememberedAsync`                       | Fact | A request rejected before processing is not remembered.                             |
+| `ADuplicateAsynchronousRequest_IsGivenTheOriginalCallbackTokenAsync`          | Fact | A duplicate asynchronous request is given the original callback token.              |
+| `WhenTheCacheCannotTakeTheClaim_TheRequestIsRefusedWith503Async`              | Fact | When the cache cannot take the claim the request is refused with503.                |
+| `ManyIdenticalRequestsAtOnce_AreProcessedExactlyOnceAsync`                    | Fact | Many identical requests at once are processed exactly once.                         |
+| `ASecondNode_RefusesWhatTheFirstNodeHasProcessedAsync`                        | Fact | A second node refuses what the first node has processed.                            |
+| `WithTheSwitchOff_TheSameBodyIsProcessedEveryTimeAsync`                       | Fact | With the switch off the same body is processed every time.                          |
 
 ### IdempotencyKeyHeaderTests
 
 `Jube.Test.Service.Invoke.IdempotencyKeyHeaderTests` — 4 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AnAbsentHeaderIsValidAndCarriesNoKey` | Fact | An absent header is valid and carries no key. |
+| Test                                              | Kind   | Verifies                                                   |
+|---------------------------------------------------|--------|------------------------------------------------------------|
+| `AnAbsentHeaderIsValidAndCarriesNoKey`            | Fact   | An absent header is valid and carries no key.              |
 | `AKeyIsReadWithOrWithoutTheStructuredFieldQuotes` | Theory | A key is read with or without the structured field quotes. |
-| `AMalformedKeyIsRefused` | Theory | A malformed key is refused. |
-| `AKeyLongerThanTheMaximumOrSentTwiceIsRefused` | Fact | A key longer than the maximum or sent twice is refused. |
+| `AMalformedKeyIsRefused`                          | Theory | A malformed key is refused.                                |
+| `AKeyLongerThanTheMaximumOrSentTwiceIsRefused`    | Fact   | A key longer than the maximum or sent twice is refused.    |
 
 ### InvokeEndpointTests
 
@@ -1691,7 +1694,7 @@ Database.
 | `Invoke_MissingOrUnreadableReferenceDate_DefaultsToNowAsync`                           | Theory | Invoke missing or unreadable reference date defaults to now.                                 |
 | `Invoke_ReferenceDateInTheFuture_Returns400WithTheMessageAsAJsonStringAsync`           | Fact   | Invoke reference date in the future returns400 with the message as a json string.            |
 | `Invoke_UnreadableOrUnmappedValues_DoNotFailTheInvocationAsync`                        | Theory | Invoke unreadable or unmapped values do not fail the invocation.                             |
-| `Tag_IsQueuedForTheCallersTenantAsync` | Fact | Tag is queued for the callers tenant. |
+| `Tag_IsQueuedForTheCallersTenantAsync`                                                 | Fact   | Tag is queued for the callers tenant.                                                        |
 
 ## Rule execution
 
@@ -1800,11 +1803,11 @@ Database.
 
 `Jube.Test.Service.VersionHistory.VersionLineDiffTests` — 4 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `OnlyTheLinesThatDifferAreMarked` | Fact | Only the lines that differ are marked as added or removed. |
-| `LineEndingsOfEitherKindAreTheSame` | Fact | Line endings of either kind are the same. |
-| `AnEmptySideIsAllAddedOrAllRemoved` | Fact | An empty side is all added or all removed. |
+| Test                                                 | Kind | Verifies                                                          |
+|------------------------------------------------------|------|-------------------------------------------------------------------|
+| `OnlyTheLinesThatDifferAreMarked`                    | Fact | Only the lines that differ are marked as added or removed.        |
+| `LineEndingsOfEitherKindAreTheSame`                  | Fact | Line endings of either kind are the same.                         |
+| `AnEmptySideIsAllAddedOrAllRemoved`                  | Fact | An empty side is all added or all removed.                        |
 | `UnchangedLinesFarFromAChangeFoldIntoOneGapEachSide` | Fact | Unchanged lines far from a change fold into one gap on each side. |
 
 ### VersionHistoryProjectionTests
@@ -1823,34 +1826,34 @@ Database.
 | `ProjectingARowReturnsOnlyTheExposedFields`                              | Fact | Projecting a row returns only the exposed fields.                                   |
 | `ProjectingAnUnspecifiedCreatedDateStampsItAsUtc`                        | Fact | Projecting an unspecified created date stamps it as utc.                            |
 | `ChangesOutsideTheExposedFieldsAreDropped`                               | Fact | Changes outside the exposed fields are dropped.                                     |
-| `ChangeValuesAreNeverCut` | Fact | Change values are never cut. |
-| `TheVersionsAreCappedAtTheNewestTwoHundredAndCarryOnlyTheFieldsGiven` | Fact | The versions are capped at the newest two hundred and carry only the fields given. |
+| `ChangeValuesAreNeverCut`                                                | Fact | Change values are never cut.                                                        |
+| `TheVersionsAreCappedAtTheNewestTwoHundredAndCarryOnlyTheFieldsGiven`    | Fact | The versions are capped at the newest two hundred and carry only the fields given.  |
 
 ### VersionHistoryToolTests
 
 `Jube.Test.Service.VersionHistory.VersionHistoryToolTests` — 3 tests. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|---|---|---|
+| Test                                                                             | Kind | Verifies                                                                                  |
+|----------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------|
 | `TheTenantVersionsComeBackNewestFirstAsNamedFieldsAndAreForTheLandlordOnlyAsync` | Fact | The tenant versions come back newest first as named fields and are for the landlord only. |
-| `TheVersionsOfAUserNeverCarryThePasswordAndAnotherTenantsUserIsEmptyAsync` | Fact | The versions of a user never carry the password and another tenants user is empty. |
-| `AUserWithoutThePermissionIsRefusedTheVersionsAsync` | Fact | A user without the permission is refused the versions. |
+| `TheVersionsOfAUserNeverCarryThePasswordAndAnotherTenantsUserIsEmptyAsync`       | Fact | The versions of a user never carry the password and another tenants user is empty.        |
+| `AUserWithoutThePermissionIsRefusedTheVersionsAsync`                             | Fact | A user without the permission is refused the versions.                                    |
 
 ### VersionTextTests
 
 `Jube.Test.Service.VersionHistory.VersionTextTests` — 9 tests. Category: Unit.
 
-| Test                                                     | Kind   | Verifies                                                         |
-|----------------------------------------------------------|--------|------------------------------------------------------------------|
-| `NormaliseStripsLineEndingsIndentationAndBlankLines`     | Theory | Normalise strips line endings indentation and blank lines.       |
-| `NormaliseKeepsSpacingInsideALine`                       | Fact   | Normalise keeps spacing inside a line.                           |
-| `TextThatDiffersOnlyInLayoutMatches`                     | Theory | Text that differs only in layout matches.                        |
-| `NullAndEmptyTextMatch`                                  | Fact   | Null and empty text match.                                       |
-| `ATokenChangeDoesNotMatch`                               | Fact   | A token change does not match.                                   |
-| `TextInsideAStringLiteralStillCountsAsAChange`           | Fact   | Text inside a string literal still counts as a change.           |
-| `NonTextValuesMatchOnEquality`                           | Fact   | Non text values match on equality.                               |
-| `ChangeKindIsAddedRemovedOrChanged`                      | Fact   | Change kind is added removed or changed.                         |
-| `TextRendersNonTextValuesAndNeverCutsALongOne` | Fact | Text renders non text values and never cuts a long one. |
+| Test                                                 | Kind   | Verifies                                                   |
+|------------------------------------------------------|--------|------------------------------------------------------------|
+| `NormaliseStripsLineEndingsIndentationAndBlankLines` | Theory | Normalise strips line endings indentation and blank lines. |
+| `NormaliseKeepsSpacingInsideALine`                   | Fact   | Normalise keeps spacing inside a line.                     |
+| `TextThatDiffersOnlyInLayoutMatches`                 | Theory | Text that differs only in layout matches.                  |
+| `NullAndEmptyTextMatch`                              | Fact   | Null and empty text match.                                 |
+| `ATokenChangeDoesNotMatch`                           | Fact   | A token change does not match.                             |
+| `TextInsideAStringLiteralStillCountsAsAChange`       | Fact   | Text inside a string literal still counts as a change.     |
+| `NonTextValuesMatchOnEquality`                       | Fact   | Non text values match on equality.                         |
+| `ChangeKindIsAddedRemovedOrChanged`                  | Fact   | Change kind is added removed or changed.                   |
+| `TextRendersNonTextValuesAndNeverCutsALongOne`       | Fact   | Text renders non text values and never cuts a long one.    |
 
 ### ReprocessingRulePermissionSplitTests
 
@@ -1870,56 +1873,56 @@ Category: Service. Collection: Database.
 `Jube.Test.Service.ReprocessingPermissions.ReprocessingInstancePermissionSplitTests` — 9 tests.
 Category: Service. Collection: Database.
 
-| Test                                                                                        | Kind   | Verifies                                                                                              |
-|---------------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------|
-| `TheTriggerPermissionAloneCanStartAValidatedRunButCannotStopItAsync`                        | Fact   | The trigger permission alone can start a validated run but cannot stop it.                            |
-| `TheTriggerPermissionAloneCanCreateAPlainInstanceAsync`                                     | Fact   | The trigger permission alone can create a plain instance.                                             |
-| `AHolderWithoutTheTriggerPermissionCannotStartOrValidateARunAndNothingIsWrittenAsync`       | Theory | A holder without the trigger permission cannot start or validate a run and nothing is written.        |
-| `TheStopPermissionAloneCanDeleteARunAsync`                                                  | Fact   | The stop permission alone can delete a run.                                                           |
-| `AHolderWithoutTheStopPermissionCannotDeleteARunAndTheRunSurvivesAsync`                     | Theory | A holder without the stop permission cannot delete a run and the run survives.                        |
-| `AHolderOfOnlyTheStopPermissionCannotStartAnotherRunAsync`                                  | Fact   | A holder of only the stop permission cannot start another run.                                        |
-| `EachOfTheThreePermissionsCanReadTheRunsAsync`                                              | Theory | Each of the three permissions can read the runs.                                                      |
-| `ARoleHoldingNoneOfTheThreeCannotReadTheRunsAsync`                                          | Fact   | A role holding none of the three cannot read the runs.                                                |
-| `TheServiceDeclaresEachVerbWithItsOwnPermissionAndReadsAsAnyOfTheThree`                     | Fact   | The service declares each verb with its own permission and reads as any of the three.                 |
+| Test                                                                                  | Kind   | Verifies                                                                                       |
+|---------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------|
+| `TheTriggerPermissionAloneCanStartAValidatedRunButCannotStopItAsync`                  | Fact   | The trigger permission alone can start a validated run but cannot stop it.                     |
+| `TheTriggerPermissionAloneCanCreateAPlainInstanceAsync`                               | Fact   | The trigger permission alone can create a plain instance.                                      |
+| `AHolderWithoutTheTriggerPermissionCannotStartOrValidateARunAndNothingIsWrittenAsync` | Theory | A holder without the trigger permission cannot start or validate a run and nothing is written. |
+| `TheStopPermissionAloneCanDeleteARunAsync`                                            | Fact   | The stop permission alone can delete a run.                                                    |
+| `AHolderWithoutTheStopPermissionCannotDeleteARunAndTheRunSurvivesAsync`               | Theory | A holder without the stop permission cannot delete a run and the run survives.                 |
+| `AHolderOfOnlyTheStopPermissionCannotStartAnotherRunAsync`                            | Fact   | A holder of only the stop permission cannot start another run.                                 |
+| `EachOfTheThreePermissionsCanReadTheRunsAsync`                                        | Theory | Each of the three permissions can read the runs.                                               |
+| `ARoleHoldingNoneOfTheThreeCannotReadTheRunsAsync`                                    | Fact   | A role holding none of the three cannot read the runs.                                         |
+| `TheServiceDeclaresEachVerbWithItsOwnPermissionAndReadsAsAnyOfTheThree`               | Fact   | The service declares each verb with its own permission and reads as any of the three.          |
 
 ### ArchiveKeyEngineDeclarationTests
 
 `Jube.Test.Service.Invoke.ArchiveKeyEngineDeclarationTests` — 2 tests. Category: Service. Collection: Database.
 
-| Test                                                                                       | Kind | Verifies                                                                                                                 |
-|--------------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------------|
-| `ThePersistedSnapshotListsExactlyTheFlaggedFieldsWithTheDefinitionsOfTheFieldQueryAsync`   | Fact | The persisted engine snapshot lists exactly the flagged fields with the definitions of the field query.                  |
-| `EveryKindsDeclaredPathResolvesInTheArchivedJsonAndMatchesItsKeyRowAsync`                  | Fact | Every kind's declared path resolves in the archived JSON and matches its key row.                                        |
+| Test                                                                                     | Kind | Verifies                                                                                                |
+|------------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------------|
+| `ThePersistedSnapshotListsExactlyTheFlaggedFieldsWithTheDefinitionsOfTheFieldQueryAsync` | Fact | The persisted engine snapshot lists exactly the flagged fields with the definitions of the field query. |
+| `EveryKindsDeclaredPathResolvesInTheArchivedJsonAndMatchesItsKeyRowAsync`                | Fact | Every kind's declared path resolves in the archived JSON and matches its key row.                       |
 
 ### ArchiveKeyEngineAlignmentTests
 
 `Jube.Test.Service.Invoke.ArchiveKeyEngineAlignmentTests` — 2 tests. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ATtlCounterKeyCarriesTheIncrementedValueThatTheArchivedJsonHoldsAsync` | Fact | A TTL counter incremented by an activation rule is keyed with the incremented value that the archived JSON holds. |
+| Test                                                                      | Kind | Verifies                                                                                                                                                                                               |
+|---------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ATtlCounterKeyCarriesTheIncrementedValueThatTheArchivedJsonHoldsAsync`   | Fact | A TTL counter incremented by an activation rule is keyed with the incremented value that the archived JSON holds.                                                                                      |
 | `AReindexOverRowsTheEngineWroteForEveryKindInsertsAndUpdatesNothingAsync` | Fact | A reindex, first by reconciliation and then by manual request, over the rows the engine wrote for all eight kinds reports no insert, no update, no cast failure and no sampled mismatch for any field. |
 
 ### ArchiveKeyEngineReprocessingTests
 
 `Jube.Test.Service.Invoke.ArchiveKeyEngineReprocessingTests` — 1 test. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                                                   | Kind | Verifies                                                                                                                                                                                                                                                                                                       |
+|----------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `ReprocessingKeepsTheTtlCounterKeyAndTheHttpAdaptationKeyEqualToTheRewrittenJsonAsync` | Fact | After a transaction is invoked and then reprocessed by the engine, the TTL counter key and the HTTP adaptation key each equal the rewritten JSON, exactly one live key each exists, and the Archive Key reindex reports nothing to insert, update or mismatch for any flagged field including CustomerGroupId. |
 
 ### ArchiveKeyEngineSpacedNameTests
 
 `Jube.Test.Service.Invoke.ArchiveKeyEngineSpacedNameTests` — 1 test. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                                                  | Kind | Verifies                                                                                                                                                                                                                                                                               |
+|---------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `AFieldNamedWithASpaceIsKeyedLookedUpAndAgreedByTheMigrationUnderTheEnginesFormAsync` | Fact | A request field and an inline function named with a space are keyed under the underscore form, found by lookup under either spelling, declared by the engine and seeded by the migration with the same key and path, and a reconcile over the seeded rows raises no definition change. |
 
 ### ArchiveKeyEngineCollisionTests
 
 `Jube.Test.Service.Invoke.ArchiveKeyEngineCollisionTests` — 1 test. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                                                             | Kind | Verifies                                                                                                                                                                             |
+|--------------------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `AnInlineFunctionNamedLikeARequestFieldWritesNoKeyBecauseItsValueIsNotInTheArchivedPayloadAsync` | Fact | An inline function named like a request field or the entry key writes no key, is not declared and is not a field of the query, because the archived payload holds the request value. |

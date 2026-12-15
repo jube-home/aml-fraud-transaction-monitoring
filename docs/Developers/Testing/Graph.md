@@ -50,13 +50,13 @@ Category: Unit.
 `Jube.Test.Graph.EdgeWeightTests` — 6 tests.
 Category: Unit.
 
-| Test                                           | Kind | Verifies                                                 |
-|------------------------------------------------|------|----------------------------------------------------------|
-| `OneHalfLifeAgoContributesExactlyHalf`         | Fact | One half life ago contributes exactly half.              |
-| `SpecificityFallsWithCounterparts`             | Fact | Specificity falls with counterparts.                     |
-| `WeightFollowsTheFormula`                      | Fact | Weight follows the formula.                              |
-| `FoldDecaysEveryEventToTheAnchor`              | Fact | Fold decays every event to the anchor.                   |
-| `FoldAnchorsOnTheLatestEventWhenItIsAfterAsOf` | Fact | Fold anchors on the latest event when it is after as of. |
+| Test                                                 | Kind | Verifies                                                      |
+|------------------------------------------------------|------|---------------------------------------------------------------|
+| `OneHalfLifeAgoContributesExactlyHalf`               | Fact | One half life ago contributes exactly half.                   |
+| `SpecificityFallsWithCounterparts`                   | Fact | Specificity falls with counterparts.                          |
+| `WeightFollowsTheFormula`                            | Fact | Weight follows the formula.                                   |
+| `FoldDecaysEveryEventToTheAnchor`                    | Fact | Fold decays every event to the anchor.                        |
+| `FoldAnchorsOnTheLatestEventWhenItIsAfterAsOf`       | Fact | Fold anchors on the latest event when it is after as of.      |
 | `NotANumberHalfLifeAndReferenceAmountAreNotRejected` | Fact | Not a number half life and reference amount are not rejected. |
 
 ### GreedyPeelingTests
