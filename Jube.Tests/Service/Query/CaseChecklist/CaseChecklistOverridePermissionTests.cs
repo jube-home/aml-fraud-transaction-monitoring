@@ -184,7 +184,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
             await dbContext.CaseChecklistItem.Where(w => w.CaseId == caseId).DeleteAsync();
             await dbContext.CaseEvent.Where(w => w.CaseId == caseId).DeleteAsync();
             await dbContext.Case.Where(w => w.Id == caseId).DeleteAsync();
-            await dbContext.CaseWorkflowChecklistVersion.Where(w => w.CaseWorkflowChecklistId == checklistId).DeleteAsync();
+            await dbContext.CaseWorkflowChecklistVersion.Where(w => w.CaseWorkflowChecklistId == checklistId)
+                .DeleteAsync();
             await dbContext.CaseWorkflowChecklistItem.Where(w => w.Id == itemId).DeleteAsync();
             await dbContext.CaseWorkflowChecklist.Where(w => w.Id == checklistId).DeleteAsync();
             await dbContext.CaseWorkflowStatusRole.Where(w => roleGuids.Contains(w.RoleRegistryGuid)
@@ -193,7 +194,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
                                                         && w.CreatedUser == "zzChk").DeleteAsync();
             await dbContext.CaseWorkflowStatus.Where(w => w.Id == statusId).DeleteAsync();
             await dbContext.CaseWorkflow.Where(w => w.Id == workflowId).DeleteAsync();
-            await dbContext.GetTable<EntityAnalysisModelVersion>().Where(w => w.EntityAnalysisModelId == modelId).DeleteAsync();
+            await dbContext.GetTable<EntityAnalysisModelVersion>().Where(w => w.EntityAnalysisModelId == modelId)
+                .DeleteAsync();
             await dbContext.EntityAnalysisModel.Where(w => w.Id == modelId).DeleteAsync();
             await dbContext.UserInTenant.Where(w => w.User == supervisorName).DeleteAsync();
             await dbContext.UserRegistry.Where(w => w.Name == supervisorName).DeleteAsync();
@@ -206,7 +208,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
         {
             return Environment.GetEnvironmentVariable("JubeTestConnectionString")
                    ?? Environment.GetEnvironmentVariable("ConnectionString")
-                   ?? "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;";
+                   ??
+                   "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;";
         }
 
         private static Task<CaseChecklistService> ServiceAsync(DbContext dbContext, string user)
@@ -223,7 +226,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
             var ordinary = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
             await FluentActions.Awaiting(() => ordinary.OverrideAsync(caseId,
-                new CaseChecklistOverrideRequestDto { Reason = "Urgent." })).Should()
+                    new CaseChecklistOverrideRequestDto { Reason = "Urgent." })).Should()
                 .ThrowAsync<ForbiddenException>();
             (await dbContext.CaseChecklistOverride.CountAsync(w => w.CaseId == caseId)).Should().Be(0);
         }
@@ -241,7 +244,9 @@ namespace Jube.Test.Service.Query.CaseChecklist
             granted.Reason.Should().Be("Customer verified by phone.");
             granted.OpenItems.Should().Equal("zzChkPermissionItem");
             (await dbContext.CaseChecklistEvent.CountAsync(w => w.CaseId == caseId
-                && w.ActionId == (byte)CaseChecklistAction.GateOverridden && w.Actor == supervisorName))
+                                                                && w.ActionId ==
+                                                                (byte)CaseChecklistAction.GateOverridden &&
+                                                                w.Actor == supervisorName))
                 .Should().Be(1);
         }
     }

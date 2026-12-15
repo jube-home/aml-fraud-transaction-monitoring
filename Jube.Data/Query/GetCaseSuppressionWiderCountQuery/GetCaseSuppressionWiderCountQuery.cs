@@ -42,7 +42,8 @@ namespace Jube.Data.Query.GetCaseSuppressionWiderCountQuery
                       $"select {ArchiveKeyLookupSql.ValueText("c", caseKeyColumn)} as \"Key\" " +
                       scope.Replace(" where ",
                           " left join \"ArchiveKey\" c on c.\"EntityAnalysisModelInstanceEntryGuid\" = a.\"EntityAnalysisModelInstanceEntryGuid\" " +
-                          $"and c.\"Deleted\" = 0 and c.\"ProcessingTypeId\" = {(byte)ArchiveKeyProcessingType.Payload} and c.\"Key\" = (@{caseKeyToken}) where ", StringComparison.Ordinal) +
+                          $"and c.\"Deleted\" = 0 and c.\"ProcessingTypeId\" = {(byte)ArchiveKeyProcessingType.Payload} and c.\"Key\" = (@{caseKeyToken}) where ",
+                          StringComparison.Ordinal) +
                       $"order by a.\"Id\" desc limit (@{tokens.Count})) t";
 
             using var postgres = new Postgres(connectionString, log, consumer: "CaseSuppression");

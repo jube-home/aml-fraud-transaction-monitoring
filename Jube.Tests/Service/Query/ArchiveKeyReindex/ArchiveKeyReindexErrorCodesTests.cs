@@ -44,7 +44,8 @@ namespace Jube.Test.Service.Query.ArchiveKeyReindex
         [Fact]
         public void AnythingElseIsReportedAsUnknown()
         {
-            ArchiveKeyReindexErrorCodes.Of(new ArgumentException("with text")).Should().Be(ArchiveKeyReindexErrorCodes.Unknown);
+            ArchiveKeyReindexErrorCodes.Of(new ArgumentException("with text")).Should()
+                .Be(ArchiveKeyReindexErrorCodes.Unknown);
         }
     }
 }

@@ -24,7 +24,8 @@ namespace Jube.Dto.Query.Svirfd
     [MessagePackObject]
     public class SvirfdNarrativeGroupDto
     {
-        [Description("Stable lowercase group id: identity, network, routing, registry, location, privacy, cloud, observed, density or caveats.")]
+        [Description(
+            "Stable lowercase group id: identity, network, routing, registry, location, privacy, cloud, observed, density or caveats.")]
         [Key(0)]
         public string Id { get; set; } = string.Empty;
 

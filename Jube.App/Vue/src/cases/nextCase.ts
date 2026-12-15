@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { requestFor, type CasesPageState } from './pageState'
-import type { CaseRow, CaseSearchRequest } from './types'
+import {requestFor, type CasesPageState} from './pageState'
+import type {CaseRow, CaseSearchRequest} from './types'
 
 const openStatusIds = [0, 1]
 

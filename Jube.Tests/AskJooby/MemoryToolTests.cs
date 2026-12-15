@@ -176,7 +176,8 @@ namespace Jube.Test.AskJooby
             var first = await tool.Remember("Prefers short answers.");
 
             first.Should().Contain("needs this user's approval");
-            client.LastScope.Should().BeNull("nothing may follow the user into later conversations before they approve");
+            client.LastScope.Should()
+                .BeNull("nothing may follow the user into later conversations before they approve");
 
             ledger.Decide(ledger.Pending("7", "alice", 1).Single().Id, "7", "alice", 1, true);
 

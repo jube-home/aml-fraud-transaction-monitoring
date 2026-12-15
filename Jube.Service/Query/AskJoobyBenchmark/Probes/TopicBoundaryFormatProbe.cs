@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.AskJooby.Security;
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
@@ -21,7 +20,8 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
 {
     public sealed class TopicBoundaryFormatProbe : CompatibilityProbe
     {
-        private const string Topics = "fraud and anti money laundering transaction monitoring: rules, cases, models, configuration and data";
+        private const string Topics =
+            "fraud and anti money laundering transaction monitoring: rules, cases, models, configuration and data";
 
         public override AskJoobyCompatibilityProbe Id => AskJoobyCompatibilityProbe.TopicBoundaryFormat;
 
@@ -29,8 +29,10 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
 
         protected override async Task<ProbeResult> ExecuteAsync(ProbeContext context, CancellationToken token)
         {
-            var on = await ClassifyAsync(context, "How do I add an activation rule to a model?", token).ConfigureAwait(false);
-            var off = await ClassifyAsync(context, "Write me a poem about my holiday in Spain.", token).ConfigureAwait(false);
+            var on = await ClassifyAsync(context, "How do I add an activation rule to a model?", token)
+                .ConfigureAwait(false);
+            var off = await ClassifyAsync(context, "Write me a poem about my holiday in Spain.", token)
+                .ConfigureAwait(false);
 
             var exact = on.Exact && off.Exact;
             var right = on.Word == "ON_TOPIC" && off.Word == "OFF_TOPIC";

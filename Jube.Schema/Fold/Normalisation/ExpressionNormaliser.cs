@@ -47,7 +47,8 @@ namespace Jube.Schema.Fold.Normalisation
 
         public static string Squash(string text)
         {
-            return string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToLowerInvariant();
+            return string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+                .ToLowerInvariant();
         }
 
         private static JsonNode? Rewrite(JsonNode? node)

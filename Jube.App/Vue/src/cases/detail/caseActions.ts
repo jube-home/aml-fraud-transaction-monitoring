@@ -36,17 +36,17 @@ import {
   UserCheck,
   Zap,
 } from 'lucide-vue-next'
-import { hasPermission, type Me } from '../../auth/me'
-import { entityRiskPermission } from '../../entityRisk/entityRiskApi'
-import { startPermission } from '../../process/instanceApi'
-import { completePermission } from '../../process/taskApi'
-import { checklistOverridePermission } from '../checklist/types'
-import { takeOverPermission } from '../supervisionApi'
-import { hotkeyId } from './caseActionKeys'
-import { acceptedState, overriddenState } from './agentApi'
-import { analystLikelihoodKeys } from './assessmentApi'
-import { legalHoldPermission } from './legalHoldApi'
-import { reportPermission } from './reportsApi'
+import {hasPermission, type Me} from '../../auth/me'
+import {entityRiskPermission} from '../../entityRisk/entityRiskApi'
+import {startPermission} from '../../process/instanceApi'
+import {completePermission} from '../../process/taskApi'
+import {checklistOverridePermission} from '../checklist/types'
+import {takeOverPermission} from '../supervisionApi'
+import {hotkeyId} from './caseActionKeys'
+import {acceptedState, overriddenState} from './agentApi'
+import {analystLikelihoodKeys} from './assessmentApi'
+import {legalHoldPermission} from './legalHoldApi'
+import {reportPermission} from './reportsApi'
 import type {
   CaseAction,
   CaseActionContext,
@@ -79,11 +79,11 @@ export function casePermissions(loaded: Me | undefined): CasePermissions {
 }
 
 export function caseActions(context: CaseActionContext, t: Translate): CaseAction[] {
-  const { permissions } = context
+  const {permissions} = context
   const lockedOut = context.locked && !context.mine && context.open
   const blocked = lockedOut && !permissions.mayTakeOver
-  const heldTip = t('caseDetail.decide.takeOver.heldTip', { user: context.holder })
-  const heldHint = t('caseDetail.decide.takeOver.heldHint', { user: context.holder })
+  const heldTip = t('caseDetail.decide.takeOver.heldTip', {user: context.holder})
+  const heldHint = t('caseDetail.decide.takeOver.heldHint', {user: context.holder})
   const list: CaseAction[] = []
 
   const add = (
@@ -127,15 +127,15 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
       }
     }
 
-    return key === undefined ? {} : { hotkey: key, tileHotkey: hotkeyId(key) }
+    return key === undefined ? {} : {hotkey: key, tileHotkey: hotkeyId(key)}
   }
 
   const materialTip = (tip: string): string => (lockedOut ? heldTip : tip)
   const materialHint = (hint = ''): string => (lockedOut ? heldHint : hint)
 
   context.tasks.forEach((task, index) => {
-    add('step', `decide.step.${task.taskId}`, t('palette.nextStep', { name: task.name }), {
-      args: { taskId: task.taskId },
+    add('step', `decide.step.${task.taskId}`, t('palette.nextStep', {name: task.name}), {
+      args: {taskId: task.taskId},
       hotkey: index === 0 ? '.' : undefined,
     })
   })
@@ -164,9 +164,9 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
       : context.noteSummary.count === 0
         ? t('caseDetail.tileState.noNotes')
         : t('caseDetail.tileState.notes', {
-            n: context.noteSummary.count,
-            date: context.noteSummary.last,
-          }),
+          n: context.noteSummary.count,
+          date: context.noteSummary.last,
+        }),
     hotkey: 'n',
     tileHotkey: hotkeyId('n'),
   })
@@ -179,7 +179,7 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
         ? ''
         : context.researchCount === 0
           ? t('caseDetail.tileState.noResearch')
-          : t('caseDetail.tileState.research', { n: context.researchCount }),
+          : t('caseDetail.tileState.research', {n: context.researchCount}),
     hotkey: 'r',
     tileHotkey: hotkeyId('r'),
   })
@@ -198,12 +198,12 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
     tip: t('caseDetail.decide.tile.overrides.tip'),
     state:
       context.actionableCount > 0
-        ? t('suppression.tile.hint', { n: context.actionableCount }, context.actionableCount)
+        ? t('suppression.tile.hint', {n: context.actionableCount}, context.actionableCount)
         : context.suppressionCount === undefined
           ? ''
           : context.suppressionCount === 0
             ? t('caseDetail.tileState.noOverrides')
-            : t('caseDetail.tileState.overrides', { n: context.suppressionCount }),
+            : t('caseDetail.tileState.overrides', {n: context.suppressionCount}),
     badge: context.actionableCount,
     hotkey: context.actionableCount > 0 ? 'a' : undefined,
     tileHotkey: overridesTile,
@@ -219,7 +219,7 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
     tileHotkey: hotkeyId('s'),
   })
 
-  const { checklist } = context
+  const {checklist} = context
 
   add('checklist', 'decide.checklist', t('caseDetail.decide.tile.checklist.label'), {
     icon: ListChecks,
@@ -228,14 +228,14 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
       ? heldHint
       : checklist.breached > 0
         ? t('caseDetail.checklist.progressBreached', {
-            done: checklist.done,
-            required: checklist.required,
-            n: checklist.breached,
-          })
+          done: checklist.done,
+          required: checklist.required,
+          n: checklist.breached,
+        })
         : t('caseDetail.checklist.progress', {
-            done: checklist.done,
-            required: checklist.required,
-          }),
+          done: checklist.done,
+          required: checklist.required,
+        }),
     tone: checklist.breached > 0 ? 'error' : 'neutral',
     material: true,
     ...unavailable(
@@ -259,7 +259,7 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
     visible: context.heldCount > 0,
     icon: Banknote,
     tip: materialTip(t('caseDetail.decide.tile.hold.tip')),
-    state: materialHint(t('caseDetail.hold.tileHint', { n: context.heldCount })),
+    state: materialHint(t('caseDetail.hold.tileHint', {n: context.heldCount})),
     material: true,
     hotkey: 'h',
     tileHotkey: hotkeyId('h'),
@@ -274,10 +274,10 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
     state: blocked
       ? heldHint
       : t(
-          'caseDetail.decide.tile.startProcess.offered',
-          { n: context.startable.length },
-          context.startable.length,
-        ),
+        'caseDetail.decide.tile.startProcess.offered',
+        {n: context.startable.length},
+        context.startable.length,
+      ),
     disabled: blocked,
     blocked,
     disabledReason: blocked ? heldTip : '',
@@ -295,8 +295,8 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
         add(
           'process',
           `decide.process.${offered.definitionKey}`,
-          t('palette.startProcess', { name: offered.definitionName ?? offered.definitionKey }),
-          { args: { key: offered.definitionKey } },
+          t('palette.startProcess', {name: offered.definitionName ?? offered.definitionKey}),
+          {args: {key: offered.definitionKey}},
         )
       }
     }
@@ -308,7 +308,7 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
     state: materialHint(
       t(
         'caseDetail.decide.tile.openForm.offered',
-        { n: context.forms.length },
+        {n: context.forms.length},
         context.forms.length,
       ),
     ),
@@ -322,7 +322,7 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
     state: materialHint(
       t(
         'caseDetail.decide.tile.macro.offered',
-        { n: context.macros.length },
+        {n: context.macros.length},
         context.macros.length,
       ),
     ),
@@ -331,8 +331,8 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
   })
 
   for (const form of context.forms) {
-    add('form', `decide.form.${form.id}`, t('palette.openForm', { name: form.name ?? '' }), {
-      args: { id: form.id },
+    add('form', `decide.form.${form.id}`, t('palette.openForm', {name: form.name ?? ''}), {
+      args: {id: form.id},
       material: true,
       disabled: false,
       blocked: false,
@@ -341,8 +341,8 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
   }
 
   for (const macro of context.macros) {
-    add('macro', `decide.macro.${macro.id}`, t('palette.runMacro', { name: macro.name ?? '' }), {
-      args: { id: macro.id },
+    add('macro', `decide.macro.${macro.id}`, t('palette.runMacro', {name: macro.name ?? ''}), {
+      args: {id: macro.id},
       material: true,
       disabled: false,
       blocked: false,
@@ -350,7 +350,7 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
     })
   }
 
-  const { view } = context
+  const {view} = context
   const ratingReason = !context.open
     ? t('entityRisk.caseClosed')
     : view.rating.pending
@@ -367,14 +367,14 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
         : view.triage.stateId === overriddenState
           ? t('caseDetail.decide.tile.triage.overridden')
           : t('caseDetail.decide.tile.triage.pending', {
-              outcome: t(
-                view.triage.outcomeId === 1
-                  ? 'caseDetail.agent.confirmed'
-                  : view.triage.outcomeId === 2
-                    ? 'caseDetail.agent.notConfirmed'
-                    : 'caseDetail.agent.inconclusive',
-              ),
-            }),
+            outcome: t(
+              view.triage.outcomeId === 1
+                ? 'caseDetail.agent.confirmed'
+                : view.triage.outcomeId === 2
+                  ? 'caseDetail.agent.notConfirmed'
+                  : 'caseDetail.agent.inconclusive',
+            ),
+          }),
   })
 
   add('assessment', 'decide.assessment', t('caseDetail.decide.tile.assessment.label'), {
@@ -391,7 +391,7 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
     icon: Tag,
     tip: t('caseDetail.decide.tile.tags.tip'),
     state: view.tags.loaded
-      ? t('caseDetail.decide.tile.tags.count', { n: view.tags.count }, view.tags.count)
+      ? t('caseDetail.decide.tile.tags.count', {n: view.tags.count}, view.tags.count)
       : '',
   })
 
@@ -399,7 +399,7 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
     icon: Flag,
     tip: t('caseDetail.decide.tile.findings.tip'),
     state: view.findings.loaded
-      ? t('caseDetail.decide.tile.findings.count', { n: view.findings.count }, view.findings.count)
+      ? t('caseDetail.decide.tile.findings.count', {n: view.findings.count}, view.findings.count)
       : '',
   })
 
@@ -424,7 +424,7 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
     tip: t('caseDetail.decide.tile.qa.tip'),
     state: view.qa.eligible
       ? t('caseDetail.decide.tile.qa.awaiting')
-      : t('caseDetail.decide.tile.qa.count', { n: view.qa.reviews }, view.qa.reviews),
+      : t('caseDetail.decide.tile.qa.count', {n: view.qa.reviews}, view.qa.reviews),
   })
 
   add('legalHold', 'decide.legalHold', t('caseDetail.decide.tile.legalHold.label'), {
@@ -438,7 +438,7 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
     icon: Link2,
     tip: t('caseDetail.decide.tile.links.tip'),
     state: view.links.loaded
-      ? t('caseDetail.decide.tile.links.count', { n: view.links.count }, view.links.count)
+      ? t('caseDetail.decide.tile.links.count', {n: view.links.count}, view.links.count)
       : '',
   })
 
@@ -450,8 +450,8 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
     state: !view.reports.loaded
       ? ''
       : view.reports.awaiting > 0
-        ? t('caseDetail.decide.tile.reports.awaiting', { n: view.reports.awaiting })
-        : t('caseDetail.decide.tile.reports.count', { n: view.reports.count }, view.reports.count),
+        ? t('caseDetail.decide.tile.reports.awaiting', {n: view.reports.awaiting})
+        : t('caseDetail.decide.tile.reports.count', {n: view.reports.count}, view.reports.count),
   })
 
   add('close', 'decide.close', t('caseDetail.decide.tile.close.label'), {
@@ -462,7 +462,7 @@ export function caseActions(context: CaseActionContext, t: Translate): CaseActio
       context.openChecklistItems === undefined
         ? ''
         : context.openChecklistItems > 0
-          ? t('caseDetail.tileState.closeBlocked', { n: context.openChecklistItems })
+          ? t('caseDetail.tileState.closeBlocked', {n: context.openChecklistItems})
           : t('caseDetail.tileState.closeReady'),
     ),
     tone: 'error',

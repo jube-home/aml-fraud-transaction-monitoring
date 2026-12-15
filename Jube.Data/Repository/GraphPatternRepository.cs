@@ -27,10 +27,12 @@ namespace Jube.Data.Repository
     {
         public Task<GraphPattern> GetByIdAsync(long id, CancellationToken token = default)
         {
-            return dbContext.GraphPattern.FirstOrDefaultAsync(p => p.TenantRegistryId == tenantRegistryId && p.Id == id, token);
+            return dbContext.GraphPattern.FirstOrDefaultAsync(p => p.TenantRegistryId == tenantRegistryId && p.Id == id,
+                token);
         }
 
-        public Task<List<GraphPattern>> GetByStateIdKindIdFromLastDetectedDateOrderByLastDetectedDateDescAsync(byte? stateId, byte? kindId,
+        public Task<List<GraphPattern>> GetByStateIdKindIdFromLastDetectedDateOrderByLastDetectedDateDescAsync(
+            byte? stateId, byte? kindId,
             DateTime? from, int limit,
             CancellationToken token = default)
         {
@@ -38,14 +40,17 @@ namespace Jube.Data.Repository
                                                      && (stateId == null || p.StateId == stateId)
                                                      && (kindId == null || p.KindId == kindId)
                                                      && (from == null || p.LastDetectedDate >= from))
-                .OrderByDescending(p => p.LastDetectedDate).ThenByDescending(p => p.Score).Take(limit).ToListAsync(token);
+                .OrderByDescending(p => p.LastDetectedDate).ThenByDescending(p => p.Score).Take(limit)
+                .ToListAsync(token);
         }
 
         public async Task<long> UpsertAsync(GraphPattern pattern, IReadOnlyList<(long NodeId, string Role)> members,
             CancellationToken token = default)
         {
-            var existing = await dbContext.GraphPattern.FirstOrDefaultAsync(p => p.TenantRegistryId == pattern.TenantRegistryId
-                && p.KindId == pattern.KindId && p.AnchorNodeId == pattern.AnchorNodeId && p.WindowFrom == pattern.WindowFrom,
+            var existing = await dbContext.GraphPattern.FirstOrDefaultAsync(p =>
+                    p.TenantRegistryId == pattern.TenantRegistryId
+                    && p.KindId == pattern.KindId && p.AnchorNodeId == pattern.AnchorNodeId &&
+                    p.WindowFrom == pattern.WindowFrom,
                 token);
 
             if (existing != null)
@@ -66,7 +71,8 @@ namespace Jube.Data.Repository
 
             foreach (var (nodeId, role) in members)
             {
-                await dbContext.InsertAsync(new GraphPatternNode { GraphPatternId = pattern.Id, GraphNodeId = nodeId, Role = role },
+                await dbContext.InsertAsync(
+                    new GraphPatternNode { GraphPatternId = pattern.Id, GraphNodeId = nodeId, Role = role },
                     token: token);
             }
 

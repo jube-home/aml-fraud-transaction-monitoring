@@ -28,7 +28,8 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
                 .WithColumn("ActivationCounter").AsInt64().Nullable()
                 .WithColumn("CreatedDate").AsDateTime2().Nullable();
 
-            Create.ForeignKey().FromTable("EntityAnalysisModelActivationRuleCounterHistory").ForeignColumn("EntityAnalysisModelActivationRuleId")
+            Create.ForeignKey().FromTable("EntityAnalysisModelActivationRuleCounterHistory")
+                .ForeignColumn("EntityAnalysisModelActivationRuleId")
                 .ToTable("EntityAnalysisModelActivationRule").PrimaryColumn("Id");
 
             Create.Index().OnTable("EntityAnalysisModelActivationRuleCounterHistory")

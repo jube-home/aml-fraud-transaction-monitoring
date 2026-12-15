@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { beforeEach, describe, expect, it } from 'vitest'
+import {beforeEach, describe, expect, it} from 'vitest'
 import {
   activeCommands,
   clearCommands,
@@ -23,7 +23,7 @@ import {
 } from '../commands'
 
 function command(id: string, title: string, extra: Partial<Command> = {}): Command {
-  return { id, title, group: 'Decide', run: () => undefined, ...extra }
+  return {id, title, group: 'Decide', run: () => undefined, ...extra}
 }
 
 beforeEach(() => {
@@ -36,7 +36,7 @@ describe('searchCommands', () => {
     command('a', 'Add a note'),
     command('b', 'Open the form Alert intake'),
     command('c', 'Run the macro ExampleMacro'),
-    command('d', 'Go to Cases', { keywords: 'queue list' }),
+    command('d', 'Go to Cases', {keywords: 'queue list'}),
     command('e', 'Start the process Review and decide'),
   ]
 
@@ -52,7 +52,7 @@ describe('searchCommands', () => {
   it('puts a title that starts with the word first, then a word start, then anywhere, then the group and keywords', () => {
     const ranked = searchCommands(
       [
-        command('keywords', 'Zebra', { keywords: 'note' }),
+        command('keywords', 'Zebra', {keywords: 'note'}),
         command('inside', 'Footnote'),
         command('word', 'Open a note'),
         command('start', 'Note'),
@@ -98,7 +98,7 @@ describe('the registry', () => {
     const releaseFirst = registerCommand(command('same', 'First'))
     const releaseSecond = registerCommand(command('same', 'Second'))
 
-    registerCommand(command('off', 'Off', { enabled: () => false }))
+    registerCommand(command('off', 'Off', {enabled: () => false}))
 
     expect(activeCommands().map((c) => c.title)).toEqual(['Second'])
 

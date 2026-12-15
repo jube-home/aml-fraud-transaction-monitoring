@@ -120,7 +120,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
   </data>
-  <data name="HoldPeriodHoursRange" xml:space="preserve">
+    <data name="HoldPeriodHoursRange" xml:space="preserve">
     <value>შეჩერების ვადა უნდა იყოს 1-დან {0} საათამდე ან ცარიელი.</value>
   </data>
 </root>

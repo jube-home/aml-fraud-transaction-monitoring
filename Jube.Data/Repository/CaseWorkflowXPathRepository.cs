@@ -11,10 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery;
 using Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery.Models;
-
 using Jube.Data.Extensions;
 using Jube.Data.Helpers;
 using System;
@@ -87,7 +85,7 @@ namespace Jube.Data.Repository
         {
             var modelId = await dbContext.CaseWorkflow
                 .Where(w => w.Id == caseWorkflowId && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                            && (w.Deleted == 0 || w.Deleted == null))
+                                                   && (w.Deleted == 0 || w.Deleted == null))
                 .Select(w => w.EntityAnalysisModelId).FirstOrDefaultAsync(token);
 
             return modelId is null

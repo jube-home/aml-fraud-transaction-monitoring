@@ -16,5 +16,6 @@ using Jube.Data.Repository;
 namespace Jube.Service.Repository.ProcessDefinition.Models
 {
     internal sealed record ProcessDefinitionRepositories(
-        ProcessDefinitionRepository Definitions, ProcessDefinitionVersionRepository Versions);
+        ProcessDefinitionRepository Definitions,
+        ProcessDefinitionVersionRepository Versions);
 }

@@ -9,7 +9,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Checks if the string matches a pattern with wildcards; matching is limited to 250 ms.")]
         public static bool IsLike(this string @this,
-            [Description("The pattern to use. Use '*' as wildcard string.")] string pattern)
+            [Description("The pattern to use. Use '*' as wildcard string.")]
+            string pattern)
         {
             var regexPattern = "^" + Regex.Escape(pattern) + "$";
 

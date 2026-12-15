@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { missing, tokensOf } from '../promptTokens'
+import {describe, expect, it} from 'vitest'
+import {missing, tokensOf} from '../promptTokens'
 
 describe('promptTokens', () => {
   it('lists each well formed token once', () => {

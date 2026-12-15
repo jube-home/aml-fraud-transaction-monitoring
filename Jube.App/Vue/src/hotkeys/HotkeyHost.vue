@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { Keyboard, X } from 'lucide-vue-next'
-import { helpRequests, installHotkeys, pending } from './dispatcher'
-import { openPalette } from './commands'
+import {computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {Keyboard, X} from 'lucide-vue-next'
+import {helpRequests, installHotkeys, pending} from './dispatcher'
+import {openPalette} from './commands'
 import HotkeyHint from './HotkeyHint.vue'
-import { display } from './keys'
-import { hotkeys, labelOf, registerHotkey, type Hotkey } from './registry'
-import { slotNumbers, useSlots } from './slots'
-import { useEverything } from './useEverything'
-import { useToasts } from '../stores/toasts'
+import {display} from './keys'
+import {hotkeys, labelOf, registerHotkey, type Hotkey} from './registry'
+import {slotNumbers, useSlots} from './slots'
+import {useEverything} from './useEverything'
+import {useToasts} from '../stores/toasts'
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const everything = useEverything()
-const { slots } = useSlots()
+const {slots} = useSlots()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const open = ref(false)
 const filter = ref('')
@@ -44,7 +44,7 @@ function runSlot(number: number): void {
 
   const command = everything().find((candidate) => candidate.id === slot.id)
 
-  if (command === undefined) toasts.info(t('slots.unavailable', { title: slot.title }))
+  if (command === undefined) toasts.info(t('slots.unavailable', {title: slot.title}))
   else command.run()
 }
 
@@ -91,7 +91,7 @@ onMounted(() => {
       id: `slot.${number}`,
       spec: `ctrl+shift+${number}`,
       labelKey: 'hotkeys.slot',
-      label: () => t('slots.run', { title: slots.value[number]?.title ?? '' }),
+      label: () => t('slots.run', {title: slots.value[number]?.title ?? ''}),
       groupKey: 'hotkeys.group.slots',
       enabled: () => slots.value[number] !== undefined,
       handler: () => runSlot(number),
@@ -140,7 +140,7 @@ const groups = computed<Group[]>(() => {
     <dialog ref="dialog" class="modal" data-testid="hotkey-help" @close="close" @cancel="close">
       <div class="modal-box flex max-h-[80vh] max-w-lg flex-col gap-3">
         <div class="flex items-center gap-2">
-          <Keyboard class="size-5" aria-hidden="true" />
+          <Keyboard class="size-5" aria-hidden="true"/>
           <h2 class="text-base font-semibold">{{ t('hotkeys.title') }}</h2>
           <button
             type="button"
@@ -149,7 +149,7 @@ const groups = computed<Group[]>(() => {
             data-testid="hotkey-help-close"
             @click="close"
           >
-            <X class="size-4" aria-hidden="true" />
+            <X class="size-4" aria-hidden="true"/>
           </button>
         </div>
         <label class="input input-sm flex w-full items-center gap-2">
@@ -183,7 +183,7 @@ const groups = computed<Group[]>(() => {
                 :data-testid="`hotkey-row-${hotkey.id}`"
               >
                 <span class="min-w-0 flex-1">{{ labelOf(hotkey, t) }}</span>
-                <HotkeyHint :id="hotkey.id" />
+                <HotkeyHint :id="hotkey.id"/>
               </li>
             </ul>
           </section>

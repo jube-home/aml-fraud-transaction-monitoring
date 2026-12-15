@@ -32,7 +32,8 @@ namespace Jube.Test.Audit.Ingestion.EntityAnalysisModelInvoke
     [Collection("PlatformHoldGate")]
     public sealed class InvokeCatchLadderAuditTests
     {
-        private static async Task<int> ArchivedAsync(Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel model)
+        private static async Task<int> ArchivedAsync(
+            Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel model)
         {
             var taken = await TestRespMessageQueues.TakeAllAsync(model.ConcurrentQueues.PersistToDatabaseAsync,
                 IngestionModel.Owner(model));

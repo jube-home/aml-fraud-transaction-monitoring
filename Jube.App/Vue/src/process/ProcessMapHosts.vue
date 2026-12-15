@@ -12,25 +12,25 @@
   see <https://www.gnu.org/licenses/>.
 -->
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
 import DataGrid from '../components/DataGrid.vue'
 import GridExportButtons from '../components/GridExportButtons.vue'
 import GridFilter from '../components/GridFilter.vue'
-import type { GridColumn } from '../components/dataGridTypes'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { exportCap, saveText, toCsv } from '../cases/exportRows'
-import { buildWorkbook, saveBuffer, type SheetColumn } from '../export/xlsx'
-import { directionFor } from '../i18n'
-import { gridLink, gridText } from './gridLink'
-import { mapKindNames, type MapRow, type ProcessMapLink } from './mapApi'
+import type {GridColumn} from '../components/dataGridTypes'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {exportCap, saveText, toCsv} from '../cases/exportRows'
+import {buildWorkbook, saveBuffer, type SheetColumn} from '../export/xlsx'
+import {directionFor} from '../i18n'
+import {gridLink, gridText} from './gridLink'
+import {mapKindNames, type MapRow, type ProcessMapLink} from './mapApi'
 
 const props = defineProps<{
   rows: MapRow[]
   link?: (processKey: string) => ProcessMapLink | null
 }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const pagerLabels = usePagerLabels()
 const direction = computed(() => directionFor(locale.value))
 const filterText = ref('')
@@ -58,7 +58,7 @@ const visible = computed(() => {
 })
 
 function processCell(row: object): Element {
-  const { attached, processKey, process } = row as MapRow & { process: string }
+  const {attached, processKey, process} = row as MapRow & { process: string }
 
   if (!attached) {
     const muted = gridText(process)
@@ -82,11 +82,11 @@ function processCell(row: object): Element {
 }
 
 const columns = computed<GridColumn[]>(() => [
-  { field: 'kind', title: t('processMap.col.kind'), width: 140 },
-  { field: 'hostName', title: t('processMap.col.item'), minWidth: 180 },
-  { field: 'workflowName', title: t('processMap.col.workflow'), width: 180 },
-  { field: 'starts', title: t('processMap.col.starts'), minWidth: 200 },
-  { field: 'process', title: t('processMap.col.process'), width: 180, draw: processCell },
+  {field: 'kind', title: t('processMap.col.kind'), width: 140},
+  {field: 'hostName', title: t('processMap.col.item'), minWidth: 180},
+  {field: 'workflowName', title: t('processMap.col.workflow'), width: 180},
+  {field: 'starts', title: t('processMap.col.starts'), minWidth: 200},
+  {field: 'process', title: t('processMap.col.process'), width: 180, draw: processCell},
   {
     field: 'state',
     title: t('processMap.col.state'),
@@ -146,9 +146,9 @@ async function exportExcel(): Promise<void> {
 <template>
   <div class="flex min-w-0 flex-col gap-3" data-testid="process-map-hosts">
     <div class="flex flex-wrap items-end gap-3">
-      <GridFilter v-model="filterText" testid="process-map-filter" />
+      <GridFilter v-model="filterText" testid="process-map-filter"/>
       <div class="ms-auto">
-        <GridExportButtons :disabled="visible.length === 0" @csv="exportCsv" @excel="exportExcel" />
+        <GridExportButtons :disabled="visible.length === 0" @csv="exportCsv" @excel="exportExcel"/>
       </div>
     </div>
     <DataGrid

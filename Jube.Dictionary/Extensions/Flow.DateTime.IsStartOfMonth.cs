@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(DateTime value)
         {
-            [Description("Begins a pipeline from the value. True when: the first day of the month. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the first day of the month. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchIsStartOfMonth()
             {
                 return value.Start().MatchIsStartOfMonth();
             }
 
-            [Description("Begins a pipeline from the value. True when: the first day of the month. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the first day of the month. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectIsStartOfMonth()
             {
                 return value.Start().RejectIsStartOfMonth();
             }
 
-            [Description("Begins a pipeline from the value. True when: the first day of the month. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the first day of the month. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakIsStartOfMonth()
             {
                 return value.Start().BreakIsStartOfMonth();
             }
 
-            [Description("Begins a pipeline from the value. True when: the first day of the month. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the first day of the month. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireIsStartOfMonth()
             {
                 return value.Start().RequireIsStartOfMonth();
             }
 
-            [Description("Begins a pipeline from the value. True when: the first day of the month. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the first day of the month. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureIsStartOfMonth()
             {
                 return value.Start().EnsureIsStartOfMonth();

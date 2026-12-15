@@ -32,7 +32,8 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasource
         [Key(1)]
         public string Version { get; set; } = string.Empty;
 
-        [Description("The chart stylesheet, present only when the caller did not already hold this version. Null for an inline SVG.")]
+        [Description(
+            "The chart stylesheet, present only when the caller did not already hold this version. Null for an inline SVG.")]
         [Key(2)]
         public string? Css { get; set; }
     }

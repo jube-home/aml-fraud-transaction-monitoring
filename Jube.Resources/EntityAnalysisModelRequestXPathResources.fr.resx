@@ -105,10 +105,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>La description ne doit pas dépasser {0} caractères.</value>
   </data>
-  <data name="XPathInvalid" xml:space="preserve">
+    <data name="XPathInvalid" xml:space="preserve">
     <value>Le chemin n'est pas une expression XPath valide.</value>
   </data>
-  <data name="JsonPathInvalid" xml:space="preserve">
+    <data name="JsonPathInvalid" xml:space="preserve">
     <value>Le chemin n'est pas une expression JSONPath valide.</value>
   </data>
 </root>

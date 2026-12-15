@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { defaultAreas } from '../areas'
+import {describe, expect, it} from 'vitest'
+import {readdirSync, readFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {defaultAreas} from '../areas'
 
 const directory = join(import.meta.dirname, '..', '..', 'locales')
 
@@ -31,7 +31,7 @@ const loaded = readdirSync(directory)
   .map((name) => {
     const all = JSON.parse(readFileSync(join(directory, name), 'utf8')) as { defaults: unknown }
 
-    return { name: name.replace('.json', ''), entries: new Map(flatten(all.defaults, 'defaults')) }
+    return {name: name.replace('.json', ''), entries: new Map(flatten(all.defaults, 'defaults'))}
   })
 
 const english = loaded.find((locale) => locale.name === 'en')!

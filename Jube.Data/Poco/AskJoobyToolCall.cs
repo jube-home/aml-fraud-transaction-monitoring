@@ -21,7 +21,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One tool invocation within a run, with the arguments it was given, what it returned, and how long it took.")]
+    [TableComment(
+        "One tool invocation within a run, with the arguments it was given, what it returned, and how long it took.")]
     [PrimaryKeyConstraint("PK_AskJoobyToolCall")]
     [ForeignKeyConstraint("FK_AskJoobyToolCall_AskJoobyRunId_AskJoobyRun_Id", ["AskJoobyRunId"], "AskJoobyRun", ["Id"])]
     [TableIndex("IX_AskJoobyToolCall_AskJoobyRunId", ["AskJoobyRunId"])]

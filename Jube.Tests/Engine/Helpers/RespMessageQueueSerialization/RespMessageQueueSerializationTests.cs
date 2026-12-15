@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -401,7 +400,8 @@ namespace Jube.Test.Engine.Helpers.RespMessageQueueSerialization
                 .Where(w => w.GetCustomAttribute<JsonIgnoreAttribute>() != null
                             && w.GetCustomAttribute<KeyAttribute>() != null)
                 .Select(s => s.Name).Should().BeEquivalentTo("ThresholdBreached", "Graph", "Svirfd",
-                    "SvirfdArchiveNames", "ArchiveKeys", "EnableRdbmsArchive", "EntityAnalysisModelId", "TenantRegistryId", "QueuedDate");
+                    "SvirfdArchiveNames", "ArchiveKeys", "EnableRdbmsArchive", "EntityAnalysisModelId",
+                    "TenantRegistryId", "QueuedDate");
         }
     }
 }

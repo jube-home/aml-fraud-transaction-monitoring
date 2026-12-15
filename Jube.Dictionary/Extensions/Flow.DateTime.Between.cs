@@ -65,35 +65,40 @@ namespace Jube.Dictionary.Extensions
 
         extension(DateTime value)
         {
-            [Description("Begins a pipeline from the value. True when: strictly between the two dates. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the two dates. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchBetween([Description("The start of the range.")] DateTime rangeStart,
                 [Description("The end of the range.")] DateTime rangeEnd)
             {
                 return value.Start().MatchBetween(rangeStart, rangeEnd);
             }
 
-            [Description("Begins a pipeline from the value. True when: strictly between the two dates. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the two dates. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectBetween([Description("The start of the range.")] DateTime rangeStart,
                 [Description("The end of the range.")] DateTime rangeEnd)
             {
                 return value.Start().RejectBetween(rangeStart, rangeEnd);
             }
 
-            [Description("Begins a pipeline from the value. True when: strictly between the two dates. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the two dates. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakBetween([Description("The start of the range.")] DateTime rangeStart,
                 [Description("The end of the range.")] DateTime rangeEnd)
             {
                 return value.Start().BreakBetween(rangeStart, rangeEnd);
             }
 
-            [Description("Begins a pipeline from the value. True when: strictly between the two dates. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the two dates. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireBetween([Description("The start of the range.")] DateTime rangeStart,
                 [Description("The end of the range.")] DateTime rangeEnd)
             {
                 return value.Start().RequireBetween(rangeStart, rangeEnd);
             }
 
-            [Description("Begins a pipeline from the value. True when: strictly between the two dates. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the two dates. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureBetween([Description("The start of the range.")] DateTime rangeStart,
                 [Description("The end of the range.")] DateTime rangeEnd)
             {

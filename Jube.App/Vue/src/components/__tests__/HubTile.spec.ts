@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { Cog } from 'lucide-vue-next'
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {Cog} from 'lucide-vue-next'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import HubTile from '../HubTile.vue'
 
 let harness: Harness | undefined
@@ -22,7 +22,7 @@ afterEach(() => harness?.unmount())
 
 describe('HubTile', () => {
   it('shows the label and meta under a test id built from its id', async () => {
-    harness = await mountWith(HubTile, { id: 'rules', label: 'Rules', meta: '3 active' })
+    harness = await mountWith(HubTile, {id: 'rules', label: 'Rules', meta: '3 active'})
 
     const tile = harness.byTestId('hub-rules')!
 
@@ -31,7 +31,7 @@ describe('HubTile', () => {
   })
 
   it('emits open when the tile is clicked', async () => {
-    harness = await mountWith(HubTile, { id: 'rules', label: 'Rules' }, ['open'])
+    harness = await mountWith(HubTile, {id: 'rules', label: 'Rules'}, ['open'])
 
     harness.byTestId('hub-open-rules')!.click()
 
@@ -39,26 +39,26 @@ describe('HubTile', () => {
   })
 
   it('has no open button when it is not openable', async () => {
-    harness = await mountWith(HubTile, { id: 'rules', label: 'Rules', openable: false })
+    harness = await mountWith(HubTile, {id: 'rules', label: 'Rules', openable: false})
 
     expect(harness.byTestId('hub-open-rules')).toBeNull()
     expect(harness.byTestId('hub-rules')?.textContent).toContain('Rules')
   })
 
   it('shows a count when one is given, including zero', async () => {
-    harness = await mountWith(HubTile, { id: 'rules', label: 'Rules', count: 0 })
+    harness = await mountWith(HubTile, {id: 'rules', label: 'Rules', count: 0})
 
     expect(harness.byTestId('hub-total-rules')?.textContent).toBe('0')
   })
 
   it('shows no count when none is given', async () => {
-    harness = await mountWith(HubTile, { id: 'rules', label: 'Rules' })
+    harness = await mountWith(HubTile, {id: 'rules', label: 'Rules'})
 
     expect(harness.byTestId('hub-total-rules')).toBeNull()
   })
 
   it('shows a loading status instead of the count while pending', async () => {
-    harness = await mountWith(HubTile, { id: 'rules', label: 'Rules', count: 5, pending: true })
+    harness = await mountWith(HubTile, {id: 'rules', label: 'Rules', count: 5, pending: true})
 
     expect(harness.root.querySelector('[role="status"]')?.getAttribute('aria-label')).toBe(
       'Loading the form',
@@ -79,7 +79,7 @@ describe('HubTile', () => {
   })
 
   it('shows a pill coloured for its tone, neutral by default', async () => {
-    harness = await mountWith(HubTile, { id: 'rules', label: 'Rules', pill: '2 awaiting' })
+    harness = await mountWith(HubTile, {id: 'rules', label: 'Rules', pill: '2 awaiting'})
     expect(harness.byTestId('hub-pill-rules')?.className).toContain('badge-neutral')
     harness.unmount()
 
@@ -94,11 +94,11 @@ describe('HubTile', () => {
   })
 
   it('offers an add button only when it has an add label, and emits add from it', async () => {
-    harness = await mountWith(HubTile, { id: 'rules', label: 'Rules' }, ['add', 'open'])
+    harness = await mountWith(HubTile, {id: 'rules', label: 'Rules'}, ['add', 'open'])
     expect(harness.byTestId('hub-add-rules')).toBeNull()
     harness.unmount()
 
-    harness = await mountWith(HubTile, { id: 'rules', label: 'Rules', addLabel: 'New rule' }, [
+    harness = await mountWith(HubTile, {id: 'rules', label: 'Rules', addLabel: 'New rule'}, [
       'add',
       'open',
     ])
@@ -113,13 +113,13 @@ describe('HubTile', () => {
   })
 
   it('draws the icon it is given, hidden from assistive technology', async () => {
-    harness = await mountWith(HubTile, { id: 'rules', label: 'Rules', icon: Cog })
+    harness = await mountWith(HubTile, {id: 'rules', label: 'Rules', icon: Cog})
 
     expect(harness.byTestId('hub-rules')?.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
   })
 
   it('orders itself in a grid when given an order', async () => {
-    harness = await mountWith(HubTile, { id: 'rules', label: 'Rules', order: 3 })
+    harness = await mountWith(HubTile, {id: 'rules', label: 'Rules', order: 3})
 
     expect((harness.byTestId('hub-rules') as HTMLElement).style.order).toBe('3')
   })

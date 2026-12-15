@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { RefreshCw } from 'lucide-vue-next'
-import { queryKeys } from '../api/queryKeys'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { useDirtyGuard } from '../composables/useDirtyGuard'
-import { useDiscardAsk } from '../composables/useDiscardAsk'
-import { useFormat } from '../composables/useFormat'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { directionFor } from '../i18n'
-import { useToasts } from '../stores/toasts'
-import { analyticsApi } from './api'
-import { allocatedModelIds, instanceRows, type InstanceRow } from './model'
-import type { TrainedModel } from './types'
-import type { ValueState } from '../valueGrid/model'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {RefreshCw} from 'lucide-vue-next'
+import {queryKeys} from '../api/queryKeys'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {useDirtyGuard} from '../composables/useDirtyGuard'
+import {useDiscardAsk} from '../composables/useDiscardAsk'
+import {useFormat} from '../composables/useFormat'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {directionFor} from '../i18n'
+import {useToasts} from '../stores/toasts'
+import {analyticsApi} from './api'
+import {allocatedModelIds, instanceRows, type InstanceRow} from './model'
+import type {TrainedModel} from './types'
+import type {ValueState} from '../valueGrid/model'
 import AskJoobyAnalyticsModels from './AskJoobyAnalyticsModels.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import DataGrid from '../components/DataGrid.vue'
@@ -38,7 +38,7 @@ import type {
   GridInputEvent,
 } from '../components/dataGridTypes'
 import ProblemAlert from '../components/ProblemAlert.vue'
-import { useJoobyPageContext } from '../composables/useJoobyPageContext'
+import {useJoobyPageContext} from '../composables/useJoobyPageContext'
 
 const props = withDefaults(
   defineProps<{
@@ -47,14 +47,14 @@ const props = withDefaults(
     canDeleteAllocated?: boolean
     modelId?: number
   }>(),
-  { canSetActive: false, canDelete: false, canDeleteAllocated: false, modelId: undefined },
+  {canSetActive: false, canDelete: false, canDeleteAllocated: false, modelId: undefined},
 )
 
 const emit = defineEmits<{ open: [model: TrainedModel, instance: InstanceRow] }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const pagerLabels = usePagerLabels()
-const { dateTime } = useFormat()
+const {dateTime} = useFormat()
 const queryClient = useQueryClient()
 const toasts = useToasts()
 const expandLabels = useGridExpandLabels()
@@ -83,10 +83,10 @@ const scoped = computed(() => {
   return props.modelId === undefined
     ? all
     : all.filter(
-        (instance) =>
-          instance.entityAnalysisModelId === props.modelId ||
-          instance.entityAnalysisModelId == null,
-      )
+      (instance) =>
+        instance.entityAnalysisModelId === props.modelId ||
+        instance.entityAnalysisModelId == null,
+    )
 })
 
 const modelIds = computed(() => allocatedModelIds(scoped.value))
@@ -150,7 +150,7 @@ async function openModel(model: TrainedModel, id: unknown): Promise<void> {
 
 function refresh(): void {
   reasons.value = []
-  void queryClient.invalidateQueries({ queryKey: ['analytics'] })
+  void queryClient.invalidateQueries({queryKey: ['analytics']})
 }
 
 const setActive = useMutation({
@@ -234,9 +234,9 @@ function toggleFor(row: object): Element {
   box.className = 'toggle toggle-sm'
   box.checked = instance.active
   box.disabled = !props.canSetActive || instance.deleted
-  box.setAttribute('aria-label', t('analytics.instances.activate', { name: instance.name }))
+  box.setAttribute('aria-label', t('analytics.instances.activate', {name: instance.name}))
   box.dataset.testid = `instance-active-${instance.id}`
-  box.addEventListener('change', () => setActive.mutate({ id: instance.id, active: box.checked }))
+  box.addEventListener('change', () => setActive.mutate({id: instance.id, active: box.checked}))
 
   return box
 }
@@ -254,10 +254,10 @@ function onAction(event: GridActionEvent): void {
     (decide.isPending.value && decide.variables.value?.row.id === row.id) ||
     (act.isPending.value && act.variables.value?.row.id === row.id)
 
-  if (event.id === 'approve' && !sent) decide.mutate({ row, action: 'Approve' })
-  else if (event.id === 'reject' && !sent) decide.mutate({ row, action: 'Reject' })
-  else if (event.id === 'resubmit' && !sent) act.mutate({ row, action: 'Resubmit' })
-  else if (event.id === 'retract' && !sent) act.mutate({ row, action: 'Retract' })
+  if (event.id === 'approve' && !sent) decide.mutate({row, action: 'Approve'})
+  else if (event.id === 'reject' && !sent) decide.mutate({row, action: 'Reject'})
+  else if (event.id === 'resubmit' && !sent) act.mutate({row, action: 'Resubmit'})
+  else if (event.id === 'retract' && !sent) act.mutate({row, action: 'Retract'})
   else if (event.id === 'delete') pendingDelete.value = row
 }
 
@@ -272,16 +272,16 @@ function confirmDelete(): void {
 const yes = (value: unknown) => (value ? t('analytics.instances.yes') : t('analytics.instances.no'))
 
 const columns = computed<GridColumn[]>(() => [
-  { field: 'name', title: t('analytics.instances.name'), minWidth: 200 },
-  { field: 'active', title: t('analytics.instances.active'), width: 100, draw: toggleFor },
-  { field: 'allocated', title: t('analytics.instances.allocated'), minWidth: 180 },
+  {field: 'name', title: t('analytics.instances.name'), minWidth: 200},
+  {field: 'active', title: t('analytics.instances.active'), width: 100, draw: toggleFor},
+  {field: 'allocated', title: t('analytics.instances.allocated'), minWidth: 180},
   {
     field: 'responsePayload',
     title: t('analytics.instances.responsePayload'),
     width: 150,
     format: yes,
   },
-  { field: 'reportTable', title: t('analytics.instances.reportTable'), width: 130, format: yes },
+  {field: 'reportTable', title: t('analytics.instances.reportTable'), width: 130, format: yes},
   {
     field: 'state',
     title: t('analytics.instances.approval'),
@@ -291,8 +291,8 @@ const columns = computed<GridColumn[]>(() => [
       tone: stateTone[value as ValueState],
     }),
   },
-  { field: 'progress', title: t('analytics.instances.progress'), mono: true, width: 110 },
-  { field: 'maker', title: t('analytics.instances.madeBy'), width: 130 },
+  {field: 'progress', title: t('analytics.instances.progress'), mono: true, width: 110},
+  {field: 'maker', title: t('analytics.instances.madeBy'), width: 130},
   {
     field: 'note',
     title: t('analytics.instances.checkerNote'),
@@ -302,10 +302,10 @@ const columns = computed<GridColumn[]>(() => [
 
       return value.pending && value.canApprove
         ? {
-            placeholder: t('analytics.instances.notePlaceholder'),
-            label: t('analytics.instances.checkerNote'),
-            value: approvalNotes.value[value.id] ?? '',
-          }
+          placeholder: t('analytics.instances.notePlaceholder'),
+          label: t('analytics.instances.checkerNote'),
+          value: approvalNotes.value[value.id] ?? '',
+        }
         : null
     },
   },
@@ -318,11 +318,11 @@ const columns = computed<GridColumn[]>(() => [
 
       return value.rejected
         ? {
-            placeholder: t('analytics.instances.notePlaceholder'),
-            label: t('analytics.instances.returnNote'),
-            value: returnNotes.value[value.id] ?? '',
-            prefix: value.returnNote || undefined,
-          }
+          placeholder: t('analytics.instances.notePlaceholder'),
+          label: t('analytics.instances.returnNote'),
+          value: returnNotes.value[value.id] ?? '',
+          prefix: value.returnNote || undefined,
+        }
         : null
     },
   },
@@ -341,16 +341,16 @@ const columns = computed<GridColumn[]>(() => [
 
       if (value.pending && value.canApprove) {
         buttons.push(
-          { id: 'approve', label: t('analytics.instances.approve') },
-          { id: 'reject', label: t('analytics.instances.reject') },
+          {id: 'approve', label: t('analytics.instances.approve')},
+          {id: 'reject', label: t('analytics.instances.reject')},
         )
       }
 
       if (value.rejected) {
-        buttons.push({ id: 'resubmit', label: t('analytics.instances.resubmit') })
+        buttons.push({id: 'resubmit', label: t('analytics.instances.resubmit')})
 
         if (value.hasBaseline)
-          buttons.push({ id: 'retract', label: t('analytics.instances.retract') })
+          buttons.push({id: 'retract', label: t('analytics.instances.retract')})
       }
 
       if (!value.deleted) {
@@ -377,7 +377,7 @@ function rowOf(id: unknown): InstanceRow | undefined {
   return rows.value.find((row) => row.id === id)
 }
 
-useJoobyPageContext(() => ({ pageName: 'AdvancedAnalytics', state: 'list', record: undefined }))
+useJoobyPageContext(() => ({pageName: 'AdvancedAnalytics', state: 'list', record: undefined}))
 </script>
 
 <template>
@@ -390,7 +390,7 @@ useJoobyPageContext(() => ({ pageName: 'AdvancedAnalytics', state: 'list', recor
         data-testid="analytics-refresh"
         @click="refresh"
       >
-        <RefreshCw aria-hidden="true" class="size-4" />
+        <RefreshCw aria-hidden="true" class="size-4"/>
         {{ t('analytics.instances.refresh') }}
       </button>
       <button

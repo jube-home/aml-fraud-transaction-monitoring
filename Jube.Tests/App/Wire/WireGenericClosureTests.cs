@@ -24,7 +24,6 @@ namespace Jube.Test.App.Wire
     [Trait("Category", "Unit")]
     public sealed class WireGenericClosureTests(ITestOutputHelper output)
     {
-
         private static string? NameOf<T>()
         {
             return typeof(T).FullName;
@@ -58,7 +57,8 @@ namespace Jube.Test.App.Wire
 
             var generated = registry.GetSchema().Types.Keys;
 
-            generated.Should().Contain(NameOf<WireGenericClosureEnvelope<WireGenericClosureItem>>()).And.Contain(NameOf<WireGenericClosureItem>());
+            generated.Should().Contain(NameOf<WireGenericClosureEnvelope<WireGenericClosureItem>>()).And
+                .Contain(NameOf<WireGenericClosureItem>());
         }
 
         [Fact]
@@ -68,7 +68,8 @@ namespace Jube.Test.App.Wire
 
             var generated = registry.GetSchema().Types.Keys;
 
-            generated.Should().Contain(NameOf<WireGenericClosureEnvelope<WireGenericClosureItem>>()).And.Contain(NameOf<WireGenericClosureItem>());
+            generated.Should().Contain(NameOf<WireGenericClosureEnvelope<WireGenericClosureItem>>()).And
+                .Contain(NameOf<WireGenericClosureItem>());
         }
 
         [Fact]
@@ -94,11 +95,13 @@ namespace Jube.Test.App.Wire
         [Fact]
         public void ARowGridBehindAGenericResponseIsStillSeenAsCarryingRows()
         {
-            var registry = Registry(typeof(WireGenericClosureEnvelope<List<Dictionary<string, object>>>), typeof(WireGenericClosureEnvelope<WireGenericClosureItem>));
+            var registry = Registry(typeof(WireGenericClosureEnvelope<List<Dictionary<string, object>>>),
+                typeof(WireGenericClosureEnvelope<WireGenericClosureItem>));
 
             registry.CarriesRows(registry.ShapeOf(typeof(WireGenericClosureEnvelope<List<Dictionary<string, object>>>)))
                 .Should().BeTrue();
-            registry.CarriesRows(registry.ShapeOf(typeof(WireGenericClosureEnvelope<WireGenericClosureItem>))).Should().BeFalse();
+            registry.CarriesRows(registry.ShapeOf(typeof(WireGenericClosureEnvelope<WireGenericClosureItem>))).Should()
+                .BeFalse();
         }
     }
 }

@@ -46,7 +46,7 @@ namespace Jube.CLI.RespMigration.Models
             {
                 lock (gate)
                 {
-                    return [..failures];
+                    return [.. failures];
                 }
             }
         }
@@ -57,7 +57,7 @@ namespace Jube.CLI.RespMigration.Models
             {
                 lock (gate)
                 {
-                    return [..unsupported];
+                    return [.. unsupported];
                 }
             }
         }

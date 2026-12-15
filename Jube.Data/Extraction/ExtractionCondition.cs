@@ -69,10 +69,12 @@ namespace Jube.Data.Extraction
                 BuilderProfile.GreaterOrEqual => Compare(value, rule.Arguments[0]) >= 0,
                 BuilderProfile.Between => Compare(value, rule.Arguments[0]) >= 0 &&
                                           Compare(value, rule.Arguments[1]) <= 0,
-                BuilderProfile.Contains => ((string)value).Contains((string)rule.Arguments[0], StringComparison.Ordinal),
+                BuilderProfile.Contains =>
+                    ((string)value).Contains((string)rule.Arguments[0], StringComparison.Ordinal),
                 BuilderProfile.BeginsWith => ((string)value).StartsWith((string)rule.Arguments[0],
                     StringComparison.Ordinal),
-                BuilderProfile.EndsWith => ((string)value).EndsWith((string)rule.Arguments[0], StringComparison.Ordinal),
+                BuilderProfile.EndsWith =>
+                    ((string)value).EndsWith((string)rule.Arguments[0], StringComparison.Ordinal),
                 _ => false
             };
         }
@@ -112,7 +114,8 @@ namespace Jube.Data.Extraction
                 BuilderProfile.Between => $"c.v >= {arguments[0]} and c.v <= {arguments[1]}",
                 BuilderProfile.Contains => $"strpos(c.v, {arguments[0]}) > 0",
                 BuilderProfile.BeginsWith => $"starts_with(c.v, {arguments[0]})",
-                BuilderProfile.EndsWith => $"right(c.v, length({arguments[0]})) = {ExtractionSql.Literal(rule.Arguments[0], bind)}",
+                BuilderProfile.EndsWith =>
+                    $"right(c.v, length({arguments[0]})) = {ExtractionSql.Literal(rule.Arguments[0], bind)}",
                 _ => "false"
             };
 

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using Jube.Data.Schema;
 using LinqToDB.Mapping;
@@ -21,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A template of a security role the platform ships: the product copy of a RoleRegistry that is copied into a tenant when its administrator provisions the default security roles. Global, so it holds no tenant, and written only when the database is migrated. Its permissions are in DefaultRoleRegistryPermission. A copy into a tenant carries the Guid of its template in RoleRegistry.DefaultTemplateGuid, and that marker is what says which default role it is, even after the role has been renamed. A role has no type of its own: the Key of its template is the type.")]
+    [TableComment(
+        "A template of a security role the platform ships: the product copy of a RoleRegistry that is copied into a tenant when its administrator provisions the default security roles. Global, so it holds no tenant, and written only when the database is migrated. Its permissions are in DefaultRoleRegistryPermission. A copy into a tenant carries the Guid of its template in RoleRegistry.DefaultTemplateGuid, and that marker is what says which default role it is, even after the role has been renamed. A role has no type of its own: the Key of its template is the type.")]
     [PrimaryKeyConstraint("PK_DefaultRoleRegistry")]
     [TableIndex("UX_DefaultRoleRegistry_Guid", ["Guid"], Unique = true)]
     [TableIndex("UX_DefaultRoleRegistry_Key", ["Key"], Unique = true)]
@@ -39,28 +39,32 @@ namespace Jube.Data.Poco
         [Column(Order = 2)]
         [ColumnType("uuid")]
         [NotNull]
-        [ColumnComment("The stable identity of the template, the same on every install: the md5 of the template table name and Key as a Guid, written as a literal in the seed.")]
+        [ColumnComment(
+            "The stable identity of the template, the same on every install: the md5 of the template table name and Key as a Guid, written as a literal in the seed.")]
         [Key(1)]
         public Guid Guid { get; set; }
 
         [Column(Order = 3)]
         [ColumnType("character varying(200)")]
         [NotNull]
-        [ColumnComment("A readable name that never changes, such as CaseAnalyst. The stem of the localisation resource keys Key.Name and Key.Description.")]
+        [ColumnComment(
+            "A readable name that never changes, such as CaseAnalyst. The stem of the localisation resource keys Key.Name and Key.Description.")]
         [Key(2)]
         public string Key { get; set; }
 
         [Column(Order = 4)]
         [ColumnType("character varying(255)")]
         [NotNull]
-        [ColumnComment("The name the copy takes in a tenant, never localised: the process engine matches the candidate groups of a process task against the name of a role, so the name is an identifier. Matched without regard to case when a tenant already has a role of that name, which is then adopted instead of copied.")]
+        [ColumnComment(
+            "The name the copy takes in a tenant, never localised: the process engine matches the candidate groups of a process task against the name of a role, so the name is an identifier. Matched without regard to case when a tenant already has a role of that name, which is then adopted instead of copied.")]
         [Key(3)]
         public string Name { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The English description the copy takes when no localised description applies. Up to 500 characters.")]
+        [ColumnComment(
+            "The English description the copy takes when no localised description applies. Up to 500 characters.")]
         [Key(4)]
         public string Description { get; set; }
 
@@ -68,7 +72,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("1 when the role holds every live permission specification at the moment of the copy, so a permission added later needs no change to the template, and the role has no rows in DefaultRoleRegistryPermission. 0 when the permissions are the rows of DefaultRoleRegistryPermission. Only the Administrator template is 1.")]
+        [ColumnComment(
+            "1 when the role holds every live permission specification at the moment of the copy, so a permission added later needs no change to the template, and the role has no rows in DefaultRoleRegistryPermission. 0 when the permissions are the rows of DefaultRoleRegistryPermission. Only the Administrator template is 1.")]
         [Key(5)]
         public short EveryPermission { get; set; }
 
@@ -98,7 +103,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the template is shipped, 1 once it has been withdrawn. A withdrawn template is not copied.")]
+        [ColumnComment(
+            "0 while the template is shipped, 1 once it has been withdrawn. A withdrawn template is not copied.")]
         [Key(9)]
         public byte Deleted { get; set; }
 

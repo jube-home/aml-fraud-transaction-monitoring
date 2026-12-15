@@ -313,7 +313,9 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
                     {
                         ["formId"] = (long)model.CaseWorkflowFormId,
                         ["formGuid"] = ((await new CaseWorkflowFormRepository(dbContext, tenantRegistryId)
-                            .GetByIdAsync(model.CaseWorkflowFormId, token).ConfigureAwait(false))?.Guid ?? Guid.Empty)
+                                            .GetByIdAsync(model.CaseWorkflowFormId, token).ConfigureAwait(false))
+                                        ?.Guid ??
+                                        Guid.Empty)
                             .ToString(),
                         ["formEntryId"] = (long)saved.Id
                     }, userName, token).ConfigureAwait(false);
@@ -501,8 +503,9 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
             }
 
             var rules = (await validatorRepository
-                .GetByCaseWorkflowFormGuidActiveOnlyAsync(caseWorkflowForm.Guid, token).ConfigureAwait(false))
-                .Select(r => new FormValidatorRule(r.Id, r.FieldName, (CaseWorkflowFormValidatorKind)r.KindId.GetValueOrDefault(),
+                    .GetByCaseWorkflowFormGuidActiveOnlyAsync(caseWorkflowForm.Guid, token).ConfigureAwait(false))
+                .Select(r => new FormValidatorRule(r.Id, r.FieldName,
+                    (CaseWorkflowFormValidatorKind)r.KindId.GetValueOrDefault(),
                     r.Argument1, r.Argument2, r.Sql, r.Message)).ToList();
 
             if (rules.Count == 0)

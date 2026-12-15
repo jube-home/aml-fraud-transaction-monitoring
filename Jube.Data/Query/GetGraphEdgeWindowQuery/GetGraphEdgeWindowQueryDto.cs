@@ -15,6 +15,7 @@
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
+
 using System;
 
 namespace Jube.Data.Query.GetGraphEdgeWindowQuery

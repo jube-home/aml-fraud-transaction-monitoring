@@ -84,7 +84,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
             await scenario.Job(corpus).RunAsync();
 
-            foreach (var file in System.IO.Directory.EnumerateFiles(corpus.Directory, "*", System.IO.SearchOption.AllDirectories))
+            foreach (var file in System.IO.Directory.EnumerateFiles(corpus.Directory, "*",
+                         System.IO.SearchOption.AllDirectories))
             {
                 System.IO.File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddDays(-9));
             }
@@ -110,7 +111,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             foreach (var chunk in moved)
             {
                 await scenario.SeedAsync(chunk.Hash, chunk.Content, "legacyparent", chunk.Source, chunk.Start + 100,
-                    chunk.End + 100, chunk.State == RagEmbeddingState.Embedded ? SyntheticRagChunk.VectorFor(77) : null);
+                    chunk.End + 100,
+                    chunk.State == RagEmbeddingState.Embedded ? SyntheticRagChunk.VectorFor(77) : null);
             }
 
             foreach (var chunk in gainsVector)
@@ -150,7 +152,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             foreach (var chunk in moved)
             {
                 after[chunk.Hash].Xmin.Should().NotBe(before[chunk.Hash].Xmin);
-                after[chunk.Hash].Embedding.Should().Be(before[chunk.Hash].Embedding, "a metadata update never touches the vector");
+                after[chunk.Hash].Embedding.Should().Be(before[chunk.Hash].Embedding,
+                    "a metadata update never touches the vector");
             }
 
             foreach (var chunk in gainsVector)
@@ -200,7 +203,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
             foreach (var chunk in neighbours)
             {
-                after[chunk.Hash].SourceHash.Should().Be(corpus.SourceHashOf(victim.Source)).And.NotBe(before[chunk.Hash].SourceHash);
+                after[chunk.Hash].SourceHash.Should().Be(corpus.SourceHashOf(victim.Source)).And
+                    .NotBe(before[chunk.Hash].SourceHash);
                 after[chunk.Hash].Embedding.Should().Be(before[chunk.Hash].Embedding);
             }
 
@@ -378,9 +382,9 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             corpus.Write();
 
             await scenario.NonQueryAsync($"""
-                INSERT INTO "{scenario.Schema}"."RagHash" ("Guid", "HostName", "Sha256", "StatusId", "StartedDate", "UpdatedDate")
-                VALUES (gen_random_uuid(), 'dead-node', 'abc', 1, now() at time zone 'utc', now() at time zone 'utc')
-                """);
+                                          INSERT INTO "{scenario.Schema}"."RagHash" ("Guid", "HostName", "Sha256", "StatusId", "StartedDate", "UpdatedDate")
+                                          VALUES (gen_random_uuid(), 'dead-node', 'abc', 1, now() at time zone 'utc', now() at time zone 'utc')
+                                          """);
 
             await scenario.Job(corpus).RunAsync();
 
@@ -420,7 +424,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             rows.Values.Count(r => r.Embedding == null).Should().Be(
                 sandbox.Rows().Values.Count(r => r.EmbeddingStateId != (byte)RagEmbeddingState.Embedded),
                 "a chunk without a vector in the corpus is loaded without one and found by its text");
-            scenario.Console.Should().Contain(l => l.Contains("COMPLETE") && l.Contains($"{report.PendingCount} chunks have no vector"));
+            scenario.Console.Should().Contain(l =>
+                l.Contains("COMPLETE") && l.Contains($"{report.PendingCount} chunks have no vector"));
 
             var after = sandbox.Files();
 

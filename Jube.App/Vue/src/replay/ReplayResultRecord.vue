@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { RouterLink, useRouter } from 'vue-router'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {RouterLink, useRouter} from 'vue-router'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
 import {
   ClipboardCheck,
   FolderOpen,
@@ -26,11 +26,11 @@ import {
 } from 'lucide-vue-next'
 import CasePeek from '../cases/CasePeek.vue'
 import PanelCard from '../components/PanelCard.vue'
-import { useDirtyGuard } from '../composables/useDirtyGuard'
-import { useDiscardAsk } from '../composables/useDiscardAsk'
-import { useFormat } from '../composables/useFormat'
-import { useCollapsedCards } from '../preferences/useCollapsedCards'
-import { useToasts } from '../stores/toasts'
+import {useDirtyGuard} from '../composables/useDirtyGuard'
+import {useDiscardAsk} from '../composables/useDiscardAsk'
+import {useFormat} from '../composables/useFormat'
+import {useCollapsedCards} from '../preferences/useCollapsedCards'
+import {useToasts} from '../stores/toasts'
 import {
   maximumNote,
   nextToAudit,
@@ -48,7 +48,7 @@ const props = defineProps<{ guid: string; resultId: number }>()
 
 const emit = defineEmits<{ open: [id: number]; back: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const format = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
@@ -92,7 +92,7 @@ watch(
     disposition.value = now ?? null
     saved.value = null
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 const changed = computed(
@@ -124,7 +124,7 @@ const save = useMutation({
   onSuccess: () => {
     saved.value = disposition.value
     toasts.success(t('crud.saved'))
-    void client.invalidateQueries({ queryKey: replayKey })
+    void client.invalidateQueries({queryKey: replayKey})
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -134,7 +134,7 @@ const add = useMutation({
   onSuccess: () => {
     note.value = ''
     toasts.success(t('replay.audit.noteAdded'))
-    void client.invalidateQueries({ queryKey: replayKey })
+    void client.invalidateQueries({queryKey: replayKey})
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -149,7 +149,7 @@ const add = useMutation({
       class="alert alert-error text-sm"
       data-testid="replay-result-failed"
     >
-      <TriangleAlert class="size-5" aria-hidden="true" />
+      <TriangleAlert class="size-5" aria-hidden="true"/>
       <span>{{ t('replay.result.failed') }}</span>
     </p>
 
@@ -164,7 +164,7 @@ const add = useMutation({
     <template v-else-if="result">
       <PanelCard key="case" :title="t('replay.result.caseTitle')" :level="2">
         <template #icon>
-          <FolderOpen class="size-4" />
+          <FolderOpen class="size-4"/>
         </template>
         <template #actions>
           <RouterLink
@@ -222,14 +222,14 @@ const add = useMutation({
 
       <PanelCard key="outcomes" :title="t('replay.result.outcomes')" :level="2">
         <template #icon>
-          <Scale class="size-4" />
+          <Scale class="size-4"/>
         </template>
         <template #actions>
           <span
             class="badge badge-sm ms-auto"
             :class="toneClass('badge', verdictTone(result.verdictId))"
             data-testid="replay-result-verdict"
-            >{{ t(`replay.verdicts.${result.verdictId}`) }}</span
+          >{{ t(`replay.verdicts.${result.verdictId}`) }}</span
           >
         </template>
 
@@ -253,7 +253,7 @@ const add = useMutation({
           class="alert alert-soft alert-info items-start text-sm"
           data-testid="replay-result-guide"
         >
-          <Info class="size-5" aria-hidden="true" />
+          <Info class="size-5" aria-hidden="true"/>
           <span>{{ t(`replay.guide.${result.verdictId}`) }}</span>
         </div>
 
@@ -299,7 +299,7 @@ const add = useMutation({
         :hint="t('replay.audit.hint')"
       >
         <template #icon>
-          <ClipboardCheck class="size-4" />
+          <ClipboardCheck class="size-4"/>
         </template>
 
         <fieldset class="fieldset" data-testid="replay-disposition">
@@ -361,12 +361,12 @@ const add = useMutation({
 
       <PanelCard key="notes" :title="t('replay.audit.notesTitle')" :level="2">
         <template #icon>
-          <MessageSquareText class="size-4" />
+          <MessageSquareText class="size-4"/>
         </template>
         <template #actions>
           <span class="badge badge-sm font-mono tabular-nums" data-testid="replay-notes-count">{{
-            (notes.data.value ?? []).length
-          }}</span>
+              (notes.data.value ?? []).length
+            }}</span>
         </template>
 
         <p v-if="notes.isError.value" key="failed" role="alert" class="alert alert-error text-sm">

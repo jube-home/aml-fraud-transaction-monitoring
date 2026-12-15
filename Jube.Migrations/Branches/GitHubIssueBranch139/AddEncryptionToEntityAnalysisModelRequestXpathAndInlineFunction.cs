@@ -29,7 +29,6 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
 
         public override void Down()
         {
-
         }
     }
 }

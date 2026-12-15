@@ -69,34 +69,34 @@
     <data name="AlreadyHasActiveInstance" xml:space="preserve">
     <value>ამ ხელახალი დამუშავების წესს უკვე აქვს დაუსრულებელი ხელახალი დამუშავების ეგზემპლარი.</value>
   </data>
-  <data name="RuleInactive" xml:space="preserve">
+    <data name="RuleInactive" xml:space="preserve">
     <value>ხელახალი დამუშავების წესი არააქტიურია. გაააქტიურეთ და შეინახეთ გაშვების მოთხოვნამდე.</value>
   </data>
-  <data name="ModelInactive" xml:space="preserve">
+    <data name="ModelInactive" xml:space="preserve">
     <value>ამ ხელახალი დამუშავების წესის მოდელი არააქტიურია.</value>
   </data>
-  <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
+    <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
     <value>ამ მოდელზე წესის '{0}' ხელახალი დამუშავების გაშვება არ დასრულებულა. მოდელზე მხოლოდ ერთი დაუსრულებელი გაშვებაა დაშვებული.</value>
   </data>
-  <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
+    <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
     <value>ამ მოდელზე სხვა წესის ხელახალი დამუშავების გაშვება არ დასრულებულა. მოდელზე მხოლოდ ერთი დაუსრულებელი გაშვებაა დაშვებული.</value>
   </data>
-  <data name="FailureUnexpected" xml:space="preserve">
+    <data name="FailureUnexpected" xml:space="preserve">
     <value>ხელახალი დამუშავების გაშვება მოულოდნელი შეცდომის გამო შეჩერდა. იხილეთ ძრავის ჟურნალი.</value>
   </data>
-  <data name="FailureRuleNotLoaded" xml:space="preserve">
+    <data name="FailureRuleNotLoaded" xml:space="preserve">
     <value>ხელახალი დამუშავების წესი ვერ ჩაიტვირთა.</value>
   </data>
-  <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
+    <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
     <value>ხელახალი დამუშავების წესი ცარიელია ან არ იშიფრება.</value>
   </data>
-  <data name="FailureRuleNotCompiled" xml:space="preserve">
+    <data name="FailureRuleNotCompiled" xml:space="preserve">
     <value>ხელახალი დამუშავების წესი არ კომპილირდება.</value>
   </data>
-  <data name="FailureRuleHasNoMatch" xml:space="preserve">
+    <data name="FailureRuleHasNoMatch" xml:space="preserve">
     <value>კომპილირებულ ხელახალი დამუშავების წესს არ აქვს Match ფუნქცია.</value>
   </data>
-  <data name="FailureIntervalNotValid" xml:space="preserve">
+    <data name="FailureIntervalNotValid" xml:space="preserve">
     <value>ხელახალი დამუშავების ინტერვალი არასწორია.</value>
   </data>
 </root>

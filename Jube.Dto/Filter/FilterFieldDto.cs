@@ -38,6 +38,8 @@ namespace Jube.Dto.Filter
         [Key(2)]
         public List<string> Operators { get; set; } = [];
 
-        [Description("What the field means.")] [Key(3)] public string Description { get; set; } = string.Empty;
+        [Description("What the field means.")]
+        [Key(3)]
+        public string Description { get; set; } = string.Empty;
     }
 }

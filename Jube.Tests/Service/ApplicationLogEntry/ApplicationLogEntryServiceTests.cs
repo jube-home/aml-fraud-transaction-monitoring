@@ -153,7 +153,8 @@ namespace Jube.Test.Service.ApplicationLogEntry
 
             await dbContext.BulkCopyAsync(Enumerable.Range(0, 2200).Select(i => new Data.Poco.ApplicationLogEntry
             {
-                OccurredDate = when.AddMilliseconds(i * 100), Level = "ERROR", LoggerName = instance, ThreadContext = "1",
+                OccurredDate = when.AddMilliseconds(i * 100), Level = "ERROR", LoggerName = instance,
+                ThreadContext = "1",
                 Message = "m", Exception = new string('e', 4000), CreatedDate = when, Instance = instance
             }));
 
@@ -163,8 +164,10 @@ namespace Jube.Test.Service.ApplicationLogEntry
                 var result = await service.ListAsync(100000, when.AddMinutes(-1), DateTime.UtcNow.AddMinutes(1));
 
                 result.Total.Should().BeGreaterThanOrEqualTo(2200, "the total still counts every row in the window");
-                ((long)result.Rows.Count).Should().BeLessThan(result.Total, "the text budget omits the oldest rows").And.BeGreaterThan(1000);
-                result.Rows.Sum(r => (r.Exception?.Length ?? 0) + (r.Message?.Length ?? 0)).Should().BeLessThan(8_100_000);
+                ((long)result.Rows.Count).Should().BeLessThan(result.Total, "the text budget omits the oldest rows").And
+                    .BeGreaterThan(1000);
+                result.Rows.Sum(r => (r.Exception?.Length ?? 0) + (r.Message?.Length ?? 0)).Should()
+                    .BeLessThan(8_100_000);
             }
             finally
             {

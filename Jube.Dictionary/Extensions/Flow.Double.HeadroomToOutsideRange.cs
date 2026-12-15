@@ -17,95 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the limit minus the value, the room left is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the limit minus the value, the room left is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchHeadroomToOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleHeadroomToOutsideRange(flow.Value, limit, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleHeadroomToOutsideRange(flow.Value, limit, lowerBound, upperBound));
             }
 
-            [Description("True when: the limit minus the value, the room left is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the limit minus the value, the room left is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectHeadroomToOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleHeadroomToOutsideRange(flow.Value, limit, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleHeadroomToOutsideRange(flow.Value, limit, lowerBound, upperBound));
             }
 
-            [Description("True when: the limit minus the value, the room left is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the limit minus the value, the room left is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakHeadroomToOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleHeadroomToOutsideRange(flow.Value, limit, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleHeadroomToOutsideRange(flow.Value, limit, lowerBound, upperBound));
             }
 
-            [Description("True when: the limit minus the value, the room left is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the limit minus the value, the room left is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireHeadroomToOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleHeadroomToOutsideRange(flow.Value, limit, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleHeadroomToOutsideRange(flow.Value, limit, lowerBound, upperBound));
             }
 
-            [Description("True when: the limit minus the value, the room left is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the limit minus the value, the room left is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureHeadroomToOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleHeadroomToOutsideRange(flow.Value, limit, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleHeadroomToOutsideRange(flow.Value, limit, lowerBound, upperBound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the limit minus the value, the room left is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the limit minus the value, the room left is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchHeadroomToOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().MatchHeadroomToOutsideRange(limit, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the limit minus the value, the room left is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the limit minus the value, the room left is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectHeadroomToOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RejectHeadroomToOutsideRange(limit, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the limit minus the value, the room left is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the limit minus the value, the room left is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakHeadroomToOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().BreakHeadroomToOutsideRange(limit, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the limit minus the value, the room left is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the limit minus the value, the room left is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireHeadroomToOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RequireHeadroomToOutsideRange(limit, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the limit minus the value, the room left is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the limit minus the value, the room left is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureHeadroomToOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().EnsureHeadroomToOutsideRange(limit, lowerBound, upperBound);
             }

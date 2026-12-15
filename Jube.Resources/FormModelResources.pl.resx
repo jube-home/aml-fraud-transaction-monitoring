@@ -1676,33 +1676,33 @@
         <value>Numer wersji nadawany przez serwer, zwiększany przy każdej aktualizacji. Tylko do odczytu.</value>
         <comment>da32c3e6</comment>
     </data>
-  <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <data name="CaseWorkflow.riskKappa" xml:space="preserve">
     <value>Zaufanie do dowodów</value>
   </data>
-  <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
     <value>domyślna środowiska</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <data name="CaseWorkflow.riskRho" xml:space="preserve">
     <value>Dyskonto nakładania</value>
   </data>
-  <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
     <value>domyślna środowiska</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
     <value>Sprawy początkowe</value>
   </data>
-  <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
     <value>domyślna środowiska</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
     <value>Początkowy odsetek potwierdzeń</value>
   </data>
-  <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
     <value>domyślna środowiska</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
     <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
         <value>Gdy włączone, po zwolnieniu lub odmowie płatności obsługiwanej przez ten hak wysyłana jest wiadomość. Zastanów się przed poinformowaniem płatnika: gdy płatność wstrzymano z powodu podejrzenia prania pieniędzy, poinformowanie go może być niezgodne z prawem, więc zostaw to wyłączone lub użyj neutralnej treści.</value>

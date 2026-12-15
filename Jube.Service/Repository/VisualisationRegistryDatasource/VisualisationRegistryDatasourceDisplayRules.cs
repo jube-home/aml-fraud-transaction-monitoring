@@ -56,7 +56,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                 {
                     DatasourceChartMappingResolver.Resolve(kind, frame, null);
 
-                    result.Kinds.Add(new VisualisationRegistryDatasourceKindFitDto { KindId = (int)kind.Kind, FitsByPosition = true });
+                    result.Kinds.Add(new VisualisationRegistryDatasourceKindFitDto
+                        { KindId = (int)kind.Kind, FitsByPosition = true });
                 }
                 catch (DatasourceChartException ex)
                 {
@@ -128,12 +129,13 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
 
                 result.ResolvedMapping =
                 [
-                    .. selected.Roles.Where(r => mapping.Has(r.Role)).Select(r => new VisualisationRegistryDatasourceResolvedRoleDto
-                    {
-                        RoleId = (int)r.Role,
-                        Columns = [.. mapping.Many(r.Role)],
-                        Explicit = overrides.TryGetValue(r.Role, out var named) && named.Count > 0
-                    })
+                    .. selected.Roles.Where(r => mapping.Has(r.Role)).Select(r =>
+                        new VisualisationRegistryDatasourceResolvedRoleDto
+                        {
+                            RoleId = (int)r.Role,
+                            Columns = [.. mapping.Many(r.Role)],
+                            Explicit = overrides.TryGetValue(r.Role, out var named) && named.Count > 0
+                        })
                 ];
             }
             catch (DatasourceChartException ex)
@@ -235,7 +237,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
             {
                 if (DatasourceInput.Maybe(entry) is null)
                 {
-                    failures.Add(new ValidationFailure(nameof(request.Mapping), chartText.Message(DatasourceMessages.MappingEntryEmpty))
+                    failures.Add(new ValidationFailure(nameof(request.Mapping),
+                        chartText.Message(DatasourceMessages.MappingEntryEmpty))
                     {
                         ErrorCode = "MappingEntryEmpty"
                     });
@@ -243,7 +246,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                 else if (!Enum.IsDefined(typeof(DatasourceChartRole), entry.RoleId))
                 {
                     failures.Add(new ValidationFailure(nameof(request.Mapping),
-                        chartText.Message(DatasourceMessages.RoleUndefined, entry.RoleId)) { ErrorCode = "RoleIdInvalid" });
+                            chartText.Message(DatasourceMessages.RoleUndefined, entry.RoleId))
+                        { ErrorCode = "RoleIdInvalid" });
                 }
                 else if (!mapping.TryAdd((DatasourceChartRole)entry.RoleId, DatasourceInput.Maybe(entry.Columns) ?? []))
                 {
@@ -261,14 +265,16 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
 
             if (request.Card.Parameters.Any(p => DatasourceInput.Maybe(p) is null))
             {
-                failures.Add(new ValidationFailure("Card.Parameters", chartText.Message(DatasourceMessages.ParameterEmpty))
+                failures.Add(new ValidationFailure("Card.Parameters",
+                    chartText.Message(DatasourceMessages.ParameterEmpty))
                 {
                     ErrorCode = "ParameterEmpty"
                 });
             }
             else if (request.Card.Parameters.GroupBy(p => p.Id).Any(g => g.Count() > 1))
             {
-                failures.Add(new ValidationFailure("Card.Parameters", chartText.Message(DatasourceMessages.ParameterDuplicate))
+                failures.Add(new ValidationFailure("Card.Parameters",
+                    chartText.Message(DatasourceMessages.ParameterDuplicate))
                 {
                     ErrorCode = "ParameterDuplicate"
                 });
@@ -293,7 +299,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
 
             var introspected = await new IntrospectQuery(dbContext, tenantRegistryId)
                 .ExecuteAsync(model.VisualisationRegistryId, model.Command!,
-                    dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString"),
+                    dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString ??
+                    dynamicEnvironment.AppSettings("ConnectionString"),
                     log, allowedTables(), token).ConfigureAwait(false);
 
             var known = introspected.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
@@ -383,7 +390,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                     })
             ];
 
-            dto.GridHidden = [.. series.Where(s => s.GridHidden == 1).OrderBy(s => s.Ordinal).Select(s => s.Name ?? string.Empty)];
+            dto.GridHidden =
+                [.. series.Where(s => s.GridHidden == 1).OrderBy(s => s.Ordinal).Select(s => s.Name ?? string.Empty)];
         }
 
         private static (IReadOnlyDictionary<int, IReadOnlyList<string>>? RoleColumns,

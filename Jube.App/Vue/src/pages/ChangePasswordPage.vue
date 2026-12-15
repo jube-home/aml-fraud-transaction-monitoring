@@ -12,27 +12,27 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, reactive, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { changePassword, readWirePasswordHash } from '../auth/authentication'
-import { meQueryOptions } from '../auth/me'
-import { readSignInMethods } from '../auth/methods'
-import { failedPasswordRules } from '../auth/passwordPolicy'
+import {computed, reactive, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {changePassword, readWirePasswordHash} from '../auth/authentication'
+import {meQueryOptions} from '../auth/me'
+import {readSignInMethods} from '../auth/methods'
+import {failedPasswordRules} from '../auth/passwordPolicy'
 import PasswordChecklist from '../auth/PasswordChecklist.vue'
 import PasswordField from '../auth/PasswordField.vue'
 import ApiAlert from '../components/ApiAlert.vue'
 import PanelCard from '../components/PanelCard.vue'
-import { pauseAppEvents } from '../events/appEvents'
+import {pauseAppEvents} from '../events/appEvents'
 
 type Problem =
   | { kind: 'mismatch' | 'weak' | 'invalid' | 'unavailable' }
   | { kind: 'rejected'; messages: string[] }
 
-const { t } = useI18n()
-const { data: me } = useQuery(meQueryOptions)
+const {t} = useI18n()
+const {data: me} = useQuery(meQueryOptions)
 
-const form = reactive({ password: '', newPassword: '', repeatNewPassword: '' })
+const form = reactive({password: '', newPassword: '', repeatNewPassword: ''})
 const busy = ref(false)
 const done = ref(false)
 const problem = ref<Problem>()
@@ -74,7 +74,7 @@ async function submit(): Promise<void> {
   done.value = false
 
   if (form.newPassword !== form.repeatNewPassword) {
-    problem.value = { kind: 'mismatch' }
+    problem.value = {kind: 'mismatch'}
     return
   }
 
@@ -85,16 +85,16 @@ async function submit(): Promise<void> {
     const wirePasswordHash = await readWirePasswordHash(userName)
 
     if (wirePasswordHash && failedRules.value.length > 0) {
-      problem.value = { kind: 'weak' }
+      problem.value = {kind: 'weak'}
       return
     }
 
-    const { passwordPublicKey } = await readSignInMethods()
+    const {passwordPublicKey} = await readSignInMethods()
     const resume = pauseAppEvents()
 
     try {
       const outcome = await changePassword(
-        { userName, password: form.password, newPassword: form.newPassword },
+        {userName, password: form.password, newPassword: form.newPassword},
         wirePasswordHash,
         passwordPublicKey,
       )
@@ -105,15 +105,15 @@ async function submit(): Promise<void> {
         form.repeatNewPassword = ''
         done.value = true
       } else if (outcome.kind === 'rejected') {
-        problem.value = { kind: 'rejected', messages: outcome.messages }
+        problem.value = {kind: 'rejected', messages: outcome.messages}
       } else {
-        problem.value = { kind: outcome.kind === 'invalid' ? 'invalid' : 'unavailable' }
+        problem.value = {kind: outcome.kind === 'invalid' ? 'invalid' : 'unavailable'}
       }
     } finally {
       resume()
     }
   } catch {
-    problem.value = { kind: 'unavailable' }
+    problem.value = {kind: 'unavailable'}
   } finally {
     busy.value = false
   }

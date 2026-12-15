@@ -69,7 +69,8 @@
     <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Name" xml:space="preserve">
         <value>Peringatan, kasus, dan tingkat positif palsu per bulan</value>
     </data>
-    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description" xml:space="preserve">
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description"
+          xml:space="preserve">
         <value>Peringatan yang dihasilkan, kasus yang dibuka, dan persentase kasus tertutup yang merupakan positif palsu, per bulan.</value>
     </data>
     <data name="Executive.BoardComplianceOverview.BacklogByMonth.Name" xml:space="preserve">
@@ -186,34 +187,41 @@
     <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Description" xml:space="preserve">
         <value>Ukuran utama deteksi untuk periode ini, masing-masing dengan peringkat merah, kuning, atau hijau.</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name"
+          xml:space="preserve">
         <value>Tingkat hit terhadap tingkat konfirmasi menurut aturan</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description"
+          xml:space="preserve">
         <value>Untuk setiap aturan, seberapa sering aturan itu terpicu dibandingkan seberapa sering peringatannya dikonfirmasi.</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Name" xml:space="preserve">
         <value>Volume peringatan menurut aturan dan bulan</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description"
+          xml:space="preserve">
         <value>Peringatan yang dihasilkan setiap aturan dalam setiap bulan.</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name"
+          xml:space="preserve">
         <value>Nilai terkonfirmasi menurut tipologi dan bulan</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description"
+          xml:space="preserve">
         <value>Nilai kasus terkonfirmasi menurut tipologi, per bulan.</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Name" xml:space="preserve">
         <value>Peningkatan respons peringatan</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description"
+          xml:space="preserve">
         <value>Sebaran peningkatan respons pada seluruh peringatan, dalam bentuk histogram.</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
         <value>Aturan bayangan terhadap aturan aktif</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description"
+          xml:space="preserve">
         <value>Seberapa besar aturan bayangan tumpang tindih dengan aturan aktif dan apa yang akan ditambahkannya.</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Name" xml:space="preserve">
@@ -222,10 +230,12 @@
     <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Description" xml:space="preserve">
         <value>Setiap aturan beserta peringatan, kasus, dan konfirmasinya, serta temuan apakah aturan itu perlu ditinjau.</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name"
+          xml:space="preserve">
         <value>Tingkat positif palsu menurut aturan selama 30, 90, dan 365 hari</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description"
+          xml:space="preserve">
         <value>Tingkat positif palsu setiap aturan pada tiga rentang waktu, untuk menunjukkan apakah aturan itu membaik.</value>
     </data>
     <data name="Executive.RuleAndModelGovernance.Name" xml:space="preserve">
@@ -597,7 +607,8 @@
     <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Name" xml:space="preserve">
         <value>Persentase peringatan setiap aturan yang juga ditangkap aturan lain</value>
     </data>
-    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description" xml:space="preserve">
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description"
+          xml:space="preserve">
         <value>Untuk setiap aturan, persentase peringatannya yang juga dihasilkan aturan lain.</value>
     </data>
     <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Name" xml:space="preserve">

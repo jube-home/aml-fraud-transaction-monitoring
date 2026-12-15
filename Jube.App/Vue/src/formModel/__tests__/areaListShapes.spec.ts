@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { areaListShapes } from '../areaListShapes'
+import {describe, expect, it} from 'vitest'
+import {areaListShapes} from '../areaListShapes'
 
 const row = {
   name: 'Pays',
@@ -38,7 +38,7 @@ describe('areaListShapes', () => {
     const draw = areaListShapes('GraphRegistryEdge')!.draw.name!
 
     expect(draw(row).querySelector('svg')).not.toBeNull()
-    expect(draw({ ...row, iconName: null }).querySelector('svg')).toBeNull()
+    expect(draw({...row, iconName: null}).querySelector('svg')).toBeNull()
     expect(draw(row).textContent).toBe('Pays')
   })
 

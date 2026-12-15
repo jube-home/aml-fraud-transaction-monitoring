@@ -54,7 +54,9 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
         private readonly IAskJoobySettings? settings;
         private readonly TimeProvider? time;
         private readonly string userName;
-        private readonly Dictionary<int, (TurnHealthThresholds? Thresholds, TurnHealthLimits? Limits)> tenantHealth = [];
+
+        private readonly Dictionary<int, (TurnHealthThresholds? Thresholds, TurnHealthLimits? Limits)>
+            tenantHealth = [];
 
         private AskJoobyRunMonitorService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog audit, TimeProvider? time,
@@ -107,7 +109,8 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new AskJoobyRunMonitorService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+            return new AskJoobyRunMonitorService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation,
                 log, audit ?? LogManager.GetLogger("Jube.Audit"), time, settings, strings);
         }
 
@@ -207,38 +210,50 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                 CanControl = canControl,
                 PayloadLimit = PayloadCharacters,
                 Nodes = nodes,
-                ToolCalls = [.. turn.ToolCalls.OrderBy(o => o.CreatedDate ?? DateTime.MinValue).ThenBy(o => o.Id)
-                    .Select(s => ToolCall(s, canControl))],
-                ModelCalls = [.. turn.ModelCalls.OrderBy(o => o.CreatedDate ?? DateTime.MinValue).ThenBy(o => o.Id)
-                    .Select(s => new AskJoobyRunMonitorModelCallDto
-                    {
-                        Id = s.Id,
-                        RunId = s.RunId,
-                        InputTokens = s.InputTokens,
-                        OutputTokens = s.OutputTokens,
-                        CachedInputTokens = s.CachedInputTokens,
-                        FinishReason = ((AskJoobyFinishReason)(s.FinishReasonId ?? 0)).ToString(),
-                        DurationMs = s.DurationMs,
-                        FirstChunkMs = s.FirstChunkMs,
-                        CreatedDate = s.CreatedDate
-                    })],
+                ToolCalls =
+                [
+                    .. turn.ToolCalls.OrderBy(o => o.CreatedDate ?? DateTime.MinValue).ThenBy(o => o.Id)
+                        .Select(s => ToolCall(s, canControl))
+                ],
+                ModelCalls =
+                [
+                    .. turn.ModelCalls.OrderBy(o => o.CreatedDate ?? DateTime.MinValue).ThenBy(o => o.Id)
+                        .Select(s => new AskJoobyRunMonitorModelCallDto
+                        {
+                            Id = s.Id,
+                            RunId = s.RunId,
+                            InputTokens = s.InputTokens,
+                            OutputTokens = s.OutputTokens,
+                            CachedInputTokens = s.CachedInputTokens,
+                            FinishReason = ((AskJoobyFinishReason)(s.FinishReasonId ?? 0)).ToString(),
+                            DurationMs = s.DurationMs,
+                            FirstChunkMs = s.FirstChunkMs,
+                            CreatedDate = s.CreatedDate
+                        })
+                ],
                 Findings = Findings(turn),
-                GuardRejections = [.. turn.GuardRejections.Select(s => new AskJoobyRunMonitorGuardRejectionDto
-                {
-                    RuleName = s.RuleName, Pipeline = s.PipelineName, CreatedDate = s.CreatedDate
-                })],
+                GuardRejections =
+                [
+                    .. turn.GuardRejections.Select(s => new AskJoobyRunMonitorGuardRejectionDto
+                    {
+                        RuleName = s.RuleName, Pipeline = s.PipelineName, CreatedDate = s.CreatedDate
+                    })
+                ],
                 Path = turn.Path.Path,
                 TurnHealth = AskJoobyTurnHealthMapper.ToDto(turn.TurnHealth,
                     AskJoobyRunMonitorTurnBuilder.Peak(turn.TurnHealth.Level, turn.Root.PeakHealthLevelId),
                     AskJoobyRunMonitorTurnBuilder.Peak(turn.TurnHealth.Effort, turn.Root.PeakHealthEffortId)),
-                Events = [.. turn.Events.Select(s => new AskJoobyRunMonitorEventDto
-                {
-                    Id = s.Id,
-                    KindId = s.KindId,
-                    Detail = s.DetailJson,
-                    CreatedUser = s.CreatedUser,
-                    CreatedDate = s.CreatedDate
-                })]
+                Events =
+                [
+                    .. turn.Events.Select(s => new AskJoobyRunMonitorEventDto
+                    {
+                        Id = s.Id,
+                        KindId = s.KindId,
+                        Detail = s.DetailJson,
+                        CreatedUser = s.CreatedUser,
+                        CreatedDate = s.CreatedDate
+                    })
+                ]
             };
         }
 
@@ -275,7 +290,8 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
             return findings;
         }
 
-        private static AskJoobyRunMonitorNodeDto Node(GetAskJoobyRunMonitorTurnFactsQueryRunDto run, AskJoobyRunMonitorTurn turn,
+        private static AskJoobyRunMonitorNodeDto Node(GetAskJoobyRunMonitorTurnFactsQueryRunDto run,
+            AskJoobyRunMonitorTurn turn,
             bool canControl)
         {
             turn.Path.Alignments.TryGetValue(run.Id, out var alignment);
@@ -300,7 +316,8 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                 ModelCalls = calls.Count,
                 Task = task,
                 Result = result,
-                Truncated = (run.Task?.Length ?? 0) > (task?.Length ?? 0) || (run.Result?.Length ?? 0) > (result?.Length ?? 0),
+                Truncated = (run.Task?.Length ?? 0) > (task?.Length ?? 0) ||
+                            (run.Result?.Length ?? 0) > (result?.Length ?? 0),
                 Alignment = alignment?.Alignment ?? AskJoobyRunPathBuilder.AlignmentNone,
                 PlanStepNumber = alignment?.PlanStepNumber
             };
@@ -308,7 +325,9 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
 
         private static AskJoobyRunMonitorToolCallDto ToolCall(AskJoobyRunMonitorTurnToolCallDto call, bool full)
         {
-            var arguments = full ? call.Arguments : AskJoobyRunMonitorTurnBuilder.Excerpt(call.Arguments, PayloadCharacters);
+            var arguments = full
+                ? call.Arguments
+                : AskJoobyRunMonitorTurnBuilder.Excerpt(call.Arguments, PayloadCharacters);
             var result = full ? call.Result : AskJoobyRunMonitorTurnBuilder.Excerpt(call.Result, PayloadCharacters);
 
             return new AskJoobyRunMonitorToolCallDto

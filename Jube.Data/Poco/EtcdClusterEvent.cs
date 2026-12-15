@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Changes observed in the etcd cluster backing Patroni, with the previous and new value, for the cluster orchestration pages.")]
+    [TableComment(
+        "Changes observed in the etcd cluster backing Patroni, with the previous and new value, for the cluster orchestration pages.")]
     [PrimaryKeyConstraint("PK_EtcdClusterEvent")]
     [TableIndex("IX_EtcdClusterEvent_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_EtcdClusterEvent_Endpoint_Trgm", ["(lower(\"Endpoint\")) gin_trgm_ops"], Method = "gin")]

@@ -12,27 +12,27 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { MessageSquarePlus, Plus, Search } from 'lucide-vue-next'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {MessageSquarePlus, Plus, Search} from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent } from '../components/dataGridTypes'
+import type {GridActionEvent} from '../components/dataGridTypes'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
-import { useFormat } from '../composables/useFormat'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { directionFor } from '../i18n'
-import { formatWhen } from './askJoobySettingsApi'
-import { additionColumns, additionRow, type AdditionRow } from './promptAdditionsGrid'
-import { promptAdditionsApi, promptAdditionsKey } from './promptAdditionsApi'
-import { viewStateFor } from '../story/viewState'
+import {useFormat} from '../composables/useFormat'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {directionFor} from '../i18n'
+import {formatWhen} from './askJoobySettingsApi'
+import {additionColumns, additionRow, type AdditionRow} from './promptAdditionsGrid'
+import {promptAdditionsApi, promptAdditionsKey} from './promptAdditionsApi'
+import {viewStateFor} from '../story/viewState'
 
 const emit = defineEmits<{ create: []; open: [guid: string] }>()
 
-const { t, locale } = useI18n()
-const { dateTime } = useFormat()
+const {t, locale} = useI18n()
+const {dateTime} = useFormat()
 const pagerLabels = usePagerLabels()
 
 const loaded = useQuery({
@@ -50,7 +50,7 @@ watch(filterText, (text) => {
 
 const canWrite = computed(() => loaded.data.value?.canWrite === true)
 const direction = computed(() => directionFor(locale.value))
-const columns = computed(() => additionColumns({ t, canWrite: canWrite.value }))
+const columns = computed(() => additionColumns({t, canWrite: canWrite.value}))
 
 const rows = computed(() =>
   (loaded.data.value?.additions ?? []).map((addition) =>
@@ -66,17 +66,17 @@ function onAction(event: GridActionEvent): void {
 <template>
   <PanelCard :level="2" flush data-testid="prompt-additions-list">
     <template #icon>
-      <MessageSquarePlus class="size-4" />
+      <MessageSquarePlus class="size-4"/>
     </template>
     <template #actions>
-      <FieldHelp :label="t('promptAdditions.title')" :text="t('promptAdditions.note')" />
+      <FieldHelp :label="t('promptAdditions.title')" :text="t('promptAdditions.note')"/>
       <span
         class="badge badge-sm badge-primary font-mono tabular-nums"
         data-testid="prompt-additions-count"
-        >{{ rows.length }}</span
+      >{{ rows.length }}</span
       >
       <label class="input input-sm ms-auto w-64 max-w-full">
-        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70" />
+        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70"/>
         <input
           v-model="filterText"
           type="search"
@@ -94,7 +94,7 @@ function onAction(event: GridActionEvent): void {
         data-testid="prompt-additions-new"
         @click="emit('create')"
       >
-        <Plus class="size-4" aria-hidden="true" />
+        <Plus class="size-4" aria-hidden="true"/>
         {{ t('crud.new') }}
       </button>
     </template>

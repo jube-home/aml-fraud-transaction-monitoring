@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -34,7 +33,8 @@ namespace Jube.Test.Audit.Ingestion.Service.Invoke
             var body = Payloads.Example().With("TxnId", unique).With("AccountId", unique).ToBytes();
             var errors = counters.HttpCounterAllError;
 
-            var refused = await fixture.Api.SendAsync("POST", $"/api/Invoke/EntityAnalysisModel/{scaffold.ModelGuid}/Async",
+            var refused = await fixture.Api.SendAsync("POST",
+                $"/api/Invoke/EntityAnalysisModel/{scaffold.ModelGuid}/Async",
                 scaffold.UserName, body, "application/json");
             var synchronous = await fixture.Api.InvokeAsync(scaffold, body);
 

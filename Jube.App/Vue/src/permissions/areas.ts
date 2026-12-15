@@ -121,6 +121,6 @@ export function groupPermissions(specifications: PermissionSpecification[]): Per
   const sorted = [...specifications].sort((a, b) => a.id - b.id)
 
   return areaOrder
-    .map((area) => ({ area, items: sorted.filter((item) => areaOf(item.id) === area) }))
+    .map((area) => ({area, items: sorted.filter((item) => areaOf(item.id) === area)}))
     .filter((group) => group.items.length > 0)
 }

@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
-import { useStoryPath } from '../composables/useStoryPath'
+import {useI18n} from 'vue-i18n'
+import {useStoryPath} from '../composables/useStoryPath'
 import ReplayStory from './ReplayStory.vue'
 
-const { t } = useI18n()
-const { start, generation, remember } = useStoryPath()
+const {t} = useI18n()
+const {start, generation, remember} = useStoryPath()
 </script>
 
 <template>
@@ -25,6 +25,6 @@ const { start, generation, remember } = useStoryPath()
     <h1 class="sr-only">{{ t('replay.title') }}</h1>
     <p class="text-sm text-base-content/70" data-testid="replay-lede">{{ t('replay.lede') }}</p>
 
-    <ReplayStory :key="generation" :path="start" @path="remember" />
+    <ReplayStory :key="generation" :path="start" @path="remember"/>
   </section>
 </template>

@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
-
 using System;
 using Jube.Data.Schema;
 using LinqToDB.Mapping;
@@ -22,10 +20,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row per queue, buffer, backlog or pool gauge per node per minute: how deep it was at sample time, how deep it got, what went in, what came out and what was dropped. Read Depth against MaximumDepth and Dropped first: a queue that is deep, or that is dropping, is losing or delaying work. Queue names are stable, for example CaseNarrativeRefreshQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Pending, ProcessOutbox:Dead, AMQP:jubeProcesses and ConnectionPool:Busy.")]
+    [TableComment(
+        "One row per queue, buffer, backlog or pool gauge per node per minute: how deep it was at sample time, how deep it got, what went in, what came out and what was dropped. Read Depth against MaximumDepth and Dropped first: a queue that is deep, or that is dropping, is losing or delaying work. Queue names are stable, for example CaseNarrativeRefreshQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Pending, ProcessOutbox:Dead, AMQP:jubeProcesses and ConnectionPool:Busy.")]
     [PrimaryKeyConstraint("PK_BackgroundQueuePerformanceCounter")]
     [TableIndex("IX_BackgroundQueuePerformanceCounter_CreatedDate", ["CreatedDate"])]
-    [TableIndex("IX_BackgroundQueuePerformanceCounter_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_BackgroundQueuePerformanceCounter_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_BackgroundQueuePerformanceCounter_Queue_CreatedDate", ["Queue", "CreatedDate"])]
     [TableIndex("IX_BackgroundQueuePerformanceCounter_Queue_Trgm", ["(lower(\"Queue\")) gin_trgm_ops"], Method = "gin")]
     public class BackgroundQueuePerformanceCounter
@@ -56,21 +56,24 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("Stable name of the queue, buffer, backlog or gauge, for example ProcessOutbox:Dead, AMQP:jubeWebhooks, AMQP:jubeWebhooks:Consumers or ConnectionPool:Busy.")]
+        [ColumnComment(
+            "Stable name of the queue, buffer, backlog or gauge, for example ProcessOutbox:Dead, AMQP:jubeWebhooks, AMQP:jubeWebhooks:Consumers or ConnectionPool:Busy.")]
         [Key(3)]
         public string Queue { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("bigint")]
         [Nullable]
-        [ColumnComment("Items waiting at sample time (rows for the ProcessOutbox queues, messages for the AMQP queues). For the :Consumers and ConnectionPool gauges it is the gauge value itself.")]
+        [ColumnComment(
+            "Items waiting at sample time (rows for the ProcessOutbox queues, messages for the AMQP queues). For the :Consumers and ConnectionPool gauges it is the gauge value itself.")]
         [Key(4)]
         public long? Depth { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("bigint")]
         [Nullable]
-        [ColumnComment("The highest depth seen in the minute where the queue tracks it cheaply; otherwise equal to Depth.")]
+        [ColumnComment(
+            "The highest depth seen in the minute where the queue tracks it cheaply; otherwise equal to Depth.")]
         [Key(5)]
         public long? MaximumDepth { get; set; }
 
@@ -91,14 +94,16 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("bigint")]
         [Nullable]
-        [ColumnComment("Items refused or discarded in the minute because the queue was full, where the queue already counts them; otherwise 0.")]
+        [ColumnComment(
+            "Items refused or discarded in the minute because the queue was full, where the queue already counts them; otherwise 0.")]
         [Key(8)]
         public long? Dropped { get; set; }
 
         [Column(Order = 10)]
         [ColumnType("bigint")]
         [Nullable]
-        [ColumnComment("Age of the oldest waiting item at sample time, in milliseconds, where known; null where the queue cannot say.")]
+        [ColumnComment(
+            "Age of the oldest waiting item at sample time, in milliseconds, where known; null where the queue cannot say.")]
         [Key(9)]
         public long? OldestMilliseconds { get; set; }
     }

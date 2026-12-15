@@ -20,11 +20,13 @@ namespace Jube.Schema.Diagrams
 {
     public sealed class RelationshipGraph
     {
-        public RelationshipGraph(IEnumerable<RelationDescription> tables, ImmutableArray<SchemaRelationship> relationships,
+        public RelationshipGraph(IEnumerable<RelationDescription> tables,
+            ImmutableArray<SchemaRelationship> relationships,
             IEnumerable<string> denied)
         {
             Tables = tables.ToDictionary(t => t.Name, t => t, StringComparer.Ordinal);
-            Relationships = [.. relationships.Where(r => Tables.ContainsKey(r.ChildTable) && Tables.ContainsKey(r.ParentTable))];
+            Relationships =
+                [.. relationships.Where(r => Tables.ContainsKey(r.ChildTable) && Tables.ContainsKey(r.ParentTable))];
             Denied = denied.Where(Tables.ContainsKey).ToHashSet(StringComparer.Ordinal);
             Names = ErdNames.For(Tables.Keys);
         }
@@ -37,7 +39,8 @@ namespace Jube.Schema.Diagrams
 
         public ErdNames Names { get; }
 
-        public static RelationshipGraph From(IEnumerable<JoinedRelation> rendered, ImmutableArray<SchemaRelationship> relationships)
+        public static RelationshipGraph From(IEnumerable<JoinedRelation> rendered,
+            ImmutableArray<SchemaRelationship> relationships)
         {
             var list = rendered.ToList();
 

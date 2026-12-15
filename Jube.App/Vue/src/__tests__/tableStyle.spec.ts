@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import {readdirSync, readFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {describe, expect, it} from 'vitest'
 
 const sources = join(process.cwd(), 'src')
 
 const style = 'class="table table-sm table-zebra jube-table"'
 const pinnedStyle = 'class="table table-sm table-zebra table-pin-rows jube-table"'
 
-const tables = (readdirSync(sources, { recursive: true }) as string[])
+const tables = (readdirSync(sources, {recursive: true}) as string[])
   .filter((name) => name.endsWith('.vue') && !name.includes('__tests__'))
   .flatMap((name) => {
     const text = readFileSync(join(sources, name), 'utf8')
@@ -30,7 +30,7 @@ const tables = (readdirSync(sources, { recursive: true }) as string[])
       const ported =
         (before.match(/<TablePort\b/g)?.length ?? 0) > (before.match(/<\/TablePort>/g)?.length ?? 0)
 
-      return { name, tag: match[0], expected: ported ? pinnedStyle : style }
+      return {name, tag: match[0], expected: ported ? pinnedStyle : style}
     })
   })
 
@@ -39,7 +39,7 @@ describe('tables', () => {
     expect(tables.length).toBeGreaterThan(5)
   })
 
-  it.each(tables)('$name uses the one table style', ({ tag, expected }) => {
+  it.each(tables)('$name uses the one table style', ({tag, expected}) => {
     expect(tag).toContain(expected)
   })
 

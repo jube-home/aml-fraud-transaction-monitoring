@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Service.Query.ModelDrift
 {
     public static class PopulationStability

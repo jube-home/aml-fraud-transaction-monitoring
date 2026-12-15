@@ -17,94 +17,139 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchSpreadWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchSpreadWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleSpreadWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleSpreadWithInRange(flow.Value, lowerBound, upperBound, others));
             }
 
-            [Description("True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectSpreadWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectSpreadWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleSpreadWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleSpreadWithInRange(flow.Value, lowerBound, upperBound, others));
             }
 
-            [Description("True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakSpreadWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakSpreadWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleSpreadWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleSpreadWithInRange(flow.Value, lowerBound, upperBound, others));
             }
 
-            [Description("True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireSpreadWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireSpreadWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleSpreadWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleSpreadWithInRange(flow.Value, lowerBound, upperBound, others));
             }
 
-            [Description("True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureSpreadWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureSpreadWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleSpreadWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleSpreadWithInRange(flow.Value, lowerBound, upperBound, others));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchSpreadWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchSpreadWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().MatchSpreadWithInRange(lowerBound, upperBound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectSpreadWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectSpreadWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().RejectSpreadWithInRange(lowerBound, upperBound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakSpreadWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakSpreadWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().BreakSpreadWithInRange(lowerBound, upperBound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireSpreadWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireSpreadWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().RequireSpreadWithInRange(lowerBound, upperBound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureSpreadWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the gap between the largest and smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureSpreadWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().EnsureSpreadWithInRange(lowerBound, upperBound, others);

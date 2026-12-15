@@ -13,5 +13,10 @@
 
 namespace Jube.Service.Query.CaseKeyJournal.Models
 {
-    public sealed record JournalTravelPoint(Guid Transaction, DateTimeOffset At, double Latitude, double Longitude, string Lane);
+    public sealed record JournalTravelPoint(
+        Guid Transaction,
+        DateTimeOffset At,
+        double Latitude,
+        double Longitude,
+        string Lane);
 }

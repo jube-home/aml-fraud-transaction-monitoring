@@ -15,8 +15,13 @@ using System.Globalization;
 
 namespace Jube.Service.Query.CaseTriage
 {
-    public sealed record ReplayThresholds(int MinimumScored, double MaximumUnusableRate, double MaximumMissedRiskRate,
-        double MaximumOverEscalationRate, double MaximumInconclusiveRate, double MinimumAgreementRate)
+    public sealed record ReplayThresholds(
+        int MinimumScored,
+        double MaximumUnusableRate,
+        double MaximumMissedRiskRate,
+        double MaximumOverEscalationRate,
+        double MaximumInconclusiveRate,
+        double MinimumAgreementRate)
     {
         public static readonly ReplayThresholds Default = new(30, 0.1, 0, 0.2, 0.25, 0.8);
 

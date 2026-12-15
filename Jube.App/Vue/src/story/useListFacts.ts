@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { computed, type Ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQueries } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { formModelApi } from '../formModel/api'
-import { summariseChildren, type Level } from '../formModel/hierarchy'
-import type { FormModel } from '../formModel/types'
-import type { StoryFact } from './model'
-import type { RecordValues } from '../formModel/types'
+import {computed, type Ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQueries} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {formModelApi} from '../formModel/api'
+import {summariseChildren, type Level} from '../formModel/hierarchy'
+import type {FormModel} from '../formModel/types'
+import type {StoryFact} from './model'
+import type {RecordValues} from '../formModel/types'
 
 export function summaryFacts(
   t: (key: string, named?: Record<string, unknown>) => string,
@@ -28,19 +28,19 @@ export function summaryFacts(
 ): StoryFact[] {
   const summary = summariseChildren(model, rows)
 
-  if (summary.total === 0) return [{ text: t('hierarchy.none') }]
+  if (summary.total === 0) return [{text: t('hierarchy.none')}]
 
-  const facts: StoryFact[] = [{ text: t('hierarchy.total', { count: summary.total }) }]
+  const facts: StoryFact[] = [{text: t('hierarchy.total', {count: summary.total})}]
 
   if (summary.active !== null) {
     facts.push({
-      text: t('hierarchy.active', { count: summary.active }),
+      text: t('hierarchy.active', {count: summary.active}),
       tone: summary.active > 0 ? 'success' : 'neutral',
     })
   }
 
   if (summary.locked !== null && summary.locked > 0) {
-    facts.push({ text: t('hierarchy.locked', { count: summary.locked }), tone: 'warning' })
+    facts.push({text: t('hierarchy.locked', {count: summary.locked}), tone: 'warning'})
   }
 
   return facts
@@ -51,7 +51,7 @@ export function useListFacts(
   modelOf: (area: string) => FormModel | undefined,
   awaitingFor?: (level: Level) => number | undefined,
 ): (level: Level) => StoryFact[] {
-  const { t } = useI18n()
+  const {t} = useI18n()
 
   const listLevels = computed(() =>
     levels.value.filter((level) => !level.record && !level.startNew),
@@ -80,7 +80,7 @@ export function useListFacts(
     const awaiting = awaitingFor?.(level)
 
     if (awaiting !== undefined && awaiting > 0) {
-      facts.push({ text: t('models.awaitingFact', { count: awaiting }), tone: 'warning' })
+      facts.push({text: t('models.awaitingFact', {count: awaiting}), tone: 'warning'})
     }
 
     return facts

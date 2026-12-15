@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using FluentAssertions;
 using Jube.Service.Query.AskJoobyBenchmark;
 using Jube.Service.Query.AskJoobyBenchmark.Models;

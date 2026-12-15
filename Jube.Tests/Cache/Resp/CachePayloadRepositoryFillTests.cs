@@ -71,7 +71,8 @@ namespace Jube.Test.Cache.Resp
             await db.SortedSetAddAsync(keyLruJournal, keyJournal, now);
             await db.SortedSetAddAsync(keyJournal, payloadGuid, now);
 
-            using var repository = await CachePayloadRepository.CreateAsync(inertMultiplexer, db, () => ConnectionString,
+            using var repository = await CachePayloadRepository.CreateAsync(inertMultiplexer, db,
+                () => ConnectionString,
                 TestLog.NoOp, true, true, 10_000_000, false, false, false, TimeSpan.FromHours(1), false);
 
             await repository.FillTask.WaitAsync(CancellationToken.None);

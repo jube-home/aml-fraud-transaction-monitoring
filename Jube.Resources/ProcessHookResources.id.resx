@@ -90,25 +90,25 @@
     <data name="HookNotFound" xml:space="preserve">
     <value>Tidak ada peristiwa kasus {0}.</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>Proses {0} bertipe yang tidak dapat digunakan di sini.</value>
   </data>
-  <data name="CaseWorkflowRequired" xml:space="preserve">
+    <data name="CaseWorkflowRequired" xml:space="preserve">
     <value>Peristiwa kasus milik alur kerja kasus: buatlah pada alur kerja kasus.</value>
   </data>
-  <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <data name="CaseWorkflowNotFound" xml:space="preserve">
     <value>Alur kerja kasus tidak ada.</value>
   </data>
-  <data name="EventSetOnActivationRule" xml:space="preserve">
+    <data name="EventSetOnActivationRule" xml:space="preserve">
     <value>Aturan aktivasi cocok diatur pada aturan, bukan sebagai peristiwa kasus.</value>
   </data>
-  <data name="EventKindFixed" xml:space="preserve">
+    <data name="EventKindFixed" xml:space="preserve">
     <value>Peristiwanya tidak dapat diubah. Buat peristiwa kasus baru.</value>
   </data>
-  <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
+    <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
     <value>Semua alur kerja kasus</value>
   </data>
-  <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
+    <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
     <value>Alur kerja kasus ini</value>
   </data>
 </root>

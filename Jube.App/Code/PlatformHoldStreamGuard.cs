@@ -27,7 +27,8 @@ namespace Jube.App.Code
 
             if (log.IsInfoEnabled)
             {
-                log.Info($"{stream}: connection {connectionId} ended cleanly because the platform is held and the stores may be away.");
+                log.Info(
+                    $"{stream}: connection {connectionId} ended cleanly because the platform is held and the stores may be away.");
             }
 
             return true;

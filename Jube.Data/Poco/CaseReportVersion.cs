@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One version of a report, append only. Holds the exact data given to the report engine, the hash of the XML it produced and the result of its last validation.")]
+    [TableComment(
+        "One version of a report, append only. Holds the exact data given to the report engine, the hash of the XML it produced and the result of its last validation.")]
     [PrimaryKeyConstraint("PK_CaseReportVersion")]
     [ForeignKeyConstraint("FK_CaseReportVersion_CaseReportId_CaseReport_Id", ["CaseReportId"], "CaseReport", ["Id"])]
     [TableIndex("IX_CaseReportVersion_Version", ["CaseReportId", "Version"], Unique = true)]
@@ -59,14 +60,16 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("text")]
         [NotNull]
-        [ColumnComment("JSON: the case facts, the narrative and the fields the analyst entered, as given to the engine.")]
+        [ColumnComment(
+            "JSON: the case facts, the narrative and the fields the analyst entered, as given to the engine.")]
         [Key(4)]
         public string DataJson { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The generated report XML, once validated. Kept here and not as a case file, because a case file hangs off a case note or research and so would reveal the report to everyone who can read the case.")]
+        [ColumnComment(
+            "The generated report XML, once validated. Kept here and not as a case file, because a case file hangs off a case note or research and so would reveal the report to everyone who can read the case.")]
         [Key(5)]
         public string Xml { get; set; }
 

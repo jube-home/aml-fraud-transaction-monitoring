@@ -111,13 +111,13 @@
     <data name="ModeStarting" xml:space="preserve">
     <value>इकाई के उपयोग पर शुरू होने वाली प्रक्रिया के लिए Mode 1 ही एकमात्र मोड है।</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>दी गई इकाइयों में से एक चुनें।</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>{0} से {1} तक की पूर्ण संख्या दर्ज करें।</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>प्रक्रिया {0} ऐसे प्रकार की है जिसका उपयोग यहाँ नहीं हो सकता।</value>
   </data>
 </root>

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.ComponentModel;
 using MessagePack;
 
@@ -29,11 +28,13 @@ namespace Jube.Dto.Repository.AskJoobyBenchmarkInstance
         [Key(0)]
         public Guid ProfileGuid { get; set; }
 
-        [Description("What to run: 1 Compatibility, a set of probes against the endpoint; 2 Benchmark, the golden asks against the demonstration data. A benchmark needs a compatibility check of the same profile that has completed with no blocking probe failed.")]
+        [Description(
+            "What to run: 1 Compatibility, a set of probes against the endpoint; 2 Benchmark, the golden asks against the demonstration data. A benchmark needs a compatibility check of the same profile that has completed with no blocking probe failed.")]
         [Key(1)]
         public int KindId { get; set; }
 
-        [Description("For a benchmark, how many times each ask is run, from 1 to the platform maximum. Ignored for a compatibility check.")]
+        [Description(
+            "For a benchmark, how many times each ask is run, from 1 to the platform maximum. Ignored for a compatibility check.")]
         [Key(2)]
         public int Repeats { get; set; }
 
@@ -41,11 +42,13 @@ namespace Jube.Dto.Repository.AskJoobyBenchmarkInstance
         [Key(3)]
         public List<int>? AreaIds { get; set; } = [];
 
-        [Description("For a benchmark, the golden ask ids to run. Omit or leave empty for every ask of the chosen areas.")]
+        [Description(
+            "For a benchmark, the golden ask ids to run. Omit or leave empty for every ask of the chosen areas.")]
         [Key(4)]
         public List<string>? AskIds { get; set; } = [];
 
-        [Description("Must be true. Confirms that the prompts, tool definitions, documentation excerpts and demonstration data of the run are sent to the endpoint of the profile, and that tokens are spent up to the run caps. The confirming user and time are recorded.")]
+        [Description(
+            "Must be true. Confirms that the prompts, tool definitions, documentation excerpts and demonstration data of the run are sent to the endpoint of the profile, and that tokens are spent up to the run caps. The confirming user and time are recorded.")]
         [Key(5)]
         public bool ConfirmExternalEgress { get; set; }
     }

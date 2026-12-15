@@ -19,9 +19,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One field of one completed form, broken out by name and value so it can be reported on without parsing the payload.")]
+    [TableComment(
+        "One field of one completed form, broken out by name and value so it can be reported on without parsing the payload.")]
     [PrimaryKeyConstraint("PK_CaseWorkflowFormEntryValue")]
-    [ForeignKeyConstraint("FK_CaseWorkflowFormEntryValue_CaseWorkflowFormEntryId_CaseWorkf", ["CaseWorkflowFormEntryId"], "CaseWorkflowFormEntry", ["Id"])]
+    [ForeignKeyConstraint("FK_CaseWorkflowFormEntryValue_CaseWorkflowFormEntryId_CaseWorkf",
+        ["CaseWorkflowFormEntryId"], "CaseWorkflowFormEntry", ["Id"])]
     [TableIndex("IX_CaseWorkflowFormEntryValue_CaseWorkflowFormEntryId", ["CaseWorkflowFormEntryId DESC"])]
     public class CaseWorkflowFormEntryValue
     {

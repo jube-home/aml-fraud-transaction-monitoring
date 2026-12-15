@@ -74,8 +74,9 @@ namespace Jube.Test.Service.AskJoobyRagChunk
         [Fact]
         public async Task WhileRunningAndInsertingTheSentenceCarriesTheLoadedFigureAsync()
         {
-            var sentence = await Notice(Returns(Row(RagCorpusSyncStatus.Running, inserted: 3500, insertPlanned: 191471)))
-                .GetAsync();
+            var sentence =
+                await Notice(Returns(Row(RagCorpusSyncStatus.Running, inserted: 3500, insertPlanned: 191471)))
+                    .GetAsync();
 
             sentence.Should().Contain("3500 of 191471").And.Contain("chew the cud");
         }

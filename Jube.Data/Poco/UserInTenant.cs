@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Which tenant a user is currently working in. This single row per user is what every tenant scoped query in the system resolves the caller's tenancy through, so a user with no row here sees nothing at all.")]
+    [TableComment(
+        "Which tenant a user is currently working in. This single row per user is what every tenant scoped query in the system resolves the caller's tenancy through, so a user with no row here sees nothing at all.")]
     [PrimaryKeyConstraint("PK_UserInTenant")]
-    [ForeignKeyConstraint("FK_UserInTenant_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_UserInTenant_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry",
+        ["Id"])]
     [TableIndex("IX_UserInTenant_User", ["User"])]
     public class UserInTenant
     {

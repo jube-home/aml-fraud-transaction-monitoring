@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One durable row per completed top-level turn (AskJoobyRunId is that turn's own root run, unique here), written once at the same point the live Stats banner is computed, so cost can be reported on across turns later without re-walking the run tree. Every count and cost figure here is the same figure the banner showed at the time -- a null cost means a rate was missing for something this turn used, not that it was free.")]
+    [TableComment(
+        "One durable row per completed top-level turn (AskJoobyRunId is that turn's own root run, unique here), written once at the same point the live Stats banner is computed, so cost can be reported on across turns later without re-walking the run tree. Every count and cost figure here is the same figure the banner showed at the time -- a null cost means a rate was missing for something this turn used, not that it was free.")]
     [PrimaryKeyConstraint("PK_AskJoobyTurnCost")]
     [ForeignKeyConstraint("FK_AskJoobyTurnCost_AskJoobyRunId_AskJoobyRun_Id", ["AskJoobyRunId"], "AskJoobyRun", ["Id"])]
     [TableIndex("IX_AskJoobyTurnCost_AskJoobyRunId", ["AskJoobyRunId"], Unique = true)]

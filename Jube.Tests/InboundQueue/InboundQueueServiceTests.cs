@@ -143,12 +143,14 @@ namespace Jube.Test.InboundQueue
             (await Service().EnqueueAsync("not-a-guid", Body("{}"))).StatusCode.Should().Be(404);
             (await Service().EnqueueAsync(Guid.NewGuid().ToString(), Body("{}"))).StatusCode.Should().Be(404);
             (await Service().EnqueueAsync(modelGuid.ToString(), Body(""))).StatusCode.Should().Be(400);
-            (await Service().EnqueueAsync(modelGuid.ToString(), Body(new string('x', 2000)))).StatusCode.Should().Be(400);
+            (await Service().EnqueueAsync(modelGuid.ToString(), Body(new string('x', 2000)))).StatusCode.Should()
+                .Be(400);
             (await Service().EnqueueAsync(modelGuid.ToString(), Body("{broken"))).StatusCode.Should().Be(400);
             (await Service(user: "").EnqueueAsync(modelGuid.ToString(), Body("{}"))).IsForbid.Should().BeTrue();
 
             await using var dbContext = fx.GetDbContext();
-            (await dbContext.TransactionInboundQueue.CountAsync(w => w.EntityAnalysisModelGuid == modelGuid)).Should().Be(0);
+            (await dbContext.TransactionInboundQueue.CountAsync(w => w.EntityAnalysisModelGuid == modelGuid)).Should()
+                .Be(0);
         }
 
         [Fact]
@@ -182,33 +184,41 @@ namespace Jube.Test.InboundQueue
             await using var dbContext = fx.GetDbContext();
             var row = await dbContext.TransactionInboundQueue.SingleAsync(w => w.EntityAnalysisModelGuid == modelGuid);
             await dbContext.TransactionInboundQueue.Where(w => w.Id == row.Id)
-                .Set(s => s.StatusId, (short)3).Set(s => s.Attempts, 5).Set(s => s.LastError, "NoResponse").UpdateAsync();
+                .Set(s => s.StatusId, (short)3).Set(s => s.Attempts, 5).Set(s => s.LastError, "NoResponse")
+                .UpdateAsync();
 
-            var admin = await InboundQueueAdminService.CreateAsync(dbContext, User, TestLog.NoOp, new NullServiceChangeBus());
+            var admin = await InboundQueueAdminService.CreateAsync(dbContext, User, TestLog.NoOp,
+                new NullServiceChangeBus());
             (await admin.DepthAsync()).Dead.Should().BeGreaterThan(0);
 
             var dead = (await admin.ListDeadAsync()).Single(d => d.Id == row.Id);
             (dead.Attempts, dead.LastError, dead.EnqueuedBy).Should().Be((5, "NoResponse", User));
 
-            var without = await InboundQueueAdminService.CreateAsync(dbContext, fx.Seed.UserWithoutPermission, TestLog.NoOp,
+            var without = await InboundQueueAdminService.CreateAsync(dbContext, fx.Seed.UserWithoutPermission,
+                TestLog.NoOp,
                 new NullServiceChangeBus());
             await ((Func<Task>)(() => without.DepthAsync())).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
-            await ((Func<Task>)(() => without.RequeueAsync(row.Id))).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+            await ((Func<Task>)(() => without.RequeueAsync(row.Id))).Should()
+                .ThrowAsync<CaseExceptions.ForbiddenException>();
 
             var other = await InboundQueueAdminService.CreateAsync(dbContext, fx.Seed.UserTenantB, TestLog.NoOp,
                 new NullServiceChangeBus());
             (await other.ListDeadAsync()).Select(d => d.Id).Should().NotContain(row.Id);
-            await ((Func<Task>)(() => other.RequeueAsync(row.Id))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
-            await ((Func<Task>)(() => other.DeleteAsync(row.Id))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
+            await ((Func<Task>)(() => other.RequeueAsync(row.Id))).Should()
+                .ThrowAsync<CaseExceptions.NotFoundException>();
+            await ((Func<Task>)(() => other.DeleteAsync(row.Id))).Should()
+                .ThrowAsync<CaseExceptions.NotFoundException>();
 
             await admin.RequeueAsync(row.Id);
             var requeued = await dbContext.TransactionInboundQueue.SingleAsync(w => w.Id == row.Id);
             requeued.StatusId.Should().Be((short)TransactionInboundQueueStatus.Pending);
             requeued.Attempts.Should().Be(0);
             requeued.LastError.Should().BeNull();
-            await ((Func<Task>)(() => admin.RequeueAsync(row.Id))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
+            await ((Func<Task>)(() => admin.RequeueAsync(row.Id))).Should()
+                .ThrowAsync<CaseExceptions.NotFoundException>();
 
-            await dbContext.TransactionInboundQueue.Where(w => w.Id == row.Id).Set(s => s.StatusId, (short)3).UpdateAsync();
+            await dbContext.TransactionInboundQueue.Where(w => w.Id == row.Id).Set(s => s.StatusId, (short)3)
+                .UpdateAsync();
             await admin.DeleteAsync(row.Id);
             var removed = await dbContext.TransactionInboundQueue.SingleAsync(w => w.Id == row.Id);
             (removed.StatusId, removed.Payload.Length).Should().Be(((short)TransactionInboundQueueStatus.Deleted, 0));

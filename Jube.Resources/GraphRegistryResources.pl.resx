@@ -76,10 +76,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Opis może mieć co najwyżej {0} znaków.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>Wybierz jedną z oferowanych jednostek.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>Podaj liczbę całkowitą od {0} do {1}.</value>
   </data>
 </root>

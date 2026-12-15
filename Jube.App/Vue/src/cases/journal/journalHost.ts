@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { reactive } from 'vue'
+import {reactive} from 'vue'
 
 export const journalHost = reactive({
   live: false,

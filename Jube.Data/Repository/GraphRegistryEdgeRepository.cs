@@ -74,7 +74,8 @@ namespace Jube.Data.Repository
                 .OrderBy(o => o.Id).ToListAsync(token);
         }
 
-        public async Task<IEnumerable<GraphRegistryEdge>> GetByGraphRegistryGuidOrderByIdActiveOnlyAsync(Guid graphRegistryGuid,
+        public async Task<IEnumerable<GraphRegistryEdge>> GetByGraphRegistryGuidOrderByIdActiveOnlyAsync(
+            Guid graphRegistryGuid,
             CancellationToken token = default)
         {
             return await dbContext.GraphRegistryEdge

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Service.Query.AskJoobyBenchmark.Models
 {
     public sealed record RoleVerdict(bool MainChat, bool Validator, bool Utility, bool JsonSteps);

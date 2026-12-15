@@ -32,7 +32,8 @@ namespace Jube.Test.Migrations
                 directory = directory.Parent;
             }
 
-            return directory?.FullName ?? throw new InvalidOperationException("Jube.sln was not found above the test directory.");
+            return directory?.FullName ??
+                   throw new InvalidOperationException("Jube.sln was not found above the test directory.");
         }
 
         public static List<(string Name, string Sql)> Split(string script)

@@ -24,7 +24,8 @@ namespace Jube.Test.Dictionary.Extensions
         private static readonly string[] calculations =
         [
             "RatioOf", "PercentOf", "ShareOfSumWith", "Complement", "LogRatioOf", "RatioOfRatios", "InverseRatioOf",
-            "DifferenceFrom", "AbsoluteDifferenceFrom", "PercentDifferenceFrom", "RelativeChangeFrom", "GrowthFactorFrom",
+            "DifferenceFrom", "AbsoluteDifferenceFrom", "PercentDifferenceFrom", "RelativeChangeFrom",
+            "GrowthFactorFrom",
             "SlopeFrom", "CompoundGrowthRate", "PercentDeviationFromMean", "ModifiedZScore", "CoefficientOfVariation",
             "MinMaxNormalise", "PercentOfRange", "SumWith", "MeanWith", "MaxWith", "MinWith", "SpreadWith",
             "WeightedMeanWith", "GeometricMeanWith", "HarmonicMeanWith", "ShareOfMax", "HerfindahlWith",
@@ -60,7 +61,8 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void EveryCalculationHasAboveBelowInRangeAndOutsideRangeComparisonSteps()
         {
-            var names = typeof(Jube.Dictionary.Extensions.Extensions).GetMethods(BindingFlags.Public | BindingFlags.Static)
+            var names = typeof(Jube.Dictionary.Extensions.Extensions)
+                .GetMethods(BindingFlags.Public | BindingFlags.Static)
                 .Select(m => m.Name).ToHashSet();
 
             foreach (var calculation in calculations)

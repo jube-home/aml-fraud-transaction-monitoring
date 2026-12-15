@@ -32,8 +32,10 @@ namespace Jube.Service.Query.VisualisationRegistryParameterVersionHistory
         VisualisationRegistryParameterVersionHistoryService, VisualisationRegistryParameterVersion>
     {
         private static readonly int[] permissions = [32];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(VisualisationRegistryParameterDto), typeof(VisualisationRegistryParameterVersion));
+            VersionHistoryProjection.ExposedFields(typeof(VisualisationRegistryParameterDto),
+                typeof(VisualisationRegistryParameterVersion));
 
         private readonly GetEntityVersionHistoryQuery<VisualisationRegistryParameterVersion> query;
         private readonly VisualisationRegistryParameterRepository parentRepository;
@@ -160,16 +162,18 @@ namespace Jube.Service.Query.VisualisationRegistryParameterVersionHistory
             return await query.LatestAsync(parentId, token).ConfigureAwait(false);
         }
 
-        [Description("Lists the saved versions of one Visualisation Registry Parameter in the caller's tenant, newest first and capped at "
-                     + "the newest 200, one row per version with the Visualisation Registry Parameter's settings as they stood when it was "
-                     + "saved, the version number, who saved it and when. Use it to see what a Visualisation Registry Parameter used to say "
-                     + "or who changed it; the current Visualisation Registry Parameter is read with its own Get. Returns an empty list when "
-                     + "the Visualisation Registry Parameter does not exist or is not in the caller's tenant. Fields the Visualisation Registry Parameter page does not "
-                     + "show, such as stored secrets, are left out.")]
+        [Description(
+            "Lists the saved versions of one Visualisation Registry Parameter in the caller's tenant, newest first and capped at "
+            + "the newest 200, one row per version with the Visualisation Registry Parameter's settings as they stood when it was "
+            + "saved, the version number, who saved it and when. Use it to see what a Visualisation Registry Parameter used to say "
+            + "or who changed it; the current Visualisation Registry Parameter is read with its own Get. Returns an empty list when "
+            + "the Visualisation Registry Parameter does not exist or is not in the caller's tenant. Fields the Visualisation Registry Parameter page does not "
+            + "show, such as stored secrets, are left out.")]
         [ServiceOperation("VisualisationRegistryParameterListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Visualisation Registry Parameter whose versions are wanted, the Visualisation Registry Parameter itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Visualisation Registry Parameter whose versions are wanted, the Visualisation Registry Parameter itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

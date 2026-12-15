@@ -127,7 +127,8 @@ namespace Jube.App.Endpoints.Query
                 {
                     var (markdown, fileName) = await service.GetTranscriptAsync(id, token);
 
-                    return TypedResults.File(Encoding.UTF8.GetBytes(markdown), "text/markdown; charset=utf-8", fileName);
+                    return TypedResults.File(Encoding.UTF8.GetBytes(markdown), "text/markdown; charset=utf-8",
+                        fileName);
                 }, token);
         }
 

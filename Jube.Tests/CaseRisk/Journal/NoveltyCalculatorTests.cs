@@ -27,7 +27,8 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void AFirstSeenValueAfterTheWarmUpIsFlaggedOnItsRowAndNothingBeforeIt()
         {
-            var events = Enumerable.Range(0, 10).Select(i => Event(i + 1, Start.AddDays(i), counterparty: "A")).ToList();
+            var events = Enumerable.Range(0, 10).Select(i => Event(i + 1, Start.AddDays(i), counterparty: "A"))
+                .ToList();
             events.Add(Event(11, Start.AddDays(10), counterparty: "B"));
             events.Add(Event(12, Start.AddDays(11), counterparty: "B"));
 
@@ -41,7 +42,8 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void TheFirstFewTransactionsAreNeverNovelBecauseThereIsNoHistoryYet()
         {
-            var events = Enumerable.Range(0, 4).Select(i => Event(i + 1, Start.AddDays(i), counterparty: $"P{i}")).ToList();
+            var events = Enumerable.Range(0, 4).Select(i => Event(i + 1, Start.AddDays(i), counterparty: $"P{i}"))
+                .ToList();
 
             NoveltyCalculator.Compute(events, counterparty).Rows.Should().BeEmpty();
         }
@@ -49,7 +51,8 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void OnlyValuesFirstSeenInTheLastWeekAreListedAsRecentNewestFirst()
         {
-            var events = Enumerable.Range(0, 10).Select(i => Event(i + 1, Start.AddDays(i), counterparty: "A")).ToList();
+            var events = Enumerable.Range(0, 10).Select(i => Event(i + 1, Start.AddDays(i), counterparty: "A"))
+                .ToList();
             events.Add(Event(11, Start.AddDays(11), counterparty: "Old"));
             events.Add(Event(12, Start.AddDays(40), counterparty: "Mid"));
             events.Add(Event(13, Start.AddDays(44), counterparty: "New"));
@@ -62,7 +65,8 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void BlankAndMissingValuesAreIgnored()
         {
-            var events = Enumerable.Range(0, 8).Select(i => Event(i + 1, Start.AddDays(i), counterparty: i % 2 == 0 ? "" : null))
+            var events = Enumerable.Range(0, 8)
+                .Select(i => Event(i + 1, Start.AddDays(i), counterparty: i % 2 == 0 ? "" : null))
                 .ToList();
 
             var report = NoveltyCalculator.Compute(events, counterparty);

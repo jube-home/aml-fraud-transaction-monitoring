@@ -31,7 +31,8 @@ namespace Jube.Test.Audit.Pipeline.Parser
             var result = RuleParse.Execute(ruleText, ruleType, RuleParseTests.Environment(), TestLog.NoOp,
                 RuleParse.DefaultReferences());
 
-            result.Compiled.Should().BeFalse($"'{spelling}' of a hostile rule must not compile as rule type {ruleType}");
+            result.Compiled.Should()
+                .BeFalse($"'{spelling}' of a hostile rule must not compile as rule type {ruleType}");
             result.ClassName.Should().BeNull();
         }
     }

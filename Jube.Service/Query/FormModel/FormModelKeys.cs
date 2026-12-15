@@ -32,7 +32,8 @@ namespace Jube.Service.Query.FormModel
 
         public static string SourceHash(string english)
         {
-            var bytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(english.Trim()));
+            var bytes = System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(english.Trim()));
 
             return Convert.ToHexString(bytes, 0, 4).ToLowerInvariant();
         }

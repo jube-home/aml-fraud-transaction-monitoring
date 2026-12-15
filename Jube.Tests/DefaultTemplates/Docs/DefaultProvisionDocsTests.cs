@@ -81,7 +81,8 @@ namespace Jube.Test.DefaultTemplates.Docs
             page.Should().Contain($"**{EnglishDefault("reset", "visualisation")}**");
             page.Should().Contain($"**{EnglishDefault("reset", "confirm")}**");
             page.Should().Contain($"**{EnglishDefault("cancel")}**");
-            page.Should().Contain(EnglishDefault("resetConfirm", "body", "visualisation").Split(". ")[^1].TrimEnd('.').ToLowerInvariant());
+            page.Should().Contain(EnglishDefault("resetConfirm", "body", "visualisation").Split(". ")[^1].TrimEnd('.')
+                .ToLowerInvariant());
         }
 
         [Fact]
@@ -100,7 +101,8 @@ namespace Jube.Test.DefaultTemplates.Docs
         }
 
         [Fact]
-        public void TheReportLibraryAndExecutiveDashboardsPagesNoLongerClaimToBeInstalledAndLinkToTheDefaultReportsPage()
+        public void
+            TheReportLibraryAndExecutiveDashboardsPagesNoLongerClaimToBeInstalledAndLinkToTheDefaultReportsPage()
         {
             foreach (var folder in new[] { "ReportLibrary", "ExecutiveDashboards" })
             {
@@ -117,7 +119,8 @@ namespace Jube.Test.DefaultTemplates.Docs
         public void TheManualTestingGuideHasAStepForProvisioningAndResettingTheDefaultReports()
         {
             var guide = Read("docs", "Developers", "Testing", "ManualTestingGuide.md");
-            var row = guide.Split('\n').FirstOrDefault(line => line.Contains("Provision default reports", StringComparison.Ordinal));
+            var row = guide.Split('\n')
+                .FirstOrDefault(line => line.Contains("Provision default reports", StringComparison.Ordinal));
 
             row.Should().NotBeNull();
             row.Should().Contain("DefaultReports/index.md");

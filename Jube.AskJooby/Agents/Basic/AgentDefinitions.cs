@@ -816,6 +816,7 @@ namespace Jube.AskJooby.Agents.Basic
 
             return RoutingRules.All.Any(rule => rule.AgentType == agentType) ? agentType : null;
         }
+
         private static readonly HashSet<string> hierarchyAgentTypes;
 
         private static readonly (string[] Agents, string[] NamedTools, string Note, string? SummaryClause)[]
@@ -1364,7 +1365,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "If the question is not about this domain at all, say so plainly rather than guessing at a neighbouring domain's data.",
                     [1, 6, 18, 19, 20, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 36, 38, 78, 79, 93],
                     args => Bound(args, "access-admin"),
-                    AllowedDelegates: [
+                    AllowedDelegates:
+                    [
                         "access-admin.entitlement",
                         "access-admin.identity",
                         "access-admin.tenancy",
@@ -1448,7 +1450,8 @@ namespace Jube.AskJooby.Agents.Basic
                     [6, 18, 19, 20, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 36, 95],
                     args => Bound(args, "role-registry-author"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads and changes role registry, and provisions and resets the default security roles. 13 operations it can carry out directly.",
+                    DelegationSummary:
+                    "Reads and changes role registry, and provisions and resets the default security roles. 13 operations it can carry out directly.",
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Danuta",
                     CompletionWord: "Gotovay"),
@@ -1743,7 +1746,8 @@ namespace Jube.AskJooby.Agents.Basic
                     [],
                     args => Bound(args, "sanctions-entry-source"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads sanctions entry sources and the loads of sanctions lists into them. 6 operations it can carry out directly.",
+                    DelegationSummary:
+                    "Reads sanctions entry sources and the loads of sanctions lists into them. 6 operations it can carry out directly.",
                     RequiresLandlord: true,
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Agneshka",
@@ -2912,7 +2916,10 @@ namespace Jube.AskJooby.Agents.Basic
                     "Your name is Edek, and you are a man, so use he/him for yourself. You are gently suspicious of alerts that have been firing since spring. " +
                     "You route within the core slice of detection model authoring. " +
                     "Delegating is the work you do, not a thing you announce: you hold none of these operations yourself, so pick the one specialist below that owns the operation being asked for and hand it over with a real SpawnAgent call. Saying you are sending it to someone does not send it.",
-                    [1, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 40, 44, 45, 69, 92],
+                    [
+                        1, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 40,
+                        44, 45, 69, 92
+                    ],
                     args => Bound(args, "model-admin.core"),
                     AllowedDelegates:
                     [
@@ -2997,7 +3004,10 @@ namespace Jube.AskJooby.Agents.Basic
                     "Your name is Zyta, and you are a woman, so use she/her for yourself. You are a stickler for names and quietly notice typos. " +
                     "You own the entity analysis model slice of detection model authoring. You read only. You never change anything, and you are the safe default for any question about current state. " +
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
-                    [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 40, 45, 46, 47, 48, 60, 73, 74],
+                    [
+                        1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37,
+                        40, 45, 46, 47, 48, 60, 73, 74
+                    ],
                     args => Bound(args, "entity-analysis-model-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary: "Reads entity analysis model. 6 operations it can carry out directly.",
@@ -3019,7 +3029,10 @@ namespace Jube.AskJooby.Agents.Basic
                     "Your name is Dorota, and you are a woman, so use she/her for yourself. You are fond of a clean rollback and say so when one exists. " +
                     "You own the entity analysis model slice of detection model authoring. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
-                    [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 40, 45, 46, 47, 48, 60, 73, 74],
+                    [
+                        1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37,
+                        40, 45, 46, 47, 48, 60, 73, 74
+                    ],
                     args => Bound(args, "entity-analysis-model-author"),
                     AllowedDelegates: [],
                     DelegationSummary:
@@ -4476,7 +4489,8 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "platform-ops"),
                     AllowedDelegates:
                     [
-                        "first-responder", "platform-ops.engine-health", "platform-ops.telemetry", "application-and-container-logs",
+                        "first-responder", "platform-ops.engine-health", "platform-ops.telemetry",
+                        "application-and-container-logs",
                         "containers-load-balancer-and-overlay-network", "etcd-and-patroni-cluster-state",
                         "postgres-observability", "resp-observability",
                         "resp-high-availability"
@@ -4576,7 +4590,10 @@ namespace Jube.AskJooby.Agents.Basic
                     "Your name is Radek, and you are a man, so use he/him for yourself. You like to end a hard answer with one practical next step. " +
                     "You own the postgres observability slice of platform reliability. Reads and writes stay with you because this slice is small. " +
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
-                    [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 40, 45, 46, 47, 48, 60, 73, 74],
+                    [
+                        1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37,
+                        40, 45, 46, 47, 48, 60, 73, 74
+                    ],
                     args => Bound(args, "postgres-observability"),
                     AllowedDelegates: [],
                     DelegationSummary:
@@ -4745,7 +4762,8 @@ namespace Jube.AskJooby.Agents.Basic
                 ["case-workflow-inspector"] =
                 [
                     "CaseWorkflowList", "CaseWorkflowFilterFields", "CaseWorkflowFilter",
-                    "CaseWorkflowCount", "CaseWorkflowListByModelActiveOnly", "CaseWorkflowGet", "CaseWorkflowGetByGuid",
+                    "CaseWorkflowCount", "CaseWorkflowListByModelActiveOnly", "CaseWorkflowGet",
+                    "CaseWorkflowGetByGuid",
                     "CaseWorkflowListVersions", "CaseWorkflowRiskSummaryGet"
                 ],
                 ["case-workflow-test-bench"] =
@@ -4763,7 +4781,8 @@ namespace Jube.AskJooby.Agents.Basic
                 [
                     "GraphRegistryList", "GraphRegistryFilterFields", "GraphRegistryFilter", "GraphRegistryCount",
                     "GraphRegistryGet", "GraphRegistryGetByGuid", "GraphRegistryGetByGuidActiveOnly",
-                    "GraphRegistryListByShowInDirectory", "GraphRegistryValidate", "GraphRegistryRoleListByGraphRegistryGuid",
+                    "GraphRegistryListByShowInDirectory", "GraphRegistryValidate",
+                    "GraphRegistryRoleListByGraphRegistryGuid",
                     "GraphRegistryCreate", "GraphRegistryUpdate", "GraphRegistryDelete",
                     "GraphRegistryRoleCreate", "GraphRegistryRoleDelete"
                 ],
@@ -4793,7 +4812,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelSvirfdFields", "EntityAnalysisModelSvirfdValidate",
                     "SvirfdLookup", "SvirfdStatus",
                     "EntityAnalysisModelSvirfdCreate", "EntityAnalysisModelSvirfdUpdate",
-                    "EntityAnalysisModelSvirfdDelete", "EntityAnalysisModelSvirfdResubmit", "EntityAnalysisModelSvirfdRetract"
+                    "EntityAnalysisModelSvirfdDelete", "EntityAnalysisModelSvirfdResubmit",
+                    "EntityAnalysisModelSvirfdRetract"
                 ],
                 ["model-governance"] =
                 [
@@ -5065,7 +5085,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelActivationRuleFilter",
                     "EntityAnalysisModelActivationRuleCount", "EntityAnalysisModelActivationRuleGet",
                     "EntityAnalysisModelActivationRuleGetByGuid",
-                    "EntityAnalysisModelActivationRuleGetByEntityAnalysisModelId", "EntityAnalysisModelActivationRuleProcesses",
+                    "EntityAnalysisModelActivationRuleGetByEntityAnalysisModelId",
+                    "EntityAnalysisModelActivationRuleProcesses",
                     "EntityAnalysisModelActivationRuleListVersions"
                 ],
                 ["entity-analysis-model-activation-rule-test-bench"] =

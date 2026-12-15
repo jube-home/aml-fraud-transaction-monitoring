@@ -49,19 +49,22 @@ namespace Jube.Test.Engine.Archiving
 
         public static Task<long> ArchivedAsync(IEnumerable<Guid> guids)
         {
-            return ScalarAsync("SELECT count(*) FROM \"Archive\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value)",
+            return ScalarAsync(
+                "SELECT count(*) FROM \"Archive\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value)",
                 guids.ToArray());
         }
 
         public static Task<long> CasesAsync(IEnumerable<Guid> guids)
         {
-            return ScalarAsync("SELECT count(*) FROM \"Case\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value)",
+            return ScalarAsync(
+                "SELECT count(*) FROM \"Case\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value)",
                 guids.ToArray());
         }
 
         public static Task<long> DeadLettersAsync(Guid? modelGuid)
         {
-            return ScalarAsync("SELECT count(*) FROM \"RespMessageQueueDeadLetter\" WHERE \"EntityAnalysisModelGuid\" = @value",
+            return ScalarAsync(
+                "SELECT count(*) FROM \"RespMessageQueueDeadLetter\" WHERE \"EntityAnalysisModelGuid\" = @value",
                 modelGuid.GetValueOrDefault());
         }
 

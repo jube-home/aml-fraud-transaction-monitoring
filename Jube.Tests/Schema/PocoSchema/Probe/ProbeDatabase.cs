@@ -36,10 +36,12 @@ namespace Jube.Test.Schema.PocoSchema.Probe
 
             Execute($"DROP SCHEMA IF EXISTS {Schema} CASCADE");
             Execute($"CREATE SCHEMA {Schema}");
-            Execute($"CREATE TABLE {Schema}.\"Probe\" (\"Id\" integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, \"Name\" varchar(255) NOT NULL, \"Note\" text, \"Amount\" double precision, \"CreatedDate\" timestamp without time zone NOT NULL DEFAULT (now() at time zone 'UTC'), \"RowGuid\" uuid NOT NULL, \"Flag\" smallint NOT NULL DEFAULT 0, \"Payload\" jsonb)");
+            Execute(
+                $"CREATE TABLE {Schema}.\"Probe\" (\"Id\" integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, \"Name\" varchar(255) NOT NULL, \"Note\" text, \"Amount\" double precision, \"CreatedDate\" timestamp without time zone NOT NULL DEFAULT (now() at time zone 'UTC'), \"RowGuid\" uuid NOT NULL, \"Flag\" smallint NOT NULL DEFAULT 0, \"Payload\" jsonb)");
         }
 
-        public static string ConnectionString { get; } = Environment.GetEnvironmentVariable("JubeTestConnectionString") ?? string.Empty;
+        public static string ConnectionString { get; } =
+            Environment.GetEnvironmentVariable("JubeTestConnectionString") ?? string.Empty;
 
         public void Execute(string sql)
         {
@@ -52,7 +54,8 @@ namespace Jube.Test.Schema.PocoSchema.Probe
         public static DataConnection Open(List<string> log)
         {
             var options = new DataOptions()
-                .UseConnectionFactory(PostgreSQLTools.GetDataProvider(PostgreSQLVersion.v95), _ => new NpgsqlConnection(ConnectionString))
+                .UseConnectionFactory(PostgreSQLTools.GetDataProvider(PostgreSQLVersion.v95),
+                    _ => new NpgsqlConnection(ConnectionString))
                 .WithOptions<PostgreSQLOptions>(o => o with { NormalizeTimestampData = false })
                 .UseTracing(System.Diagnostics.TraceLevel.Verbose, info =>
                 {
@@ -67,7 +70,8 @@ namespace Jube.Test.Schema.PocoSchema.Probe
                             $"{p.ParameterName}:{(p is NpgsqlParameter n ? n.NpgsqlDbType.ToString() : p.DbType.ToString())}"));
 
                     var sql = info.SqlText.Split('\n').Where(l => !l.StartsWith("DECLARE", StringComparison.Ordinal) &&
-                                                                 !l.StartsWith("SET ", StringComparison.Ordinal)).ToList();
+                                                                  !l.StartsWith("SET ", StringComparison.Ordinal))
+                        .ToList();
 
                     log.Add(string.Join("\n", sql).Trim() + "\nPARAMS " + parameters);
                 });

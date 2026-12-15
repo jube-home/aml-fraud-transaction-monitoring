@@ -28,7 +28,9 @@ namespace Jube.Dto.Options
         [Description("Proxy and network")] ProxyAndNetwork = 9,
         [Description("Etcd and Patroni")] EtcdAndPatroni = 10,
         [Description("Docker")] Docker = 11,
-        [Description("Archiver and case creation")] ArchiverAndCaseCreation = 12,
+
+        [Description("Archiver and case creation")]
+        ArchiverAndCaseCreation = 12,
         [Description("Logs")] Logs = 13,
         [Description("Security")] Security = 14,
         [Description("Process")] Process = 15,

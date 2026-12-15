@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Collections.Generic;
 using FluentAssertions;
 using Jube.Engine.Retention;
@@ -21,7 +22,8 @@ namespace Jube.Test.Retention
     [Trait("Category", "Unit")]
     public sealed class CacheHashRetentionAdvisoryTests
     {
-        private static Jube.DynamicEnvironment.DynamicEnvironment Environment(string offload, string purge, string dryRun)
+        private static Jube.DynamicEnvironment.DynamicEnvironment Environment(string offload, string purge,
+            string dryRun)
         {
             return TestDynamicEnvironment.Create(new Dictionary<string, string>
             {

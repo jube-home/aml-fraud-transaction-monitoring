@@ -20,10 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One run of a reprocessing rule, claimed by a server, recording how much was available, sampled, matched and processed, and where it got to.")]
+    [TableComment(
+        "One run of a reprocessing rule, claimed by a server, recording how much was available, sampled, matched and processed, and where it got to.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelReprocessingRuleInstance")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelReprocessingRuleInstance_EntityAnalysisMo", ["EntityAnalysisModelReprocessingRuleId"], "EntityAnalysisModelReprocessingRule", ["Id"])]
-    [TableIndex("IX_EntityAnalysisModelReprocessingRuleInstance_EntityAnalysisMo", ["EntityAnalysisModelReprocessingRuleId", "Deleted"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelReprocessingRuleInstance_EntityAnalysisMo",
+        ["EntityAnalysisModelReprocessingRuleId"], "EntityAnalysisModelReprocessingRule", ["Id"])]
+    [TableIndex("IX_EntityAnalysisModelReprocessingRuleInstance_EntityAnalysisMo",
+        ["EntityAnalysisModelReprocessingRuleId", "Deleted"])]
     public class EntityAnalysisModelReprocessingRuleInstance
     {
         [Column("Id", Order = 1)]
@@ -44,7 +47,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("How far the reprocessing instance has got. 0=Not Allocated, 1=Allocated, 2=Initial Count, 3=Processing, 4=Completed, 5=Failed. An instance is only picked up by a server while it is still 0, at which point it is set to 1.")]
+        [ColumnComment(
+            "How far the reprocessing instance has got. 0=Not Allocated, 1=Allocated, 2=Initial Count, 3=Processing, 4=Completed, 5=Failed. An instance is only picked up by a server while it is still 0, at which point it is set to 1.")]
         [Key(2)]
         public byte? StatusId { get; set; }
 
@@ -105,7 +109,8 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(12)]
         public byte? Deleted { get; set; }
 
@@ -148,42 +153,48 @@ namespace Jube.Data.Poco
         [Column("WindowFromDate", Order = 20)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("UTC-naive reference date. Start of the window the run read: the newest archived reference date of the model less the rule's interval, fixed when the engine claimed the run. Null for a run made before this was recorded or not yet claimed.")]
+        [ColumnComment(
+            "UTC-naive reference date. Start of the window the run read: the newest archived reference date of the model less the rule's interval, fixed when the engine claimed the run. Null for a run made before this was recorded or not yet claimed.")]
         [Key(20)]
         public DateTime? WindowFromDate { get; set; }
 
         [Column("WindowToDate", Order = 21)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("End of the window the run read: the newest archived reference date of the model when the engine claimed the run.")]
+        [ColumnComment(
+            "End of the window the run read: the newest archived reference date of the model when the engine claimed the run.")]
         [Key(21)]
         public DateTime? WindowToDate { get; set; }
 
         [Column("SnapshotDate", Order = 22)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("UTC. Only archive records created at or before this moment were read, so records archived while the run was working are left out.")]
+        [ColumnComment(
+            "UTC. Only archive records created at or before this moment were read, so records archived while the run was working are left out.")]
         [Key(22)]
         public DateTime? SnapshotDate { get; set; }
 
         [Column("RuleScriptTypeId", Order = 23)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Which form of the rule the run used. 1=Builder, 2=Coder. A copy taken when the run was claimed.")]
+        [ColumnComment(
+            "Which form of the rule the run used. 1=Builder, 2=Coder. A copy taken when the run was claimed.")]
         [Key(23)]
         public byte? RuleScriptTypeId { get; set; }
 
         [Column("RuleScript", Order = 24)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The rule text the run tested each record against, as the user wrote it. A copy taken when the run was claimed, so it stays true after the rule is edited.")]
+        [ColumnComment(
+            "The rule text the run tested each record against, as the user wrote it. A copy taken when the run was claimed, so it stays true after the rule is edited.")]
         [Key(24)]
         public string RuleScript { get; set; }
 
         [Column("ReprocessingSample", Order = 25)]
         [ColumnType("double precision")]
         [Nullable]
-        [ColumnComment("Percentage, 0 to 100, of records in the window drawn at random before the rule was tested. A copy taken when the run was claimed.")]
+        [ColumnComment(
+            "Percentage, 0 to 100, of records in the window drawn at random before the rule was tested. A copy taken when the run was claimed.")]
         [Key(25)]
         public double? ReprocessingSample { get; set; }
 
@@ -211,14 +222,16 @@ namespace Jube.Data.Poco
         [Column("PartialHistoryCount", Order = 29)]
         [ColumnType("bigint")]
         [Nullable]
-        [ColumnComment("Matched records where an abstraction kept its archived value, or was computed over partial history, because the cache no longer covers its window.")]
+        [ColumnComment(
+            "Matched records where an abstraction kept its archived value, or was computed over partial history, because the cache no longer covers its window.")]
         [Key(29)]
         public long? PartialHistoryCount { get; set; }
 
         [Column("FailureCategoryId", Order = 30)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Why a failed run failed. 1=Unexpected error, 2=Rule could not be loaded, 3=Rule empty or does not parse, 4=Rule does not compile, 5=Compiled rule has no Match function, 6=Interval not valid. Null unless StatusId is 5.")]
+        [ColumnComment(
+            "Why a failed run failed. 1=Unexpected error, 2=Rule could not be loaded, 3=Rule empty or does not parse, 4=Rule does not compile, 5=Compiled rule has no Match function, 6=Interval not valid. Null unless StatusId is 5.")]
         [Key(30)]
         public byte? FailureCategoryId { get; set; }
 

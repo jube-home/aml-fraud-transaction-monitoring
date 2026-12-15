@@ -67,7 +67,8 @@ namespace Jube.Schema.DoBlocks.Evaluation
             var levelled = conjuncts.Select(c => new QueryConjunct(c, LevelOf(c, sources))).ToList();
 
             var limit = Limit(select);
-            var targets = select.GetProperty("targetList").EnumerateArray().Select(t => t.GetProperty("ResTarget")).ToList();
+            var targets = select.GetProperty("targetList").EnumerateArray().Select(t => t.GetProperty("ResTarget"))
+                .ToList();
             var columns = targets.Select(Name).ToList();
             var rows = new List<object?[]>();
             var indexes = new Dictionary<(int Level, int Column), Dictionary<object, List<object?[]>>>();
@@ -195,9 +196,11 @@ namespace Jube.Schema.DoBlocks.Evaluation
 
                 var fields = Fields(reference);
 
-                var column = fields.Count == 2 && fields[0] == source.Alias ? source.Table.Position(fields[1])
-                    : fields.Count == 1 && OnlySourceWith(sources, fields[0]) == level ? source.Table.Position(fields[0])
-                    : -1;
+                var column = fields.Count == 2 && fields[0] == source.Alias
+                    ? source.Table.Position(fields[1])
+                    : fields.Count == 1 && OnlySourceWith(sources, fields[0]) == level
+                        ? source.Table.Position(fields[0])
+                        : -1;
 
                 if (column < 0)
                 {
@@ -364,10 +367,13 @@ namespace Jube.Schema.DoBlocks.Evaluation
 
         private static List<string> Fields(JsonElement reference)
         {
-            return [.. reference.GetProperty("fields").EnumerateArray().Select(f =>
-                f.TryGetProperty("String", out var text)
-                    ? text.GetProperty("sval").GetString()!
-                    : throw new NotEvaluableException("A column reference with a star is not supported"))];
+            return
+            [
+                .. reference.GetProperty("fields").EnumerateArray().Select(f =>
+                    f.TryGetProperty("String", out var text)
+                        ? text.GetProperty("sval").GetString()!
+                        : throw new NotEvaluableException("A column reference with a star is not supported"))
+            ];
         }
 
         private static bool ContainsSubLink(JsonElement element)

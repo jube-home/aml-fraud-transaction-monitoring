@@ -45,7 +45,8 @@ namespace Jube.Test.Process
 
             var order = new List<string>();
             var queue = new Queue<string>();
-            var starts = nodes.Values.Where(n => n.Name.LocalName == "startEvent").Select(n => (string)n.Attribute("id")!);
+            var starts = nodes.Values.Where(n => n.Name.LocalName == "startEvent")
+                .Select(n => (string)n.Attribute("id")!);
 
             foreach (var start in starts)
             {
@@ -123,7 +124,8 @@ namespace Jube.Test.Process
                 case "serviceTask":
                     return ("Jube", documentation + " (" + (string?)node.Attribute(camunda + "topic") + ")");
                 case "businessRuleTask":
-                    return ("Decision table", "Applies the decision table " + (string?)node.Attribute(camunda + "decisionRef") + ".");
+                    return ("Decision table",
+                        "Applies the decision table " + (string?)node.Attribute(camunda + "decisionRef") + ".");
                 case "exclusiveGateway":
                 case "inclusiveGateway":
                 case "eventBasedGateway":
@@ -143,7 +145,9 @@ namespace Jube.Test.Process
 
         private static string NameOf(Dictionary<string, XElement> nodes, string? id)
         {
-            return id is not null && nodes.TryGetValue(id, out var node) ? (string?)node.Attribute("name") ?? id : id ?? string.Empty;
+            return id is not null && nodes.TryGetValue(id, out var node)
+                ? (string?)node.Attribute("name") ?? id
+                : id ?? string.Empty;
         }
 
         private static string Single(string text)

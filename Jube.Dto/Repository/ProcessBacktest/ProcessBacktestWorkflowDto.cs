@@ -23,10 +23,13 @@ namespace Jube.Dto.Repository.ProcessBacktest
 {
     [MessagePackObject]
     public sealed record ProcessBacktestWorkflowDto(
-        [property: Key(0)] [property: Description("Guid of the Case Workflow.")]
+        [property: Key(0)]
+        [property: Description("Guid of the Case Workflow.")]
         Guid Guid,
-        [property: Key(1)] [property: Description("Name of the Case Workflow.")]
+        [property: Key(1)]
+        [property: Description("Name of the Case Workflow.")]
         string Name,
-        [property: Key(2)] [property: Description("The statuses of the Case Workflow, to limit a sample by.")]
+        [property: Key(2)]
+        [property: Description("The statuses of the Case Workflow, to limit a sample by.")]
         IReadOnlyList<ProcessBacktestStatusDto> Statuses);
 }

@@ -23,8 +23,10 @@ namespace Jube.Dto.Repository.ProcessBacktest
 {
     [MessagePackObject]
     public sealed record ProcessBacktestStatusDto(
-        [property: Key(0)] [property: Description("Guid of the Case Workflow Status.")]
+        [property: Key(0)]
+        [property: Description("Guid of the Case Workflow Status.")]
         Guid Guid,
-        [property: Key(1)] [property: Description("Name of the Case Workflow Status.")]
+        [property: Key(1)]
+        [property: Description("Name of the Case Workflow Status.")]
         string Name);
 }

@@ -32,7 +32,10 @@ namespace Jube.Schema.Diagrams
             var drawn = neighbours.Take(cap).Select(n => n.Table).ToHashSet(StringComparer.Ordinal);
 
             return new TableNeighbourhood(table, [.. drawn.OrderBy(n => n, StringComparer.Ordinal)], neighbours.Count,
-                [.. touching.Where(r => r.ChildTable == r.ParentTable || drawn.Contains(RelationshipGraph.Other(r, table)))]);
+            [
+                .. touching.Where(r =>
+                    r.ChildTable == r.ParentTable || drawn.Contains(RelationshipGraph.Other(r, table)))
+            ]);
         }
     }
 }

@@ -12,23 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import { useDiscardAsk } from '../composables/useDiscardAsk'
-import { computed, ref, shallowRef, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { ShieldCheck } from 'lucide-vue-next'
+import {useDiscardAsk} from '../composables/useDiscardAsk'
+import {computed, ref, shallowRef, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {ShieldCheck} from 'lucide-vue-next'
 import DecideDialog from '../cases/detail/DecideDialog.vue'
-import type { CaseDetail } from '../cases/detail/types'
-import { caseLabel } from '../cases/labels'
+import type {CaseDetail} from '../cases/detail/types'
+import {caseLabel} from '../cases/labels'
 import PanelCard from '../components/PanelCard.vue'
-import { useFormat } from '../composables/useFormat'
-import { suppressionApi } from './api'
-import { isolate } from './state'
+import {useFormat} from '../composables/useFormat'
+import {suppressionApi} from './api'
+import {isolate} from './state'
 import SuppressionRequestDetail from './SuppressionRequestDetail.vue'
 import SuppressionStanding from './SuppressionStanding.vue'
 import SuppressRequestWizard from './SuppressRequestWizard.vue'
-import type { SuppressWizardControls } from './SuppressWizardControls'
-import type { CaseSuppression } from './types'
+import type {SuppressWizardControls} from './SuppressWizardControls'
+import type {CaseSuppression} from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -42,13 +42,13 @@ const props = withDefaults(
     blocked?: boolean
     blockedReason?: string
   }>(),
-  { start: 'requests', initialId: null, held: false, blocked: false, blockedReason: '' },
+  {start: 'requests', initialId: null, held: false, blocked: false, blockedReason: ''},
 )
 
 const emit = defineEmits<{ close: []; takeOver: [] }>()
 
-const { t } = useI18n()
-const { dateTime } = useFormat()
+const {t} = useI18n()
+const {dateTime} = useFormat()
 
 const view = ref<'requests' | 'new'>('requests')
 const chosen = ref<number | null | undefined>(undefined)
@@ -65,7 +65,7 @@ watch(
     controls.value = null
     resubmitDirty.value = false
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 const requests = useQuery({
@@ -199,9 +199,9 @@ function requested(id: number): void {
               {{ kind === 1 ? t('override.kind.force') : t('override.kind.suppress') }}
             </span>
             <span class="font-mono text-xs text-base-content/70">
-              {{ t('suppression.card.until', { date: dateTime(row.expiryDate) }) }}
+              {{ t('suppression.card.until', {date: dateTime(row.expiryDate)}) }}
             </span>
-            <span class="ms-auto"><SuppressionStanding :standing="row.standingId" /></span>
+            <span class="ms-auto"><SuppressionStanding :standing="row.standingId"/></span>
           </button>
           <SuppressionRequestDetail
             v-if="expanded === row.id"

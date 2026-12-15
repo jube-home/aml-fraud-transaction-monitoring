@@ -16,7 +16,8 @@ using Jube.Schema.Fold.Models;
 
 namespace Jube.Schema.Fold
 {
-    internal sealed class DoBlockSession(SchemaFold scratch, FoldState scratchState, PendingDoBlock block) : IDoBlockHost
+    internal sealed class DoBlockSession(SchemaFold scratch, FoldState scratchState, PendingDoBlock block)
+        : IDoBlockHost
     {
         public ICatalogueView Catalogue { get; } = new FoldCatalogue(scratchState);
 

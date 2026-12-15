@@ -16,10 +16,16 @@ using MessagePack;
 namespace Jube.CaseRisk.Analytics.Models
 {
     [MessagePackObject]
-    public sealed record PersonWorkload([property: Key(0)] int Closed, [property: Key(1)] DistributionStats Resolution, [property: Key(2)] int HeldNow);
+    public sealed record PersonWorkload(
+        [property: Key(0)] int Closed,
+        [property: Key(1)] DistributionStats Resolution,
+        [property: Key(2)] int HeldNow);
 
     [MessagePackObject]
-    public sealed record TeamWorkload([property: Key(0)] int People, [property: Key(1)] double MedianClosedPerPerson, [property: Key(2)] double MedianResolutionMinutes);
+    public sealed record TeamWorkload(
+        [property: Key(0)] int People,
+        [property: Key(1)] double MedianClosedPerPerson,
+        [property: Key(2)] double MedianResolutionMinutes);
 
     [MessagePackObject]
     public sealed record WorkloadReport([property: Key(0)] PersonWorkload Mine, [property: Key(1)] TeamWorkload? Team);

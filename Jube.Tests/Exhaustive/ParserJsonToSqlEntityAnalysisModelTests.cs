@@ -181,7 +181,8 @@ namespace Jube.Test.Exhaustive
         [InlineData("ends_with", "%GB")]
         public void EveryTextOperator_IsALikeWithTheWildcardInTheToken(string op, string token)
         {
-            var parser = ParserJsonToSqlEntityAnalysisModel.CreateForFields(Leaf("Country", "string", op, "GB"), fields);
+            var parser =
+                ParserJsonToSqlEntityAnalysisModel.CreateForFields(Leaf("Country", "string", op, "GB"), fields);
 
             parser.Sql.Should().Be("\"Payload\"->>'Country' like (@1)");
             parser.Tokens.Should().Equal(token);

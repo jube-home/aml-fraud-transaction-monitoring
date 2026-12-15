@@ -23,17 +23,17 @@ namespace Jube.Data.Query.GetSubjectArchiveExportQuery
     public class GetSubjectArchiveExportQuery(DbContext dbContext)
     {
         private const string Sql = $"""
-            WITH subject AS ({ErasureSubjectSql.SubjectEntries})
-            SELECT a."EntityAnalysisModelInstanceEntryGuid" AS "EntryGuid",
-                   a."EntityAnalysisModelId" AS "ModelId",
-                   a."ReferenceDate" AS "ReferenceDate",
-                   a."CreatedDate" AS "CreatedDate",
-                   a."Json"::text AS "Json"
-            FROM "Archive" a
-            WHERE a."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
-            ORDER BY a."ReferenceDate", a."Id"
-            LIMIT @limit
-            """;
+                                    WITH subject AS ({ErasureSubjectSql.SubjectEntries})
+                                    SELECT a."EntityAnalysisModelInstanceEntryGuid" AS "EntryGuid",
+                                           a."EntityAnalysisModelId" AS "ModelId",
+                                           a."ReferenceDate" AS "ReferenceDate",
+                                           a."CreatedDate" AS "CreatedDate",
+                                           a."Json"::text AS "Json"
+                                    FROM "Archive" a
+                                    WHERE a."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
+                                    ORDER BY a."ReferenceDate", a."Id"
+                                    LIMIT @limit
+                                    """;
 
         public Task<List<GetSubjectArchiveExportQueryDto>> ExecuteAsync(int tenantRegistryId, string keyName,
             string keyValue, int limit, CancellationToken token = default)

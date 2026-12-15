@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The append only history of every change made to the override of a setting: one row per set and clear, with who made it and when. The (instance, key, version) triple is unique, which is what stops two landlords saving over each other silently.")]
+    [TableComment(
+        "The append only history of every change made to the override of a setting: one row per set and clear, with who made it and when. The (instance, key, version) triple is unique, which is what stops two landlords saving over each other silently.")]
     [PrimaryKeyConstraint("PK_EnvironmentSettingVersion")]
-    [ForeignKeyConstraint("FK_EnvironmentSettingVersion_EnvironmentSettingId_EnvironmentSe", ["EnvironmentSettingId"], "EnvironmentSetting", ["Id"])]
+    [ForeignKeyConstraint("FK_EnvironmentSettingVersion_EnvironmentSettingId_EnvironmentSe", ["EnvironmentSettingId"],
+        "EnvironmentSetting", ["Id"])]
     [TableIndex("UX_EnvironmentSettingVersion_Instance_Key_Version", ["Instance", "Key", "Version"], Unique = true)]
     public class EnvironmentSettingVersion
     {
@@ -73,7 +75,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (EnvironmentSettingAction): 1 Set, an override was set; 2 Clear, the override was removed.")]
+        [ColumnComment(
+            "Enumeration (EnvironmentSettingAction): 1 Set, an override was set; 2 Clear, the override was removed.")]
         [Key(6)]
         public short ActionId { get; set; }
 
@@ -81,7 +84,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("1 when the landlord applied the change to every instance that reports the key in one action, otherwise 0.")]
+        [ColumnComment(
+            "1 when the landlord applied the change to every instance that reports the key in one action, otherwise 0.")]
         [Key(7)]
         public short AllInstances { get; set; }
 

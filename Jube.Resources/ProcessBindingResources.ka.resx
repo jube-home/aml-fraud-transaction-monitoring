@@ -111,13 +111,13 @@
     <data name="ModeStarting" xml:space="preserve">
     <value>Mode 1 ერთადერთი რეჟიმია პროცესისთვის, რომელიც იწყება ერთეულის გამოყენებისას.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>აირჩიეთ შემოთავაზებული ერთეულებიდან ერთ-ერთი.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>შეიყვანეთ მთელი რიცხვი {0}-დან {1}-მდე.</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>პროცესი {0} ისეთი ტიპისაა, რომელიც აქ ვერ გამოიყენება.</value>
   </data>
 </root>

@@ -20,11 +20,15 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The append only history of every change made to a prompt addition: one row per save, retirement, deletion and revert, holding the whole addition as it stood after the change, with who made it, when, and the optional note they gave. A revert writes a new row that points at the version it restored. The (addition, version) pair is unique, which is what stops two administrators saving over each other silently.")]
+    [TableComment(
+        "The append only history of every change made to a prompt addition: one row per save, retirement, deletion and revert, holding the whole addition as it stood after the change, with who made it, when, and the optional note they gave. A revert writes a new row that points at the version it restored. The (addition, version) pair is unique, which is what stops two administrators saving over each other silently.")]
     [PrimaryKeyConstraint("PK_AskJoobyPromptAdditionVersion")]
-    [ForeignKeyConstraint("FK_AskJoobyPromptAdditionVersion_AskJoobyPromptAdditionId_AskJo", ["AskJoobyPromptAdditionId"], "AskJoobyPromptAddition", ["Id"])]
-    [ForeignKeyConstraint("FK_AskJoobyPromptAdditionVersion_TenantRegistryId_TenantRegistr", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
-    [TableIndex("IX_AskJoobyPromptAdditionVersion_AskJoobyPromptAdditionId_Versi", ["AskJoobyPromptAdditionId", "Version DESC"])]
+    [ForeignKeyConstraint("FK_AskJoobyPromptAdditionVersion_AskJoobyPromptAdditionId_AskJo",
+        ["AskJoobyPromptAdditionId"], "AskJoobyPromptAddition", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyPromptAdditionVersion_TenantRegistryId_TenantRegistr", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
+    [TableIndex("IX_AskJoobyPromptAdditionVersion_AskJoobyPromptAdditionId_Versi",
+        ["AskJoobyPromptAdditionId", "Version DESC"])]
     [TableIndex("IX_AskJoobyPromptAdditionVersion_TenantRegistryId", ["TenantRegistryId"])]
     [TableIndex("UX_AskJoobyPromptAdditionVersion_Guid_Version", ["Guid", "Version"], Unique = true)]
     public class AskJoobyPromptAdditionVersion
@@ -48,7 +52,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("uuid")]
         [NotNull]
-        [ColumnComment("The identifier of the addition, repeated here so the history of one addition can be read without the live row.")]
+        [ColumnComment(
+            "The identifier of the addition, repeated here so the history of one addition can be read without the live row.")]
         [Key(2)]
         public Guid Guid { get; set; }
 
@@ -62,7 +67,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("character varying(100)")]
         [NotNull]
-        [ColumnComment("Where the addition is rendered: All for every agent, the system name of one agent such as case-analyst for that agent only, Narrative for the case narrative the platform writes, or Triage for the case triage recommendation. A scope the platform does not know is refused when saving.")]
+        [ColumnComment(
+            "Where the addition is rendered: All for every agent, the system name of one agent such as case-analyst for that agent only, Narrative for the case narrative the platform writes, or Triage for the case triage recommendation. A scope the platform does not know is refused when saving.")]
         [Key(4)]
         public string Scope { get; set; }
 
@@ -91,14 +97,16 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("The number of the latest change made to this addition, counting every save, retirement and revert.")]
+        [ColumnComment(
+            "The number of the latest change made to this addition, counting every save, retirement and revert.")]
         [Key(8)]
         public int Version { get; set; }
 
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("1 save of a new or changed addition, 2 retirement or deletion, 3 revert to the content of an earlier version.")]
+        [ColumnComment(
+            "1 save of a new or changed addition, 2 retirement or deletion, 3 revert to the content of an earlier version.")]
         [Key(9)]
         public short ActionId { get; set; }
 
@@ -132,7 +140,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 always for a history row. The column exists for conformity with the rest of the schema; history is never deleted.")]
+        [ColumnComment(
+            "0 always for a history row. The column exists for conformity with the rest of the schema; history is never deleted.")]
         [Key(14)]
         public byte Deleted { get; set; }
 

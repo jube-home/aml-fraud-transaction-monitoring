@@ -25,13 +25,17 @@ namespace Jube.Test.Schema.PocoSchema
     public sealed class Linq2dbSchemaAttributeBehaviourTests
     {
         private static readonly string[] writeAndKeyedReadOperations =
-            ["Insert", "InsertWithInt32Identity", "Update", "SelectAll", "SelectById", "BulkCopy", "BulkCopyMultipleRows"];
+        [
+            "Insert", "InsertWithInt32Identity", "Update", "SelectAll", "SelectById", "BulkCopy", "BulkCopyMultipleRows"
+        ];
 
-        private static void SameStatements(Dictionary<string, string> left, Dictionary<string, string> right, params string[] operations)
+        private static void SameStatements(Dictionary<string, string> left, Dictionary<string, string> right,
+            params string[] operations)
         {
             foreach (var operation in operations)
             {
-                right[operation].Should().Be(left[operation], $"the {operation} statement and its parameter types must not change");
+                right[operation].Should().Be(left[operation],
+                    $"the {operation} statement and its parameter types must not change");
             }
         }
 
@@ -77,7 +81,8 @@ namespace Jube.Test.Schema.PocoSchema
         }
 
         [Fact]
-        public void LinqToDbDbTypeChangesTheParameterTypeAndTheLiteralsOfBulkCopySoItIsNotUsedAndTheHouseColumnTypeAttributeCarriesTheExactType()
+        public void
+            LinqToDbDbTypeChangesTheParameterTypeAndTheLiteralsOfBulkCopySoItIsNotUsedAndTheHouseColumnTypeAttributeCarriesTheExactType()
         {
             var baseline = ProbeOperations.Run<ProbeBase>();
             var linq = ProbeOperations.Run<ProbeLinqDbType>();
@@ -115,7 +120,8 @@ namespace Jube.Test.Schema.PocoSchema
         {
             using var database = new ProbeDatabase();
 
-            database.Execute($"INSERT INTO {ProbeDatabase.Schema}.\"Probe\" (\"Name\", \"RowGuid\") VALUES ('n', '{ProbeOperations.FixedGuid}')");
+            database.Execute(
+                $"INSERT INTO {ProbeDatabase.Schema}.\"Probe\" (\"Name\", \"RowGuid\") VALUES ('n', '{ProbeOperations.FixedGuid}')");
 
             using var connection = ProbeDatabase.Open([]);
 

@@ -69,7 +69,7 @@
     <data name="ForceOverridePermissionDenied" xml:space="preserve">
     <value>آپ کو ⁨Force⁩ اوور رائیڈ لاگو کرنے کی اجازت نہیں ہے۔</value>
   </data>
-  <data name="RemovalAwaitingApproval" xml:space="preserve">
+    <data name="RemovalAwaitingApproval" xml:space="preserve">
     <value>یہ اوور رائیڈ ہٹایا جا رہا ہے اور ہٹانے کی منظوری کا انتظار ہے، اس لیے یہ ابھی بھی لاگو ہے۔ اسے دوبارہ شامل کرنے سے پہلے ہٹانے کو منظور کروائیں، یا مسترد کروا کر واپس لیں۔</value>
   </data>
 </root>

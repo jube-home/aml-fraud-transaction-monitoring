@@ -69,7 +69,8 @@
     <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Name" xml:space="preserve">
         <value>الرٹس، کیسز اور غلط مثبت شرح بلحاظ ماہ</value>
     </data>
-    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description" xml:space="preserve">
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description"
+          xml:space="preserve">
         <value>جاری کیے گئے الرٹس، کھولے گئے کیسز اور بند کیسز میں غلط مثبت کا حصہ، بلحاظ ماہ۔</value>
     </data>
     <data name="Executive.BoardComplianceOverview.BacklogByMonth.Name" xml:space="preserve">
@@ -186,34 +187,41 @@
     <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Description" xml:space="preserve">
         <value>مدت کے لیے نگرانی کے بنیادی اشاریے، ہر ایک کے ساتھ سرخ، زرد یا سبز درجہ بندی۔</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name"
+          xml:space="preserve">
         <value>اصولوں کے لحاظ سے ہٹ ریٹ بمقابلہ تصدیق کی شرح</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description"
+          xml:space="preserve">
         <value>ہر اصول کے لیے، وہ کتنی بار فعال ہوتا ہے اور اس کے الرٹس کتنی بار تصدیق ہوتے ہیں۔</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Name" xml:space="preserve">
         <value>الرٹس کی تعداد بلحاظ اصول اور ماہ</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description"
+          xml:space="preserve">
         <value>ہر اصول نے ہر ماہ میں کتنے الرٹس جاری کیے۔</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name"
+          xml:space="preserve">
         <value>تصدیق شدہ مالیت بلحاظ ٹائپولوجی اور ماہ</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description"
+          xml:space="preserve">
         <value>تصدیق شدہ کیسز کی مالیت ٹائپولوجی کے لحاظ سے، بلحاظ ماہ۔</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Name" xml:space="preserve">
         <value>الرٹس کی ردعمل کی بلندی</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description"
+          xml:space="preserve">
         <value>الرٹس میں ردعمل کی بلندی کا پھیلاؤ، ہسٹوگرام کی صورت میں۔</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
         <value>شیڈو اصول بمقابلہ فعال اصول</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description"
+          xml:space="preserve">
         <value>شیڈو اصول فعال اصولوں سے کتنا ملتے ہیں اور وہ کیا اضافہ کریں گے۔</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Name" xml:space="preserve">
@@ -222,10 +230,12 @@
     <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Description" xml:space="preserve">
         <value>ہر اصول اپنے الرٹس، کیسز اور تصدیقوں کے ساتھ، اور اس بارے میں نتیجہ کہ آیا اس کا جائزہ درکار ہے۔</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name"
+          xml:space="preserve">
         <value>اصولوں کے لحاظ سے غلط مثبت شرح 30، 90 اور 365 دنوں میں</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description"
+          xml:space="preserve">
         <value>ہر اصول کی غلط مثبت شرح تین مدتوں میں، تاکہ معلوم ہو کہ وہ بہتر ہو رہا ہے یا نہیں۔</value>
     </data>
     <data name="Executive.RuleAndModelGovernance.Name" xml:space="preserve">
@@ -597,7 +607,8 @@
     <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Name" xml:space="preserve">
         <value>ہر اصول کے وہ الرٹس جو کسی دوسرے اصول نے بھی پکڑے، کا حصہ</value>
     </data>
-    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description" xml:space="preserve">
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description"
+          xml:space="preserve">
         <value>ہر اصول کے لیے، اس کے الرٹس کا وہ حصہ جو کسی دوسرے اصول نے بھی جاری کیا۔</value>
     </data>
     <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Name" xml:space="preserve">

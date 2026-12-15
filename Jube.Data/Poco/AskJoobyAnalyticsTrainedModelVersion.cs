@@ -21,13 +21,18 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One fitted version of an Advanced Analytics model, carrying the serialised model, its variables, its metrics and its calibrator as JSON, and naming the training run that produced it. Unlike the other tables whose names end in Version, this is not an audit copy: these are the real artefacts, and AskJoobyAnalyticsTrainedModel.ActiveVersionId points at the one in use.")]
+    [TableComment(
+        "One fitted version of an Advanced Analytics model, carrying the serialised model, its variables, its metrics and its calibrator as JSON, and naming the training run that produced it. Unlike the other tables whose names end in Version, this is not an audit copy: these are the real artefacts, and AskJoobyAnalyticsTrainedModel.ActiveVersionId points at the one in use.")]
     [PrimaryKeyConstraint("PK_AskJoobyAnalyticsTrainedModelVersion")]
     [UniqueConstraint("UQ_AskJoobyAnalyticsTrainedModelVersion_Guid", ["Guid"])]
-    [UniqueConstraint("UQ_AskJoobyAnalyticsTrainedModelVersion_Number", ["AskJoobyAnalyticsTrainedModelId", "VersionNumber"])]
-    [ForeignKeyConstraint("FK_AskJoobyAnalyticsTrainedModelVersion_Model", ["AskJoobyAnalyticsTrainedModelId"], "AskJoobyAnalyticsTrainedModel", ["Id"])]
-    [ForeignKeyConstraint("FK_AskJoobyAnalyticsTrainedModelVersion_Run", ["AdvancedAnalyticsTrainingRunId"], "AdvancedAnalyticsTrainingRun", ["Id"])]
-    [ForeignKeyConstraint("FK_AskJoobyAnalyticsTrainedModelVersion_TenantRegistry", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [UniqueConstraint("UQ_AskJoobyAnalyticsTrainedModelVersion_Number",
+        ["AskJoobyAnalyticsTrainedModelId", "VersionNumber"])]
+    [ForeignKeyConstraint("FK_AskJoobyAnalyticsTrainedModelVersion_Model", ["AskJoobyAnalyticsTrainedModelId"],
+        "AskJoobyAnalyticsTrainedModel", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyAnalyticsTrainedModelVersion_Run", ["AdvancedAnalyticsTrainingRunId"],
+        "AdvancedAnalyticsTrainingRun", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyAnalyticsTrainedModelVersion_TenantRegistry", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
     public class AskJoobyAnalyticsTrainedModelVersion
     {
         [Column(Order = 1)]

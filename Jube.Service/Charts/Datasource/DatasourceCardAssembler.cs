@@ -30,10 +30,12 @@ namespace Jube.Service.Charts.Datasource
         private const double MinimumSide = 160;
         private const double MaximumSide = 2000;
 
-        public static VisualisationRegistryDatasourceCardDto Build(DatasourceCardIdentity identity, PostgresResult? result,
+        public static VisualisationRegistryDatasourceCardDto Build(DatasourceCardIdentity identity,
+            PostgresResult? result,
             int milliseconds, string? error, DatasourceDisplayKind? kind,
             IReadOnlyDictionary<DatasourceChartRole, IReadOnlyList<string>>? mapping, bool includeGrid,
-            VisualisationRegistryDatasourceCardRequestDto request, DatasourceChartText text, string? templateText = null,
+            VisualisationRegistryDatasourceCardRequestDto request, DatasourceChartText text,
+            string? templateText = null,
             IReadOnlyCollection<string>? gridHidden = null)
         {
             var card = new VisualisationRegistryDatasourceCardDto
@@ -135,7 +137,11 @@ namespace Jube.Service.Charts.Datasource
                         DataTypeId = (int)c.Type
                     })
                 ],
-                Rows = [.. rows.Select(row => shown.Select(c => DatasourceCardValue.Normalise(row[c.Ordinal - 1])).ToArray())]
+                Rows =
+                [
+                    .. rows.Select(row =>
+                        shown.Select(c => DatasourceCardValue.Normalise(row[c.Ordinal - 1])).ToArray())
+                ]
             };
         }
 

@@ -22,7 +22,8 @@ namespace Jube.Data.Poco
     [MessagePackObject]
     [TableComment("One upload of a CSV file into a list, recording how many records and errors it produced.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelListCsvFileUpload")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelListCsvFileUpload_EntityAnalysisModelList", ["EntityAnalysisModelListId"], "EntityAnalysisModelList", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelListCsvFileUpload_EntityAnalysisModelList",
+        ["EntityAnalysisModelListId"], "EntityAnalysisModelList", ["Id"])]
     public class EntityAnalysisModelListCsvFileUpload
     {
         [Column(Order = 1)]
@@ -91,7 +92,8 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(10)]
         public byte? Deleted { get; set; }
 

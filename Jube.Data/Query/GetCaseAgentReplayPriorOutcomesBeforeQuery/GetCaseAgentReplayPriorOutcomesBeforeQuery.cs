@@ -27,16 +27,16 @@ namespace Jube.Data.Query.GetCaseAgentReplayPriorOutcomesBeforeQuery
             string caseKeyValue, int excludeCaseId, DateTime asOf, CancellationToken token = default)
         {
             const string sql = """
-                SELECT s."OutcomeId" AS "OutcomeId", COUNT(*)::int AS "Cases"
-                FROM "Case" c
-                JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid" AND (w."Deleted" IS NULL OR w."Deleted" = 0)
-                JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId" AND m."TenantRegistryId" = @tenant
-                JOIN "CaseWorkflowStatus" s ON s."Guid" = c."CaseWorkflowStatusGuid"
-                    AND (s."Deleted" IS NULL OR s."Deleted" = 0)
-                WHERE c."CaseKey" = @key AND c."CaseKeyValue" = @value AND c."Id" <> @exclude
-                  AND c."ClosedStatusId" = 3 AND c."ClosedDate" <= @asof AND s."OutcomeId" IN (1, 2)
-                GROUP BY s."OutcomeId"
-                """;
+                               SELECT s."OutcomeId" AS "OutcomeId", COUNT(*)::int AS "Cases"
+                               FROM "Case" c
+                               JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid" AND (w."Deleted" IS NULL OR w."Deleted" = 0)
+                               JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId" AND m."TenantRegistryId" = @tenant
+                               JOIN "CaseWorkflowStatus" s ON s."Guid" = c."CaseWorkflowStatusGuid"
+                                   AND (s."Deleted" IS NULL OR s."Deleted" = 0)
+                               WHERE c."CaseKey" = @key AND c."CaseKeyValue" = @value AND c."Id" <> @exclude
+                                 AND c."ClosedStatusId" = 3 AND c."ClosedDate" <= @asof AND s."OutcomeId" IN (1, 2)
+                               GROUP BY s."OutcomeId"
+                               """;
 
             return dbContext.QueryToListAsync<ReplayPriorOutcome>(sql, token,
                 new DataParameter("tenant", tenantRegistryId), new DataParameter("key", caseKey),

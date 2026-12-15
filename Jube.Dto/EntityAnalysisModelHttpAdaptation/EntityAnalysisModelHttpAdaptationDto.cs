@@ -39,15 +39,17 @@ namespace Jube.Dto.EntityAnalysisModelHttpAdaptation
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Name of this HTTP Adaptation. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
-                     "every character other than a letter, a digit or _ becomes _, so External fraud score is stored as External_fraud_score. " +
-                     "Unique within the Model (case-insensitive).")]
+        [Description(
+            "Name of this HTTP Adaptation. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+            "every character other than a letter, a digit or _ becomes _, so External fraud score is stored as External_fraud_score. " +
+            "Unique within the Model (case-insensitive).")]
         [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. External_fraud_score", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Http Adaptation is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Http Adaptation is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(18)]
         public string? Description { get; set; }
@@ -55,7 +57,8 @@ namespace Jube.Dto.EntityAnalysisModelHttpAdaptation
         [Description("The remainder of the URL to POST the transaction payload to, appended to the " +
                      "HttpAdaptationUrl environment variable's value (which carries no trailing slash) -- so " +
                      "this value must begin with '/', e.g. '/api/MockHttpAdaptation/BayesianNetworkBootstrapStrength'.")]
-        [FormField(Group = "Endpoint", Order = 10, Placeholder = "/api/MockHttpAdaptation/BayesianNetworkBootstrapStrength")]
+        [FormField(Group = "Endpoint", Order = 10,
+            Placeholder = "/api/MockHttpAdaptation/BayesianNetworkBootstrapStrength")]
         [ListColumn(Order = 20, Title = "HTTP Endpoint")]
         [Key(2)]
         public string? HttpEndpoint { get; set; }
@@ -147,8 +150,10 @@ namespace Jube.Dto.EntityAnalysisModelHttpAdaptation
         [Key(17)]
         public DateTimeOffset? DeletedDate { get; set; }
 
-        [Description("The score at or above which this adaptation's score counts as a breach, in monitoring and in ThresholdBreach. Leave empty for 0.5. A change is a new version and applies once approved.")]
-        [FormField(Group = "Output", Order = 30, Widget = "number", Label = "Monitoring threshold", Placeholder = "0.5")]
+        [Description(
+            "The score at or above which this adaptation's score counts as a breach, in monitoring and in ThresholdBreach. Leave empty for 0.5. A change is a new version and applies once approved.")]
+        [FormField(Group = "Output", Order = 30, Widget = "number", Label = "Monitoring threshold",
+            Placeholder = "0.5")]
         [Key(19)]
         public double? MonitoringThreshold { get; set; }
     }

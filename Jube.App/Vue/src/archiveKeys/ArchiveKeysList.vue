@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
+import {useI18n} from 'vue-i18n'
 import ArchiveKeysStatus from './ArchiveKeysStatus.vue'
 import ArchiveKeysStorage from './ArchiveKeysStorage.vue'
 import ArchiveKeysTable from './ArchiveKeysTable.vue'
@@ -21,16 +21,16 @@ defineProps<{ modelGuid: string }>()
 
 const emit = defineEmits<{ open: [guid: string] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 </script>
 
 <template>
   <div class="flex min-w-0 flex-col gap-4" data-testid="archive-keys-view">
-    <ArchiveKeysTable :model-guid="modelGuid" @open="(guid) => emit('open', guid)" />
+    <ArchiveKeysTable :model-guid="modelGuid" @open="(guid) => emit('open', guid)"/>
     <section class="flex min-w-0 flex-col gap-4" data-testid="archive-keys-platform">
       <h2 class="text-base heading-title">{{ t('archiveKeys.platform') }}</h2>
-      <ArchiveKeysStatus />
-      <ArchiveKeysStorage />
+      <ArchiveKeysStatus/>
+      <ArchiveKeysStorage/>
     </section>
   </div>
 </template>

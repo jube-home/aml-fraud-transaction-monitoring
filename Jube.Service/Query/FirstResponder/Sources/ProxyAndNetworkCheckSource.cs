@@ -59,7 +59,8 @@ namespace Jube.Service.Query.FirstResponder.Sources
             Alert(OverlayInconsistentShare, FirstResponderComparison.Above, 0, "percent",
                 "The overlay network disagrees about a service",
                 "The share of samples in the window in which the addresses the overlay network resolved for a service differed from the addresses of its running tasks. Traffic sent to an address with no task behind it hangs."),
-            FirstResponderSourceChecks.Freshness(Source, FirstResponderFamily.ProxyAndNetwork, "load balancer statuses"),
+            FirstResponderSourceChecks.Freshness(Source, FirstResponderFamily.ProxyAndNetwork,
+                "load balancer statuses"),
             FirstResponderSourceChecks.Failed(Source, FirstResponderFamily.ProxyAndNetwork,
                 "the load balancer and the overlay network")
         ];

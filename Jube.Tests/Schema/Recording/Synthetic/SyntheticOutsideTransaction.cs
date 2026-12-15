@@ -20,7 +20,8 @@ namespace Jube.Test.Schema.Recording.Synthetic
     {
         public override void Up()
         {
-            Execute.Sql("CREATE INDEX CONCURRENTLY IF NOT EXISTS \"IX_Synthetic_Concurrent\" ON \"SyntheticParent\" (\"Title\");");
+            Execute.Sql(
+                "CREATE INDEX CONCURRENTLY IF NOT EXISTS \"IX_Synthetic_Concurrent\" ON \"SyntheticParent\" (\"Title\");");
         }
 
         public override void Down()

@@ -108,10 +108,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Beskrivningen får vara högst {0} tecken.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>Välj en av de erbjudna enheterna.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>Ange ett heltal från {0} till {1}.</value>
   </data>
 </root>

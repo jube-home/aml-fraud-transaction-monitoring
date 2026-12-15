@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row per archiver stage that ran slower than its warning threshold, naming the model, the entry and the stage, with how long it took. Written only when the threshold is breached, so an empty table means the archiver is keeping up.")]
+    [TableComment(
+        "One row per archiver stage that ran slower than its warning threshold, naming the model, the entry and the stage, with how long it took. Written only when the threshold is breached, so an empty table means the archiver is keeping up.")]
     [PrimaryKeyConstraint("PK_ArchiverWarning")]
     [TableIndex("IX_ArchiverWarning_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_ArchiverWarning_EntityAnalysisModelGuid", ["EntityAnalysisModelGuid"])]
@@ -64,7 +65,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Stage of the archiver pipeline the counter or warning belongs to. 1=Build archive JSON, 2=Case creation dispatch, 3=RDBMS archive write, 4=Bulk copy archive buffer.")]
+        [ColumnComment(
+            "Stage of the archiver pipeline the counter or warning belongs to. 1=Build archive JSON, 2=Case creation dispatch, 3=RDBMS archive write, 4=Bulk copy archive buffer.")]
         [Key(5)]
         public int? StageId { get; set; }
 

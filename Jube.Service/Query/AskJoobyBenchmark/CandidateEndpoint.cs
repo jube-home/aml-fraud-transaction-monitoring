@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Query.AskJoobyBenchmark.Models;
 
 namespace Jube.Service.Query.AskJoobyBenchmark

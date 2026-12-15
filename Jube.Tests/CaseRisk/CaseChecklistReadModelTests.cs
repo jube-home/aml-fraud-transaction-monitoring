@@ -241,13 +241,18 @@ namespace Jube.Test.CaseRisk
             (await service.RunAsync(Request(workflow, CaseSearchView.ChecklistBreached))).Rows
                 .Select(r => r.CaseId).OrderBy(i => i).Should().Equal(new[] { breached, stamped }.OrderBy(i => i));
             (await service.RunAsync(Request(workflow, CaseSearchView.ChecklistOpen))).Rows
-                .Select(r => r.CaseId).OrderBy(i => i).Should().Equal(new[] { open, breached, stamped }.OrderBy(i => i));
+                .Select(r => r.CaseId).OrderBy(i => i).Should()
+                .Equal(new[] { open, breached, stamped }.OrderBy(i => i));
 
             var counts = await service.CountsAsync(workflow.WorkflowGuid);
 
-            counts.Single(c => c.KindId == (int)CaseSearchCountKind.View && c.Key == ((int)CaseSearchView.ChecklistBreached).ToString())
+            counts.Single(c =>
+                    c.KindId == (int)CaseSearchCountKind.View &&
+                    c.Key == ((int)CaseSearchView.ChecklistBreached).ToString())
                 .Count.Should().Be(2);
-            counts.Single(c => c.KindId == (int)CaseSearchCountKind.View && c.Key == ((int)CaseSearchView.ChecklistOpen).ToString())
+            counts.Single(c =>
+                    c.KindId == (int)CaseSearchCountKind.View &&
+                    c.Key == ((int)CaseSearchView.ChecklistOpen).ToString())
                 .Count.Should().Be(3);
         }
 

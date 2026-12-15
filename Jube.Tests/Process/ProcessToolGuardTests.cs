@@ -25,7 +25,8 @@ namespace Jube.Test.Process
     {
         private static readonly ProcessDefinitionGuard guard = new(tools: new ProcessToolGuardFakeCatalogue());
 
-        private static string ToolProcess(string inputs, string topic = "jube.tool.CaseNoteInsert", bool boundary = true)
+        private static string ToolProcess(string inputs, string topic = "jube.tool.CaseNoteInsert",
+            bool boundary = true)
         {
             return ProcessDocuments.Process(
                 "<bpmn:startEvent id=\"s\"/>"
@@ -81,7 +82,8 @@ namespace Jube.Test.Process
             var missing = guard.Inspect(ProcessDocuments.Bpmn(ToolProcess(string.Empty)));
 
             Codes(missing).Should().Contain("ToolInputMissing");
-            missing.Findings.First(f => f.Code == "ToolInputMissing").Message.Should().Contain("'t'").And.Contain("caseId");
+            missing.Findings.First(f => f.Code == "ToolInputMissing").Message.Should().Contain("'t'").And
+                .Contain("caseId");
 
             Codes(guard.Inspect(ProcessDocuments.Bpmn(ToolProcess(
                     "<camunda:inputParameter name=\"caseId\">1</camunda:inputParameter>"
@@ -96,7 +98,7 @@ namespace Jube.Test.Process
 
             Codes(guard.Inspect(ProcessDocuments.Bpmn(ToolProcess(
                     input + "<camunda:outputParameter name=\"a\" jube:variable=\"t_result\"/>"
-                    + "<camunda:outputParameter name=\"b\" jube:variable=\"t_result\"/>"))))
+                          + "<camunda:outputParameter name=\"b\" jube:variable=\"t_result\"/>"))))
                 .Should().Contain("ToolOutputNotAllowed");
 
             Codes(guard.Inspect(ProcessDocuments.Bpmn(ToolProcess(

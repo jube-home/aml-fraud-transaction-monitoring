@@ -57,7 +57,8 @@ namespace Jube.Service.BackgroundQueuePerformanceCounter
         public static IReadOnlyList<int> RequiredPermissions => permissions;
         public static bool RequiresLandlord => true;
 
-        public static Task<BackgroundQueuePerformanceCounterService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        public static Task<BackgroundQueuePerformanceCounterService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
         {
@@ -65,7 +66,8 @@ namespace Jube.Service.BackgroundQueuePerformanceCounter
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<BackgroundQueuePerformanceCounterService> CreateAsync(DbContext dbContext, string? userName,
+        internal static async Task<BackgroundQueuePerformanceCounterService> CreateAsync(DbContext dbContext,
+            string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             ILog auditLog, CancellationToken token = default)
         {
@@ -78,7 +80,8 @@ namespace Jube.Service.BackgroundQueuePerformanceCounter
                     log.Warn("BackgroundQueuePerformanceCounter.Create: no authenticated user; refusing.");
                 }
 
-                throw new NotAuthenticatedException(strings[BackgroundQueuePerformanceCounterResources.NotAuthenticated]);
+                throw new NotAuthenticatedException(
+                    strings[BackgroundQueuePerformanceCounterResources.NotAuthenticated]);
             }
 
             var resolvedTenantRegistryId = await UserInTenantRepository
@@ -88,10 +91,12 @@ namespace Jube.Service.BackgroundQueuePerformanceCounter
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"BackgroundQueuePerformanceCounter.Create: user '{userName}' resolves to no tenant; refusing.");
+                    log.Warn(
+                        $"BackgroundQueuePerformanceCounter.Create: user '{userName}' resolves to no tenant; refusing.");
                 }
 
-                throw new NotAuthenticatedException(strings[BackgroundQueuePerformanceCounterResources.NotAuthenticated]);
+                throw new NotAuthenticatedException(
+                    strings[BackgroundQueuePerformanceCounterResources.NotAuthenticated]);
             }
 
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
@@ -101,18 +106,19 @@ namespace Jube.Service.BackgroundQueuePerformanceCounter
                 permissionValidation, log, auditLog, serviceChangeBus, strings);
         }
 
-        [Description("Lists per-minute background queue rows -- one row per registered in-memory queue, buffer, backlog or "
-                     + "gauge per node per minute, written even when the queue was empty so a growing or dropping queue is "
-                     + "visible instead of absent. Each row carries Depth (items waiting at sample time), MaximumDepth (the "
-                     + "highest seen in the minute where the queue tracks it), Enqueued, Dequeued and Dropped for the minute "
-                     + "(zero where the queue does not count them) and OldestMilliseconds (age of the oldest waiting item, "
-                     + "empty where unknown). Queues include CaseNarrativeRefreshQueue, WafAttackCapture, "
-                     + "ApplicationLogCapture, the ProcessOutbox Pending, Processing and Dead backlogs, the AMQP queue "
-                     + "backlogs and consumer counts, and the database ConnectionPool Busy, Idle and Max gauges, capped at "
-                     + "'take' rows (max 100000, default 100000). Each of from/to defaults independently to the last hour "
-                     + "when omitted. Optionally restrict to a date range (by CreatedDate) and a case-insensitive search. "
-                     + "The response also carries the true Total row count (ignoring 'take') and summary Statistics for this "
-                     + "DTO's continuous measured columns over the full filtered set.")]
+        [Description(
+            "Lists per-minute background queue rows -- one row per registered in-memory queue, buffer, backlog or "
+            + "gauge per node per minute, written even when the queue was empty so a growing or dropping queue is "
+            + "visible instead of absent. Each row carries Depth (items waiting at sample time), MaximumDepth (the "
+            + "highest seen in the minute where the queue tracks it), Enqueued, Dequeued and Dropped for the minute "
+            + "(zero where the queue does not count them) and OldestMilliseconds (age of the oldest waiting item, "
+            + "empty where unknown). Queues include CaseNarrativeRefreshQueue, WafAttackCapture, "
+            + "ApplicationLogCapture, the ProcessOutbox Pending, Processing and Dead backlogs, the AMQP queue "
+            + "backlogs and consumer counts, and the database ConnectionPool Busy, Idle and Max gauges, capped at "
+            + "'take' rows (max 100000, default 100000). Each of from/to defaults independently to the last hour "
+            + "when omitted. Optionally restrict to a date range (by CreatedDate) and a case-insensitive search. "
+            + "The response also carries the true Total row count (ignoring 'take') and summary Statistics for this "
+            + "DTO's continuous measured columns over the full filtered set.")]
         [ServiceOperation("BackgroundQueuePerformanceCounterList", OperationKind.Read, Idempotent = true)]
         public async Task<PayloadResult<BackgroundQueuePerformanceCounterDto>> ListAsync(
             [Description(
@@ -124,7 +130,8 @@ namespace Jube.Service.BackgroundQueuePerformanceCounter
             [Description(
                 "Only include rows with CreatedDate on or before this UTC timestamp; defaults to the current time when omitted.")]
             DateTime? to = null,
-            [Description("Case-insensitive contains match against the queue name or the hostname of the node that wrote the row; null or empty matches every row.")]
+            [Description(
+                "Case-insensitive contains match against the queue name or the hostname of the node that wrote the row; null or empty matches every row.")]
             string? search = null,
             [Description(
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row. Omit for the normal most-recent-first behaviour.")]
@@ -132,11 +139,13 @@ namespace Jube.Service.BackgroundQueuePerformanceCounter
             [Description(
                 "Column to sort by (e.g. 'createdDate', 'depth', 'queue'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("BackgroundQueuePerformanceCounter", "List", userName, tenantRegistryId, auditLog,
+            using var op = OperationScope.Start("BackgroundQueuePerformanceCounter", "List", userName, tenantRegistryId,
+                auditLog,
                 log, serviceChangeBus);
 
             var clampedTake = Math.Clamp(take, 1, MaxListTake);
@@ -160,7 +169,10 @@ namespace Jube.Service.BackgroundQueuePerformanceCounter
                 var rows = await repository.GetLastAsync(clampedTake, from, to, search,
                     clampedSamplePercentage, sortField, sortDirection, token).ConfigureAwait(false);
 
-                var dtos = rows.Select(r => new BackgroundQueuePerformanceCounterDto(r.Id, r.CreatedDate.GetValueOrDefault(), r.Queue, r.Instance, r.Depth.GetValueOrDefault(), r.MaximumDepth.GetValueOrDefault(), r.Enqueued.GetValueOrDefault(), r.Dequeued.GetValueOrDefault(), r.Dropped.GetValueOrDefault(), r.OldestMilliseconds)).ToList();
+                var dtos = rows.Select(r => new BackgroundQueuePerformanceCounterDto(r.Id,
+                    r.CreatedDate.GetValueOrDefault(), r.Queue, r.Instance, r.Depth.GetValueOrDefault(),
+                    r.MaximumDepth.GetValueOrDefault(), r.Enqueued.GetValueOrDefault(), r.Dequeued.GetValueOrDefault(),
+                    r.Dropped.GetValueOrDefault(), r.OldestMilliseconds)).ToList();
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);
@@ -214,7 +226,8 @@ namespace Jube.Service.BackgroundQueuePerformanceCounter
                 log.Warn($"{op}: permission denied (landlord only) user={userName}");
             }
 
-            throw new ForbiddenException(strings[BackgroundQueuePerformanceCounterResources.PermissionDenied], permissions);
+            throw new ForbiddenException(strings[BackgroundQueuePerformanceCounterResources.PermissionDenied],
+                permissions);
         }
     }
 }

@@ -34,7 +34,7 @@ namespace Jube.App.Code
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-            return hosts.Count == 0 ? [..localHosts] : hosts;
+            return hosts.Count == 0 ? [.. localHosts] : hosts;
         }
     }
 }

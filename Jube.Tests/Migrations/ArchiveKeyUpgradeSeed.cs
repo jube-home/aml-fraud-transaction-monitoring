@@ -34,7 +34,8 @@ namespace Jube.Test.Migrations
         public const string Ciphertext = "ENC";
         public const string UniqueIndexName = "IX_ArchiveKey_Entry_Kind_Key";
 
-        public static readonly DateTime SeenDate = new DateTime(2026, 3, 4, 5, 6, 7, DateTimeKind.Unspecified).AddTicks(1234560);
+        public static readonly DateTime SeenDate =
+            new DateTime(2026, 3, 4, 5, 6, 7, DateTimeKind.Unspecified).AddTicks(1234560);
 
         private const string Script = """
                                       public class Group
@@ -116,12 +117,22 @@ namespace Jube.Test.Migrations
                 await ExecuteAsync($"DROP INDEX IF EXISTS \"{index}\"");
             }
 
-            await ExecuteAsync("DELETE FROM \"ArchiveKeyReindex\" WHERE \"EntityAnalysisModelId\" = ANY(@models)", ("models", models));
-            await ExecuteAsync("DELETE FROM \"ArchiveKeyVersion\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@guids)", ("guids", guids));
-            await ExecuteAsync("DELETE FROM \"ArchiveKey\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@guids)", ("guids", guids));
-            await ExecuteAsync("DELETE FROM \"Archive\" WHERE \"EntityAnalysisModelId\" = ANY(@models)", ("models", models));
-            await ExecuteAsync("DELETE FROM \"EntityApproval\" WHERE \"EntityId\" = @id AND \"EntityApprovalKindId\" = 6", ("id", UnflaggedXPathId));
-            await ExecuteAsync("DELETE FROM \"EntityAnalysisModelRequestXpathVersion\" WHERE \"EntityAnalysisModelId\" = ANY(@models)", ("models", models));
+            await ExecuteAsync("DELETE FROM \"ArchiveKeyReindex\" WHERE \"EntityAnalysisModelId\" = ANY(@models)",
+                ("models", models));
+            await ExecuteAsync(
+                "DELETE FROM \"ArchiveKeyVersion\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@guids)",
+                ("guids", guids));
+            await ExecuteAsync(
+                "DELETE FROM \"ArchiveKey\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@guids)",
+                ("guids", guids));
+            await ExecuteAsync("DELETE FROM \"Archive\" WHERE \"EntityAnalysisModelId\" = ANY(@models)",
+                ("models", models));
+            await ExecuteAsync(
+                "DELETE FROM \"EntityApproval\" WHERE \"EntityId\" = @id AND \"EntityApprovalKindId\" = 6",
+                ("id", UnflaggedXPathId));
+            await ExecuteAsync(
+                "DELETE FROM \"EntityAnalysisModelRequestXpathVersion\" WHERE \"EntityAnalysisModelId\" = ANY(@models)",
+                ("models", models));
 
             foreach (var table in new[]
                      {
@@ -131,13 +142,16 @@ namespace Jube.Test.Migrations
                          "EntityAnalysisModelActivationRule", "EntityAnalysisModelInlineScript"
                      })
             {
-                await ExecuteAsync($"DELETE FROM \"{table}\" WHERE \"EntityAnalysisModelId\" = ANY(@models)", ("models", models));
+                await ExecuteAsync($"DELETE FROM \"{table}\" WHERE \"EntityAnalysisModelId\" = ANY(@models)",
+                    ("models", models));
             }
 
-            await ExecuteAsync("DELETE FROM \"EntityAnalysisInlineScript\" WHERE \"Id\" = ANY(@ids)", ("ids", inlineScriptIds.ToArray()));
+            await ExecuteAsync("DELETE FROM \"EntityAnalysisInlineScript\" WHERE \"Id\" = ANY(@ids)",
+                ("ids", inlineScriptIds.ToArray()));
             await ExecuteAsync("DELETE FROM \"EntityAnalysisModel\" WHERE \"Id\" = ANY(@models)", ("models", models));
 
-            await ExecuteAsync("CREATE UNIQUE INDEX IF NOT EXISTS \"IX_ArchiveKey_Entry_Kind_Key\" ON \"ArchiveKey\" (\"EntityAnalysisModelInstanceEntryGuid\", \"ProcessingTypeId\", \"Key\") WHERE \"Deleted\" = 0");
+            await ExecuteAsync(
+                "CREATE UNIQUE INDEX IF NOT EXISTS \"IX_ArchiveKey_Entry_Kind_Key\" ON \"ArchiveKey\" (\"EntityAnalysisModelInstanceEntryGuid\", \"ProcessingTypeId\", \"Key\") WHERE \"Deleted\" = 0");
         }
 
         public string JsonA(int i)
@@ -151,9 +165,11 @@ namespace Jube.Test.Migrations
             };
             var activation = i % 3 == 0 ? "\"activation\":{\"Rule\":{\"Visible\":1}}," : string.Empty;
 
-            return "{\"payload\":{" + $"\"AccountId\":\"A{i}\",\"Amount_Usd\":{(10.5 + i).ToString(CultureInfo.InvariantCulture)}," +
+            return "{\"payload\":{" +
+                   $"\"AccountId\":\"A{i}\",\"Amount_Usd\":{(10.5 + i).ToString(CultureInfo.InvariantCulture)}," +
                    quantity + $"\"Approved\":{(i % 2 == 0 ? "true" : "false")}," + seen +
-                   $"\"Secret\":\"{Ciphertext}{i}==\",\"{UnflaggedName}\":\"U{i}\",\"Fn\":4.5,\"ScriptProp\":\"S{i}\",\"OnlyB\":\"ob\",\"NotFlagged\":\"nf\"" + "}," +
+                   $"\"Secret\":\"{Ciphertext}{i}==\",\"{UnflaggedName}\":\"U{i}\",\"Fn\":4.5,\"ScriptProp\":\"S{i}\",\"OnlyB\":\"ob\",\"NotFlagged\":\"nf\"" +
+                   "}," +
                    activation +
                    $"\"abstraction\":{{\"Shared\":{(2.25 + i).ToString(CultureInfo.InvariantCulture)}}}," +
                    $"\"ttlCounter\":{{\"Shared\":{7 + i}}}," +
@@ -177,7 +193,8 @@ namespace Jube.Test.Migrations
             await TransientStep.OpenAsync(connection);
             await using var command = Command(sql, connection, parameters);
 
-            return (T)Convert.ChangeType((await command.ExecuteScalarAsync())!, typeof(T), CultureInfo.InvariantCulture);
+            return (T)Convert.ChangeType((await command.ExecuteScalarAsync())!, typeof(T),
+                CultureInfo.InvariantCulture);
         }
 
         public async Task<int> ExecuteAsync(string sql, params (string Name, object Value)[] parameters)
@@ -205,9 +222,10 @@ namespace Jube.Test.Migrations
         private Task<int> ModelAsync(string label)
         {
             return ScalarAsync<int>("""
-                INSERT INTO "EntityAnalysisModel" ("Name", "Guid", "Active", "Locked", "Deleted", "TenantRegistryId", "CreatedDate", "CreatedUser")
-                VALUES (@name, @guid, 1, 0, 0, @tenant, now() at time zone 'utc', @user) RETURNING "Id"
-                """, ("name", $"{DatabaseFixture.Prefix}Upgrade{label}{Suffix}"), ("guid", Guid.NewGuid()),
+                                    INSERT INTO "EntityAnalysisModel" ("Name", "Guid", "Active", "Locked", "Deleted", "TenantRegistryId", "CreatedDate", "CreatedUser")
+                                    VALUES (@name, @guid, 1, 0, 0, @tenant, now() at time zone 'utc', @user) RETURNING "Id"
+                                    """, ("name", $"{DatabaseFixture.Prefix}Upgrade{label}{Suffix}"),
+                ("guid", Guid.NewGuid()),
                 ("tenant", TenantId), ("user", DatabaseFixture.Prefix));
         }
 
@@ -231,9 +249,9 @@ namespace Jube.Test.Migrations
                 foreach (var version in new[] { 1, 2 })
                 {
                     await ExecuteAsync("""
-                        INSERT INTO "EntityAnalysisModelRequestXpathVersion" ("EntityAnalysisModelRequestXpathId", "EntityAnalysisModelId", "Name", "DataTypeId", "Active", "Deleted", "ReportTable", "Version", "Guid", "CreatedDate", "CreatedUser")
-                        VALUES (@id, @model, @name, 1, 1, 0, 0, @version, @guid, now() at time zone 'utc', @user)
-                        """, ("id", id), ("model", ModelA), ("name", name), ("version", version),
+                                       INSERT INTO "EntityAnalysisModelRequestXpathVersion" ("EntityAnalysisModelRequestXpathId", "EntityAnalysisModelId", "Name", "DataTypeId", "Active", "Deleted", "ReportTable", "Version", "Guid", "CreatedDate", "CreatedUser")
+                                       VALUES (@id, @model, @name, 1, 1, 0, 0, @version, @guid, now() at time zone 'utc', @user)
+                                       """, ("id", id), ("model", ModelA), ("name", name), ("version", version),
                         ("guid", Guid.NewGuid()), ("user", DatabaseFixture.Prefix));
                 }
             }
@@ -269,18 +287,20 @@ namespace Jube.Test.Migrations
         private Task<int> XPathAsync(int model, string name, int dataType, int reportTable, int encryption)
         {
             return ScalarAsync<int>("""
-                INSERT INTO "EntityAnalysisModelRequestXpath" ("EntityAnalysisModelId", "Name", "DataTypeId", "XPath", "ReportTable", "EncryptionId", "Active", "Locked", "Deleted", "Version", "Guid", "CreatedDate", "CreatedUser")
-                VALUES (@model, @name, @dataType, '$.x', @reportTable, @encryption, 1, 0, 0, 1, @guid, now() at time zone 'utc', @user) RETURNING "Id"
-                """, ("model", model), ("name", name), ("dataType", dataType), ("reportTable", reportTable),
+                                    INSERT INTO "EntityAnalysisModelRequestXpath" ("EntityAnalysisModelId", "Name", "DataTypeId", "XPath", "ReportTable", "EncryptionId", "Active", "Locked", "Deleted", "Version", "Guid", "CreatedDate", "CreatedUser")
+                                    VALUES (@model, @name, @dataType, '$.x', @reportTable, @encryption, 1, 0, 0, 1, @guid, now() at time zone 'utc', @user) RETURNING "Id"
+                                    """, ("model", model), ("name", name), ("dataType", dataType),
+                ("reportTable", reportTable),
                 ("encryption", encryption), ("guid", Guid.NewGuid()), ("user", DatabaseFixture.Prefix));
         }
 
         private Task<int> ChildAsync(string table, int model, string name, (string Column, int Value)? extra = null)
         {
             return ExecuteAsync($"""
-                INSERT INTO "{table}" ("EntityAnalysisModelId", "Name", "ReportTable", "Active", "Locked", "Deleted", "Version", "Guid", "CreatedDate", "CreatedUser"{(extra.HasValue ? ", \"" + extra.Value.Column + "\"" : string.Empty)})
-                VALUES (@model, @name, 1, 1, 0, 0, 1, @guid, now() at time zone 'utc', @user{(extra.HasValue ? ", " + extra.Value.Value.ToString(CultureInfo.InvariantCulture) : string.Empty)})
-                """, ("model", model), ("name", name), ("guid", Guid.NewGuid()), ("user", DatabaseFixture.Prefix));
+                                 INSERT INTO "{table}" ("EntityAnalysisModelId", "Name", "ReportTable", "Active", "Locked", "Deleted", "Version", "Guid", "CreatedDate", "CreatedUser"{(extra.HasValue ? ", \"" + extra.Value.Column + "\"" : string.Empty)})
+                                 VALUES (@model, @name, 1, 1, 0, 0, 1, @guid, now() at time zone 'utc', @user{(extra.HasValue ? ", " + extra.Value.Value.ToString(CultureInfo.InvariantCulture) : string.Empty)})
+                                 """, ("model", model), ("name", name), ("guid", Guid.NewGuid()),
+                ("user", DatabaseFixture.Prefix));
         }
 
         private async Task<Guid> ArchiveAsync(int model, int i, string json)
@@ -341,13 +361,16 @@ namespace Jube.Test.Migrations
         private async Task SeedIndexesAsync()
         {
             await ExecuteAsync("DROP INDEX IF EXISTS \"IX_ArchiveKey_Key_KeyValueFloat\"");
-            await ExecuteAsync("CREATE INDEX \"IX_ArchiveKey_Key_KeyValueFloat\" ON \"ArchiveKey\" (\"Key\", \"KeyValueFloat\") INCLUDE (\"EntityAnalysisModelInstanceEntryGuid\")");
+            await ExecuteAsync(
+                "CREATE INDEX \"IX_ArchiveKey_Key_KeyValueFloat\" ON \"ArchiveKey\" (\"Key\", \"KeyValueFloat\") INCLUDE (\"EntityAnalysisModelInstanceEntryGuid\")");
             await ExecuteAsync("DROP INDEX IF EXISTS \"IX_ArchiveKey_Entry_Request\"");
-            await ExecuteAsync("CREATE INDEX \"IX_ArchiveKey_Entry_Request\" ON \"ArchiveKey\" (\"EntityAnalysisModelInstanceEntryGuid\", \"Key\") WHERE \"ProcessingTypeId\" = 1");
+            await ExecuteAsync(
+                "CREATE INDEX \"IX_ArchiveKey_Entry_Request\" ON \"ArchiveKey\" (\"EntityAnalysisModelInstanceEntryGuid\", \"Key\") WHERE \"ProcessingTypeId\" = 1");
 
             foreach (var (name, index) in new[] { (UnflaggedName, UnflaggedIndex), (OrphanName, OrphanIndex) })
             {
-                await ExecuteAsync($"CREATE INDEX \"{index}\" ON \"Archive\" (\"EntityAnalysisModelId\", ((\"Json\" -> 'payload') ->> '{name}'), \"Id\")");
+                await ExecuteAsync(
+                    $"CREATE INDEX \"{index}\" ON \"Archive\" (\"EntityAnalysisModelId\", ((\"Json\" -> 'payload') ->> '{name}'), \"Id\")");
             }
         }
     }

@@ -17,7 +17,8 @@ namespace Jube.Dto.Options
 
     public enum DatasourceTheme
     {
-        [Description("Follow the page theme through the stylesheet")] Auto = 1,
+        [Description("Follow the page theme through the stylesheet")]
+        Auto = 1,
         [Description("Light palette")] Light = 2,
         [Description("Dark palette")] Dark = 3
     }

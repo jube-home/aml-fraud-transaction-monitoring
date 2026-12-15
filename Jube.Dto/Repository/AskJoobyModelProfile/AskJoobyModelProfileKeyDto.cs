@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.ComponentModel;
 using MessagePack;
 
@@ -25,7 +24,8 @@ namespace Jube.Dto.Repository.AskJoobyModelProfile
     [MessagePackObject]
     public class AskJoobyModelProfileKeyDto
     {
-        [Description("The key for the endpoint of the profile. Required, up to 500 characters, no whitespace. It is stored encrypted and is never returned.")]
+        [Description(
+            "The key for the endpoint of the profile. Required, up to 500 characters, no whitespace. It is stored encrypted and is never returned.")]
         [Key(0)]
         public string? ApiKey { get; set; }
     }

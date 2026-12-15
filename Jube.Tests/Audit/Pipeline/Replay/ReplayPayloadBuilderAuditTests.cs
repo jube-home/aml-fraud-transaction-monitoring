@@ -31,11 +31,16 @@ namespace Jube.Test.Audit.Pipeline.Replay
         private static ReplayPayloadBuilder Builder()
         {
             var snapshot = new EntityAnalysisModel().Snapshot;
-            snapshot.EntityAnalysisModelRequestXPaths.Add(new EntityAnalysisModelRequestXPath { Name = "Amount", DataTypeId = 3 });
-            snapshot.EntityAnalysisModelRequestXPaths.Add(new EntityAnalysisModelRequestXPath { Name = "Count", DataTypeId = 2 });
-            snapshot.EntityAnalysisModelRequestXPaths.Add(new EntityAnalysisModelRequestXPath { Name = "When", DataTypeId = 4 });
-            snapshot.EntityAnalysisModelRequestXPaths.Add(new EntityAnalysisModelRequestXPath { Name = "Flag", DataTypeId = 5 });
-            snapshot.EntityAnalysisModelRequestXPaths.Add(new EntityAnalysisModelRequestXPath { Name = "Name", DataTypeId = 1 });
+            snapshot.EntityAnalysisModelRequestXPaths.Add(new EntityAnalysisModelRequestXPath
+                { Name = "Amount", DataTypeId = 3 });
+            snapshot.EntityAnalysisModelRequestXPaths.Add(new EntityAnalysisModelRequestXPath
+                { Name = "Count", DataTypeId = 2 });
+            snapshot.EntityAnalysisModelRequestXPaths.Add(new EntityAnalysisModelRequestXPath
+                { Name = "When", DataTypeId = 4 });
+            snapshot.EntityAnalysisModelRequestXPaths.Add(new EntityAnalysisModelRequestXPath
+                { Name = "Flag", DataTypeId = 5 });
+            snapshot.EntityAnalysisModelRequestXPaths.Add(new EntityAnalysisModelRequestXPath
+                { Name = "Name", DataTypeId = 1 });
             snapshot.EntityAnalysisModelInlineFunctions.Add(new EntityAnalysisModelInlineFunction { Name = "Derived" });
 
             return new ReplayPayloadBuilder(snapshot, new References { ReferenceDateName = "TxnDateTime" });

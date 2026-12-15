@@ -105,10 +105,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
   </data>
-  <data name="XPathInvalid" xml:space="preserve">
+    <data name="XPathInvalid" xml:space="preserve">
     <value>पथ मान्य XPath अभिव्यक्ति नहीं है।</value>
   </data>
-  <data name="JsonPathInvalid" xml:space="preserve">
+    <data name="JsonPathInvalid" xml:space="preserve">
     <value>पथ मान्य JSONPath अभिव्यक्ति नहीं है।</value>
   </data>
 </root>

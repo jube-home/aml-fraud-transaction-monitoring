@@ -15,12 +15,12 @@
 import DataGrid from '../DataGrid.vue'
 import DataGridUnsavedDraft from './DataGridUnsavedDraft.vue'
 
-const columns = [{ field: 'name', title: 'Name' }]
+const columns = [{field: 'name', title: 'Name'}]
 const rows = [
-  { id: 1, name: 'one' },
-  { id: 2, name: 'two' },
+  {id: 1, name: 'one'},
+  {id: 2, name: 'two'},
 ]
-const labels = { expand: 'Expand', collapse: 'Collapse', reset: 'Reset' }
+const labels = {expand: 'Expand', collapse: 'Collapse', reset: 'Reset'}
 const pager = {
   navigation: 'Pages',
   summary: () => '',
@@ -46,7 +46,7 @@ const pager = {
     :expand-labels="labels"
   >
     <template #summary>
-      <DataGridUnsavedDraft />
+      <DataGridUnsavedDraft/>
     </template>
   </DataGrid>
 </template>

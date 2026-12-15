@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, toRef, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { GitCompareArrows, History, Play, TriangleAlert } from 'lucide-vue-next'
+import {computed, toRef, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {GitCompareArrows, History, Play, TriangleAlert} from 'lucide-vue-next'
 import DataGrid from '../components/DataGrid.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
-import { useFormat } from '../composables/useFormat'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { directionFor } from '../i18n'
-import { comparable, replayApi, replayKey } from './replayApi'
-import { replayColumns } from './replayListGrid'
-import { useBeatContext } from '../story/beatContext'
+import {useFormat} from '../composables/useFormat'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {directionFor} from '../i18n'
+import {comparable, replayApi, replayKey} from './replayApi'
+import {replayColumns} from './replayListGrid'
+import {useBeatContext} from '../story/beatContext'
 
 const emit = defineEmits<{
   open: [guid: string]
@@ -34,7 +34,7 @@ const emit = defineEmits<{
   shown: [count: number]
 }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const format = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
@@ -75,7 +75,7 @@ watch(
   (count) => {
     if (count !== undefined) emit('shown', count)
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 function compare(): void {
@@ -86,10 +86,10 @@ function compare(): void {
 <template>
   <PanelCard :level="2" :flush="rows.length > 0">
     <template #icon>
-      <History class="size-4" />
+      <History class="size-4"/>
     </template>
     <template #actions>
-      <FieldHelp :label="t('replay.title')" :text="t('replay.hint')" />
+      <FieldHelp :label="t('replay.title')" :text="t('replay.hint')"/>
       <span class="badge badge-primary badge-sm font-mono tabular-nums">{{ rows.length }}</span>
       <button
         v-if="rows.length > 0"
@@ -99,7 +99,7 @@ function compare(): void {
         data-testid="replay-compare"
         @click="compare"
       >
-        <GitCompareArrows class="size-4" aria-hidden="true" />
+        <GitCompareArrows class="size-4" aria-hidden="true"/>
         {{ t('replay.compare') }}
       </button>
       <button
@@ -109,13 +109,13 @@ function compare(): void {
         data-testid="replay-new"
         @click="emit('start')"
       >
-        <Play class="size-4" aria-hidden="true" />
+        <Play class="size-4" aria-hidden="true"/>
         {{ t('replay.start') }}
       </button>
     </template>
 
     <div v-if="replays.isError.value" key="failed" role="alert" class="alert alert-error">
-      <TriangleAlert class="size-5" aria-hidden="true" />
+      <TriangleAlert class="size-5" aria-hidden="true"/>
       <span>{{ t('replay.failed') }}</span>
     </div>
     <div

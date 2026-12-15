@@ -31,10 +31,12 @@ namespace Jube.Rag.Chunking
             var files = SourceFileScanner.FindSourceFiles(rootDirectory, options, cancellationToken);
             var links = options.Links;
 
-            var perFile = new (List<RenderedChunk> Chunks, string? Warning, string? NulWarning, bool Skipped)[files.Count];
+            var perFile =
+                new (List<RenderedChunk> Chunks, string? Warning, string? NulWarning, bool Skipped)[files.Count];
 
             Parallel.For(0, files.Count,
-                new ParallelOptions { CancellationToken = cancellationToken, MaxDegreeOfParallelism = options.MaxParallelism },
+                new ParallelOptions
+                    { CancellationToken = cancellationToken, MaxDegreeOfParallelism = options.MaxParallelism },
                 index => perFile[index] = ExtractFile(rootDirectory, files[index], links, options));
 
             var chunks = new List<RenderedChunk>();
@@ -108,7 +110,7 @@ namespace Jube.Rag.Chunking
                 extracted = InfrastructureChunker.Chunk(relativePath, text, links, isReferenceCluster);
             }
 
-            return ([..extracted], null, nulWarning, false);
+            return ([.. extracted], null, nulWarning, false);
         }
 
         private static IEnumerable<RenderedChunk> ExtractCodeChunks(string filePath, string relativePath, string text,
@@ -136,7 +138,9 @@ namespace Jube.Rag.Chunking
             var docChunks = MarkdownChunker.Chunk(relativePath, text, links, caveat);
             var category = isReferenceCluster
                 ? ChunkCategory.Infrastructure
-                : IsSchemaPage(relativePath, options) ? ChunkCategory.Schema : ChunkCategory.Infer("Doc");
+                : IsSchemaPage(relativePath, options)
+                    ? ChunkCategory.Schema
+                    : ChunkCategory.Infer("Doc");
 
             return docChunks.Select(c => new RenderedChunk(
                 relativePath, isReferenceCluster ? "Infrastructure" : "Doc", category, c.Breadcrumb, c.Kind, c.Name,

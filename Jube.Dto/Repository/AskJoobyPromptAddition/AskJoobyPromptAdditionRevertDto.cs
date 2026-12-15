@@ -32,7 +32,8 @@ namespace Jube.Dto.Repository.AskJoobyPromptAddition
         [Key(1)]
         public string? ChangeNote { get; set; }
 
-        [Description("The version the editor saw. When another change has been made since, the revert is refused. Optional.")]
+        [Description(
+            "The version the editor saw. When another change has been made since, the revert is refused. Optional.")]
         [Key(2)]
         public int? ExpectedVersion { get; set; }
     }

@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Decides broken when the condition, any Boolean expression, is true; otherwise continues.")]
         public static Flow<T> BreakWhen<T>(this Flow<T> flow,
-            [Description("Any Boolean expression; the step fires when it is true.")] bool condition)
+            [Description("Any Boolean expression; the step fires when it is true.")]
+            bool condition)
         {
             return flow.Apply(FlowKind.Break, condition);
         }

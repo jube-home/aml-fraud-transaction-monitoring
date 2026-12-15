@@ -21,7 +21,8 @@ namespace Jube.Migrations.Announcements
     public abstract class AnnouncedMigration : Migration
     {
         private static readonly Regex wordBoundary =
-            new("(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", RegexOptions.Compiled, System.TimeSpan.FromSeconds(1));
+            new("(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", RegexOptions.Compiled,
+                System.TimeSpan.FromSeconds(1));
 
         private static readonly System.TimeSpan progressInterval = System.TimeSpan.FromSeconds(10);
 

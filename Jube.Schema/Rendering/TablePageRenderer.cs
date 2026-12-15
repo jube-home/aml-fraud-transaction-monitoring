@@ -103,13 +103,15 @@ namespace Jube.Schema.Rendering
             body.Append(MarkdownText.Fence("sql", block.Sql)).Append("\n\n");
         }
 
-        private static void Relationships(StringBuilder body, string name, IReadOnlyList<SchemaRelationship> relationships,
+        private static void Relationships(StringBuilder body, string name,
+            IReadOnlyList<SchemaRelationship> relationships,
             RelationshipGraph graph)
         {
             body.Append($"## {N(name)} relationships\n\n");
 
             var outgoing = relationships.Where(r => r.DirectionKnown && r.ChildTable == name).ToList();
-            var incoming = relationships.Where(r => r.DirectionKnown && r.ParentTable == name && r.ChildTable != name).ToList();
+            var incoming = relationships.Where(r => r.DirectionKnown && r.ParentTable == name && r.ChildTable != name)
+                .ToList();
             var unknown = relationships.Where(r => !r.DirectionKnown).ToList();
 
             switch (outgoing.Count)
@@ -119,21 +121,25 @@ namespace Jube.Schema.Rendering
                     break;
                 case > 0:
                     body.Append($"The {N(name)} table joins to these tables:\n\n");
-                    body.Append(MarkdownText.Fence("text", string.Join("\n", outgoing.Select(r => Line(r, graph.Denied))))).Append("\n\n");
+                    body.Append(MarkdownText.Fence("text",
+                        string.Join("\n", outgoing.Select(r => Line(r, graph.Denied))))).Append("\n\n");
                     break;
             }
 
             if (incoming.Count > 0)
             {
                 body.Append($"These tables join to the {N(name)} table:\n\n");
-                body.Append(MarkdownText.Fence("text", string.Join("\n", incoming.Select(r => Line(r, graph.Denied))))).Append("\n\n");
+                body.Append(MarkdownText.Fence("text", string.Join("\n", incoming.Select(r => Line(r, graph.Denied)))))
+                    .Append("\n\n");
             }
 
             if (unknown.Count > 0)
             {
-                body.Append($"The {N(name)} table is also joined to these tables, but the keys do not show which table " +
-                            "holds the reference, so no cardinality is stated:\n\n");
-                body.Append(MarkdownText.Fence("text", string.Join("\n", unknown.Select(r => Line(r, graph.Denied))))).Append("\n\n");
+                body.Append(
+                    $"The {N(name)} table is also joined to these tables, but the keys do not show which table " +
+                    "holds the reference, so no cardinality is stated:\n\n");
+                body.Append(MarkdownText.Fence("text", string.Join("\n", unknown.Select(r => Line(r, graph.Denied)))))
+                    .Append("\n\n");
             }
 
             body.Append(TableDiagramRenderer.Render(name, graph));

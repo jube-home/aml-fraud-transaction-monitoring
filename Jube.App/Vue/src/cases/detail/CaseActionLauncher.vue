@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  -->
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import type { CaseActionArgs, CaseActionId } from './caseActionTypes'
+import {computed} from 'vue'
+import type {CaseActionArgs, CaseActionId} from './caseActionTypes'
 import DecideTile from './DecideTile.vue'
-import { injectCaseActionsWhenProvided } from './useCaseActions'
+import {injectCaseActionsWhenProvided} from './useCaseActions'
 
 const props = withDefaults(
   defineProps<{
@@ -23,7 +23,7 @@ const props = withDefaults(
     density?: 'tile' | 'button'
     place?: string
   }>(),
-  { args: undefined, density: 'tile', place: 'canvas' },
+  {args: undefined, density: 'tile', place: 'canvas'},
 )
 
 const actions = injectCaseActionsWhenProvided()
@@ -74,14 +74,14 @@ function launch(): void {
         :data-testid="`case-launch-${descriptor.id}-${place}`"
         @click="launch()"
       >
-        <component :is="descriptor.icon" v-if="descriptor.icon" class="size-4" aria-hidden="true" />
+        <component :is="descriptor.icon" v-if="descriptor.icon" class="size-4" aria-hidden="true"/>
         {{ descriptor.label }}
         <span
           v-if="descriptor.badge"
           key="badge"
           class="badge badge-sm badge-warning"
           :data-testid="`case-launch-${descriptor.id}-${place}-badge`"
-          >{{ descriptor.badge }}</span
+        >{{ descriptor.badge }}</span
         >
       </button>
     </div>

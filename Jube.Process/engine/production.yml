@@ -3,8 +3,8 @@ fluxnova.bpm:
     id: jubesvc
     password: ${SVC_PASSWORD}
   webapp:
-    csrf: {enable-same-site-cookie: true, same-site-cookie-option: STRICT}
-    header-security: {hsts-disabled: false}
+    csrf: { enable-same-site-cookie: true, same-site-cookie-option: STRICT }
+    header-security: { hsts-disabled: false }
   authorization.enabled: true
   generic-properties.properties:
     deserialization-type-validation-enabled: true
@@ -17,6 +17,6 @@ fluxnova.bpm:
     deployment.deploy-changed-only: true
 server:
   port: 8080
-  servlet.session.cookie: {secure: true, http-only: true}
+  servlet.session.cookie: { secure: true, http-only: true }
 logging.level.root: INFO
 spring.web.resources.static-locations: NULL

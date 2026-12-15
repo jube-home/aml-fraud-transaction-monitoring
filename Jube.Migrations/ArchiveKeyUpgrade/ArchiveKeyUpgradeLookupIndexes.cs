@@ -25,7 +25,7 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
         public const string LiveRowsSuffix = "_Partial";
 
         public static IReadOnlyList<string> Statements =>
-            [..indexes.Select(i => CreateSql(i.Name + LiveRowsSuffix, i.Definition))];
+            [.. indexes.Select(i => CreateSql(i.Name + LiveRowsSuffix, i.Definition))];
 
         private static readonly (string Name, string Definition)[] indexes =
         [
@@ -45,11 +45,11 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
         ];
 
         private const string StateSql = """
-            SELECT i.indisvalid AND i.indisready AS "Usable",
-                   pg_get_indexdef(i.indexrelid) LIKE '%WHERE ("Deleted" = 0)' AS "Partial"
-            FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
-            WHERE c.relname = @name AND c.relnamespace = current_schema()::regnamespace
-            """;
+                                        SELECT i.indisvalid AND i.indisready AS "Usable",
+                                               pg_get_indexdef(i.indexrelid) LIKE '%WHERE ("Deleted" = 0)' AS "Partial"
+                                        FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+                                        WHERE c.relname = @name AND c.relnamespace = current_schema()::regnamespace
+                                        """;
 
         public async Task RunAsync()
         {

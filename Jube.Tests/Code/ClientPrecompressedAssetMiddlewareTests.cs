@@ -118,7 +118,8 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
     private static byte[] Decode(byte[] bytes, string encoding)
     {
         using var input = new MemoryStream(bytes);
-        using Stream decoder = encoding == "br" ? new BrotliStream(input, CompressionMode.Decompress)
+        using Stream decoder = encoding == "br"
+            ? new BrotliStream(input, CompressionMode.Decompress)
             : new GZipStream(input, CompressionMode.Decompress);
         using var output = new MemoryStream();
 
@@ -145,7 +146,8 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
             response.Content.Headers.ContentEncoding.Should().Equal(expected);
             response.Content.Headers.ContentType!.MediaType.Should().Be("text/javascript");
             response.Content.Headers.ContentLength.Should().Be((await response.Content.ReadAsByteArrayAsync()).Length);
-            Encoding.UTF8.GetString(Decode(await response.Content.ReadAsByteArrayAsync(), expected)).Should().Be(script);
+            Encoding.UTF8.GetString(Decode(await response.Content.ReadAsByteArrayAsync(), expected)).Should()
+                .Be(script);
         }
     }
 
@@ -251,7 +253,8 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
             var first = await GetAsync(client, Bundle, "br");
             var tag = first.Headers.ETag!.ToString();
 
-            var second = await GetAsync(client, Bundle, "br", r => r.Headers.TryAddWithoutValidation("If-None-Match", tag));
+            var second = await GetAsync(client, Bundle, "br",
+                r => r.Headers.TryAddWithoutValidation("If-None-Match", tag));
 
             second.StatusCode.Should().Be(HttpStatusCode.NotModified);
             (await second.Content.ReadAsByteArrayAsync()).Should().BeEmpty();
@@ -269,7 +272,8 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
         {
             var gzTag = (await GetAsync(client, Bundle, "gzip")).Headers.ETag!.ToString();
 
-            var response = await GetAsync(client, Bundle, "br", r => r.Headers.TryAddWithoutValidation("If-None-Match", gzTag));
+            var response = await GetAsync(client, Bundle, "br",
+                r => r.Headers.TryAddWithoutValidation("If-None-Match", gzTag));
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
         }
@@ -285,7 +289,8 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
             var first = await GetAsync(client, Bundle, "gzip");
             var modified = first.Content.Headers.LastModified!.Value.ToString("R");
 
-            var second = await GetAsync(client, Bundle, "gzip", r => r.Headers.TryAddWithoutValidation("If-Modified-Since", modified));
+            var second = await GetAsync(client, Bundle, "gzip",
+                r => r.Headers.TryAddWithoutValidation("If-Modified-Since", modified));
 
             second.StatusCode.Should().Be(HttpStatusCode.NotModified);
         }
@@ -313,7 +318,8 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
 
         await using (app)
         {
-            var response = await GetAsync(client, Bundle, "br", r => r.Headers.TryAddWithoutValidation("Range", "bytes=0-9"));
+            var response = await GetAsync(client, Bundle, "br",
+                r => r.Headers.TryAddWithoutValidation("Range", "bytes=0-9"));
 
             response.StatusCode.Should().Be(HttpStatusCode.PartialContent);
             response.Content.Headers.ContentEncoding.Should().BeEmpty();

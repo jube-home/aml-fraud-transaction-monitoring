@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
 import FormPicker from './FormPicker.vue'
 import FormVariablesEditor from './FormVariablesEditor.vue'
-import type { ProcessCaseForm } from '../processApi'
+import type {ProcessCaseForm} from '../processApi'
 import {
   readProcessProperties,
   writeProcessProperties,
@@ -40,7 +40,7 @@ const props = defineProps<{
   forms?: ProcessCaseForm[]
 }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const stored = computed(() => {
   void props.revision

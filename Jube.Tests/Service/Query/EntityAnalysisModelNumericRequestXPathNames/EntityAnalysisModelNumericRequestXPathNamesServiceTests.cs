@@ -272,7 +272,8 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelNumericRequestXPathNames
         [Fact]
         public void CatalogueRegistersTheOperation()
         {
-            ServiceToolCatalogue.All.Select(tool => tool.Name).Should().Contain("EntityAnalysisModelNumericRequestXPathNamesGet");
+            ServiceToolCatalogue.All.Select(tool => tool.Name).Should()
+                .Contain("EntityAnalysisModelNumericRequestXPathNamesGet");
         }
     }
 }

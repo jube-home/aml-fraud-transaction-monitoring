@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { onInteractive, stepCursor } from '../rowCursor'
+import {describe, expect, it} from 'vitest'
+import {onInteractive, stepCursor} from '../rowCursor'
 
 describe('stepCursor', () => {
   it('starts on the first row from nothing, whichever way it is asked to move', () => {

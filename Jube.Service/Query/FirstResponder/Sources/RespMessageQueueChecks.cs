@@ -50,30 +50,31 @@ namespace Jube.Service.Query.FirstResponder.Sources
                                 "\"DeadLettered\"")
                         ]),
                     [
-                    new FirstResponderCheckBinding(
-                        new FirstResponderCheck(Depth, FirstResponderFamily.Queues, FirstResponderSeverity.Alert,
-                            FirstResponderComparison.AtOrAbove, 10000, "count",
-                            "A message queue is deep",
-                            "The number of messages a queue of a tenant and model held at its last sample in the window. Work in it is waiting longer than usual."),
-                        m => m.Of("depth")),
-                    new FirstResponderCheckBinding(
-                        new FirstResponderCheck(Requeued, FirstResponderFamily.Queues, FirstResponderSeverity.Alert,
-                            FirstResponderComparison.Above, 0, "count",
-                            "Messages were returned to their queue",
-                            "The number of messages the nodes returned to the head of a queue in the window after a failure. They are tried again until they succeed."),
-                        m => m.Of("requeued")),
-                    new FirstResponderCheckBinding(
-                        new FirstResponderCheck(DeadLettered, FirstResponderFamily.Queues, FirstResponderSeverity.Alert,
-                            FirstResponderComparison.Above, 0, "count",
-                            "Messages were dead lettered",
-                            "The number of messages of a queue written to the dead letter table in the window. They are not processed until an operator replays them."),
-                        m => m.Of("deadLettered")),
-                    new FirstResponderCheckBinding(
-                        new FirstResponderCheck(Stalled, FirstResponderFamily.Queues, FirstResponderSeverity.Alert,
-                            FirstResponderComparison.Above, 0, "count",
-                            "A message queue is not draining",
-                            "The number of messages a queue held at its last sample in the window where no node processed any of its messages in the whole window."),
-                        m => m.Of("processed") is 0 ? m.Of("depth") : null)
+                        new FirstResponderCheckBinding(
+                            new FirstResponderCheck(Depth, FirstResponderFamily.Queues, FirstResponderSeverity.Alert,
+                                FirstResponderComparison.AtOrAbove, 10000, "count",
+                                "A message queue is deep",
+                                "The number of messages a queue of a tenant and model held at its last sample in the window. Work in it is waiting longer than usual."),
+                            m => m.Of("depth")),
+                        new FirstResponderCheckBinding(
+                            new FirstResponderCheck(Requeued, FirstResponderFamily.Queues, FirstResponderSeverity.Alert,
+                                FirstResponderComparison.Above, 0, "count",
+                                "Messages were returned to their queue",
+                                "The number of messages the nodes returned to the head of a queue in the window after a failure. They are tried again until they succeed."),
+                            m => m.Of("requeued")),
+                        new FirstResponderCheckBinding(
+                            new FirstResponderCheck(DeadLettered, FirstResponderFamily.Queues,
+                                FirstResponderSeverity.Alert,
+                                FirstResponderComparison.Above, 0, "count",
+                                "Messages were dead lettered",
+                                "The number of messages of a queue written to the dead letter table in the window. They are not processed until an operator replays them."),
+                            m => m.Of("deadLettered")),
+                        new FirstResponderCheckBinding(
+                            new FirstResponderCheck(Stalled, FirstResponderFamily.Queues, FirstResponderSeverity.Alert,
+                                FirstResponderComparison.Above, 0, "count",
+                                "A message queue is not draining",
+                                "The number of messages a queue held at its last sample in the window where no node processed any of its messages in the whole window."),
+                            m => m.Of("processed") is 0 ? m.Of("depth") : null)
                     ])
             ], false);
         }

@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { FileText } from 'lucide-vue-next'
-import { describeApiError } from '../../api/problems'
-import { queryKeys } from '../../api/queryKeys'
-import { meQueryOptions } from '../../auth/me'
+import {computed, reactive, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {FileText} from 'lucide-vue-next'
+import {describeApiError} from '../../api/problems'
+import {queryKeys} from '../../api/queryKeys'
+import {meQueryOptions} from '../../auth/me'
 import ApprovalDecisionCard, {
   type DecisionCardAction,
 } from '../../components/ApprovalDecisionCard.vue'
 import PanelCard from '../../components/PanelCard.vue'
-import { useToasts } from '../../stores/toasts'
-import { caseSubtitle } from './caseSubtitle'
+import {useToasts} from '../../stores/toasts'
+import {caseSubtitle} from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
 import {
   isEditable,
@@ -39,8 +39,8 @@ import {
   reportState,
   type CaseReport,
 } from './reportsApi'
-import { refusalText } from './refusalText'
-import type { CaseDetail } from './types'
+import {refusalText} from './refusalText'
+import type {CaseDetail} from './types'
 
 const props = defineProps<{
   open: boolean
@@ -52,7 +52,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -166,7 +166,7 @@ const subtitle = computed(() =>
 const stateKeys = [1, 2, 3, 4, 5, 6, 7, 8]
 
 function refresh(): void {
-  void client.invalidateQueries({ queryKey: queryKeys.service('CaseReport') })
+  void client.invalidateQueries({queryKey: queryKeys.service('CaseReport')})
 }
 
 function refused(error: unknown): void {
@@ -180,7 +180,8 @@ function refused(error: unknown): void {
 
 const step = ref<(() => Promise<CaseReport>) | null>(null)
 const closesOnSuccess = ref(false)
-let settleDraft: (report: CaseReport) => void = () => {}
+let settleDraft: (report: CaseReport) => void = () => {
+}
 
 const stepper = useMutation({
   mutationFn: () => (step.value ? step.value() : Promise.reject(new Error('none'))),
@@ -213,7 +214,8 @@ const start = useMutation({
 function go(
   work: () => Promise<CaseReport>,
   closes = false,
-  settle: (report: CaseReport) => void = () => {},
+  settle: (report: CaseReport) => void = () => {
+  },
 ): void {
   settleDraft = settle
   step.value = work
@@ -330,13 +332,14 @@ function withdraw(report: CaseReport): void {
       <div class="flex min-w-0 flex-col gap-2">
         <div class="flex flex-wrap items-center gap-2 text-sm">
           <span class="badge badge-sm" :data-testid="`case-report-state-${report.guid}`">{{
-            stateKeys.includes(report.stateId)
-              ? t(`caseDetail.reports.states.${report.stateId}`)
-              : ''
-          }}</span>
+              stateKeys.includes(report.stateId)
+                ? t(`caseDetail.reports.states.${report.stateId}`)
+                : ''
+            }}</span>
           <bdi v-if="report.fiuReference" class="text-base-content/70">{{
-            report.fiuReference
-          }}</bdi>
+              report.fiuReference
+            }}
+          </bdi>
         </div>
 
         <div
@@ -477,7 +480,7 @@ function withdraw(report: CaseReport): void {
             :href="reportsApi.downloadUrl(report.guid)"
             download
             :data-testid="`case-report-download-${report.guid}`"
-            >{{ t('caseDetail.reports.download') }}</a
+          >{{ t('caseDetail.reports.download') }}</a
           >
           <button
             v-if="report.stateId === reportState.rejected && canFile"

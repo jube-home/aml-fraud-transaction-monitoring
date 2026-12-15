@@ -22,7 +22,11 @@ namespace Jube.Test.Schema.PocoSchema.Probe
     [Table(Schema = ProbeDatabase.Schema, Name = "Probe")]
     public class ProbeNullability
     {
-        [Column] [PrimaryKey] [Identity] [NotNull] public int Id { get; set; }
+        [Column]
+        [PrimaryKey]
+        [Identity]
+        [NotNull]
+        public int Id { get; set; }
 
         [Column] [NotNull] public string Name { get; set; }
 
@@ -36,6 +40,9 @@ namespace Jube.Test.Schema.PocoSchema.Probe
 
         [Column] [Nullable] public short Flag { get; set; }
 
-        [Column] [DataType(DataType.BinaryJson)] [NotNull] public string Payload { get; set; }
+        [Column]
+        [DataType(DataType.BinaryJson)]
+        [NotNull]
+        public string Payload { get; set; }
     }
 }

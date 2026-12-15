@@ -25,7 +25,8 @@ namespace Jube.Dto.Query.ModelGovernance
     [MessagePackObject]
     public class ModelGovernanceInventoryRowDto
     {
-        [Description("1 Entity analysis model, 2 Exhaustive adaptation, 3 Advanced Analytics trained model, 4 HTTP Adaptation.")]
+        [Description(
+            "1 Entity analysis model, 2 Exhaustive adaptation, 3 Advanced Analytics trained model, 4 HTTP Adaptation.")]
         [Key(0)]
         public int KindId { get; set; }
 
@@ -53,7 +54,8 @@ namespace Jube.Dto.Query.ModelGovernance
         [Key(6)]
         public DateTime? NextReviewDate { get; set; }
 
-        [Description("1 Not recorded, 2 Current, 3 Due within 30 days, 4 Overdue, 5 Review triggered by significant drift.")]
+        [Description(
+            "1 Not recorded, 2 Current, 3 Due within 30 days, 4 Overdue, 5 Review triggered by significant drift.")]
         [Key(7)]
         public int ReviewStatusId { get; set; }
 
@@ -61,7 +63,8 @@ namespace Jube.Dto.Query.ModelGovernance
         [Key(8)]
         public Guid? ParentModelGuid { get; set; }
 
-        [Description("The worst status of the latest drift checks: 1 Stable, 2 Moderate, 3 Significant; empty when never checked.")]
+        [Description(
+            "The worst status of the latest drift checks: 1 Stable, 2 Moderate, 3 Significant; empty when never checked.")]
         [Key(9)]
         public int? DriftStatusId { get; set; }
 

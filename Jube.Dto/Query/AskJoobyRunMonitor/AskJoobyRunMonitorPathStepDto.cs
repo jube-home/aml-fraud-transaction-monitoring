@@ -44,9 +44,10 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(4)]
         public string? Check { get; set; }
 
-        [Description("The status of the step as an integer: 1 Delegated when a specialist was sent out for it, 2 NoEvidence " +
-                     "when none was, and when the plan carries a status the main agent recorded: 3 Pending, 4 InProgress, " +
-                     "5 Done, 6 Blocked, 7 Skipped, 8 Returned.")]
+        [Description(
+            "The status of the step as an integer: 1 Delegated when a specialist was sent out for it, 2 NoEvidence " +
+            "when none was, and when the plan carries a status the main agent recorded: 3 Pending, 4 InProgress, " +
+            "5 Done, 6 Blocked, 7 Skipped, 8 Returned.")]
         [Key(5)]
         public int StatusId { get; set; }
 

@@ -27,44 +27,55 @@ namespace Jube.Dto.RespSlowOperation
     [GridSearch(Label = "Command, client address or name contains")]
     [MessagePackObject]
     public sealed record RespSlowOperationDto(
-        [property: Key(0)] [property: Description("Server-assigned identifier of the row, most recent first when listed.")]
+        [property: Key(0)]
+        [property: Description("Server-assigned identifier of the row, most recent first when listed.")]
         [property: ListColumn(Hidden = true)]
         int Id,
-        [property: Key(1)] [property: Description("RESP's own monotonic SLOWLOG sequence id for this entry.")]
+        [property: Key(1)]
+        [property: Description("RESP's own monotonic SLOWLOG sequence id for this entry.")]
         [property: ListColumn(Hidden = true)]
         long RespSlowLogId,
-        [property: Key(2)] [property: Description("UTC timestamp the slow operation occurred, as reported by Resp.")]
+        [property: Key(2)]
+        [property: Description("UTC timestamp the slow operation occurred, as reported by Resp.")]
         [property: ListColumn(Order = 10)]
         [property: GridTimeRange]
         DateTime OccurredDate,
-        [property: Key(3)] [property: Description("How long the operation took to execute, in microseconds.")]
+        [property: Key(3)]
+        [property: Description("How long the operation took to execute, in microseconds.")]
         [property: ListColumn(Order = 20, Title = "Duration", Unit = "µs", Format = GridFormat.Integer)]
         long DurationMicroseconds,
-        [property: Key(4)] [property:
+        [property: Key(4)]
+        [property:
             Description(
                 "The command and its arguments, space-joined -- kept in full for detail; see CommandName/KeyName to group or filter without parsing this.")]
         [property: ListColumn(Order = 30)]
         string Command,
-        [property: Key(5)] [property:
+        [property: Key(5)]
+        [property:
             Description(
                 "The command verb (e.g. SET, HGETALL, EVAL), pulled out of Command -- group by this to see which command type is actually slow.")]
         [property: ListColumn(Hidden = true)]
         string CommandName,
-        [property: Key(6)] [property:
+        [property: Key(6)]
+        [property:
             Description(
                 "Best-effort key name, the argument after the command verb. Correct for most commands; not meaningful for multi-key or scripted commands (MSET, EVAL, and similar) -- check the full Command for those.")]
         [property: ListColumn(Hidden = true)]
         string KeyName,
-        [property: Key(7)] [property: Description("The address of the client that issued the command, if RESP reported one.")]
+        [property: Key(7)]
+        [property: Description("The address of the client that issued the command, if RESP reported one.")]
         [property: ListColumn(Order = 40)]
         string ClientAddress,
-        [property: Key(8)] [property: Description("The name of the client that issued the command, if one was set and RESP reported it.")]
+        [property: Key(8)]
+        [property: Description("The name of the client that issued the command, if one was set and RESP reported it.")]
         [property: ListColumn(Order = 50)]
         string ClientName,
-        [property: Key(9)] [property: Description("UTC timestamp this row was flushed to the database.")]
+        [property: Key(9)]
+        [property: Description("UTC timestamp this row was flushed to the database.")]
         [property: ListColumn(Order = 70, Title = "Flushed Date")]
         DateTime CreatedDate,
-        [property: Key(10)] [property: Description("Hostname of the node that flushed this row.")]
+        [property: Key(10)]
+        [property: Description("Hostname of the node that flushed this row.")]
         [property: ListColumn(Order = 60)]
         string Instance);
 }

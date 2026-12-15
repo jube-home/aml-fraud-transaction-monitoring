@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
 import StatCard from '../components/StatCard.vue'
-import { useFormat } from '../composables/useFormat'
-import type { GraphFindingsTab } from './address'
-import type { GraphCount } from './useGraphFindings'
-import { discoveryLimit } from './useGraphQueries'
+import {useFormat} from '../composables/useFormat'
+import type {GraphFindingsTab} from './address'
+import type {GraphCount} from './useGraphFindings'
+import {discoveryLimit} from './useGraphQueries'
 
 const props = defineProps<{
   toReview: GraphCount | null
@@ -30,12 +30,12 @@ const props = defineProps<{
 
 const emit = defineEmits<{ choose: [tab: GraphFindingsTab] }>()
 
-const { t } = useI18n()
-const { number } = useFormat()
+const {t} = useI18n()
+const {number} = useFormat()
 
 function text(count: GraphCount): string {
   return count.capped
-    ? t('graph.findings.capped', { count: number(count.count) })
+    ? t('graph.findings.capped', {count: number(count.count)})
     : number(count.count)
 }
 
@@ -50,9 +50,9 @@ const tiles = computed(() => [
   {
     tab: 'communities' as const,
     title: t('graph.findings.band.atRisk'),
-    count: props.atRisk ? { count: props.atRisk.count, capped: false } : null,
+    count: props.atRisk ? {count: props.atRisk.count, capped: false} : null,
     meaning: props.atRisk?.capped
-      ? t('graph.findings.band.atRiskMeaningCapped', { limit: number(discoveryLimit) })
+      ? t('graph.findings.band.atRiskMeaningCapped', {limit: number(discoveryLimit)})
       : t('graph.findings.band.atRiskMeaning'),
     action: t('graph.findings.band.atRiskAction'),
   },

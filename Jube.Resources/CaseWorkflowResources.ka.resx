@@ -126,10 +126,10 @@
     <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
     <value>გადაწყვეტის სამიზნე არ უნდა იყოს პირველი ნახვის ან მფლობელობის სამიზნეზე ხანმოკლე.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>აირჩიეთ შემოთავაზებული ერთეულებიდან ერთ-ერთი.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>შეიყვანეთ მთელი რიცხვი {0}-დან {1}-მდე.</value>
   </data>
 </root>

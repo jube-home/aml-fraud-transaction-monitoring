@@ -30,8 +30,13 @@ namespace Jube.Dto.Query.ExhaustiveSearchInstanceTrialInstanceVariable
         [Key(0)]
         public int Id { get; set; }
 
-        [Description("Name of the variable.")] [Key(1)] public string? Name { get; set; }
-        [Description("Mean of the variable.")] [Key(2)] public double Mean { get; set; }
+        [Description("Name of the variable.")]
+        [Key(1)]
+        public string? Name { get; set; }
+
+        [Description("Mean of the variable.")]
+        [Key(2)]
+        public double Mean { get; set; }
 
         [Description("Maximum of the variable.")]
         [Key(3)]

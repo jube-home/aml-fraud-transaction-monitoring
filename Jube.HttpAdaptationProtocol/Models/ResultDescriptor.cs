@@ -19,14 +19,12 @@
 namespace Jube.HttpAdaptationProtocol.Models
 {
     using MessagePack;
+
     [MessagePackObject]
     public sealed record ResultDescriptor
     {
-        [Key(0)]
-        public double? Threshold { get; init; }
-        [Key(1)]
-        public bool? Activated { get; init; }
-        [Key(2)]
-        public double? ExpectedPositiveRate { get; init; }
+        [Key(0)] public double? Threshold { get; init; }
+        [Key(1)] public bool? Activated { get; init; }
+        [Key(2)] public double? ExpectedPositiveRate { get; init; }
     }
 }

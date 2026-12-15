@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {
   installDialogStubs,
   mountWith,
   stubApi,
   type Harness,
 } from '../../cases/checklist/__tests__/support'
-import { clearCommands, openPalette, registerCommand } from '../commands'
-import { useToastStore } from '../../stores/toasts'
+import {clearCommands, openPalette, registerCommand} from '../commands'
+import {useToastStore} from '../../stores/toasts'
 import PaletteHarness from './PaletteHarness.vue'
-import { clearHotkeys, registerHotkey } from '../registry'
+import {clearHotkeys, registerHotkey} from '../registry'
 
 let harness: Harness | undefined
 let api: ReturnType<typeof stubApi> | undefined
@@ -41,10 +41,10 @@ beforeEach(() => {
       /^\/api\/UserPreference\/hotkeySlots$/,
       () =>
         stored === null
-          ? { status: 204 }
-          : { status: 200, body: { key: 'hotkeySlots', json: stored } },
+          ? {status: 204}
+          : {status: 200, body: {key: 'hotkeySlots', json: stored}},
     ],
-    ['GET', /^\/api\/UserPreference\/paletteRecents$/, () => ({ status: 204 })],
+    ['GET', /^\/api\/UserPreference\/paletteRecents$/, () => ({status: 204})],
     [
       'PUT',
       /^\/api\/UserPreference\/(hotkeySlots|paletteRecents)$/,
@@ -52,10 +52,10 @@ beforeEach(() => {
         const body = call.body as { json: string }
         const key = call.path.split('/').pop() as string
 
-        puts.push({ key, json: body.json })
+        puts.push({key, json: body.json})
         if (key === 'hotkeySlots') stored = body.json
 
-        return { status: 200, body: { key, json: body.json } }
+        return {status: 200, body: {key, json: body.json}}
       },
     ],
   ])
@@ -72,7 +72,7 @@ afterEach(() => {
 
 function press(key: string, init: KeyboardEventInit = {}): void {
   window.dispatchEvent(
-    new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }),
+    new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true, ...init}),
   )
 }
 
@@ -80,14 +80,14 @@ async function typeInto(text: string): Promise<void> {
   const input = harness!.byTestId('palette-input') as HTMLInputElement
 
   input.value = text
-  input.dispatchEvent(new Event('input', { bubbles: true }))
+  input.dispatchEvent(new Event('input', {bubbles: true}))
   await harness!.settle()
 }
 
 function key(target: string, name: string): void {
   harness!
     .byTestId(target)!
-    .dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }))
+    .dispatchEvent(new KeyboardEvent('keydown', {key: name, bubbles: true, cancelable: true}))
 }
 
 const options = (): string[] =>
@@ -97,7 +97,7 @@ const options = (): string[] =>
 
 describe('the command palette', () => {
   it('opens on control K even while typing in a field', async () => {
-    registerCommand({ id: 'a', title: 'Add a note', group: 'Decide', run: vi.fn() })
+    registerCommand({id: 'a', title: 'Add a note', group: 'Decide', run: vi.fn()})
     harness = await mountWith(PaletteHarness, {})
 
     const field = document.createElement('input')
@@ -119,7 +119,7 @@ describe('the command palette', () => {
   })
 
   it('lists the commands and every page shortcut, but not the two that open the help or the palette', async () => {
-    registerCommand({ id: 'decide.note', title: 'Add a note', group: 'Decide', run: vi.fn() })
+    registerCommand({id: 'decide.note', title: 'Add a note', group: 'Decide', run: vi.fn()})
     registerHotkey({
       id: 'case.next',
       spec: 'w',
@@ -143,7 +143,7 @@ describe('the command palette', () => {
     const note = vi.fn()
     const form = vi.fn()
 
-    registerCommand({ id: 'decide.note', title: 'Add a note', group: 'Decide', run: note })
+    registerCommand({id: 'decide.note', title: 'Add a note', group: 'Decide', run: note})
     registerCommand({
       id: 'decide.form',
       title: 'Open the form Alert intake',
@@ -170,8 +170,8 @@ describe('the command palette', () => {
   })
 
   it('puts what was run before at the top when the box is empty', async () => {
-    registerCommand({ id: 'a', title: 'Add a note', group: 'Decide', run: vi.fn() })
-    registerCommand({ id: 'b', title: 'Zebra', group: 'Decide', run: vi.fn() })
+    registerCommand({id: 'a', title: 'Add a note', group: 'Decide', run: vi.fn()})
+    registerCommand({id: 'b', title: 'Zebra', group: 'Decide', run: vi.fn()})
     localStorage.setItem('jube.palette.recent', JSON.stringify(['b']))
     harness = await mountWith(PaletteHarness, {})
     openPalette()
@@ -183,7 +183,7 @@ describe('the command palette', () => {
   it('says when nothing matches and runs nothing on Enter', async () => {
     const run = vi.fn()
 
-    registerCommand({ id: 'a', title: 'Add a note', group: 'Decide', run })
+    registerCommand({id: 'a', title: 'Add a note', group: 'Decide', run})
     harness = await mountWith(PaletteHarness, {})
     openPalette()
     await harness.settle()
@@ -214,7 +214,7 @@ describe('the command palette', () => {
 
 describe('quick slots', () => {
   it('pins the highlighted command to a slot with control shift and a digit and saves it to the account', async () => {
-    registerCommand({ id: 'decide.note', title: 'Add a note', group: 'Decide', run: vi.fn() })
+    registerCommand({id: 'decide.note', title: 'Add a note', group: 'Decide', run: vi.fn()})
     harness = await mountWith(PaletteHarness, {})
     openPalette()
     await harness.settle()
@@ -232,7 +232,7 @@ describe('quick slots', () => {
 
     expect(JSON.parse(puts.at(-1)!.json)).toEqual({
       version: 1,
-      slots: { '3': { id: 'decide.note', title: 'Add a note' } },
+      slots: {'3': {id: 'decide.note', title: 'Add a note'}},
     })
     expect(harness.byTestId('palette-option-decide.note')?.textContent).toContain('3')
   })
@@ -242,9 +242,9 @@ describe('quick slots', () => {
 
     stored = JSON.stringify({
       version: 1,
-      slots: { '2': { id: 'decide.macro.1', title: 'Run the macro X' } },
+      slots: {'2': {id: 'decide.macro.1', title: 'Run the macro X'}},
     })
-    registerCommand({ id: 'decide.macro.1', title: 'Run the macro X', group: 'Decide', run })
+    registerCommand({id: 'decide.macro.1', title: 'Run the macro X', group: 'Decide', run})
     harness = await mountWith(PaletteHarness, {})
 
     const field = document.createElement('input')
@@ -285,7 +285,7 @@ describe('quick slots', () => {
   it('says so when the pinned command is not available on this page', async () => {
     stored = JSON.stringify({
       version: 1,
-      slots: { '4': { id: 'decide.gone', title: 'Add a note' } },
+      slots: {'4': {id: 'decide.gone', title: 'Add a note'}},
     })
     harness = await mountWith(PaletteHarness, {})
 
@@ -311,9 +311,9 @@ describe('quick slots', () => {
   it('clears a pin with control shift zero', async () => {
     stored = JSON.stringify({
       version: 1,
-      slots: { '1': { id: 'decide.note', title: 'Add a note' } },
+      slots: {'1': {id: 'decide.note', title: 'Add a note'}},
     })
-    registerCommand({ id: 'decide.note', title: 'Add a note', group: 'Decide', run: vi.fn() })
+    registerCommand({id: 'decide.note', title: 'Add a note', group: 'Decide', run: vi.fn()})
     harness = await mountWith(PaletteHarness, {})
     openPalette()
     await harness.settle()
@@ -335,11 +335,11 @@ describe('quick slots', () => {
   it('lists the pinned commands in the shortcut sheet under their own heading', async () => {
     stored = JSON.stringify({
       version: 1,
-      slots: { '1': { id: 'decide.note', title: 'Add a note' } },
+      slots: {'1': {id: 'decide.note', title: 'Add a note'}},
     })
     harness = await mountWith(PaletteHarness, {})
     window.dispatchEvent(
-      new KeyboardEvent('keydown', { key: '?', shiftKey: true, bubbles: true, cancelable: true }),
+      new KeyboardEvent('keydown', {key: '?', shiftKey: true, bubbles: true, cancelable: true}),
     )
     await harness.settle()
 

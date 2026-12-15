@@ -140,7 +140,7 @@ namespace Jube.Test.AskJooby.Attachments
             var conversationId = await ConversationAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
             var pdf = AskJoobyAttachmentFixtures.OnePagePdf(AskJoobyAttachmentFixtures.Stream(
-                AskJoobyAttachmentFixtures.Ascii("BT /F1 10 Tf 10 700 Td (statement of account) Tj ET")),
+                    AskJoobyAttachmentFixtures.Ascii("BT /F1 10 Tf 10 700 Td (statement of account) Tj ET")),
                 "", AskJoobyAttachmentFixtures.Ascii("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"));
 
             var saved = await service.UploadAsync(conversationId, Upload("statement.pdf", pdf, "application/pdf"));

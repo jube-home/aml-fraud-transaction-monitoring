@@ -20,7 +20,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Jaro-Winkler similarity after sorting words, so word order does not matter.")]
         public static double TokenSortSimilarity(this string? @this,
-            [Description("The text the value is compared with.")] string? other)
+            [Description("The text the value is compared with.")]
+            string? other)
         {
             return FuzzyScorers.TokenSort(FuzzyNormaliser.Normalise(@this, FuzzyNormalisation.Default),
                 FuzzyNormaliser.Normalise(other, FuzzyNormalisation.Default));

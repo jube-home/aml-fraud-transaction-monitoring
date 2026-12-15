@@ -26,7 +26,8 @@ namespace Jube.Test.Service.Query.SeedQueries
     public sealed class GetSeedAnchorsQueryTests(DatabaseFixture fx)
     {
         [Fact]
-        public async Task ExecuteAsyncResolvesTheExampleModelItsWorkflowTheTenantAndTheAdministratorRoleByIdentityAsync()
+        public async Task
+            ExecuteAsyncResolvesTheExampleModelItsWorkflowTheTenantAndTheAdministratorRoleByIdentityAsync()
         {
             await using var dbContext = fx.GetDbContext();
 

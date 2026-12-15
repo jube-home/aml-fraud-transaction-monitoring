@@ -40,5 +40,5 @@ export function passwordRequest(
   userRegistryId: number,
   access: UserAccess,
 ): TemporaryPasswordRequest {
-  return { id: userRegistryId, wirePasswordHash: access.wirePasswordHash }
+  return {id: userRegistryId, wirePasswordHash: access.wirePasswordHash}
 }

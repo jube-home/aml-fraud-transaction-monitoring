@@ -53,7 +53,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void EveryDoBlockHasExactlyOneResolutionAndNoneIsPending()
         {
-            fx.Description.DoBlocks.Should().HaveCount(fx.OracledParsed.Statements.Count(s => s.Kind == StatementKind.DoBlock));
+            fx.Description.DoBlocks.Should()
+                .HaveCount(fx.OracledParsed.Statements.Count(s => s.Kind == StatementKind.DoBlock));
             fx.Description.PendingDoBlocks.Should().BeEmpty();
 
             fx.Description.DoBlocks.Select(b => (b.MigrationVersion, b.RecordedOrdinal, b.PositionInRecordedText))
@@ -78,7 +79,8 @@ namespace Jube.Test.Schema.Fold
             description.Relations.Length.Should().BeGreaterThan(380);
             description.Relations.Sum(r => r.Columns.Length).Should().BeGreaterThan(5000);
             description.Relations.Sum(r => r.Indexes.Length).Should().BeGreaterThan(1000);
-            description.Relations.Sum(r => r.Constraints.Count(c => c.Kind == ConstraintKind.ForeignKey)).Should().BeGreaterThan(250);
+            description.Relations.Sum(r => r.Constraints.Count(c => c.Kind == ConstraintKind.ForeignKey)).Should()
+                .BeGreaterThan(250);
             description.Relations.Count(r => r.Comment != null).Should().BeGreaterThan(100);
             description.Relations.Sum(r => r.Columns.Count(c => c.Comment != null)).Should().BeGreaterThan(1000);
             description.Extensions.Should().Contain(["pg_trgm", "vector"]);
@@ -98,12 +100,14 @@ namespace Jube.Test.Schema.Fold
 
                 foreach (var constraint in relation.Constraints.Where(c => c.Kind != ConstraintKind.ForeignKey || true))
                 {
-                    constraint.Columns.Should().OnlyContain(c => names.Contains(c), $"{relation.Name}.{constraint.Name}");
+                    constraint.Columns.Should()
+                        .OnlyContain(c => names.Contains(c), $"{relation.Name}.{constraint.Name}");
                 }
 
                 foreach (var index in relation.Indexes)
                 {
-                    index.ReferencedColumns.Should().OnlyContain(c => names.Contains(c), $"{relation.Name}.{index.Name}");
+                    index.ReferencedColumns.Should()
+                        .OnlyContain(c => names.Contains(c), $"{relation.Name}.{index.Name}");
                 }
 
                 relation.Indexes.Select(i => i.Name).Should().OnlyHaveUniqueItems(relation.Name);
@@ -123,7 +127,8 @@ namespace Jube.Test.Schema.Fold
         {
             var relations = Description().Relations.ToDictionary(r => (r.Schema, r.Name));
 
-            foreach (var key in Description().Relations.SelectMany(r => r.Constraints.Where(c => c.Kind == ConstraintKind.ForeignKey)
+            foreach (var key in Description().Relations.SelectMany(r => r.Constraints
+                         .Where(c => c.Kind == ConstraintKind.ForeignKey)
                          .Select(c => (r.Name, Key: c))))
             {
                 relations.Should().ContainKey((key.Key.ReferencedSchema!, key.Key.ReferencedTable!),
@@ -160,7 +165,8 @@ namespace Jube.Test.Schema.Fold
         }
 
         [Fact]
-        public void TheMigrationThatGuardsItsCreateWithAnExistenceCheckIsRecordedAndItsTableIsDescribedOnceTheGuardIsAnsweredFromTheFold()
+        public void
+            TheMigrationThatGuardsItsCreateWithAnExistenceCheckIsRecordedAndItsTableIsDescribedOnceTheGuardIsAnsweredFromTheFold()
         {
             var migration = fx.Oracled.Single(m => m.Version == 20260928065900);
 

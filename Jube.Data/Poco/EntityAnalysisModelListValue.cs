@@ -22,12 +22,15 @@ namespace Jube.Data.Poco
     [MessagePackObject]
     [TableComment("One value in a list, optionally expiring at DeleteExpiryDate.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelListValue")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelListValue_EntityAnalysisModelListId_Entit", ["EntityAnalysisModelListId"], "EntityAnalysisModelList", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelListValue_EntityAnalysisModelListId_Entit",
+        ["EntityAnalysisModelListId"], "EntityAnalysisModelList", ["Id"])]
     [ForeignKeyConstraint("FK_EntityAnalysisModelListValue_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
-    [TableIndex("IX_EntityAnalysisModelListValue_EntityAnalysisModelListId_Delet", ["EntityAnalysisModelListId", "Deleted"])]
+    [TableIndex("IX_EntityAnalysisModelListValue_EntityAnalysisModelListId_Delet",
+        ["EntityAnalysisModelListId", "Deleted"])]
     [TableIndex("IX_EntityAnalysisModelListValue_Guid", ["Guid"])]
     [TableIndex("IX_EntityAnalysisModelListValue_ImportId", ["ImportId"])]
-    [TableIndex("UX_EntityAnalysisModelListValue_Live", ["EntityAnalysisModelListId", "ListValue"], Unique = true, Predicate = "COALESCE(\"Deleted\", 0) = 0")]
+    [TableIndex("UX_EntityAnalysisModelListValue_Live", ["EntityAnalysisModelListId", "ListValue"], Unique = true,
+        Predicate = "COALESCE(\"Deleted\", 0) = 0")]
     public class EntityAnalysisModelListValue
     {
         [Column(Order = 1)]
@@ -66,7 +69,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(5)]
         public byte? Deleted { get; set; }
 

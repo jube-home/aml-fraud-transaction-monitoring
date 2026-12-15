@@ -111,13 +111,13 @@
     <data name="ModeStarting" xml:space="preserve">
     <value>Le mode 1 est le seul mode pour un processus qui démarre lorsque l'entité est utilisée.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>Choisissez l'une des unités proposées.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>Saisissez un nombre entier de {0} à {1}.</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>Le processus {0} est d'un type qui ne peut pas être utilisé ici.</value>
   </data>
 </root>

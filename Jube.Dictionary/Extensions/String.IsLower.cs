@@ -1,5 +1,6 @@
 // Adapted from Z.ExtensionMethods (https://github.com/zzzprojects/Z.ExtensionMethods), MIT License.
 // See NOTICE.md for full attribution.
+
 namespace Jube.Dictionary.Extensions
 {
     using Boolean = bool;
@@ -10,7 +11,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Checks if a character at a position is lowercase.")]
         public static Boolean IsLower(this String s,
-            [Description("The position of the character to evaluate.")] Int32 index)
+            [Description("The position of the character to evaluate.")]
+            Int32 index)
         {
             return char.IsLower(s, index);
         }

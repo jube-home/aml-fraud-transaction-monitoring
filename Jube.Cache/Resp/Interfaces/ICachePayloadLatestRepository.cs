@@ -24,11 +24,13 @@ namespace Jube.Cache.Resp.Interfaces
         Task UpsertAsync(int tenantRegistryId, Guid entityAnalysisModelGuid, DictionaryNoBoxing<int> payload,
             DateTime referenceDate, Guid entityAnalysisModelInstanceEntryGuid, string entryKey, string entryKeyValue);
 
-        Task<List<string>> GetDistinctKeysPreferReplicaAsync(int tenantRegistryId, Guid entityAnalysisModelGuid, string key,
+        Task<List<string>> GetDistinctKeysPreferReplicaAsync(int tenantRegistryId, Guid entityAnalysisModelGuid,
+            string key,
             DateTime dateFrom,
             DateTime dateTo);
 
-        Task<List<string>> GetDistinctKeysPreferReplicaAsync(int tenantRegistryId, Guid entityAnalysisModelGuid, string key,
+        Task<List<string>> GetDistinctKeysPreferReplicaAsync(int tenantRegistryId, Guid entityAnalysisModelGuid,
+            string key,
             DateTime dateBefore);
 
         Task<List<string>> GetDistinctKeysPreferReplicaAsync(int tenantRegistryId,

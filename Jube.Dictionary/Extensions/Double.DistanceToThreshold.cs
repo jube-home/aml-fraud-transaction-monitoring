@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("The gap between the value and the threshold in either direction.")]
         public static double DistanceToThreshold(this double @this,
-            [Description("The threshold the value is tested against.")] double threshold)
+            [Description("The threshold the value is tested against.")]
+            double threshold)
         {
             return CalculationSupport.Finite(Math.Abs(@this - threshold));
         }

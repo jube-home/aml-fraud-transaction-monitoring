@@ -20,11 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Comparison of what DNS resolves a service to against what Swarm says its tasks are, which is how a stale overlay network entry is caught before it causes intermittent failures.")]
+    [TableComment(
+        "Comparison of what DNS resolves a service to against what Swarm says its tasks are, which is how a stale overlay network entry is caught before it causes intermittent failures.")]
     [PrimaryKeyConstraint("PK_OverlayNetworkTaskDrift")]
     [TableIndex("IX_OverlayNetworkTaskDrift_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_OverlayNetworkTaskDrift_IsConsistent", ["IsConsistent"])]
-    [TableIndex("IX_OverlayNetworkTaskDrift_ServiceName_Trgm", ["(lower(\"ServiceName\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_OverlayNetworkTaskDrift_ServiceName_Trgm", ["(lower(\"ServiceName\")) gin_trgm_ops"],
+        Method = "gin")]
     public class OverlayNetworkTaskDrift
     {
         [Column(Order = 1)]

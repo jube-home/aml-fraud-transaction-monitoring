@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { filenameFromDisposition } from '../../../download/file'
-import { fileApi } from '../fileApi'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {filenameFromDisposition} from '../../../download/file'
+import {fileApi} from '../fileApi'
 
 function stubServer(disposition: string | null) {
   const requests: { url: string; method: string }[] = []
@@ -22,13 +22,13 @@ function stubServer(disposition: string | null) {
     'fetch',
     vi.fn(async (input: string, init?: RequestInit) => {
       if (!input.includes('/api/CaseFile'))
-        return new Response(JSON.stringify({ token: 'token' }), { status: 200 })
+        return new Response(JSON.stringify({token: 'token'}), {status: 200})
 
-      requests.push({ url: input, method: init?.method ?? 'GET' })
+      requests.push({url: input, method: init?.method ?? 'GET'})
 
       return new Response('bytes', {
         status: 200,
-        headers: disposition ? { 'Content-Disposition': disposition } : {},
+        headers: disposition ? {'Content-Disposition': disposition} : {},
       })
     }),
   )

@@ -21,13 +21,17 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A trained Advanced Analytics model, of the kind named in Kind, belonging to one AskJoobyAnalyticsInstance. The row itself is the identity and the pointer to whichever version is live in ActiveVersionId; the fitted parameters are in AskJoobyAnalyticsTrainedModelVersion.")]
+    [TableComment(
+        "A trained Advanced Analytics model, of the kind named in Kind, belonging to one AskJoobyAnalyticsInstance. The row itself is the identity and the pointer to whichever version is live in ActiveVersionId; the fitted parameters are in AskJoobyAnalyticsTrainedModelVersion.")]
     [PrimaryKeyConstraint("PK_AskJoobyAnalyticsTrainedModel")]
     [UniqueConstraint("UQ_AskJoobyAnalyticsTrainedModel_Guid", ["Guid"])]
-    [ForeignKeyConstraint("FK_AskJoobyAnalyticsTrainedModel_Instance", ["AskJoobyAnalyticsInstanceId"], "AskJoobyAnalyticsInstance", ["Id"])]
-    [ForeignKeyConstraint("FK_AskJoobyAnalyticsTrainedModel_TenantRegistry", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyAnalyticsTrainedModel_Instance", ["AskJoobyAnalyticsInstanceId"],
+        "AskJoobyAnalyticsInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyAnalyticsTrainedModel_TenantRegistry", ["TenantRegistryId"], "TenantRegistry",
+        ["Id"])]
     [TableIndex("IX_AskJoobyAnalyticsTrainedModel_Tenant_Correlation", ["TenantRegistryId", "CorrelationKey"])]
-    [TableIndex("IX_AskJoobyAnalyticsTrainedModel_Tenant_Instance", ["TenantRegistryId", "AskJoobyAnalyticsInstanceId"])]
+    [TableIndex("IX_AskJoobyAnalyticsTrainedModel_Tenant_Instance",
+        ["TenantRegistryId", "AskJoobyAnalyticsInstanceId"])]
     public class AskJoobyAnalyticsTrainedModel
     {
         [Column(Order = 1)]
@@ -73,7 +77,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(6)]
         public byte Active { get; set; }
 
@@ -124,7 +129,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(14)]
         public byte Deleted { get; set; }
 

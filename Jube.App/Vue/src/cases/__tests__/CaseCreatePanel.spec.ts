@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../checklist/__tests__/support'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../checklist/__tests__/support'
 import CasesList from '../CasesList.vue'
-import { useConfirmStore } from '../../stores/confirm'
+import {useConfirmStore} from '../../stores/confirm'
 
 let harness: Harness | undefined
 let api: ReturnType<typeof stubApi> | undefined
@@ -31,13 +31,13 @@ async function mount(reply: { status: number; body?: unknown }) {
   const open = vi.fn()
 
   api = stubApi([
-    ['GET', /\/api\/Me/, () => ({ status: 200, body: { permissions: [1] } })],
+    ['GET', /\/api\/Me/, () => ({status: 200, body: {permissions: [1]}})],
     [
       'GET',
       /\/api\/CaseSearch\/Workflows/,
       () => ({
         status: 200,
-        body: [{ guid: 'w1', name: 'Fraud', modelName: 'Cards', modelGuid: 'm1' }],
+        body: [{guid: 'w1', name: 'Fraud', modelName: 'Cards', modelGuid: 'm1'}],
       }),
     ],
     [
@@ -46,29 +46,29 @@ async function mount(reply: { status: number; body?: unknown }) {
       () => ({
         status: 200,
         body: [
-          { guid: 's1', name: 'First' },
-          { guid: 's2', name: 'Second' },
+          {guid: 's1', name: 'First'},
+          {guid: 's2', name: 'Second'},
         ],
       }),
     ],
     [
       'GET',
       /\/api\/GetEntityAnalysisPotentialMultiPartStringNames\/m1/,
-      () => ({ status: 200, body: ['AccountId', 'IP'] }),
+      () => ({status: 200, body: ['AccountId', 'IP']}),
     ],
     ['POST', /\/api\/Case\/CreateFromCaseKeyValue/, () => reply],
   ])
 
   harness = await mountWith(CasesList, {
     workflow: 'w1',
-    page: { total: 0, rows: [], columns: [], filterSorted: false },
+    page: {total: 0, rows: [], columns: [], filterSorted: false},
     sort: 1,
     editable: false,
     exporting: false,
     onOpen: open,
   })
 
-  return { open }
+  return {open}
 }
 
 async function settleAll(): Promise<void> {
@@ -84,7 +84,7 @@ async function choose(id: string, value: string, event: string): Promise<void> {
   const control = harness!.byTestId(id) as HTMLInputElement
 
   control.value = value
-  control.dispatchEvent(new Event(event, { bubbles: true }))
+  control.dispatchEvent(new Event(event, {bubbles: true}))
   await harness!.settle()
 }
 
@@ -92,7 +92,7 @@ const submit = () => harness!.byTestId('case-create-submit') as HTMLButtonElemen
 
 describe('Creating a case from the cases list', () => {
   it('offers the statuses and keys, and opens the new case', async () => {
-    const { open } = await mount({ status: 200, body: { id: 77 } })
+    const {open} = await mount({status: 200, body: {id: 77}})
 
     expect(harness!.byTestId('case-create')).toBeNull()
     await openPanel()
@@ -118,16 +118,16 @@ describe('Creating a case from the cases list', () => {
   })
 
   it.each([
-    [{ status: 409, body: 'A case already exists.' }, 'A case already exists.'],
-    [{ status: 404, body: 'No transaction found.' }, 'No transaction found.'],
+    [{status: 409, body: 'A case already exists.'}, 'A case already exists.'],
+    [{status: 404, body: 'No transaction found.'}, 'No transaction found.'],
     [
-      { status: 400, body: { errors: [{ propertyName: 'CaseKey', errorMessage: 'Key needed.' }] } },
+      {status: 400, body: {errors: [{propertyName: 'CaseKey', errorMessage: 'Key needed.'}]}},
       'Key needed.',
     ],
-    [{ status: 403 }, 'You do not have permission'],
-    [{ status: 500 }, 'The case could not be created.'],
+    [{status: 403}, 'You do not have permission'],
+    [{status: 500}, 'The case could not be created.'],
   ])('says why creation was refused', async (reply, message) => {
-    const { open } = await mount(reply)
+    const {open} = await mount(reply)
 
     await openPanel()
     await choose('case-create-key', 'AccountId', 'change')
@@ -140,7 +140,7 @@ describe('Creating a case from the cases list', () => {
   })
 
   it('asks before collapsing or cancelling a typed new case', async () => {
-    await mount({ status: 200, body: { id: 77 } })
+    await mount({status: 200, body: {id: 77}})
     const confirm = useConfirmStore(harness!.pinia)
 
     await openPanel()

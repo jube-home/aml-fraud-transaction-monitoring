@@ -21,11 +21,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One backtest of a rule against archived data, claimed by a server and heartbeating while it works, recording how much was scanned and evaluated and what the result was.")]
+    [TableComment(
+        "One backtest of a rule against archived data, claimed by a server and heartbeating while it works, recording how much was scanned and evaluated and what the result was.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelBacktestInstance")]
     [TableIndex("IX_EntityAnalysisModelBacktestInstance_Guid", ["Guid"], Unique = true)]
     [TableIndex("IX_EntityAnalysisModelBacktestInstance_Status_CreatedDate", ["Status", "CreatedDate"])]
-    [TableIndex("IX_EntityAnalysisModelBacktestInstance_TenantRegistryId_EntityA", ["TenantRegistryId", "EntityAnalysisModelId", "RuleType", "RuleId"])]
+    [TableIndex("IX_EntityAnalysisModelBacktestInstance_TenantRegistryId_EntityA",
+        ["TenantRegistryId", "EntityAnalysisModelId", "RuleType", "RuleId"])]
     public class EntityAnalysisModelBacktestInstance
     {
         [Column(Order = 1)]
@@ -160,7 +162,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(20)]
         public short Deleted { get; set; }
 

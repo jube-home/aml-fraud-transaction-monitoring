@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: an odd number. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: an odd number. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchIsOdd()
             {
                 return value.Start().MatchIsOdd();
             }
 
-            [Description("Begins a pipeline from the value. True when: an odd number. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: an odd number. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectIsOdd()
             {
                 return value.Start().RejectIsOdd();
             }
 
-            [Description("Begins a pipeline from the value. True when: an odd number. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: an odd number. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakIsOdd()
             {
                 return value.Start().BreakIsOdd();
             }
 
-            [Description("Begins a pipeline from the value. True when: an odd number. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: an odd number. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireIsOdd()
             {
                 return value.Start().RequireIsOdd();
             }
 
-            [Description("Begins a pipeline from the value. True when: an odd number. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: an odd number. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureIsOdd()
             {
                 return value.Start().EnsureIsOdd();

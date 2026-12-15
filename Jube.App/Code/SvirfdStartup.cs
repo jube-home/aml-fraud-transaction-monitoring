@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -77,7 +78,8 @@ namespace Jube.App.Code
 
             if (!loaded.Task.IsCompleted && !token.IsCancellationRequested && log.IsWarnEnabled)
             {
-                log.Warn($"Svirfd: the index did not load within {settings.StartupWait}; the host starts without it and lookups answer once it is ready.");
+                log.Warn(
+                    $"Svirfd: the index did not load within {settings.StartupWait}; the host starts without it and lookups answer once it is ready.");
             }
         }
 

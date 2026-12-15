@@ -93,7 +93,8 @@ namespace Jube.Test.Audit.Workers.Helpers
         [Fact]
         public void AnExplicitPermanentExceptionKeepsItsReasonEvenWhenItWrapsAPostgresError()
         {
-            var exception = new RespMessageQueuePermanentException(RespMessageQueueDeadLetterReason.ModelRemoved, "gone",
+            var exception = new RespMessageQueuePermanentException(RespMessageQueueDeadLetterReason.ModelRemoved,
+                "gone",
                 Postgres("23505"));
 
             RespMessageQueueFailure.Reason(exception).Should().Be(RespMessageQueueDeadLetterReason.ModelRemoved);

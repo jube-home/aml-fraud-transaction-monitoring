@@ -17,40 +17,55 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: contains every entry of the List token, ignoring case. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchContainsAllInListIgnoreCase([Description("The List token whose entries are compared.")] IEnumerable<string> list)
+            [Description(
+                "True when: contains every entry of the List token, ignoring case. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchContainsAllInListIgnoreCase(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Match, FlowPredicates.StringContainsAllInListIgnoreCase(flow.Value, list));
             }
 
-            [Description("True when: contains every entry of the List token, ignoring case. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectContainsAllInListIgnoreCase([Description("The List token whose entries are compared.")] IEnumerable<string> list)
+            [Description(
+                "True when: contains every entry of the List token, ignoring case. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectContainsAllInListIgnoreCase(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.StringContainsAllInListIgnoreCase(flow.Value, list));
             }
 
-            [Description("True when: contains every entry of the List token, ignoring case. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakContainsAllInListIgnoreCase([Description("The List token whose entries are compared.")] IEnumerable<string> list)
+            [Description(
+                "True when: contains every entry of the List token, ignoring case. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakContainsAllInListIgnoreCase(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Break, FlowPredicates.StringContainsAllInListIgnoreCase(flow.Value, list));
             }
 
-            [Description("True when: contains every entry of the List token, ignoring case. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireContainsAllInListIgnoreCase([Description("The List token whose entries are compared.")] IEnumerable<string> list)
+            [Description(
+                "True when: contains every entry of the List token, ignoring case. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireContainsAllInListIgnoreCase(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.StringContainsAllInListIgnoreCase(flow.Value, list));
             }
 
-            [Description("True when: contains every entry of the List token, ignoring case. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureContainsAllInListIgnoreCase([Description("The List token whose entries are compared.")] IEnumerable<string> list)
+            [Description(
+                "True when: contains every entry of the List token, ignoring case. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureContainsAllInListIgnoreCase(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list)
             {
                 return flow.IsDecided
                     ? flow
@@ -60,32 +75,47 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: contains every entry of the List token, ignoring case. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchContainsAllInListIgnoreCase([Description("The List token whose entries are compared.")] IEnumerable<string> list)
+            [Description(
+                "Begins a pipeline from the value. True when: contains every entry of the List token, ignoring case. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchContainsAllInListIgnoreCase(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list)
             {
                 return value.Start().MatchContainsAllInListIgnoreCase(list);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains every entry of the List token, ignoring case. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectContainsAllInListIgnoreCase([Description("The List token whose entries are compared.")] IEnumerable<string> list)
+            [Description(
+                "Begins a pipeline from the value. True when: contains every entry of the List token, ignoring case. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectContainsAllInListIgnoreCase(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list)
             {
                 return value.Start().RejectContainsAllInListIgnoreCase(list);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains every entry of the List token, ignoring case. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakContainsAllInListIgnoreCase([Description("The List token whose entries are compared.")] IEnumerable<string> list)
+            [Description(
+                "Begins a pipeline from the value. True when: contains every entry of the List token, ignoring case. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakContainsAllInListIgnoreCase(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list)
             {
                 return value.Start().BreakContainsAllInListIgnoreCase(list);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains every entry of the List token, ignoring case. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireContainsAllInListIgnoreCase([Description("The List token whose entries are compared.")] IEnumerable<string> list)
+            [Description(
+                "Begins a pipeline from the value. True when: contains every entry of the List token, ignoring case. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireContainsAllInListIgnoreCase(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list)
             {
                 return value.Start().RequireContainsAllInListIgnoreCase(list);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains every entry of the List token, ignoring case. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureContainsAllInListIgnoreCase([Description("The List token whose entries are compared.")] IEnumerable<string> list)
+            [Description(
+                "Begins a pipeline from the value. True when: contains every entry of the List token, ignoring case. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureContainsAllInListIgnoreCase(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list)
             {
                 return value.Start().EnsureContainsAllInListIgnoreCase(list);
             }

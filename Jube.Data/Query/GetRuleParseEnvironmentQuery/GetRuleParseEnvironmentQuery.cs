@@ -58,7 +58,8 @@ namespace Jube.Data.Query.GetRuleParseEnvironmentQuery
                 [
                     .. (await new EntityAnalysisModelTtlCounterRepository(dbContext,
                             tenantRegistryId)
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false))
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                        .ConfigureAwait(false))
                     .Select(s => s.Name)
                 ];
                 environment.AbstractionRules =
@@ -72,7 +73,8 @@ namespace Jube.Data.Query.GetRuleParseEnvironmentQuery
                 environment.Sanctions =
                 [
                     .. (await new EntityAnalysisModelSanctionRepository(dbContext, tenantRegistryId)
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false))
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                        .ConfigureAwait(false))
                     .Select(s => s.Name)
                 ];
             }
@@ -94,14 +96,16 @@ namespace Jube.Data.Query.GetRuleParseEnvironmentQuery
             [
                 .. (await new EntityAnalysisModelHttpAdaptationRepository(dbContext,
                         tenantRegistryId)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false))
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false))
                 .Select(s => s.Name)
             ];
             environment.ExhaustiveAdaptations =
             [
                 .. (await new ExhaustiveSearchInstanceRepository(dbContext,
                         tenantRegistryId)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false))
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false))
                 .Select(s => s.Name)
             ];
 

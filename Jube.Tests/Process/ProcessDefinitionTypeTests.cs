@@ -82,7 +82,8 @@ namespace Jube.Test.Process
 
                 var inspected = guard.Inspect(ProcessDocuments.Bpmn(library.Xml, library.Name));
 
-                inspected.IsAccepted.Should().BeTrue($"{library.Key}: {string.Join("; ", inspected.Findings.Select(f => f.Message))}");
+                inspected.IsAccepted.Should()
+                    .BeTrue($"{library.Key}: {string.Join("; ", inspected.Findings.Select(f => f.Message))}");
 
                 var topics = inspected.Definition!.Topics;
 

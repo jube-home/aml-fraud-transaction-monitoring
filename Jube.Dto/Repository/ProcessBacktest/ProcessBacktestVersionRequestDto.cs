@@ -24,20 +24,27 @@ namespace Jube.Dto.Repository.ProcessBacktest
 {
     [MessagePackObject]
     public sealed record ProcessBacktestVersionRequestDto(
-        [property: Key(0)] [property: Description("Guid of the Case Workflow whose cases are sampled, one the caller may open.")]
+        [property: Key(0)]
+        [property: Description("Guid of the Case Workflow whose cases are sampled, one the caller may open.")]
         Guid? CaseWorkflowGuid,
-        [property: Key(1)] [property: Description("Guid of a status to limit the sample to. Any status when omitted.")]
+        [property: Key(1)]
+        [property: Description("Guid of a status to limit the sample to. Any status when omitted.")]
         Guid? CaseWorkflowStatusGuid,
-        [property: Key(2)] [property: Description("How many cases to take, the most recent first, from 1 to 500.")]
+        [property: Key(2)]
+        [property: Description("How many cases to take, the most recent first, from 1 to 500.")]
         int SampleSize,
-        [property: Key(3)] [property: Description("Only cases created on or after this time (UTC). No lower bound when omitted.")]
+        [property: Key(3)]
+        [property: Description("Only cases created on or after this time (UTC). No lower bound when omitted.")]
         DateTime? From,
-        [property: Key(4)] [property: Description("Only cases created on or before this time (UTC). No upper bound when omitted.")]
+        [property: Key(4)]
+        [property: Description("Only cases created on or before this time (UTC). No upper bound when omitted.")]
         DateTime? To,
-        [property: Key(5)] [property: Description("Start variables given to every case, at most 50, beside the ones each case supplies.")]
+        [property: Key(5)]
+        [property: Description("Start variables given to every case, at most 50, beside the ones each case supplies.")]
         IReadOnlyList<ProcessDryRunPairDto> Variables,
         [property: Key(6)]
-        [property: Description("How the cases split between the outcomes of person steps, at most 100 entries. A step with no weight " +
+        [property: Description(
+            "How the cases split between the outcomes of person steps, at most 100 entries. A step with no weight " +
             "takes its first choice.")]
         IReadOnlyList<ProcessBacktestWeightDto>? Weights);
 }

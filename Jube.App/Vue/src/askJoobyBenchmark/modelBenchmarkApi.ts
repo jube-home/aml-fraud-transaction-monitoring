@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
-import type { GridTone } from '../components/dataGridTypes'
+import {useApi} from '../api/useApi'
+import type {GridTone} from '../components/dataGridTypes'
 
 export interface ModelProfile {
   id: number
@@ -278,11 +278,11 @@ export interface StartRequest {
   confirmExternalEgress: boolean
 }
 
-export const kinds = { compatibility: 1, benchmark: 2 } as const
+export const kinds = {compatibility: 1, benchmark: 2} as const
 
-export const status = { pending: 1, running: 2, succeeded: 3, failed: 4, cancelled: 5 } as const
+export const status = {pending: 1, running: 2, succeeded: 3, failed: 4, cancelled: 5} as const
 
-export const outcome = { passed: 1, warning: 2, failed: 3, skipped: 4, errored: 5 } as const
+export const outcome = {passed: 1, warning: 2, failed: 3, skipped: 4, errored: 5} as const
 
 export const roles = [1, 2, 3] as const
 
@@ -315,28 +315,28 @@ export const modelBenchmarkApi = {
   profiles: () => useApi<ModelProfile[]>(profileBase),
   profile: (guid: string) => useApi<ModelProfile>(`${profileBase}/ByGuid/${guid}`),
   createProfile: (profile: ModelProfileInput) =>
-    useApi<ModelProfile>(profileBase, { method: 'POST', body: profile }),
+    useApi<ModelProfile>(profileBase, {method: 'POST', body: profile}),
   updateProfile: (profile: ModelProfileInput) =>
-    useApi<ModelProfile>(profileBase, { method: 'PUT', body: profile }),
+    useApi<ModelProfile>(profileBase, {method: 'PUT', body: profile}),
   removeProfile: (guid: string) =>
-    useApi<void>(`${profileBase}/ByGuid/${guid}`, { method: 'DELETE' }),
+    useApi<void>(`${profileBase}/ByGuid/${guid}`, {method: 'DELETE'}),
   setKey: (guid: string, apiKey: string) =>
-    useApi<ModelProfile>(`${profileBase}/ByGuid/${guid}/Key`, { method: 'PUT', body: { apiKey } }),
+    useApi<ModelProfile>(`${profileBase}/ByGuid/${guid}/Key`, {method: 'PUT', body: {apiKey}}),
   clearKey: (guid: string) =>
-    useApi<ModelProfile>(`${profileBase}/ByGuid/${guid}/Key`, { method: 'DELETE' }),
+    useApi<ModelProfile>(`${profileBase}/ByGuid/${guid}/Key`, {method: 'DELETE'}),
   runs: (profileGuid?: string) =>
-    useApi<BenchmarkInstance[]>(runBase, profileGuid ? { query: { profileGuid } } : undefined),
+    useApi<BenchmarkInstance[]>(runBase, profileGuid ? {query: {profileGuid}} : undefined),
   run: (guid: string) => useApi<BenchmarkInstance>(`${runBase}/ByGuid/${guid}`),
   probes: (guid: string) => useApi<ProbeResult[]>(`${runBase}/ByGuid/${guid}/ProbeResults`),
   asks: (guid: string) => useApi<AskResult[]>(`${runBase}/ByGuid/${guid}/AskResults`),
   summary: (guid: string) => useApi<BenchmarkSummary>(`${runBase}/ByGuid/${guid}/Summary`),
   start: (request: StartRequest) =>
-    useApi<BenchmarkInstance>(runBase, { method: 'POST', body: request }),
+    useApi<BenchmarkInstance>(runBase, {method: 'POST', body: request}),
   cancel: (guid: string) =>
-    useApi<BenchmarkInstance>(`${runBase}/ByGuid/${guid}/Cancel`, { method: 'POST' }),
-  removeRun: (guid: string) => useApi<void>(`${runBase}/ByGuid/${guid}`, { method: 'DELETE' }),
+    useApi<BenchmarkInstance>(`${runBase}/ByGuid/${guid}/Cancel`, {method: 'POST'}),
+  removeRun: (guid: string) => useApi<void>(`${runBase}/ByGuid/${guid}`, {method: 'DELETE'}),
   compare: (guids: string[]) =>
-    useApi<Comparison>(`${runBase}/Compare`, { method: 'POST', body: { guids } }),
+    useApi<Comparison>(`${runBase}/Compare`, {method: 'POST', body: {guids}}),
 }
 
 export function isActive(statusId: number | undefined): boolean {
@@ -430,14 +430,14 @@ export function latestPerProfile(runs: BenchmarkInstance[]): string[] {
 
 export function platformValues(profile: ModelProfile): { key: string; value: string }[] {
   const values = [
-    { key: 'AskJoobyApiEndpoint', value: profile.endpoint ?? '' },
-    { key: 'AskJoobyModel', value: profile.model ?? '' },
-    { key: 'AskJoobyThinkingDialect', value: String(profile.thinkingDialectId) },
-    { key: 'AskJoobyEnableThinking', value: profile.enableThinking ? 'True' : 'False' },
+    {key: 'AskJoobyApiEndpoint', value: profile.endpoint ?? ''},
+    {key: 'AskJoobyModel', value: profile.model ?? ''},
+    {key: 'AskJoobyThinkingDialect', value: String(profile.thinkingDialectId)},
+    {key: 'AskJoobyEnableThinking', value: profile.enableThinking ? 'True' : 'False'},
   ]
 
   if (profile.maxOutputTokens !== null)
-    values.push({ key: 'AskJoobyMaxOutputTokens', value: String(profile.maxOutputTokens) })
+    values.push({key: 'AskJoobyMaxOutputTokens', value: String(profile.maxOutputTokens)})
 
   return values
 }
@@ -466,7 +466,7 @@ export function emptyProfile(): ModelProfileInput {
 }
 
 export function profileInput(profile: ModelProfile): ModelProfileInput {
-  const { id: _id, apiKeySet: _set, version: _version, ...rest } = profile
+  const {id: _id, apiKeySet: _set, version: _version, ...rest} = profile
 
   return rest
 }
@@ -506,23 +506,23 @@ export function encodeModelBenchmarkAddress(address: ModelBenchmarkAddress): str
 }
 
 export function decodeModelBenchmarkAddress(text: string | undefined): ModelBenchmarkAddress {
-  if (!text) return { kind: 'list' }
-  if (text === 'new') return { kind: 'new' }
+  if (!text) return {kind: 'list'}
+  if (text === 'new') return {kind: 'new'}
 
   const [head, tail] = text.split('/')
   const [kind, value] = (head ?? '').split(':')
 
-  if (kind !== 'profile' || value === undefined || !guid.test(value)) return { kind: 'list' }
-  if (tail === undefined) return { kind: 'profile', guid: value }
+  if (kind !== 'profile' || value === undefined || !guid.test(value)) return {kind: 'list'}
+  if (tail === undefined) return {kind: 'profile', guid: value}
 
   const [part, id] = tail.split(':')
 
   if (part === 'start' && (id === '1' || id === '2'))
-    return { kind: 'start', guid: value, runKind: Number(id) }
+    return {kind: 'start', guid: value, runKind: Number(id)}
 
   return part === 'run' && id !== undefined && guid.test(id)
-    ? { kind: 'run', guid: value, run: id }
-    : { kind: 'profile', guid: value }
+    ? {kind: 'run', guid: value, run: id}
+    : {kind: 'profile', guid: value}
 }
 
 export function probeRows(probes: ProbeResult[]): (ProbeResult & { outcomeBadge: number })[] {

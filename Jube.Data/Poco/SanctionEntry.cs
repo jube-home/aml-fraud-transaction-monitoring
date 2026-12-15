@@ -20,11 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One sanction list entry, with the element value that is screened against, the reference it came from and the payload behind it, hashed so a reimport can tell an unchanged entry from a new one.")]
+    [TableComment(
+        "One sanction list entry, with the element value that is screened against, the reference it came from and the payload behind it, hashed so a reimport can tell an unchanged entry from a new one.")]
     [PrimaryKeyConstraint("PK_SanctionEntry")]
-    [ForeignKeyConstraint("FK_SanctionEntry_SanctionEntrySourceId_SanctionEntrySource_Id", ["SanctionEntrySourceId"], "SanctionEntrySource", ["Id"])]
+    [ForeignKeyConstraint("FK_SanctionEntry_SanctionEntrySourceId_SanctionEntrySource_Id", ["SanctionEntrySourceId"],
+        "SanctionEntrySource", ["Id"])]
     [TableIndex("IX_SanctionEntry_SanctionEntrySourceId", ["SanctionEntrySourceId"])]
-    [TableIndex("IX_SanctionEntry_SanctionEntrySourceId_SanctionEntryHash", ["SanctionEntrySourceId", "SanctionEntryHash"])]
+    [TableIndex("IX_SanctionEntry_SanctionEntrySourceId_SanctionEntryHash",
+        ["SanctionEntrySourceId", "SanctionEntryHash"])]
     public class SanctionEntry
     {
         [Column(Order = 1)]
@@ -69,7 +72,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Upper case hexadecimal SHA-256 of the source id, element value and reference joined without a separator. An import matches entries it already holds by this value.")]
+        [ColumnComment(
+            "Upper case hexadecimal SHA-256 of the source id, element value and reference joined without a separator. An import matches entries it already holds by this value.")]
         [Key(6)]
         public string SanctionEntryHash { get; set; }
 
@@ -82,7 +86,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(8)]
         public byte? Deleted { get; set; }
 
@@ -101,7 +106,8 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The SanctionEntryImport in which this entry was last inserted or revived. Entries changed after the last rescreen are the ones rescreened.")]
+        [ColumnComment(
+            "The SanctionEntryImport in which this entry was last inserted or revived. Entries changed after the last rescreen are the ones rescreened.")]
         [Key(11)]
         public int? LastImportId { get; set; }
     }

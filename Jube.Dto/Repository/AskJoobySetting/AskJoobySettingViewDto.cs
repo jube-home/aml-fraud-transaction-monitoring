@@ -28,7 +28,8 @@ namespace Jube.Dto.Repository.AskJoobySetting
         [Key(0)]
         public string Key { get; set; } = string.Empty;
 
-        [Description("The group the setting belongs to as an integer: 1 TurnLimits, 2 Retrieval, 3 Validation, 4 ModelBehaviour, 5 RateLimits, 6 Tools, 7 ChatAudit, 8 Infrastructure, 9 RoutingAndContext, 10 StayingOnTrail.")]
+        [Description(
+            "The group the setting belongs to as an integer: 1 TurnLimits, 2 Retrieval, 3 Validation, 4 ModelBehaviour, 5 RateLimits, 6 Tools, 7 ChatAudit, 8 Infrastructure, 9 RoutingAndContext, 10 StayingOnTrail.")]
         [Key(1)]
         public int CategoryId { get; set; }
 
@@ -52,7 +53,8 @@ namespace Jube.Dto.Repository.AskJoobySetting
         [Key(6)]
         public string? Min { get; set; }
 
-        [Description("The largest value allowed, which nobody can pass, or null when the setting has no numeric range.")]
+        [Description(
+            "The largest value allowed, which nobody can pass, or null when the setting has no numeric range.")]
         [Key(7)]
         public string? Max { get; set; }
 
@@ -76,7 +78,8 @@ namespace Jube.Dto.Repository.AskJoobySetting
         [Key(12)]
         public string? EnvironmentValue { get; set; }
 
-        [Description("Who may override it as an integer: 1 LandlordOnly, 2 TenantTighten, 3 TenantFree, 4 EnvironmentOnly.")]
+        [Description(
+            "Who may override it as an integer: 1 LandlordOnly, 2 TenantTighten, 3 TenantFree, 4 EnvironmentOnly.")]
         [Key(13)]
         public int OverrideModeId { get; set; }
 
@@ -96,11 +99,13 @@ namespace Jube.Dto.Repository.AskJoobySetting
         [Key(17)]
         public int Version { get; set; }
 
-        [Description("The latest version number ever written for this key at this scope, which a change must quote so two edits cannot overwrite each other.")]
+        [Description(
+            "The latest version number ever written for this key at this scope, which a change must quote so two edits cannot overwrite each other.")]
         [Key(18)]
         public int LatestVersion { get; set; }
 
-        [Description("None, InvalidIgnored when a stored value is outside its range and is ignored, or AboveCeilingIgnored when a limit exceeds the environment or default value and is ignored.")]
+        [Description(
+            "None, InvalidIgnored when a stored value is outside its range and is ignored, or AboveCeilingIgnored when a limit exceeds the environment or default value and is ignored.")]
         [Key(19)]
         public string Note { get; set; } = string.Empty;
 

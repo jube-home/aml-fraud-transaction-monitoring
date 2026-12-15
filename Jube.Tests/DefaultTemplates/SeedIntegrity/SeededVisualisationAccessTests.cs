@@ -35,7 +35,9 @@ public sealed class SeededVisualisationAccessTests
     private static IEnumerable<string> Tables(SeededRegistry registry)
     {
         return registry.Datasources
-            .SelectMany(d => PostgresSqlValidator.CollectTableReferences(SqlAnalysis.PositionalForm(d.Command)).Distinct()).Distinct();
+            .SelectMany(d =>
+                PostgresSqlValidator.CollectTableReferences(SqlAnalysis.PositionalForm(d.Command)).Distinct())
+            .Distinct();
     }
 
     private static string Describe(SeededRegistry registry)

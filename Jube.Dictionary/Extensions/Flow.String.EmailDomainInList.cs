@@ -17,40 +17,55 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: the domain of the email is an entry of the List token. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchEmailDomainInList([Description("The List token whose entries the email's domain is compared with.")] IEnumerable<string> list)
+            [Description(
+                "True when: the domain of the email is an entry of the List token. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchEmailDomainInList(
+                [Description("The List token whose entries the email's domain is compared with.")]
+                IEnumerable<string> list)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Match, FlowPredicates.StringEmailDomainInList(flow.Value, list));
             }
 
-            [Description("True when: the domain of the email is an entry of the List token. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectEmailDomainInList([Description("The List token whose entries the email's domain is compared with.")] IEnumerable<string> list)
+            [Description(
+                "True when: the domain of the email is an entry of the List token. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectEmailDomainInList(
+                [Description("The List token whose entries the email's domain is compared with.")]
+                IEnumerable<string> list)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.StringEmailDomainInList(flow.Value, list));
             }
 
-            [Description("True when: the domain of the email is an entry of the List token. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakEmailDomainInList([Description("The List token whose entries the email's domain is compared with.")] IEnumerable<string> list)
+            [Description(
+                "True when: the domain of the email is an entry of the List token. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakEmailDomainInList(
+                [Description("The List token whose entries the email's domain is compared with.")]
+                IEnumerable<string> list)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Break, FlowPredicates.StringEmailDomainInList(flow.Value, list));
             }
 
-            [Description("True when: the domain of the email is an entry of the List token. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireEmailDomainInList([Description("The List token whose entries the email's domain is compared with.")] IEnumerable<string> list)
+            [Description(
+                "True when: the domain of the email is an entry of the List token. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireEmailDomainInList(
+                [Description("The List token whose entries the email's domain is compared with.")]
+                IEnumerable<string> list)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.StringEmailDomainInList(flow.Value, list));
             }
 
-            [Description("True when: the domain of the email is an entry of the List token. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureEmailDomainInList([Description("The List token whose entries the email's domain is compared with.")] IEnumerable<string> list)
+            [Description(
+                "True when: the domain of the email is an entry of the List token. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureEmailDomainInList(
+                [Description("The List token whose entries the email's domain is compared with.")]
+                IEnumerable<string> list)
             {
                 return flow.IsDecided
                     ? flow
@@ -60,32 +75,47 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: the domain of the email is an entry of the List token. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchEmailDomainInList([Description("The List token whose entries the email's domain is compared with.")] IEnumerable<string> list)
+            [Description(
+                "Begins a pipeline from the value. True when: the domain of the email is an entry of the List token. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchEmailDomainInList(
+                [Description("The List token whose entries the email's domain is compared with.")]
+                IEnumerable<string> list)
             {
                 return value.Start().MatchEmailDomainInList(list);
             }
 
-            [Description("Begins a pipeline from the value. True when: the domain of the email is an entry of the List token. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectEmailDomainInList([Description("The List token whose entries the email's domain is compared with.")] IEnumerable<string> list)
+            [Description(
+                "Begins a pipeline from the value. True when: the domain of the email is an entry of the List token. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectEmailDomainInList(
+                [Description("The List token whose entries the email's domain is compared with.")]
+                IEnumerable<string> list)
             {
                 return value.Start().RejectEmailDomainInList(list);
             }
 
-            [Description("Begins a pipeline from the value. True when: the domain of the email is an entry of the List token. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakEmailDomainInList([Description("The List token whose entries the email's domain is compared with.")] IEnumerable<string> list)
+            [Description(
+                "Begins a pipeline from the value. True when: the domain of the email is an entry of the List token. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakEmailDomainInList(
+                [Description("The List token whose entries the email's domain is compared with.")]
+                IEnumerable<string> list)
             {
                 return value.Start().BreakEmailDomainInList(list);
             }
 
-            [Description("Begins a pipeline from the value. True when: the domain of the email is an entry of the List token. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireEmailDomainInList([Description("The List token whose entries the email's domain is compared with.")] IEnumerable<string> list)
+            [Description(
+                "Begins a pipeline from the value. True when: the domain of the email is an entry of the List token. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireEmailDomainInList(
+                [Description("The List token whose entries the email's domain is compared with.")]
+                IEnumerable<string> list)
             {
                 return value.Start().RequireEmailDomainInList(list);
             }
 
-            [Description("Begins a pipeline from the value. True when: the domain of the email is an entry of the List token. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureEmailDomainInList([Description("The List token whose entries the email's domain is compared with.")] IEnumerable<string> list)
+            [Description(
+                "Begins a pipeline from the value. True when: the domain of the email is an entry of the List token. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureEmailDomainInList(
+                [Description("The List token whose entries the email's domain is compared with.")]
+                IEnumerable<string> list)
             {
                 return value.Start().EnsureEmailDomainInList(list);
             }

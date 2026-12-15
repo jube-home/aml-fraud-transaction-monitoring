@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { Info, Play } from 'lucide-vue-next'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQueryClient} from '@tanstack/vue-query'
+import {Info, Play} from 'lucide-vue-next'
 import PanelCard from '../components/PanelCard.vue'
-import { useToasts } from '../stores/toasts'
-import { replayApi, replayKey, windowValid } from './replayApi'
+import {useToasts} from '../stores/toasts'
+import {replayApi, replayKey, windowValid} from './replayApi'
 
 const emit = defineEmits<{ started: []; cancel: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -38,7 +38,7 @@ const start = useMutation({
     replayApi.start(`${from.value}T00:00:00Z`, `${to.value}T23:59:59Z`, maximum.value, asOf.value),
   onSuccess: () => {
     toasts.success(t('replay.started'))
-    void client.invalidateQueries({ queryKey: replayKey })
+    void client.invalidateQueries({queryKey: replayKey})
     emit('started')
   },
   onError: (error) => toasts.apiError(error),
@@ -48,11 +48,11 @@ const start = useMutation({
 <template>
   <PanelCard :level="2">
     <template #icon>
-      <Play class="size-4" />
+      <Play class="size-4"/>
     </template>
 
     <div role="note" class="alert alert-soft alert-info text-sm" data-testid="replay-start-guide">
-      <Info class="size-5" aria-hidden="true" />
+      <Info class="size-5" aria-hidden="true"/>
       <span>{{ t('replay.startGuide') }}</span>
     </div>
 
@@ -70,7 +70,7 @@ const start = useMutation({
         </label>
         <label class="flex flex-col gap-1">
           <span class="label text-xs">{{ t('replay.to') }}</span>
-          <input v-model="to" type="date" class="input input-sm w-full" data-testid="replay-to" />
+          <input v-model="to" type="date" class="input input-sm w-full" data-testid="replay-to"/>
           <span class="text-xs text-base-content/70">{{ t('replay.toHelp') }}</span>
         </label>
         <label class="flex flex-col gap-1">

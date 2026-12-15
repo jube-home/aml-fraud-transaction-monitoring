@@ -20,10 +20,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One run of the background job that ages out time to live counter entries, recording what it found and when it finished.")]
+    [TableComment(
+        "One run of the background job that ages out time to live counter entries, recording what it found and when it finished.")]
     [PrimaryKeyConstraint("PK_CacheTtlCounterEntryRemovalBatch")]
     [TableIndex("IX_CacheTtlCounterEntryRemovalBatch_CreatedDate", ["CreatedDate"])]
-    [TableIndex("IX_CacheTtlCounterEntryRemovalBatch_EntityAnalysisModelTtlCount", ["EntityAnalysisModelTtlCounterGuid"])]
+    [TableIndex("IX_CacheTtlCounterEntryRemovalBatch_EntityAnalysisModelTtlCount",
+        ["EntityAnalysisModelTtlCounterGuid"])]
     public class CacheTtlCounterEntryRemovalBatch
     {
         [Column(Order = 1)]

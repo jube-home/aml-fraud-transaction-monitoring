@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import type { GridModelFilter } from '../../gridModel/types'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import type {GridModelFilter} from '../../gridModel/types'
 
 const useApi = vi.hoisted(() => vi.fn())
 
@@ -31,8 +31,8 @@ const optionsFilter: GridModelFilter = {
   label: 'Status',
   kind: 'select',
   options: [
-    { value: 1, label: 'Open' },
-    { value: 2, label: 'Closed' },
+    {value: 1, label: 'Open'},
+    {value: 2, label: 'Closed'},
   ],
   lookup: null,
 }
@@ -57,7 +57,7 @@ const texts = (element: HTMLSelectElement) =>
 
 describe('PayloadFilterSelect', () => {
   it('shows the label and an all option followed by the static options', async () => {
-    harness = await mountWith(PayloadFilterSelect, { filter: optionsFilter, modelValue: '' })
+    harness = await mountWith(PayloadFilterSelect, {filter: optionsFilter, modelValue: ''})
 
     expect(harness.root.textContent).toContain('Status')
     expect(texts(select('status'))).toEqual(['All', 'Open', 'Closed'])
@@ -66,30 +66,30 @@ describe('PayloadFilterSelect', () => {
   })
 
   it('shows the current value', async () => {
-    harness = await mountWith(PayloadFilterSelect, { filter: optionsFilter, modelValue: '2' })
+    harness = await mountWith(PayloadFilterSelect, {filter: optionsFilter, modelValue: '2'})
 
     expect(select('status').value).toBe('2')
   })
 
   it('emits the selected value as text', async () => {
-    harness = await mountWith(PayloadFilterSelect, { filter: optionsFilter, modelValue: '' }, [
+    harness = await mountWith(PayloadFilterSelect, {filter: optionsFilter, modelValue: ''}, [
       'update:modelValue',
     ])
 
     select('status').value = '1'
-    select('status').dispatchEvent(new Event('change', { bubbles: true }))
+    select('status').dispatchEvent(new Event('change', {bubbles: true}))
 
     expect(harness.mounted.emitted['update:modelValue']).toEqual([['1']])
   })
 
   it('loads the options of a lookup filter from its api and uses guid and name', async () => {
     useApi.mockResolvedValue([
-      { id: 1, guid: 'aaa', name: 'Fraud' },
-      { id: 2, name: 'AML' },
-      { id: 3 },
+      {id: 1, guid: 'aaa', name: 'Fraud'},
+      {id: 2, name: 'AML'},
+      {id: 3},
     ])
 
-    harness = await mountWith(PayloadFilterSelect, { filter: lookupFilter, modelValue: '' })
+    harness = await mountWith(PayloadFilterSelect, {filter: lookupFilter, modelValue: ''})
 
     expect(useApi).toHaveBeenCalledWith('/api/EntityAnalysisModel')
     expect([...select('model').options].map((option) => option.value)).toEqual([
@@ -104,7 +104,7 @@ describe('PayloadFilterSelect', () => {
   it('offers only the all option while a lookup is still loading or fails', async () => {
     useApi.mockRejectedValue(new Error('refused'))
 
-    harness = await mountWith(PayloadFilterSelect, { filter: lookupFilter, modelValue: '' })
+    harness = await mountWith(PayloadFilterSelect, {filter: lookupFilter, modelValue: ''})
 
     expect(texts(select('model'))).toEqual(['All'])
   })

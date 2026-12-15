@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {createMemoryHistory, createRouter} from 'vue-router'
 import {
   installDialogStubs,
   mountWith,
   stubApi,
   type Harness,
 } from '../../cases/checklist/__tests__/support'
-import type { CaseDetail } from '../../cases/detail/types'
+import type {CaseDetail} from '../../cases/detail/types'
 import DecideOverridesDialog from '../DecideOverridesDialog.vue'
-import { useConfirmStore } from '../../stores/confirm'
+import {useConfirmStore} from '../../stores/confirm'
 
 vi.mock('../../components/DataGrid.vue', async () => ({
   default: (await import('../../test-support/gridStub')).gridStub(
@@ -29,7 +29,7 @@ vi.mock('../../components/DataGrid.vue', async () => ({
   ),
 }))
 
-const counts = { countInCase: 1, widerCountStateId: 2 }
+const counts = {countInCase: 1, widerCountStateId: 2}
 
 const suppression = {
   id: 5,
@@ -52,7 +52,7 @@ const suppression = {
   createdUser: 'sam',
   then: counts,
   now: null,
-  targets: [{ id: 1, overrideKindId: 0, entityAnalysisModelName: 'Model', ruleName: null }],
+  targets: [{id: 1, overrideKindId: 0, entityAnalysisModelName: 'Model', ruleName: null}],
   transactions: [],
   approvals: [],
 }
@@ -69,14 +69,14 @@ afterEach(() => {
 
 async function mount(props: Record<string, unknown> = {}) {
   stub = stubApi([
-    ['GET', /CaseSuppression\/ByCase\/9041/, () => ({ status: 200, body: [suppression] })],
-    ['GET', /CaseSuppression\/5$/, () => ({ status: 200, body: suppression })],
-    ['POST', /CaseSuppression\/Approve/, () => ({ status: 200, body: suppression })],
+    ['GET', /CaseSuppression\/ByCase\/9041/, () => ({status: 200, body: [suppression]})],
+    ['GET', /CaseSuppression\/5$/, () => ({status: 200, body: suppression})],
+    ['POST', /CaseSuppression\/Approve/, () => ({status: 200, body: suppression})],
   ])
 
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:rest(.*)', component: { template: '<div></div>' } }],
+    routes: [{path: '/:rest(.*)', component: {template: '<div></div>'}}],
   })
 
   await router.push('/')
@@ -86,7 +86,7 @@ async function mount(props: Record<string, unknown> = {}) {
     DecideOverridesDialog,
     {
       open: true,
-      detail: { id: 9041 } as unknown as CaseDetail,
+      detail: {id: 9041} as unknown as CaseDetail,
       canRequest: true,
       canForce: false,
       ...props,
@@ -111,7 +111,7 @@ describe('DecideOverridesDialog', () => {
   })
 
   it('approves through the decision card, reads the list again and closes', async () => {
-    await mount({ initialId: 5 })
+    await mount({initialId: 5})
 
     harness!.byTestId('suppression-approve-5')!.click()
     await harness!.settle()
@@ -119,27 +119,27 @@ describe('DecideOverridesDialog', () => {
     const post = stub!.calls.find((call) => call.method === 'POST')
 
     expect(post!.path).toBe('/api/CaseSuppression/Approve')
-    expect(post!.body).toMatchObject({ id: 5 })
+    expect(post!.body).toMatchObject({id: 5})
     expect(stub!.calls.filter((call) => call.path.includes('ByCase')).length).toBeGreaterThan(1)
     expect(harness!.mounted.emitted.close).toHaveLength(1)
   })
 
   it('opens on the request a deep link names and shows its decision card', async () => {
-    await mount({ initialId: 5 })
+    await mount({initialId: 5})
 
     expect(harness!.byTestId('overrides-row-5')!.getAttribute('aria-expanded')).toBe('true')
     expect(harness!.byTestId('suppression-note-5')).not.toBeNull()
   })
 
   it('hides New request without the permission, even when asked to start there', async () => {
-    await mount({ canRequest: false, start: 'new' })
+    await mount({canRequest: false, start: 'new'})
 
     expect(harness!.byTestId('overrides-requests')).not.toBeNull()
     expect(harness!.byTestId('overrides-new')).toBeNull()
   })
 
   it('opens the wizard with its buttons in the footer', async () => {
-    await mount({ start: 'new' })
+    await mount({start: 'new'})
 
     expect(harness!.byTestId('suppress-wizard')).not.toBeNull()
     expect(harness!.byTestId('suppress-next')!.closest('footer')).not.toBeNull()
@@ -147,11 +147,11 @@ describe('DecideOverridesDialog', () => {
   })
 
   it('asks before closing over a typed decision note', async () => {
-    await mount({ initialId: 5 })
+    await mount({initialId: 5})
 
     const note = harness!.byTestId('suppression-note-5') as HTMLInputElement
     note.value = 'Checked with the branch'
-    note.dispatchEvent(new Event('input', { bubbles: true }))
+    note.dispatchEvent(new Event('input', {bubbles: true}))
     await harness!.settle()
     harness!.byTestId('overrides-cancel')!.click()
     await harness!.settle()
@@ -168,7 +168,7 @@ describe('DecideOverridesDialog', () => {
   })
 
   it('closes without asking when nothing was typed', async () => {
-    await mount({ initialId: 5 })
+    await mount({initialId: 5})
 
     harness!.byTestId('overrides-cancel')!.click()
     await harness!.settle()

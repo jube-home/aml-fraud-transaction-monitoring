@@ -69,7 +69,8 @@
     <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Name" xml:space="preserve">
         <value>अलर्ट, मामले और झूठे पॉज़िटिव की दर, माह के अनुसार</value>
     </data>
-    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description" xml:space="preserve">
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description"
+          xml:space="preserve">
         <value>माह के अनुसार उठाए गए अलर्ट, खोले गए मामले और बंद मामलों में झूठे पॉज़िटिव का अनुपात।</value>
     </data>
     <data name="Executive.BoardComplianceOverview.BacklogByMonth.Name" xml:space="preserve">
@@ -186,34 +187,41 @@
     <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Description" xml:space="preserve">
         <value>अवधि के लिए डिटेक्शन के मुख्य माप, प्रत्येक के साथ लाल, पीली या हरी रेटिंग।</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name"
+          xml:space="preserve">
         <value>नियम के अनुसार हिट दर बनाम पुष्टि दर</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description"
+          xml:space="preserve">
         <value>प्रत्येक नियम के लिए, वह कितनी बार चलता है और उसके अलर्ट कितनी बार पुष्ट होते हैं।</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Name" xml:space="preserve">
         <value>नियम और माह के अनुसार अलर्ट संख्या</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description"
+          xml:space="preserve">
         <value>प्रत्येक माह में प्रत्येक नियम द्वारा उठाए गए अलर्ट।</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name"
+          xml:space="preserve">
         <value>टाइपोलॉजी और माह के अनुसार पुष्ट मूल्य</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description"
+          xml:space="preserve">
         <value>टाइपोलॉजी के अनुसार, माह-दर-माह पुष्ट मामलों का मूल्य।</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Name" xml:space="preserve">
         <value>अलर्ट का प्रतिक्रिया उन्नयन</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description"
+          xml:space="preserve">
         <value>अलर्ट में प्रतिक्रिया उन्नयन का वितरण, हिस्टोग्राम के रूप में।</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
         <value>शैडो नियम बनाम लाइव नियम</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description"
+          xml:space="preserve">
         <value>शैडो नियम लाइव नियमों से कितने मिलते हैं और वे क्या जोड़ेंगे।</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Name" xml:space="preserve">
@@ -222,10 +230,12 @@
     <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Description" xml:space="preserve">
         <value>प्रत्येक नियम, उसके अलर्ट, मामलों और पुष्टियों के साथ, और इस निष्कर्ष के साथ कि उसकी समीक्षा चाहिए या नहीं।</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name"
+          xml:space="preserve">
         <value>नियम के अनुसार झूठे पॉज़िटिव की दर, 30, 90 और 365 दिनों में</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description"
+          xml:space="preserve">
         <value>तीन अवधियों में प्रत्येक नियम की झूठे पॉज़िटिव की दर, यह दिखाने के लिए कि सुधार हो रहा है या नहीं।</value>
     </data>
     <data name="Executive.RuleAndModelGovernance.Name" xml:space="preserve">
@@ -597,7 +607,8 @@
     <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Name" xml:space="preserve">
         <value>प्रत्येक नियम के अलर्ट का वह अनुपात जो किसी अन्य नियम ने भी पकड़ा</value>
     </data>
-    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description" xml:space="preserve">
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description"
+          xml:space="preserve">
         <value>प्रत्येक नियम के लिए, उसके अलर्ट का वह अनुपात जो किसी अन्य नियम ने भी उठाया।</value>
     </data>
     <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Name" xml:space="preserve">

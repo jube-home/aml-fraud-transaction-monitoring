@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using FluentValidation;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.AskJoobyModelProfile;
@@ -58,7 +57,8 @@ namespace Jube.Validations.Repository.AskJoobyModelProfile
                 .WithMessage(_ => localiser[AskJoobyModelProfileResources.EndpointTooLong])
                 .WithErrorCode("EndpointMaximumLength")
                 .Must(e => endpointRefusalKey(e) is null)
-                .WithMessage(p => localiser[endpointRefusalKey(p.Endpoint) ?? AskJoobyModelProfileResources.EndpointNotAbsolute])
+                .WithMessage(p =>
+                    localiser[endpointRefusalKey(p.Endpoint) ?? AskJoobyModelProfileResources.EndpointNotAbsolute])
                 .WithErrorCode("EndpointInvalid");
 
             RuleFor(p => p.Model)

@@ -14,7 +14,8 @@
 namespace Jube.Rag.Embedding
 {
     internal sealed class RagEmbeddingDelayTimeProvider(
-        TimeProvider inner, Func<TimeSpan, CancellationToken, Task> delay) : TimeProvider
+        TimeProvider inner,
+        Func<TimeSpan, CancellationToken, Task> delay) : TimeProvider
     {
         public override long TimestampFrequency => inner.TimestampFrequency;
 
@@ -39,7 +40,8 @@ namespace Jube.Rag.Embedding
         {
             private int disposed;
 
-            public DelayTimer(TimerCallback callback, object? state, TimeSpan dueTime, Func<TimeSpan, CancellationToken, Task> delay)
+            public DelayTimer(TimerCallback callback, object? state, TimeSpan dueTime,
+                Func<TimeSpan, CancellationToken, Task> delay)
             {
                 if (dueTime < TimeSpan.Zero)
                 {

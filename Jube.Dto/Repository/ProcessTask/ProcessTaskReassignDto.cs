@@ -24,7 +24,8 @@ namespace Jube.Dto.Repository.ProcessTask
     [MessagePackObject]
     public class ProcessTaskReassignDto
     {
-        [Description("The person to hand the task to. They must be in the tenant, hold the permission to complete process tasks and the permissions the process needs, and their role must be one the task is offered to.")]
+        [Description(
+            "The person to hand the task to. They must be in the tenant, hold the permission to complete process tasks and the permissions the process needs, and their role must be one the task is offered to.")]
         [Key(0)]
         public string User { get; set; } = string.Empty;
 

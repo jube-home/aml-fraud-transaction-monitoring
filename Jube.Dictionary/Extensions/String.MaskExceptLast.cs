@@ -15,9 +15,11 @@ namespace Jube.Dictionary.Extensions
 {
     public static partial class Extensions
     {
-        [Description("Masks every character except the trailing visibleCount, for displaying account/card numbers safely.")]
+        [Description(
+            "Masks every character except the trailing visibleCount, for displaying account/card numbers safely.")]
         public static string MaskExceptLast(this string? @this,
-            [Description("Number of trailing characters to leave visible.")] int visibleCount,
+            [Description("Number of trailing characters to leave visible.")]
+            int visibleCount,
             [Description("The mask character.")] char mask = '*')
         {
             var value = @this ?? "";

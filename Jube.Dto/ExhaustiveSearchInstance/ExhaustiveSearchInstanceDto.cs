@@ -47,15 +47,17 @@ namespace Jube.Dto.ExhaustiveSearchInstance
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Name of this Exhaustive Adaptation. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
-                     "every character other than a letter, a digit or _ becomes _, so Fraud classifier v1 is stored as Fraud_classifier_v1. " +
-                     "Unique within the Model (case-insensitive).")]
+        [Description(
+            "Name of this Exhaustive Adaptation. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+            "every character other than a letter, a digit or _ becomes _, so Fraud classifier v1 is stored as Fraud_classifier_v1. " +
+            "Unique within the Model (case-insensitive).")]
         [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Fraud_classifier_v1", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Exhaustive Search Instance is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Exhaustive Search Instance is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(41)]
         public string? Description { get; set; }
@@ -362,8 +364,10 @@ namespace Jube.Dto.ExhaustiveSearchInstance
         [Key(40)]
         public DateTimeOffset? DeletedDate { get; set; }
 
-        [Description("The score at or above which this Exhaustive Adaptation's score counts as a breach, in monitoring and in ThresholdBreach. Leave empty for 0.5. A change is a new version and applies once approved.")]
-        [FormField(Group = "Output", Order = 30, Widget = "number", Label = "Monitoring threshold", Placeholder = "0.5")]
+        [Description(
+            "The score at or above which this Exhaustive Adaptation's score counts as a breach, in monitoring and in ThresholdBreach. Leave empty for 0.5. A change is a new version and applies once approved.")]
+        [FormField(Group = "Output", Order = 30, Widget = "number", Label = "Monitoring threshold",
+            Placeholder = "0.5")]
         [Key(42)]
         public double? MonitoringThreshold { get; set; }
     }

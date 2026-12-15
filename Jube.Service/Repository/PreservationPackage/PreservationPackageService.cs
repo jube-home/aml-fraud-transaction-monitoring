@@ -73,7 +73,8 @@ namespace Jube.Service.Repository.PreservationPackage
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<PreservationPackageService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        internal static async Task<PreservationPackageService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
@@ -97,11 +98,13 @@ namespace Jube.Service.Repository.PreservationPackage
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName!, log, token)
                 .ConfigureAwait(false);
 
-            return new PreservationPackageService(dbContext, userName!, tenant.Value, permissionValidation, log, auditLog,
+            return new PreservationPackageService(dbContext, userName!, tenant.Value, permissionValidation, log,
+                auditLog,
                 serviceChangeBus, strings);
         }
 
-        public async Task<PreservationPackageDto> CreateAsync(PreservationPackageCreateDto model, CancellationToken token = default)
+        public async Task<PreservationPackageDto> CreateAsync(PreservationPackageCreateDto model,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("PreservationPackage", "Create", userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);
@@ -150,7 +153,8 @@ namespace Jube.Service.Repository.PreservationPackage
             }
         }
 
-        public async Task<PreservationPackageDto> AppendAsync(Guid guid, PreservationPackageChunkDto model, CancellationToken token = default)
+        public async Task<PreservationPackageDto> AppendAsync(Guid guid, PreservationPackageChunkDto model,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("PreservationPackage", "Append", userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);
@@ -242,7 +246,9 @@ namespace Jube.Service.Repository.PreservationPackage
                 }
 
                 if (package.ReceivedChunks != package.ChunkCount || package.ReceivedBytes != package.SizeBytes
-                    || await packages.UpdateReceivingToCompleteAsync(package.Id, token).ConfigureAwait(false) == 0)
+                                                                 || await packages
+                                                                     .UpdateReceivingToCompleteAsync(package.Id, token)
+                                                                     .ConfigureAwait(false) == 0)
                 {
                     throw WrongState();
                 }
@@ -275,7 +281,8 @@ namespace Jube.Service.Repository.PreservationPackage
             }
         }
 
-        public async Task<PreservationPackageChunkDto> GetChunkAsync(Guid guid, int sequence, CancellationToken token = default)
+        public async Task<PreservationPackageChunkDto> GetChunkAsync(Guid guid, int sequence,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("PreservationPackage", "GetChunk", userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);

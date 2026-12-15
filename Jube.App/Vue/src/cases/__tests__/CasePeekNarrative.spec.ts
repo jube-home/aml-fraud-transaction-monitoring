@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../checklist/__tests__/support'
 import CasePeek from '../CasePeek.vue'
-import type { CaseNarrativeSummary } from '../types'
-import { row } from './fixtures'
+import type {CaseNarrativeSummary} from '../types'
+import {row} from './fixtures'
 
 let harness: Harness | undefined
 let stub: ReturnType<typeof stubApi> | undefined
@@ -49,7 +49,7 @@ async function peek(narrative: CaseNarrativeSummary | null): Promise<Harness> {
           stays: [],
           recentEvents: [],
           notes: [],
-          keyHistory: { closed: 0, confirmed: 0, newestClosedDate: null, otherOpenCases: 0 },
+          keyHistory: {closed: 0, confirmed: 0, newestClosedDate: null, otherOpenCases: 0},
           since: {
             firstLook: true,
             lastViewedDate: null,
@@ -63,7 +63,7 @@ async function peek(narrative: CaseNarrativeSummary | null): Promise<Harness> {
     ],
   ])
 
-  return mountWith(CasePeek, { caseId: 9041 }, ['close', 'open'])
+  return mountWith(CasePeek, {caseId: 9041}, ['close', 'open'])
 }
 
 describe('the narrative excerpt in the cases peek', () => {

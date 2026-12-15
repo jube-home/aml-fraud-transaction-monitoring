@@ -26,45 +26,46 @@ namespace Jube.Data.Query.UpsertGraphEdgesQuery
     public class UpsertGraphEdgesQuery(DbContext dbContext, int tenantRegistryId)
     {
         private const string UpsertSql = """
-            WITH incoming AS (
-                SELECT * FROM unnest(@defs::uuid[], @kinds::smallint[], @restricted::smallint[], @froms::bigint[],
-                    @tos::bigint[], @counts::integer[], @amounts::float8[], @firsts::timestamp[], @lasts::timestamp[],
-                    @dcounts::float8[], @damounts::float8[], @ats::timestamp[], @halflives::float8[], @priors::float8[])
-                    AS i("Def", "Kind", "Restricted", "From", "To", "Count", "Amount", "First", "Last", "DCount",
-                         "DAmount", "At", "HalfLife", "Prior")
-            ), upserted AS (
-                INSERT INTO "GraphEdge" ("TenantRegistryId", "GraphRegistryEdgeGuid", "KindId", "FromNodeId", "ToNodeId",
-                    "Count", "AmountSum", "FirstSeen", "LastSeen", "DecayedCount", "DecayedAmount", "DecayedAt",
-                    "Specificity", "Confidence", "Weight", "Restricted", "FromHub", "ToHub")
-                SELECT @tenant, i."Def", i."Kind", i."From", i."To", i."Count", i."Amount", i."First", i."Last",
-                    i."DCount", i."DAmount", i."At", 1, 1,
-                    i."Prior" * (1 + LN(1 + i."DCount")) * (1 + i."DAmount"), i."Restricted",
-                    (SELECT "Hub" FROM "GraphNode" WHERE "Id" = i."From"), (SELECT "Hub" FROM "GraphNode" WHERE "Id" = i."To")
-                FROM incoming i
-                ON CONFLICT ("TenantRegistryId", "GraphRegistryEdgeGuid", "FromNodeId", "ToNodeId") DO UPDATE SET
-                    "Count" = "GraphEdge"."Count" + EXCLUDED."Count",
-                    "AmountSum" = "GraphEdge"."AmountSum" + EXCLUDED."AmountSum",
-                    "FirstSeen" = LEAST("GraphEdge"."FirstSeen", EXCLUDED."FirstSeen"),
-                    "LastSeen" = GREATEST("GraphEdge"."LastSeen", EXCLUDED."LastSeen"),
-                    "DecayedCount" = "GraphEdge"."DecayedCount" * POWER(2, -EXTRACT(EPOCH FROM (GREATEST("GraphEdge"."DecayedAt", EXCLUDED."DecayedAt") - "GraphEdge"."DecayedAt")) / 86400 / (SELECT i."HalfLife" FROM incoming i WHERE i."Def" = EXCLUDED."GraphRegistryEdgeGuid" AND i."From" = EXCLUDED."FromNodeId" AND i."To" = EXCLUDED."ToNodeId"))
-                                   + EXCLUDED."DecayedCount" * POWER(2, -EXTRACT(EPOCH FROM (GREATEST("GraphEdge"."DecayedAt", EXCLUDED."DecayedAt") - EXCLUDED."DecayedAt")) / 86400 / (SELECT i."HalfLife" FROM incoming i WHERE i."Def" = EXCLUDED."GraphRegistryEdgeGuid" AND i."From" = EXCLUDED."FromNodeId" AND i."To" = EXCLUDED."ToNodeId")),
-                    "DecayedAmount" = "GraphEdge"."DecayedAmount" * POWER(2, -EXTRACT(EPOCH FROM (GREATEST("GraphEdge"."DecayedAt", EXCLUDED."DecayedAt") - "GraphEdge"."DecayedAt")) / 86400 / (SELECT i."HalfLife" FROM incoming i WHERE i."Def" = EXCLUDED."GraphRegistryEdgeGuid" AND i."From" = EXCLUDED."FromNodeId" AND i."To" = EXCLUDED."ToNodeId"))
-                                    + EXCLUDED."DecayedAmount" * POWER(2, -EXTRACT(EPOCH FROM (GREATEST("GraphEdge"."DecayedAt", EXCLUDED."DecayedAt") - EXCLUDED."DecayedAt")) / 86400 / (SELECT i."HalfLife" FROM incoming i WHERE i."Def" = EXCLUDED."GraphRegistryEdgeGuid" AND i."From" = EXCLUDED."FromNodeId" AND i."To" = EXCLUDED."ToNodeId")),
-                    "DecayedAt" = GREATEST("GraphEdge"."DecayedAt", EXCLUDED."DecayedAt"),
-                    "Restricted" = EXCLUDED."Restricted"
-                RETURNING "Id", "GraphRegistryEdgeGuid", "FromNodeId", "ToNodeId"
-            )
-            SELECT "Id", "GraphRegistryEdgeGuid", "FromNodeId", "ToNodeId" FROM upserted
-            """;
+                                         WITH incoming AS (
+                                             SELECT * FROM unnest(@defs::uuid[], @kinds::smallint[], @restricted::smallint[], @froms::bigint[],
+                                                 @tos::bigint[], @counts::integer[], @amounts::float8[], @firsts::timestamp[], @lasts::timestamp[],
+                                                 @dcounts::float8[], @damounts::float8[], @ats::timestamp[], @halflives::float8[], @priors::float8[])
+                                                 AS i("Def", "Kind", "Restricted", "From", "To", "Count", "Amount", "First", "Last", "DCount",
+                                                      "DAmount", "At", "HalfLife", "Prior")
+                                         ), upserted AS (
+                                             INSERT INTO "GraphEdge" ("TenantRegistryId", "GraphRegistryEdgeGuid", "KindId", "FromNodeId", "ToNodeId",
+                                                 "Count", "AmountSum", "FirstSeen", "LastSeen", "DecayedCount", "DecayedAmount", "DecayedAt",
+                                                 "Specificity", "Confidence", "Weight", "Restricted", "FromHub", "ToHub")
+                                             SELECT @tenant, i."Def", i."Kind", i."From", i."To", i."Count", i."Amount", i."First", i."Last",
+                                                 i."DCount", i."DAmount", i."At", 1, 1,
+                                                 i."Prior" * (1 + LN(1 + i."DCount")) * (1 + i."DAmount"), i."Restricted",
+                                                 (SELECT "Hub" FROM "GraphNode" WHERE "Id" = i."From"), (SELECT "Hub" FROM "GraphNode" WHERE "Id" = i."To")
+                                             FROM incoming i
+                                             ON CONFLICT ("TenantRegistryId", "GraphRegistryEdgeGuid", "FromNodeId", "ToNodeId") DO UPDATE SET
+                                                 "Count" = "GraphEdge"."Count" + EXCLUDED."Count",
+                                                 "AmountSum" = "GraphEdge"."AmountSum" + EXCLUDED."AmountSum",
+                                                 "FirstSeen" = LEAST("GraphEdge"."FirstSeen", EXCLUDED."FirstSeen"),
+                                                 "LastSeen" = GREATEST("GraphEdge"."LastSeen", EXCLUDED."LastSeen"),
+                                                 "DecayedCount" = "GraphEdge"."DecayedCount" * POWER(2, -EXTRACT(EPOCH FROM (GREATEST("GraphEdge"."DecayedAt", EXCLUDED."DecayedAt") - "GraphEdge"."DecayedAt")) / 86400 / (SELECT i."HalfLife" FROM incoming i WHERE i."Def" = EXCLUDED."GraphRegistryEdgeGuid" AND i."From" = EXCLUDED."FromNodeId" AND i."To" = EXCLUDED."ToNodeId"))
+                                                                + EXCLUDED."DecayedCount" * POWER(2, -EXTRACT(EPOCH FROM (GREATEST("GraphEdge"."DecayedAt", EXCLUDED."DecayedAt") - EXCLUDED."DecayedAt")) / 86400 / (SELECT i."HalfLife" FROM incoming i WHERE i."Def" = EXCLUDED."GraphRegistryEdgeGuid" AND i."From" = EXCLUDED."FromNodeId" AND i."To" = EXCLUDED."ToNodeId")),
+                                                 "DecayedAmount" = "GraphEdge"."DecayedAmount" * POWER(2, -EXTRACT(EPOCH FROM (GREATEST("GraphEdge"."DecayedAt", EXCLUDED."DecayedAt") - "GraphEdge"."DecayedAt")) / 86400 / (SELECT i."HalfLife" FROM incoming i WHERE i."Def" = EXCLUDED."GraphRegistryEdgeGuid" AND i."From" = EXCLUDED."FromNodeId" AND i."To" = EXCLUDED."ToNodeId"))
+                                                                 + EXCLUDED."DecayedAmount" * POWER(2, -EXTRACT(EPOCH FROM (GREATEST("GraphEdge"."DecayedAt", EXCLUDED."DecayedAt") - EXCLUDED."DecayedAt")) / 86400 / (SELECT i."HalfLife" FROM incoming i WHERE i."Def" = EXCLUDED."GraphRegistryEdgeGuid" AND i."From" = EXCLUDED."FromNodeId" AND i."To" = EXCLUDED."ToNodeId")),
+                                                 "DecayedAt" = GREATEST("GraphEdge"."DecayedAt", EXCLUDED."DecayedAt"),
+                                                 "Restricted" = EXCLUDED."Restricted"
+                                             RETURNING "Id", "GraphRegistryEdgeGuid", "FromNodeId", "ToNodeId"
+                                         )
+                                         SELECT "Id", "GraphRegistryEdgeGuid", "FromNodeId", "ToNodeId" FROM upserted
+                                         """;
 
         private const string WeightSql = """
-            UPDATE "GraphEdge" e SET "Weight" = p."Prior" * e."Confidence" * e."Specificity"
-                * (1 + LN(1 + e."DecayedCount")) * (1 + e."DecayedAmount")
-            FROM unnest(@ids::bigint[], @priors::float8[]) AS p("Id", "Prior")
-            WHERE e."Id" = p."Id"
-            """;
+                                         UPDATE "GraphEdge" e SET "Weight" = p."Prior" * e."Confidence" * e."Specificity"
+                                             * (1 + LN(1 + e."DecayedCount")) * (1 + e."DecayedAmount")
+                                         FROM unnest(@ids::bigint[], @priors::float8[]) AS p("Id", "Prior")
+                                         WHERE e."Id" = p."Id"
+                                         """;
 
-        public async Task<Dictionary<(Guid Def, long From, long To), long>> ExecuteAsync(IReadOnlyList<GraphEdgeDelta> deltas, CancellationToken token = default)
+        public async Task<Dictionary<(Guid Def, long From, long To), long>> ExecuteAsync(
+            IReadOnlyList<GraphEdgeDelta> deltas, CancellationToken token = default)
         {
             var result = new Dictionary<(Guid Def, long From, long To), long>();
 
@@ -96,7 +97,8 @@ namespace Jube.Data.Query.UpsertGraphEdgesQuery
                 result[(row.GraphRegistryEdgeGuid, row.FromNodeId, row.ToNodeId)] = row.Id;
             }
 
-            var priors = deltas.ToDictionary(d => (d.GraphRegistryEdgeGuid, d.FromNodeId, d.ToNodeId), d => d.KindPrior);
+            var priors = deltas.ToDictionary(d => (d.GraphRegistryEdgeGuid, d.FromNodeId, d.ToNodeId),
+                d => d.KindPrior);
             var ids = rows.Select(r => r.Id).ToArray();
             var rowPriors = rows.Select(r => priors[(r.GraphRegistryEdgeGuid, r.FromNodeId, r.ToNodeId)]).ToArray();
 

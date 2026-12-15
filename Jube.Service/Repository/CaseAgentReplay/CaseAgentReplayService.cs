@@ -120,7 +120,8 @@ namespace Jube.Service.Repository.CaseAgentReplay
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new CaseAgentReplayService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+            return new CaseAgentReplayService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+                log,
                 auditLog, serviceChangeBus, thresholds ?? ReplayThresholds.Default, strings);
         }
 
@@ -132,7 +133,8 @@ namespace Jube.Service.Repository.CaseAgentReplay
                      "be compared.")]
         [ServiceOperation("CaseAgentReplayStart", OperationKind.Write)]
         public async Task<Guid> StartAsync(
-            [Description("The replay request: closed-date window in UTC (within 366 days), the most cases to replay (1 to 200, default 50), minutes after creation at which facts are cut off (0 to 10080, default 60), an optional Case Workflow guid and an optional prompt to test (at most 4000 characters).")]
+            [Description(
+                "The replay request: closed-date window in UTC (within 366 days), the most cases to replay (1 to 200, default 50), minutes after creation at which facts are cut off (0 to 10080, default 60), an optional Case Workflow guid and an optional prompt to test (at most 4000 characters).")]
             CaseAgentReplayRequestDto? model,
             CancellationToken token = default)
         {
@@ -160,7 +162,7 @@ namespace Jube.Service.Repository.CaseAgentReplay
                 if (model.CaseWorkflowGuid is { } workflow && (!await WorkflowInTenantAsync(workflow, token)
                         .ConfigureAwait(false) || await new CaseSearchFilterRepository(dbContext, userName,
                             tenantRegistryId).GetAccessibleCaseWorkflowIdAsync(workflow, token)
-                            .ConfigureAwait(false) == null))
+                        .ConfigureAwait(false) == null))
                 {
                     throw new NotFoundException(strings[CaseAgentReplayResources.CaseWorkflowNotFound]);
                 }
@@ -174,21 +176,22 @@ namespace Jube.Service.Repository.CaseAgentReplay
                 var prompt = string.IsNullOrWhiteSpace(model.Prompt) ? null : model.Prompt.Trim();
                 var guid = Guid.NewGuid();
 
-                await new CaseAgentReplayRepository(dbContext, tenantRegistryId).InsertAsync(new Data.Poco.CaseAgentReplay
-                {
-                    Guid = guid,
-                    TenantRegistryId = tenantRegistryId,
-                    StatusId = (short)CaseAgentReplayStatus.Pending,
-                    PromptText = prompt,
-                    AgentDefinitionHash = CaseTriagePrompt.DefinitionHash(prompt ?? CaseTriagePrompt.Replay),
-                    FromDate = DateTime.SpecifyKind(model.FromDate, DateTimeKind.Unspecified),
-                    ToDate = DateTime.SpecifyKind(model.ToDate, DateTimeKind.Unspecified),
-                    MaximumCases = model.MaximumCases,
-                    AsOfMinutes = model.AsOfMinutes,
-                    CaseWorkflowGuid = model.CaseWorkflowGuid,
-                    CreatedUser = userName,
-                    CreatedDate = DateTime.UtcNow
-                }, token).ConfigureAwait(false);
+                await new CaseAgentReplayRepository(dbContext, tenantRegistryId).InsertAsync(
+                    new Data.Poco.CaseAgentReplay
+                    {
+                        Guid = guid,
+                        TenantRegistryId = tenantRegistryId,
+                        StatusId = (short)CaseAgentReplayStatus.Pending,
+                        PromptText = prompt,
+                        AgentDefinitionHash = CaseTriagePrompt.DefinitionHash(prompt ?? CaseTriagePrompt.Replay),
+                        FromDate = DateTime.SpecifyKind(model.FromDate, DateTimeKind.Unspecified),
+                        ToDate = DateTime.SpecifyKind(model.ToDate, DateTimeKind.Unspecified),
+                        MaximumCases = model.MaximumCases,
+                        AsOfMinutes = model.AsOfMinutes,
+                        CaseWorkflowGuid = model.CaseWorkflowGuid,
+                        CreatedUser = userName,
+                        CreatedDate = DateTime.UtcNow
+                    }, token).ConfigureAwait(false);
 
                 JobWakeSignal.Signal(JobWakeNames.CaseTriageReplay);
 
@@ -375,19 +378,20 @@ namespace Jube.Service.Repository.CaseAgentReplay
                     SecondAgreed = common.Count(c => c.y.RecommendedOutcomeId == c.y.HumanOutcomeId),
                     Differences =
                     [
-                        ..common
-                        .Where(c => c.x.RecommendedOutcomeId != c.y.RecommendedOutcomeId && visible.ContainsKey(c.x.CaseId))
-                        .Select(c => new CaseAgentReplayDifferenceDto
-                        {
-                            CaseId = c.x.CaseId,
-                            CaseKey = visible[c.x.CaseId].CaseKey,
-                            CaseKeyValue = visible[c.x.CaseId].CaseKeyValue,
-                            HumanOutcomeId = c.x.HumanOutcomeId,
-                            FirstOutcomeId = c.x.RecommendedOutcomeId!.Value,
-                            SecondOutcomeId = c.y.RecommendedOutcomeId!.Value,
-                            FirstResultId = c.x.Id,
-                            SecondResultId = c.y.Id
-                        })
+                        .. common
+                            .Where(c => c.x.RecommendedOutcomeId != c.y.RecommendedOutcomeId &&
+                                        visible.ContainsKey(c.x.CaseId))
+                            .Select(c => new CaseAgentReplayDifferenceDto
+                            {
+                                CaseId = c.x.CaseId,
+                                CaseKey = visible[c.x.CaseId].CaseKey,
+                                CaseKeyValue = visible[c.x.CaseId].CaseKeyValue,
+                                HumanOutcomeId = c.x.HumanOutcomeId,
+                                FirstOutcomeId = c.x.RecommendedOutcomeId!.Value,
+                                SecondOutcomeId = c.y.RecommendedOutcomeId!.Value,
+                                FirstResultId = c.x.Id,
+                                SecondResultId = c.y.Id
+                            })
                     ]
                 };
             }
@@ -419,8 +423,7 @@ namespace Jube.Service.Repository.CaseAgentReplay
                      "Case Workflows the caller cannot access are left out and counted as withheld.")]
         [ServiceOperation("CaseAgentReplayListResults", OperationKind.Read, Idempotent = true)]
         public async Task<CaseAgentReplayResultsDto> ResultsAsync(
-            [Description("Guid of the replay.")]
-            Guid guid,
+            [Description("Guid of the replay.")] Guid guid,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseAgentReplay", "Results", userName, tenantRegistryId, auditLog, log,
@@ -439,7 +442,7 @@ namespace Jube.Service.Repository.CaseAgentReplay
                 return new CaseAgentReplayResultsDto
                 {
                     Replay = CaseAgentReplayMapper.ToDto(replay, results, thresholds),
-                    Results = [..visible.Select(CaseAgentReplayMapper.ToResultDto)],
+                    Results = [.. visible.Select(CaseAgentReplayMapper.ToResultDto)],
                     Withheld = results.Count - visible.Count
                 };
             }
@@ -466,7 +469,8 @@ namespace Jube.Service.Repository.CaseAgentReplay
             }
         }
 
-        [Description("Lists the audit notes added to one result of a replay, with who wrote each. Returns an empty list when none was added; add one with CaseAgentReplayAddNote.")]
+        [Description(
+            "Lists the audit notes added to one result of a replay, with who wrote each. Returns an empty list when none was added; add one with CaseAgentReplayAddNote.")]
         [ServiceOperation("CaseAgentReplayListNotes", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseAgentReplayResultNoteDto>> NotesAsync(
             [Description("Numeric identifier of the replay result, from CaseAgentReplayListResults.")]
@@ -484,7 +488,7 @@ namespace Jube.Service.Repository.CaseAgentReplay
 
                 return
                 [
-                    ..(await new CaseAgentReplayResultNoteRepository(dbContext).ListByResultIdAsync(resultId, token)
+                    .. (await new CaseAgentReplayResultNoteRepository(dbContext).ListByResultIdAsync(resultId, token)
                         .ConfigureAwait(false)).Select(CaseAgentReplayMapper.ToNoteDto)
                 ];
             }
@@ -516,7 +520,8 @@ namespace Jube.Service.Repository.CaseAgentReplay
                      "changes nothing more.")]
         [ServiceOperation("CaseAgentReplaySetDisposition", OperationKind.Write, Idempotent = true)]
         public async Task<CaseAgentReplayResultDto> SetDispositionAsync(
-            [Description("The finding: the numeric result id and the disposition (1 The agent was right, 2 The analyst was right, 3 Unclear).")]
+            [Description(
+                "The finding: the numeric result id and the disposition (1 The agent was right, 2 The analyst was right, 3 Unclear).")]
             CaseAgentReplayDispositionRequestDto? model,
             CancellationToken token = default)
         {
@@ -549,7 +554,8 @@ namespace Jube.Service.Repository.CaseAgentReplay
                 op.Entity(model.ResultId);
                 op.Updated();
 
-                return CaseAgentReplayMapper.ToResultDto(await RequireResultAsync(model.ResultId, token).ConfigureAwait(false));
+                return CaseAgentReplayMapper.ToResultDto(await RequireResultAsync(model.ResultId, token)
+                    .ConfigureAwait(false));
             }
             catch (ForbiddenException)
             {

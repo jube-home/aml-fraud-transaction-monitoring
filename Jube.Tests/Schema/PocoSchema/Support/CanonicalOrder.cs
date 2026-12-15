@@ -30,7 +30,8 @@ namespace Jube.Test.Schema.PocoSchema.Support
                     .. description.Relations.OrderBy(r => r.Schema, StringComparer.Ordinal)
                         .ThenBy(r => r.Name, StringComparer.Ordinal).Select(r => r with
                         {
-                            Constraints = [.. r.Constraints.OrderBy(c => c.Kind).ThenBy(c => c.Name, StringComparer.Ordinal)],
+                            Constraints =
+                            [.. r.Constraints.OrderBy(c => c.Kind).ThenBy(c => c.Name, StringComparer.Ordinal)],
                             Indexes = [.. r.Indexes.OrderBy(i => i.Name, StringComparer.Ordinal)],
                             StorageOptions = [.. r.StorageOptions.Order(StringComparer.Ordinal)]
                         })

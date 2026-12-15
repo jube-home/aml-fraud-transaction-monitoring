@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The bytes of a Preservation package, one row for each piece. The content is the encrypted package exactly as it travels and is emptied when the package is emptied.")]
+    [TableComment(
+        "The bytes of a Preservation package, one row for each piece. The content is the encrypted package exactly as it travels and is emptied when the package is emptied.")]
     [PrimaryKeyConstraint("PK_PreservationPackageChunk")]
-    [ForeignKeyConstraint("FK_PreservationPackageChunk_PreservationPackage", ["PreservationPackageId"], "PreservationPackage", ["Id"])]
+    [ForeignKeyConstraint("FK_PreservationPackageChunk_PreservationPackage", ["PreservationPackageId"],
+        "PreservationPackage", ["Id"])]
     [TableIndex("IX_PreservationPackageChunk_PackageId_Sequence", ["PreservationPackageId", "Sequence"], Unique = true)]
     public class PreservationPackageChunk
     {
@@ -66,7 +68,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("character varying(64)")]
         [NotNull]
-        [ColumnComment("The SHA-256 hash of the piece as lower case hexadecimal, so that a repeated send of the same piece is recognised.")]
+        [ColumnComment(
+            "The SHA-256 hash of the piece as lower case hexadecimal, so that a repeated send of the same piece is recognised.")]
         [Key(5)]
         public string Sha256 { get; set; }
 
@@ -80,7 +83,8 @@ namespace Jube.Data.Poco
         [Column(Order = 8)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("1 once the piece has been logically deleted; null or 0 while it is live. The application database role has no DELETE grant, so a row is never removed physically by the application.")]
+        [ColumnComment(
+            "1 once the piece has been logically deleted; null or 0 while it is live. The application database role has no DELETE grant, so a row is never removed physically by the application.")]
         [Key(7)]
         public byte? Deleted { get; set; }
 

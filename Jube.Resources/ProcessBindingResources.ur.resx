@@ -111,13 +111,13 @@
     <data name="ModeStarting" xml:space="preserve">
     <value>ہستی کے استعمال پر شروع ہونے والے عمل کے لیے Mode 1 ہی واحد موڈ ہے۔</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>پیش کردہ اکائیوں میں سے ایک منتخب کریں۔</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>{0} سے {1} تک کوئی مکمل عدد درج کریں۔</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>عمل {0} ایسی قسم کا ہے جو یہاں استعمال نہیں ہو سکتی۔</value>
   </data>
 </root>

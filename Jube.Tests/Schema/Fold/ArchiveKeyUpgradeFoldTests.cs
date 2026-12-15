@@ -49,7 +49,8 @@ namespace Jube.Test.Schema.Fold
                 .And.Contain(ArchiveKeyUpgradeIdentity.Statements)
                 .And.Contain(ArchiveKeyUpgradeLookupIndexes.Statements);
 
-            migration.Limitations.Should().ContainSingle().Which.Kind.Should().Be(RecordingLimitationKind.WithConnectionDelegate,
+            migration.Limitations.Should().ContainSingle().Which.Kind.Should().Be(
+                RecordingLimitationKind.WithConnectionDelegate,
                 "the data work of the walk and the detected expression indexes cannot be described without a database");
         }
 
@@ -65,10 +66,13 @@ namespace Jube.Test.Schema.Fold
             table.Column("RequestedUser").Type.Should().Be("character varying(450)");
             table.Column("RunCount").Default.Should().Be("0");
             table.Columns.Should().OnlyContain(c => c.Comment != null);
-            table.Constraints.Should().ContainSingle(c => c.Name == "PK_ArchiveKeyReindex" && c.Kind == ConstraintKind.PrimaryKey);
+            table.Constraints.Should()
+                .ContainSingle(c => c.Name == "PK_ArchiveKeyReindex" && c.Kind == ConstraintKind.PrimaryKey);
 
-            table.Indexes.Select(i => i.Name).Should().BeEquivalentTo("PK_ArchiveKeyReindex", "IX_ArchiveKeyReindex_Guid",
-                "IX_ArchiveKeyReindex_Model_Kind_Source", "IX_ArchiveKeyReindex_StatusId", "IX_ArchiveKeyReindex_TenantRegistryId");
+            table.Indexes.Select(i => i.Name).Should().BeEquivalentTo("PK_ArchiveKeyReindex",
+                "IX_ArchiveKeyReindex_Guid",
+                "IX_ArchiveKeyReindex_Model_Kind_Source", "IX_ArchiveKeyReindex_StatusId",
+                "IX_ArchiveKeyReindex_TenantRegistryId");
 
             table.Indexes.Single(i => i.Name == "IX_ArchiveKeyReindex_Model_Kind_Source").Predicate.Should()
                 .Be("\"Deleted\" = 0");
@@ -84,7 +88,8 @@ namespace Jube.Test.Schema.Fold
             unique.Unique.Should().BeTrue();
             unique.Predicate.Should().Be("\"Deleted\" = 0");
 
-            unique.Keys.Select(k => k.Column).Should().Equal("EntityAnalysisModelInstanceEntryGuid", "ProcessingTypeId", "Key");
+            unique.Keys.Select(k => k.Column).Should()
+                .Equal("EntityAnalysisModelInstanceEntryGuid", "ProcessingTypeId", "Key");
 
             archiveKey.Indexes.Should().NotContain(i => i.Name == "IX_ArchiveKey_Entry_Request");
         }
@@ -97,7 +102,8 @@ namespace Jube.Test.Schema.Fold
             foreach (var name in archiveKeyLookupIndexNames)
             {
                 archiveKey.Indexes.Single(i => i.Name == name).Predicate.Should().BeNullOrEmpty(name);
-                archiveKey.Indexes.Single(i => i.Name == name + "_Partial").Predicate.Should().Be("\"Deleted\" = 0", name);
+                archiveKey.Indexes.Single(i => i.Name == name + "_Partial").Predicate.Should()
+                    .Be("\"Deleted\" = 0", name);
             }
         }
 

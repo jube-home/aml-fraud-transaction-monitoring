@@ -31,7 +31,9 @@ namespace Jube.Data.Extraction
         {
             return ExtractionValues.TypeOf(field) switch
             {
-                ExtractionValueType.Number => field.DataTypeId == 2 ? BuilderFieldType.Integer : BuilderFieldType.Double,
+                ExtractionValueType.Number => field.DataTypeId == 2
+                    ? BuilderFieldType.Integer
+                    : BuilderFieldType.Double,
                 ExtractionValueType.Date => BuilderFieldType.DateTime,
                 ExtractionValueType.Boolean => BuilderFieldType.Boolean,
                 _ => BuilderFieldType.String
@@ -41,7 +43,8 @@ namespace Jube.Data.Extraction
         public static BuilderParseResult Parse(string when, IReadOnlyDictionary<string, CaseField> fields)
         {
             return BuilderProfile.Parse(when,
-                fields.ToDictionary(f => f.Key, f => new BuilderField(f.Key, FieldType(f.Value)), StringComparer.Ordinal),
+                fields.ToDictionary(f => f.Key, f => new BuilderField(f.Key, FieldType(f.Value)),
+                    StringComparer.Ordinal),
                 BuilderTarget.Extraction);
         }
 
@@ -108,16 +111,16 @@ namespace Jube.Data.Extraction
             return new ExtractionConditionGroup(
                 string.Equals(group.Condition, "OR", StringComparison.OrdinalIgnoreCase),
                 group.Not,
-                [..group.Rules.OfType<BuilderGroup>().Select(nested => Convert(nested, fields))],
+                [.. group.Rules.OfType<BuilderGroup>().Select(nested => Convert(nested, fields))],
                 [
-                    ..group.Rules.OfType<BuilderRule>().Select(rule =>
+                    .. group.Rules.OfType<BuilderRule>().Select(rule =>
                     {
                         var field = fields.GetValueOrDefault(rule.Id);
                         var type = field is null ? ExtractionValueType.Text : ExtractionValues.TypeOf(field);
 
                         return new ExtractionConditionRule(field, rule.Operator,
                         [
-                            ..rule.Arguments
+                            .. rule.Arguments
                                 .SelectMany(a => a.Literals)
                                 .Select(literal => ExtractionValues.Coerce(literal, type))
                         ]);

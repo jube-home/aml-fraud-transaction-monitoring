@@ -51,6 +51,7 @@ namespace Jube.Data.Context
 
         public ITable<RespMessageQueueDeadLetter> RespMessageQueueDeadLetter =>
             this.GetTable<RespMessageQueueDeadLetter>();
+
         public ITable<CaptureQueueHealth> CaptureQueueHealth => this.GetTable<CaptureQueueHealth>();
         public ITable<HaProxyServerStatus> HaProxyServerStatus => this.GetTable<HaProxyServerStatus>();
         public ITable<HaProxyReachabilityProbe> HaProxyReachabilityProbe => this.GetTable<HaProxyReachabilityProbe>();
@@ -82,8 +83,10 @@ namespace Jube.Data.Context
         public ITable<AskJoobyToolCall> AskJoobyToolCall => this.GetTable<AskJoobyToolCall>();
         public ITable<AskJoobyWorkflowStep> AskJoobyWorkflowStep => this.GetTable<AskJoobyWorkflowStep>();
         public ITable<ProcessDefinition> ProcessDefinition => this.GetTable<ProcessDefinition>();
+
         public ITable<ProcessDefinitionVersion> ProcessDefinitionVersion =>
             this.GetTable<ProcessDefinitionVersion>();
+
         public ITable<ProcessHook> ProcessHook => this.GetTable<ProcessHook>();
         public ITable<ProcessOutbox> ProcessOutbox => this.GetTable<ProcessOutbox>();
         public ITable<ProcessInstance> ProcessInstance => this.GetTable<ProcessInstance>();
@@ -99,28 +102,53 @@ namespace Jube.Data.Context
         public ITable<WorkingCalendar> WorkingCalendar => this.GetTable<WorkingCalendar>();
         public ITable<WorkingCalendarDay> WorkingCalendarDay => this.GetTable<WorkingCalendarDay>();
         public ITable<WorkingCalendarHoliday> WorkingCalendarHoliday => this.GetTable<WorkingCalendarHoliday>();
-        public ITable<AskJoobyBenchmarkAskResult> AskJoobyBenchmarkAskResult => this.GetTable<AskJoobyBenchmarkAskResult>();
-        public ITable<AskJoobyBenchmarkInstance> AskJoobyBenchmarkInstance => this.GetTable<AskJoobyBenchmarkInstance>();
-        public ITable<AskJoobyBenchmarkProbeResult> AskJoobyBenchmarkProbeResult => this.GetTable<AskJoobyBenchmarkProbeResult>();
+
+        public ITable<AskJoobyBenchmarkAskResult> AskJoobyBenchmarkAskResult =>
+            this.GetTable<AskJoobyBenchmarkAskResult>();
+
+        public ITable<AskJoobyBenchmarkInstance> AskJoobyBenchmarkInstance =>
+            this.GetTable<AskJoobyBenchmarkInstance>();
+
+        public ITable<AskJoobyBenchmarkProbeResult> AskJoobyBenchmarkProbeResult =>
+            this.GetTable<AskJoobyBenchmarkProbeResult>();
+
         public ITable<AskJoobyModelProfile> AskJoobyModelProfile => this.GetTable<AskJoobyModelProfile>();
         public ITable<AskJoobyErrata> AskJoobyErrata => this.GetTable<AskJoobyErrata>();
         public ITable<AskJoobySetting> AskJoobySetting => this.GetTable<AskJoobySetting>();
         public ITable<AskJoobySettingVersion> AskJoobySettingVersion => this.GetTable<AskJoobySettingVersion>();
         public ITable<AskJoobyPromptAddition> AskJoobyPromptAddition => this.GetTable<AskJoobyPromptAddition>();
-        public ITable<AskJoobyPromptAdditionVersion> AskJoobyPromptAdditionVersion => this.GetTable<AskJoobyPromptAdditionVersion>();
+
+        public ITable<AskJoobyPromptAdditionVersion> AskJoobyPromptAdditionVersion =>
+            this.GetTable<AskJoobyPromptAdditionVersion>();
+
         public ITable<AskJoobyTurnEvent> AskJoobyTurnEvent => this.GetTable<AskJoobyTurnEvent>();
         public ITable<AskJoobySeedProvenance> AskJoobySeedProvenance => this.GetTable<AskJoobySeedProvenance>();
         public ITable<SeedProvenance> SeedProvenance => this.GetTable<SeedProvenance>();
         public ITable<DefaultProvision> DefaultProvision => this.GetTable<DefaultProvision>();
-        public ITable<DefaultVisualisationRegistry> DefaultVisualisationRegistry => this.GetTable<DefaultVisualisationRegistry>();
-        public ITable<DefaultVisualisationRegistryParameter> DefaultVisualisationRegistryParameter => this.GetTable<DefaultVisualisationRegistryParameter>();
-        public ITable<DefaultVisualisationRegistryDatasource> DefaultVisualisationRegistryDatasource => this.GetTable<DefaultVisualisationRegistryDatasource>();
-        public ITable<DefaultVisualisationRegistryDatasourceSeries> DefaultVisualisationRegistryDatasourceSeries => this.GetTable<DefaultVisualisationRegistryDatasourceSeries>();
+
+        public ITable<DefaultVisualisationRegistry> DefaultVisualisationRegistry =>
+            this.GetTable<DefaultVisualisationRegistry>();
+
+        public ITable<DefaultVisualisationRegistryParameter> DefaultVisualisationRegistryParameter =>
+            this.GetTable<DefaultVisualisationRegistryParameter>();
+
+        public ITable<DefaultVisualisationRegistryDatasource> DefaultVisualisationRegistryDatasource =>
+            this.GetTable<DefaultVisualisationRegistryDatasource>();
+
+        public ITable<DefaultVisualisationRegistryDatasourceSeries> DefaultVisualisationRegistryDatasourceSeries =>
+            this.GetTable<DefaultVisualisationRegistryDatasourceSeries>();
+
         public ITable<DefaultProcessDefinition> DefaultProcessDefinition => this.GetTable<DefaultProcessDefinition>();
         public ITable<DefaultRoleRegistry> DefaultRoleRegistry => this.GetTable<DefaultRoleRegistry>();
-        public ITable<DefaultRoleRegistryPermission> DefaultRoleRegistryPermission => this.GetTable<DefaultRoleRegistryPermission>();
+
+        public ITable<DefaultRoleRegistryPermission> DefaultRoleRegistryPermission =>
+            this.GetTable<DefaultRoleRegistryPermission>();
+
         public ITable<DefaultWorkingCalendar> DefaultWorkingCalendar => this.GetTable<DefaultWorkingCalendar>();
-        public ITable<DefaultWorkingCalendarDay> DefaultWorkingCalendarDay => this.GetTable<DefaultWorkingCalendarDay>();
+
+        public ITable<DefaultWorkingCalendarDay> DefaultWorkingCalendarDay =>
+            this.GetTable<DefaultWorkingCalendarDay>();
+
         public ITable<AskJoobyTurnCommand> AskJoobyTurnCommand => this.GetTable<AskJoobyTurnCommand>();
         public ITable<AskJoobyCompaction> AskJoobyCompaction => this.GetTable<AskJoobyCompaction>();
         public ITable<AskJoobyModelCall> AskJoobyModelCall => this.GetTable<AskJoobyModelCall>();
@@ -137,14 +165,20 @@ namespace Jube.Data.Context
         public ITable<FirstResponderInstance> FirstResponderInstance => this.GetTable<FirstResponderInstance>();
         public ITable<ArchiveKeyReindex> ArchiveKeyReindex => this.GetTable<ArchiveKeyReindex>();
         public ITable<EnvironmentSetting> EnvironmentSetting => this.GetTable<EnvironmentSetting>();
-        public ITable<EnvironmentSettingVersion> EnvironmentSettingVersion => this.GetTable<EnvironmentSettingVersion>();
+
+        public ITable<EnvironmentSettingVersion> EnvironmentSettingVersion =>
+            this.GetTable<EnvironmentSettingVersion>();
+
         public ITable<PlatformHold> PlatformHold => this.GetTable<PlatformHold>();
         public ITable<PlatformHoldVersion> PlatformHoldVersion => this.GetTable<PlatformHoldVersion>();
         public ITable<PlatformHoldNode> PlatformHoldNode => this.GetTable<PlatformHoldNode>();
         public ITable<UploadScanEvent> UploadScanEvent => this.GetTable<UploadScanEvent>();
         public ITable<FirstResponderResult> FirstResponderResult => this.GetTable<FirstResponderResult>();
         public ITable<FirstResponderThreshold> FirstResponderThreshold => this.GetTable<FirstResponderThreshold>();
-        public ITable<FirstResponderThresholdVersion> FirstResponderThresholdVersion => this.GetTable<FirstResponderThresholdVersion>();
+
+        public ITable<FirstResponderThresholdVersion> FirstResponderThresholdVersion =>
+            this.GetTable<FirstResponderThresholdVersion>();
+
         public ITable<AskJoobyRagChunk> AskJoobyRagChunk => this.GetTable<AskJoobyRagChunk>();
         public ITable<RagHash> RagHash => this.GetTable<RagHash>();
         public ITable<AskJoobyFile> AskJoobyFile => this.GetTable<AskJoobyFile>();
@@ -154,6 +188,7 @@ namespace Jube.Data.Context
 
         public ITable<VisualisationRegistryDatasourceExecutionLog> VisualisationRegistryDatasourceExecutionLog =>
             this.GetTable<VisualisationRegistryDatasourceExecutionLog>();
+
         public ITable<OpenTelemetryExclude> OpenTelemetryExclude => this.GetTable<OpenTelemetryExclude>();
         public ITable<OtlpDispatchCounter> OtlpDispatchCounter => this.GetTable<OtlpDispatchCounter>();
         public ITable<RespMetric> RespMetric => this.GetTable<RespMetric>();
@@ -308,7 +343,8 @@ namespace Jube.Data.Context
 
         public ITable<CaseAgentReplayResult> CaseAgentReplayResult => this.GetTable<CaseAgentReplayResult>();
 
-        public ITable<CaseAgentReplayResultNote> CaseAgentReplayResultNote => this.GetTable<CaseAgentReplayResultNote>();
+        public ITable<CaseAgentReplayResultNote> CaseAgentReplayResultNote =>
+            this.GetTable<CaseAgentReplayResultNote>();
 
         public ITable<EntityRiskRating> EntityRiskRating => this.GetTable<EntityRiskRating>();
 
@@ -447,7 +483,10 @@ namespace Jube.Data.Context
         public ITable<Language> Language => this.GetTable<Language>();
         public ITable<LanguageString> LanguageString => this.GetTable<LanguageString>();
         public ITable<ExampleCaseVolumeEntry> ExampleCaseVolumeEntry => this.GetTable<ExampleCaseVolumeEntry>();
-        public ITable<ExampleCustomerCaseManagement> ExampleCustomerCaseManagement => this.GetTable<ExampleCustomerCaseManagement>();
+
+        public ITable<ExampleCustomerCaseManagement> ExampleCustomerCaseManagement =>
+            this.GetTable<ExampleCustomerCaseManagement>();
+
         public ITable<ExampleGeoCoded> ExampleGeoCoded => this.GetTable<ExampleGeoCoded>();
 
         public ITable<EntityAnalysisModelProcessingCounter> EntityAnalysisModelProcessingCounter =>
@@ -641,13 +680,18 @@ namespace Jube.Data.Context
         public ITable<CaseChecklistItem> CaseChecklistItem => this.GetTable<CaseChecklistItem>();
         public ITable<CaseChecklistEvent> CaseChecklistEvent => this.GetTable<CaseChecklistEvent>();
         public ITable<CaseChecklistOverride> CaseChecklistOverride => this.GetTable<CaseChecklistOverride>();
-        public ITable<EntityAnalysisModelReleaseHook> EntityAnalysisModelReleaseHook => this.GetTable<EntityAnalysisModelReleaseHook>();
 
-        public ITable<EntityAnalysisModelReleaseHookVersion> EntityAnalysisModelReleaseHookVersion => this.GetTable<EntityAnalysisModelReleaseHookVersion>();
+        public ITable<EntityAnalysisModelReleaseHook> EntityAnalysisModelReleaseHook =>
+            this.GetTable<EntityAnalysisModelReleaseHook>();
 
-        public ITable<EntityAnalysisModelHoldDecision> EntityAnalysisModelHoldDecision => this.GetTable<EntityAnalysisModelHoldDecision>();
+        public ITable<EntityAnalysisModelReleaseHookVersion> EntityAnalysisModelReleaseHookVersion =>
+            this.GetTable<EntityAnalysisModelReleaseHookVersion>();
 
-        public ITable<EntityAnalysisModelHoldDecisionVersion> EntityAnalysisModelHoldDecisionVersion => this.GetTable<EntityAnalysisModelHoldDecisionVersion>();
+        public ITable<EntityAnalysisModelHoldDecision> EntityAnalysisModelHoldDecision =>
+            this.GetTable<EntityAnalysisModelHoldDecision>();
+
+        public ITable<EntityAnalysisModelHoldDecisionVersion> EntityAnalysisModelHoldDecisionVersion =>
+            this.GetTable<EntityAnalysisModelHoldDecisionVersion>();
 
         public ITable<CaseWorkflowActionVersion> CaseWorkflowActionVersion =>
             this.GetTable<CaseWorkflowActionVersion>();

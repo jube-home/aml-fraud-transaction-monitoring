@@ -37,12 +37,8 @@ namespace Jube.Dto.Repository.CaseReport
         [Key(2)]
         public string? Note { get; set; }
 
-        [Description("Who decided.")]
-        [Key(3)]
-        public string CreatedUser { get; set; } = string.Empty;
+        [Description("Who decided.")] [Key(3)] public string CreatedUser { get; set; } = string.Empty;
 
-        [Description("When.")]
-        [Key(4)]
-        public DateTimeOffset CreatedDate { get; set; }
+        [Description("When.")] [Key(4)] public DateTimeOffset CreatedDate { get; set; }
     }
 }

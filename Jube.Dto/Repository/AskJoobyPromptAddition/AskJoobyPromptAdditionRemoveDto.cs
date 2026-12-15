@@ -28,7 +28,8 @@ namespace Jube.Dto.Repository.AskJoobyPromptAddition
         [Key(0)]
         public string? ChangeNote { get; set; }
 
-        [Description("The version the editor saw. When another change has been made since, the deletion is refused. Optional.")]
+        [Description(
+            "The version the editor saw. When another change has been made since, the deletion is refused. Optional.")]
         [Key(1)]
         public int? ExpectedVersion { get; set; }
     }

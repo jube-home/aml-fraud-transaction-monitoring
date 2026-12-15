@@ -122,7 +122,7 @@ namespace Jube.Service.Query.CaseDiary
                 var wasOn = existing.Diary == 1;
                 var oldType = (CaseDiaryType)existing.DiaryTypeId;
                 var changedDate = !wasOn || !existing.DiaryDate.HasValue
-                                  || TruncateToSecond(existing.DiaryDate.Value) != due;
+                                         || TruncateToSecond(existing.DiaryDate.Value) != due;
 
                 var changed = await new CaseRepository(dbContext)
                     .UpdateDiaryAsync(existing.Id, due, (byte)type, userName, DiaryRecheckTriggerId, token)
@@ -138,18 +138,21 @@ namespace Jube.Service.Query.CaseDiary
                 if (!wasOn || oldType != type)
                 {
                     await events.InsertAsync(EventFor(existing, DiarySetEventTypeId,
-                        wasOn ? ((int)oldType).ToString(System.Globalization.CultureInfo.InvariantCulture) : null,
-                        ((int)type).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                            wasOn ? ((int)oldType).ToString(System.Globalization.CultureInfo.InvariantCulture) : null,
+                            ((int)type).ToString(System.Globalization.CultureInfo.InvariantCulture)),
                         token).ConfigureAwait(false);
                 }
 
                 if (changedDate)
                 {
                     await events.InsertAsync(EventFor(existing, DiaryDateChangeEventTypeId,
-                        wasOn ? existing.DiaryDate.HasValue
-                            ? TruncateToSecond(existing.DiaryDate.Value).ToString("o", System.Globalization.CultureInfo.InvariantCulture)
-                            : null : null,
-                        due.ToString("o", System.Globalization.CultureInfo.InvariantCulture)), token)
+                            wasOn
+                                ? existing.DiaryDate.HasValue
+                                    ? TruncateToSecond(existing.DiaryDate.Value).ToString("o",
+                                        System.Globalization.CultureInfo.InvariantCulture)
+                                    : null
+                                : null,
+                            due.ToString("o", System.Globalization.CultureInfo.InvariantCulture)), token)
                         .ConfigureAwait(false);
                 }
 
@@ -203,8 +206,8 @@ namespace Jube.Service.Query.CaseDiary
                 }
 
                 await new CaseEventRepository(dbContext, userName).InsertAsync(EventFor(existing,
-                    DiaryClearedEventTypeId,
-                    existing.DiaryTypeId.ToString(System.Globalization.CultureInfo.InvariantCulture), null), token)
+                        DiaryClearedEventTypeId,
+                        existing.DiaryTypeId.ToString(System.Globalization.CultureInfo.InvariantCulture), null), token)
                     .ConfigureAwait(false);
 
                 op.Entity(existing.Id);

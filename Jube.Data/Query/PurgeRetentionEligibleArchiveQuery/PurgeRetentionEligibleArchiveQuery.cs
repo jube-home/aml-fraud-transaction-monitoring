@@ -26,19 +26,19 @@ namespace Jube.Data.Query.PurgeRetentionEligibleArchiveQuery
             CancellationToken token = default)
         {
             var sql = $"""
-                WITH doomed AS (
-                    SELECT a."Id" AS id, a."EntityAnalysisModelInstanceEntryGuid" AS guid
-                    FROM "Archive" a
-                    WHERE {RetentionPurgeSql.Eligible}
-                    ORDER BY a."Id"
-                    LIMIT {chunkSize}),
-                keys AS (DELETE FROM "ArchiveKey" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM doomed)),
-                key_versions AS (DELETE FROM "ArchiveKeyVersion" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM doomed)),
-                tags AS (DELETE FROM "ArchiveTag" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM doomed)),
-                tag_versions AS (DELETE FROM "ArchiveTagVersion" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM doomed)),
-                versions AS (DELETE FROM "ArchiveVersion" WHERE "ArchiveId" IN (SELECT id FROM doomed))
-                DELETE FROM "Archive" WHERE "Id" IN (SELECT id FROM doomed) RETURNING 1
-                """;
+                       WITH doomed AS (
+                           SELECT a."Id" AS id, a."EntityAnalysisModelInstanceEntryGuid" AS guid
+                           FROM "Archive" a
+                           WHERE {RetentionPurgeSql.Eligible}
+                           ORDER BY a."Id"
+                           LIMIT {chunkSize}),
+                       keys AS (DELETE FROM "ArchiveKey" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM doomed)),
+                       key_versions AS (DELETE FROM "ArchiveKeyVersion" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM doomed)),
+                       tags AS (DELETE FROM "ArchiveTag" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM doomed)),
+                       tag_versions AS (DELETE FROM "ArchiveTagVersion" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM doomed)),
+                       versions AS (DELETE FROM "ArchiveVersion" WHERE "ArchiveId" IN (SELECT id FROM doomed))
+                       DELETE FROM "Archive" WHERE "Id" IN (SELECT id FROM doomed) RETURNING 1
+                       """;
 
             var deleted = await dbContext.QueryToListAsync<int>(sql, token, new DataParameter("cutoff", cutoff))
                 .ConfigureAwait(false);

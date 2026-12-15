@@ -108,8 +108,9 @@ namespace Jube.App.Endpoints.Repository
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("GET ByCaseWorkflowFormGuid", httpContext, log, dynamicEnvironment, localizers, bus, async service => TypedResults.Ok(await service.GetByCaseWorkflowFormGuidAsync(
-                caseWorkflowFormGuid, token)), token);
+            return RunAsync("GET ByCaseWorkflowFormGuid", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.GetByCaseWorkflowFormGuidAsync(
+                    caseWorkflowFormGuid, token)), token);
         }
 
         private static Task<IResult> GetByIdAsync(int id, HttpContext httpContext, ILog log,
@@ -192,7 +193,8 @@ namespace Jube.App.Endpoints.Repository
             }
             catch (NotFoundException)
             {
-                return Refused(log, what, user, "204 (not found)", TypedResults.StatusCode((int)HttpStatusCode.NoContent));
+                return Refused(log, what, user, "204 (not found)",
+                    TypedResults.StatusCode((int)HttpStatusCode.NoContent));
             }
             catch (VersionConflictException ex)
             {

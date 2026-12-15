@@ -23,7 +23,6 @@ namespace Jube.Dto.Authentication
     [MessagePackObject]
     public class AuthenticationSchemaRequestDto(string? userName)
     {
-        [Key(0)]
-        public string? UserName { get; } = userName;
+        [Key(0)] public string? UserName { get; } = userName;
     }
 }

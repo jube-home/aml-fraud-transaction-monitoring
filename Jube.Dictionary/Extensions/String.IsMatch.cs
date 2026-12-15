@@ -21,7 +21,8 @@ namespace Jube.Dictionary.Extensions
 
             [Description("Checks if the string matches a regex with options; matching is limited to 250 ms.")]
             public Boolean IsMatch([Description("The regular expression pattern to match.")] String pattern,
-                [Description("A bitwise combination of the enumeration values that provide options for matching.")] RegexOptions options)
+                [Description("A bitwise combination of the enumeration values that provide options for matching.")]
+                RegexOptions options)
             {
                 return Regex.IsMatch(input, pattern, options, RegexSupport.matchTimeout);
             }

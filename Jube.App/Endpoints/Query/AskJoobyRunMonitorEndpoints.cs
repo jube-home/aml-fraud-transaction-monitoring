@@ -82,7 +82,8 @@ namespace Jube.App.Endpoints.Query
             {
                 var service = await AskJoobyRunMonitorService.CreateAsync(dbContext, user, log,
                     httpContext.RequestServices.GetRequiredService<IStringLocalizerFactory>(),
-                    settings: httpContext.RequestServices.GetService(typeof(AskJooby.Settings.Interfaces.IAskJoobySettings))
+                    settings: httpContext.RequestServices.GetService(
+                            typeof(AskJooby.Settings.Interfaces.IAskJoobySettings))
                         as AskJooby.Settings.Interfaces.IAskJoobySettings, token: token);
 
                 return await action(service);

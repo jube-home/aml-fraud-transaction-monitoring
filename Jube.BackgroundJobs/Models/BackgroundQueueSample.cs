@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
-
 namespace Jube.BackgroundJobs.Models
 {
     public sealed record BackgroundQueueSample(

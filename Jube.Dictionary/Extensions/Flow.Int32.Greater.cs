@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: greater than the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than the argument. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchGreater([Description("The other integer.")] int other)
             {
                 return value.Start().MatchGreater(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: greater than the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than the argument. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectGreater([Description("The other integer.")] int other)
             {
                 return value.Start().RejectGreater(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: greater than the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than the argument. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakGreater([Description("The other integer.")] int other)
             {
                 return value.Start().BreakGreater(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: greater than the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than the argument. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireGreater([Description("The other integer.")] int other)
             {
                 return value.Start().RequireGreater(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: greater than the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than the argument. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureGreater([Description("The other integer.")] int other)
             {
                 return value.Start().EnsureGreater(other);

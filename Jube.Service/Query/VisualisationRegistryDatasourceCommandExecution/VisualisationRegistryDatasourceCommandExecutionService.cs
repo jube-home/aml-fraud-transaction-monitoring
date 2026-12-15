@@ -314,7 +314,8 @@ namespace Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution
                         ? found.Kind
                         : null;
 
-                var identity = new DatasourceCardIdentity(datasource.Id, datasource.Guid, datasource.Name ?? string.Empty,
+                var identity = new DatasourceCardIdentity(datasource.Id, datasource.Guid,
+                    datasource.Name ?? string.Empty,
                     datasource.ColumnSpan.GetValueOrDefault(), datasource.RowSpan.GetValueOrDefault(),
                     datasource.Priority.GetValueOrDefault());
 
@@ -332,7 +333,8 @@ namespace Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution
                             dynamicEnvironment.AppSettings("ReportConnectionString") ??
                             dynamicEnvironment.AppSettings("ConnectionString"),
                             log, AllowedTablesOrNullForDenyMode(), DatasourceCardAssembler.MaximumRows,
-                            request.ContextId, ReportLimits.From(dynamicEnvironment.AppSettings("ReportStatementTimeoutSeconds"),
+                            request.ContextId, ReportLimits.From(
+                                dynamicEnvironment.AppSettings("ReportStatementTimeoutSeconds"),
                                 dynamicEnvironment.AppSettings("ReportMaximumCellBytes"),
                                 dynamicEnvironment.AppSettings("ReportMaximumResultBytes")), token)
                         .ConfigureAwait(false);
@@ -341,7 +343,7 @@ namespace Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution
                         overrides, includeGrid, request, chartText, datasource.TemplateText, gridHidden);
 
                     await StoreAuditAsync(id, card.RowCount, null, executed.Milliseconds,
-                        supplied.Select(p => new KeyValuePair<int, string?>(p.Key, p.Value)), token)
+                            supplied.Select(p => new KeyValuePair<int, string?>(p.Key, p.Value)), token)
                         .ConfigureAwait(false);
                 }
                 catch (DataSqlValidationFailedException ex)
@@ -361,7 +363,7 @@ namespace Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution
                         : described;
 
                     await StoreAuditAsync(id, 0, auditError, failedAfter,
-                        supplied.Select(p => new KeyValuePair<int, string?>(p.Key, p.Value)), token)
+                            supplied.Select(p => new KeyValuePair<int, string?>(p.Key, p.Value)), token)
                         .ConfigureAwait(false);
                 }
                 catch (DataParameterValueInvalidException ex)

@@ -22,14 +22,14 @@ namespace Jube.Data.Query.GetUserNamesByTenantRegistryIdAndPermissionSpecificati
     public class GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT DISTINCT u."Name"
-            FROM "UserRegistry" u
-            JOIN "UserInTenant" t ON t."User" = u."Name" AND t."TenantRegistryId" = @tenant
-            JOIN "RoleRegistry" rr ON rr."Guid" = u."RoleRegistryGuid" AND (rr."Deleted" IS NULL OR rr."Deleted" = 0)
-            JOIN "RoleRegistryPermission" p ON p."RoleRegistryId" = rr."Id"
-                AND p."PermissionSpecificationId" = @permission AND (p."Deleted" IS NULL OR p."Deleted" = 0)
-            WHERE (u."Deleted" IS NULL OR u."Deleted" = 0) AND (u."Active" IS NULL OR u."Active" = 1)
-            """;
+                                   SELECT DISTINCT u."Name"
+                                   FROM "UserRegistry" u
+                                   JOIN "UserInTenant" t ON t."User" = u."Name" AND t."TenantRegistryId" = @tenant
+                                   JOIN "RoleRegistry" rr ON rr."Guid" = u."RoleRegistryGuid" AND (rr."Deleted" IS NULL OR rr."Deleted" = 0)
+                                   JOIN "RoleRegistryPermission" p ON p."RoleRegistryId" = rr."Id"
+                                       AND p."PermissionSpecificationId" = @permission AND (p."Deleted" IS NULL OR p."Deleted" = 0)
+                                   WHERE (u."Deleted" IS NULL OR u."Deleted" = 0) AND (u."Active" IS NULL OR u."Active" = 1)
+                                   """;
 
         public Task<List<string>> ExecuteAsync(int tenantRegistryId, int permissionSpecificationId,
             CancellationToken token = default)

@@ -21,10 +21,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One input variable of an Exhaustive model, with the population statistics, correlation and binning calculated for it during training, how it is normalised, and, where it is a one hot indicator, which categorical field and level it stands for.")]
+    [TableComment(
+        "One input variable of an Exhaustive model, with the population statistics, correlation and binning calculated for it during training, how it is normalised, and, where it is a one hot indicator, which categorical field and level it stands for.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstanceVariable")]
-    [ForeignKeyConstraint("FK_ESIVariable_CategoricalField", ["CategoricalFieldId"], "ExhaustiveSearchInstanceCategoricalField", ["Id"])]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariable_ExhaustiveSearchInstanceId_", ["ExhaustiveSearchInstanceId"], "ExhaustiveSearchInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_ESIVariable_CategoricalField", ["CategoricalFieldId"],
+        "ExhaustiveSearchInstanceCategoricalField", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariable_ExhaustiveSearchInstanceId_",
+        ["ExhaustiveSearchInstanceId"], "ExhaustiveSearchInstance", ["Id"])]
     [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariable_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
     [TableIndex("IX_ExhaustiveSearchInstanceVariable_CategoricalFieldId", ["CategoricalFieldId"])]
     [TableIndex("IX_ExhaustiveSearchInstanceVariable_ExhaustiveSearchInstanceId", ["ExhaustiveSearchInstanceId"])]
@@ -55,7 +58,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Which part of the invocation payload the value is read from at recall, and the prefix the variable is named with. 1=Payload, 2=Dictionary, 3=TtlCounter, 4=Sanction, 5=Abstraction, 6=AbstractionCalculation. Anything else, NULL included, is read as Abstraction. Categorical fields are always 1, since only payload fields are one hot encoded. This is NOT the same enumeration as ArchiveKey.ProcessingTypeId, which numbers the same concepts differently.")]
+        [ColumnComment(
+            "Which part of the invocation payload the value is read from at recall, and the prefix the variable is named with. 1=Payload, 2=Dictionary, 3=TtlCounter, 4=Sanction, 5=Abstraction, 6=AbstractionCalculation. Anything else, NULL included, is read as Abstraction. Categorical fields are always 1, since only payload fields are one hot encoded. This is NOT the same enumeration as ArchiveKey.ProcessingTypeId, which numbers the same concepts differently.")]
         [Key(3)]
         public byte? ProcessingTypeId { get; set; }
 
@@ -116,7 +120,8 @@ namespace Jube.Data.Poco
         [Column(Order = 14)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("How the variable is scaled before it reaches the network, decided automatically from the population statistics rather than configured. 0=none, the variable is constant because its maximum is zero; 1=binary, already bounded between zero and one; 2=Z score standardisation against Mean and StandardDeviation. Only 2 transforms the value at recall.")]
+        [ColumnComment(
+            "How the variable is scaled before it reaches the network, decided automatically from the population statistics rather than configured. 0=none, the variable is constant because its maximum is zero; 1=binary, already bounded between zero and one; 2=Z score standardisation against Mean and StandardDeviation. Only 2 transforms the value at recall.")]
         [Key(13)]
         public byte? NormalisationTypeId { get; set; }
 
@@ -197,7 +202,8 @@ namespace Jube.Data.Poco
         [Column(Order = 20)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(27)]
         public byte? Deleted { get; set; }
 
@@ -216,7 +222,8 @@ namespace Jube.Data.Poco
         [Column(Order = 24)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Which indicator of a one hot encoded categorical field this variable is. 1=Level, a named level held in CategoricalLevel; 2=Other, the catch all for levels outside the vocabulary; 3=Missing, the indicator for an absent value. NULL when the variable is not categorical, in which case CategoricalFieldId, CategoricalLevel and CategoricalIndicatorIndex are NULL too.")]
+        [ColumnComment(
+            "Which indicator of a one hot encoded categorical field this variable is. 1=Level, a named level held in CategoricalLevel; 2=Other, the catch all for levels outside the vocabulary; 3=Missing, the indicator for an absent value. NULL when the variable is not categorical, in which case CategoricalFieldId, CategoricalLevel and CategoricalIndicatorIndex are NULL too.")]
         [Key(30)]
         public byte? CategoricalKind { get; set; }
 

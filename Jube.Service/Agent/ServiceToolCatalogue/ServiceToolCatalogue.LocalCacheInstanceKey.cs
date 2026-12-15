@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Agent.Models;
 using Jube.Service.LocalCacheInstanceKey;
 
@@ -30,7 +29,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     + "recent first. The cache key is the structural key (for example Payload:<model id>:<identifier>), not "
                     + "transaction data. Not scoped to any tenant. Supports optional date-range and search filters, not "
                     + "scoped to any tenant. Also accepts samplePercentage (0-100) to draw an unbiased random subset of "
-                    + "matching rows instead of the most recent ones.", LocalCacheInstanceKeyService.RequiredPermissions,
+                    + "matching rows instead of the most recent ones.",
+                    LocalCacheInstanceKeyService.RequiredPermissions,
                     LocalCacheInstanceKeyService.RequiresLandlord));
         }
     }

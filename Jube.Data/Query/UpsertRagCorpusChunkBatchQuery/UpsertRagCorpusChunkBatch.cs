@@ -40,12 +40,9 @@ namespace Jube.Data.Query.UpsertRagCorpusChunkBatchQuery
 
         public string[] Embeddings { get; set; }
 
-
         public short?[] RoutingDomainIds { get; set; }
 
-
         public string[] SourceRoutes { get; set; }
-
 
         public string[] SourceHashes { get; set; }
     }

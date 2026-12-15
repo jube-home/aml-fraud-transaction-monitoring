@@ -53,10 +53,13 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
 
             await dbContext.GetTable<Data.Poco.CaseWorkflowFormVersion>()
                 .Where(w => w.CaseWorkflowFormId != null && formIds.Contains(w.CaseWorkflowFormId.Value)).DeleteAsync();
-            await dbContext.CaseWorkflowForm.Where(w => w.CaseWorkflowId != null && workflowIds.Contains(w.CaseWorkflowId.Value)).DeleteAsync();
+            await dbContext.CaseWorkflowForm
+                .Where(w => w.CaseWorkflowId != null && workflowIds.Contains(w.CaseWorkflowId.Value)).DeleteAsync();
             await dbContext.GetTable<Data.Poco.CaseWorkflowMacroVersion>()
-                .Where(w => w.CaseWorkflowMacroId != null && macroIds.Contains(w.CaseWorkflowMacroId.Value)).DeleteAsync();
-            await dbContext.CaseWorkflowMacro.Where(w => w.CaseWorkflowId != null && workflowIds.Contains(w.CaseWorkflowId.Value)).DeleteAsync();
+                .Where(w => w.CaseWorkflowMacroId != null && macroIds.Contains(w.CaseWorkflowMacroId.Value))
+                .DeleteAsync();
+            await dbContext.CaseWorkflowMacro
+                .Where(w => w.CaseWorkflowId != null && workflowIds.Contains(w.CaseWorkflowId.Value)).DeleteAsync();
             await dbContext.CaseWorkflow.Where(w => workflowIds.Contains(w.Id)).DeleteAsync();
             await dbContext.GetTable<Data.Poco.EntityAnalysisModelVersion>()
                 .Where(w => modelIds.Contains(w.EntityAnalysisModelId)).DeleteAsync();
@@ -170,11 +173,14 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
             var unknown = () => author.InsertAsync(Form(workflowId, "select @nothing"));
             var write = () => author.InsertAsync(Form(workflowId, "delete from \"Case\" returning 1"));
 
-            (await blocked.Should().ThrowAsync<Jube.Service.Exceptions.Repository.CaseWorkflowForm.DtoValidationException>())
+            (await blocked.Should()
+                    .ThrowAsync<Jube.Service.Exceptions.Repository.CaseWorkflowForm.DtoValidationException>())
                 .Which.Result.Errors.Should().Contain(e => e.PropertyName == "Sql" && e.ErrorCode == "SqlRejected");
-            (await unknown.Should().ThrowAsync<Jube.Service.Exceptions.Repository.CaseWorkflowForm.DtoValidationException>())
+            (await unknown.Should()
+                    .ThrowAsync<Jube.Service.Exceptions.Repository.CaseWorkflowForm.DtoValidationException>())
                 .Which.Result.Errors.Should().Contain(e => e.ErrorCode == "SqlParameterUnknown");
-            (await write.Should().ThrowAsync<Jube.Service.Exceptions.Repository.CaseWorkflowForm.DtoValidationException>())
+            (await write.Should()
+                    .ThrowAsync<Jube.Service.Exceptions.Repository.CaseWorkflowForm.DtoValidationException>())
                 .Which.Result.Errors.Should().Contain(e => e.ErrorCode == "SqlRejected");
         }
 

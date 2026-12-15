@@ -47,18 +47,20 @@ internal sealed class SeededDatabaseSnapshot
         var tenant = anchor ?? 0;
 
         var registries = (await db.GetTable<VisualisationRegistry>()
-            .Where(r => r.TenantRegistryId == tenant && (r.Deleted == 0 || r.Deleted == null)).ToListAsync())
+                .Where(r => r.TenantRegistryId == tenant && (r.Deleted == 0 || r.Deleted == null)).ToListAsync())
             .Where(r => prefixes.Any(p => r.Name.StartsWith(p, StringComparison.Ordinal))).ToList();
 
         var ids = registries.Select(r => r.Id).ToList();
 
         var datasources = await db.GetTable<VisualisationRegistryDatasource>()
-            .Where(d => ids.Contains(d.VisualisationRegistryId ?? 0) && (d.Deleted == 0 || d.Deleted == null)).ToListAsync();
+            .Where(d => ids.Contains(d.VisualisationRegistryId ?? 0) && (d.Deleted == 0 || d.Deleted == null))
+            .ToListAsync();
 
         var dsIds = datasources.Select(d => d.Id).ToList();
 
         var role = await db.GetTable<RoleRegistry>()
-            .Where(r => r.TenantRegistryId == tenant && r.Name == "Administrator" && (r.Deleted == 0 || r.Deleted == null))
+            .Where(r => r.TenantRegistryId == tenant && r.Name == "Administrator" &&
+                        (r.Deleted == 0 || r.Deleted == null))
             .OrderBy(r => r.Id).Select(r => r.Guid).FirstOrDefaultAsync();
 
         return new SeededDatabaseSnapshot
@@ -68,10 +70,12 @@ internal sealed class SeededDatabaseSnapshot
             Registries = registries,
             Datasources = datasources,
             Parameters = await db.GetTable<VisualisationRegistryParameter>()
-                .Where(p => ids.Contains(p.VisualisationRegistryId ?? 0) && (p.Deleted == 0 || p.Deleted == null)).ToListAsync(),
+                .Where(p => ids.Contains(p.VisualisationRegistryId ?? 0) && (p.Deleted == 0 || p.Deleted == null))
+                .ToListAsync(),
             Series = await db.GetTable<VisualisationRegistryDatasourceSeries>()
                 .Where(s => dsIds.Contains(s.VisualisationRegistryDatasourceId ?? 0) && s.Deleted == 0).ToListAsync(),
-            RegistryGrants = await db.GetTable<VisualisationRegistryRole>().Where(g => g.Deleted == 0 || g.Deleted == null).ToListAsync()
+            RegistryGrants = await db.GetTable<VisualisationRegistryRole>()
+                .Where(g => g.Deleted == 0 || g.Deleted == null).ToListAsync()
         };
     }
 }

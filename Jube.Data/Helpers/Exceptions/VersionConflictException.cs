@@ -16,7 +16,8 @@ using System;
 namespace Jube.Data.Helpers.Exceptions
 {
     public sealed class VersionConflictException(int? suppliedVersion, int? currentVersion)
-        : Exception($"The record is at version {currentVersion} but the change was made against version {suppliedVersion}.")
+        : Exception(
+            $"The record is at version {currentVersion} but the change was made against version {suppliedVersion}.")
     {
         public int? SuppliedVersion { get; } = suppliedVersion;
         public int? CurrentVersion { get; } = currentVersion;

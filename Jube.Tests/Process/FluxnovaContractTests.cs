@@ -421,7 +421,8 @@ namespace Jube.Test.Process
         }
 
         [FactIfEngine]
-        public async Task AStandaloneDecisionEvaluationShowsItsInputsAndOutputsInTheHistoryAndLeavesNoneOnceDeletedAsync()
+        public async Task
+            AStandaloneDecisionEvaluationShowsItsInputsAndOutputsInTheHistoryAndLeavesNoneOnceDeletedAsync()
         {
             var (engine, _) = Connect();
             var tenant = NewTenant();

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Test.Process
 {
     internal sealed class CaseCompletionPolicyAndExpiryRequestPlaceholder;

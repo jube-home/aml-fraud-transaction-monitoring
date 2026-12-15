@@ -60,7 +60,8 @@ namespace Jube.Test.Rag.Building
         [Fact]
         public void TheRoutingDomainsAreExactlyTheAgentsTheRouterCanRouteTo()
         {
-            RagChunkIds.RoutingDomains.Keys.Should().BeEquivalentTo(RoutingRules.All.Select(rule => rule.AgentType).Distinct());
+            RagChunkIds.RoutingDomains.Keys.Should()
+                .BeEquivalentTo(RoutingRules.All.Select(rule => rule.AgentType).Distinct());
             RagChunkIds.RoutingDomains.Values.Should().OnlyHaveUniqueItems();
             RagChunkIds.RoutingDomains.Values.Should().NotContain(0);
         }
@@ -69,7 +70,8 @@ namespace Jube.Test.Rag.Building
         public void EveryDomainThePathRulesNameIsARoutingDomain()
         {
             RagRoutingDomainRules.Domains().Should().NotBeEmpty();
-            RagRoutingDomainRules.Domains().Should().OnlyContain(domain => RagChunkIds.RoutingDomains.ContainsKey(domain));
+            RagRoutingDomainRules.Domains().Should()
+                .OnlyContain(domain => RagChunkIds.RoutingDomains.ContainsKey(domain));
         }
 
         [Fact]

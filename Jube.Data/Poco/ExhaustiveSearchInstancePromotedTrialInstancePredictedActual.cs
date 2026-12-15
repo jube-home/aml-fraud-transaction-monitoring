@@ -21,12 +21,16 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Predicted against actual for one row under the promoted model, which is what the calibration and performance plots are drawn from.")]
+    [TableComment(
+        "Predicted against actual for one row under the promoted model, which is what the calibration and performance plots are drawn from.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstancePromotedTrialInstancePredictedActual")]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstancePromotedTrialInstancePredictedActual", ["ImportId"], "Import", ["Id"])]
-    [ForeignKeyConstraint("FK_Truncated_ESIPTIPA_ESITI", ["ExhaustiveSearchInstanceTrialInstanceId"], "ExhaustiveSearchInstanceTrialInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstancePromotedTrialInstancePredictedActual", ["ImportId"], "Import",
+        ["Id"])]
+    [ForeignKeyConstraint("FK_Truncated_ESIPTIPA_ESITI", ["ExhaustiveSearchInstanceTrialInstanceId"],
+        "ExhaustiveSearchInstanceTrialInstance", ["Id"])]
     [TableIndex("IX_ExhaustiveSearchInstancePromotedTrialInstancePredic_698fa3fe", ["ImportId"])]
-    [TableIndex("IX_ExhaustiveSearchInstancePromotedTrialInstancePredictedActual", ["ExhaustiveSearchInstanceTrialInstanceId"])]
+    [TableIndex("IX_ExhaustiveSearchInstancePromotedTrialInstancePredictedActual",
+        ["ExhaustiveSearchInstanceTrialInstanceId"])]
     public class ExhaustiveSearchInstancePromotedTrialInstancePredictedActual
     {
         [Column("Id", Order = 1)]
@@ -65,7 +69,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(5)]
         public byte? Deleted { get; set; }
 

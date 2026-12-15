@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.ComponentModel;
 using MessagePack;
 
@@ -53,7 +52,8 @@ namespace Jube.Dto.Repository.AskJoobyBenchmarkInstance
         [Key(6)]
         public double Progress { get; set; }
 
-        [Description("Why the run ended: 1 Completed, 2 BudgetExhausted, 3 Cancelled, 4 EndpointUnavailable, 5 Stale, 6 Shutdown, 7 Failed. Null while it is active.")]
+        [Description(
+            "Why the run ended: 1 Completed, 2 BudgetExhausted, 3 Cancelled, 4 EndpointUnavailable, 5 Stale, 6 Shutdown, 7 Failed. Null while it is active.")]
         [Key(7)]
         public int? StopCauseId { get; set; }
 
@@ -185,7 +185,8 @@ namespace Jube.Dto.Repository.AskJoobyBenchmarkInstance
         [Key(39)]
         public DateTimeOffset? HeartbeatDate { get; set; }
 
-        [Description("True when only the first model call of the run, the one that writes the plan, was asked to reason.")]
+        [Description(
+            "True when only the first model call of the run, the one that writes the plan, was asked to reason.")]
         [Key(40)]
         public bool PlanningCallThinking { get; set; }
     }

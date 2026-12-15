@@ -17,7 +17,8 @@ namespace Jube.Dto.Options
 
     public enum JournalFieldRole
     {
-        [Description("Inferred from the values")] Inferred = 0,
+        [Description("Inferred from the values")]
+        Inferred = 0,
         [Description("Measure")] Measure = 1,
         [Description("Category")] Category = 2,
         [Description("Counterparty")] Counterparty = 3,

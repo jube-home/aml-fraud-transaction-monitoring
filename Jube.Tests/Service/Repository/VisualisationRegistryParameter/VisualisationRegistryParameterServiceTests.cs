@@ -290,7 +290,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
         }
 
         private async Task<(VisualisationRegistryParameterService Service, int RegistryId,
-            VisualisationRegistryParameterDto Saved, string UserName)> RenameSetupAsync(DbContext dbContext, string label, string name)
+            VisualisationRegistryParameterDto Saved, string UserName)> RenameSetupAsync(DbContext dbContext,
+            string label, string name)
         {
             var (_, userName) = await CreateTenantUserWithPermissionsAsync(dbContext,
                 [VisualisationParameterAdministrationSpec], label);
@@ -391,7 +392,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
         }
 
         [Fact]
-        public async Task GetByVisualisationRegistryIdShowsAViewerEveryActiveParameterOfAVisualisationTheirRoleIsGrantedAsync()
+        public async Task
+            GetByVisualisationRegistryIdShowsAViewerEveryActiveParameterOfAVisualisationTheirRoleIsGrantedAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -1515,7 +1517,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryParameter
                 tile.Version.Should().Be(2);
 
                 (await dbContext.GetTable<VisualisationRegistryDatasourceVersion>()
-                    .Where(w => w.VisualisationRegistryDatasourceId == id).ToListAsync())
+                        .Where(w => w.VisualisationRegistryDatasourceId == id).ToListAsync())
                     .Should().ContainSingle(v => v.Version == 1 && v.Command.Contains("@" + old));
             }
 

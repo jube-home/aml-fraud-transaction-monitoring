@@ -17,95 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchExcessOverOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleExcessOverOutsideRange(flow.Value, limit, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleExcessOverOutsideRange(flow.Value, limit, lowerBound, upperBound));
             }
 
-            [Description("True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectExcessOverOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleExcessOverOutsideRange(flow.Value, limit, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleExcessOverOutsideRange(flow.Value, limit, lowerBound, upperBound));
             }
 
-            [Description("True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakExcessOverOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleExcessOverOutsideRange(flow.Value, limit, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleExcessOverOutsideRange(flow.Value, limit, lowerBound, upperBound));
             }
 
-            [Description("True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireExcessOverOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleExcessOverOutsideRange(flow.Value, limit, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleExcessOverOutsideRange(flow.Value, limit, lowerBound, upperBound));
             }
 
-            [Description("True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureExcessOverOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleExcessOverOutsideRange(flow.Value, limit, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleExcessOverOutsideRange(flow.Value, limit, lowerBound, upperBound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchExcessOverOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().MatchExcessOverOutsideRange(limit, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectExcessOverOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RejectExcessOverOutsideRange(limit, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakExcessOverOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().BreakExcessOverOutsideRange(limit, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireExcessOverOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RequireExcessOverOutsideRange(limit, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureExcessOverOutsideRange([Description("The limit.")] double limit,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().EnsureExcessOverOutsideRange(limit, lowerBound, upperBound);
             }

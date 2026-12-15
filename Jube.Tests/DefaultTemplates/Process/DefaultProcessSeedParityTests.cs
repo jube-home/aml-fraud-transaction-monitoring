@@ -47,7 +47,8 @@ namespace Jube.Test.DefaultTemplates.Process
         }
 
         [Fact]
-        public async Task TheDemonstrationTenantHoldsEveryTemplateAndTheProcessLatchWithoutTheCatalogueJobEverHavingRunAsync()
+        public async Task
+            TheDemonstrationTenantHoldsEveryTemplateAndTheProcessLatchWithoutTheCatalogueJobEverHavingRunAsync()
         {
             var tenant = await scenario.QueryAsync<int>(DemonstrationTenant);
 
@@ -87,7 +88,8 @@ namespace Jube.Test.DefaultTemplates.Process
             await TransientStep.OpenAsync(connection);
             await using var transaction = await connection.BeginTransactionAsync();
             await using var command = new NpgsqlCommand(
-                SeedScript.ComposeProvisioningDefaultProcesses(SeedScript.Read("ProvisionDefaultProcesses")), connection, transaction);
+                SeedScript.ComposeProvisioningDefaultProcesses(SeedScript.Read("ProvisionDefaultProcesses")),
+                connection, transaction);
 
             await command.ExecuteNonQueryAsync();
             await transaction.CommitAsync();
@@ -98,10 +100,10 @@ namespace Jube.Test.DefaultTemplates.Process
         private Task<string> CountsAsync(int tenant)
         {
             return scenario.QueryAsync<string>("""
-                                              SELECT (SELECT count(*) FROM "ProcessDefinition" WHERE "TenantRegistryId" = @tenant)::text || '/' ||
-                                                  (SELECT count(*) FROM "ProcessDefinitionVersion" v JOIN "ProcessDefinition" d ON d."Id" = v."ProcessDefinitionId" WHERE d."TenantRegistryId" = @tenant)::text || '/' ||
-                                                  (SELECT count(*) FROM "DefaultProvision" WHERE "TenantRegistryId" = @tenant AND "DefaultAreaId" = 2)::text
-                                              """, ("tenant", tenant));
+                                               SELECT (SELECT count(*) FROM "ProcessDefinition" WHERE "TenantRegistryId" = @tenant)::text || '/' ||
+                                                   (SELECT count(*) FROM "ProcessDefinitionVersion" v JOIN "ProcessDefinition" d ON d."Id" = v."ProcessDefinitionId" WHERE d."TenantRegistryId" = @tenant)::text || '/' ||
+                                                   (SELECT count(*) FROM "DefaultProvision" WHERE "TenantRegistryId" = @tenant AND "DefaultAreaId" = 2)::text
+                                               """, ("tenant", tenant));
         }
 
         private async Task<string[]> ProjectionAsync(int tenant)
@@ -113,7 +115,8 @@ namespace Jube.Test.DefaultTemplates.Process
 
             foreach (var definition in definitions)
             {
-                var version = (await scenario.VersionsAsync(tenant, definition.DefinitionKey, definition.KindId)).First();
+                var version =
+                    (await scenario.VersionsAsync(tenant, definition.DefinitionKey, definition.KindId)).First();
 
                 rows.Add(string.Join("|", definition.KindId, definition.DefinitionKey, definition.Name,
                     definition.ProcessTypeId, definition.DefaultTemplateGuid, definition.CreatedUser,

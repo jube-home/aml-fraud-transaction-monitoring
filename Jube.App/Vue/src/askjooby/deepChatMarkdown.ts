@@ -51,5 +51,5 @@ export function installDeepChatMarkdown(): void {
 
   if (plugins.some((entry) => entry.plugin === alignTableCellsByClass)) return
 
-  window.remarkable_plugins = [...plugins, { plugin: alignTableCellsByClass }]
+  window.remarkable_plugins = [...plugins, {plugin: alignTableCellsByClass}]
 }

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../../api/useApi'
-import type { HoldDecision, HoldLeg } from '../../cases/detail/operationsApi'
+import {useApi} from '../../api/useApi'
+import type {HoldDecision, HoldLeg} from '../../cases/detail/operationsApi'
 
 export const holdReadPermissions = [92, 44, 45] as const
 
@@ -24,7 +24,7 @@ export const requestStatus = {
   overtaken: 5,
 } as const
 
-export const holdAction = { release: 1, refuse: 2 } as const
+export const holdAction = {release: 1, refuse: 2} as const
 
 export interface HoldRequestView {
   id: number
@@ -138,11 +138,11 @@ export const holdsApi = {
   ) =>
     useApi<unknown>('/api/PaymentHold/Request', {
       method: 'POST',
-      body: { entityAnalysisModelId, entityAnalysisModelInstanceEntryGuid, actionId, reason },
+      body: {entityAnalysisModelId, entityAnalysisModelInstanceEntryGuid, actionId, reason},
     }),
   step: (step: RequestStep, id: number, version: number, note: string) =>
     useApi<{ statusId: number }>(`/api/PaymentHold/${step}`, {
       method: 'POST',
-      body: { id, version, note: note === '' ? null : note },
+      body: {id, version, note: note === '' ? null : note},
     }),
 }

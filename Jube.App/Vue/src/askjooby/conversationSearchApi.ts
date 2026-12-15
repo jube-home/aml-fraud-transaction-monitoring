@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
+import {useApi} from '../api/useApi'
 import {
   healthFlagIds,
   livePollMilliseconds,
@@ -19,8 +19,8 @@ import {
   type HealthFlag,
   type RunRow,
 } from './askJoobyRunMonitorApi'
-import { effortRank, levelRank, type EffortGrade, type HealthLevel } from './turnHealth'
-import type { TranscriptEntry } from './types'
+import {effortRank, levelRank, type EffortGrade, type HealthLevel} from './turnHealth'
+import type {TranscriptEntry} from './types'
 
 export const readConversationsPermission = 91
 export const readRunsPermission = 89
@@ -177,7 +177,7 @@ export function filterQuery(
 
 export const conversationSearchApi = {
   list: (filter: ConversationFilter, afterId: number | null) =>
-    useApi<ConversationList>(base, { method: 'POST', body: filterQuery(filter, afterId) }),
+    useApi<ConversationList>(base, {method: 'POST', body: filterQuery(filter, afterId)}),
   get: (id: number) => useApi<ConversationDetail>(`${base}/${id}`),
   turn: (rootRunId: number) => useApi<ConversationTurn>(`${base}/Turns/${rootRunId}`),
   transcriptUrl: (id: number) => `${base}/${id}/Transcript`,
@@ -246,14 +246,14 @@ export function excerptParts(excerpt: string | null): ExcerptPart[] {
     const stop = start < 0 ? -1 : rest.indexOf(']]', start + 2)
 
     if (start < 0 || stop < 0) {
-      parts.push({ text: rest, match: false })
+      parts.push({text: rest, match: false})
 
       break
     }
 
-    if (start > 0) parts.push({ text: rest.slice(0, start), match: false })
+    if (start > 0) parts.push({text: rest.slice(0, start), match: false})
 
-    parts.push({ text: rest.slice(start + 2, stop), match: true })
+    parts.push({text: rest.slice(start + 2, stop), match: true})
     rest = rest.slice(stop + 2)
   }
 

@@ -56,7 +56,10 @@ namespace Jube.Test.Charting.Diagrams
         public void EveryIconTheFallbackCanChooseExistsInTheGeneratedTable()
         {
             foreach (var key in new[]
-                         { "Case", "AccountId", "Payee", "DeviceId", "Ip", "Email", "Phone", "Card", "Merchant", "Customer", "Company", "Address", "Wallet", "Document", "Session", "Tag", "Unknown" })
+                     {
+                         "Case", "AccountId", "Payee", "DeviceId", "Ip", "Email", "Phone", "Card", "Merchant",
+                         "Customer", "Company", "Address", "Wallet", "Document", "Session", "Tag", "Unknown"
+                     })
             {
                 GraphIcons.Exists(GraphIcons.ForNodeKey(key)).Should().BeTrue(key);
             }

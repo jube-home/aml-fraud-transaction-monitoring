@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.Data.Query.GetCaseEntityTierOutcomesQuery
 {
     using System;
@@ -22,16 +23,16 @@ namespace Jube.Data.Query.GetCaseEntityTierOutcomesQuery
     public class GetCaseEntityTierOutcomesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT count(*)::integer AS "Closed", count(*) FILTER (WHERE s."OutcomeId" = 1)::integer AS "Confirmed"
-            FROM "Case" c
-            JOIN "CaseWorkflowStatus" s ON s."Guid" = c."CaseWorkflowStatusGuid"
-            WHERE c."CaseWorkflowGuid" = @workflow AND c."ClosedStatusId" = 3 AND s."OutcomeId" IN (1, 2)
-              AND (s."Deleted" = 0 OR s."Deleted" IS NULL)
-              AND (SELECT r."TierId" FROM "EntityRiskRating" r
-                   WHERE r."TenantRegistryId" = @tenant AND r."KeyName" = c."CaseKey"
-                     AND r."KeyValue" = c."CaseKeyValue" AND r."CreatedDate" <= c."CreatedDate"
-                   ORDER BY r."Version" DESC LIMIT 1) = @tier
-            """;
+                                   SELECT count(*)::integer AS "Closed", count(*) FILTER (WHERE s."OutcomeId" = 1)::integer AS "Confirmed"
+                                   FROM "Case" c
+                                   JOIN "CaseWorkflowStatus" s ON s."Guid" = c."CaseWorkflowStatusGuid"
+                                   WHERE c."CaseWorkflowGuid" = @workflow AND c."ClosedStatusId" = 3 AND s."OutcomeId" IN (1, 2)
+                                     AND (s."Deleted" = 0 OR s."Deleted" IS NULL)
+                                     AND (SELECT r."TierId" FROM "EntityRiskRating" r
+                                          WHERE r."TenantRegistryId" = @tenant AND r."KeyName" = c."CaseKey"
+                                            AND r."KeyValue" = c."CaseKeyValue" AND r."CreatedDate" <= c."CreatedDate"
+                                          ORDER BY r."Version" DESC LIMIT 1) = @tier
+                                   """;
 
         public async Task<GetCaseEntityTierOutcomesQueryDto> ExecuteAsync(int tenantRegistryId, Guid caseWorkflowGuid,
             short tierId, CancellationToken token = default)

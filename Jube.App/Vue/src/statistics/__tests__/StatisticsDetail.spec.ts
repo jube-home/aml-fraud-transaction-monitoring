@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import type { StatisticsRow } from '../model'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import type {StatisticsRow} from '../model'
 import StatisticsDetail from '../StatisticsDetail.vue'
 
 vi.mock('../../components/ServerChart.vue', async () => ({
@@ -34,7 +34,7 @@ const row: StatisticsRow = {
   mean: 4,
   median: 3,
   standardDeviation: 2,
-  histogram: [{ bin: 1, frequency: 5 }],
+  histogram: [{bin: 1, frequency: 5}],
   count: 5,
   firstQuartile: 2,
   thirdQuartile: 6,
@@ -47,7 +47,7 @@ const row: StatisticsRow = {
 
 describe('StatisticsDetail', () => {
   it('draws a histogram and a box plot labelled with the column', async () => {
-    harness = await mountWith(StatisticsDetail, { row, area: 'UserLogin' })
+    harness = await mountWith(StatisticsDetail, {row, area: 'UserLogin'})
 
     expect(harness.byTestId('chart-Histogram of Amount')!.dataset.url).toBe(
       '/api/Chart/PayloadStatistics/Histogram',
@@ -58,19 +58,19 @@ describe('StatisticsDetail', () => {
   })
 
   it('sends the statistics of the row and the grid area they were read from in the chart request', async () => {
-    harness = await mountWith(StatisticsDetail, { row, area: 'UserLogin' })
+    harness = await mountWith(StatisticsDetail, {row, area: 'UserLogin'})
 
     const body = JSON.parse(harness.byTestId('chart-Box plot of Amount')!.dataset.body!)
 
     expect(body).toMatchObject({
       title: 'Amount',
-      statistics: { count: 5, firstQuartile: 2, thirdQuartile: 6, outliers: [90] },
+      statistics: {count: 5, firstQuartile: 2, thirdQuartile: 6, outliers: [90]},
       area: 'UserLogin',
     })
   })
 
   it('shows the range, interquartile range and outlier count', async () => {
-    harness = await mountWith(StatisticsDetail, { row, area: 'UserLogin' })
+    harness = await mountWith(StatisticsDetail, {row, area: 'UserLogin'})
 
     const text = harness.byTestId('statistics-summary')!.textContent
 
@@ -80,7 +80,7 @@ describe('StatisticsDetail', () => {
   })
 
   it('says a column has no values and draws no chart', async () => {
-    harness = await mountWith(StatisticsDetail, { row: { ...row, hasData: false } })
+    harness = await mountWith(StatisticsDetail, {row: {...row, hasData: false}})
 
     expect(harness.byTestId('statistics-detail')!.textContent).toContain('No values')
     expect(harness.byTestId('chart-Histogram of Amount')).toBeNull()

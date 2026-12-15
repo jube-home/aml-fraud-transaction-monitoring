@@ -68,7 +68,7 @@ namespace Jube.Schema.Reporting
             return new RecordingReport(
                 migrations.Count,
                 byStatus,
-                [..migrations.Where(m => m.Status != RecordingStatus.Full)],
+                [.. migrations.Where(m => m.Status != RecordingStatus.Full)],
                 migrations.Sum(m => m.Statements.Count),
                 parsed.Statements.Count,
                 parsed.Failures,

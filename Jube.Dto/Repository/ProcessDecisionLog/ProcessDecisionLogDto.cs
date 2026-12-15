@@ -32,7 +32,8 @@ namespace Jube.Dto.Repository.ProcessDecisionLog
         [Key(1)]
         public int? CaseId { get; set; }
 
-        [Description("The Jube process instance that evaluated the decision, empty for a standalone evaluation. Read-only.")]
+        [Description(
+            "The Jube process instance that evaluated the decision, empty for a standalone evaluation. Read-only.")]
         [Key(2)]
         public long? ProcessInstanceId { get; set; }
 

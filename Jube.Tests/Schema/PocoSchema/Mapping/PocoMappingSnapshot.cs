@@ -30,7 +30,8 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
         public static IEnumerable<Type> MappedTypes()
         {
             return typeof(Jube.Data.Poco.TenantRegistry).Assembly.GetTypes()
-                .Where(t => t is { Namespace: "Jube.Data.Poco", IsClass: true } && t.GetCustomAttribute<TableAttribute>(false) != null)
+                .Where(t => t is { Namespace: "Jube.Data.Poco", IsClass: true } &&
+                            t.GetCustomAttribute<TableAttribute>(false) != null)
                 .OrderBy(t => t.Name, StringComparer.Ordinal);
         }
 
@@ -47,7 +48,8 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
             {
                 var entity = context.MappingSchema.GetEntityDescriptor(type);
 
-                text.Append(CultureInfo.InvariantCulture, $"TYPE {type.Name} TABLE {entity.Name.Name} SCHEMA {entity.Name.Schema ?? "-"}\n");
+                text.Append(CultureInfo.InvariantCulture,
+                    $"TYPE {type.Name} TABLE {entity.Name.Name} SCHEMA {entity.Name.Schema ?? "-"}\n");
 
                 foreach (var column in entity.Columns)
                 {

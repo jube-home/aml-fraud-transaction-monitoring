@@ -111,19 +111,19 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
   </data>
-  <data name="NotificationTypeIdInvalid" xml:space="preserve">
+    <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>შეტყობინების არხი უნდა იყოს ელფოსტა ან SMS.</value>
   </data>
-  <data name="NotificationDestinationInvalid" xml:space="preserve">
+    <data name="NotificationDestinationInvalid" xml:space="preserve">
     <value>მიუთითეთ ელფოსტის მისამართები ან ერთი ტელეფონის ნომერი, ან მთლიანი ტოკენი, მაგალითად [@Payload.Email@].</value>
   </data>
-  <data name="NotificationBodyRequired" xml:space="preserve">
+    <data name="NotificationBodyRequired" xml:space="preserve">
     <value>მიუთითეთ გათავისუფლების შეტყობინება, უარის შეტყობინება ან ორივე.</value>
   </data>
-  <data name="NotificationBodyTooLong" xml:space="preserve">
+    <data name="NotificationBodyTooLong" xml:space="preserve">
     <value>შეტყობინების ტექსტი არ უნდა აღემატებოდეს 8000 სიმბოლოს.</value>
   </data>
-  <data name="NotificationSubjectTooLong" xml:space="preserve">
+    <data name="NotificationSubjectTooLong" xml:space="preserve">
     <value>სათაური არ უნდა აღემატებოდეს 256 სიმბოლოს.</value>
   </data>
 </root>

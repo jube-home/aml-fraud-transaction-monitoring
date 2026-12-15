@@ -25,10 +25,13 @@ namespace Jube.Dto.Repository.ProcessMap
 
     [MessagePackObject]
     public sealed record ProcessMapDto(
-        [property: Key(0)] [property: Description("The models, case workflows, records, hooks and processes on the map.")]
+        [property: Key(0)]
+        [property: Description("The models, case workflows, records, hooks and processes on the map.")]
         IReadOnlyList<ProcessMapNodeDto> Nodes,
-        [property: Key(1)] [property: Description("The lines between them.")]
+        [property: Key(1)]
+        [property: Description("The lines between them.")]
         IReadOnlyList<ProcessMapEdgeDto> Edges,
-        [property: Key(2)] [property: Description("The same content as a table: one row per thing that starts a process.")]
+        [property: Key(2)]
+        [property: Description("The same content as a table: one row per thing that starts a process.")]
         IReadOnlyList<ProcessMapHostDto> Hosts);
 }

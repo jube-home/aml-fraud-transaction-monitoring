@@ -23,7 +23,10 @@ using log4net;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
-    public sealed class GraphRetentionJob(ConnectionStringSource connectionString, string? migrationConnectionString, ILog log,
+    public sealed class GraphRetentionJob(
+        ConnectionStringSource connectionString,
+        string? migrationConnectionString,
+        ILog log,
         int retentionDays)
     {
         public const int MonthsAhead = 3;
@@ -32,7 +35,9 @@ namespace Jube.Service.Query.Graph.Jobs
         public async Task<GraphRetentionResult> RunOnceAsync(CancellationToken token = default)
         {
             await using var dbContext = DataConnectionDbContext.GetNgpsqlDbContextDataConnection(
-                string.IsNullOrWhiteSpace(migrationConnectionString) ? (string)connectionString : migrationConnectionString);
+                string.IsNullOrWhiteSpace(migrationConnectionString)
+                    ? (string)connectionString
+                    : migrationConnectionString);
             var created = 0;
             var dropped = 0;
             Exception? failure = null;
@@ -75,7 +80,7 @@ namespace Jube.Service.Query.Graph.Jobs
             }
 
             await ChunkedPurge.DeleteOlderThanAsync<GraphEdgeEvent, long>(dbContext, e => e.OccurredDate < cutoff,
-                e => e.Id, ids => e => e.OccurredDate < cutoff && ids.Contains(e.Id), PurgeChunkSize, token)
+                    e => e.Id, ids => e => e.OccurredDate < cutoff && ids.Contains(e.Id), PurgeChunkSize, token)
                 .ConfigureAwait(false);
 
             if (log.IsInfoEnabled && (created > 0 || dropped > 0))
@@ -97,7 +102,8 @@ namespace Jube.Service.Query.Graph.Jobs
             const string prefix = "GraphEdgeEvent_";
 
             return name.StartsWith(prefix, StringComparison.Ordinal) && DateTime.TryParseExact(name[prefix.Length..],
-                "yyyyMM", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
+                "yyyyMM", CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
                 out start);
         }
     }

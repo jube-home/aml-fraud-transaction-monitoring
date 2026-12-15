@@ -69,7 +69,8 @@ namespace Jube.Dto.Repository.CaseWorkflow
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Case Workflow is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Case Workflow is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(2)]
         public string? Description { get; set; }
@@ -134,115 +135,139 @@ namespace Jube.Dto.Repository.CaseWorkflow
         [Key(10)]
         public int TypologySeverityId { get; set; }
 
-        [Description("Unit of the value that follows: n minutes, h hours, d days. Send FirstViewTargetInterval with FirstViewTargetValue. Service level: how long a new Case may wait before anyone first looks at it, measured from creation to the first peek, skim or fetch. Leave the value empty for no target.")]
+        [Description(
+            "Unit of the value that follows: n minutes, h hours, d days. Send FirstViewTargetInterval with FirstViewTargetValue. Service level: how long a new Case may wait before anyone first looks at it, measured from creation to the first peek, skim or fetch. Leave the value empty for no target.")]
         [FormField(Group = "ServiceLevel", Order = 10, Label = "First view target", Widget = "radio")]
         [Options(typeof(IntervalUnit), IntervalUnit.Minute, IntervalUnit.Hour, IntervalUnit.Day)]
         [NewDefault("n")]
         [Key(34)]
         public string? FirstViewTargetInterval { get; set; }
 
-        [Description("How many FirstViewTargetInterval units. Service level: how long a new Case may wait before anyone first looks at it, measured from creation to the first peek, skim or fetch. Leave the value empty for no target.")]
-        [FormField(Group = "ServiceLevel", Order = 11, Label = "First view target value", Widget = "number", Placeholder = "e.g. 30")]
+        [Description(
+            "How many FirstViewTargetInterval units. Service level: how long a new Case may wait before anyone first looks at it, measured from creation to the first peek, skim or fetch. Leave the value empty for no target.")]
+        [FormField(Group = "ServiceLevel", Order = 11, Label = "First view target value", Widget = "number",
+            Placeholder = "e.g. 30")]
         [Key(35)]
         public int? FirstViewTargetValue { get; set; }
 
-        [Description("Calculated by the server from FirstViewTargetInterval and FirstViewTargetValue. Read-only: a value sent on update is ignored. " +
-                     "On insert only, when FirstViewTargetValue is empty, a value here is converted to the pair.")]
+        [Description(
+            "Calculated by the server from FirstViewTargetInterval and FirstViewTargetValue. Read-only: a value sent on update is ignored. " +
+            "On insert only, when FirstViewTargetValue is empty, a value here is converted to the pair.")]
         [Key(11)]
         public int? FirstViewTargetMinutes { get; set; }
 
-        [Description("Unit of the value that follows: n minutes, h hours, d days. Send OwnershipTargetInterval with OwnershipTargetValue. Service level: how long a new Case may wait before someone takes ownership by locking it, measured from creation to the first lock. Leave the value empty for no target.")]
+        [Description(
+            "Unit of the value that follows: n minutes, h hours, d days. Send OwnershipTargetInterval with OwnershipTargetValue. Service level: how long a new Case may wait before someone takes ownership by locking it, measured from creation to the first lock. Leave the value empty for no target.")]
         [FormField(Group = "ServiceLevel", Order = 20, Label = "Ownership target", Widget = "radio")]
         [Options(typeof(IntervalUnit), IntervalUnit.Minute, IntervalUnit.Hour, IntervalUnit.Day)]
         [NewDefault("h")]
         [Key(36)]
         public string? OwnershipTargetInterval { get; set; }
 
-        [Description("How many OwnershipTargetInterval units. Service level: how long a new Case may wait before someone takes ownership by locking it, measured from creation to the first lock. Leave the value empty for no target.")]
-        [FormField(Group = "ServiceLevel", Order = 21, Label = "Ownership target value", Widget = "number", Placeholder = "e.g. 2")]
+        [Description(
+            "How many OwnershipTargetInterval units. Service level: how long a new Case may wait before someone takes ownership by locking it, measured from creation to the first lock. Leave the value empty for no target.")]
+        [FormField(Group = "ServiceLevel", Order = 21, Label = "Ownership target value", Widget = "number",
+            Placeholder = "e.g. 2")]
         [Key(37)]
         public int? OwnershipTargetValue { get; set; }
 
-        [Description("Calculated by the server from OwnershipTargetInterval and OwnershipTargetValue. Read-only: a value sent on update is ignored. " +
-                     "On insert only, when OwnershipTargetValue is empty, a value here is converted to the pair.")]
+        [Description(
+            "Calculated by the server from OwnershipTargetInterval and OwnershipTargetValue. Read-only: a value sent on update is ignored. " +
+            "On insert only, when OwnershipTargetValue is empty, a value here is converted to the pair.")]
         [Key(12)]
         public int? OwnershipTargetMinutes { get; set; }
 
-        [Description("Unit of the value that follows: n minutes, h hours, d days. Send ResolutionTargetInterval with ResolutionTargetValue. Service level: how long a Case may stay open, measured from creation to closure. Leave the value empty for no target.")]
+        [Description(
+            "Unit of the value that follows: n minutes, h hours, d days. Send ResolutionTargetInterval with ResolutionTargetValue. Service level: how long a Case may stay open, measured from creation to closure. Leave the value empty for no target.")]
         [FormField(Group = "ServiceLevel", Order = 30, Label = "Resolution target", Widget = "radio")]
         [Options(typeof(IntervalUnit), IntervalUnit.Minute, IntervalUnit.Hour, IntervalUnit.Day)]
         [NewDefault("d")]
         [Key(38)]
         public string? ResolutionTargetInterval { get; set; }
 
-        [Description("How many ResolutionTargetInterval units. Service level: how long a Case may stay open, measured from creation to closure. Leave the value empty for no target.")]
-        [FormField(Group = "ServiceLevel", Order = 31, Label = "Resolution target value", Widget = "number", Placeholder = "e.g. 3")]
+        [Description(
+            "How many ResolutionTargetInterval units. Service level: how long a Case may stay open, measured from creation to closure. Leave the value empty for no target.")]
+        [FormField(Group = "ServiceLevel", Order = 31, Label = "Resolution target value", Widget = "number",
+            Placeholder = "e.g. 3")]
         [Key(39)]
         public int? ResolutionTargetValue { get; set; }
 
-        [Description("Calculated by the server from ResolutionTargetInterval and ResolutionTargetValue. Read-only: a value sent on update is ignored. " +
-                     "On insert only, when ResolutionTargetValue is empty, a value here is converted to the pair.")]
+        [Description(
+            "Calculated by the server from ResolutionTargetInterval and ResolutionTargetValue. Read-only: a value sent on update is ignored. " +
+            "On insert only, when ResolutionTargetValue is empty, a value here is converted to the pair.")]
         [Key(13)]
         public int? ResolutionTargetMinutes { get; set; }
 
         [Description("Case ranking: damping from 0 (exclusive) to 1 applied to every piece of evidence that moves " +
                      "a Case's likelihood. Lower trusts the evidence less. Leave empty for the environment default " +
                      "of 0.7.")]
-        [FormField(Group = "Ranking", Order = 10, Label = "Evidence trust", Widget = "number", Placeholder = "environment default")]
+        [FormField(Group = "Ranking", Order = 10, Label = "Evidence trust", Widget = "number",
+            Placeholder = "environment default")]
         [Key(14)]
         public double? RiskKappa { get; set; }
 
         [Description("Case ranking: the weight from 0 to 1 given to evidence that shares inputs with stronger " +
                      "evidence in the same group; 1 counts it in full and 0 ignores it. Leave empty for the " +
                      "environment default of 0.3.")]
-        [FormField(Group = "Ranking", Order = 20, Label = "Overlap discount", Widget = "number", Placeholder = "environment default")]
+        [FormField(Group = "Ranking", Order = 20, Label = "Overlap discount", Widget = "number",
+            Placeholder = "environment default")]
         [Key(15)]
         public double? RiskRho { get; set; }
 
         [Description("Case ranking: how many imaginary Cases at the prior rate pull each estimate towards it, so " +
                      "that a few real Cases cannot swing it. Higher is more cautious. Leave empty for the " +
                      "environment default of 20.")]
-        [FormField(Group = "Ranking", Order = 30, Label = "Prior cases", Widget = "number", Placeholder = "environment default")]
+        [FormField(Group = "Ranking", Order = 30, Label = "Prior cases", Widget = "number",
+            Placeholder = "environment default")]
         [Key(16)]
         public double? RiskPriorStrength { get; set; }
 
         [Description("Case ranking: the confirmed rate assumed before this workflow has closed Cases with " +
                      "outcomes, from 0.001 to 0.999. Leave empty for the environment default of 0.08.")]
-        [FormField(Group = "Ranking", Order = 40, Label = "Prior confirmed rate", Widget = "number", Placeholder = "environment default")]
+        [FormField(Group = "Ranking", Order = 40, Label = "Prior confirmed rate", Widget = "number",
+            Placeholder = "environment default")]
         [Key(17)]
         public double? RiskBaseRatePrior { get; set; }
 
-        [Description("Unit of the value that follows: d days, m months, y years. Send RiskDeadlineLaneInterval with RiskDeadlineLaneValue. Case ranking: how long before a diary deadline a Case moves into the deadline near lane, up to 365 days. Leave the value empty for the environment default of 2 days. A month counts as 30 days and a year as 365 days.")]
+        [Description(
+            "Unit of the value that follows: d days, m months, y years. Send RiskDeadlineLaneInterval with RiskDeadlineLaneValue. Case ranking: how long before a diary deadline a Case moves into the deadline near lane, up to 365 days. Leave the value empty for the environment default of 2 days. A month counts as 30 days and a year as 365 days.")]
         [FormField(Group = "Ranking", Order = 50, Label = "Deadline near window", Widget = "radio")]
         [Options(typeof(IntervalUnit), IntervalUnit.Day, IntervalUnit.Month, IntervalUnit.Year)]
         [NewDefault("d")]
         [Key(40)]
         public string? RiskDeadlineLaneInterval { get; set; }
 
-        [Description("How many RiskDeadlineLaneInterval units. Case ranking: how long before a diary deadline a Case moves into the deadline near lane, up to 365 days. Leave the value empty for the environment default of 2 days. A month counts as 30 days and a year as 365 days.")]
-        [FormField(Group = "Ranking", Order = 51, Label = "Deadline near window value", Widget = "number", Placeholder = "default 2")]
+        [Description(
+            "How many RiskDeadlineLaneInterval units. Case ranking: how long before a diary deadline a Case moves into the deadline near lane, up to 365 days. Leave the value empty for the environment default of 2 days. A month counts as 30 days and a year as 365 days.")]
+        [FormField(Group = "Ranking", Order = 51, Label = "Deadline near window value", Widget = "number",
+            Placeholder = "default 2")]
         [Key(41)]
         public int? RiskDeadlineLaneValue { get; set; }
 
-        [Description("Calculated by the server from RiskDeadlineLaneInterval and RiskDeadlineLaneValue. Read-only: a value sent on update is ignored. " +
-                     "On insert only, when RiskDeadlineLaneValue is empty, a value here is converted to the pair.")]
+        [Description(
+            "Calculated by the server from RiskDeadlineLaneInterval and RiskDeadlineLaneValue. Read-only: a value sent on update is ignored. " +
+            "On insert only, when RiskDeadlineLaneValue is empty, a value here is converted to the pair.")]
         [Key(18)]
         public int? RiskDeadlineLaneDays { get; set; }
 
-        [Description("Unit of the value that follows: h hours, d days, m months, y years. Send RiskKeyHistoryHalfLifeInterval with RiskKeyHistoryHalfLifeValue. Case ranking: the age at which earlier closed Cases on the same case key count for half as much, up to 3650 days. Leave the value empty for the environment default of 180 days. A month counts as 30 days and a year as 365 days.")]
+        [Description(
+            "Unit of the value that follows: h hours, d days, m months, y years. Send RiskKeyHistoryHalfLifeInterval with RiskKeyHistoryHalfLifeValue. Case ranking: the age at which earlier closed Cases on the same case key count for half as much, up to 3650 days. Leave the value empty for the environment default of 180 days. A month counts as 30 days and a year as 365 days.")]
         [FormField(Group = "Ranking", Order = 60, Label = "Key history half life", Widget = "radio")]
         [Options(typeof(IntervalUnit), IntervalUnit.Hour, IntervalUnit.Day, IntervalUnit.Month, IntervalUnit.Year)]
         [NewDefault("d")]
         [Key(42)]
         public string? RiskKeyHistoryHalfLifeInterval { get; set; }
 
-        [Description("How many RiskKeyHistoryHalfLifeInterval units. Case ranking: the age at which earlier closed Cases on the same case key count for half as much, up to 3650 days. Leave the value empty for the environment default of 180 days. A month counts as 30 days and a year as 365 days.")]
-        [FormField(Group = "Ranking", Order = 61, Label = "Key history half life value", Widget = "number", Placeholder = "default 180")]
+        [Description(
+            "How many RiskKeyHistoryHalfLifeInterval units. Case ranking: the age at which earlier closed Cases on the same case key count for half as much, up to 3650 days. Leave the value empty for the environment default of 180 days. A month counts as 30 days and a year as 365 days.")]
+        [FormField(Group = "Ranking", Order = 61, Label = "Key history half life value", Widget = "number",
+            Placeholder = "default 180")]
         [Key(43)]
         public int? RiskKeyHistoryHalfLifeValue { get; set; }
 
-        [Description("Calculated by the server from RiskKeyHistoryHalfLifeInterval and RiskKeyHistoryHalfLifeValue. Read-only: a value sent on update is ignored. " +
-                     "On insert only, when RiskKeyHistoryHalfLifeValue is empty, a value here is converted to the pair.")]
+        [Description(
+            "Calculated by the server from RiskKeyHistoryHalfLifeInterval and RiskKeyHistoryHalfLifeValue. Read-only: a value sent on update is ignored. " +
+            "On insert only, when RiskKeyHistoryHalfLifeValue is empty, a value here is converted to the pair.")]
         [Key(19)]
         public double? RiskKeyHistoryHalfLifeDays { get; set; }
 

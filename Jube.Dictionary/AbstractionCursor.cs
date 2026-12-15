@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Dictionary
 {
     public sealed class AbstractionCursor
@@ -19,10 +18,12 @@ namespace Jube.Dictionary
         [Description("Zero-based position of the transaction being tested; always one less than Position.")]
         public int Index { get; private set; }
 
-        [Description("One-based position of the transaction being tested. 1 is the first transaction in iteration order.")]
+        [Description(
+            "One-based position of the transaction being tested. 1 is the first transaction in iteration order.")]
         public int Position => Index + 1;
 
-        [Description("How many transactions the walk covers: the history inside the rule's search window, including the transaction being processed.")]
+        [Description(
+            "How many transactions the walk covers: the history inside the rule's search window, including the transaction being processed.")]
         public int Size { get; private set; }
 
         [Description("How many transactions this rule has accepted so far in the walk.")]
@@ -34,12 +35,14 @@ namespace Jube.Dictionary
         [Description("True on the last transaction of the walk.")]
         public bool IsLast => Index == Size - 1;
 
-        [Description("True when the transaction being tested is the one being processed now, rather than one from the history.")]
+        [Description(
+            "True when the transaction being tested is the one being processed now, rather than one from the history.")]
         public bool IsCurrent { get; private set; }
 
         public bool Stopped { get; private set; }
 
-        [Description("A number the rule can set and read as the walk proceeds. The Cursor Result function returns its final value as the abstraction value.")]
+        [Description(
+            "A number the rule can set and read as the walk proceeds. The Cursor Result function returns its final value as the abstraction value.")]
         public double Result { get; set; }
 
         public object? State { get; set; }

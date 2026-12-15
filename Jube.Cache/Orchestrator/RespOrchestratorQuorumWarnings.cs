@@ -83,7 +83,8 @@ namespace Jube.Cache.Orchestrator
             var etcd = RespOrchestratorQuorumEvaluator.EtcdState(current);
             var etcdDetail = current.EtcdMembersHealthy * 2 > current.EtcdMembersConfigured
                 ? "this instance cannot reach etcd"
-                : Text($"etcd has no quorum from this instance, {current.EtcdMembersHealthy} of {current.EtcdMembersConfigured} members healthy");
+                : Text(
+                    $"etcd has no quorum from this instance, {current.EtcdMembersHealthy} of {current.EtcdMembersConfigured} members healthy");
 
             Track(RespQuorumCondition.EtcdLost,
                 etcd == RespOrchestratorQuorumState.Lost ? etcd : RespOrchestratorQuorumState.Healthy,
@@ -133,12 +134,14 @@ namespace Jube.Cache.Orchestrator
 
             Track(RespQuorumCondition.ObserverQuorum, RespOrchestratorQuorumEvaluator.ObserverState(current),
                 TimeSpan.Zero, RespOrchestratorQuorumParty.Observers, null,
-                Text($"observers live {current.ObserversLive} of a roster of {current.ObserverRoster}, {current.ObserverQuorumRequired} required"),
+                Text(
+                    $"observers live {current.ObserversLive} of a roster of {current.ObserverRoster}, {current.ObserverQuorumRequired} required"),
                 warnings, context, current.ObserversLive == current.ObserverRoster);
 
             Track(RespQuorumCondition.Redundancy, RespOrchestratorQuorumEvaluator.RedundancyState(current),
                 TimeSpan.Zero, RespOrchestratorQuorumParty.Redundancy, null,
-                Text($"redundancy {current.RedundancyId}, {current.ReplicasAttached} replicas attached of {current.NodesConfigured} nodes"),
+                Text(
+                    $"redundancy {current.RedundancyId}, {current.ReplicasAttached} replicas attached of {current.NodesConfigured} nodes"),
                 warnings, context, unformed);
 
             Track(RespQuorumCondition.PrimaryRoleLost,
@@ -226,7 +229,9 @@ namespace Jube.Cache.Orchestrator
             var since = entry?.SinceUtc ?? context.UtcNow;
             var warned = entry?.LastWarnedUtc != null;
             var stillAssembling = !warned && (entry?.Assembling ?? assembling);
-            var improvedSince = warned && state < entry.State ? entry.ImprovedSinceUtc ?? context.UtcNow : (DateTime?)null;
+            var improvedSince = warned && state < entry.State
+                ? entry.ImprovedSinceUtc ?? context.UtcNow
+                : (DateTime?)null;
             var settling = improvedSince != null && context.UtcNow - improvedSince < settleHold;
             var transition = !warned || (entry.State != state && !settling);
             var reminder = warned && entry.State == state

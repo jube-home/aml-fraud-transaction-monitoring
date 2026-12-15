@@ -87,12 +87,12 @@ namespace Jube.Data.Extraction
                 }
 
                 return new ExtractionComposition(
-                    [..inputs.Select(i => i["id"]!.Value<string>())],
+                    [.. inputs.Select(i => i["id"]!.Value<string>())],
                     [
-                        ..steps.Select(s => new ExtractionStep(s["operator"]!.Value<string>(),
+                        .. steps.Select(s => new ExtractionStep(s["operator"]!.Value<string>(),
                             s["value"] is { Type: JTokenType.Null } ? null : s["value"], Text(s["field"])))
                     ],
-                    [..cases.Select(c => new ExtractionCase(c["when"]!.ToString(Formatting.None), Text(c["label"])))],
+                    [.. cases.Select(c => new ExtractionCase(c["when"]!.ToString(Formatting.None), Text(c["label"])))],
                     Text(root["otherwise"]),
                     Text(root["separator"]));
             }
@@ -305,7 +305,7 @@ namespace Jube.Data.Extraction
                 return null;
             }
 
-            return [..array.Cast<JObject>()];
+            return [.. array.Cast<JObject>()];
         }
 
         private static bool IsText(JToken token)

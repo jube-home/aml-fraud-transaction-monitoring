@@ -23,33 +23,39 @@ using MessagePack;
 
 namespace Jube.Dto.HashCacheAssemblyInstanceJournal
 {
-    [GridEndpoint("HashCacheAssemblyInstanceJournal", Title = "Hash cache assembly journal", DefaultSort = "createdDate")]
+    [GridEndpoint("HashCacheAssemblyInstanceJournal", Title = "Hash cache assembly journal",
+        DefaultSort = "createdDate")]
     [GridSearch(Label = "Instance contains")]
     [MessagePackObject]
     public sealed record HashCacheAssemblyInstanceJournalDto(
-        [property: Key(0)] [property:
+        [property: Key(0)]
+        [property:
             Description(
                 "Server-assigned identifier of the row, most recent first when listed.")]
         [property: ListColumn(Hidden = true)]
         long Id,
-        [property: Key(1)] [property:
+        [property: Key(1)]
+        [property:
             Description(
                 "UTC timestamp this observation was written.")]
         [property: ListColumn(Order = 10, Title = "Created date")]
         [property: GridTimeRange]
         DateTime CreatedDate,
-        [property: Key(2)] [property:
+        [property: Key(2)]
+        [property:
             Description(
                 "Hostname of the node whose hash cache assemblies these figures describe; empty if the instance row "
-                    + "is gone.")]
+                + "is gone.")]
         [property: ListColumn(Order = 20, Title = "Instance")]
         string? Instance,
-        [property: Key(3)] [property:
+        [property: Key(3)]
+        [property:
             Description(
                 "Number of compiled hash-cache assemblies the node held at this observation.")]
         [property: ListColumn(Order = 30, Title = "Assemblies", Format = GridFormat.Integer)]
         long Count,
-        [property: Key(4)] [property:
+        [property: Key(4)]
+        [property:
             Description(
                 "Total size of those assemblies in bytes.")]
         [property: ListColumn(Order = 40, Title = "Size", Unit = "B", Format = GridFormat.Integer)]

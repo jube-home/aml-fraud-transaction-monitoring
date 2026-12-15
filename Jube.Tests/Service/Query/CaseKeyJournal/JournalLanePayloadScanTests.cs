@@ -32,7 +32,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
         private static ArchiveKeyField Field(bool isArchiveKey, params string[] path)
         {
-            return new ArchiveKeyField(ArchiveKeySourceKind.EntityAnalysisModelRequestXPath, Guid.NewGuid(), path[^1], 1,
+            return new ArchiveKeyField(ArchiveKeySourceKind.EntityAnalysisModelRequestXPath, Guid.NewGuid(), path[^1],
+                1,
                 ArchiveKeyValueColumn.String, 0, path, ArchiveKeyExtraction.Value, isArchiveKey, null);
         }
 
@@ -121,7 +122,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var tokens = new List<object>();
 
             var sql = GetCaseKeyJournalPayloadScanRowsQuery.Statement(7, "user", "payload", "AccountId", "Test1",
-                new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc),
+                new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc),
                 0, 0, 101, tokens);
 
             sql.Should().Contain("a.\"Json\" -> ((@3)::text) ->> ((@4)::text) = (@5)");

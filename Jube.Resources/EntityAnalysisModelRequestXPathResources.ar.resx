@@ -105,10 +105,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
   </data>
-  <data name="XPathInvalid" xml:space="preserve">
+    <data name="XPathInvalid" xml:space="preserve">
     <value>المسار ليس تعبير XPath صالحاً.</value>
   </data>
-  <data name="JsonPathInvalid" xml:space="preserve">
+    <data name="JsonPathInvalid" xml:space="preserve">
     <value>المسار ليس تعبير JSONPath صالحاً.</value>
   </data>
 </root>

@@ -20,9 +20,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A process offered to people working a case in one case workflow status, or in a case workflow as the default for every status that offers nothing of its own. The offered processes are the only ones that can be started by hand on a case in that status. Keyed by the stable guid of the status or workflow. When nothing is offered for a case, none can be started by hand unless the ProcessOfferAnyWhenNoneConfigured setting is True.")]
+    [TableComment(
+        "A process offered to people working a case in one case workflow status, or in a case workflow as the default for every status that offers nothing of its own. The offered processes are the only ones that can be started by hand on a case in that status. Keyed by the stable guid of the status or workflow. When nothing is offered for a case, none can be started by hand unless the ProcessOfferAnyWhenNoneConfigured setting is True.")]
     [PrimaryKeyConstraint("PK_ProcessOffer")]
-    [TableIndex("UX_ProcessOffer_Entity_DefinitionKey", ["TenantRegistryId", "EntityKindId", "EntityGuid", "DefinitionKey"], Unique = true, Predicate = "\"Deleted\" = 0")]
+    [TableIndex("UX_ProcessOffer_Entity_DefinitionKey",
+        ["TenantRegistryId", "EntityKindId", "EntityGuid", "DefinitionKey"], Unique = true,
+        Predicate = "\"Deleted\" = 0")]
     public class ProcessOffer
     {
         [Column(Order = 1)]
@@ -51,7 +54,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("What the offer is attached to: 3 a case workflow status, 4 a case workflow (the default for statuses that offer nothing).")]
+        [ColumnComment(
+            "What the offer is attached to: 3 a case workflow status, 4 a case workflow (the default for statuses that offer nothing).")]
         [Key(3)]
         public short EntityKindId { get; set; }
 
@@ -94,7 +98,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(9)]
         public byte Deleted { get; set; }
 
@@ -108,14 +113,16 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("The user who logically deleted the row, or the user who ran the Preservation import that cleared it.")]
+        [ColumnComment(
+            "The user who logically deleted the row, or the user who ran the Preservation import that cleared it.")]
         [Key(11)]
         public string DeletedUser { get; set; }
 
         [Column(Order = 13)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that logically deleted the row as the first step of replacing the tenant's process configuration, or that created it, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that logically deleted the row as the first step of replacing the tenant's process configuration, or that created it, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(12)]
         public int? ImportId { get; set; }
     }

@@ -1676,33 +1676,33 @@
         <value>رقم الإصدار الذي يعيّنه الخادم، ويزداد مع كل تحديث. للقراءة فقط.</value>
         <comment>da32c3e6</comment>
     </data>
-  <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <data name="CaseWorkflow.riskKappa" xml:space="preserve">
     <value>الثقة في الأدلة</value>
   </data>
-  <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
     <value>القيمة الافتراضية للبيئة</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <data name="CaseWorkflow.riskRho" xml:space="preserve">
     <value>خصم التداخل</value>
   </data>
-  <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
     <value>القيمة الافتراضية للبيئة</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
     <value>القضايا المفترضة مسبقاً</value>
   </data>
-  <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
     <value>القيمة الافتراضية للبيئة</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
     <value>معدل التأكيد المسبق</value>
   </data>
-  <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
     <value>القيمة الافتراضية للبيئة</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
     <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
         <value>عند التفعيل تُرسل رسالة بعد الإفراج عن دفعة يعالجها هذا الخطاف أو رفضها. فكّر قبل إبلاغ الدافع: إذا احتُجزت الدفعة للاشتباه في غسل أموال فقد يكون إبلاغه غير قانوني، لذا اترك الخيار معطلا أو استخدم صياغة محايدة.</value>

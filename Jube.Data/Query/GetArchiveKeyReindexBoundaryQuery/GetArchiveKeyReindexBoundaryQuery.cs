@@ -22,8 +22,8 @@ namespace Jube.Data.Query.GetArchiveKeyReindexBoundaryQuery
     public class GetArchiveKeyReindexBoundaryQuery(DbContext dbContext)
     {
         public const string Statement = """
-            select max("Id") from (select "Id" from "Archive" where "Id" > @lo and "Id" <= @hwm and "EntityAnalysisModelId" = any(@models) order by "Id" limit @batch) b
-            """;
+                                        select max("Id") from (select "Id" from "Archive" where "Id" > @lo and "Id" <= @hwm and "EntityAnalysisModelId" = any(@models) order by "Id" limit @batch) b
+                                        """;
 
         public Task<long?> ExecuteAsync(long lo, long highWaterMark, int[] entityAnalysisModelIds, int batchSize,
             CancellationToken token = default)

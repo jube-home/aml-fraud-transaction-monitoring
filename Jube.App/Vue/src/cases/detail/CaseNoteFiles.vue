@@ -12,23 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import { Download, Eye, ExternalLink, Paperclip } from 'lucide-vue-next'
-import { shallowRef } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation } from '@tanstack/vue-query'
-import { useFormat } from '../../composables/useFormat'
-import { filenameFromDisposition, saveBlob } from '../../download/file'
-import { useToasts } from '../../stores/toasts'
+import {Download, Eye, ExternalLink, Paperclip} from 'lucide-vue-next'
+import {shallowRef} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation} from '@tanstack/vue-query'
+import {useFormat} from '../../composables/useFormat'
+import {filenameFromDisposition, saveBlob} from '../../download/file'
+import {useToasts} from '../../stores/toasts'
 import CaseFilePreview from './CaseFilePreview.vue'
-import { fileApi } from './fileApi'
-import { previewable, previewKind } from './filePreview'
-import type { CaseFileEntry } from './types'
+import {fileApi} from './fileApi'
+import {previewable, previewKind} from './filePreview'
+import type {CaseFileEntry} from './types'
 
 defineProps<{ files: CaseFileEntry[] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
-const { dateTime } = useFormat()
+const {dateTime} = useFormat()
 
 const download = useMutation({
   mutationFn: async (file: CaseFileEntry) => {
@@ -46,7 +46,7 @@ interface Shown {
 const shown = shallowRef<Record<number, Shown>>({})
 
 function hide(id: number): void {
-  const rest = { ...shown.value }
+  const rest = {...shown.value}
 
   delete rest[id]
   shown.value = rest
@@ -54,11 +54,11 @@ function hide(id: number): void {
 
 const view = useMutation({
   mutationFn: async (file: CaseFileEntry) => {
-    const { blob } = await fileApi.fetch(file.id)
+    const {blob} = await fileApi.fetch(file.id)
 
     shown.value = {
       ...shown.value,
-      [file.id]: { blob: previewable(blob.type, blob.size) ? blob : null },
+      [file.id]: {blob: previewable(blob.type, blob.size) ? blob : null},
     }
   },
   onError: (error) => toasts.apiError(error),
@@ -74,7 +74,7 @@ function address(id: number): string {
 }
 
 function kilobytes(size: number): string {
-  return t('caseDetail.notes.fileSize', { n: Math.max(1, Math.round(size / 1024)) })
+  return t('caseDetail.notes.fileSize', {n: Math.max(1, Math.round(size / 1024))})
 }
 </script>
 
@@ -85,16 +85,16 @@ function kilobytes(size: number): string {
       :key="file.id"
       class="flex min-w-0 flex-wrap items-center gap-2 text-sm"
     >
-      <Paperclip class="size-4 shrink-0" aria-hidden="true" />
+      <Paperclip class="size-4 shrink-0" aria-hidden="true"/>
       <span class="min-w-0 truncate" data-testid="case-note-file-name">{{ file.name }}</span>
       <span class="font-mono text-xs text-base-content/70">{{ kilobytes(file.size) }}</span>
       <span class="font-mono text-xs text-base-content/70" data-testid="case-note-file-type">{{
-        file.contentType
-      }}</span>
+          file.contentType
+        }}</span>
       <span class="font-mono text-xs text-base-content/70">{{ file.createdUser }}</span>
       <span class="font-mono text-xs text-base-content/70">{{
-        dateTime(file.createdDate ?? '')
-      }}</span>
+          dateTime(file.createdDate ?? '')
+        }}</span>
       <button
         v-if="previewKind(file.contentType) !== 'none'"
         key="view"
@@ -105,7 +105,7 @@ function kilobytes(size: number): string {
         data-testid="case-note-file-view"
         @click="toggle(file)"
       >
-        <Eye class="size-4" aria-hidden="true" />
+        <Eye class="size-4" aria-hidden="true"/>
       </button>
       <a
         v-if="previewKind(file.contentType) === 'pdf'"
@@ -117,7 +117,7 @@ function kilobytes(size: number): string {
         :aria-label="t('caseDetail.notes.preview.newTab', { name: file.name ?? '' })"
         data-testid="case-note-file-tab"
       >
-        <ExternalLink class="size-4" aria-hidden="true" />
+        <ExternalLink class="size-4" aria-hidden="true"/>
       </a>
       <button
         type="button"
@@ -127,7 +127,7 @@ function kilobytes(size: number): string {
         data-testid="case-note-file-download"
         @click="download.mutate(file)"
       >
-        <Download class="size-4" aria-hidden="true" />
+        <Download class="size-4" aria-hidden="true"/>
       </button>
       <div v-if="shown[file.id]" key="preview" class="w-full min-w-0">
         <CaseFilePreview

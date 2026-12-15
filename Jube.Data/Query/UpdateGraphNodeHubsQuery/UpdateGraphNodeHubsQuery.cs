@@ -23,10 +23,10 @@ namespace Jube.Data.Query.UpdateGraphNodeHubsQuery
     public class UpdateGraphNodeHubsQuery(DbContext dbContext)
     {
         private const string Sql = """
-            UPDATE "GraphNode" n SET "Hub" = 1,
-                "HubByEdgeGuids" = (SELECT ARRAY_AGG(DISTINCT h."Def") FROM unnest(@nodes::bigint[], @defs::uuid[]) AS h("Node", "Def") WHERE h."Node" = n."Id")
-            WHERE n."TenantRegistryId" = @tenant AND n."HubOverrideId" <> 1 AND n."Id" = ANY(@nodes::bigint[])
-            """;
+                                   UPDATE "GraphNode" n SET "Hub" = 1,
+                                       "HubByEdgeGuids" = (SELECT ARRAY_AGG(DISTINCT h."Def") FROM unnest(@nodes::bigint[], @defs::uuid[]) AS h("Node", "Def") WHERE h."Node" = n."Id")
+                                   WHERE n."TenantRegistryId" = @tenant AND n."HubOverrideId" <> 1 AND n."Id" = ANY(@nodes::bigint[])
+                                   """;
 
         public Task<int> ExecuteAsync(int tenantRegistryId, long[] nodeIds, Guid[] graphRegistryEdgeGuids,
             CancellationToken token = default)

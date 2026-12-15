@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Test.App.Wire.Models
 {
     internal sealed record WireEncryptionEndToEndEnvelope(byte[] Key, string Time, string Inner);

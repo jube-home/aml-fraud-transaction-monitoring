@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
 import ErasurePage from '../ErasurePage.vue'
 
 let harness: Harness | undefined
@@ -27,7 +27,7 @@ function fill(testid: string, value: string): void {
   const input = harness!.byTestId(testid) as HTMLInputElement
 
   input.value = value
-  input.dispatchEvent(new Event('input', { bubbles: true }))
+  input.dispatchEvent(new Event('input', {bubbles: true}))
 }
 
 const button = (testid: string) => harness!.byTestId(testid) as HTMLButtonElement
@@ -37,10 +37,10 @@ async function open(): Promise<void> {
     [
       'GET',
       /^\/api\/Me$/,
-      () => ({ status: 200, body: { userName: 'alex', permissions: [78, 79], landlord: false } }),
+      () => ({status: 200, body: {userName: 'alex', permissions: [78, 79], landlord: false}}),
     ],
-    ['GET', /\/api\/Erasure$/, () => ({ status: 200, body: [] })],
-    ['POST', /\/api\/Erasure\/Preview/, () => ({ status: 200, body: { archiveRows: 2 } })],
+    ['GET', /\/api\/Erasure$/, () => ({status: 200, body: []})],
+    ['POST', /\/api\/Erasure\/Preview/, () => ({status: 200, body: {archiveRows: 2}})],
   ])
   harness = await mountWith(ErasurePage, {})
 }

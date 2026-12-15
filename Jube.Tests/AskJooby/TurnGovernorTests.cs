@@ -219,7 +219,8 @@ namespace Jube.Test.AskJooby
             governor.TryClaimRetrievalSteer(false, 0).Should().BeFalse("nothing was retrieved to answer from");
             governor.TryClaimRetrievalSteer(true, 2).Should().BeFalse("specialists are already out, so it is too late");
             governor.TryClaimRetrievalSteer(true, 0).Should().BeTrue();
-            governor.TryClaimRetrievalSteer(true, 0).Should().BeFalse("a second bounce would stop the model delegating at all");
+            governor.TryClaimRetrievalSteer(true, 0).Should()
+                .BeFalse("a second bounce would stop the model delegating at all");
         }
 
         [Fact]

@@ -30,7 +30,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.ModelDriftObservation
                 .Where(w => w.EntityAnalysisModelId == entityAnalysisModelId && w.SourceId == sourceId
-                            && w.ScoreName == scoreName)
+                                                                             && w.ScoreName == scoreName)
                 .OrderByDescending(o => o.ObservedDate).ThenByDescending(o => o.Id)
                 .FirstOrDefaultAsync(token);
         }

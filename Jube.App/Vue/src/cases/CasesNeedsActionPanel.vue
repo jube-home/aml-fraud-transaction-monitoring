@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
-import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { hasPermission, meQueryOptions } from '../auth/me'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useRouter} from 'vue-router'
+import {useQuery, useQueryClient} from '@tanstack/vue-query'
+import {hasPermission, meQueryOptions} from '../auth/me'
 import WaitingPanel from '../components/WaitingPanel.vue'
 import {
   instruction,
@@ -26,11 +26,11 @@ import {
   taskHolder,
   type WaitingItem,
 } from '../components/waitingGrid'
-import { completePermission, taskApi, taskListKey, type ProcessTask } from '../process/taskApi'
-import { useProcessEngine } from '../process/useProcessEngine'
-import { caseActionLocation } from './detail/caseLink'
+import {completePermission, taskApi, taskListKey, type ProcessTask} from '../process/taskApi'
+import {useProcessEngine} from '../process/useProcessEngine'
+import {caseActionLocation} from './detail/caseLink'
 
-const { t } = useI18n()
+const {t} = useI18n()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
 const client = useQueryClient()
@@ -78,7 +78,7 @@ async function refresh(): Promise<void> {
   refreshing.value = true
 
   try {
-    await client.invalidateQueries({ queryKey: taskListKey }, { cancelRefetch: false })
+    await client.invalidateQueries({queryKey: taskListKey}, {cancelRefetch: false})
   } finally {
     refreshing.value = false
   }

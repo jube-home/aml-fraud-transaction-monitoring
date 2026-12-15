@@ -47,7 +47,8 @@ namespace Jube.Data.Repository
 
         private EntityAnalysisModelReleaseHookRepository(DbContext dbContext, int? tenantRegistryId, string userName) :
             base(dbContext, EntityApprovalKind.EntityAnalysisModelReleaseHook,
-                nameof(EntityAnalysisModelReleaseHookVersion.EntityAnalysisModelReleaseHookId), tenantRegistryId, userName)
+                nameof(EntityAnalysisModelReleaseHookVersion.EntityAnalysisModelReleaseHookId), tenantRegistryId,
+                userName)
         {
             this.dbContext = dbContext;
             this.tenantRegistryId = tenantRegistryId;
@@ -157,9 +158,12 @@ namespace Jube.Data.Repository
                 .OrderBy(o => o.Id)
                 .ToListAsync(token).ConfigureAwait(false);
 
-            return await new GetApprovedEntityQuery<EntityAnalysisModelReleaseHook, EntityAnalysisModelReleaseHookVersion>(dbContext,
-                    EntityApprovalKind.EntityAnalysisModelReleaseHook,
-                    nameof(EntityAnalysisModelReleaseHookVersion.EntityAnalysisModelReleaseHookId), tenantRegistryId)
+            return await new
+                    GetApprovedEntityQuery<EntityAnalysisModelReleaseHook, EntityAnalysisModelReleaseHookVersion>(
+                        dbContext,
+                        EntityApprovalKind.EntityAnalysisModelReleaseHook,
+                        nameof(EntityAnalysisModelReleaseHookVersion.EntityAnalysisModelReleaseHookId),
+                        tenantRegistryId)
                 .ExecuteAsync(current, token).ConfigureAwait(false);
         }
 

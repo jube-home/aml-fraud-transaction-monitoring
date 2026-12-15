@@ -27,7 +27,8 @@ namespace Jube.Test.Schema.Lookup
         {
             return new[]
             {
-                ("TenantRegistry", 102), ("Import", 94), ("EntityAnalysisModel", 77), ("Case", 30), ("CaseWorkflow", 22),
+                ("TenantRegistry", 102), ("Import", 94), ("EntityAnalysisModel", 77), ("Case", 30),
+                ("CaseWorkflow", 22),
                 ("RoleRegistry", 17), ("AskJoobyConversation", 16), ("AskJoobyRun", 15), ("VisualisationRegistry", 11),
                 ("ExhaustiveSearchInstanceVariable", 12), ("AskJoobyAnalyticsInstance", 11),
                 ("ExhaustiveSearchInstanceTrialInstance", 9), ("ExhaustiveSearchInstance", 9),
@@ -42,7 +43,8 @@ namespace Jube.Test.Schema.Lookup
 
         [Theory]
         [MemberData(nameof(HubTables))]
-        public void ARelationsAnswerForAHubTableIsExactlyTheCataloguesSetForThatTableWithNoneLeftOut(string table, int count)
+        public void ARelationsAnswerForAHubTableIsExactlyTheCataloguesSetForThatTableWithNoneLeftOut(string table,
+            int count)
         {
             var expected = SchemaLookupRealSchema.Catalogue
                 .Where(r => r.ChildTable == table || r.ParentTable == table)
@@ -75,7 +77,8 @@ namespace Jube.Test.Schema.Lookup
         {
             var text = SchemaLookupRealSchema.Index.Relations("TenantRegistry");
 
-            text.Should().StartWith("JOINS of \"TenantRegistry\": 102 in all (38 declared, 1 mapped in code, 63 by name)");
+            text.Should()
+                .StartWith("JOINS of \"TenantRegistry\": 102 in all (38 declared, 1 mapped in code, 63 by name)");
             JoinLinesOf(text).Count(l => l.Contains("(declared", System.StringComparison.Ordinal)).Should().Be(38);
             JoinLinesOf(text).Count(l => l.Contains("(mapped in code", System.StringComparison.Ordinal)).Should().Be(1);
             JoinLinesOf(text).Count(l => l.Contains("(by name", System.StringComparison.Ordinal)).Should().Be(63);
@@ -89,7 +92,9 @@ namespace Jube.Test.Schema.Lookup
                 : l.Contains("(mapped in code", System.StringComparison.Ordinal) ? 2 : 3).ToList();
 
             rank.Should().BeInAscendingOrder();
-            lines[0].Should().Be("\"ActivationWatcher\".\"TenantRegistryId\" = \"TenantRegistry\".\"Id\" (declared, many to zero or one, \"TenantRegistry\" not readable by dynamic SQL)");
+            lines[0].Should()
+                .Be(
+                    "\"ActivationWatcher\".\"TenantRegistryId\" = \"TenantRegistry\".\"Id\" (declared, many to zero or one, \"TenantRegistry\" not readable by dynamic SQL)");
         }
 
         [Fact]
@@ -132,7 +137,8 @@ namespace Jube.Test.Schema.Lookup
         public void ATableWithNoJoinsSaysSoPlainlyAndAPartitionPointsAtItsParent()
         {
             SchemaLookupRealSchema.Index.Relations("CacheSetHash").Should().Contain("No join of any kind");
-            SchemaLookupRealSchema.Index.Relations("CacheSetHash_0").Should().Contain("is a partition of \"CacheSetHash\"");
+            SchemaLookupRealSchema.Index.Relations("CacheSetHash_0").Should()
+                .Contain("is a partition of \"CacheSetHash\"");
         }
 
         [Fact]

@@ -106,7 +106,8 @@ namespace Jube.Test.Rag.Building
             var withVector = RagCorpusCodec.WriteFile(CorpusFile(Row(text, RagTestVectors.Vector(5))));
 
             plain.Length.Should().BeGreaterThan(text.Length);
-            (withVector.Length - plain.Length).Should().BeInRange(2 * RagTestVectors.Width, 2 * RagTestVectors.Width + 8);
+            (withVector.Length - plain.Length).Should()
+                .BeInRange(2 * RagTestVectors.Width, 2 * RagTestVectors.Width + 8);
         }
 
         [Theory]

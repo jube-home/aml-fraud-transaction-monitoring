@@ -81,13 +81,13 @@
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>रिलीज़ हुक ने 200 के बजाय स्थिति {0} के साथ उत्तर दिया।</value>
   </data>
-  <data name="NotificationDisabled" xml:space="preserve">
+    <data name="NotificationDisabled" xml:space="preserve">
     <value>इस प्लेटफ़ॉर्म पर सूचना बंद है, इसलिए कुछ नहीं भेजा गया।</value>
   </data>
-  <data name="NotificationNoDestination" xml:space="preserve">
+    <data name="NotificationNoDestination" xml:space="preserve">
     <value>गंतव्य से कोई पता या नंबर नहीं मिला, इसलिए कुछ नहीं भेजा गया।</value>
   </data>
-  <data name="NotificationFailed" xml:space="preserve">
+    <data name="NotificationFailed" xml:space="preserve">
     <value>संदेश नहीं भेजा जा सका। निर्णय कायम है।</value>
   </data>
 </root>

@@ -23,10 +23,13 @@ namespace Jube.Dto.Repository.ProcessDryRun
 {
     [MessagePackObject]
     public sealed record ProcessDryRunProblemDto(
-        [property: Key(0)] [property: Description("Identifier of the element the walk stopped at, when it is known.")]
+        [property: Key(0)]
+        [property: Description("Identifier of the element the walk stopped at, when it is known.")]
         string? ElementId,
-        [property: Key(1)] [property: Description("A short code for why the walk stopped.")]
+        [property: Key(1)]
+        [property: Description("A short code for why the walk stopped.")]
         string Code,
-        [property: Key(2)] [property: Description("Why the walk stopped, in a sentence.")]
+        [property: Key(2)]
+        [property: Description("Why the walk stopped, in a sentence.")]
         string Message);
 }

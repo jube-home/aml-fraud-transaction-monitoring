@@ -120,7 +120,8 @@ namespace Jube.Service.CachePayloadRemovalBatch
             [Description(
                 "Only include rows with CreatedDate on or before this UTC timestamp; defaults to the current time when omitted.")]
             DateTime? to = null,
-            [Description("Case-insensitive contains match against the Entity Analysis Model name or its identifier; null or empty matches every row.")]
+            [Description(
+                "Case-insensitive contains match against the Entity Analysis Model name or its identifier; null or empty matches every row.")]
             string? search = null,
             [Description(
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row. Omit for the normal most-recent-first behaviour.")]
@@ -128,11 +129,13 @@ namespace Jube.Service.CachePayloadRemovalBatch
             [Description(
                 "Column to sort by (e.g. 'createdDate', 'expiredSortedSetCount', 'durationMilliseconds'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("CachePayloadRemovalBatch", "List", userName, tenantRegistryId, auditLog,
+            using var op = OperationScope.Start("CachePayloadRemovalBatch", "List", userName, tenantRegistryId,
+                auditLog,
                 log, serviceChangeBus);
 
             var clampedTake = Math.Clamp(take, 1, MaxListTake);
@@ -156,7 +159,10 @@ namespace Jube.Service.CachePayloadRemovalBatch
                 var rows = await repository.GetLastAsync(clampedTake, from, to, search,
                     clampedSamplePercentage, sortField, sortDirection, token).ConfigureAwait(false);
 
-                var dtos = rows.Select(r => new CachePayloadRemovalBatchDto(r.Id, r.CreatedDate.GetValueOrDefault(), r.ModelName, r.ReferenceDate, r.ExpiredSortedSetCount.GetValueOrDefault(), r.FirstExpiredSortedSetReferenceDate, r.LastExpiredSortedSetReferenceDate, r.FinishedDate, r.DurationMilliseconds, r.EntityAnalysisModelGuid)).ToList();
+                var dtos = rows.Select(r => new CachePayloadRemovalBatchDto(r.Id, r.CreatedDate.GetValueOrDefault(),
+                    r.ModelName, r.ReferenceDate, r.ExpiredSortedSetCount.GetValueOrDefault(),
+                    r.FirstExpiredSortedSetReferenceDate, r.LastExpiredSortedSetReferenceDate, r.FinishedDate,
+                    r.DurationMilliseconds, r.EntityAnalysisModelGuid)).ToList();
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);

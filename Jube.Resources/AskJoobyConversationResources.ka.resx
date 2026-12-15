@@ -78,55 +78,55 @@
     <data name="AnswerFlagged" xml:space="preserve">
     <value>გმადლობთ. ეს პასუხი მონიშნულია, როგორც არა ის, რაც ითხოვეთ, რათა მისი გადახედვა შეიძლებოდეს.</value>
   </data>
-  <data name="FileNameRequired" xml:space="preserve">
+    <data name="FileNameRequired" xml:space="preserve">
     <value>ფაილის სახელი სავალდებულოა.</value>
   </data>
-  <data name="FileNameMaxLength" xml:space="preserve">
+    <data name="FileNameMaxLength" xml:space="preserve">
     <value>ფაილის სახელი უნდა იყოს არაუმეტეს {0} სიმბოლო.</value>
   </data>
-  <data name="FileEmpty" xml:space="preserve">
+    <data name="FileEmpty" xml:space="preserve">
     <value>ფაილი ცარიელია.</value>
   </data>
-  <data name="FileContentMismatch" xml:space="preserve">
+    <data name="FileContentMismatch" xml:space="preserve">
     <value>ფაილის შიგთავსი არ შეესაბამება სახელს, ან ამ ტიპის ფაილი დაუშვებელია.</value>
   </data>
-  <data name="TooManyFiles" xml:space="preserve">
+    <data name="TooManyFiles" xml:space="preserve">
     <value>შეტყობინებას შეიძლება ახლდეს არაუმეტეს {0} ფაილი.</value>
   </data>
-  <data name="ConversationFileBudgetReached" xml:space="preserve">
+    <data name="ConversationFileBudgetReached" xml:space="preserve">
     <value>ამ საუბარს უკვე აქვს დანართების მაქსიმუმი: {0} მბ.</value>
   </data>
-  <data name="ImageUnreadable" xml:space="preserve">
+    <data name="ImageUnreadable" xml:space="preserve">
     <value>სურათის წაკითხვა ვერ მოხერხდა.</value>
   </data>
-  <data name="ImageTooLarge" xml:space="preserve">
+    <data name="ImageTooLarge" xml:space="preserve">
     <value>სურათი ძალიან დიდია: არაუმეტეს {0} მილიონი პიქსელი.</value>
   </data>
-  <data name="ImagesSwitchedOff" xml:space="preserve">
+    <data name="ImagesSwitchedOff" xml:space="preserve">
     <value>სურათების დანართები გამორთულია.</value>
   </data>
-  <data name="FileScanUnavailable" xml:space="preserve">
+    <data name="FileScanUnavailable" xml:space="preserve">
     <value>ფაილის შემოწმება მავნე პროგრამებზე ვერ მოხერხდა. სცადეთ მოგვიანებით.</value>
   </data>
-  <data name="FileRejectedByScanner" xml:space="preserve">
+    <data name="FileRejectedByScanner" xml:space="preserve">
     <value>მავნე პროგრამების სკანერმა ფაილი უარყო.</value>
   </data>
-  <data name="PdfEncrypted" xml:space="preserve">
+    <data name="PdfEncrypted" xml:space="preserve">
     <value>PDF დაცულია პაროლით.</value>
   </data>
-  <data name="PdfTooManyPages" xml:space="preserve">
+    <data name="PdfTooManyPages" xml:space="preserve">
     <value>PDF-ს ძალიან ბევრი გვერდი აქვს: არაუმეტეს {0}.</value>
   </data>
-  <data name="PdfUnreadable" xml:space="preserve">
+    <data name="PdfUnreadable" xml:space="preserve">
     <value>PDF-ის წაკითხვა ვერ მოხერხდა.</value>
   </data>
-  <data name="PdfEmpty" xml:space="preserve">
+    <data name="PdfEmpty" xml:space="preserve">
     <value>PDF არ შეიცავს წასაკითხ ტექსტს ან სურათებს.</value>
   </data>
-  <data name="PdfTimedOut" xml:space="preserve">
+    <data name="PdfTimedOut" xml:space="preserve">
     <value>PDF-ის წაკითხვას ძალიან დიდი დრო დასჭირდა.</value>
   </data>
-  <data name="PdfBusy" xml:space="preserve">
+    <data name="PdfBusy" xml:space="preserve">
     <value>ამ მომენტში ძალიან ბევრი ფაილი იკითხება. სცადეთ ხელახლა.</value>
   </data>
 </root>

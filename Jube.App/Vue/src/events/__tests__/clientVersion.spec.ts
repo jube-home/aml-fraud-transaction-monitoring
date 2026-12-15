@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { QueryClient } from '@tanstack/vue-query'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {QueryClient} from '@tanstack/vue-query'
 import {
   applyTarget,
   canReload,
@@ -22,7 +22,7 @@ import {
   noteReload,
   reloadAttempts,
 } from '../clientVersion'
-import { startAppEvents, stopAppEvents } from '../appEvents'
+import {startAppEvents, stopAppEvents} from '../appEvents'
 
 let meta: HTMLMetaElement
 
@@ -115,7 +115,8 @@ describe('the stream', () => {
       this.listeners.set(type, listener)
     }
 
-    close(): void {}
+    close(): void {
+    }
   }
 
   it('applies the cluster target announced on the build event', () => {
@@ -127,7 +128,7 @@ describe('the stream', () => {
       reload: vi.fn(),
     })
 
-    FakeEventSource.instance!.listeners.get('build')!(new MessageEvent('build', { data: '999' }))
+    FakeEventSource.instance!.listeners.get('build')!(new MessageEvent('build', {data: '999'}))
 
     expect(newVersionAvailable.value).toBe(true)
   })

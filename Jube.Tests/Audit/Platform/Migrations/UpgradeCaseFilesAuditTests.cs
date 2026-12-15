@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Test.Audit.Platform.Support;
@@ -29,14 +28,16 @@ namespace Jube.Test.Audit.Platform.Migrations
             var db = fixture.Database;
 
             (await db.ScalarAsync<int>($"""
-                select count(*) from "CaseFile" f join "CaseNote" n on n."Id" = f."CaseNoteId" and n."CaseId" = f."CaseId"
-                where f."CaseId" = {fixture.CaseId}
-                """)).Should().Be(1);
+                                        select count(*) from "CaseFile" f join "CaseNote" n on n."Id" = f."CaseNoteId" and n."CaseId" = f."CaseId"
+                                        where f."CaseId" = {fixture.CaseId}
+                                        """)).Should().Be(1);
 
-            (await db.ScalarAsync<string>($"select encode(\"Object\", 'hex') from \"CaseFile\" where \"CaseId\" = {fixture.CaseId}"))
+            (await db.ScalarAsync<string>(
+                    $"select encode(\"Object\", 'hex') from \"CaseFile\" where \"CaseId\" = {fixture.CaseId}"))
                 .Should().Be(MasterUpgradeFixture.CaseFileHex);
 
-            (await db.ScalarAsync<string>($"select \"Note\" from \"CaseNote\" where \"CaseId\" = {fixture.CaseId} and \"Note\" = '{MasterUpgradeFixture.CaseNoteText}'"))
+            (await db.ScalarAsync<string>(
+                    $"select \"Note\" from \"CaseNote\" where \"CaseId\" = {fixture.CaseId} and \"Note\" = '{MasterUpgradeFixture.CaseNoteText}'"))
                 .Should().Be(MasterUpgradeFixture.CaseNoteText);
         }
 
@@ -44,11 +45,13 @@ namespace Jube.Test.Audit.Platform.Migrations
         public async Task RunningTheMigrationsAgainAddsNoSecondParentNoteForTheFileAsync()
         {
             var db = fixture.Database;
-            var before = await db.ScalarAsync<int>($"select count(*) from \"CaseNote\" where \"CaseId\" = {fixture.CaseId}");
+            var before =
+                await db.ScalarAsync<int>($"select count(*) from \"CaseNote\" where \"CaseId\" = {fixture.CaseId}");
 
             await db.MigrateAsync();
 
-            (await db.ScalarAsync<int>($"select count(*) from \"CaseNote\" where \"CaseId\" = {fixture.CaseId}")).Should().Be(before);
+            (await db.ScalarAsync<int>($"select count(*) from \"CaseNote\" where \"CaseId\" = {fixture.CaseId}"))
+                .Should().Be(before);
         }
     }
 }

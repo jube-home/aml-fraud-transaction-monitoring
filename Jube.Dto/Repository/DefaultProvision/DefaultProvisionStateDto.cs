@@ -21,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.DefaultProvision
 {
-    [Description("Whether the tenant has been given the default content of one area, who gave it and when, and what a reset would do: how many defaults are still as shipped, how many a person has changed and how many are missing.")]
+    [Description(
+        "Whether the tenant has been given the default content of one area, who gave it and when, and what a reset would do: how many defaults are still as shipped, how many a person has changed and how many are missing.")]
     [MessagePackObject]
     public class DefaultProvisionStateDto
     {
@@ -29,7 +30,8 @@ namespace Jube.Dto.Repository.DefaultProvision
         [Key(0)]
         public int AreaId { get; set; }
 
-        [Description("True once the defaults of the area have been copied into the tenant. A provisioned tenant can only reset.")]
+        [Description(
+            "True once the defaults of the area have been copied into the tenant. A provisioned tenant can only reset.")]
         [Key(1)]
         public bool Provisioned { get; set; }
 
@@ -57,11 +59,13 @@ namespace Jube.Dto.Repository.DefaultProvision
         [Key(7)]
         public int PristineCount { get; set; }
 
-        [Description("How many of the tenant's defaults a person has changed. A reset keeps each as the tenant's own renamed copy and adds a fresh default beside it, so nothing the person changed is lost.")]
+        [Description(
+            "How many of the tenant's defaults a person has changed. A reset keeps each as the tenant's own renamed copy and adds a fresh default beside it, so nothing the person changed is lost.")]
         [Key(8)]
         public int EditedCount { get; set; }
 
-        [Description("How many defaults the tenant no longer has, because they were deleted or never provisioned. A reset brings them back.")]
+        [Description(
+            "How many defaults the tenant no longer has, because they were deleted or never provisioned. A reset brings them back.")]
         [Key(9)]
         public int MissingCount { get; set; }
     }

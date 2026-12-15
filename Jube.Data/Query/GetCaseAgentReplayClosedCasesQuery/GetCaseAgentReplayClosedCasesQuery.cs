@@ -27,20 +27,20 @@ namespace Jube.Data.Query.GetCaseAgentReplayClosedCasesQuery
             Guid[] workflowGuids, int take, CancellationToken token = default)
         {
             const string sql = """
-                SELECT c."Id" AS "CaseId", c."CaseKey", c."CaseKeyValue", c."CreatedDate", c."CaseWorkflowGuid",
-                       m."Id" AS "EntityAnalysisModelId", s."OutcomeId" AS "HumanOutcomeId"
-                FROM "Case" c
-                JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid" AND (w."Deleted" IS NULL OR w."Deleted" = 0)
-                JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId"
-                    AND (m."Deleted" IS NULL OR m."Deleted" = 0) AND m."TenantRegistryId" = @tenant
-                JOIN "CaseWorkflowStatus" s ON s."Guid" = c."CaseWorkflowStatusGuid"
-                    AND (s."Deleted" IS NULL OR s."Deleted" = 0)
-                WHERE c."ClosedStatusId" = 3 AND c."ClosedDate" >= @from AND c."ClosedDate" < @to
-                  AND c."CaseKey" IS NOT NULL AND c."CaseKeyValue" IS NOT NULL AND s."OutcomeId" IN (1, 2)
-                  AND c."CaseWorkflowGuid" = ANY(@workflows)
-                ORDER BY c."ClosedDate" DESC, c."Id" DESC
-                LIMIT @take
-                """;
+                               SELECT c."Id" AS "CaseId", c."CaseKey", c."CaseKeyValue", c."CreatedDate", c."CaseWorkflowGuid",
+                                      m."Id" AS "EntityAnalysisModelId", s."OutcomeId" AS "HumanOutcomeId"
+                               FROM "Case" c
+                               JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid" AND (w."Deleted" IS NULL OR w."Deleted" = 0)
+                               JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId"
+                                   AND (m."Deleted" IS NULL OR m."Deleted" = 0) AND m."TenantRegistryId" = @tenant
+                               JOIN "CaseWorkflowStatus" s ON s."Guid" = c."CaseWorkflowStatusGuid"
+                                   AND (s."Deleted" IS NULL OR s."Deleted" = 0)
+                               WHERE c."ClosedStatusId" = 3 AND c."ClosedDate" >= @from AND c."ClosedDate" < @to
+                                 AND c."CaseKey" IS NOT NULL AND c."CaseKeyValue" IS NOT NULL AND s."OutcomeId" IN (1, 2)
+                                 AND c."CaseWorkflowGuid" = ANY(@workflows)
+                               ORDER BY c."ClosedDate" DESC, c."Id" DESC
+                               LIMIT @take
+                               """;
 
             return dbContext.QueryToListAsync<ReplayCaseCandidate>(sql, token,
                 new DataParameter("tenant", tenantRegistryId), new DataParameter("from", from),

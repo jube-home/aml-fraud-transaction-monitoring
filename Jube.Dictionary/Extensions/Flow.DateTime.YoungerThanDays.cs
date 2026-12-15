@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<DateTime> flow)
         {
-            [Description("True when: the date is fewer than the number of days in the past. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the date is fewer than the number of days in the past. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchYoungerThanDays([Description("The number of days.")] int days)
             {
                 return flow.IsDecided
@@ -25,7 +26,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.DateTimeYoungerThanDays(flow.Value, days));
             }
 
-            [Description("True when: the date is fewer than the number of days in the past. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the date is fewer than the number of days in the past. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectYoungerThanDays([Description("The number of days.")] int days)
             {
                 return flow.IsDecided
@@ -33,7 +35,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DateTimeYoungerThanDays(flow.Value, days));
             }
 
-            [Description("True when: the date is fewer than the number of days in the past. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the date is fewer than the number of days in the past. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakYoungerThanDays([Description("The number of days.")] int days)
             {
                 return flow.IsDecided
@@ -41,7 +44,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.DateTimeYoungerThanDays(flow.Value, days));
             }
 
-            [Description("True when: the date is fewer than the number of days in the past. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the date is fewer than the number of days in the past. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireYoungerThanDays([Description("The number of days.")] int days)
             {
                 return flow.IsDecided
@@ -49,7 +53,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.DateTimeYoungerThanDays(flow.Value, days));
             }
 
-            [Description("True when: the date is fewer than the number of days in the past. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the date is fewer than the number of days in the past. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureYoungerThanDays([Description("The number of days.")] int days)
             {
                 return flow.IsDecided
@@ -60,31 +65,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(DateTime value)
         {
-            [Description("Begins a pipeline from the value. True when: the date is fewer than the number of days in the past. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the date is fewer than the number of days in the past. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchYoungerThanDays([Description("The number of days.")] int days)
             {
                 return value.Start().MatchYoungerThanDays(days);
             }
 
-            [Description("Begins a pipeline from the value. True when: the date is fewer than the number of days in the past. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the date is fewer than the number of days in the past. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectYoungerThanDays([Description("The number of days.")] int days)
             {
                 return value.Start().RejectYoungerThanDays(days);
             }
 
-            [Description("Begins a pipeline from the value. True when: the date is fewer than the number of days in the past. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the date is fewer than the number of days in the past. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakYoungerThanDays([Description("The number of days.")] int days)
             {
                 return value.Start().BreakYoungerThanDays(days);
             }
 
-            [Description("Begins a pipeline from the value. True when: the date is fewer than the number of days in the past. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the date is fewer than the number of days in the past. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireYoungerThanDays([Description("The number of days.")] int days)
             {
                 return value.Start().RequireYoungerThanDays(days);
             }
 
-            [Description("Begins a pipeline from the value. True when: the date is fewer than the number of days in the past. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the date is fewer than the number of days in the past. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureYoungerThanDays([Description("The number of days.")] int days)
             {
                 return value.Start().EnsureYoungerThanDays(days);

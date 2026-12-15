@@ -21,15 +21,23 @@ namespace Jube.Dto.Options
         [Description("Bar chart")] Bar = 2,
         [Description("Stacked column chart")] StackedColumn = 3,
         [Description("Stacked bar chart")] StackedBar = 4,
-        [Description("Percent stacked column chart")] PercentStackedColumn = 5,
-        [Description("Percent stacked bar chart")] PercentStackedBar = 6,
+
+        [Description("Percent stacked column chart")]
+        PercentStackedColumn = 5,
+
+        [Description("Percent stacked bar chart")]
+        PercentStackedBar = 6,
         [Description("Line chart")] Line = 7,
         [Description("Area chart")] Area = 8,
         [Description("Stacked area chart")] StackedArea = 9,
-        [Description("Percent stacked area chart")] PercentStackedArea = 10,
+
+        [Description("Percent stacked area chart")]
+        PercentStackedArea = 10,
         [Description("Pie chart")] Pie = 11,
         [Description("Donut chart")] Donut = 12,
-        [Description("Scatter or bubble chart")] Scatter = 13,
+
+        [Description("Scatter or bubble chart")]
+        Scatter = 13,
         [Description("Histogram")] Histogram = 14,
         [Description("Heatmap")] Heatmap = 15,
         [Description("Combination chart")] Combo = 16,

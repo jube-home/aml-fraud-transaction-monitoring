@@ -19,5 +19,10 @@
 namespace Jube.Service.Process.DryRun.Models
 {
     public sealed record ProcessDryRunStep(
-        int Sequence, string ElementId, string Name, string Kind, string Sentence, string? FlowId);
+        int Sequence,
+        string ElementId,
+        string Name,
+        string Kind,
+        string Sentence,
+        string? FlowId);
 }

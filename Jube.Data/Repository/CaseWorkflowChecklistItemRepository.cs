@@ -112,19 +112,23 @@ namespace Jube.Data.Repository
                 select new CaseWorkflowChecklistItemVisibility { Row = i, WorkflowId = s.CaseWorkflowId.Value };
         }
 
-        private static IOrderedQueryable<CaseWorkflowChecklistItemVisibility> Ordered(IQueryable<CaseWorkflowChecklistItemVisibility> source)
+        private static IOrderedQueryable<CaseWorkflowChecklistItemVisibility> Ordered(
+            IQueryable<CaseWorkflowChecklistItemVisibility> source)
         {
             return source.OrderBy(o => o.Row.Priority ?? 0).ThenBy(o => o.Row.Name).ThenBy(o => o.Row.Id);
         }
 
         private static List<CaseWorkflowChecklistItem> Stamp(IEnumerable<CaseWorkflowChecklistItemVisibility> rows)
         {
-            return [.. rows.Select(r =>
-            {
-                r.Row.CaseWorkflowId = r.WorkflowId;
+            return
+            [
+                .. rows.Select(r =>
+                {
+                    r.Row.CaseWorkflowId = r.WorkflowId;
 
-                return r.Row;
-            })];
+                    return r.Row;
+                })
+            ];
         }
 
         private IQueryable<CaseWorkflowChecklist> VisibleChecklists()

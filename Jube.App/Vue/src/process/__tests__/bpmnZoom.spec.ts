@@ -11,23 +11,23 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { attachZoom, type ZoomHandle } from '../bpmnZoom'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {attachZoom, type ZoomHandle} from '../bpmnZoom'
 
-const zoomScroll = { zoom: vi.fn(), stepZoom: vi.fn() }
+const zoomScroll = {zoom: vi.fn(), stepZoom: vi.fn()}
 let container: HTMLElement
 let handle: ZoomHandle | undefined
 
 function mount(): ZoomHandle {
   container = document.createElement('div')
   container.appendChild(document.createElement('div'))
-  handle = attachZoom(container, { zoomScroll: () => zoomScroll })
+  handle = attachZoom(container, {zoomScroll: () => zoomScroll})
 
   return handle
 }
 
 function wheel(init: WheelEventInit): WheelEvent {
-  const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init })
+  const event = new WheelEvent('wheel', {bubbles: true, cancelable: true, ...init})
 
   container.firstElementChild!.dispatchEvent(event)
 
@@ -43,13 +43,13 @@ describe('attachZoom', () => {
   it('zooms in toward the pointer on a plain wheel up and out on wheel down', () => {
     mount()
 
-    const up = wheel({ deltaY: -100, clientX: 30, clientY: 40 })
+    const up = wheel({deltaY: -100, clientX: 30, clientY: 40})
 
     expect(up.defaultPrevented).toBe(true)
-    expect(zoomScroll.zoom).toHaveBeenLastCalledWith(expect.any(Number), { x: 30, y: 40 })
+    expect(zoomScroll.zoom).toHaveBeenLastCalledWith(expect.any(Number), {x: 30, y: 40})
     expect(zoomScroll.zoom.mock.lastCall![0]).toBeGreaterThan(0)
 
-    wheel({ deltaY: 100 })
+    wheel({deltaY: 100})
 
     expect(zoomScroll.zoom.mock.lastCall![0]).toBeLessThan(0)
   })
@@ -60,11 +60,11 @@ describe('attachZoom', () => {
     const inner = vi.fn()
 
     container.firstElementChild!.addEventListener('wheel', inner)
-    wheel({ deltaY: -100 })
+    wheel({deltaY: -100})
 
     expect(inner).not.toHaveBeenCalled()
 
-    const shifted = wheel({ deltaY: -100, shiftKey: true })
+    const shifted = wheel({deltaY: -100, shiftKey: true})
 
     expect(shifted.defaultPrevented).toBe(false)
     expect(inner).toHaveBeenCalledTimes(1)
@@ -80,7 +80,7 @@ describe('attachZoom', () => {
     expect(zoomScroll.stepZoom.mock.calls).toEqual([[1], [-1]])
 
     attached.detach()
-    wheel({ deltaY: -100 })
+    wheel({deltaY: -100})
 
     expect(zoomScroll.zoom).not.toHaveBeenCalled()
   })

@@ -66,7 +66,7 @@
     <data name="BlockerPrivilege" xml:space="preserve">
         <value>پیکیج یا ٹیننٹ کے موجودہ رولز میں ایسی اجازتیں شامل ہیں جو آپ کے پاس نہیں ہیں، اس لیے امپورٹ مسترد کر دی جائے گی۔ صرف وہ صارف جس کے پاس یہ تمام اجازتیں ہوں، یا لینڈلارڈ، امپورٹ کر سکتا ہے۔</value>
     </data>
-  <data name="BeforeImportSnapshotFailed" xml:space="preserve">
+    <data name="BeforeImportSnapshotFailed" xml:space="preserve">
     <value>امپورٹ سے پہلے لیا جانے والا حفاظتی اسنیپ شاٹ نہیں بن سکا، اس لیے کچھ بھی امپورٹ نہیں کیا گیا۔</value>
   </data>
     <data name="DiffNeedsSnapshot" xml:space="preserve">
@@ -78,121 +78,121 @@
     <data name="PackageTooLarge" xml:space="preserve">
     <value>پیکیج اس سرور کی قبول کردہ حد سے بڑا ہے۔</value>
   </data>
-  <data name="WarningRunAsUserMissing" xml:space="preserve">
+    <data name="WarningRunAsUserMissing" xml:space="preserve">
     <value>{0} منظور شدہ پروسیس ورژن ایسے صارف کے طور پر چلتے ہیں جو اس ٹیننٹ میں موجود نہیں ({1})۔ وہ پھر بھی درآمد اور تعینات ہوں گے، لیکن جب تک وہ صارف موجود نہ ہو ان کے انسٹینس پہلے سروس ٹاسک پر ناکام ہوں گے۔</value>
   </data>
-  <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
+    <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
     <value>پروسیس تعریف {0} توثیق میں ناکام رہی ({1}) اور چھوڑ دی جائے گی۔ اس کا کچھ بھی درآمد نہیں ہوگا۔</value>
   </data>
-  <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
+    <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
     <value>پروسیس تعریف {0} توثیق میں ناکام ہے ({1})، اس لیے درآمد مسترد ہو جائے گی۔ اسے ماخذ میں درست کریں، یا توثیق میں ناکام تعریفوں کو چھوڑنے کا انتخاب کریں۔</value>
   </data>
-  <data name="ProcessDefinitionRefused" xml:space="preserve">
+    <data name="ProcessDefinitionRefused" xml:space="preserve">
     <value>پیکیج مسترد کر دیا گیا کیونکہ پروسیس تعریف {0} توثیق میں ناکام رہی ({1})۔ کچھ تبدیل نہیں ہوا۔ اس تعریف کو درست کریں یا ہٹائیں، یا توثیق میں ناکام تعریفوں کو چھوڑنے کا انتخاب کریں، اور دوبارہ درآمد کریں۔</value>
   </data>
-  <data name="ExportTooLarge" xml:space="preserve">
+    <data name="ExportTooLarge" xml:space="preserve">
     <value>پیکیج تقریباً {0} MB کا ہوتا، جو اس انسٹالیشن کے لیے مقرر {1} MB کی ایکسپورٹ حد سے زیادہ ہے۔ "{2}" بند کریں اور دوبارہ ایکسپورٹ کریں، یا منتظم سے PreservationExportMaxBytes بڑھانے کو کہیں۔</value>
   </data>
-  <data name="ExportTooLargeNoOption" xml:space="preserve">
+    <data name="ExportTooLargeNoOption" xml:space="preserve">
     <value>پیکیج تقریباً {0} MB کا ہوتا، جو اس انسٹالیشن کے لیے مقرر {1} MB کی ایکسپورٹ حد سے زیادہ ہے۔ منتظم سے PreservationExportMaxBytes بڑھانے کو کہیں۔</value>
   </data>
-  <data name="ExportOptionExhaustiveTrainingDetail" xml:space="preserve">
+    <data name="ExportOptionExhaustiveTrainingDetail" xml:space="preserve">
     <value>Exhaustive کی تربیت کی تفصیل</value>
   </data>
-  <data name="ExportOptionDatasetUploadContent" xml:space="preserve">
+    <data name="ExportOptionDatasetUploadContent" xml:space="preserve">
     <value>ڈیٹا سیٹ اپ لوڈ کا مواد</value>
   </data>
-  <data name="ExportOptionExhaustive" xml:space="preserve">
+    <data name="ExportOptionExhaustive" xml:space="preserve">
     <value>Exhaustive</value>
   </data>
-  <data name="ExportOptionAdvancedAnalytics" xml:space="preserve">
+    <data name="ExportOptionAdvancedAnalytics" xml:space="preserve">
     <value>ایڈوانسڈ اینالیٹکس</value>
   </data>
-  <data name="ExportOptionVisualisations" xml:space="preserve">
+    <data name="ExportOptionVisualisations" xml:space="preserve">
     <value>ویژولائزیشنز</value>
   </data>
-  <data name="ExportOptionLists" xml:space="preserve">
+    <data name="ExportOptionLists" xml:space="preserve">
     <value>فہرستیں</value>
   </data>
-  <data name="ExportOptionDictionaries" xml:space="preserve">
+    <data name="ExportOptionDictionaries" xml:space="preserve">
     <value>ڈکشنریاں</value>
   </data>
-  <data name="ExportOptionRoles" xml:space="preserve">
+    <data name="ExportOptionRoles" xml:space="preserve">
     <value>رولز</value>
   </data>
-  <data name="WarningInstancesNotFinished" xml:space="preserve">
+    <data name="WarningInstancesNotFinished" xml:space="preserve">
     <value>Exhaustive انسٹنسز جو قطار میں ہیں یا ابھی تربیت میں ہیں: {0}۔ پیکیج انہیں موجودہ حالت میں رکھتا ہے: قطار والا انسٹنس اس ماحول میں تربیت شروع کرتا ہے جو اسے امپورٹ کرتا ہے، اور تربیت کے درمیان والا انسٹنس درمیان ہی میں بحال ہوتا ہے اور خود بخود جاری نہیں رہتا۔</value>
   </data>
-  <data name="WarningInstancesQueued" xml:space="preserve">
+    <data name="WarningInstancesQueued" xml:space="preserve">
     <value>Exhaustive انسٹنسز جو پیکیج بنتے وقت قطار میں تھے: {0}۔ وہ قطار ہی میں بحال ہوتے ہیں اور اس ماحول میں تربیت شروع کریں گے۔</value>
   </data>
-  <data name="WarningInstancesInterrupted" xml:space="preserve">
+    <data name="WarningInstancesInterrupted" xml:space="preserve">
     <value>Exhaustive انسٹنسز جو پیکیج بنتے وقت ابھی تربیت میں تھے یا روکے جا رہے تھے: {0}۔ وہ پیکیج میں جیسے تھے ویسے بحال ہوتے ہیں اور خود بخود جاری نہیں رہیں گے؛ اگر ان کے نتائج درکار ہوں تو انہیں روکیں اور دوبارہ تربیت دیں۔</value>
   </data>
-  <data name="ExportOptionExhaustiveDatasetRows" xml:space="preserve">
+    <data name="ExportOptionExhaustiveDatasetRows" xml:space="preserve">
     <value>Exhaustive ڈیٹا سیٹ کی قطاریں</value>
   </data>
-  <data name="BeforeImportSnapshotTooLarge" xml:space="preserve">
+    <data name="BeforeImportSnapshotTooLarge" xml:space="preserve">
     <value>موجودہ ترتیب کا حفاظتی اسنیپ شاٹ تقریباً {0} MB کا ہوتا، جو اس تنصیب کے لیے مقرر {1} MB کی اسنیپ شاٹ حد سے زیادہ ہے، اس لیے کچھ تبدیل نہیں ہوا۔ منتظم سے PreservationSnapshotMaxBytes بڑھانے کو کہیں۔</value>
   </data>
-  <data name="ExportUnpackedTooLarge" xml:space="preserve">
+    <data name="ExportUnpackedTooLarge" xml:space="preserve">
     <value>کھولنے پر پیکج تقریباً {0} MB کا ہوتا، جو اس تنصیب پر درآمد کی قبول کردہ {1} MB حد سے زیادہ ہے۔ "{2}" بند کر کے دوبارہ برآمد کریں، یا منتظم سے PreservationImportMaxDecompressedBytes بڑھانے کو کہیں۔</value>
   </data>
-  <data name="ExportUnpackedTooLargeNoOption" xml:space="preserve">
+    <data name="ExportUnpackedTooLargeNoOption" xml:space="preserve">
     <value>کھولنے پر پیکج تقریباً {0} MB کا ہوتا، جو اس تنصیب پر درآمد کی قبول کردہ {1} MB حد سے زیادہ ہے۔ منتظم سے PreservationImportMaxDecompressedBytes بڑھانے کو کہیں۔</value>
   </data>
-  <data name="LargeSectionsNotCompared" xml:space="preserve">
+    <data name="LargeSectionsNotCompared" xml:space="preserve">
     <value>Exhaustive تربیت کی تفصیل، ڈیٹاسیٹ کی قطاریں اور ڈیٹاسیٹ اپ لوڈ کا مواد قطار بہ قطار موازنے کے لیے بہت بڑا ہے، اس لیے دونوں طرف سے اس موازنے میں شامل نہیں کیا گیا۔ باقی سب کا موازنہ کیا گیا ہے۔</value>
   </data>
-  <data name="OperationFailed" xml:space="preserve">
+    <data name="OperationFailed" xml:space="preserve">
     <value>عمل مکمل نہیں ہو سکا۔</value>
   </data>
-  <data name="OperationStale" xml:space="preserve">
+    <data name="OperationStale" xml:space="preserve">
     <value>عمل چلانے والا سرور اس کے مکمل ہونے سے پہلے رک گیا۔ دوبارہ شروع کرنے سے پہلے دیکھیں کہ تبدیلی لاگو ہوئی یا نہیں۔</value>
   </data>
-  <data name="OperationStartAgain" xml:space="preserve">
+    <data name="OperationStartAgain" xml:space="preserve">
     <value>عمل اب چلایا نہیں جا سکتا تھا۔ اسے دوبارہ شروع کریں اور پاس ورڈ درج کریں۔</value>
   </data>
-  <data name="OperationQueueFull" xml:space="preserve">
+    <data name="OperationQueueFull" xml:space="preserve">
     <value>پہلے ہی بہت سے Preservation عمل منتظر یا جاری ہیں۔ کسی ایک کے مکمل ہونے کا انتظار کریں یا ایک منسوخ کریں۔</value>
   </data>
-  <data name="OperationFinished" xml:space="preserve">
+    <data name="OperationFinished" xml:space="preserve">
     <value>عمل پہلے ہی ختم ہو چکا ہے۔</value>
   </data>
-  <data name="OperationKeyUnavailable" xml:space="preserve">
+    <data name="OperationKeyUnavailable" xml:space="preserve">
     <value>اس تنصیب کے پاس پیکج کی کلید کی حفاظت کے لیے کوئی سرور راز نہیں، اس لیے عمل شروع نہیں ہو سکتا۔</value>
   </data>
-  <data name="PackageQuotaFull" xml:space="preserve">
+    <data name="PackageQuotaFull" xml:space="preserve">
     <value>اس کرایہ دار کے لیے پہلے ہی بہت سے پیکج رکھے گئے ہیں۔ ایک حذف کریں یا کسی کی میعاد ختم ہونے کا انتظار کریں۔</value>
   </data>
-  <data name="PackageNotFound" xml:space="preserve">
+    <data name="PackageNotFound" xml:space="preserve">
     <value>پیکج نہیں ملا۔ ممکن ہے اسے خالی کر دیا گیا ہو۔</value>
   </data>
-  <data name="PackageSequence" xml:space="preserve">
+    <data name="PackageSequence" xml:space="preserve">
     <value>یہ اگلا متوقع ٹکڑا نہیں ہے۔</value>
   </data>
-  <data name="PackageChunkSize" xml:space="preserve">
+    <data name="PackageChunkSize" xml:space="preserve">
     <value>ٹکڑے کا سائز پیکج کی توقع کے مطابق نہیں ہے۔</value>
   </data>
-  <data name="PackageChunkHash" xml:space="preserve">
+    <data name="PackageChunkHash" xml:space="preserve">
     <value>ٹکڑا صحیح سلامت نہیں پہنچا۔ اسے دوبارہ بھیجیں۔</value>
   </data>
-  <data name="PackageWrongState" xml:space="preserve">
+    <data name="PackageWrongState" xml:space="preserve">
     <value>پیکج کی حالت اس کی اجازت نہیں دیتی۔</value>
   </data>
-  <data name="PackageInUse" xml:space="preserve">
+    <data name="PackageInUse" xml:space="preserve">
     <value>پیکج کسی منتظر یا جاری عمل کے زیرِ استعمال ہے۔</value>
   </data>
-  <data name="PackageRejectedByScanner" xml:space="preserve">
+    <data name="PackageRejectedByScanner" xml:space="preserve">
     <value>پیکج کے اندر موجود ایک فائل کو میلویئر اسکین نے مسترد کر دیا۔ کچھ بھی درآمد نہیں کیا گیا۔</value>
   </data>
-  <data name="PackageScanUnavailable" xml:space="preserve">
+    <data name="PackageScanUnavailable" xml:space="preserve">
     <value>پیکج کو اسکین نہیں کیا جا سکا، اس لیے کچھ بھی درآمد نہیں کیا گیا۔</value>
   </data>
-  <data name="BlockerProcessDefinitionEarlierForm" xml:space="preserve">
+    <data name="BlockerProcessDefinitionEarlierForm" xml:space="preserve">
     <value>پروسیس تعریف {0} پرانی اظہاری شکل ({1}) استعمال کرتی ہے، جسے یہ بِلڈ قبول نہیں کرتی، اس لیے درآمد مسترد ہو جائے گی۔ تعریف کو الفاظ میں لکھی شرائط کے ساتھ دوبارہ محفوظ کریں، یا توثیق میں ناکام تعریفوں کو چھوڑنے کا انتخاب کریں۔</value>
   </data>
-  <data name="ProcessDefinitionEarlierForm" xml:space="preserve">
+    <data name="ProcessDefinitionEarlierForm" xml:space="preserve">
     <value>پیکیج مسترد کر دیا گیا کیونکہ پروسیس تعریف {0} پرانی اظہاری شکل ({1}) استعمال کرتی ہے، جسے یہ بِلڈ قبول نہیں کرتی۔ کچھ تبدیل نہیں ہوا۔ تعریف کو الفاظ میں لکھی شرائط کے ساتھ دوبارہ محفوظ کریں، یا توثیق میں ناکام تعریفوں کو چھوڑنے کا انتخاب کریں، اور دوبارہ درآمد کریں۔</value>
   </data>
 </root>

@@ -37,7 +37,8 @@ namespace Jube.Data.Repository
 
         public Task<ProcessDefinitionVersion> GetByIdAsync(int id, CancellationToken token = default)
         {
-            return dbContext.ProcessDefinitionVersion.Where(w => w.Id == id && w.Deleted == 0).FirstOrDefaultAsync(token);
+            return dbContext.ProcessDefinitionVersion.Where(w => w.Id == id && w.Deleted == 0)
+                .FirstOrDefaultAsync(token);
         }
 
         public Task<ProcessDefinitionVersion> GetLastApprovedByProcessDefinitionIdAsync(int definitionId,
@@ -45,12 +46,14 @@ namespace Jube.Data.Repository
         {
             return dbContext.ProcessDefinitionVersion
                 .Where(w => w.ProcessDefinitionId == definitionId && w.Deleted == 0
-                                                                  && w.StatusId == (byte)ProcessDefinitionVersionStatus.Approved)
+                                                                  && w.StatusId == (byte)ProcessDefinitionVersionStatus
+                                                                      .Approved)
                 .OrderByDescending(o => o.VersionNumber)
                 .FirstOrDefaultAsync(token);
         }
 
-        public async Task<int> GetNextVersionNumberByProcessDefinitionIdAsync(int definitionId, CancellationToken token = default)
+        public async Task<int> GetNextVersionNumberByProcessDefinitionIdAsync(int definitionId,
+            CancellationToken token = default)
         {
             var latest = await dbContext.ProcessDefinitionVersion
                 .Where(w => w.ProcessDefinitionId == definitionId && w.Deleted == 0)
@@ -90,12 +93,13 @@ namespace Jube.Data.Repository
             return dbContext.UpdateAsync(model, token: token);
         }
 
-        public Task MarkApprovedVersionsAsync(int definitionId, int exceptVersionId, ProcessDefinitionVersionStatus status,
+        public Task MarkApprovedVersionsAsync(int definitionId, int exceptVersionId,
+            ProcessDefinitionVersionStatus status,
             CancellationToken token = default)
         {
             return dbContext.ProcessDefinitionVersion
                 .Where(w => w.ProcessDefinitionId == definitionId && w.Id != exceptVersionId && w.Deleted == 0
-                                                                  && w.StatusId == (byte)ProcessDefinitionVersionStatus.Approved)
+                            && w.StatusId == (byte)ProcessDefinitionVersionStatus.Approved)
                 .Set(s => s.StatusId, (byte)status)
                 .Set(s => s.RetiredDate, status == ProcessDefinitionVersionStatus.Retired ? DateTime.UtcNow : null)
                 .UpdateAsync(token);

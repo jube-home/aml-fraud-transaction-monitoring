@@ -28,7 +28,8 @@ namespace Jube.Test.Schema.Fold
         [InlineData("'x'", "'x'::text")]
         [InlineData("now()", "now()")]
         [InlineData("pg_catalog.lower(\"a\")", "lower(\"a\")")]
-        [InlineData("coalesce(\"a\", 'epoch'::timestamp)", "COALESCE(\"a\", '1970-01-01 00:00:00'::timestamp without time zone)")]
+        [InlineData("coalesce(\"a\", 'epoch'::timestamp)",
+            "COALESCE(\"a\", '1970-01-01 00:00:00'::timestamp without time zone)")]
         [InlineData("\"a\" IS NOT NULL AND \"b\" > 1", "((\"a\" IS NOT NULL) AND (\"b\" > 1))")]
         public void TheSourceSpellingAndTheCatalogueSpellingOfAnExpressionNormaliseToTheSameForm(string source,
             string catalogue)

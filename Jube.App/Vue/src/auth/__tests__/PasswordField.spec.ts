@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import PasswordField from '../PasswordField.vue'
 
 let harness: Harness | undefined
@@ -64,7 +64,7 @@ describe('PasswordField', () => {
     harness = await mountWith(PasswordField, props, ['update:modelValue'])
 
     input().value = 'changed'
-    input().dispatchEvent(new Event('input', { bubbles: true }))
+    input().dispatchEvent(new Event('input', {bubbles: true}))
 
     expect(harness.mounted.emitted['update:modelValue']).toEqual([['changed']])
   })

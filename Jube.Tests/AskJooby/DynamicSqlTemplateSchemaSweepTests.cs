@@ -82,7 +82,8 @@ namespace Jube.Test.AskJooby
         [Fact]
         public void TheProcessConfigurationAndCalendarTablesAreProtectedRelationsAndNeverRegistered()
         {
-            foreach (var table in new[] { "ProcessOffer", "WorkingCalendar", "WorkingCalendarDay", "WorkingCalendarHoliday" })
+            foreach (var table in new[]
+                         { "ProcessOffer", "WorkingCalendar", "WorkingCalendarDay", "WorkingCalendarHoliday" })
             {
                 DynamicSqlTableAccess.RegisteredTables.Should().NotContain(table);
 
@@ -94,7 +95,8 @@ namespace Jube.Test.AskJooby
         [Fact]
         public async Task EveryLiveTableIsEitherRegisteredOrBlockedInProtectedModeAsync()
         {
-            var registered = new HashSet<string>(DynamicSqlTableAccess.RegisteredTables, StringComparer.OrdinalIgnoreCase);
+            var registered =
+                new HashSet<string>(DynamicSqlTableAccess.RegisteredTables, StringComparer.OrdinalIgnoreCase);
             var unprotected = new List<string>();
 
             await using var connection = new NpgsqlConnection(connectionString);

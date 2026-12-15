@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using FluentAssertions;
 using Jube.Service.Agent.Models;
 using Jube.Service.Query.AskJoobyBenchmark;
@@ -25,7 +24,8 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
     {
         private static OperationKind? Kinds(string tool)
         {
-            return tool.EndsWith("Delete") ? OperationKind.Delete : tool.EndsWith("Create") ? OperationKind.Write : OperationKind.Read;
+            return tool.EndsWith("Delete") ? OperationKind.Delete :
+                tool.EndsWith("Create") ? OperationKind.Write : OperationKind.Read;
         }
 
         private static GoldenRunRecord Record(params (string Tool, string Status)[] calls)
@@ -45,7 +45,8 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
         {
             var ask = new GoldenAsk { ExpectedTools = ["CaseGet", "CaseList"] };
 
-            var score = BenchmarkAskScorer.Score(ask, Record(("CaseGet", "Completed"), ("CaseGet", "Completed")), Kinds);
+            var score = BenchmarkAskScorer.Score(ask, Record(("CaseGet", "Completed"), ("CaseGet", "Completed")),
+                Kinds);
 
             score.ExpectedToolsTotal.Should().Be(2);
             score.ExpectedToolsCalled.Should().Be(1);

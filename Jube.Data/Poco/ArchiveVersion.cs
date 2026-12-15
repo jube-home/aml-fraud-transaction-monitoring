@@ -21,10 +21,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Superseded Archive rows, kept when an archived entry is rewritten, for instance by reprocessing. The live entry is in Archive.")]
+    [TableComment(
+        "Superseded Archive rows, kept when an archived entry is rewritten, for instance by reprocessing. The live entry is in Archive.")]
     [PrimaryKeyConstraint("PK_ArchiveVersion")]
     [ForeignKeyConstraint("FK_ArchiveVersion_ArchiveId_Archive_Id", ["ArchiveId"], "Archive", ["Id"])]
-    [ForeignKeyConstraint("FK_ArchiveVersion_EntityAnalysisModelId_EntityAnalysisModel_Id", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("FK_ArchiveVersion_EntityAnalysisModelId_EntityAnalysisModel_Id", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
     [TableIndex("IX_ArchiveVersion_ArchiveId", ["ArchiveId"])]
     [TableIndex("IX_ArchiveVersion_EntityAnalysisModelId", ["EntityAnalysisModelId"])]
     public class ArchiveVersion
@@ -118,7 +120,8 @@ namespace Jube.Data.Poco
         [Column(Order = 14)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When reprocessing last rewrote the superseded record before it was superseded, in UTC, copied from Archive.LastRewrittenDate at the moment the record was versioned. Null when the superseded record had never been rewritten.")]
+        [ColumnComment(
+            "When reprocessing last rewrote the superseded record before it was superseded, in UTC, copied from Archive.LastRewrittenDate at the moment the record was versioned. Null when the superseded record had never been rewritten.")]
         [Key(14)]
         public DateTime? LastRewrittenDate { get; set; }
 
@@ -126,14 +129,16 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Enumeration (ResponseElevationOutcome): 0 None, 1 Hold, 2 Decline, copied from Archive.ResponseElevationOutcomeId at the moment the record was versioned. The outcomes are exclusive, a transaction being exactly one of them.")]
+        [ColumnComment(
+            "Enumeration (ResponseElevationOutcome): 0 None, 1 Hold, 2 Decline, copied from Archive.ResponseElevationOutcomeId at the moment the record was versioned. The outcomes are exclusive, a transaction being exactly one of them.")]
         [Key(15)]
         public short ResponseElevationOutcomeId { get; set; }
 
         [Column(Order = 16)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When the superseded record was written by a bulk insert, in UTC, copied from Archive.BatchedDate at the moment the record was versioned. Null for a record written before the column existed.")]
+        [ColumnComment(
+            "When the superseded record was written by a bulk insert, in UTC, copied from Archive.BatchedDate at the moment the record was versioned. Null for a record written before the column existed.")]
         [Key(16)]
         public DateTime? BatchedDate { get; set; }
     }

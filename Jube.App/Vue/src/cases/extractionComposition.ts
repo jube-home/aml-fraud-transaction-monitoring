@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { BuilderGroup, BuilderOperator, Completion, FieldDataType } from '../ruleBuilder/types'
-import type { SourceField } from './extractionSourceApi'
+import type {BuilderGroup, BuilderOperator, Completion, FieldDataType} from '../ruleBuilder/types'
+import type {SourceField} from './extractionSourceApi'
 
 export const compositionKinds = [0, 1, 2, 3, 4, 5, 6] as const
 
@@ -47,7 +47,7 @@ function step(
   operand: OperandKind = 'none',
   output: ValueType = input,
 ): StepDefinition {
-  return { operator, input, output, operand }
+  return {operator, input, output, operand}
 }
 
 export const steps: readonly StepDefinition[] = [
@@ -99,7 +99,7 @@ export interface Composition {
 }
 
 export function emptyComposition(): Composition {
-  return { inputs: [], steps: [], cases: [], otherwise: '', separator: ', ' }
+  return {inputs: [], steps: [], cases: [], otherwise: '', separator: ', '}
 }
 
 export function parseComposition(text: unknown): Composition {
@@ -133,16 +133,16 @@ export function takesSteps(kindId: number): boolean {
 export function serialiseComposition(kindId: number, composition: Composition): string {
   return JSON.stringify({
     ...(takesInputs(kindId)
-      ? { inputs: composition.inputs.slice(0, kindId === kind.calculate ? 1 : maximumParts) }
+      ? {inputs: composition.inputs.slice(0, kindId === kind.calculate ? 1 : maximumParts)}
       : {}),
-    ...(takesSteps(kindId) && composition.steps.length ? { steps: composition.steps } : {}),
+    ...(takesSteps(kindId) && composition.steps.length ? {steps: composition.steps} : {}),
     ...(kindId === kind.cases
       ? {
-          cases: composition.cases,
-          ...(composition.otherwise ? { otherwise: composition.otherwise } : {}),
-        }
+        cases: composition.cases,
+        ...(composition.otherwise ? {otherwise: composition.otherwise} : {}),
+      }
       : {}),
-    ...(kindId === kind.join ? { separator: composition.separator } : {}),
+    ...(kindId === kind.join ? {separator: composition.separator} : {}),
   })
 }
 
@@ -190,22 +190,22 @@ export function missing(kindId: number, composition: Composition): Missing | nul
   if (kindId === kind.cases) {
     const at = composition.cases.findIndex((item) => !item.label || item.when.rules.length === 0)
 
-    return composition.cases.length === 0 || at >= 0 ? { reason: 'cases', number: at + 1 } : null
+    return composition.cases.length === 0 || at >= 0 ? {reason: 'cases', number: at + 1} : null
   }
 
   const inputs = composition.inputs.slice(0, kindId === kind.calculate ? 1 : maximumParts)
 
-  if (!inputs.length || inputs.some((input) => !input.id)) return { reason: 'inputs', number: 0 }
+  if (!inputs.length || inputs.some((input) => !input.id)) return {reason: 'inputs', number: 0}
 
   if (!takesSteps(kindId)) return null
 
   if (kindId === kind.calculate && composition.steps.length === 0) {
-    return { reason: 'steps', number: 0 }
+    return {reason: 'steps', number: 0}
   }
 
   const at = composition.steps.findIndex(operandProblem)
 
-  return at >= 0 ? { reason: 'operand', number: at + 1 } : null
+  return at >= 0 ? {reason: 'operand', number: at + 1} : null
 }
 
 export function isComplete(kindId: number, composition: Composition): boolean {
@@ -265,7 +265,7 @@ export function reconcile(
 
   let type = typeBefore(kindId, composition, fields, 0)
 
-  if (!takesSteps(kindId) || !settled) return { composition, removed: 0, type }
+  if (!takesSteps(kindId) || !settled) return {composition, removed: 0, type}
 
   let kept = 0
 
@@ -282,7 +282,7 @@ export function reconcile(
 
   return {
     composition: removed
-      ? { ...composition, steps: composition.steps.slice(0, kept) }
+      ? {...composition, steps: composition.steps.slice(0, kept)}
       : composition,
     removed,
     type,
@@ -299,7 +299,7 @@ export function newStep(definition: StepDefinition): CompositionStep {
     replacement: ['', ''],
   }
 
-  return { operator: definition.operator, value: values[definition.operand] }
+  return {operator: definition.operator, value: values[definition.operand]}
 }
 
 function conditionType(dataTypeId: number): FieldDataType {
@@ -332,7 +332,7 @@ const conditionOperators: Record<string, FieldDataType[]> = {
 export function operatorsForConditions(operators: readonly BuilderOperator[]): BuilderOperator[] {
   return operators
     .filter((operator) => operator.type in conditionOperators)
-    .map((operator) => ({ ...operator, applyTo: conditionOperators[operator.type]! }))
+    .map((operator) => ({...operator, applyTo: conditionOperators[operator.type]!}))
 }
 
 export function conditionCompletions(fields: readonly SourceField[]): Completion[] {

@@ -176,8 +176,10 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
         [InlineData("{\"condition\":\"AND\",\"rules\":[null]}")]
         [InlineData("{\"condition\":\"AND\",\"rules\":[{\"condition\":\"AND\",\"rules\":[]}]}")]
         [InlineData("{\"condition\":\"AND\",\"rules\":[{\"id\":\"Payload.Amount\",\"operator\":\"equal\"}]}")]
-        [InlineData("{\"condition\":\"AND\",\"rules\":[{\"id\":\"Payload.Amount\",\"operator\":\"equal\",\"value\":\"x\"}]}")]
-        [InlineData("{\"condition\":\"AND\",\"not\":true,\"rules\":[{\"id\":\"Payload.Amount\",\"operator\":\"equal\",\"value\":1}]}")]
+        [InlineData(
+            "{\"condition\":\"AND\",\"rules\":[{\"id\":\"Payload.Amount\",\"operator\":\"equal\",\"value\":\"x\"}]}")]
+        [InlineData(
+            "{\"condition\":\"AND\",\"not\":true,\"rules\":[{\"id\":\"Payload.Amount\",\"operator\":\"equal\",\"value\":1}]}")]
         public void AMalformedFilter_IsRefused(string? json)
         {
             ShouldBeRefused(json);

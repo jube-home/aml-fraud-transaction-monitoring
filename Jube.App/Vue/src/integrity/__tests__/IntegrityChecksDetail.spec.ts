@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import type { RecordedGrid } from '../../test-support/recordingGrid'
-import type { IntegrityCheck } from '../types'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import type {RecordedGrid} from '../../test-support/recordingGrid'
+import type {IntegrityCheck} from '../types'
 import IntegrityChecksDetail from '../IntegrityChecksDetail.vue'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
@@ -48,9 +48,9 @@ describe('IntegrityChecksDetail', () => {
   it('lists errors before warnings before information', async () => {
     harness = await mountWith(IntegrityChecksDetail, {
       checks: [
-        check({ code: 'I', severity: 'Info' }),
-        check({ code: 'E', severity: 'Error' }),
-        check({ code: 'W', severity: 'Warning' }),
+        check({code: 'I', severity: 'Info'}),
+        check({code: 'E', severity: 'Error'}),
+        check({code: 'W', severity: 'Warning'}),
       ],
     })
 
@@ -60,24 +60,24 @@ describe('IntegrityChecksDetail', () => {
 
   it('keeps rows with the same code apart', async () => {
     harness = await mountWith(IntegrityChecksDetail, {
-      checks: [check({ code: 'X' }), check({ code: 'X' })],
+      checks: [check({code: 'X'}), check({code: 'X'})],
     })
 
     expect(grids[0]!.rows.map((row) => row.id)).toEqual(['X|0', 'X|1'])
   })
 
   it('badges each severity with its word and tone', async () => {
-    harness = await mountWith(IntegrityChecksDetail, { checks: [] })
+    harness = await mountWith(IntegrityChecksDetail, {checks: []})
 
     const badge = grids[0]!.columns.find((column) => column.field === 'severity')!.badge!
 
-    expect(badge('Error')).toEqual({ label: 'Error', tone: 'error' })
-    expect(badge('Warning')).toEqual({ label: 'Warning', tone: 'warning' })
-    expect(badge('Info')).toEqual({ label: 'Information', tone: 'info' })
+    expect(badge('Error')).toEqual({label: 'Error', tone: 'error'})
+    expect(badge('Warning')).toEqual({label: 'Warning', tone: 'warning'})
+    expect(badge('Info')).toEqual({label: 'Information', tone: 'info'})
   })
 
   it('names the category in words', async () => {
-    harness = await mountWith(IntegrityChecksDetail, { checks: [] })
+    harness = await mountWith(IntegrityChecksDetail, {checks: []})
 
     expect(grids[0]!.columns.find((column) => column.field === 'category')!.format!('Engine')).toBe(
       'Engine',
@@ -88,7 +88,7 @@ describe('IntegrityChecksDetail', () => {
   })
 
   it('says none when there are no checks', async () => {
-    harness = await mountWith(IntegrityChecksDetail, { checks: [] })
+    harness = await mountWith(IntegrityChecksDetail, {checks: []})
 
     expect(harness.root.textContent).toBe('None.')
   })

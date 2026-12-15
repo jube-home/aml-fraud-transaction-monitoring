@@ -43,7 +43,8 @@ namespace Jube.Data.Query.GetFirstResponderBackgroundJobObservationsQuery
                                    ORDER BY "Instance", "Job"
                                    """;
 
-        public Task<List<GetFirstResponderBackgroundJobObservationsQueryDto>> ExecuteAsync(DateTime from, DateTime to, CancellationToken token = default)
+        public Task<List<GetFirstResponderBackgroundJobObservationsQueryDto>> ExecuteAsync(DateTime from, DateTime to,
+            CancellationToken token = default)
         {
             return new CommandInfo(dbContext, Sql,
                     new DataParameter("From", from, DataType.DateTime2),

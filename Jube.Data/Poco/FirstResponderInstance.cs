@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One run of the first responder report: every deterministic platform check evaluated over a window of time, with only the checks that matched written to FirstResponderResult. Platform wide, for the landlord; it holds no tenant data.")]
+    [TableComment(
+        "One run of the first responder report: every deterministic platform check evaluated over a window of time, with only the checks that matched written to FirstResponderResult. Platform wide, for the landlord; it holds no tenant data.")]
     [PrimaryKeyConstraint("PK_FirstResponderInstance")]
     [TableIndex("IX_FirstResponderInstance_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_FirstResponderInstance_Guid", ["Guid"], Unique = true)]
@@ -46,7 +47,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (FirstResponderInstanceStatus): 1 Pending, 2 Running, 3 Succeeded, 4 Failed, 5 Cancelled.")]
+        [ColumnComment(
+            "Enumeration (FirstResponderInstanceStatus): 1 Pending, 2 Running, 3 Succeeded, 4 Failed, 5 Cancelled.")]
         [Key(2)]
         public short StatusId { get; set; }
 
@@ -107,14 +109,16 @@ namespace Jube.Data.Poco
         [Column(Order = 14)]
         [ColumnType("character varying(64)")]
         [NotNull]
-        [ColumnComment("SHA-256 of the check keys, comparisons and default thresholds that ran, so two runs can be known to have used the same catalogue.")]
+        [ColumnComment(
+            "SHA-256 of the check keys, comparisons and default thresholds that ran, so two runs can be known to have used the same catalogue.")]
         [Key(10)]
         public string CatalogueHash { get; set; }
 
         [Column(Order = 15)]
         [ColumnType("character varying(64)")]
         [Nullable]
-        [ColumnComment("SHA-256 of the threshold overrides in force when the run started, each check key with its override value and whether it was evaluated, so two runs can be known to have used the same overrides. Null when no override was in force and every check used its default.")]
+        [ColumnComment(
+            "SHA-256 of the threshold overrides in force when the run started, each check key with its override value and whether it was evaluated, so two runs can be known to have used the same overrides. Null when no override was in force and every check used its default.")]
         [Key(11)]
         public string ThresholdHash { get; set; }
 
@@ -164,7 +168,8 @@ namespace Jube.Data.Poco
         [Column(Order = 22)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("UTC. The last time the node running it reported progress; a running row whose heartbeat is old is failed as stale.")]
+        [ColumnComment(
+            "UTC. The last time the node running it reported progress; a running row whose heartbeat is old is failed as stale.")]
         [Key(18)]
         public DateTime? HeartbeatDate { get; set; }
 
@@ -200,7 +205,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("timestamp without time zone")]
         [NotNull]
-        [ColumnComment("UTC. The start of the contrast window: the period the same checks are also evaluated over, so that a departure from it can be seen. By default the period of the same length immediately before the window.")]
+        [ColumnComment(
+            "UTC. The start of the contrast window: the period the same checks are also evaluated over, so that a departure from it can be seen. By default the period of the same length immediately before the window.")]
         [Key(23)]
         public DateTime ContrastFromDate { get; set; }
 
@@ -222,7 +228,8 @@ namespace Jube.Data.Poco
         [Column(Order = 27)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("1 when the user has asked the run to stop; the node running it stops within seconds and sets the status to Cancelled.")]
+        [ColumnComment(
+            "1 when the user has asked the run to stop; the node running it stops within seconds and sets the status to Cancelled.")]
         [Key(26)]
         public short? CancelRequested { get; set; }
     }

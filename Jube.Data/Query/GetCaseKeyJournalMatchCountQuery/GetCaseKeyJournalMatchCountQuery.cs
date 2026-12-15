@@ -31,7 +31,8 @@ namespace Jube.Data.Query.GetCaseKeyJournalMatchCountQuery
         {
             tokens.AddRange([entityAnalysisModelId, user]);
             var sql = "select count(*) as \"Count\" from (select 1 " +
-                      ArchiveKeyLookupSql.Scope(key, tokens) + GetCaseKeyJournalRowsQuery.FilterPredicate(filter, tokens) +
+                      ArchiveKeyLookupSql.Scope(key, tokens) +
+                      GetCaseKeyJournalRowsQuery.FilterPredicate(filter, tokens) +
                       GetCaseKeyJournalRowsQuery.WindowPredicate(tokens, from, to, responseElevation,
                           activationRuleCount);
 

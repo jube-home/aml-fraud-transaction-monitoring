@@ -23,15 +23,15 @@ namespace Jube.Data.Query.UpdateGraphNodeDistancesQuery
     public class UpdateGraphNodeDistancesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            UPDATE "GraphNode" n SET
-                "DistanceToConfirmed" = u."Confirmed", "ConfirmedWithin1" = u."Within1", "ConfirmedWithin2" = u."Within2",
-                "ConfirmedWithin3" = u."Within3", "DistanceToNotConfirmed" = u."NotConfirmed", "PropagationScore" = u."Propagation",
-                "ComputedDate" = @now
-            FROM unnest(@ids::bigint[], @confirmed::smallint[], @within1::integer[], @within2::integer[], @within3::integer[],
-                        @notConfirmed::smallint[], @propagation::double precision[])
-                 AS u("Id", "Confirmed", "Within1", "Within2", "Within3", "NotConfirmed", "Propagation")
-            WHERE n."Id" = u."Id" AND n."TenantRegistryId" = @tenant
-            """;
+                                   UPDATE "GraphNode" n SET
+                                       "DistanceToConfirmed" = u."Confirmed", "ConfirmedWithin1" = u."Within1", "ConfirmedWithin2" = u."Within2",
+                                       "ConfirmedWithin3" = u."Within3", "DistanceToNotConfirmed" = u."NotConfirmed", "PropagationScore" = u."Propagation",
+                                       "ComputedDate" = @now
+                                   FROM unnest(@ids::bigint[], @confirmed::smallint[], @within1::integer[], @within2::integer[], @within3::integer[],
+                                               @notConfirmed::smallint[], @propagation::double precision[])
+                                        AS u("Id", "Confirmed", "Within1", "Within2", "Within3", "NotConfirmed", "Propagation")
+                                   WHERE n."Id" = u."Id" AND n."TenantRegistryId" = @tenant
+                                   """;
 
         public Task<int> ExecuteAsync(int tenantRegistryId, DateTime computedDate, long[] ids, short?[] confirmed,
             int[] within1, int[] within2, int[] within3, short?[] notConfirmed, double[] propagation,

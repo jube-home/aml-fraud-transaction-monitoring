@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.Service.Agent.Models;
 using System.ComponentModel;
 using Jube.Validations.Repository.CaseAnalystAssessment;
@@ -69,7 +70,8 @@ namespace Jube.Service.Repository.CaseAnalystAssessment
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<CaseAnalystAssessmentService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        internal static async Task<CaseAnalystAssessmentService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
@@ -101,7 +103,8 @@ namespace Jube.Service.Repository.CaseAnalystAssessment
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new CaseAnalystAssessmentService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+            return new CaseAnalystAssessmentService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation, log,
                 auditLog, serviceChangeBus, strings);
         }
 
@@ -164,7 +167,8 @@ namespace Jube.Service.Repository.CaseAnalystAssessment
                      "history.")]
         [ServiceOperation("CaseAnalystAssessmentRecord", OperationKind.Write)]
         public async Task<CaseAnalystAssessmentDto> RecordAsync(
-            [Description("The assessment: the numeric case id, the likelihood (1 Low, 2 Medium, 3 High) and the reason, at most 1000 characters.")]
+            [Description(
+                "The assessment: the numeric case id, the likelihood (1 Low, 2 Medium, 3 High) and the reason, at most 1000 characters.")]
             CaseAnalystAssessmentDto? model,
             CancellationToken token = default)
         {

@@ -34,13 +34,15 @@ namespace Jube.Data.Query.GetCaseDecisionApproversQuery
             return (from u in dbContext.UserRegistry
                     join r in roles on u.RoleRegistryGuid equals r.Guid
                     where u.Active == 1 && (u.Deleted == 0 || u.Deleted == null)
-                          && (u.PasswordLocked == 0 || u.PasswordLocked == null)
-                          && dbContext.UserInTenant.Any(t => t.User == u.Name && t.TenantRegistryId == tenantRegistryId)
-                          && dbContext.RoleRegistryPermission
-                              .Where(rp => rp.RoleRegistryId == r.Id && rp.Active == 1
-                                           && (rp.Deleted == 0 || rp.Deleted == null)
-                                           && permissions.Contains(rp.PermissionSpecificationId.Value))
-                              .Select(rp => rp.PermissionSpecificationId).Distinct().Count() == permissions.Count
+                                        && (u.PasswordLocked == 0 || u.PasswordLocked == null)
+                                        && dbContext.UserInTenant.Any(t =>
+                                            t.User == u.Name && t.TenantRegistryId == tenantRegistryId)
+                                        && dbContext.RoleRegistryPermission
+                                            .Where(rp => rp.RoleRegistryId == r.Id && rp.Active == 1
+                                                && (rp.Deleted == 0 || rp.Deleted == null)
+                                                && permissions.Contains(rp.PermissionSpecificationId.Value))
+                                            .Select(rp => rp.PermissionSpecificationId).Distinct().Count() ==
+                                        permissions.Count
                     orderby u.Name
                     select u.Name)
                 .Distinct()

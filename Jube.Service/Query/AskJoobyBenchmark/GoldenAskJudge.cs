@@ -27,7 +27,9 @@ namespace Jube.Service.Query.AskJoobyBenchmark
                 record.FailureKinds.Add(GoldenFailure.StopReason);
             }
 
-            var expected = record.Mode == "scripted" && ask.ScriptedTools.Count > 0 ? ask.ScriptedTools : ask.ExpectedTools;
+            var expected = record.Mode == "scripted" && ask.ScriptedTools.Count > 0
+                ? ask.ScriptedTools
+                : ask.ExpectedTools;
 
             foreach (var tool in expected.Where(w => !called.Contains(w)))
             {
@@ -37,19 +39,22 @@ namespace Jube.Service.Query.AskJoobyBenchmark
 
             if (record.ToolCalls.Count > ask.Budget.MaxToolCalls)
             {
-                record.Failures.Add($"{record.ToolCalls.Count} tool calls exceed the budget of {ask.Budget.MaxToolCalls}");
+                record.Failures.Add(
+                    $"{record.ToolCalls.Count} tool calls exceed the budget of {ask.Budget.MaxToolCalls}");
                 record.FailureKinds.Add(GoldenFailure.ToolCallBudget);
             }
 
             if (record.Delegations > ask.Budget.MaxDelegations)
             {
-                record.Failures.Add($"{record.Delegations} delegations exceed the budget of {ask.Budget.MaxDelegations}");
+                record.Failures.Add(
+                    $"{record.Delegations} delegations exceed the budget of {ask.Budget.MaxDelegations}");
                 record.FailureKinds.Add(GoldenFailure.DelegationBudget);
             }
 
             if (record.RagSearches > ask.Budget.MaxRagSearches)
             {
-                record.Failures.Add($"{record.RagSearches} documentation searches exceed the budget of {ask.Budget.MaxRagSearches}");
+                record.Failures.Add(
+                    $"{record.RagSearches} documentation searches exceed the budget of {ask.Budget.MaxRagSearches}");
                 record.FailureKinds.Add(GoldenFailure.RagSearchBudget);
             }
 
@@ -62,7 +67,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
             var target = record.Mode == "scripted" ? ask.ScriptedEffort : ask.EffortTarget;
 
             if (!string.IsNullOrEmpty(target) && !string.IsNullOrEmpty(record.PeakHealthEffort)
-                && record.PeakHealthEffort != target)
+                                              && record.PeakHealthEffort != target)
             {
                 record.Failures.Add($"peak effort {record.PeakHealthEffort} is not the target {target}");
                 record.FailureKinds.Add(GoldenFailure.EffortTarget);

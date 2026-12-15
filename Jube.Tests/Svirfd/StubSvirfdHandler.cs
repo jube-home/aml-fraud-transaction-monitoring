@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Net.Http;
 using System.Threading;
@@ -17,7 +18,8 @@ using System.Threading.Tasks;
 
 namespace Jube.Test.Svirfd
 {
-    public sealed class StubSvirfdHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> respond)
+    public sealed class StubSvirfdHandler(
+        Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> respond)
         : HttpMessageHandler
     {
         public int Calls { get; private set; }

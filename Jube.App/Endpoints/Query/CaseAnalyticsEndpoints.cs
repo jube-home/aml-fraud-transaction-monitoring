@@ -76,7 +76,8 @@ namespace Jube.App.Endpoints.Query
                 serviceChangeBus, async service => TypedResults.Ok(await service.GetAsync(request, token)), token);
         }
 
-        private static Task<IResult> ChartAsync(CaseAnalyticsChart kind, [FromBody] CaseAnalyticsChartRequestDto request,
+        private static Task<IResult> ChartAsync(CaseAnalyticsChart kind,
+            [FromBody] CaseAnalyticsChartRequestDto request,
             HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)

@@ -28,7 +28,8 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Key(0)]
         public CaseKeyJournalAnalyticsRequestDto Request { get; set; } = new();
 
-        [Description("The journal field charted by the progression and distribution charts; ignored by the other kinds.")]
+        [Description(
+            "The journal field charted by the progression and distribution charts; ignored by the other kinds.")]
         [Key(1)]
         public string? Field { get; set; }
 

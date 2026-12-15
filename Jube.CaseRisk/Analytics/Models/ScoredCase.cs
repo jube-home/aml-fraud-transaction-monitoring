@@ -13,5 +13,10 @@
 
 namespace Jube.CaseRisk.Analytics.Models
 {
-    internal sealed record ScoredCase(int CaseId, bool Confirmed, double? Priority, double? Likelihood, DateTime Created);
+    internal sealed record ScoredCase(
+        int CaseId,
+        bool Confirmed,
+        double? Priority,
+        double? Likelihood,
+        DateTime Created);
 }

@@ -21,9 +21,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One comparison of a tenant's configuration, kept as an audit of what was compared and what differed: two snapshots, a snapshot against the live tenant, or the live tenant against a .jemp package about to be imported. Json holds the full result as plain json so it reads exactly as it was produced. Replaces the former ExportPeek table: rows written before DiffKindId existed have a NULL DiffKindId and are peeks, a readable rendering of what an export would contain, with no left or right side.")]
+    [TableComment(
+        "One comparison of a tenant's configuration, kept as an audit of what was compared and what differed: two snapshots, a snapshot against the live tenant, or the live tenant against a .jemp package about to be imported. Json holds the full result as plain json so it reads exactly as it was produced. Replaces the former ExportPeek table: rows written before DiffKindId existed have a NULL DiffKindId and are peeks, a readable rendering of what an export would contain, with no left or right side.")]
     [PrimaryKeyConstraint("PK_ExportPeek")]
-    [ForeignKeyConstraint("FK_ExportPeek_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_ExportPeek_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry",
+        ["Id"])]
     [TableIndex("IX_ExportPeek_Guid", ["Guid"])]
     [TableIndex("IX_PreservationDiff_TenantRegistryId_CreatedDate", ["TenantRegistryId", "CreatedDate DESC"])]
     public class PreservationDiff
@@ -59,49 +61,56 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("What was compared, an enumeration id: 1=Two snapshots, 2=A snapshot against the live tenant, 3=The live tenant against a .jemp package an import was previewed for, 4=The live tenant against a snapshot a restore was previewed for. NULL means a legacy peek that predates the diff.")]
+        [ColumnComment(
+            "What was compared, an enumeration id: 1=Two snapshots, 2=A snapshot against the live tenant, 3=The live tenant against a .jemp package an import was previewed for, 4=The live tenant against a snapshot a restore was previewed for. NULL means a legacy peek that predates the diff.")]
         [Key(4)]
         public byte? DiffKindId { get; set; }
 
         [Column(Order = 11)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The snapshot on the left (the earlier state) of the comparison. NULL when the left side is the live tenant or the row is a legacy peek.")]
+        [ColumnComment(
+            "The snapshot on the left (the earlier state) of the comparison. NULL when the left side is the live tenant or the row is a legacy peek.")]
         [Key(10)]
         public int? LeftSnapshotId { get; set; }
 
         [Column(Order = 12)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The snapshot on the right (the later state, or the state being moved to) of the comparison. NULL when the right side is the live tenant or a .jemp package, or the row is a legacy peek.")]
+        [ColumnComment(
+            "The snapshot on the right (the later state, or the state being moved to) of the comparison. NULL when the right side is the live tenant or a .jemp package, or the row is a legacy peek.")]
         [Key(11)]
         public int? RightSnapshotId { get; set; }
 
         [Column(Order = 13)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("A human label for a right side that is not a snapshot, such as the guid of the .jemp package a preview was made for. NULL otherwise.")]
+        [ColumnComment(
+            "A human label for a right side that is not a snapshot, such as the guid of the .jemp package a preview was made for. NULL otherwise.")]
         [Key(12)]
         public string RightLabel { get; set; }
 
         [Column(Order = 14)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("How many entities exist on the right but not the left, counting every nested entity of an added entity. NULL for a legacy peek.")]
+        [ColumnComment(
+            "How many entities exist on the right but not the left, counting every nested entity of an added entity. NULL for a legacy peek.")]
         [Key(13)]
         public int? AddedCount { get; set; }
 
         [Column(Order = 15)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("How many entities exist on the left but not the right, counting every nested entity of a removed entity. NULL for a legacy peek.")]
+        [ColumnComment(
+            "How many entities exist on the left but not the right, counting every nested entity of a removed entity. NULL for a legacy peek.")]
         [Key(14)]
         public int? RemovedCount { get; set; }
 
         [Column(Order = 16)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("How many entities exist on both sides with at least one property differing, ignoring identifiers, audit stamps and references to other entities. NULL for a legacy peek.")]
+        [ColumnComment(
+            "How many entities exist on both sides with at least one property differing, ignoring identifiers, audit stamps and references to other entities. NULL for a legacy peek.")]
         [Key(15)]
         public int? ChangedCount { get; set; }
 

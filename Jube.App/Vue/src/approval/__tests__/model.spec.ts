@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { describe, expect, it } from 'vitest'
+import {describe, expect, it} from 'vitest'
 import {
   buildEntityHistoryRows,
   buildHistoryRows,
@@ -51,11 +51,11 @@ const record = (overrides: Partial<ApprovalRecord> = {}): ApprovalRecord => ({
 describe('stateOf', () => {
   it.each([
     [{}, 'awaiting'],
-    [{ pending: false }, 'approved'],
-    [{ rejected: true }, 'rejected'],
-    [{ deleted: true }, 'deletionAwaiting'],
-    [{ deleted: true, pending: false }, 'deleted'],
-    [{ deleted: true, rejected: true }, 'deletionRejected'],
+    [{pending: false}, 'approved'],
+    [{rejected: true}, 'rejected'],
+    [{deleted: true}, 'deletionAwaiting'],
+    [{deleted: true, pending: false}, 'deleted'],
+    [{deleted: true, rejected: true}, 'deletionRejected'],
   ] as const)('%j is %s', (overrides, expected) => {
     expect(stateOf(status(overrides))).toBe(expected)
   })
@@ -63,15 +63,15 @@ describe('stateOf', () => {
 
 describe('buildHistoryRows', () => {
   it('leads with an awaiting-decision row only when the user can approve', () => {
-    expect(buildHistoryRows(status(), [], [])[0]).toMatchObject({ pending: true, version: 2 })
-    expect(buildHistoryRows(status({ canApprove: false }), [], [])).toEqual([])
+    expect(buildHistoryRows(status(), [], [])[0]).toMatchObject({pending: true, version: 2})
+    expect(buildHistoryRows(status({canApprove: false}), [], [])).toEqual([])
   })
 
   it('names the change from the version history', () => {
     const rows = buildHistoryRows(
-      status({ canApprove: false }),
-      [record({ entityVersion: 1 }), record({ entityVersion: 2 }), record({ entityVersion: 3 })],
-      [{ version: 3, deletedUser: 'x' }],
+      status({canApprove: false}),
+      [record({entityVersion: 1}), record({entityVersion: 2}), record({entityVersion: 3})],
+      [{version: 3, deletedUser: 'x'}],
     )
 
     expect(rows.map((row) => row.change)).toEqual(['created', 'update', 'deletion'])
@@ -79,12 +79,12 @@ describe('buildHistoryRows', () => {
 
   it('labels the version after a retract or resubmit', () => {
     const rows = buildHistoryRows(
-      status({ canApprove: false }),
+      status({canApprove: false}),
       [
-        record({ entityVersion: 1, returnKindId: 1 }),
-        record({ entityVersion: 2 }),
-        record({ entityVersion: 3, returnKindId: 2 }),
-        record({ entityVersion: 4 }),
+        record({entityVersion: 1, returnKindId: 1}),
+        record({entityVersion: 2}),
+        record({entityVersion: 3, returnKindId: 2}),
+        record({entityVersion: 4}),
       ],
       [],
     )
@@ -94,8 +94,8 @@ describe('buildHistoryRows', () => {
 
   it('marks only the current rejected version as returnable', () => {
     const rows = buildHistoryRows(
-      status({ canApprove: false, rejected: true, pending: false, currentVersion: 2 }),
-      [record({ entityVersion: 1 }), record({ entityVersion: 2, state: 'Rejected' })],
+      status({canApprove: false, rejected: true, pending: false, currentVersion: 2}),
+      [record({entityVersion: 1}), record({entityVersion: 2, state: 'Rejected'})],
       [],
     )
 
@@ -104,9 +104,9 @@ describe('buildHistoryRows', () => {
 
   it('finds fields whatever the casing of the version history', () => {
     const rows = buildHistoryRows(
-      status({ canApprove: false }),
-      [record({ entityVersion: 3 })],
-      [{ Version: 2, DeletedUser: 'x' }],
+      status({canApprove: false}),
+      [record({entityVersion: 3})],
+      [{Version: 2, DeletedUser: 'x'}],
     )
 
     expect(rows[0]!.change).toBe('restore')
@@ -116,8 +116,8 @@ describe('buildHistoryRows', () => {
 describe('summariseVersions', () => {
   it('orders by version', () => {
     const rows = summariseVersions([
-      { Version: 2, Id: 20, CreatedUser: 'b' },
-      { Version: 1, Id: 10, CreatedUser: 'a' },
+      {Version: 2, Id: 20, CreatedUser: 'b'},
+      {Version: 1, Id: 10, CreatedUser: 'a'},
     ])
 
     expect(rows.map((row) => [row.version, row.by])).toEqual([
@@ -129,23 +129,23 @@ describe('summariseVersions', () => {
 
 describe('refusalReasons', () => {
   it('prefers the reasons, then the message, then the fallback', () => {
-    expect(refusalReasons({ reasons: ['one', 'two'] }, 'x')).toEqual(['one', 'two'])
-    expect(refusalReasons({ message: 'm' }, 'x')).toEqual(['m'])
+    expect(refusalReasons({reasons: ['one', 'two']}, 'x')).toEqual(['one', 'two'])
+    expect(refusalReasons({message: 'm'}, 'x')).toEqual(['m'])
     expect(refusalReasons(undefined, 'x')).toEqual(['x'])
   })
 })
 
 describe('buildEntityHistoryRows', () => {
   const versions = [
-    { id: 10, version: 1, createdUser: 'maker', createdDate: '2026-10-19T08:00:00Z' },
-    { id: 20, version: 2, createdUser: 'maker', createdDate: '2026-10-20T08:00:00Z' },
-    { id: 30, version: 3, createdUser: 'maker', createdDate: '2026-10-21T08:00:00Z' },
+    {id: 10, version: 1, createdUser: 'maker', createdDate: '2026-10-19T08:00:00Z'},
+    {id: 20, version: 2, createdUser: 'maker', createdDate: '2026-10-20T08:00:00Z'},
+    {id: 30, version: 3, createdUser: 'maker', createdDate: '2026-10-21T08:00:00Z'},
   ]
 
   it('merges the superseded versions into one list, a row for each version, newest first', () => {
     const rows = buildEntityHistoryRows(
-      status({ currentVersion: 4, effectiveVersion: 3, pending: true }),
-      [record({ entityVersion: 3 })],
+      status({currentVersion: 4, effectiveVersion: 3, pending: true}),
+      [record({entityVersion: 3})],
       versions,
     )
 
@@ -161,21 +161,21 @@ describe('buildEntityHistoryRows', () => {
   })
 
   it('keeps the awaiting row for a user who cannot decide, without offering the decision', () => {
-    const [first] = buildEntityHistoryRows(status({ canApprove: false }), [], versions.slice(0, 1))
+    const [first] = buildEntityHistoryRows(status({canApprove: false}), [], versions.slice(0, 1))
 
-    expect(first).toMatchObject({ version: 2, awaiting: true, pending: false })
+    expect(first).toMatchObject({version: 2, awaiting: true, pending: false})
   })
 
   it('offers the decision on the awaiting row only to a user who can approve', () => {
     const [first] = buildEntityHistoryRows(status(), [], versions.slice(0, 1))
 
-    expect(first).toMatchObject({ version: 2, awaiting: true, pending: true })
+    expect(first).toMatchObject({version: 2, awaiting: true, pending: true})
   })
 
   it('does not repeat a version that has an approval record', () => {
     const rows = buildEntityHistoryRows(
-      status({ pending: false, effectiveVersion: 2 }),
-      [record({ entityVersion: 1 }), record({ entityVersion: 2 })],
+      status({pending: false, effectiveVersion: 2}),
+      [record({entityVersion: 1}), record({entityVersion: 2})],
       versions.slice(0, 2),
     )
 

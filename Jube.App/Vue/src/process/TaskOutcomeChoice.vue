@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import type { TaskOutcome } from './taskApi'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import type {TaskOutcome} from './taskApi'
 
 const props = defineProps<{ outcomes: TaskOutcome[]; modelValue: string; reason: string }>()
 const emit = defineEmits<{
@@ -22,7 +22,7 @@ const emit = defineEmits<{
   'update:reason': [value: string]
 }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const radios = computed(() => props.outcomes.length <= 3)
 const chosen = computed(() => props.outcomes.find((outcome) => outcome.key === props.modelValue))

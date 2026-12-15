@@ -36,6 +36,9 @@ namespace Jube.Test.Schema.PocoSchema.Probe
 
         [Column] [NotNull] public short Flag { get; set; }
 
-        [Column] [DataType(DataType.BinaryJson)] [Nullable] public string Payload { get; set; }
+        [Column]
+        [DataType(DataType.BinaryJson)]
+        [Nullable]
+        public string Payload { get; set; }
     }
 }

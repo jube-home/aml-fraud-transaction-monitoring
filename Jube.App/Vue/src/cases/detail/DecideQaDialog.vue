@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { ClipboardCheck } from 'lucide-vue-next'
-import { describeApiError } from '../../api/problems'
-import { queryKeys } from '../../api/queryKeys'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {ClipboardCheck} from 'lucide-vue-next'
+import {describeApiError} from '../../api/problems'
+import {queryKeys} from '../../api/queryKeys'
 import PanelCard from '../../components/PanelCard.vue'
-import { useToasts } from '../../stores/toasts'
-import { caseSubtitle } from './caseSubtitle'
+import {useToasts} from '../../stores/toasts'
+import {caseSubtitle} from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
-import { maximumComment, qaApi, qaKey, verdictKeys } from './qaApi'
-import type { CaseDetail } from './types'
+import {maximumComment, qaApi, qaKey, verdictKeys} from './qaApi'
+import type {CaseDetail} from './types'
 
 const props = defineProps<{ open: boolean; detail: CaseDetail }>()
 
 const emit = defineEmits<{ close: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -80,7 +80,7 @@ const submit = useMutation({
   },
   onSuccess: () => {
     toasts.success(t('caseDetail.qa.recorded'))
-    void client.invalidateQueries({ queryKey: queryKeys.service('CaseQaReview') })
+    void client.invalidateQueries({queryKey: queryKeys.service('CaseQaReview')})
     emit('close')
   },
   onError: (error) => {
@@ -126,14 +126,15 @@ function send(): void {
         <ul class="flex min-w-0 flex-col gap-1 text-sm" data-testid="case-qa-reviews">
           <li v-for="(review, index) in reviews" :key="index" class="min-w-0">
             <bdi>{{
-              t('caseDetail.qa.reviewLine', {
-                user: review.reviewerUser,
-                analyst: verdict(review.analystVerdictId),
-              })
-            }}</bdi>
+                t('caseDetail.qa.reviewLine', {
+                  user: review.reviewerUser,
+                  analyst: verdict(review.analystVerdictId),
+                })
+              }}
+            </bdi>
             <span v-if="review.agentVerdictId !== null">
               -
-              {{ t('caseDetail.qa.agentLine', { agent: verdict(review.agentVerdictId) }) }}
+              {{ t('caseDetail.qa.agentLine', {agent: verdict(review.agentVerdictId)}) }}
             </span>
             <span v-if="review.comment" class="text-base-content/70" dir="auto">
               - {{ review.comment }}
@@ -152,8 +153,8 @@ function send(): void {
         <PanelCard compact class="min-w-0" :title="t('caseDetail.qa.title')">
           <fieldset class="fieldset">
             <label class="label" for="case-qa-analyst">{{
-              t('caseDetail.qa.analystVerdict')
-            }}</label>
+                t('caseDetail.qa.analystVerdict')
+              }}</label>
             <select
               id="case-qa-analyst"
               v-model="analyst"

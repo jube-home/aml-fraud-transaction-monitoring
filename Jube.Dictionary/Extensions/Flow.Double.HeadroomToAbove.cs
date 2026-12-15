@@ -17,45 +17,55 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the limit minus the value, the room left is above the bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the limit minus the value, the room left is above the bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchHeadroomToAbove([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Match, FlowPredicates.DoubleHeadroomToAbove(flow.Value, limit, bound));
             }
 
-            [Description("True when: the limit minus the value, the room left is above the bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the limit minus the value, the room left is above the bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectHeadroomToAbove([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleHeadroomToAbove(flow.Value, limit, bound));
             }
 
-            [Description("True when: the limit minus the value, the room left is above the bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the limit minus the value, the room left is above the bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakHeadroomToAbove([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Break, FlowPredicates.DoubleHeadroomToAbove(flow.Value, limit, bound));
             }
 
-            [Description("True when: the limit minus the value, the room left is above the bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the limit minus the value, the room left is above the bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireHeadroomToAbove([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.DoubleHeadroomToAbove(flow.Value, limit, bound));
             }
 
-            [Description("True when: the limit minus the value, the room left is above the bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the limit minus the value, the room left is above the bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureHeadroomToAbove([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
@@ -65,37 +75,47 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the limit minus the value, the room left is above the bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the limit minus the value, the room left is above the bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchHeadroomToAbove([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().MatchHeadroomToAbove(limit, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the limit minus the value, the room left is above the bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the limit minus the value, the room left is above the bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectHeadroomToAbove([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RejectHeadroomToAbove(limit, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the limit minus the value, the room left is above the bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the limit minus the value, the room left is above the bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakHeadroomToAbove([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().BreakHeadroomToAbove(limit, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the limit minus the value, the room left is above the bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the limit minus the value, the room left is above the bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireHeadroomToAbove([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RequireHeadroomToAbove(limit, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the limit minus the value, the room left is above the bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the limit minus the value, the room left is above the bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureHeadroomToAbove([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().EnsureHeadroomToAbove(limit, bound);
             }

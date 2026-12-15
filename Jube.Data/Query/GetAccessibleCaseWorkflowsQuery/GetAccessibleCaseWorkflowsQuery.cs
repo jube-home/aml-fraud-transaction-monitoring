@@ -44,7 +44,7 @@ namespace Jube.Data.Query.GetAccessibleCaseWorkflowsQuery
                 })
                 .ToListAsync(token).ConfigureAwait(false);
 
-            return [..rows.Select(r => new AccessibleCaseWorkflow(r.Guid, r.Name, r.ModelName, r.ModelGuid))];
+            return [.. rows.Select(r => new AccessibleCaseWorkflow(r.Guid, r.Name, r.ModelName, r.ModelGuid))];
         }
     }
 }

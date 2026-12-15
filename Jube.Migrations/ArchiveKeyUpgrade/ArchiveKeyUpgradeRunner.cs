@@ -17,8 +17,12 @@ using System.Threading.Tasks;
 
 namespace Jube.Migrations.ArchiveKeyUpgrade
 {
-    public sealed class ArchiveKeyUpgradeRunner(string connectionString, Action<string> log, int batchSize = 10_000,
-        Action<int> walkBatchCommitted = null, CancellationToken token = default)
+    public sealed class ArchiveKeyUpgradeRunner(
+        string connectionString,
+        Action<string> log,
+        int batchSize = 10_000,
+        Action<int> walkBatchCommitted = null,
+        CancellationToken token = default)
     {
         public const int DefaultBatchSize = 10_000;
 
@@ -29,7 +33,8 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
 
             await session.OpenAsync().ConfigureAwait(false);
 
-            session.Log("starting. This walks the whole of Archive once, can be interrupted and resumes where it stopped.");
+            session.Log(
+                "starting. This walks the whole of Archive once, can be interrupted and resumes where it stopped.");
 
             await new ArchiveKeyUpgradeSchema(session).RunAsync().ConfigureAwait(false);
             await new ArchiveKeyUpgradeLookupIndexes(session).RunAsync().ConfigureAwait(false);

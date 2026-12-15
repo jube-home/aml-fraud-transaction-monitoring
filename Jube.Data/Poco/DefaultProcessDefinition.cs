@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A template of a ready-made BPMN process or DMN decision table the platform ships: the product copy of a ProcessDefinition and of its first approved ProcessDefinitionVersion, copied into a tenant when its administrator provisions the default processes. Global, so it holds no tenant, and written only when the database is migrated. The outputs of the deployment guard are stored with the document because the copy is SQL and the guard is code. A copy into a tenant carries the Guid of its template in ProcessDefinition.DefaultTemplateGuid.")]
+    [TableComment(
+        "A template of a ready-made BPMN process or DMN decision table the platform ships: the product copy of a ProcessDefinition and of its first approved ProcessDefinitionVersion, copied into a tenant when its administrator provisions the default processes. Global, so it holds no tenant, and written only when the database is migrated. The outputs of the deployment guard are stored with the document because the copy is SQL and the guard is code. A copy into a tenant carries the Guid of its template in ProcessDefinition.DefaultTemplateGuid.")]
     [PrimaryKeyConstraint("PK_DefaultProcessDefinition")]
     [TableIndex("UX_DefaultProcessDefinition_Guid", ["Guid"], Unique = true)]
     [TableIndex("UX_DefaultProcessDefinition_Kind_Key", ["KindId", "Key"], Unique = true)]
@@ -38,14 +39,16 @@ namespace Jube.Data.Poco
         [Column(Order = 2)]
         [ColumnType("uuid")]
         [NotNull]
-        [ColumnComment("The stable identity of the template, the same on every install: the md5 of the template table name, the kind and the Key as a Guid, written as a literal in the seed.")]
+        [ColumnComment(
+            "The stable identity of the template, the same on every install: the md5 of the template table name, the kind and the Key as a Guid, written as a literal in the seed.")]
         [Key(1)]
         public Guid Guid { get; set; }
 
         [Column(Order = 3)]
         [ColumnType("character varying(64)")]
         [NotNull]
-        [ColumnComment("The BPMN process id or DMN decision id the copy is known by, which other processes call it by, so it is never suffixed or translated. Also the stem of the localisation resource keys Key.Name and Key.Description.")]
+        [ColumnComment(
+            "The BPMN process id or DMN decision id the copy is known by, which other processes call it by, so it is never suffixed or translated. Also the stem of the localisation resource keys Key.Name and Key.Description.")]
         [Key(2)]
         public string Key { get; set; }
 
@@ -59,21 +62,24 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("What the process is for. See ProcessDefinition.ProcessTypeId. Null for a process with no type.")]
+        [ColumnComment(
+            "What the process is for. See ProcessDefinition.ProcessTypeId. Null for a process with no type.")]
         [Key(4)]
         public short? ProcessTypeId { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("character varying(100)")]
         [NotNull]
-        [ColumnComment("The English name the copy takes in a tenant when no localised name applies. Up to 100 characters.")]
+        [ColumnComment(
+            "The English name the copy takes in a tenant when no localised name applies. Up to 100 characters.")]
         [Key(5)]
         public string Name { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("character varying(900)")]
         [NotNull]
-        [ColumnComment("The English description of what the process is for. The copy records it after the installer marker in the reason of its approved version. Up to 900 characters, so that with the installer marker it fits the reason column of a version.")]
+        [ColumnComment(
+            "The English description of what the process is for. The copy records it after the installer marker in the reason of its approved version. Up to 900 characters, so that with the installer marker it fits the reason column of a version.")]
         [Key(6)]
         public string Description { get; set; }
 
@@ -87,7 +93,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("character varying(64)")]
         [NotNull]
-        [ColumnComment("SHA-256 of Content as lower case hex, as the deployment guard computed it. A copy whose version hash differs from this is out of date and a reset replaces it.")]
+        [ColumnComment(
+            "SHA-256 of Content as lower case hex, as the deployment guard computed it. A copy whose version hash differs from this is out of date and a reset replaces it.")]
         [Key(8)]
         public string ContentHash { get; set; }
 
@@ -115,21 +122,24 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("JSON array of the process ids the document calls, as the guard reported. Every one is itself a template.")]
+        [ColumnComment(
+            "JSON array of the process ids the document calls, as the guard reported. Every one is itself a template.")]
         [Key(12)]
         public string CalledKeysJson { get; set; }
 
         [Column(Order = 14)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("JSON array of the decision ids the document refers to, as the guard reported. Every one is itself a template.")]
+        [ColumnComment(
+            "JSON array of the decision ids the document refers to, as the guard reported. Every one is itself a template.")]
         [Key(13)]
         public string DecisionKeysJson { get; set; }
 
         [Column(Order = 15)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("The Jube user the service tasks of a copy run as. Null for a decision table and for a process whose service tasks run as the person who started it.")]
+        [ColumnComment(
+            "The Jube user the service tasks of a copy run as. Null for a decision table and for a process whose service tasks run as the person who started it.")]
         [Key(14)]
         public string RunAsUser { get; set; }
 
@@ -159,7 +169,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the template is shipped, 1 once it has been withdrawn. A withdrawn template is not copied.")]
+        [ColumnComment(
+            "0 while the template is shipped, 1 once it has been withdrawn. A withdrawn template is not copied.")]
         [Key(18)]
         public byte Deleted { get; set; }
 

@@ -21,15 +21,17 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.ProcessMap
 {
-
     [MessagePackObject]
     public sealed record ProcessMapEdgeDto(
-        [property: Key(0)] [property: Description("Identifier of the node the line leaves.")]
+        [property: Key(0)]
+        [property: Description("Identifier of the node the line leaves.")]
         string From,
-        [property: Key(1)] [property: Description("Identifier of the node the line arrives at.")]
+        [property: Key(1)]
+        [property: Description("Identifier of the node the line arrives at.")]
         string To,
         [property: Key(2)]
-        [property: Description("What starts the process along this line, with (off) when it is switched off. Null on a line that " +
+        [property: Description(
+            "What starts the process along this line, with (off) when it is switched off. Null on a line that " +
             "only shows ownership.")]
         string? Label);
 }

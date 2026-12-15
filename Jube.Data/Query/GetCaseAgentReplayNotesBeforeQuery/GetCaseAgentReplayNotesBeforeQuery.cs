@@ -28,18 +28,18 @@ namespace Jube.Data.Query.GetCaseAgentReplayNotesBeforeQuery
             DateTime asOf, int take, CancellationToken token = default)
         {
             const string sql = """
-                SELECT n."CreatedDate" AS "CreatedDate", n."Note" AS "Note"
-                FROM "CaseNote" n
-                WHERE n."CaseKey" = @key AND n."CaseKeyValue" = @value AND n."CreatedDate" <= @asof
-                  AND n."SourceId" <> @askJooby AND n."CreatedDate" IS NOT NULL
-                  AND EXISTS (SELECT 1 FROM "Case" c
-                              JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid"
-                                  AND (w."Deleted" IS NULL OR w."Deleted" = 0)
-                              JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId"
-                              WHERE c."Id" = n."CaseId" AND m."TenantRegistryId" = @tenant)
-                ORDER BY n."CreatedDate"
-                LIMIT @take
-                """;
+                               SELECT n."CreatedDate" AS "CreatedDate", n."Note" AS "Note"
+                               FROM "CaseNote" n
+                               WHERE n."CaseKey" = @key AND n."CaseKeyValue" = @value AND n."CreatedDate" <= @asof
+                                 AND n."SourceId" <> @askJooby AND n."CreatedDate" IS NOT NULL
+                                 AND EXISTS (SELECT 1 FROM "Case" c
+                                             JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid"
+                                                 AND (w."Deleted" IS NULL OR w."Deleted" = 0)
+                                             JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId"
+                                             WHERE c."Id" = n."CaseId" AND m."TenantRegistryId" = @tenant)
+                               ORDER BY n."CreatedDate"
+                               LIMIT @take
+                               """;
 
             return dbContext.QueryToListAsync<ReplayNote>(sql, token,
                 new DataParameter("key", caseKey), new DataParameter("value", caseKeyValue),

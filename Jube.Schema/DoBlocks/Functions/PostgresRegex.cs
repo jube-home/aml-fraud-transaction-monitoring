@@ -20,7 +20,10 @@ namespace Jube.Schema.DoBlocks.Functions
     public static class PostgresRegex
     {
         private static readonly string[] unsupported =
-            ["[:", "\\m", "\\M", "\\y", "\\Y", "\\A", "\\Z", "\\<", "\\>", "(?e", "(?x", "(?q", "(?s", "(?n", "(?i", "(?c", "(?b"];
+        [
+            "[:", "\\m", "\\M", "\\y", "\\Y", "\\A", "\\Z", "\\<", "\\>", "(?e", "(?x", "(?q", "(?s", "(?n", "(?i",
+            "(?c", "(?b"
+        ];
 
         public static bool IsMatch(string text, string pattern)
         {
@@ -67,7 +70,8 @@ namespace Jube.Schema.DoBlocks.Functions
 
             if (HasUnescapedDollar(pattern))
             {
-                throw new NotEvaluableException("The regular expression " + pattern + " is anchored at the end, which differs between PostgreSQL and the model");
+                throw new NotEvaluableException("The regular expression " + pattern +
+                                                " is anchored at the end, which differs between PostgreSQL and the model");
             }
 
             var options = RegexOptions.CultureInvariant | RegexOptions.Singleline;

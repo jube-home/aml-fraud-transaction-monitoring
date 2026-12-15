@@ -26,8 +26,10 @@ namespace Jube.Test.Schema.Fold
         {
             var description = FoldSql.FoldMigrations(
                 (1, "First", ["""CREATE TABLE "T" ("a" int)"""]),
-                (2, "Second", ["""ALTER TABLE "T" ADD COLUMN "b" int""", """ALTER TABLE "Ghost" ADD COLUMN "c" int""",
-                    """ALTER TABLE "T" ADD COLUMN "d" int"""]));
+                (2, "Second", [
+                    """ALTER TABLE "T" ADD COLUMN "b" int""", """ALTER TABLE "Ghost" ADD COLUMN "c" int""",
+                    """ALTER TABLE "T" ADD COLUMN "d" int"""
+                ]));
 
             description.Relation("T").ColumnNames().Should().Equal("a", "b", "d");
 
@@ -45,7 +47,9 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void AStatementPositionInsideOneRecordedTextIsReported()
         {
-            var description = FoldSql.Fold("""CREATE TABLE "T" ("a" int); ALTER TABLE "Ghost" ADD COLUMN "c" int; DROP TABLE "Nope" """);
+            var description =
+                FoldSql.Fold(
+                    """CREATE TABLE "T" ("a" int); ALTER TABLE "Ghost" ADD COLUMN "c" int; DROP TABLE "Nope" """);
 
             description.Unhandled.Select(u => u.PositionInRecordedText).Should().Equal(2, 3);
         }

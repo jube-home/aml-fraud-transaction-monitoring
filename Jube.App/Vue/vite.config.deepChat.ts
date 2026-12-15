@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { Plugin } from 'vite'
+import type {Plugin} from 'vite'
 
 const deepChat = /[\\/]node_modules[\\/]deep-chat[\\/]dist[\\/]deepChat\.js(?:\?|$)/
 const remoteScriptNotice =
@@ -78,7 +78,7 @@ export function deepChatWithoutRemoteScriptNotice(): Plugin {
         )
       }
 
-      return { code: styled, map: null }
+      return {code: styled, map: null}
     },
     generateBundle(_, bundle) {
       for (const output of Object.values(bundle)) {

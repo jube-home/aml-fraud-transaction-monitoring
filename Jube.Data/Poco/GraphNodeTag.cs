@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Per node and tag name, the graph distance in hops to the nearest transaction or case carrying that tag, with the counts of tagged nodes within one, two and three hops. Rewritten per tenant by every distance cycle; a node absent for a tag is beyond the distance cap.")]
+    [TableComment(
+        "Per node and tag name, the graph distance in hops to the nearest transaction or case carrying that tag, with the counts of tagged nodes within one, two and three hops. Rewritten per tenant by every distance cycle; a node absent for a tag is beyond the distance cap.")]
     [PrimaryKeyConstraint("GraphNodeTag_pkey")]
     [TableIndex("IX_GraphNodeTag_Node_Tag", ["GraphNodeId", "Tag"], Unique = true)]
     [TableIndex("IX_GraphNodeTag_Tenant_Tag", ["TenantRegistryId", "Tag", "Distance"], Predicate = "\"Deleted\" = 0")]
@@ -97,7 +98,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(9)]
         public byte Deleted { get; set; }
 

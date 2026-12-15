@@ -24,7 +24,8 @@ namespace Jube.Data.Query.CountOrphanedTransactionInboundQueueQuery
     {
         public async Task<long> ExecuteAsync(CancellationToken token = default)
         {
-            var counts = await dbContext.QueryToListAsync<long>("SELECT count(*) " + RetentionPurgeSql.OrphanedQueue, token)
+            var counts = await dbContext
+                .QueryToListAsync<long>("SELECT count(*) " + RetentionPurgeSql.OrphanedQueue, token)
                 .ConfigureAwait(false);
 
             return counts.FirstOrDefault();

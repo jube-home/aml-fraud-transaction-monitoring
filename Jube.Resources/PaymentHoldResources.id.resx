@@ -81,7 +81,7 @@
     <data name="NotRejected" xml:space="preserve">
         <value>Hanya permintaan yang ditolak yang dapat diajukan ulang.</value>
     </data>
-  <data name="FilterInvalid" xml:space="preserve">
+    <data name="FilterInvalid" xml:space="preserve">
     <value>Salah satu nilai filter tidak tersedia.</value>
   </data>
 </root>

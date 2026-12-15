@@ -86,7 +86,8 @@ namespace Jube.Rag.Building
 
             var legacyDirectory = RagCorpusPaths.DirectoryFor(sourcePath);
 
-            if (snapshot.TryGetValue(legacyDirectory, out var legacyNames) && RagLegacyCorpus.IsLegacyDirectory(legacyNames))
+            if (snapshot.TryGetValue(legacyDirectory, out var legacyNames) &&
+                RagLegacyCorpus.IsLegacyDirectory(legacyNames))
             {
                 RagLegacyCorpus.ReadVectors(Path.Combine(options.CorpusDirectory, legacyDirectory), legacyNames,
                     options.Dimensions, vectors);

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { CaseAction, CaseActionArgs, CaseActionId } from './caseActionTypes'
+import type {CaseAction, CaseActionArgs, CaseActionId} from './caseActionTypes'
 
 export const caseActionHotkeys = ['.', 't', 'n', 'r', 'o', 'a', 's', 'c', 'd', 'h', 'p', 'x']
 

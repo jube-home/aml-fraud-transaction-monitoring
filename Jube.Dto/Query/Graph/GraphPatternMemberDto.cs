@@ -31,6 +31,5 @@ namespace Jube.Dto.Query.Graph
         [Description("The part the node plays in the instance, as the detector recorded it.")]
         [Key(1)]
         public string? Role { get; set; }
-
     }
 }

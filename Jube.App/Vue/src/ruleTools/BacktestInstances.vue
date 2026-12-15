@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { directionFor } from '../i18n'
-import { useFormat } from '../composables/useFormat'
-import type { InstanceRow } from './model'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {directionFor} from '../i18n'
+import {useFormat} from '../composables/useFormat'
+import type {InstanceRow} from './model'
 import DataGrid from '../components/DataGrid.vue'
 import type {
   GridAction,
@@ -30,8 +30,8 @@ const props = defineProps<{ rows: InstanceRow[] }>()
 
 const emit = defineEmits<{ show: [id: number]; stop: [id: number] }>()
 
-const { t, te, locale } = useI18n()
-const { dateTime, date, number } = useFormat()
+const {t, te, locale} = useI18n()
+const {dateTime, date, number} = useFormat()
 
 const direction = computed(() => directionFor(locale.value))
 
@@ -66,13 +66,13 @@ const windowLabel = (row: InstanceRow) => {
     : t('ruleTools.allArchive')
 }
 
-const shown = computed(() => props.rows.map((row) => ({ ...row, window: windowLabel(row) })))
+const shown = computed(() => props.rows.map((row) => ({...row, window: windowLabel(row)})))
 
 function actionsOf(row: object): GridAction[] {
   const instance = row as InstanceRow
-  const actions: GridAction[] = [{ id: 'show', label: t('ruleTools.show') }]
+  const actions: GridAction[] = [{id: 'show', label: t('ruleTools.show')}]
 
-  if (instance.stoppable) actions.push({ id: 'stop', label: t('ruleTools.stop') })
+  if (instance.stoppable) actions.push({id: 'stop', label: t('ruleTools.stop')})
 
   return actions
 }
@@ -91,8 +91,8 @@ const columns = computed<GridColumn[]>(() => [
     width: 110,
     format: (value) => (value ? t('ruleTools.edited') : t('ruleTools.asSubmitted')),
   },
-  { field: 'createdUser', title: t('ruleTools.col.by'), width: 130 },
-  { field: 'status', title: t('ruleTools.col.status'), width: 130, badge: statusBadge },
+  {field: 'createdUser', title: t('ruleTools.col.by'), width: 130},
+  {field: 'status', title: t('ruleTools.col.status'), width: 130, badge: statusBadge},
   {
     field: 'progress',
     title: t('ruleTools.col.progress'),
@@ -173,7 +173,7 @@ const columns = computed<GridColumn[]>(() => [
     width: 100,
     format: percent,
   },
-  { field: 'window', title: t('ruleTools.col.window'), width: 190 },
+  {field: 'window', title: t('ruleTools.col.window'), width: 190},
   {
     field: 'actions',
     title: '',

@@ -45,7 +45,8 @@ namespace Jube.Dto.Repository.VisualisationRegistryParameter
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Visualisation Registry Parameter is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Visualisation Registry Parameter is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(16)]
         public string? Description { get; set; }
@@ -67,7 +68,8 @@ namespace Jube.Dto.Repository.VisualisationRegistryParameter
         [FormField(Group = "Value", Order = 10, Widget = "select")]
         [NewDefault(1)]
         [ListColumn(Order = 30, Title = "Data Type")]
-        [Options(typeof(FieldDataType), FieldDataType.String, FieldDataType.Integer, FieldDataType.Float, FieldDataType.Date, FieldDataType.Boolean)]
+        [Options(typeof(FieldDataType), FieldDataType.String, FieldDataType.Integer, FieldDataType.Float,
+            FieldDataType.Date, FieldDataType.Boolean)]
         [Key(4)]
         public int DataTypeId { get; set; }
 

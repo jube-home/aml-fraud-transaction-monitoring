@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,17 +23,17 @@ namespace Jube.Data.Query.GetGraphRecallEdgesQuery
     public class GetGraphRecallEdgesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT e."Id", e."FromNodeId", e."ToNodeId", e."Count", e."AmountSum", e."FirstSeen", e."LastSeen",
-                   e."KindId", r."Guid" AS "RegistryGuid"
-            FROM "GraphEdge" e
-            JOIN "GraphRegistryEdge" d ON d."Guid" = e."GraphRegistryEdgeGuid"
-            JOIN "GraphRegistry" r ON r."Id" = d."GraphRegistryId"
-            WHERE e."TenantRegistryId" = @tenant AND e."Id" > @after AND e."KindId" <> 5
-              AND r."TenantRegistryId" = @tenant AND r."Active" = 1 AND COALESCE(r."Deleted", 0) = 0
-              AND d."Active" = 1 AND COALESCE(d."Deleted", 0) = 0
-            ORDER BY e."Id"
-            LIMIT @limit
-            """;
+                                   SELECT e."Id", e."FromNodeId", e."ToNodeId", e."Count", e."AmountSum", e."FirstSeen", e."LastSeen",
+                                          e."KindId", r."Guid" AS "RegistryGuid"
+                                   FROM "GraphEdge" e
+                                   JOIN "GraphRegistryEdge" d ON d."Guid" = e."GraphRegistryEdgeGuid"
+                                   JOIN "GraphRegistry" r ON r."Id" = d."GraphRegistryId"
+                                   WHERE e."TenantRegistryId" = @tenant AND e."Id" > @after AND e."KindId" <> 5
+                                     AND r."TenantRegistryId" = @tenant AND r."Active" = 1 AND COALESCE(r."Deleted", 0) = 0
+                                     AND d."Active" = 1 AND COALESCE(d."Deleted", 0) = 0
+                                   ORDER BY e."Id"
+                                   LIMIT @limit
+                                   """;
 
         public Task<List<GetGraphRecallEdgesQueryDto>> ExecuteAsync(int tenantRegistryId, long afterEdgeId, int limit,
             CancellationToken token = default)

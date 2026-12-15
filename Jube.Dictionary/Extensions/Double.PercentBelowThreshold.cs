@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("How far under the threshold the value is as a percentage of it, negative when over.")]
         public static double PercentBelowThreshold(this double @this,
-            [Description("The threshold the value is tested against.")] double threshold)
+            [Description("The threshold the value is tested against.")]
+            double threshold)
         {
             return CalculationSupport.Finite((threshold - @this) / threshold * 100.0);
         }

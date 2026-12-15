@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import {afterEach, beforeEach, describe, expect, it} from 'vitest'
 import {
   installDialogStubs,
   settle,
   type Harness,
   type stubApi,
 } from '../../checklist/__tests__/support'
-import { mountActions } from './caseActionsSupport'
+import {mountActions} from './caseActionsSupport'
 
 let harness: Harness | undefined
 let stub: ReturnType<typeof stubApi> | undefined
@@ -34,7 +34,7 @@ async function mount(
   props: Record<string, unknown>,
   detail: Record<string, unknown> = {},
 ): Promise<Harness> {
-  const mounted = await mountActions({ showDecide: false, ...props }, { detail })
+  const mounted = await mountActions({showDecide: false, ...props}, {detail})
 
   harness = mounted.harness
   stub = mounted.stub
@@ -44,7 +44,7 @@ async function mount(
 
 describe('CaseActionLauncher', () => {
   it('draws the same label and tip in both densities', async () => {
-    await mount({ launcher: 'note', density: 'tile' })
+    await mount({launcher: 'note', density: 'tile'})
 
     const tile = harness!.byTestId('case-decide-tab-note')!
     const label = tile.querySelector('.truncate')!.textContent!.trim()
@@ -52,7 +52,7 @@ describe('CaseActionLauncher', () => {
 
     harness!.unmount()
     stub!.restore()
-    await mount({ launcher: 'note', density: 'button' })
+    await mount({launcher: 'note', density: 'button'})
 
     const button = harness!.byTestId('case-launch-note-test')!
 
@@ -61,7 +61,7 @@ describe('CaseActionLauncher', () => {
   })
 
   it('opens the lightbox with the same call from either density', async () => {
-    await mount({ launcher: 'research', density: 'button' })
+    await mount({launcher: 'research', density: 'button'})
 
     harness!.byTestId('case-launch-research-test')!.click()
     await settle()
@@ -70,7 +70,7 @@ describe('CaseActionLauncher', () => {
   })
 
   it('opens the lightbox from the tile density', async () => {
-    await mount({ launcher: 'note', density: 'tile' })
+    await mount({launcher: 'note', density: 'tile'})
 
     harness!.byTestId('case-decide-tab-note')!.click()
     await settle()
@@ -79,13 +79,13 @@ describe('CaseActionLauncher', () => {
   })
 
   it('is not drawn when the action is not offered', async () => {
-    await mount({ launcher: 'diary', density: 'button' })
+    await mount({launcher: 'diary', density: 'button'})
 
     expect(harness!.byTestId('case-launch-diary-test')).toBeNull()
   })
 
   it('is drawn disabled, with the reason, and opens nothing when nothing is offered', async () => {
-    await mount({ launcher: 'macro', density: 'tile' })
+    await mount({launcher: 'macro', density: 'tile'})
 
     const tile = harness!.byTestId('case-decide-tab-macro') as HTMLButtonElement
 
@@ -102,7 +102,7 @@ describe('CaseActionLauncher', () => {
   })
 
   it('is drawn disabled, with the reason, when it cannot be done yet', async () => {
-    await mount({ launcher: 'status', density: 'button' }, { lockedUser: 'sam' })
+    await mount({launcher: 'status', density: 'button'}, {lockedUser: 'sam'})
 
     const button = harness!.byTestId('case-launch-status-test') as HTMLButtonElement
 

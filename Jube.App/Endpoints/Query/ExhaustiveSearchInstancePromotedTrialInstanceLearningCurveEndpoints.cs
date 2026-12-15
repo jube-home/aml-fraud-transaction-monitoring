@@ -42,7 +42,8 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("ExhaustiveSearchInstancePromotedTrialInstanceLearningCurve");
 
             group.MapGet("{id:int}", GetAsync)
-                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceLearningCurveService.RequiredPermissions)
+                .RequirePermission(
+                    ExhaustiveSearchInstancePromotedTrialInstanceLearningCurveService.RequiredPermissions)
                 .Produces<List<ExhaustiveSearchInstancePromotedTrialInstanceLearningCurveDto>>()
                 .WithName("ExhaustiveSearchInstancePromotedTrialInstanceLearningCurveGet");
         }

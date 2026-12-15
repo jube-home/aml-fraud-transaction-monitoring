@@ -554,7 +554,7 @@ namespace Jube.Service.Authentication
             {
                 loginSourceIpThrottle.RecordFailedAttempt(context.RemoteIp, window, clock);
                 await service.RegisterMfaFailureAsync(userName, context.LocalIp, context.UserAgent, 1,
-                    int.Parse(dynamicEnvironment.AppSettings("PasswordAttempts")), context.RemoteIp, token)
+                        int.Parse(dynamicEnvironment.AppSettings("PasswordAttempts")), context.RemoteIp, token)
                     .ConfigureAwait(false);
                 op.Outcome(reason);
 

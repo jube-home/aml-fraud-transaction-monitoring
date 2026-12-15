@@ -35,7 +35,8 @@ namespace Jube.Test.Schema.PocoSchema.Keys
     public sealed class KeylessTablePrimaryKeyTests(DatabaseFixture fx)
     {
         private static readonly MethodInfo updateMethod =
-            typeof(KeylessTablePrimaryKeyTests).GetMethod(nameof(UpdateByKeyAsync), BindingFlags.NonPublic | BindingFlags.Static)!;
+            typeof(KeylessTablePrimaryKeyTests).GetMethod(nameof(UpdateByKeyAsync),
+                BindingFlags.NonPublic | BindingFlags.Static)!;
 
         public static IEnumerable<object[]> Classes()
         {
@@ -85,7 +86,8 @@ namespace Jube.Test.Schema.PocoSchema.Keys
 
                 var byId = Expression.Lambda<Func<T, bool>>(
                     Expression.Equal(Expression.Property(parameter, key),
-                        Expression.Constant(Convert.ChangeType(firstId, key.PropertyType, CultureInfo.InvariantCulture), key.PropertyType)),
+                        Expression.Constant(Convert.ChangeType(firstId, key.PropertyType, CultureInfo.InvariantCulture),
+                            key.PropertyType)),
                     parameter);
 
                 var row = await db.GetTable<T>().Where(byId).FirstAsync();

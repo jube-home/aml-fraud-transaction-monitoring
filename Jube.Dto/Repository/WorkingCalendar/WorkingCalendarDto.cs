@@ -24,11 +24,13 @@ namespace Jube.Dto.Repository.WorkingCalendar
     [MessagePackObject]
     public class WorkingCalendarDto
     {
-        [Description("The IANA time zone name, such as Europe/London, in which the working times and holidays are read.")]
+        [Description(
+            "The IANA time zone name, such as Europe/London, in which the working times and holidays are read.")]
         [Key(0)]
         public string TimeZoneId { get; set; } = "UTC";
 
-        [Description("The working periods. A weekday with none is not a working day. A weekday may have several, such as a morning and an afternoon.")]
+        [Description(
+            "The working periods. A weekday with none is not a working day. A weekday may have several, such as a morning and an afternoon.")]
         [Key(1)]
         public List<WorkingCalendarDayDto>? Days { get; set; } = [];
 
@@ -36,7 +38,8 @@ namespace Jube.Dto.Repository.WorkingCalendar
         [Key(2)]
         public List<WorkingCalendarHolidayDto>? Holidays { get; set; } = [];
 
-        [Description("True while the tenant has never saved a calendar and the built in Monday to Friday 09:00 to 17:00 UTC calendar applies. Read-only.")]
+        [Description(
+            "True while the tenant has never saved a calendar and the built in Monday to Friday 09:00 to 17:00 UTC calendar applies. Read-only.")]
         [Key(3)]
         public bool IsDefault { get; set; }
     }

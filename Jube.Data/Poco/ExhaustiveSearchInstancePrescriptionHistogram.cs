@@ -19,10 +19,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The distribution of one variable of a promoted Exhaustive model, binned, which is what the prescription display is drawn from.")]
+    [TableComment(
+        "The distribution of one variable of a promoted Exhaustive model, binned, which is what the prescription display is drawn from.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstancePrescriptionHistogram")]
-    [ForeignKeyConstraint("FK_ESIPrescriptionHistogram_PromotedVariable", ["ExhaustiveSearchInstancePromotedTrialInstanceVariableId"], "ExhaustiveSearchInstancePromotedTrialInstanceVariable", ["Id"])]
-    [TableIndex("IX_ESIPrescriptionHistogram_PromotedVariableId", ["ExhaustiveSearchInstancePromotedTrialInstanceVariableId"])]
+    [ForeignKeyConstraint("FK_ESIPrescriptionHistogram_PromotedVariable",
+        ["ExhaustiveSearchInstancePromotedTrialInstanceVariableId"],
+        "ExhaustiveSearchInstancePromotedTrialInstanceVariable", ["Id"])]
+    [TableIndex("IX_ESIPrescriptionHistogram_PromotedVariableId",
+        ["ExhaustiveSearchInstancePromotedTrialInstanceVariableId"])]
     public class ExhaustiveSearchInstancePrescriptionHistogram
     {
         [Column(Order = 1)]

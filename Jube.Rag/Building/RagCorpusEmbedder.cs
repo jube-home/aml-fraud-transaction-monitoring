@@ -48,7 +48,8 @@ namespace Jube.Rag.Building
                 return new RagCorpusEmbedReport(0, 0, 0, null, watch.Elapsed);
             }
 
-            say($"Embedding {pending.Count} pending chunks in slices of {Math.Max(1, sliceSize)}; each answered request is written into its corpus file at once, so a run that stops is resumed by running it again.");
+            say(
+                $"Embedding {pending.Count} pending chunks in slices of {Math.Max(1, sliceSize)}; each answered request is written into its corpus file at once, so a run that stops is resumed by running it again.");
 
             var requests = 0;
             RagEmbeddingWarningCode? stop = null;
@@ -115,9 +116,11 @@ namespace Jube.Rag.Building
         {
             var done = Volatile.Read(ref embedded);
             var rate = elapsed.TotalSeconds > 0 ? done / elapsed.TotalSeconds : 0;
-            var remaining = rate > 0 ? TimeSpan.FromSeconds((planned - done) / rate).ToString(@"hh\:mm\:ss") : "unknown";
+            var remaining =
+                rate > 0 ? TimeSpan.FromSeconds((planned - done) / rate).ToString(@"hh\:mm\:ss") : "unknown";
 
-            say($@"embedded {done} of {planned} ({100.0 * done / planned:F1}%), {rate:F1} per second, elapsed {elapsed:hh\:mm\:ss}, remaining about {remaining}; {requests} requests.");
+            say(
+                $@"embedded {done} of {planned} ({100.0 * done / planned:F1}%), {rate:F1} per second, elapsed {elapsed:hh\:mm\:ss}, remaining about {remaining}; {requests} requests.");
         }
 
         private async Task StoreAsync(IEnumerable<RagEmbeddingItem> items,
@@ -139,7 +142,8 @@ namespace Jube.Rag.Building
                     return;
                 }
 
-                using (await RagCorpusLock.AcquireAsync(corpusDirectory, TimeSpan.FromMinutes(2), CancellationToken.None)
+                using (await RagCorpusLock
+                           .AcquireAsync(corpusDirectory, TimeSpan.FromMinutes(2), CancellationToken.None)
                            .ConfigureAwait(false))
                 {
                     foreach (var source in fresh.GroupBy(i => entries[i.Key].SourceFile, StringComparer.Ordinal))

@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
+import {computed, onMounted, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
 import StorySpine from '../components/StorySpine.vue'
-import { useFormat } from '../composables/useFormat'
-import type { Beat } from '../story/model'
+import {useFormat} from '../composables/useFormat'
+import type {Beat} from '../story/model'
 import BenchmarkRunRecord from './BenchmarkRunRecord.vue'
 import BenchmarkStartForm from './BenchmarkStartForm.vue'
 import ModelProfileRecord from './ModelProfileRecord.vue'
@@ -38,10 +38,10 @@ const props = defineProps<{ path?: string }>()
 
 const emit = defineEmits<{ path: [text: string] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const format = useFormat()
 
-const address = ref<ModelBenchmarkAddress>({ kind: 'list' })
+const address = ref<ModelBenchmarkAddress>({kind: 'list'})
 const shown = ref<number | undefined>(undefined)
 
 onMounted(() => {
@@ -75,12 +75,12 @@ const beats = computed<Beat[]>(() => {
       id: 'profiles',
       title: t('askJoobyBenchmark.title'),
       facts:
-        shown.value === undefined ? [] : [{ text: t('hierarchy.shown', { count: shown.value }) }],
+        shown.value === undefined ? [] : [{text: t('hierarchy.shown', {count: shown.value})}],
     },
   ]
 
   if (now.kind === 'new')
-    result.push({ id: 'new', title: t('askJoobyBenchmark.profile.new'), facts: [], unsaved: true })
+    result.push({id: 'new', title: t('askJoobyBenchmark.profile.new'), facts: [], unsaved: true})
   if (now.kind === 'list' || now.kind === 'new') return result
 
   result.push({
@@ -105,11 +105,11 @@ const beats = computed<Beat[]>(() => {
       name: run.data.value ? format.dateTime(run.data.value.createdDate ?? '') : undefined,
       facts: run.data.value
         ? [
-            {
-              text: t(statusLabelKey(run.data.value.statusId)),
-              tone: statusTone(run.data.value.statusId),
-            },
-          ]
+          {
+            text: t(statusLabelKey(run.data.value.statusId)),
+            tone: statusTone(run.data.value.statusId),
+          },
+        ]
         : [],
     })
 
@@ -124,9 +124,9 @@ function show(next: ModelBenchmarkAddress): void {
 function reopen(index: number): void {
   const beat = beats.value[index]
 
-  if (beat?.id === 'profiles') show({ kind: 'list' })
+  if (beat?.id === 'profiles') show({kind: 'list'})
   if (beat?.id === 'profile' && profileGuid.value !== undefined)
-    show({ kind: 'profile', guid: profileGuid.value })
+    show({kind: 'profile', guid: profileGuid.value})
 }
 </script>
 

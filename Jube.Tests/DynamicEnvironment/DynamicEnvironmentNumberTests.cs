@@ -26,7 +26,8 @@ namespace Jube.Test.DynamicEnvironment
         public void AValidNumberIsReadWithoutAWarn()
         {
             var log = new TestLog();
-            var environment = TestDynamicEnvironment.Create(new Dictionary<string, string> { ["WaitCaseTriage"] = "1234" });
+            var environment = TestDynamicEnvironment.Create(new Dictionary<string, string>
+                { ["WaitCaseTriage"] = "1234" });
 
             DynamicEnvironmentNumber.NonNegative(environment, log, "WaitCaseTriage", 600000).Should().Be(1234);
 
@@ -40,7 +41,8 @@ namespace Jube.Test.DynamicEnvironment
         public void ABadNumberFallsBackToTheDefaultWithAWarnNamingTheSetting(string value)
         {
             var log = new TestLog();
-            var environment = TestDynamicEnvironment.Create(new Dictionary<string, string> { ["WaitCaseTriage"] = value });
+            var environment = TestDynamicEnvironment.Create(new Dictionary<string, string>
+                { ["WaitCaseTriage"] = value });
 
             DynamicEnvironmentNumber.NonNegative(environment, log, "WaitCaseTriage", 600000).Should().Be(600000);
 

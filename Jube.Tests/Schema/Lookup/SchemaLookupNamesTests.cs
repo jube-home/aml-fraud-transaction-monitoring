@@ -36,7 +36,9 @@ namespace Jube.Test.Schema.Lookup
         {
             var text = SchemaLookupRealSchema.Index.Table("entityanalysismodel");
 
-            text.Should().StartWith("TABLE \"EntityAnalysisModel\" (matched \"entityanalysismodel\" ignoring case; use this exact name)");
+            text.Should()
+                .StartWith(
+                    "TABLE \"EntityAnalysisModel\" (matched \"entityanalysismodel\" ignoring case; use this exact name)");
         }
 
         [Fact]
@@ -50,7 +52,8 @@ namespace Jube.Test.Schema.Lookup
         {
             var text = SchemaLookupRealSchema.Index.Table("EntityAnalysisModle");
 
-            text.Should().StartWith("No such table: \"EntityAnalysisModle\". Did you mean ").And.Contain("\"EntityAnalysisModel\"")
+            text.Should().StartWith("No such table: \"EntityAnalysisModle\". Did you mean ").And
+                .Contain("\"EntityAnalysisModel\"")
                 .And.Contain("Nothing was guessed");
 
             SchemaLookupRealSchema.Index.Find("EntityAnalysisModle").Suggestions[0].Should().Be("EntityAnalysisModel");
@@ -64,10 +67,12 @@ namespace Jube.Test.Schema.Lookup
             suggestions.Should().HaveCount(5);
             suggestions[0].Should().Be("CaseWorkflowDisplay");
 
-            var containing = suggestions.TakeWhile(s => s.Contains("CaseWorkflowDisp", System.StringComparison.Ordinal)).ToList();
+            var containing = suggestions.TakeWhile(s => s.Contains("CaseWorkflowDisp", System.StringComparison.Ordinal))
+                .ToList();
 
             containing.Should().HaveCountGreaterThan(1);
-            suggestions.Skip(containing.Count).Should().OnlyContain(s => !s.Contains("CaseWorkflowDisp", System.StringComparison.Ordinal));
+            suggestions.Skip(containing.Count).Should()
+                .OnlyContain(s => !s.Contains("CaseWorkflowDisp", System.StringComparison.Ordinal));
             containing.Select(s => s.Length).Should().BeInAscendingOrder();
         }
 
@@ -87,7 +92,8 @@ namespace Jube.Test.Schema.Lookup
             SchemaNameMatcher.Suggest("Cas", SchemaLookupRealSchema.Index.TableNames).Should()
                 .Equal(SchemaNameMatcher.Suggest("Cas", SchemaLookupRealSchema.Index.TableNames.Reverse()));
 
-            SchemaNameMatcher.Suggest("Cas", SchemaLookupRealSchema.Index.TableNames).Length.Should().BeLessThanOrEqualTo(5);
+            SchemaNameMatcher.Suggest("Cas", SchemaLookupRealSchema.Index.TableNames).Length.Should()
+                .BeLessThanOrEqualTo(5);
         }
 
         [Fact]
@@ -101,7 +107,8 @@ namespace Jube.Test.Schema.Lookup
         [Fact]
         public void TwoTablesThatDifferOnlyByCaseAreAmbiguousWhenAskedForInTheWrongCase()
         {
-            var tables = new[] { "Thing", "THING" }.ToDictionary(t => t, _ => SchemaLookupRealSchema.Index.Tables.First());
+            var tables =
+                new[] { "Thing", "THING" }.ToDictionary(t => t, _ => SchemaLookupRealSchema.Index.Tables.First());
 
             SchemaNameMatcher.Match("thing", tables).Ambiguous.Should().BeTrue();
             SchemaNameMatcher.Match("Thing", tables).Table.Should().NotBeNull();

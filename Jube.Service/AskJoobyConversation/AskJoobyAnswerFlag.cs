@@ -35,7 +35,7 @@ namespace Jube.Service.AskJoobyConversation
             }
 
             await events.InsertAsync(tenantRegistryId, rootRunId, AskJoobyTurnEventKind.UserFlag,
-                JsonSerializer.Serialize(new { messageId, label = Label }), userName ?? string.Empty, token)
+                    JsonSerializer.Serialize(new { messageId, label = Label }), userName ?? string.Empty, token)
                 .ConfigureAwait(false);
 
             return true;

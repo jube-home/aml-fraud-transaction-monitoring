@@ -69,7 +69,8 @@ namespace Jube.Test.Schema.Fold
                 """CREATE INDEX "IX_a" ON "T" ("Old")""", """CREATE INDEX "IX_b" ON "T" ("Other") WHERE "Old" > 0""",
                 """CREATE INDEX "IX_c" ON "T" (lower("Old"::text))""",
                 """ALTER TABLE "T" ADD CONSTRAINT "CK" CHECK ("Old" > "Other")""",
-                """ALTER TABLE "T" RENAME COLUMN "Old" TO "New" """, """ALTER TABLE "T" RENAME COLUMN "Id" TO "Key" """);
+                """ALTER TABLE "T" RENAME COLUMN "Old" TO "New" """,
+                """ALTER TABLE "T" RENAME COLUMN "Id" TO "Key" """);
 
             var relation = description.Relation("T");
 
@@ -88,7 +89,8 @@ namespace Jube.Test.Schema.Fold
         public void RenamingALowerCaseColumnRewritesTheUnquotedUseInAnExpressionButNotInALiteral()
         {
             var relation = FoldSql.Fold("create table t (old int, other text)",
-                "create index ix on t (other) where old > 0 and other <> 'old'", "alter table t rename column old to renamed")
+                    "create index ix on t (other) where old > 0 and other <> 'old'",
+                    "alter table t rename column old to renamed")
                 .Relation("t");
 
             relation.Indexes.Single().Predicate.Should().Be("renamed > 0 AND other <> 'old'");
@@ -109,7 +111,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void RenamingAMissingConstraintOrASchemaIsReportedByKind()
         {
-            var description = FoldSql.Fold("""CREATE TABLE "T" ("a" int)""", """ALTER TABLE "T" RENAME CONSTRAINT "x" TO "y" """,
+            var description = FoldSql.Fold("""CREATE TABLE "T" ("a" int)""",
+                """ALTER TABLE "T" RENAME CONSTRAINT "x" TO "y" """,
                 "ALTER SCHEMA public RENAME TO other");
 
             description.Unhandled.Select(u => u.Kind).Should().Equal(UnhandledKind.UnknownConstraint,

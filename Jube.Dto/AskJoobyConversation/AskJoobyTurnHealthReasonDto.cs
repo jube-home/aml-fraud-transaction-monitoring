@@ -24,7 +24,8 @@ namespace Jube.Dto.AskJoobyConversation
     [MessagePackObject]
     public class AskJoobyTurnHealthReasonDto
     {
-        [Description("What the reason is about, as a stable code the client translates: BudgetNearLimit, OffPlanSpawns, PlanStalled, NoNewEvidence, NoPlan, RetryLoop, FanOut, Bounce, GuardBlock, AnomalousFinish, OffAsk, NotWhatIAsked, DriftRecorded, EndedOffTrack, EffortRagSearches, EffortToolCalls, EffortDelegations, EffortWastedCalls, EffortCallsAfterEvidence, EffortTokensPerEvidence or EffortSpawnsOverPlan.")]
+        [Description(
+            "What the reason is about, as a stable code the client translates: BudgetNearLimit, OffPlanSpawns, PlanStalled, NoNewEvidence, NoPlan, RetryLoop, FanOut, Bounce, GuardBlock, AnomalousFinish, OffAsk, NotWhatIAsked, DriftRecorded, EndedOffTrack, EffortRagSearches, EffortToolCalls, EffortDelegations, EffortWastedCalls, EffortCallsAfterEvidence, EffortTokensPerEvidence or EffortSpawnsOverPlan.")]
         [Key(0)]
         public string Code { get; set; } = string.Empty;
 
@@ -44,7 +45,8 @@ namespace Jube.Dto.AskJoobyConversation
         [Key(4)]
         public string Text { get; set; } = string.Empty;
 
-        [Description("For BudgetNearLimit, the meter it is about: ModelCalls, ToolCalls, RagSearches, Delegations, Tokens or Elapsed. Empty for every other reason.")]
+        [Description(
+            "For BudgetNearLimit, the meter it is about: ModelCalls, ToolCalls, RagSearches, Delegations, Tokens or Elapsed. Empty for every other reason.")]
         [Key(5)]
         public string Subject { get; set; } = string.Empty;
     }

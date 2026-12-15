@@ -39,7 +39,8 @@ namespace Jube.Dto.OpenTelemetryLogCounter
         [Key(0)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Open Telemetry Log Counter is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Open Telemetry Log Counter is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(12)]
         public string? Description { get; set; }

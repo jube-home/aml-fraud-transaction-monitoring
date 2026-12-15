@@ -13,6 +13,10 @@
 
 namespace Jube.Service.Query.ModelDrift.Models
 {
-    public sealed record ModelDriftOptions(int RecentDays = 7, int BaselineDays = 28, int MinimumSamples = 200,
-        int MaximumSamples = 50000, int Bins = 10);
+    public sealed record ModelDriftOptions(
+        int RecentDays = 7,
+        int BaselineDays = 28,
+        int MinimumSamples = 200,
+        int MaximumSamples = 50000,
+        int Bins = 10);
 }

@@ -43,16 +43,18 @@ namespace Jube.Dto.Repository.EntityAnalysisModelSvirfd
         [Key(1)]
         public Guid Guid { get; set; }
 
-        [Description("The entry name rules read the IP intelligence record by, as Svirfd.{Name}.{Member}, for example " +
-                     "Svirfd.Customer.Privacy.Vpn. Stored as a token, because it is a key of the response and archive " +
-                     "payloads and a word of rule code: every character other than a letter, a digit or _ becomes _, " +
-                     "so Customer Device is stored as Customer_Device. Unique within the model.")]
+        [Description(
+            "The entry name rules read the IP intelligence record by, as Svirfd.{Name}.{Member}, for example " +
+            "Svirfd.Customer.Privacy.Vpn. Stored as a token, because it is a key of the response and archive " +
+            "payloads and a word of rule code: every character other than a letter, a digit or _ becomes _, " +
+            "so Customer Device is stored as Customer_Device. Unique within the model.")]
         [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Customer", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(2)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Svirfd is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Svirfd is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(17)]
         public string? Description { get; set; }
@@ -73,7 +75,8 @@ namespace Jube.Dto.Repository.EntityAnalysisModelSvirfd
         [Description("The request field of this model, of data type IP, whose value is the address looked up.")]
         [FormField(Group = "Field", Order = 10, Widget = "select", Token = true)]
         [ListColumn(Order = 30, Title = "Field")]
-        [Lookup("/api/EntityAnalysisModelSvirfd/Fields", TextField = "label", ValueField = "key", ParentField = nameof(EntityAnalysisModelId))]
+        [Lookup("/api/EntityAnalysisModelSvirfd/Fields", TextField = "label", ValueField = "key",
+            ParentField = nameof(EntityAnalysisModelId))]
         [Key(5)]
         public string? RequestXPathName { get; set; }
 

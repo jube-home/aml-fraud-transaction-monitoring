@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useFormat } from '../composables/useFormat'
-import { durationText } from './duration'
-import { isolate } from './isolate'
-import { enterReasonKeys, exitReasonKeys } from './labels'
-import { layoutStays, orderStays } from './stayBar'
-import type { CaseStay } from './types'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useFormat} from '../composables/useFormat'
+import {durationText} from './duration'
+import {isolate} from './isolate'
+import {enterReasonKeys, exitReasonKeys} from './labels'
+import {layoutStays, orderStays} from './stayBar'
+import type {CaseStay} from './types'
 
 const props = defineProps<{ stays: CaseStay[] }>()
 
-const { t } = useI18n()
-const { number, dateTime } = useFormat()
+const {t} = useI18n()
+const {number, dateTime} = useFormat()
 
 const rows = computed(() => {
   const ordered = orderStays(props.stays)
@@ -54,14 +54,14 @@ function reasonsText(stay: CaseStay): string {
 function enteredText(stay: CaseStay): string {
   return stay.enteredUser
     ? t('cases.stay.enteredBy', {
-        date: dateTime(stay.enteredDate),
-        user: isolate(stay.enteredUser),
-      })
-    : t('cases.stay.enteredAt', { date: dateTime(stay.enteredDate) })
+      date: dateTime(stay.enteredDate),
+      user: isolate(stay.enteredUser),
+    })
+    : t('cases.stay.enteredAt', {date: dateTime(stay.enteredDate)})
 }
 
 function overText(minutes: number): string {
-  return t('cases.stay.overBy', { duration: minutesText(minutes) })
+  return t('cases.stay.overBy', {duration: minutesText(minutes)})
 }
 
 function limitText(entry: (typeof rows.value)[number]): string {
@@ -92,8 +92,8 @@ function limitText(entry: (typeof rows.value)[number]): string {
           </div>
           <div class="flex flex-wrap items-center gap-1">
             <span class="font-mono text-sm tabular-nums">{{
-              minutesText(entry.segment.minutes)
-            }}</span>
+                minutesText(entry.segment.minutes)
+              }}</span>
             <span v-if="entry.segment.breach" key="over" class="badge badge-sm badge-error">
               {{ overText(entry.segment.overMinutes) }}
             </span>

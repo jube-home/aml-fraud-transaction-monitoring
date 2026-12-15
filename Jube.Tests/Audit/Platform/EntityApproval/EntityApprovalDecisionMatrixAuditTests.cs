@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -126,7 +125,8 @@ namespace Jube.Test.Audit.Platform.EntityApproval
 
             await using (var db = fixture.GetDbContext())
             {
-                await (await ApprovalSeed.ServiceAsync(db, fixture.Seed.UserWithPermission, 2)).ApproveAsync(Kind, id, 1);
+                await (await ApprovalSeed.ServiceAsync(db, fixture.Seed.UserWithPermission, 2)).ApproveAsync(Kind, id,
+                    1);
             }
 
             (await RefusalAsync(s => s.ApproveAsync(Kind, id, 1), fixture.Seed.UserWithPermission, 2))

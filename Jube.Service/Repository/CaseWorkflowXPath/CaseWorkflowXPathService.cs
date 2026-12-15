@@ -13,7 +13,6 @@
 
 using Jube.Dto.Options;
 using Jube.Data.Extraction;
-
 using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Query.GetArchiveBacktestSampleQuery;
@@ -628,7 +627,8 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
                      "Key, which an extraction needs to be drilled.")]
         [ServiceOperation("CaseWorkflowXPathFields", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseWorkflowXPathFieldDto>> FieldsAsync(
-            [Description("Identifier of the parent Case Workflow.")] int caseWorkflowId,
+            [Description("Identifier of the parent Case Workflow.")]
+            int caseWorkflowId,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseWorkflowXPath", "Fields", userName, tenantRegistryId, auditLog,
@@ -638,7 +638,8 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
             {
                 EnsurePermitted("CaseWorkflowXPath.Fields", permissions);
 
-                var dtos = (await repository.GetSourcesByCaseWorkflowIdAsync(caseWorkflowId, token).ConfigureAwait(false))
+                var dtos = (await repository.GetSourcesByCaseWorkflowIdAsync(caseWorkflowId, token)
+                        .ConfigureAwait(false))
                     .Select(f => new CaseWorkflowXPathFieldDto
                     {
                         Guid = f.Guid,
@@ -652,7 +653,8 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
                         Path = f.SelectTokenPath,
                         Entity = EntityOf(f),
                         MemberName = MemberNameOf(f),
-                        Label = $"{f.Id} ({KindLabel(f.Kind)})" + (f.IsArchiveKey ? string.Empty : " (not an Archive Key)")
+                        Label = $"{f.Id} ({KindLabel(f.Kind)})" +
+                                (f.IsArchiveKey ? string.Empty : " (not an Archive Key)")
                     })
                     .OrderBy(f => f.Label, StringComparer.OrdinalIgnoreCase).ToList();
 
@@ -673,7 +675,9 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
             catch (Exception ex)
             {
                 op.Error(ex);
-                log.Error($"CaseWorkflowXPath.Fields: unexpected failure caseWorkflowId={caseWorkflowId} user={userName}", ex);
+                log.Error(
+                    $"CaseWorkflowXPath.Fields: unexpected failure caseWorkflowId={caseWorkflowId} user={userName}",
+                    ex);
                 throw;
             }
         }
@@ -846,7 +850,8 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
         private async Task<IEnumerable<Jube.Data.Poco.CaseWorkflowXPath>> ArchiveKeysOnlyAsync(int caseWorkflowId,
             IEnumerable<Jube.Data.Poco.CaseWorkflowXPath> rows, CancellationToken token)
         {
-            var sources = (await repository.GetSourcesByCaseWorkflowIdAsync(caseWorkflowId, token).ConfigureAwait(false))
+            var sources =
+                (await repository.GetSourcesByCaseWorkflowIdAsync(caseWorkflowId, token).ConfigureAwait(false))
                 .Where(f => f.IsArchiveKey).Select(f => (f.Guid, (int)f.Member)).ToHashSet();
 
             return

@@ -18,7 +18,6 @@ namespace Jube.Test.App.Wire.Models
     [MessagePackObject]
     public sealed class WireGenericClosureHolder
     {
-        [Key(0)]
-        public WireGenericClosureEnvelope<WireGenericClosureItem>? Direct { get; set; }
+        [Key(0)] public WireGenericClosureEnvelope<WireGenericClosureItem>? Direct { get; set; }
     }
 }

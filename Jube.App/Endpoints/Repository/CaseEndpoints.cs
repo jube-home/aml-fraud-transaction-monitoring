@@ -424,7 +424,8 @@ namespace Jube.App.Endpoints.Repository
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"PUT {Base}: 409 (checklist incomplete) user={user} open={ex.OpenItems.Count} steps={ex.OpenSteps.Count}");
+                    log.Warn(
+                        $"PUT {Base}: 409 (checklist incomplete) user={user} open={ex.OpenItems.Count} steps={ex.OpenSteps.Count}");
                 }
 
                 return TypedResults.Conflict(new

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {createMemoryHistory, createRouter} from 'vue-router'
 import {
   mountWith,
   stubApi,
@@ -41,7 +41,7 @@ const me = vi.fn()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: { queryKey: ['me-askjooby-runs-test'], queryFn: () => me() },
+  meQueryOptions: {queryKey: ['me-askjooby-runs-test'], queryFn: () => me()},
 }))
 
 vi.mock('../../components/DataGrid.vue', async () => ({
@@ -175,7 +175,7 @@ const path: RunPath = {
       descendants: 0,
     },
   ],
-  marker: { sequence: 3, reason: 'UnplannedSpecialist', subject: 'stray', outcome: 'WallClock' },
+  marker: {sequence: 3, reason: 'UnplannedSpecialist', subject: 'stray', outcome: 'WallClock'},
 }
 
 function node(patch: Partial<RunNode>): RunNode {
@@ -222,7 +222,7 @@ function detail(patch: Partial<RunDetail> = {}): RunDetail {
         alignment: 'OnPlan',
         planStepNumber: 1,
       }),
-      node({ runId: 13, parentRunId: 11, depth: 1, agent: 'stray', alignment: 'OffPlan' }),
+      node({runId: 13, parentRunId: 11, depth: 1, agent: 'stray', alignment: 'OffPlan'}),
     ],
     toolCalls: [
       {
@@ -249,7 +249,7 @@ function detail(patch: Partial<RunDetail> = {}): RunDetail {
       },
     ],
     modelCalls: [],
-    findings: [{ flag: 'OffPlan', runId: 13, subject: 'stray', count: 1 }],
+    findings: [{flag: 'OffPlan', runId: 13, subject: 'stray', count: 1}],
     guardRejections: [],
     path,
     events: [],
@@ -259,7 +259,7 @@ function detail(patch: Partial<RunDetail> = {}): RunDetail {
       advice: 'StopDelegating',
       summary: 'Watching, effort Heavy.',
       reasons: [
-        { code: 'OffPlanSpawns', severity: 'Watching', value: 1, limit: 0, text: '', subject: '' },
+        {code: 'OffPlanSpawns', severity: 'Watching', value: 1, limit: 0, text: '', subject: ''},
         {
           code: 'EffortRagSearches',
           severity: 'Watching',
@@ -269,7 +269,7 @@ function detail(patch: Partial<RunDetail> = {}): RunDetail {
           subject: '',
         },
       ],
-      meters: [{ key: 'RagSearches', used: 7, limit: 64, percent: 10 }],
+      meters: [{key: 'RagSearches', used: 7, limit: 64, percent: 10}],
       peakLevel: 'OffTrack',
       peakEffort: 'Heavy',
     },
@@ -284,12 +284,12 @@ async function routerAt(location = '/administration/ask-jooby/conversations') {
       {
         path: '/administration/ask-jooby/conversations',
         name: 'adminAskJoobyConversations',
-        component: { template: '<div/>' },
+        component: {template: '<div/>'},
       },
       {
         path: '/administration/processes/instances/:id',
         name: 'adminProcessInstance',
-        component: { template: '<div/>' },
+        component: {template: '<div/>'},
       },
     ],
   })
@@ -339,8 +339,8 @@ describe('askJoobyRunMonitorApi helpers', () => {
   it('nests nodes under their parent in order', () => {
     const tree = buildTree([
       node({}),
-      node({ runId: 12, parentRunId: 11, depth: 1 }),
-      node({ runId: 14, parentRunId: 12, depth: 2 }),
+      node({runId: 12, parentRunId: 11, depth: 1}),
+      node({runId: 14, parentRunId: 12, depth: 2}),
     ])
 
     expect(tree).toHaveLength(1)
@@ -366,7 +366,7 @@ describe('askJoobyRunMonitorApi helpers', () => {
   })
 
   it('has no marker for a turn that never left its plan', () => {
-    expect(layoutPath({ ...path, marker: null }).markerX).toBeNull()
+    expect(layoutPath({...path, marker: null}).markerX).toBeNull()
     expect(
       layoutPath({
         hasPlan: false,
@@ -380,12 +380,12 @@ describe('askJoobyRunMonitorApi helpers', () => {
   })
 
   it('widens the picture so that many tool calls never overlap', () => {
-    const many = Array.from({ length: 20 }, (_, index) => ({
+    const many = Array.from({length: 20}, (_, index) => ({
       ...path.items[0]!,
       sequence: index + 1,
       kindId: 2 as const,
     }))
-    const layout = layoutPath({ ...path, items: many, marker: null })
+    const layout = layoutPath({...path, items: many, marker: null})
     const xs = layout.items.map((entry) => entry.x)
 
     expect(layout.width).toBeGreaterThan(900)
@@ -396,7 +396,7 @@ describe('askJoobyRunMonitorApi helpers', () => {
 
 describe('RunPathView', () => {
   it('renders each plan step with its status, the delegations and the left the plan note', async () => {
-    harness = await mountWith(RunPathView, { path })
+    harness = await mountWith(RunPathView, {path})
 
     expect(harness.byTestId('path-step-1')?.textContent).toContain('handed over')
     expect(harness.byTestId('path-step-2')?.textContent).toContain('no evidence')
@@ -412,7 +412,7 @@ describe('RunPathView', () => {
       ...path,
       stepStatusFromEvents: true,
       revisions: [
-        { number: 1, createdDate: null, accepted: true, steps: [], reason: null, replan: false },
+        {number: 1, createdDate: null, accepted: true, steps: [], reason: null, replan: false},
         {
           number: 2,
           createdDate: null,
@@ -469,7 +469,7 @@ describe('RunPathView', () => {
       ],
     }
 
-    harness = await mountWith(RunPathView, { path: recorded })
+    harness = await mountWith(RunPathView, {path: recorded})
 
     expect(harness.byTestId('path-step-1')?.textContent).toContain('done')
     expect(harness.byTestId('path-step-2')?.textContent).toContain('in progress')
@@ -526,7 +526,7 @@ describe('RunPathView', () => {
       ],
     }
 
-    harness = await mountWith(RunPathView, { path: recorded })
+    harness = await mountWith(RunPathView, {path: recorded})
 
     expect(harness.byTestId('path-step-1')?.textContent).toContain('reported, to check')
     expect(harness.byTestId('path-items')?.textContent).toContain('case-analyst')
@@ -536,14 +536,14 @@ describe('RunPathView', () => {
   })
 
   it('shows no revision list when the steps were reconstructed rather than recorded', async () => {
-    harness = await mountWith(RunPathView, { path })
+    harness = await mountWith(RunPathView, {path})
 
     expect(harness.byTestId('path-revisions')).toBeNull()
   })
 
   it('says no plan was written and still lists delegations', async () => {
     harness = await mountWith(RunPathView, {
-      path: { ...path, hasPlan: false, steps: [], marker: null, items: [path.items[1]!] },
+      path: {...path, hasPlan: false, steps: [], marker: null, items: [path.items[1]!]},
     })
 
     expect(harness.byTestId('path-no-plan')).not.toBeNull()
@@ -554,12 +554,12 @@ describe('RunPathView', () => {
 
 describe('RunDetailPage', () => {
   async function open(body: RunDetail, extra: StubRoute[] = []) {
-    me.mockResolvedValue({ userName: 'x', permissions: [89], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
     api = stubApi([
       ...extra,
-      ['GET', /\/api\/AskJoobyRunMonitor\/11(\?.*)?$/, () => ({ status: 200, body })],
+      ['GET', /\/api\/AskJoobyRunMonitor\/11(\?.*)?$/, () => ({status: 200, body})],
     ])
-    harness = await mountWith(RunDetailPage, { rootRunId: 11 }, [], [await routerAt()])
+    harness = await mountWith(RunDetailPage, {rootRunId: 11}, [], [await routerAt()])
   }
 
   it('shows the summary, the health explanations, the tree and the path', async () => {
@@ -603,7 +603,7 @@ describe('RunDetailPage', () => {
   })
 
   it('leaves out the time split and the reliability line when there is nothing to say', async () => {
-    await open(detail({ summary: row() }))
+    await open(detail({summary: row()}))
 
     expect(harness!.byTestId('run-time-split')).toBeNull()
     expect(harness!.byTestId('run-slowest-tool')).toBeNull()
@@ -612,29 +612,29 @@ describe('RunDetailPage', () => {
   })
 
   it('is denied to someone with none of the run permissions and loads nothing', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [91], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [91], landlord: false})
     api = stubApi([])
-    harness = await mountWith(RunDetailPage, { rootRunId: 11 }, [], [await routerAt()])
+    harness = await mountWith(RunDetailPage, {rootRunId: 11}, [], [await routerAt()])
 
     expect(harness.byTestId('run-denied')).not.toBeNull()
     expect(api.calls.filter((c) => c.path.startsWith('/api/AskJoobyRunMonitor'))).toEqual([])
   })
 
   it('shows the prompt additions fingerprint only when the turn started under additions', async () => {
-    await open(detail({ summary: row({ promptAdditionsHash: '0123456789abcdef' }) }))
+    await open(detail({summary: row({promptAdditionsHash: '0123456789abcdef'})}))
 
     expect(harness!.byTestId('run-prompt-additions')?.textContent).toContain('0123456789abcdef')
 
     harness!.unmount()
     harness = undefined
     api?.restore()
-    await open(detail({ summary: row({ promptAdditionsHash: null }) }))
+    await open(detail({summary: row({promptAdditionsHash: null})}))
 
     expect(harness!.byTestId('run-prompt-additions')).toBeNull()
   })
 
   it('says a turn with no flags is healthy', async () => {
-    await open(detail({ summary: row() }))
+    await open(detail({summary: row()}))
 
     expect(harness!.byTestId('run-healthy')).not.toBeNull()
   })
@@ -660,7 +660,7 @@ describe('RunDetailPage', () => {
   })
 
   it('fetches the full payload on request for a controller', async () => {
-    await open(detail({ canControl: true }), [
+    await open(detail({canControl: true}), [
       [
         'GET',
         /\/ToolCalls\/5$/,
@@ -688,7 +688,7 @@ describe('RunDetailPage', () => {
   })
 
   it('shows the stop and steer controls only to a controller of a live turn', async () => {
-    await open(detail({ canControl: false, summary: row({ stateId: 1 }) }))
+    await open(detail({canControl: false, summary: row({stateId: 1})}))
 
     expect(harness!.byTestId('run-controls')).toBeNull()
 
@@ -696,7 +696,7 @@ describe('RunDetailPage', () => {
     harness = undefined
     api?.restore()
 
-    await open(detail({ canControl: true, summary: row({ stateId: 2 }) }))
+    await open(detail({canControl: true, summary: row({stateId: 2})}))
 
     expect(harness!.byTestId('run-controls')).toBeNull()
 
@@ -704,19 +704,19 @@ describe('RunDetailPage', () => {
     harness = undefined
     api?.restore()
 
-    await open(detail({ canControl: true, summary: row({ stateId: 1 }) }))
+    await open(detail({canControl: true, summary: row({stateId: 1})}))
 
     expect(harness!.byTestId('run-controls')).not.toBeNull()
   })
 
   it('asks for confirmation before it stops a live turn, then posts the stop', async () => {
-    await open(detail({ canControl: true, summary: row({ stateId: 1 }) }), [
+    await open(detail({canControl: true, summary: row({stateId: 1})}), [
       [
         'POST',
         /\/AskJoobyRunMonitor\/11\/Stop$/,
         () => ({
           status: 200,
-          body: { rootRunId: 11, outcome: 'Accepted', stateId: 1, stopReason: null },
+          body: {rootRunId: 11, outcome: 'Accepted', stateId: 1, stopReason: null},
         }),
       ],
     ])
@@ -735,7 +735,7 @@ describe('RunDetailPage', () => {
   })
 
   it('cancelling the confirmation sends nothing', async () => {
-    await open(detail({ canControl: true, summary: row({ stateId: 1 }) }))
+    await open(detail({canControl: true, summary: row({stateId: 1})}))
 
     await click('run-stop')
     await click('run-stop-cancel')
@@ -748,7 +748,7 @@ describe('RunDetailPage', () => {
     await open(
       detail({
         canControl: true,
-        summary: row({ stateId: 1, stopRequestedDate: '2026-11-19T10:00:20Z' }),
+        summary: row({stateId: 1, stopRequestedDate: '2026-11-19T10:00:20Z'}),
       }),
     )
 
@@ -761,13 +761,13 @@ describe('RunDetailPage', () => {
   })
 
   it('posts the guidance text to the steer endpoint and clears the box', async () => {
-    await open(detail({ canControl: true, summary: row({ stateId: 1 }) }), [
+    await open(detail({canControl: true, summary: row({stateId: 1})}), [
       [
         'POST',
         /\/AskJoobyRunMonitor\/11\/Steer$/,
         () => ({
           status: 200,
-          body: { rootRunId: 11, outcome: 'Accepted', stateId: 1, stopReason: null },
+          body: {rootRunId: 11, outcome: 'Accepted', stateId: 1, stopReason: null},
         }),
       ],
     ])
@@ -787,7 +787,7 @@ describe('RunDetailPage', () => {
       (call) => call.method === 'POST' && call.path.endsWith('/11/Steer'),
     )
 
-    expect(posted?.body).toEqual({ text: 'focus on the last 30 days' })
+    expect(posted?.body).toEqual({text: 'focus on the last 30 days'})
     expect((harness!.byTestId('run-steer-text') as HTMLTextAreaElement).value).toBe('')
   })
 
@@ -821,7 +821,7 @@ describe('RunDetailPage', () => {
   it('shows how the turn was routed and what a conversation summary did or failed to do', async () => {
     await open(
       detail({
-        summary: row({ agent: 'model-risk', routingStage: 'Conversation' }),
+        summary: row({agent: 'model-risk', routingStage: 'Conversation'}),
         events: [
           {
             id: 3,
@@ -982,9 +982,9 @@ describe('RunDetailPage', () => {
   })
 
   it('says the turn could not be loaded when the server refuses', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [89], landlord: false })
-    api = stubApi([['GET', /\/api\/AskJoobyRunMonitor\/11/, () => ({ status: 404 })]])
-    harness = await mountWith(RunDetailPage, { rootRunId: 11 }, [], [await routerAt()])
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
+    api = stubApi([['GET', /\/api\/AskJoobyRunMonitor\/11/, () => ({status: 404})]])
+    harness = await mountWith(RunDetailPage, {rootRunId: 11}, [], [await routerAt()])
 
     expect(harness.byTestId('run-failed')).not.toBeNull()
   })
@@ -992,11 +992,11 @@ describe('RunDetailPage', () => {
 
 describe('run health on the run detail', () => {
   it('shows the same grade with its reasons and meters on the turn detail', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [89], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
     api = stubApi([
-      ['GET', /\/api\/AskJoobyRunMonitor\/11(\?.*)?$/, () => ({ status: 200, body: detail() })],
+      ['GET', /\/api\/AskJoobyRunMonitor\/11(\?.*)?$/, () => ({status: 200, body: detail()})],
     ])
-    harness = await mountWith(RunDetailPage, { rootRunId: 11 }, [], [await routerAt()])
+    harness = await mountWith(RunDetailPage, {rootRunId: 11}, [], [await routerAt()])
 
     const panel = harness.byTestId('run-turn-health')?.textContent ?? ''
 
@@ -1010,17 +1010,17 @@ describe('run health on the run detail', () => {
   })
 
   it('shows every effort measure against what counts as heavy, tripped or not', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [89], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
 
     const body = detail()
 
     body.turnHealth.measures = [
-      { code: 'EffortRagSearches', value: 7, heavy: 6, grade: 'Heavy' },
-      { code: 'EffortToolCalls', value: 4, heavy: 20, grade: 'Proportionate' },
-      { code: 'EffortSpawnsOverPlan', value: 9, heavy: 2, grade: 'Extreme' },
+      {code: 'EffortRagSearches', value: 7, heavy: 6, grade: 'Heavy'},
+      {code: 'EffortToolCalls', value: 4, heavy: 20, grade: 'Proportionate'},
+      {code: 'EffortSpawnsOverPlan', value: 9, heavy: 2, grade: 'Extreme'},
     ]
-    api = stubApi([['GET', /\/api\/AskJoobyRunMonitor\/11(\?.*)?$/, () => ({ status: 200, body })]])
-    harness = await mountWith(RunDetailPage, { rootRunId: 11 }, [], [await routerAt()])
+    api = stubApi([['GET', /\/api\/AskJoobyRunMonitor\/11(\?.*)?$/, () => ({status: 200, body})]])
+    harness = await mountWith(RunDetailPage, {rootRunId: 11}, [], [await routerAt()])
 
     const measures = harness.byTestId('turn-health-measures')!
     const bars = [...measures.querySelectorAll('progress')]
@@ -1044,17 +1044,17 @@ describe('run health on the run detail', () => {
 
 describe('RunDetailPage steer message', () => {
   it('is unsaved while typed on a live turn', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [89], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
     api = stubApi([
       [
         'GET',
         /\/api\/AskJoobyRunMonitor\/11(\?.*)?$/,
-        () => ({ status: 200, body: detail({ canControl: true, summary: row({ stateId: 1 }) }) }),
+        () => ({status: 200, body: detail({canControl: true, summary: row({stateId: 1})})}),
       ],
     ])
-    harness = await mountWith(RunDetailPage, { rootRunId: 11 }, [], [await routerAt()])
+    harness = await mountWith(RunDetailPage, {rootRunId: 11}, [], [await routerAt()])
     const unsaved = () => {
-      const event = new Event('beforeunload', { cancelable: true })
+      const event = new Event('beforeunload', {cancelable: true})
       window.dispatchEvent(event)
 
       return event.defaultPrevented
@@ -1072,6 +1072,6 @@ async function type(testId: string, value: string): Promise<void> {
   const input = harness!.byTestId(testId) as HTMLInputElement
 
   input.value = value
-  input.dispatchEvent(new Event('input', { bubbles: true }))
+  input.dispatchEvent(new Event('input', {bubbles: true}))
   await harness!.settle()
 }

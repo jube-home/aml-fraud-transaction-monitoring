@@ -29,8 +29,8 @@ namespace Jube.Service.EntityApproval
             var area = kind.ToString();
 
             ObservedChangePublish.FireAndForget(bus, new ServiceChangeEvent(
-                area, tenantRegistryId, ServiceChangeKind.Updated, entityId, version, actor, DateTimeOffset.UtcNow,
-                Activity.Current?.TraceId.ToString() ?? "-"), log, $"{area}.Decision");
+                    area, tenantRegistryId, ServiceChangeKind.Updated, entityId, version, actor, DateTimeOffset.UtcNow,
+                    Activity.Current?.TraceId.ToString() ?? "-"), log, $"{area}.Decision");
         }
     }
 }

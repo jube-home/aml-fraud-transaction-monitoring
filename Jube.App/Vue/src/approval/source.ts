@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { queryKeys } from '../api/queryKeys'
-import type { GridAction } from '../components/dataGridTypes'
-import { approvalApi, type ApprovalTarget } from './api'
+import {queryKeys} from '../api/queryKeys'
+import type {GridAction} from '../components/dataGridTypes'
+import {approvalApi, type ApprovalTarget} from './api'
 import type {
   ApprovalChangeSet,
   ApprovalRecord,

@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { Locator, Page } from '@playwright/test'
-import { expect, password, settled, signIn, test } from './stack'
+import type {Locator, Page} from '@playwright/test'
+import {expect, password, settled, signIn, test} from './stack'
 
 async function builderDrawn(scope: Locator): Promise<void> {
-  await expect(scope.locator('.rules-group-container').first()).toBeVisible({ timeout: 30_000 })
+  await expect(scope.locator('.rules-group-container').first()).toBeVisible({timeout: 30_000})
 }
 
 async function addRule(scope: Locator): Promise<void> {
@@ -28,17 +28,17 @@ async function openFirstCase(page: Page): Promise<void> {
   await page.goto('/cases')
   await expect(page).toHaveURL(/\/cases\?wf=/)
   await settled(page)
-  const grid = page.getByRole('grid', { name: 'Cases in triage order' })
-  await grid.getByRole('button', { name: 'Open case' }).first().click()
+  const grid = page.getByRole('grid', {name: 'Cases in triage order'})
+  await grid.getByRole('button', {name: 'Open case'}).first().click()
   await expect(page).toHaveURL(/\/cases\/\d+/)
 }
 
 test.describe('the pages that once needed eval work under the content security policy', () => {
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({page}) => {
     await signIn(page, 'Administrator', password)
   })
 
-  test('the policy served allows script from the origin only', async ({ page }) => {
+  test('the policy served allows script from the origin only', async ({page}) => {
     const response = await page.goto('/')
     const policy = response?.headers()['content-security-policy'] ?? ''
 
@@ -47,7 +47,7 @@ test.describe('the pages that once needed eval work under the content security p
     expect(policy).not.toMatch(/script-src[^;]*unsafe-inline/)
   })
 
-  test('the policy served allows style from the origin only', async ({ page }) => {
+  test('the policy served allows style from the origin only', async ({page}) => {
     const response = await page.goto('/')
     const policy = response?.headers()['content-security-policy'] ?? ''
 
@@ -57,7 +57,7 @@ test.describe('the pages that once needed eval work under the content security p
     await expect(page.locator('style')).toHaveCount(0)
   })
 
-  test('the menus anchored to their buttons open beside them', async ({ page }) => {
+  test('the menus anchored to their buttons open beside them', async ({page}) => {
     await settled(page)
 
     for (const [button, menu] of [
@@ -78,15 +78,15 @@ test.describe('the pages that once needed eval work under the content security p
     }
   })
 
-  test('the rule builder draws, takes a rule, codes and backtests', async ({ page }) => {
+  test('the rule builder draws, takes a rule, codes and backtests', async ({page}) => {
     await page.goto('/models?path=EntityAnalysisModel:1,EntityAnalysisModelActivationRule:1')
     const coder = page.getByTestId('builder-coder')
-    await expect(coder).toBeVisible({ timeout: 30_000 })
+    await expect(coder).toBeVisible({timeout: 30_000})
     const pane = coder.getByTestId('builder-pane')
-    await expect(pane.locator('.rules-group-container').first()).toBeAttached({ timeout: 30_000 })
+    await expect(pane.locator('.rules-group-container').first()).toBeAttached({timeout: 30_000})
     if (await coder.getByTestId('builder-locked').isVisible()) {
       await coder.getByTestId('builder-reset').click()
-      await page.getByRole('button', { name: 'Reset to builder' }).last().click()
+      await page.getByRole('button', {name: 'Reset to builder'}).last().click()
     }
     await builderDrawn(pane)
     await addRule(pane)
@@ -94,7 +94,7 @@ test.describe('the pages that once needed eval work under the content security p
       .locator('.rule-container')
       .last()
       .locator('.rule-filter-container select')
-      .selectOption({ index: 1 })
+      .selectOption({index: 1})
     await expect(
       pane.locator('.rule-container').last().locator('.rule-operator-container select'),
     ).toBeAttached()
@@ -114,25 +114,25 @@ test.describe('the pages that once needed eval work under the content security p
     await settled(page)
   })
 
-  test('the exhaustive training data filter builder draws and takes a rule', async ({ page }) => {
+  test('the exhaustive training data filter builder draws and takes a rule', async ({page}) => {
     await page.goto('/models?path=EntityAnalysisModel:1')
     await page.getByTestId('hub-add-ExhaustiveSearchInstance').click()
     await page.getByTestId('field-filter').check()
     const builder = page.getByTestId('exhaustive-filter-builder')
     await builderDrawn(builder)
-    await builder.getByRole('combobox', { name: 'Field' }).first().selectOption('Payload.AmountEUR')
-    await builder.getByRole('combobox', { name: 'Operator' }).first().selectOption('greater')
+    await builder.getByRole('combobox', {name: 'Field'}).first().selectOption('Payload.AmountEUR')
+    await builder.getByRole('combobox', {name: 'Operator'}).first().selectOption('greater')
     await addRule(builder)
   })
 
-  test('the case filter builder draws and takes a rule', async ({ page }) => {
+  test('the case filter builder draws and takes a rule', async ({page}) => {
     await page.goto('/models?path=EntityAnalysisModel:1,CaseWorkflow:1,CaseWorkflowFilter:1')
     const builder = page.getByTestId('case-filter-builder')
     await builderDrawn(builder)
     await addRule(builder.getByTestId('case-where-section'))
   })
 
-  test('the journal filter builder of a case draws and takes a rule', async ({ page }) => {
+  test('the journal filter builder of a case draws and takes a rule', async ({page}) => {
     await openFirstCase(page)
     const journal = page.getByTestId('canvas-journal')
     const summary = journal.locator('summary').first()
@@ -145,33 +145,33 @@ test.describe('the pages that once needed eval work under the content security p
     await page.getByTestId('journal-filter-cancel').click()
 
     const chart = journal.getByTestId('jube-chart').locator(':scope > svg').first()
-    await expect(chart).toBeVisible({ timeout: 30_000 })
+    await expect(chart).toBeVisible({timeout: 30_000})
     await expect(chart).toHaveClass(/(?:^|\s)jc(?:\s|$)/)
     expect(await chart.evaluate((svg) => getComputedStyle(svg).display)).toBe('block')
   })
 
-  test('the Ask Jooby chat and a stored transcript render', async ({ page }) => {
+  test('the Ask Jooby chat and a stored transcript render', async ({page}) => {
     await page.goto('/ask-jooby')
     const chat = page.locator('deep-chat').first()
-    await expect(chat).toBeVisible({ timeout: 30_000 })
+    await expect(chat).toBeVisible({timeout: 30_000})
     await expect(chat.locator('#text-input')).toBeAttached()
 
     await page.goto('/administration/ask-jooby/conversations')
     await page.getByRole('grid').first().getByTestId('grid-action-open').first().click()
-    await expect(page.locator('deep-chat').first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('deep-chat').first()).toBeVisible({timeout: 30_000})
     await settled(page)
   })
 
-  test('the activation map draws', async ({ page }) => {
+  test('the activation map draws', async ({page}) => {
     await page.goto('/watcher')
     const map = page.getByTestId('activation-map')
-    await expect(map).toBeVisible({ timeout: 30_000 })
+    await expect(map).toBeVisible({timeout: 30_000})
     await expect(map.locator('canvas').first()).toBeVisible()
     await page.getByTestId('watcher-fit').click()
     await settled(page)
   })
 
-  test('the process editor draws a stored process and zooms', async ({ page }) => {
+  test('the process editor draws a stored process and zooms', async ({page}) => {
     await page.goto('/administration/processes?path=definition:1')
     await expect(page.getByTestId('editor-canvas')).toContainText('Review the request', {
       timeout: 30_000,
@@ -181,16 +181,16 @@ test.describe('the pages that once needed eval work under the content security p
     await page.getByTestId('editor-zoom-fit').click()
     await page
       .getByTestId('editor-canvas')
-      .locator('.djs-element', { hasText: 'Review the request' })
+      .locator('.djs-element', {hasText: 'Review the request'})
       .first()
       .click()
     await settled(page)
   })
 
-  test('the code editor of a case display template takes typing', async ({ page }) => {
+  test('the code editor of a case display template takes typing', async ({page}) => {
     await page.goto('/models?path=EntityAnalysisModel:1,CaseWorkflow:1,CaseWorkflowDisplay:1')
     const editor = page.locator('.cm-content').first()
-    await expect(editor).toBeVisible({ timeout: 30_000 })
+    await expect(editor).toBeVisible({timeout: 30_000})
     await editor.click()
     await page.keyboard.press('Control+End')
     await page.keyboard.type(' ')

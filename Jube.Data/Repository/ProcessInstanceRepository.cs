@@ -321,7 +321,8 @@ namespace Jube.Data.Repository
             return rows.ToDictionary(r => r.Key, r => r.Count, StringComparer.Ordinal);
         }
 
-        public async Task<Dictionary<string, int>> CountByBusinessKeysStateIdAsync(IReadOnlyCollection<string> businessKeys,
+        public async Task<Dictionary<string, int>> CountByBusinessKeysStateIdAsync(
+            IReadOnlyCollection<string> businessKeys,
             short stateId, CancellationToken token = default)
         {
             var rows = await dbContext.ProcessInstance

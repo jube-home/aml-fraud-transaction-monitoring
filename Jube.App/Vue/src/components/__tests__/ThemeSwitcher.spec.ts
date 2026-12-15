@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import { useUiStore } from '../../stores/ui'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import {useUiStore} from '../../stores/ui'
 import ThemeSwitcher from '../ThemeSwitcher.vue'
 
 let harness: Harness | undefined
@@ -22,7 +22,7 @@ beforeEach(() => {
   localStorage.clear()
   vi.stubGlobal(
     'matchMedia',
-    vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
+    vi.fn(() => ({matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn()})),
   )
 })
 

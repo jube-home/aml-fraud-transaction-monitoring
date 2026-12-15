@@ -12,34 +12,34 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { directionFor } from '../i18n'
-import { useFormat } from '../composables/useFormat'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { overrideApi } from './api'
-import { approvalBadgeCell, expiryCell, switchCell } from './cells'
-import { modelOverrideArea } from './forceApproval'
-import { useOverrideApprovals } from './useOverrideApprovals'
-import { kindKey } from './state'
-import type { OverrideSelection } from './selection'
-import { useOverrideActions } from './useOverrideActions'
-import type { OverrideKey, OverrideModel, OverrideScope, OverrideValue } from './types'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {directionFor} from '../i18n'
+import {useFormat} from '../composables/useFormat'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {overrideApi} from './api'
+import {approvalBadgeCell, expiryCell, switchCell} from './cells'
+import {modelOverrideArea} from './forceApproval'
+import {useOverrideApprovals} from './useOverrideApprovals'
+import {kindKey} from './state'
+import type {OverrideSelection} from './selection'
+import {useOverrideActions} from './useOverrideActions'
+import type {OverrideKey, OverrideModel, OverrideScope, OverrideValue} from './types'
 import DataGrid from '../components/DataGrid.vue'
 import GridFilter from '../components/GridFilter.vue'
-import type { GridActionEvent, GridColumn, GridExpandEvent } from '../components/dataGridTypes'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import type {GridActionEvent, GridColumn, GridExpandEvent} from '../components/dataGridTypes'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
 import OverrideRuleGrid from './OverrideRuleGrid.vue'
 import PageTrail from '../components/PageTrail.vue'
 import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
-import { hasPermission, meQueryOptions } from '../auth/me'
-import { integrityApi } from '../integrity/api'
-import { useToasts } from '../stores/toasts'
-import { awaitingOverrides } from './pendingScope'
-import { useOverridesAwaiting } from './useOverridesAwaiting'
+import {hasPermission, meQueryOptions} from '../auth/me'
+import {integrityApi} from '../integrity/api'
+import {useToasts} from '../stores/toasts'
+import {awaitingOverrides} from './pendingScope'
+import {useOverridesAwaiting} from './useOverridesAwaiting'
 
 const props = withDefaults(
   defineProps<{
@@ -51,7 +51,7 @@ const props = withDefaults(
     expandedModel?: string
     selection?: OverrideSelection
   }>(),
-  { showSelector: true, showTrail: true, canForce: true, expandedModel: '' },
+  {showSelector: true, showTrail: true, canForce: true, expandedModel: ''},
 )
 
 const emit = defineEmits<{
@@ -60,8 +60,8 @@ const emit = defineEmits<{
   expand: [entityAnalysisModelGuid: string]
 }>()
 
-const { t, locale } = useI18n()
-const { dateTime } = useFormat()
+const {t, locale} = useI18n()
+const {dateTime} = useFormat()
 const pagerLabels = usePagerLabels()
 
 const direction = computed(() => directionFor(locale.value))
@@ -86,14 +86,14 @@ function go(nextKey: string, nextValue: string): void {
   value.value = nextValue
   draftKey.value = nextKey
   draftValue.value = nextValue
-  emit('change', { overrideKey: nextKey, overrideKeyValue: nextValue })
+  emit('change', {overrideKey: nextKey, overrideKeyValue: nextValue})
 }
 
 const crumbs = computed(() => [
-  { id: 'keys', label: t('override.keys'), testid: 'override-crumb-keys' },
-  ...(key.value ? [{ id: 'key', label: isolate(key.value), testid: 'override-crumb-key' }] : []),
+  {id: 'keys', label: t('override.keys'), testid: 'override-crumb-keys'},
+  ...(key.value ? [{id: 'key', label: isolate(key.value), testid: 'override-crumb-key'}] : []),
   ...(value.value
-    ? [{ id: 'value', label: isolate(value.value), testid: 'override-crumb-value' }]
+    ? [{id: 'value', label: isolate(value.value), testid: 'override-crumb-value'}]
     : []),
 ])
 
@@ -161,7 +161,7 @@ const choices = computed(() => {
   return names.includes(draftKey.value) || !draftKey.value ? names : [draftKey.value, ...names]
 })
 
-const openAction = computed(() => [{ id: 'open', label: t('override.open') }])
+const openAction = computed(() => [{id: 'open', label: t('override.open')}])
 const when = (cell: unknown) => (cell ? dateTime(new Date(cell as string)) : '')
 const kindText = (cell: unknown) =>
   kindKey(cell as number) === 'force' ? t('override.kind.force') : t('override.kind.suppress')
@@ -176,7 +176,7 @@ const waitingColumn = computed<GridColumn>(() => ({
     const waiting = Number((row as { awaiting?: number }).awaiting ?? 0)
 
     return approvalBadgeCell(
-      waiting > 0 ? t('models.awaitingFact', { count: waiting }) : undefined,
+      waiting > 0 ? t('models.awaitingFact', {count: waiting}) : undefined,
       'warning',
       t('models.waiting.title'),
     )
@@ -184,7 +184,7 @@ const waitingColumn = computed<GridColumn>(() => ({
 }))
 
 const keyColumns = computed<GridColumn[]>(() => [
-  { field: 'overrideKey', title: t('override.col.key'), minWidth: 160, format: isolate },
+  {field: 'overrideKey', title: t('override.col.key'), minWidth: 160, format: isolate},
   ...(mayApprove.value ? [waitingColumn.value] : []),
   {
     field: 'values',
@@ -258,11 +258,11 @@ const keyColumns = computed<GridColumn[]>(() => [
 ])
 
 const valueColumns = computed<GridColumn[]>(() => [
-  { field: 'overrideKeyValue', title: t('override.col.value'), minWidth: 160, format: isolate },
+  {field: 'overrideKeyValue', title: t('override.col.value'), minWidth: 160, format: isolate},
   ...(mayApprove.value ? [waitingColumn.value] : []),
-  { field: 'name', title: t('override.col.model'), minWidth: 160, format: isolate },
-  { field: 'overrideKind', title: t('override.col.kind'), width: 120, format: kindText },
-  { field: 'createdUser', title: t('override.col.createdUser'), width: 160, format: isolate },
+  {field: 'name', title: t('override.col.model'), minWidth: 160, format: isolate},
+  {field: 'overrideKind', title: t('override.col.kind'), width: 120, format: kindText},
+  {field: 'createdUser', title: t('override.col.createdUser'), width: 160, format: isolate},
   {
     field: 'createdDate',
     title: t('override.col.createdDate'),
@@ -308,22 +308,22 @@ const modelColumns = computed<GridColumn[]>(() => [
   ...(props.selection
     ? []
     : [
-        {
-          field: 'deleteExpiryDate',
-          title: t('override.col.expiry'),
-          width: 230,
-          draw: (row: object) =>
-            expiryCell(
-              (row as OverrideModel).deleteExpiryDate,
-              !(row as OverrideModel).hasOverride || (row as OverrideModel).pendingRemoval,
-              `${t('override.col.expiry')}: ${isolate((row as OverrideModel).name)}`,
-              actions.reportTooEarly,
-              (expiry) =>
-                actions.setModelExpiry((row as OverrideModel).entityAnalysisModelGuid, expiry),
-            ),
-        },
-      ]),
-  { field: 'name', title: t('override.col.model'), minWidth: 200, format: isolate },
+      {
+        field: 'deleteExpiryDate',
+        title: t('override.col.expiry'),
+        width: 230,
+        draw: (row: object) =>
+          expiryCell(
+            (row as OverrideModel).deleteExpiryDate,
+            !(row as OverrideModel).hasOverride || (row as OverrideModel).pendingRemoval,
+            `${t('override.col.expiry')}: ${isolate((row as OverrideModel).name)}`,
+            actions.reportTooEarly,
+            (expiry) =>
+              actions.setModelExpiry((row as OverrideModel).entityAnalysisModelGuid, expiry),
+          ),
+      },
+    ]),
+  {field: 'name', title: t('override.col.model'), minWidth: 200, format: isolate},
   ...(mayApprove.value ? [waitingColumn.value] : []),
   ...approvals.columns.value,
 ])
@@ -351,7 +351,7 @@ const awaiting = approvals.awaiting
 const toasts = useToasts()
 const me = useQuery(meQueryOptions)
 const mayApprove = computed(() => !props.selection && hasPermission(me.data.value, 44, 45))
-const { rows: pendingRows } = useOverridesAwaiting(() => mayApprove.value)
+const {rows: pendingRows} = useOverridesAwaiting(() => mayApprove.value)
 const waitingInScope = computed(() =>
   view.value === 'keys' ? 0 : awaitingOverrides(pendingRows.value, key.value, value.value),
 )
@@ -491,7 +491,7 @@ function onValueAction(event: GridActionEvent): void {
     />
 
     <PanelCard v-if="view === 'keys'" key="keysView" :title="t('override.keys')" compact>
-      <GridFilter v-if="!keyRows.isError.value" v-model="filter" testid="override-filter" />
+      <GridFilter v-if="!keyRows.isError.value" v-model="filter" testid="override-filter"/>
       <p v-if="keyRows.isError.value" role="alert" class="text-sm text-error">
         {{ t('override.failed') }}
       </p>
@@ -517,7 +517,7 @@ function onValueAction(event: GridActionEvent): void {
     </PanelCard>
 
     <PanelCard v-else-if="view === 'values'" key="valuesView" :title="isolate(key)" compact>
-      <GridFilter v-if="!valueRows.isError.value" v-model="filter" testid="override-filter" />
+      <GridFilter v-if="!valueRows.isError.value" v-model="filter" testid="override-filter"/>
       <p v-if="valueRows.isError.value" role="alert" class="text-sm text-error">
         {{ t('override.failed') }}
       </p>
@@ -547,12 +547,12 @@ function onValueAction(event: GridActionEvent): void {
         <span
           class="badge badge-soft h-auto min-w-0 font-mono wrap-break-word"
           data-testid="override-context-key"
-          >{{ isolate(key) }}</span
+        >{{ isolate(key) }}</span
         >
         <span
           class="badge badge-soft h-auto min-w-0 font-mono wrap-break-word"
           data-testid="override-context-value"
-          >{{ isolate(value) }}</span
+        >{{ isolate(value) }}</span
         >
       </template>
       <p v-if="modelRows.isError.value" role="alert" class="text-sm text-error">

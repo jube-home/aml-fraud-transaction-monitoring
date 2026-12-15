@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../../api/useApi'
+import {useApi} from '../../api/useApi'
 
 export interface CaseSimilarReason {
   kindId: number

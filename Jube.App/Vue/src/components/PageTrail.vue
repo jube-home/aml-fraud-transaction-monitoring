@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import { Ellipsis } from 'lucide-vue-next'
-import { computed, useId } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {Ellipsis} from 'lucide-vue-next'
+import {computed, useId} from 'vue'
+import {useI18n} from 'vue-i18n'
 
 interface Crumb {
   id: string | number
@@ -27,7 +27,7 @@ const props = withDefaults(defineProps<{ crumbs: Crumb[]; label: string; keepTai
   keepTail: 2,
 })
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const emit = defineEmits<{ select: [id: string | number] }>()
 
@@ -40,11 +40,11 @@ const hidden = computed(() =>
   collapses.value ? props.crumbs.slice(1, props.crumbs.length - props.keepTail) : [],
 )
 const visible = computed(() => {
-  if (!collapses.value) return props.crumbs.map((crumb, index) => ({ crumb, index }))
+  if (!collapses.value) return props.crumbs.map((crumb, index) => ({crumb, index}))
   const tailStart = props.crumbs.length - props.keepTail
   return props.crumbs
-    .map((crumb, index) => ({ crumb, index }))
-    .filter(({ index }) => index === 0 || index >= tailStart)
+    .map((crumb, index) => ({crumb, index}))
+    .filter(({index}) => index === 0 || index >= tailStart)
 })
 
 function pick(event: Event, id: string | number) {
@@ -67,7 +67,7 @@ function pick(event: Event, id: string | number) {
               :style="{ anchorName }"
               data-testid="trail-more"
             >
-              <Ellipsis class="size-4" aria-hidden="true" />
+              <Ellipsis class="size-4" aria-hidden="true"/>
             </button>
             <ul
               :id="popoverId"

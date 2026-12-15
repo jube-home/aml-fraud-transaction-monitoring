@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQueryClient } from '@tanstack/vue-query'
-import { GitFork, HeartPulse, Workflow } from 'lucide-vue-next'
-import { useRoute, useRouter } from 'vue-router'
-import { decodeExpanded, encodeExpanded } from '../integrity/expansion'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQueryClient} from '@tanstack/vue-query'
+import {GitFork, HeartPulse, Workflow} from 'lucide-vue-next'
+import {useRoute, useRouter} from 'vue-router'
+import {decodeExpanded, encodeExpanded} from '../integrity/expansion'
 import PanelCard from '../components/PanelCard.vue'
 import DependencyDiagram from '../integrity/DependencyDiagram.vue'
 import DependencyEntities from '../integrity/DependencyEntities.vue'
@@ -26,7 +26,7 @@ import IntegrityFindings from '../integrity/IntegrityFindings.vue'
 import IntegrityStatus from '../integrity/IntegrityStatus.vue'
 import ModelSynchronisation from '../integrity/ModelSynchronisation.vue'
 import ModelProcessPanels from '../process/ModelProcessPanels.vue'
-import { useJoobyPageContext } from '../composables/useJoobyPageContext'
+import {useJoobyPageContext} from '../composables/useJoobyPageContext'
 
 const props = withDefaults(
   defineProps<{ modelId: number; modelGuid?: string; canSynchronise?: boolean }>(),
@@ -36,7 +36,7 @@ const props = withDefaults(
   },
 )
 
-const { t } = useI18n()
+const {t} = useI18n()
 const queryClient = useQueryClient()
 
 const selectedNode = ref<string | null>(null)
@@ -48,22 +48,22 @@ const expanded = computed(() =>
 )
 
 function setExpanded(kinds: string[] | null): void {
-  const query = { ...route.query }
+  const query = {...route.query}
 
   if (kinds === null) delete query.expanded
   else query.expanded = encodeExpanded(kinds)
 
-  void router.replace({ query })
+  void router.replace({query})
 }
 
 function check(): void {
-  void queryClient.invalidateQueries({ queryKey: ['integrity'] })
+  void queryClient.invalidateQueries({queryKey: ['integrity']})
 }
 
 useJoobyPageContext(() => ({
   pageName: 'Integrity',
   state: 'readonly',
-  record: { id: props.modelId },
+  record: {id: props.modelId},
 }))
 </script>
 
@@ -75,20 +75,24 @@ useJoobyPageContext(() => ({
       :title="t('integrity.section.status')"
       data-testid="integrity-section-status"
     >
-      <template #icon><HeartPulse class="size-4" aria-hidden="true" /></template>
-      <IntegrityStatus :model-id="modelId" @check="check" />
+      <template #icon>
+        <HeartPulse class="size-4" aria-hidden="true"/>
+      </template>
+      <IntegrityStatus :model-id="modelId" @check="check"/>
     </PanelCard>
 
-    <IntegrityFindings :key="`f${modelId}`" :model-id="modelId" />
+    <IntegrityFindings :key="`f${modelId}`" :model-id="modelId"/>
 
     <div class="flex min-w-0 flex-col gap-3" data-testid="integrity-section-engine">
-      <ModelSynchronisation :key="`s${modelId}`" :model-id="modelId" :allowed="canSynchronise" />
-      <EngineState :key="`e${modelId}`" :model-id="modelId" />
+      <ModelSynchronisation :key="`s${modelId}`" :model-id="modelId" :allowed="canSynchronise"/>
+      <EngineState :key="`e${modelId}`" :model-id="modelId"/>
     </div>
 
     <div class="flex min-w-0 flex-col gap-3" data-testid="integrity-section-dependencies">
       <PanelCard :level="2" class="min-w-0" :title="t('integrity.section.dependencies')">
-        <template #icon><GitFork class="size-4" aria-hidden="true" /></template>
+        <template #icon>
+          <GitFork class="size-4" aria-hidden="true"/>
+        </template>
         <DependencyDiagram
           :key="`d${modelId}`"
           :model-id="modelId"
@@ -98,7 +102,7 @@ useJoobyPageContext(() => ({
           @update:expanded="setExpanded"
         />
         <p v-if="selectedNode" key="selected" class="text-sm" data-testid="dependency-selected">
-          {{ t('integrity.deps.selected', { id: selectedNode }) }}
+          {{ t('integrity.deps.selected', {id: selectedNode}) }}
         </p>
       </PanelCard>
       <DependencyEntities
@@ -115,8 +119,10 @@ useJoobyPageContext(() => ({
       :title="t('processMap.tile')"
       data-testid="integrity-section-usedBy"
     >
-      <template #icon><Workflow class="size-4" aria-hidden="true" /></template>
-      <ModelProcessPanels :key="`u${modelGuid}`" :guid="modelGuid" />
+      <template #icon>
+        <Workflow class="size-4" aria-hidden="true"/>
+      </template>
+      <ModelProcessPanels :key="`u${modelGuid}`" :guid="modelGuid"/>
     </PanelCard>
   </div>
 </template>

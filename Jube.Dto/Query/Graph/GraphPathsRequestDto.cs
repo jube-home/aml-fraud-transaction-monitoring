@@ -52,13 +52,13 @@ namespace Jube.Dto.Query.Graph
         [Key(6)]
         public string? Edges { get; set; }
 
-        [Description("Start of the window (UTC) for the evidence behind the edges; the registry default window when omitted.")]
+        [Description(
+            "Start of the window (UTC) for the evidence behind the edges; the registry default window when omitted.")]
         [Key(7)]
         public DateTime? From { get; set; }
 
         [Description("End of the window (UTC); now when omitted.")]
         [Key(8)]
         public DateTime? To { get; set; }
-
     }
 }

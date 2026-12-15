@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { GridColumn } from '../components/dataGridTypes'
-import { comparisonLabelKey, thresholdSourceLabelKey } from './firstResponderApi'
-import { activeTone, sourceTone, type FirstResponderThreshold } from './firstResponderThresholdsApi'
+import type {GridColumn} from '../components/dataGridTypes'
+import {comparisonLabelKey, thresholdSourceLabelKey} from './firstResponderApi'
+import {activeTone, sourceTone, type FirstResponderThreshold} from './firstResponderThresholdsApi'
 
 type Translate = (key: string, named?: Record<string, unknown>) => string
 
@@ -22,11 +22,11 @@ export interface ThresholdColumnsContext {
 }
 
 export function thresholdColumns(context: ThresholdColumnsContext): GridColumn[] {
-  const { t } = context
+  const {t} = context
 
   return [
-    { field: 'title', title: t('firstResponder.thresholds.columns.check'), minWidth: 260 },
-    { field: 'key', title: t('firstResponder.result.checkKey'), minWidth: 220, mono: true },
+    {field: 'title', title: t('firstResponder.thresholds.columns.check'), minWidth: 260},
+    {field: 'key', title: t('firstResponder.result.checkKey'), minWidth: 220, mono: true},
     {
       field: 'comparisonId',
       title: t('firstResponder.thresholds.columns.comparison'),
@@ -51,7 +51,7 @@ export function thresholdColumns(context: ThresholdColumnsContext): GridColumn[]
       width: 130,
       badge: (value) => ({
         label: t(thresholdSourceLabelKey(Number(value))),
-        tone: sourceTone({ sourceId: Number(value) }),
+        tone: sourceTone({sourceId: Number(value)}),
       }),
     },
     {
@@ -82,19 +82,19 @@ export function thresholdColumns(context: ThresholdColumnsContext): GridColumn[]
 }
 
 export function thresholdVersionColumns(context: ThresholdColumnsContext): GridColumn[] {
-  const { t } = context
+  const {t} = context
 
   return [
-    { field: 'versionText', title: t('approval.col.version'), width: 100, mono: true },
+    {field: 'versionText', title: t('approval.col.version'), width: 100, mono: true},
     {
       field: 'actionText',
       title: t('caseDetail.checklist.history.columns.action'),
       minWidth: 160,
     },
-    { field: 'valueText', title: t('firstResponder.thresholds.value'), minWidth: 140, mono: true },
-    { field: 'createdUser', title: t('models.col.by'), minWidth: 140 },
-    { field: 'whenText', title: t('approval.col.when'), minWidth: 180 },
-    { field: 'changeNote', title: t('firstResponder.thresholds.note'), minWidth: 200 },
+    {field: 'valueText', title: t('firstResponder.thresholds.value'), minWidth: 140, mono: true},
+    {field: 'createdUser', title: t('models.col.by'), minWidth: 140},
+    {field: 'whenText', title: t('approval.col.when'), minWidth: 180},
+    {field: 'changeNote', title: t('firstResponder.thresholds.note'), minWidth: 200},
     {
       field: '',
       title: t('crud.actions'),
@@ -103,7 +103,7 @@ export function thresholdVersionColumns(context: ThresholdColumnsContext): GridC
       pinned: true,
       actions: (row) =>
         (row as { revertable: boolean }).revertable
-          ? [{ id: 'revert', label: t('firstResponder.thresholds.revert') }]
+          ? [{id: 'revert', label: t('firstResponder.thresholds.revert')}]
           : [],
     },
   ]

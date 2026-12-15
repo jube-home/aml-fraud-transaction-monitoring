@@ -111,7 +111,7 @@
     <data name="UploadQueueFull" xml:space="preserve">
         <value>ძალიან ბევრი ატვირთვა უკვე ელოდება წაკითხვას. დაელოდეთ ერთ-ერთის დასრულებას და ატვირთეთ ხელახლა.</value>
     </data>
-  <data name="RowsNotCarried" xml:space="preserve">
+    <data name="RowsNotCarried" xml:space="preserve">
     <value>პაკეტის შექმნისას ამ მონაცემთა ნაკრების სტრიქონები არ გადმოყვა, ამიტომ ნაკრებს სტრიქონები არ აქვს და ეგზემპლარის გაწვრთნა მასზე შეუძლებელია, სანამ ფაილი ხელახლა არ აიტვირთება.</value>
   </data>
 </root>

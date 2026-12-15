@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
-import type { EngineState, IntegrityReport, ModelGraph, PendingRow, SyncNodeStatus } from './types'
+import {useApi} from '../api/useApi'
+import type {EngineState, IntegrityReport, ModelGraph, PendingRow, SyncNodeStatus} from './types'
 
 export interface ApprovalDecision {
   kind: number
@@ -39,31 +39,31 @@ export const integrityApi = {
     useApi<ModelGraph>(`/api/EntityAnalysisModelDependencyGraph/${modelId}`),
   graphSvgPath: (modelId: number) => `/api/EntityAnalysisModelDependencyGraph/${modelId}/Svg`,
   pendingByKind: (kind: number) =>
-    useApi<PendingRow[]>('/api/EntityApproval/PendingByKind', { query: { kind } }),
+    useApi<PendingRow[]>('/api/EntityApproval/PendingByKind', {query: {kind}}),
   pending: (modelId: number) =>
-    useApi<PendingRow[]>('/api/EntityApproval/Pending', { query: { modelId } }),
+    useApi<PendingRow[]>('/api/EntityApproval/Pending', {query: {modelId}}),
   decide: (action: 'Approve' | 'Reject', body: ApprovalDecision) =>
-    useApi(`/api/EntityApproval/${action}`, { method: 'POST', body }),
+    useApi(`/api/EntityApproval/${action}`, {method: 'POST', body}),
   approveValues: (kind: number, entityId: number) =>
     useApi<ApproveValuesResult>('/api/EntityApproval/ApproveValues', {
       method: 'POST',
-      body: { kind, entityId },
+      body: {kind, entityId},
     }),
   approveOverrides: (overrideKey: string, overrideKeyValue?: string) =>
     useApi<ApproveValuesResult>('/api/EntityApproval/ApproveOverrides', {
       method: 'POST',
-      body: { overrideKey, ...(overrideKeyValue ? { overrideKeyValue } : {}) },
+      body: {overrideKey, ...(overrideKeyValue ? {overrideKeyValue} : {})},
     }),
   schedule: (modelId?: number) =>
     useApi<SyncSchedule>('/api/EntityAnalysisModelSynchronisationSchedule/ByCurrent', {
-      query: modelId === undefined ? undefined : { entityAnalysisModelId: modelId },
+      query: modelId === undefined ? undefined : {entityAnalysisModelId: modelId},
     }),
   setSchedule: (scheduleDate: string | null, modelId?: number) =>
     useApi<SyncSchedule>('/api/EntityAnalysisModelSynchronisationSchedule', {
       method: 'POST',
       body: {
-        ...(scheduleDate ? { ScheduleDate: scheduleDate } : {}),
-        ...(modelId === undefined ? {} : { EntityAnalysisModelId: modelId }),
+        ...(scheduleDate ? {ScheduleDate: scheduleDate} : {}),
+        ...(modelId === undefined ? {} : {EntityAnalysisModelId: modelId}),
       },
     }),
   nodeStatus: () =>

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
+import {describe, expect, it} from 'vitest'
 import {
   attachBoundary,
   hasErrorBoundary,
@@ -45,7 +45,7 @@ import {
   writeStep,
   writeTimer,
 } from '../moddleAccess'
-import { load } from './support'
+import {load} from './support'
 
 describe('moddle access', () => {
   it('reads what a designer drew in another editor', async () => {
@@ -88,7 +88,7 @@ describe('moddle access', () => {
     expect(xml).toContain('camunda:candidateGroups="Reviewer"')
     expect(xml).toContain('camunda:formKey="jube-case-form:5b7c1d0e-0000-4000-8000-000000000001"')
 
-    writeAttrs(loaded.services, review, { candidateGroups: null })
+    writeAttrs(loaded.services, review, {candidateGroups: null})
 
     expect(await loaded.xml()).not.toContain('candidateGroups')
   })
@@ -116,7 +116,7 @@ describe('moddle access', () => {
     expect(xml).toContain('<camunda:property name="jube.due" value="PT4H"')
     expect(xml).toContain('<camunda:properties>')
 
-    writeProperties(loaded.services, review, { 'jube.due': 'P1D', 'jube.differentPerson': null })
+    writeProperties(loaded.services, review, {'jube.due': 'P1D', 'jube.differentPerson': null})
 
     expect(readProperties(review)['jube.due']).toBe('P1D')
     expect(readProperties(review)['jube.differentPerson']).toBeUndefined()
@@ -141,7 +141,7 @@ describe('moddle access', () => {
       },
     }
 
-    writeProperties(services, loaded.element('review'), { 'jube.due': null })
+    writeProperties(services, loaded.element('review'), {'jube.due': null})
     writeInputs(services, loaded.element('close'), [])
 
     expect(calls).toEqual([])
@@ -165,11 +165,11 @@ describe('moddle access', () => {
 
     writeStep(loaded.services, task, 'jube.agent.Triage')
     writeInputs(loaded.services, task, [
-      { name: 'prompt', value: 'Review the alert & say VERDICT: OK.' },
+      {name: 'prompt', value: 'Review the alert & say VERDICT: OK.'},
     ])
 
     expect(readInputs(task)).toEqual([
-      { name: 'prompt', value: 'Review the alert & say VERDICT: OK.' },
+      {name: 'prompt', value: 'Review the alert & say VERDICT: OK.'},
     ])
     expect(await loaded.xml()).toContain(
       '<camunda:inputParameter name="prompt">Review the alert &amp; say VERDICT: OK.</camunda:inputParameter>',
@@ -257,9 +257,9 @@ describe('moddle access', () => {
 
   it('writes the process id, name and history through the process whatever the root is', async () => {
     const loaded = await load()
-    const root = { id: 'review-alert', businessObject: loaded.process }
+    const root = {id: 'review-alert', businessObject: loaded.process}
 
-    writeProcessProps(loaded.services, root, { name: 'Renamed', 'camunda:historyTimeToLive': '90' })
+    writeProcessProps(loaded.services, root, {name: 'Renamed', 'camunda:historyTimeToLive': '90'})
 
     const xml = await loaded.xml()
 
@@ -274,7 +274,7 @@ describe('moddle access', () => {
     const services = {
       ...loaded.services,
       elementFactory: {
-        createShape: (attributes: Record<string, unknown>) => ({ ...attributes, made: true }),
+        createShape: (attributes: Record<string, unknown>) => ({...attributes, made: true}),
       },
       modeling: {
         ...loaded.services.modeling,
@@ -282,7 +282,7 @@ describe('moddle access', () => {
       },
     }
 
-    attachBoundary(services, { ...task, x: 100, y: 50, width: 100, height: 80 }, 'error')
+    attachBoundary(services, {...task, x: 100, y: 50, width: 100, height: 80}, 'error')
 
     expect(created).toHaveLength(1)
 
@@ -297,9 +297,9 @@ describe('moddle access', () => {
       type: 'bpmn:BoundaryEvent',
       eventDefinitionType: 'bpmn:ErrorEventDefinition',
     })
-    expect(position).toEqual({ x: 124, y: 130 })
-    expect(host).toMatchObject({ id: 'close' })
-    expect(hints).toEqual({ attach: true })
+    expect(position).toEqual({x: 124, y: 130})
+    expect(host).toMatchObject({id: 'close'})
+    expect(hints).toEqual({attach: true})
 
     expect(hasErrorBoundary(task)).toBe(false)
     expect(
@@ -310,7 +310,7 @@ describe('moddle access', () => {
             id: 'b',
             businessObject: {
               $type: 'bpmn:BoundaryEvent',
-              eventDefinitions: [{ $type: 'bpmn:ErrorEventDefinition' }],
+              eventDefinitions: [{$type: 'bpmn:ErrorEventDefinition'}],
             },
           },
         ],
@@ -320,7 +320,7 @@ describe('moddle access', () => {
 
   it('reads, writes and removes properties on the process itself as camunda properties', async () => {
     const loaded = await load()
-    const root = { id: 'review-alert', businessObject: loaded.process }
+    const root = {id: 'review-alert', businessObject: loaded.process}
 
     expect(readProcessProperties(root)).toEqual({})
 
@@ -344,9 +344,9 @@ describe('moddle access', () => {
       'jube.startFormVariables': null,
     })
 
-    expect(readProcessProperties(root)).toEqual({ 'jube.startForm': 'b-guid' })
+    expect(readProcessProperties(root)).toEqual({'jube.startForm': 'b-guid'})
 
-    writeProcessProperties(loaded.services, root, { 'jube.startForm': null })
+    writeProcessProperties(loaded.services, root, {'jube.startForm': null})
 
     expect(readProcessProperties(root)).toEqual({})
     expect(await loaded.xml()).not.toContain('camunda:properties')
@@ -356,20 +356,20 @@ describe('moddle access', () => {
     const loaded = await load()
     const task = loaded.element('close')
 
-    writeInputs(loaded.services, task, [{ name: 'caseId', value: '', variable: 'caseId' }])
-    writeOutputs(loaded.services, task, [{ name: 'note', value: '', variable: 'close_result' }])
+    writeInputs(loaded.services, task, [{name: 'caseId', value: '', variable: 'caseId'}])
+    writeOutputs(loaded.services, task, [{name: 'note', value: '', variable: 'close_result'}])
 
-    expect(readInputs(task)).toEqual([{ name: 'caseId', value: '', variable: 'caseId' }])
-    expect(readOutputs(task)).toEqual([{ name: 'note', value: '', variable: 'close_result' }])
+    expect(readInputs(task)).toEqual([{name: 'caseId', value: '', variable: 'caseId'}])
+    expect(readOutputs(task)).toEqual([{name: 'note', value: '', variable: 'close_result'}])
 
-    writeInputs(loaded.services, task, [{ name: 'caseId', value: '7' }])
+    writeInputs(loaded.services, task, [{name: 'caseId', value: '7'}])
 
-    expect(readOutputs(task)).toEqual([{ name: 'note', value: '', variable: 'close_result' }])
+    expect(readOutputs(task)).toEqual([{name: 'note', value: '', variable: 'close_result'}])
 
     writeOutputs(loaded.services, task, [])
 
     expect(readOutputs(task)).toEqual([])
-    expect(readInputs(task)).toEqual([{ name: 'caseId', value: '7' }])
+    expect(readInputs(task)).toEqual([{name: 'caseId', value: '7'}])
 
     writeInputs(loaded.services, task, [])
 
@@ -379,7 +379,7 @@ describe('moddle access', () => {
 
   it('reads and writes the documentation of the whole process', async () => {
     const loaded = await load()
-    const root = { id: 'review-alert', businessObject: loaded.process }
+    const root = {id: 'review-alert', businessObject: loaded.process}
 
     expect(readProcessDocumentation(root)).toBe('')
 

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Service.Query.AskJoobyBenchmark.Probes.Models
 {
     public sealed record ThinkingTrialResult(bool Rejected, StreamedReply? Reply);

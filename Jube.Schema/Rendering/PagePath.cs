@@ -32,7 +32,8 @@ namespace Jube.Schema.Rendering
                 }
                 else
                 {
-                    builder.Append("-u").Append(((int)character).ToString("x4", System.Globalization.CultureInfo.InvariantCulture))
+                    builder.Append("-u")
+                        .Append(((int)character).ToString("x4", System.Globalization.CultureInfo.InvariantCulture))
                         .Append('-');
                 }
             }

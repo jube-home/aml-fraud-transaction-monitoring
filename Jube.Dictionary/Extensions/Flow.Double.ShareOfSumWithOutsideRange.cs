@@ -17,95 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchShareOfSumWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleShareOfSumWithOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleShareOfSumWithOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectShareOfSumWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleShareOfSumWithOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleShareOfSumWithOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakShareOfSumWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleShareOfSumWithOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleShareOfSumWithOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireShareOfSumWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleShareOfSumWithOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleShareOfSumWithOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureShareOfSumWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleShareOfSumWithOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleShareOfSumWithOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchShareOfSumWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().MatchShareOfSumWithOutsideRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectShareOfSumWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RejectShareOfSumWithOutsideRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakShareOfSumWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().BreakShareOfSumWithOutsideRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireShareOfSumWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RequireShareOfSumWithOutsideRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value's share of the value plus the other (a decline ratio is declined over declined plus approved) is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureShareOfSumWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().EnsureShareOfSumWithOutsideRange(other, lowerBound, upperBound);
             }

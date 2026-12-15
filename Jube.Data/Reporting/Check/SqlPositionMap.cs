@@ -17,7 +17,9 @@ using Jube.Data.Reporting.Check.Models;
 
 namespace Jube.Data.Reporting.Check
 {
-    internal sealed class SqlPositionMap(string original, string substituted,
+    internal sealed class SqlPositionMap(
+        string original,
+        string substituted,
         IReadOnlyList<SqlParameterReplacement> replacements)
     {
         private int[] byteToCharacter;

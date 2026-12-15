@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { useFormat } from '../composables/useFormat'
-import { directionFor } from '../i18n'
-import { exhaustiveApi } from './api'
-import { groupPrescriptions } from './model'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {useFormat} from '../composables/useFormat'
+import {directionFor} from '../i18n'
+import {exhaustiveApi} from './api'
+import {groupPrescriptions} from './model'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridColumn } from '../components/dataGridTypes'
+import type {GridColumn} from '../components/dataGridTypes'
 import ProblemAlert from '../components/ProblemAlert.vue'
 import ServerChart from '../components/ServerChart.vue'
 
 const props = defineProps<{ promotedId: number; version: string }>()
 
-const { t, locale } = useI18n()
-const { fixed } = useFormat()
+const {t, locale} = useI18n()
+const {fixed} = useFormat()
 const expandLabels = useGridExpandLabels()
 
 const direction = computed(() => directionFor(locale.value))
@@ -53,7 +53,7 @@ const numeric = (field: string, title: string): GridColumn => ({
 })
 
 const columns = computed<GridColumn[]>(() => [
-  { field: 'name', title: t('exhaustive.prescription.variable'), minWidth: 200 },
+  {field: 'name', title: t('exhaustive.prescription.variable'), minWidth: 200},
   numeric('variableMean', t('exhaustive.prescription.variableMean')),
   numeric('variableStandardDeviation', t('exhaustive.prescription.variableSd')),
   numeric('variableMinimum', t('exhaustive.prescription.variableMin')),

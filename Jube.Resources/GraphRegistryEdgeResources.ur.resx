@@ -94,19 +94,19 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
   </data>
-  <data name="ModelRequired" xml:space="preserve">
+    <data name="ModelRequired" xml:space="preserve">
     <value>ماڈل درکار ہے۔</value>
   </data>
-  <data name="ModelNotFound" xml:space="preserve">
+    <data name="ModelNotFound" xml:space="preserve">
     <value>ماڈل نہیں ملا۔</value>
   </data>
-  <data name="FieldNotOnModel" xml:space="preserve">
+    <data name="FieldNotOnModel" xml:space="preserve">
     <value>فیلڈ منتخب ماڈل کی فیلڈ نہیں ہے۔</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>پیش کردہ اکائیوں میں سے ایک منتخب کریں۔</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>{0} سے {1} تک کوئی مکمل عدد درج کریں۔</value>
   </data>
 </root>

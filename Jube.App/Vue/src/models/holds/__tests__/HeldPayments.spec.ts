@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../../cases/checklist/__tests__/support'
 import HeldPayments from '../HeldPayments.vue'
 
 vi.mock('../../../components/DataGrid.vue', async () => ({
@@ -33,10 +33,10 @@ describe('HeldPayments', () => {
       [
         'GET',
         /\/api\/PaymentHold\//,
-        () => ({ status: 200, body: { rows: [], nextCursor: 7, canRequest: false } }),
+        () => ({status: 200, body: {rows: [], nextCursor: 7, canRequest: false}}),
       ],
     ])
-    harness = await mountWith(HeldPayments, { modelId: 1 })
+    harness = await mountWith(HeldPayments, {modelId: 1})
     await harness.settle()
 
     expect(stub.calls[0]!.path).toContain('stateId=1&limit=100')

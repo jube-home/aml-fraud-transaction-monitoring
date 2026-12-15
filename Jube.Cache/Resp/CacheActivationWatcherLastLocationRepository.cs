@@ -38,8 +38,8 @@ namespace Jube.Cache.Resp
                         var respKey = RespKeyOf(tenantRegistryId, key, keyValue);
 
                         var previous = await resilientRespResilientRespDatabase.StringGetSetAsync(respKey,
-                            string.Create(CultureInfo.InvariantCulture,
-                                $"{latitude:R}|{longitude:R}|{seenAt.ToUnixTimeMilliSeconds()}"))
+                                string.Create(CultureInfo.InvariantCulture,
+                                    $"{latitude:R}|{longitude:R}|{seenAt.ToUnixTimeMilliSeconds()}"))
                             .ConfigureAwait(false);
 
                         await resilientRespResilientRespDatabase.KeyExpireAsync(respKey, Retention)

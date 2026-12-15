@@ -27,7 +27,8 @@ namespace Jube.Test.Service.Repository.BootSeeders
     public sealed class ProcessHookRepositoryExistsTests(DatabaseFixture fx)
     {
         [Fact]
-        public async Task ExistsByScopeIdEventKindIdModeIdDefinitionKeyAsyncMatchesOnlyTheSameTenantAndEveryPredicateAsync()
+        public async Task
+            ExistsByScopeIdEventKindIdModeIdDefinitionKeyAsyncMatchesOnlyTheSameTenantAndEveryPredicateAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -85,7 +86,7 @@ namespace Jube.Test.Service.Repository.BootSeeders
                 (await repository.ExistsByScopeIdEventKindIdModeIdDefinitionKeyAsync(4242, 3, 1, "zz-test-other"))
                     .Should().BeFalse();
                 (await new ProcessHookRepository(dbContext, other, DatabaseFixture.Prefix)
-                    .ExistsByScopeIdEventKindIdModeIdDefinitionKeyAsync(4242, 3, 1, "zz-test-hook"))
+                        .ExistsByScopeIdEventKindIdModeIdDefinitionKeyAsync(4242, 3, 1, "zz-test-hook"))
                     .Should().BeFalse();
 
                 await dbContext.ProcessHook.Where(w => w.Id == inserted.Id)

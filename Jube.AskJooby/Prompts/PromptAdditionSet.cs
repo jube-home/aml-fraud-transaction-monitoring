@@ -34,8 +34,11 @@ namespace Jube.AskJooby.Prompts
 
         public IReadOnlyList<string> For(string scope)
         {
-            return [.. Items.Where(item => string.Equals(item.Scope, scope, StringComparison.Ordinal))
-                .Select(item => item.Body)];
+            return
+            [
+                .. Items.Where(item => string.Equals(item.Scope, scope, StringComparison.Ordinal))
+                    .Select(item => item.Body)
+            ];
         }
 
         public string? HashFor(string scope)

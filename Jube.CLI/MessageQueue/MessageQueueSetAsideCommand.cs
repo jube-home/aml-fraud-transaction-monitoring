@@ -106,7 +106,7 @@ namespace Jube.CLI.MessageQueue
                 try
                 {
                     await writer.WriteAsync(name, owner, RespMessageQueueDeadLetterReason.SetAsideByOperator,
-                        [.. batch.Bodies.Select(body => (body, EntryGuid(body, entryGuid)))], null, token)
+                            [.. batch.Bodies.Select(body => (body, EntryGuid(body, entryGuid)))], null, token)
                         .ConfigureAwait(false);
                 }
                 catch

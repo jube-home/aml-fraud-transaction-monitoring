@@ -87,7 +87,7 @@
     <data name="ActivationRuleOverrideKeyMismatch" xml:space="preserve">
     <value>قاعدة التفعيل مرتبطة بمفتاح تجاوز مختلف.</value>
   </data>
-  <data name="RemovalAwaitingApproval" xml:space="preserve">
+    <data name="RemovalAwaitingApproval" xml:space="preserve">
     <value>هذا التجاوز قيد الإزالة والإزالة بانتظار الموافقة، لذا فهو ما زال سارياً. اطلب الموافقة على الإزالة، أو رفضها ثم سحبها، قبل إضافته مرة أخرى.</value>
   </data>
 </root>

@@ -138,7 +138,8 @@ namespace Jube.Data.Repository
             return dbContext.CaseEvent.Where(w => w.CaseId == caseId).MaxAsync(m => (int?)m.Id, token);
         }
 
-        public Task<List<CaseEvent>> GetByCaseIdOrderByIdDescAsync(int caseId, int take, CancellationToken token = default)
+        public Task<List<CaseEvent>> GetByCaseIdOrderByIdDescAsync(int caseId, int take,
+            CancellationToken token = default)
         {
             return dbContext.CaseEvent.Where(w => w.CaseId == caseId).OrderByDescending(o => o.Id).Take(take)
                 .ToListAsync(token);

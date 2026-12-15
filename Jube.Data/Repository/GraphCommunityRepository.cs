@@ -26,11 +26,13 @@ namespace Jube.Data.Repository
     {
         public Task<GraphCommunity> GetByIdAsync(long id, CancellationToken token = default)
         {
-            return dbContext.GraphCommunity.FirstOrDefaultAsync(c => c.TenantRegistryId == tenantRegistryId && c.Id == id
+            return dbContext.GraphCommunity.FirstOrDefaultAsync(c => c.TenantRegistryId == tenantRegistryId &&
+                                                                     c.Id == id
                                                                      && c.Deleted == 0, token);
         }
 
-        public Task<List<GraphCommunity>> GetOrderByConfirmedCountDescAsync(int limit, CancellationToken token = default)
+        public Task<List<GraphCommunity>> GetOrderByConfirmedCountDescAsync(int limit,
+            CancellationToken token = default)
         {
             return dbContext.GraphCommunity.Where(c => c.TenantRegistryId == tenantRegistryId && c.Deleted == 0)
                 .OrderByDescending(c => c.ConfirmedCount).ThenByDescending(c => c.Size).Take(limit).ToListAsync(token);

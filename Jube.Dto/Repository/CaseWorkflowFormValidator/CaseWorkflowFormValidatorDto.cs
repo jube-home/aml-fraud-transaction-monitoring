@@ -49,7 +49,8 @@ namespace Jube.Dto.Repository.CaseWorkflowFormValidator
         [Key(2)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Case Workflow Form Validator is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Case Workflow Form Validator is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(19)]
         public string? Description { get; set; }
@@ -100,7 +101,8 @@ namespace Jube.Dto.Repository.CaseWorkflowFormValidator
                      "@CaseId, @CaseKeyValue and @ followed by the name of any field of the Form. It runs read " +
                      "only, against the tenant's own rows, with a short timeout, and any failure counts as a " +
                      "failed validation. Authoring a SQL validator needs its own permission.")]
-        [FormField(Group = "Rule", Order = 40, Widget = "sql", Placeholder = "select count(*) > 0 from \"Case\" where \"Id\" = @CaseId")]
+        [FormField(Group = "Rule", Order = 40, Widget = "sql",
+            Placeholder = "select count(*) > 0 from \"Case\" where \"Id\" = @CaseId")]
         [VisibleWhen(nameof(KindId), 9)]
         [Key(8)]
         public string? Sql { get; set; }

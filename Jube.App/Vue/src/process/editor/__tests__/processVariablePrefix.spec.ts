@@ -11,19 +11,19 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { outcomeCondition, safeVariable, verdictCondition } from '../conditions'
-import { outcomeVariable, resultVariable, safeVariable as toolSafeVariable } from '../toolSteps'
+import {describe, expect, it} from 'vitest'
+import {outcomeCondition, safeVariable, verdictCondition} from '../conditions'
+import {outcomeVariable, resultVariable, safeVariable as toolSafeVariable} from '../toolSteps'
 import fixture from './processVariablePrefixFixture.json'
 
 describe('process variable prefix', () => {
-  it.each(fixture.cases)('sanitises $id the way the server does', ({ id, sanitised }) => {
+  it.each(fixture.cases)('sanitises $id the way the server does', ({id, sanitised}) => {
     expect(safeVariable(id)).toBe(sanitised)
     expect(toolSafeVariable(id)).toBe(sanitised)
   })
 
   it('builds every variable from the one sanitised prefix', () => {
-    for (const { id, sanitised } of fixture.cases) {
+    for (const {id, sanitised} of fixture.cases) {
       expect(outcomeVariable(id)).toBe(`${sanitised}_outcome`)
       expect(resultVariable(id)).toBe(`${sanitised}_result`)
       expect(outcomeCondition(id, 'ok')).toContain(`${sanitised}_outcome`)

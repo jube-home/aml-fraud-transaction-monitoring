@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { useQuery } from '@tanstack/vue-query'
-import { AlertTriangle, Settings } from 'lucide-vue-next'
-import { describeApiError } from '../api/problems'
-import { ApiError } from '../api/useApi'
-import { hasPermission, meQueryOptions } from '../auth/me'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {RouterLink, useRoute, useRouter} from 'vue-router'
+import {useQuery} from '@tanstack/vue-query'
+import {AlertTriangle, Settings} from 'lucide-vue-next'
+import {describeApiError} from '../api/problems'
+import {ApiError} from '../api/useApi'
+import {hasPermission, meQueryOptions} from '../auth/me'
 import ProblemAlert from '../components/ProblemAlert.vue'
-import { useDebounced } from '../composables/useDebounced'
-import { useFormat } from '../composables/useFormat'
-import { useToasts } from '../stores/toasts'
+import {useDebounced} from '../composables/useDebounced'
+import {useFormat} from '../composables/useFormat'
+import {useToasts} from '../stores/toasts'
 import {
   mergeGraphAddress,
   parseGraphAddress,
@@ -32,7 +32,7 @@ import {
   type GraphHops,
   type GraphView,
 } from './address'
-import { graphApi } from './api'
+import {graphApi} from './api'
 import GraphCanvas from './GraphCanvas.vue'
 import GraphExplode from './GraphExplode.vue'
 import GraphExplorerLayout from './GraphExplorerLayout.vue'
@@ -78,8 +78,8 @@ import {
   withAddress,
   type GraphState,
 } from './state'
-import type { GraphCombo, GraphLayoutId, GraphNode, GraphPattern, GraphWindow } from './types'
-import { useGraphQueries } from './useGraphQueries'
+import type {GraphCombo, GraphLayoutId, GraphNode, GraphPattern, GraphWindow} from './types'
+import {useGraphQueries} from './useGraphQueries'
 
 const authorPermission = 50
 
@@ -118,11 +118,11 @@ const emit = defineEmits<{
   openCommunity: [communityId: number]
 }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const route = useRoute()
 const router = useRouter()
 const toasts = useToasts()
-const { dateTime } = useFormat()
+const {dateTime} = useFormat()
 const me = useQuery(meQueryOptions)
 
 const address = computed<GraphAddress>(() => ({
@@ -173,7 +173,7 @@ watch(
       includeHubs.value = includeHubsByPolicy(registry.hubPolicyId)
     }
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 const state = computed<GraphState>(() => ({
@@ -186,10 +186,10 @@ const state = computed<GraphState>(() => ({
 
 function write(next: GraphState): void {
   const target = props.embedded
-    ? { ...next.address, registry: '', seedKey: '', seedValue: '' }
+    ? {...next.address, registry: '', seedKey: '', seedValue: ''}
     : next.address
 
-  void router.replace({ query: mergeGraphAddress(route.query, target) })
+  void router.replace({query: mergeGraphAddress(route.query, target)})
 }
 
 const result = computed(() => queries.render.data.value)
@@ -274,7 +274,7 @@ const errorKind = computed(() => {
 })
 
 const failedReasons = computed(() =>
-  describeApiError(queries.render.error.value, { failed: t('graph.explorer.failed') }),
+  describeApiError(queries.render.error.value, {failed: t('graph.explorer.failed')}),
 )
 
 const notNode = computed(() => graph.value !== undefined && graph.value.seed === null)
@@ -306,7 +306,7 @@ function pick(id: string | null): void {
   selectedEdge.value = null
   pathsPicking.value = false
   write(
-    withAddress(state.value, { selected: id, pathsTo: id === null ? null : address.value.pathsTo }),
+    withAddress(state.value, {selected: id, pathsTo: id === null ? null : address.value.pathsTo}),
   )
 }
 
@@ -329,7 +329,7 @@ function onView(view: GraphView): void {
     return
   }
 
-  write(flowing.value ? withAddress(leaveFlow(state.value), { view }) : setView(state.value, view))
+  write(flowing.value ? withAddress(leaveFlow(state.value), {view}) : setView(state.value, view))
 }
 
 function onHops(hops: GraphHops): void {
@@ -364,7 +364,7 @@ function onCursor(cursor: number | null): void {
 }
 
 function onExplodeCombo(target: GraphCombo): void {
-  write(withAddress(setExplode(state.value, true), { selected: String(target.viaNodeId) }))
+  write(withAddress(setExplode(state.value, true), {selected: String(target.viaNodeId)}))
 }
 
 function onPivot(target: { key: string; value: string }): void {
@@ -453,10 +453,10 @@ async function capture(): Promise<void> {
   try {
     const captured = await graphApi.capture({
       caseId: props.caseId,
-      render: { ...queries.renderRequest.value, anchors: queries.anchors.value },
+      render: {...queries.renderRequest.value, anchors: queries.anchors.value},
     })
 
-    toasts.success(t('graph.explorer.captured', { nodes: captured.nodes, edges: captured.edges }))
+    toasts.success(t('graph.explorer.captured', {nodes: captured.nodes, edges: captured.edges}))
   } catch (error) {
     toasts.apiError(error)
   } finally {
@@ -506,7 +506,7 @@ watch(
     </div>
 
     <div v-else-if="errorKind !== null && !graph" key="failed" class="flex flex-col gap-2">
-      <ProblemAlert :reasons="failedReasons" data-testid="graph-failed" />
+      <ProblemAlert :reasons="failedReasons" data-testid="graph-failed"/>
       <button
         type="button"
         class="btn btn-sm w-fit"
@@ -532,7 +532,7 @@ watch(
         class="btn btn-sm"
         data-testid="graph-configure"
       >
-        <Settings class="size-4" aria-hidden="true" />
+        <Settings class="size-4" aria-hidden="true"/>
         {{ t('graph.explorer.configure') }}
       </RouterLink>
     </div>
@@ -584,7 +584,7 @@ watch(
           class="alert alert-warning alert-soft text-sm"
           data-testid="graph-not-built"
         >
-          <AlertTriangle class="size-4" aria-hidden="true" />
+          <AlertTriangle class="size-4" aria-hidden="true"/>
           <span>{{ t('graph.explorer.notBuilt') }}</span>
         </div>
         <div
@@ -594,8 +594,8 @@ watch(
           class="alert alert-warning alert-soft text-sm"
           data-testid="graph-stale"
         >
-          <AlertTriangle class="size-4" aria-hidden="true" />
-          <span>{{ t('graph.explorer.stale', { when: dateTime(graph!.builtDate!) }) }}</span>
+          <AlertTriangle class="size-4" aria-hidden="true"/>
+          <span>{{ t('graph.explorer.stale', {when: dateTime(graph!.builtDate!)}) }}</span>
         </div>
 
         <p
@@ -605,7 +605,7 @@ watch(
           class="text-sm text-secondary"
           data-testid="graph-not-node"
         >
-          {{ t('graph.explorer.notNode', { key: seedKey, value: seedValue }) }}
+          {{ t('graph.explorer.notNode', {key: seedKey, value: seedValue}) }}
         </p>
 
         <p
@@ -616,8 +616,8 @@ watch(
         >
           {{
             graph.relevance
-              ? t('graph.explorer.overCapRelevance', { count: graph.overCap })
-              : t('graph.explorer.overCap', { count: graph.overCap })
+              ? t('graph.explorer.overCapRelevance', {count: graph.overCap})
+              : t('graph.explorer.overCap', {count: graph.overCap})
           }}
         </p>
       </template>
@@ -691,7 +691,7 @@ watch(
         />
       </template>
       <template #legend>
-        <GraphLegend :definitions="definitions" :keys="keys" :seed-key="graph?.seed?.key" />
+        <GraphLegend :definitions="definitions" :keys="keys" :seed-key="graph?.seed?.key"/>
       </template>
       <template #panel>
         <Teleport :to="inspectorHost" :disabled="inspectorHost === null">

@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import type { FormCondition, FormField, FormModel } from '../../formModel/types'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import type {FormCondition, FormField, FormModel} from '../../formModel/types'
 import SchemaForm from '../SchemaForm.vue'
 
 vi.mock('../../preferences/api', async (original) => ({
   ...(await original<typeof import('../../preferences/api')>()),
-  preferenceApi: { get: vi.fn().mockResolvedValue(null), put: vi.fn().mockResolvedValue({}) },
+  preferenceApi: {get: vi.fn().mockResolvedValue(null), put: vi.fn().mockResolvedValue({})},
 }))
 
 const when = (property: string, value: boolean): FormCondition => ({
@@ -49,9 +49,9 @@ const modelOf = (fields: FormField[]) =>
   ({
     area: 'Layout',
     endpoint: '/api/Layout',
-    keys: { id: 'id', naturalKey: 'name', parent: null },
+    keys: {id: 'id', naturalKey: 'name', parent: null},
     lockFields: [],
-    groups: [{ path: 'Body', label: 'Body', order: 10, widget: '' }],
+    groups: [{path: 'Body', label: 'Body', order: 10, widget: ''}],
     fields,
     listColumns: [],
     children: [],
@@ -66,7 +66,7 @@ afterEach(() => {
 })
 
 async function order(fields: FormField[], values: Record<string, unknown>, ids: string[]) {
-  harness = await mountWith(SchemaForm, { model: modelOf(fields), values, errors: {} })
+  harness = await mountWith(SchemaForm, {model: modelOf(fields), values, errors: {}})
 
   const nodes = ids.map((id) => harness!.byTestId(id)!)
 
@@ -88,14 +88,14 @@ describe('SchemaForm layout', () => {
   const ids = ['schema-field-searchKey', 'feature-offset']
 
   it('draws a feature declared before the other fields above them', async () => {
-    expect(await order(searching(15), { search: true, offset: false }, ids)).toEqual([
+    expect(await order(searching(15), {search: true, offset: false}, ids)).toEqual([
       'feature-offset',
       'schema-field-searchKey',
     ])
   })
 
   it('draws a feature declared after the other fields below them', async () => {
-    expect(await order(searching(30), { search: true, offset: false }, ids)).toEqual([
+    expect(await order(searching(30), {search: true, offset: false}, ids)).toEqual([
       'schema-field-searchKey',
       'feature-offset',
     ])
@@ -109,7 +109,7 @@ describe('SchemaForm layout', () => {
     ]
 
     expect(
-      await order(fields, { forever: false, online: false }, [
+      await order(fields, {forever: false, online: false}, [
         'schema-field-online',
         'schema-field-interval',
         'schema-field-forever',

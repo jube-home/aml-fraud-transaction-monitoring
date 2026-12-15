@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("How many cases of a case workflow carry each similarity component, kept in step with CaseSimilarityComponent by the similarity sweep. A fact many cases share weighs little when cases are compared; a rare one weighs a lot.")]
+    [TableComment(
+        "How many cases of a case workflow carry each similarity component, kept in step with CaseSimilarityComponent by the similarity sweep. A fact many cases share weighs little when cases are compared; a rare one weighs a lot.")]
     [PrimaryKeyConstraint("PK_CaseSimilarityComponentFrequency")]
-    [TableIndex("IX_CaseSimilarityComponentFrequency_Component", ["CaseWorkflowGuid", "KindId", "Component"], Unique = true)]
+    [TableIndex("IX_CaseSimilarityComponentFrequency_Component", ["CaseWorkflowGuid", "KindId", "Component"],
+        Unique = true)]
     public class CaseSimilarityComponentFrequency
     {
         [Column(Order = 1)]
@@ -44,7 +46,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("The kind of fact, as on CaseSimilarityComponent. Kind 0 with an empty component is the number of cases of the workflow that have a similarity vector.")]
+        [ColumnComment(
+            "The kind of fact, as on CaseSimilarityComponent. Kind 0 with an empty component is the number of cases of the workflow that have a similarity vector.")]
         [Key(2)]
         public short KindId { get; set; }
 

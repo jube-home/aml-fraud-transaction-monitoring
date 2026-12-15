@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import {afterEach, describe, expect, it, vi} from 'vitest'
 import {
   mountWith,
   stubApi,
@@ -19,13 +19,13 @@ import {
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
 import ProcessOfferPanel from '../ProcessOfferPanel.vue'
-import { kindStatus, kindWorkflow } from '../bindingApi'
+import {kindStatus, kindWorkflow} from '../bindingApi'
 
 const me = vi.fn()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: { queryKey: ['me-offer-panel-test'], queryFn: () => me() },
+  meQueryOptions: {queryKey: ['me-offer-panel-test'], queryFn: () => me()},
 }))
 
 let harness: Harness | undefined
@@ -95,15 +95,15 @@ async function mount(
   offers: object[],
   permissions: number[] = [85],
 ): Promise<Harness> {
-  me.mockResolvedValue({ userName: 'x', permissions, landlord: false })
+  me.mockResolvedValue({userName: 'x', permissions, landlord: false})
 
   const routes = [
     [
       'GET',
       /^\/api\/ProcessOffer\/ByEntityKindEntityGuid\//,
-      () => ({ status: 200, body: offers }),
+      () => ({status: 200, body: offers}),
     ],
-    ['GET', /^\/api\/ProcessDefinition$/, () => ({ status: 200, body: definitions })],
+    ['GET', /^\/api\/ProcessDefinition$/, () => ({status: 200, body: definitions})],
     [
       'PUT',
       /^\/api\/ProcessOffer$/,
@@ -123,11 +123,11 @@ async function mount(
 
   api = stubApi(routes)
 
-  return mountWith(ProcessOfferPanel, { kind, guid })
+  return mountWith(ProcessOfferPanel, {kind, guid})
 }
 
 const offers = [
-  { id: 2, definitionKey: 'escalate', definitionName: 'Escalate', sortOrder: 1 },
+  {id: 2, definitionKey: 'escalate', definitionName: 'Escalate', sortOrder: 1},
   {
     id: 1,
     definitionKey: 'request-information',
@@ -224,7 +224,7 @@ describe('ProcessOfferPanel', () => {
     expect(Array.from(picker.options).map((option) => option.value)).toEqual(['', 'escalate'])
 
     picker.value = 'escalate'
-    picker.dispatchEvent(new Event('change', { bubbles: true }))
+    picker.dispatchEvent(new Event('change', {bubbles: true}))
     await harness.settle()
 
     expect(names()).toEqual(['Request information', 'Escalate'])
@@ -252,7 +252,7 @@ describe('ProcessOfferPanel', () => {
 })
 
 function unloadBlocked(): boolean {
-  const event = new Event('beforeunload', { cancelable: true })
+  const event = new Event('beforeunload', {cancelable: true})
   window.dispatchEvent(event)
 
   return event.defaultPrevented

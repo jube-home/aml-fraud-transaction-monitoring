@@ -18,7 +18,9 @@ namespace Jube.Dto.Options
     public enum ErasureState
     {
         [Description("Pending approval")] Pending = 1,
-        [Description("Approved, waiting for the engine")] Approved = 2,
+
+        [Description("Approved, waiting for the engine")]
+        Approved = 2,
         [Description("Executed")] Executed = 3,
         [Description("Rejected")] Rejected = 4,
         [Description("Retracted")] Retracted = 5,

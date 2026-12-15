@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { describe, expect, it } from 'vitest'
-import { blockedReason, intervalKey, statusTone, unfinished, type LaunchState } from '../model'
+import {describe, expect, it} from 'vitest'
+import {blockedReason, intervalKey, statusTone, unfinished, type LaunchState} from '../model'
 
 const ready: LaunchState = {
   canTrigger: true,
@@ -58,14 +58,14 @@ describe('reprocessing model', () => {
     }
 
     expect(blockedReason(all)).toBe('reprocessing.blocked.permission')
-    expect(blockedReason({ ...all, canTrigger: true })).toBe('reprocessing.blocked.inactive')
-    expect(blockedReason({ ...all, canTrigger: true, active: true })).toBe(
+    expect(blockedReason({...all, canTrigger: true})).toBe('reprocessing.blocked.inactive')
+    expect(blockedReason({...all, canTrigger: true, active: true})).toBe(
       'reprocessing.blocked.dirty',
     )
-    expect(blockedReason({ ...ready, unfinished: true, pending: true })).toBe(
+    expect(blockedReason({...ready, unfinished: true, pending: true})).toBe(
       'reprocessing.blocked.unfinished',
     )
-    expect(blockedReason({ ...ready, pending: true })).toBe('reprocessing.blocked.pending')
+    expect(blockedReason({...ready, pending: true})).toBe('reprocessing.blocked.pending')
   })
 
   it('falls back to days for an unknown interval', () => {

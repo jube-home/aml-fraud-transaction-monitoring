@@ -140,7 +140,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.EntityApproval.FirstOrDefaultAsync(
                 w => w.Id == id && w.Deleted == 0
-                            && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue), token);
+                                && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue), token);
         }
 
         public Task<int> RetractAsync(EntityApprovalKind kind, int entityId, int version, string retractedBy,

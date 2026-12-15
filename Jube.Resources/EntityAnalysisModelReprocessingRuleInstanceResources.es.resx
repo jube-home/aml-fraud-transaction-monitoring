@@ -69,34 +69,34 @@
     <data name="AlreadyHasActiveInstance" xml:space="preserve">
     <value>Esta regla de reprocesamiento ya tiene una instancia de reprocesamiento sin completar.</value>
   </data>
-  <data name="RuleInactive" xml:space="preserve">
+    <data name="RuleInactive" xml:space="preserve">
     <value>La regla de reprocesamiento no está activa. Actívela y guárdela antes de solicitar una ejecución.</value>
   </data>
-  <data name="ModelInactive" xml:space="preserve">
+    <data name="ModelInactive" xml:space="preserve">
     <value>El modelo de esta regla de reprocesamiento no está activo.</value>
   </data>
-  <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
+    <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
     <value>Una ejecución de reprocesamiento de la regla '{0}' en este modelo no ha terminado. Solo puede haber una ejecución sin terminar por modelo a la vez.</value>
   </data>
-  <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
+    <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
     <value>Una ejecución de reprocesamiento de otra regla en este modelo no ha terminado. Solo puede haber una ejecución sin terminar por modelo a la vez.</value>
   </data>
-  <data name="FailureUnexpected" xml:space="preserve">
+    <data name="FailureUnexpected" xml:space="preserve">
     <value>La ejecución de reprocesamiento se detuvo por un error inesperado. Consulte el registro del motor.</value>
   </data>
-  <data name="FailureRuleNotLoaded" xml:space="preserve">
+    <data name="FailureRuleNotLoaded" xml:space="preserve">
     <value>No se pudo cargar la regla de reprocesamiento.</value>
   </data>
-  <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
+    <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
     <value>La regla de reprocesamiento está vacía o no se puede analizar.</value>
   </data>
-  <data name="FailureRuleNotCompiled" xml:space="preserve">
+    <data name="FailureRuleNotCompiled" xml:space="preserve">
     <value>La regla de reprocesamiento no compila.</value>
   </data>
-  <data name="FailureRuleHasNoMatch" xml:space="preserve">
+    <data name="FailureRuleHasNoMatch" xml:space="preserve">
     <value>La regla de reprocesamiento compilada no expone una función Match.</value>
   </data>
-  <data name="FailureIntervalNotValid" xml:space="preserve">
+    <data name="FailureIntervalNotValid" xml:space="preserve">
     <value>El intervalo de reprocesamiento no es válido.</value>
   </data>
 </root>

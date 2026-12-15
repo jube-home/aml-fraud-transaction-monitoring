@@ -39,19 +39,22 @@ namespace Jube.Data.Repository
             return from o in dbContext.CaseChecklistOverride
                 join c in dbContext.Case on o.CaseId equals c.Id
                 join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
-                where (w.Deleted == 0 || w.Deleted == null) && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                where (w.Deleted == 0 || w.Deleted == null) &&
+                      w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                 select o;
         }
 
-        public Task<CaseChecklistOverride> GetByCaseIdCaseWorkflowStatusGuidOpenOnlyAsync(int caseId, Guid caseWorkflowStatusGuid,
+        public Task<CaseChecklistOverride> GetByCaseIdCaseWorkflowStatusGuidOpenOnlyAsync(int caseId,
+            Guid caseWorkflowStatusGuid,
             CancellationToken token = default)
         {
             return Visible().Where(w => w.CaseId == caseId && w.CaseWorkflowStatusGuid == caseWorkflowStatusGuid
-                                                          && w.ConsumedDate == null)
+                                                           && w.ConsumedDate == null)
                 .FirstOrDefaultAsync(token);
         }
 
-        public Task<List<CaseChecklistOverride>> GetByCaseIdOrderByGrantedDateAsync(int caseId, CancellationToken token = default)
+        public Task<List<CaseChecklistOverride>> GetByCaseIdOrderByGrantedDateAsync(int caseId,
+            CancellationToken token = default)
         {
             return Visible().Where(w => w.CaseId == caseId).OrderBy(o => o.GrantedDate).ThenBy(o => o.Id)
                 .ToListAsync(token);
@@ -63,7 +66,7 @@ namespace Jube.Data.Repository
             var inTenant = await (from c in dbContext.Case
                 join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
                 where c.Id == model.CaseId && (w.Deleted == 0 || w.Deleted == null)
-                      && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                                           && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                 select c.Id).AnyAsync(token).ConfigureAwait(false);
 
             if (!inTenant)

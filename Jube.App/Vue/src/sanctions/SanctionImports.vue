@@ -12,25 +12,25 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
 import EmptyState from '../components/EmptyState.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
-import { useFormat } from '../composables/useFormat'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { directionFor } from '../i18n'
-import { importsRefetchInterval, sanctionsApi } from './api'
-import { importColumns } from './sanctionImportGrid'
+import {useFormat} from '../composables/useFormat'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {directionFor} from '../i18n'
+import {importsRefetchInterval, sanctionsApi} from './api'
+import {importColumns} from './sanctionImportGrid'
 
 const props = defineProps<{ sourceId: number }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const format = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
@@ -65,7 +65,7 @@ const columns = computed(() =>
       <span
         class="badge badge-primary badge-sm font-mono tabular-nums"
         data-testid="sanctions-imports-count"
-        >{{ rows.length }}</span
+      >{{ rows.length }}</span
       >
     </template>
 

@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { ref } from 'vue'
-import type { QueryClient } from '@tanstack/vue-query'
-import type { RouteLocationRaw, Router } from 'vue-router'
-import { ApiError } from '../api/useApi'
-import { meQueryOptions } from '../auth/me'
+import {ref} from 'vue'
+import type {QueryClient} from '@tanstack/vue-query'
+import type {RouteLocationRaw, Router} from 'vue-router'
+import {ApiError} from '../api/useApi'
+import {meQueryOptions} from '../auth/me'
 
 export const platformHeld = ref(false)
 
@@ -45,13 +45,13 @@ export async function heldDestination(
     const me = await client.fetchQuery(meQueryOptions)
 
     return me.landlord
-      ? { name: 'adminPlatformHold' }
-      : { name: 'maintenance', query: { redirect: address } }
+      ? {name: 'adminPlatformHold'}
+      : {name: 'maintenance', query: {redirect: address}}
   } catch (error) {
     if (error instanceof ApiError && error.kind === 'unauthorized')
-      return { name: 'login', query: { redirect: address } }
+      return {name: 'login', query: {redirect: address}}
 
-    return { name: 'maintenance', query: { redirect: address } }
+    return {name: 'maintenance', query: {redirect: address}}
   }
 }
 

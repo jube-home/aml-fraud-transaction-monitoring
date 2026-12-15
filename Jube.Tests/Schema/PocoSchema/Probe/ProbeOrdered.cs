@@ -22,7 +22,10 @@ namespace Jube.Test.Schema.PocoSchema.Probe
     [Table(Schema = ProbeDatabase.Schema, Name = "Probe")]
     public class ProbeOrdered
     {
-        [Column(Order = 8)] [PrimaryKey] [Identity] public int Id { get; set; }
+        [Column(Order = 8)]
+        [PrimaryKey]
+        [Identity]
+        public int Id { get; set; }
 
         [Column(Order = 7)] public string Name { get; set; }
 
@@ -36,6 +39,9 @@ namespace Jube.Test.Schema.PocoSchema.Probe
 
         [Column(Order = 2)] [NotNull] public short Flag { get; set; }
 
-        [Column(Order = 1)] [DataType(DataType.BinaryJson)] [Nullable] public string Payload { get; set; }
+        [Column(Order = 1)]
+        [DataType(DataType.BinaryJson)]
+        [Nullable]
+        public string Payload { get; set; }
     }
 }

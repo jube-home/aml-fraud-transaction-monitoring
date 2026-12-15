@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { onBeforeRouteUpdate, RouterLink, useRoute, useRouter } from 'vue-router'
-import { ArrowLeft } from 'lucide-vue-next'
-import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
+import {computed, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {onBeforeRouteUpdate, RouterLink, useRoute, useRouter} from 'vue-router'
+import {ArrowLeft} from 'lucide-vue-next'
+import {useQuery, useQueryClient} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
 import StorySpine from '../components/StorySpine.vue'
-import { useDirtyScope } from '../composables/useDirtyScope'
-import { useDiscardAsk } from '../composables/useDiscardAsk'
-import type { Beat } from '../story/model'
+import {useDirtyScope} from '../composables/useDirtyScope'
+import {useDiscardAsk} from '../composables/useDiscardAsk'
+import type {Beat} from '../story/model'
 import RecordWorkspace from './RecordWorkspace.vue'
 import TileWorkspace from './TileWorkspace.vue'
 import VisualisationDashboard from './VisualisationDashboard.vue'
 import VisualisationDirectory from './VisualisationDirectory.vue'
-import { dashboardApi } from './api'
-import { cardParameters, initialValues } from './state'
+import {dashboardApi} from './api'
+import {cardParameters, initialValues} from './state'
 import {
   editQueryKey,
   listedEntries,
@@ -39,9 +39,9 @@ import {
   type EditTarget,
 } from './url'
 
-const props = withDefaults(defineProps<{ guid?: string }>(), { guid: '' })
+const props = withDefaults(defineProps<{ guid?: string }>(), {guid: ''})
 
-const { t } = useI18n()
+const {t} = useI18n()
 const route = useRoute()
 const router = useRouter()
 const queryClient = useQueryClient()
@@ -90,8 +90,8 @@ const editedTile = computed(() =>
 const editedParameter = computed(() =>
   edit.value?.kind === 'parameter'
     ? definitions.data.value?.find(
-        (definition) => definition.id === (edit.value as { id: number }).id,
-      )
+      (definition) => definition.id === (edit.value as { id: number }).id,
+    )
     : undefined,
 )
 
@@ -104,7 +104,7 @@ const editBeat = computed<Beat | undefined>(() => {
 
   switch (target.kind) {
     case 'new':
-      return { id, title: t('visualisation.directory.setupTitle'), facts: [] }
+      return {id, title: t('visualisation.directory.setupTitle'), facts: []}
     case 'settings':
       return {
         id,
@@ -171,7 +171,7 @@ const beats = computed<Beat[]>(() => {
     id: 'directory',
     title: t('visualisation.directory.title'),
     facts:
-      listed === undefined ? [] : [{ text: t('visualisation.directory.count', { count: listed }) }],
+      listed === undefined ? [] : [{text: t('visualisation.directory.count', {count: listed})}],
   }
 
   if (props.guid === '') return editBeat.value ? [first, editBeat.value] : [first]
@@ -179,12 +179,12 @@ const beats = computed<Beat[]>(() => {
   const facts: Beat['facts'] = []
 
   if (tiles.data.value) {
-    facts.push({ text: t('visualisation.story.tiles', { count: tiles.data.value.length }) })
+    facts.push({text: t('visualisation.story.tiles', {count: tiles.data.value.length})})
   }
 
   if (definitions.data.value) {
     facts.push({
-      text: t('visualisation.story.parameters', { count: definitions.data.value.length }),
+      text: t('visualisation.story.parameters', {count: definitions.data.value.length}),
     })
   }
 
@@ -202,14 +202,14 @@ const beats = computed<Beat[]>(() => {
 function open(guid: string, inactive = false): void {
   void router.push({
     name: 'visualisationView',
-    params: { guid },
-    query: inactive ? withEdit({}, { kind: 'settings' }) : {},
+    params: {guid},
+    query: inactive ? withEdit({}, {kind: 'settings'}) : {},
   })
 }
 
 function reopen(index: number): void {
   if (index === 0) {
-    void router.push({ name: 'visualisation' })
+    void router.push({name: 'visualisation'})
 
     return
   }
@@ -220,29 +220,29 @@ function reopen(index: number): void {
 function begin(target: EditTarget): void {
   void router.push({
     name: props.guid === '' ? 'visualisation' : 'visualisationView',
-    params: props.guid === '' ? {} : { guid: props.guid },
+    params: props.guid === '' ? {} : {guid: props.guid},
     query: withEdit(route.query, target),
   })
 }
 
 function created(guid: string | undefined): void {
-  void queryClient.invalidateQueries({ queryKey: ['visualisation'] })
+  void queryClient.invalidateQueries({queryKey: ['visualisation']})
 
   if (guid === undefined) return close()
 
-  void router.push({ name: 'visualisationView', params: { guid } })
+  void router.push({name: 'visualisationView', params: {guid}})
 }
 
 function close(): void {
   void router.push({
     name: props.guid === '' ? 'visualisation' : 'visualisationView',
-    params: props.guid === '' ? {} : { guid: props.guid },
+    params: props.guid === '' ? {} : {guid: props.guid},
     query: withEdit(route.query, undefined),
   })
 }
 
 function tileSaved(): void {
-  void queryClient.invalidateQueries({ queryKey: ['visualisation'] })
+  void queryClient.invalidateQueries({queryKey: ['visualisation']})
   close()
 }
 
@@ -251,13 +251,13 @@ function remember(values: Record<string, string>): void {
 
   void router.push({
     name: 'visualisationView',
-    params: { guid: props.guid },
+    params: {guid: props.guid},
     query: withEdit(values, edit.value),
   })
 }
 
 watch(edit, (now, before) => {
-  if (before && !now) void queryClient.invalidateQueries({ queryKey: ['visualisation'] })
+  if (before && !now) void queryClient.invalidateQueries({queryKey: ['visualisation']})
 })
 
 onBeforeRouteUpdate(async (to, from) => {
@@ -271,7 +271,7 @@ onBeforeRouteUpdate(async (to, from) => {
   <StorySpine :beats="beats" @reopen="reopen">
     <template #default="{ index }">
       <div v-if="!edit" key="base" class="min-w-0">
-        <VisualisationDirectory v-if="guid === ''" key="directory" @edit="begin" @open="open" />
+        <VisualisationDirectory v-if="guid === ''" key="directory" @edit="begin" @open="open"/>
         <VisualisationDashboard
           v-else
           key="dashboard"
@@ -311,7 +311,7 @@ onBeforeRouteUpdate(async (to, from) => {
         class="btn btn-sm w-fit"
         data-testid="visualisation-back"
       >
-        <ArrowLeft aria-hidden="true" class="size-4 rtl:rotate-180" />
+        <ArrowLeft aria-hidden="true" class="size-4 rtl:rotate-180"/>
         {{ t('visualisation.directory.back') }}
       </RouterLink>
     </template>

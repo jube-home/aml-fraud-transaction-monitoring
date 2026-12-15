@@ -58,7 +58,8 @@ namespace Jube.Test.Audit.Ingestion.EntityAnalysisModelInvoke
 
             var stages = context.EntityAnalysisModelInstanceEntryPayload.ResponseTimePipeline.Entries
                 .Select(s => s.Stage).ToList();
-            var expected = new[] { "Parse", "CheckIntegrityAndUpsert", "Gateway", "WriteResponse", "BuildArchivePayload" };
+            var expected = new[]
+                { "Parse", "CheckIntegrityAndUpsert", "Gateway", "WriteResponse", "BuildArchivePayload" };
             stages.Where(w => expected.Contains(w)).Should().ContainInOrder(expected);
         }
 

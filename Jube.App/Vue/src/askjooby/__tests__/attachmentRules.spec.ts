@@ -11,20 +11,20 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { acceptedExtensions, kindOf, pastedFile, refusalOf } from '../attachmentRules'
+import {describe, expect, it} from 'vitest'
+import {acceptedExtensions, kindOf, pastedFile, refusalOf} from '../attachmentRules'
 
 const sized = (name: string, size: number): File => {
   const file = new File(['x'], name)
 
-  Object.defineProperty(file, 'size', { value: size })
+  Object.defineProperty(file, 'size', {value: size})
 
   return file
 }
 
 describe('attachmentRules', () => {
   it('knows the kind of every accepted extension', () => {
-    expect(acceptedExtensions.map((extension) => kindOf({ name: `a${extension}` }))).toEqual([
+    expect(acceptedExtensions.map((extension) => kindOf({name: `a${extension}`}))).toEqual([
       'Text',
       'Text',
       'Text',
@@ -37,7 +37,7 @@ describe('attachmentRules', () => {
       'Image',
       'Image',
     ])
-    expect(kindOf({ name: 'A.PNG' })).toBe('Image')
+    expect(kindOf({name: 'A.PNG'})).toBe('Image')
   })
 
   it('refuses other types and double extensions', () => {
@@ -57,10 +57,10 @@ describe('attachmentRules', () => {
   })
 
   it('names a pasted image by its type and keeps a pasted document name', () => {
-    expect(pastedFile(new File(['x'], 'image.png', { type: 'image/jpeg' }), 3)?.name).toBe(
+    expect(pastedFile(new File(['x'], 'image.png', {type: 'image/jpeg'}), 3)?.name).toBe(
       'pasted-3.jpg',
     )
-    expect(pastedFile(new File(['x'], 'r.pdf', { type: 'application/pdf' }), 1)?.name).toBe('r.pdf')
-    expect(pastedFile(new File(['x'], 'a.svg', { type: 'image/svg+xml' }), 1)).toBeUndefined()
+    expect(pastedFile(new File(['x'], 'r.pdf', {type: 'application/pdf'}), 1)?.name).toBe('r.pdf')
+    expect(pastedFile(new File(['x'], 'a.svg', {type: 'image/svg+xml'}), 1)).toBeUndefined()
   })
 })

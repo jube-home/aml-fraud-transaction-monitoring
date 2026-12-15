@@ -16,6 +16,15 @@ using System;
 namespace Jube.Test.Process
 {
     internal sealed record ProcessTaskWorld(
-        int TenantId, Guid FormGuid, int FormId, string CaseKeyValue, string Role, string PlainRole, string Worker,
-        string WorkerWithAuthority, string WorkerWithoutAuthority, string Outsider, int CaseId);
+        int TenantId,
+        Guid FormGuid,
+        int FormId,
+        string CaseKeyValue,
+        string Role,
+        string PlainRole,
+        string Worker,
+        string WorkerWithAuthority,
+        string WorkerWithoutAuthority,
+        string Outsider,
+        int CaseId);
 }

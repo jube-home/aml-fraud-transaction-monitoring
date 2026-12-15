@@ -52,7 +52,8 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
             var dto = new ModelDependencyInputsDto();
 
             foreach (var x in await new EntityAnalysisModelRequestXpathRepository(dbContext, tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false))
+                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                         .ConfigureAwait(false))
             {
                 dto.Add("RequestXPath", x.Id, x.Name, x.Active, x.Version);
             }
@@ -61,7 +62,8 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
                 .ConfigureAwait(false);
 
             foreach (var f in await new EntityAnalysisModelInlineFunctionRepository(dbContext, tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false))
+                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                         .ConfigureAwait(false))
             {
                 dto.Add("InlineFunction", f.Id, f.Name, f.Active, f.Version);
                 dto.Text("InlineFunction", f.Id, 1, f.FunctionScript, null);
@@ -108,7 +110,9 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
             }
 
             var ttlCounters = (await new EntityAnalysisModelTtlCounterRepository(dbContext, tenantRegistryId)
-                .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false)).ToList();
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false))
+                .ToList();
 
             foreach (var t in ttlCounters)
             {
@@ -166,7 +170,8 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
             }
 
             foreach (var s in await new EntityAnalysisModelSanctionRepository(dbContext, tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false))
+                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                         .ConfigureAwait(false))
             {
                 dto.Add("Sanction", s.Id, s.Name, s.Active, s.Version);
                 dto.Reference("Sanction", s.Id, "SanctionDataName", "Payload", s.MultipartStringDataName);
@@ -186,7 +191,8 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
             }
 
             foreach (var h in await new EntityAnalysisModelHttpAdaptationRepository(dbContext, tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false))
+                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                         .ConfigureAwait(false))
             {
                 dto.Add("HttpAdaptation", h.Id, h.Name, h.Active, h.Version);
             }
@@ -204,7 +210,8 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
             }
 
             foreach (var e in await new ExhaustiveSearchInstanceRepository(dbContext, tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false))
+                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                         .ConfigureAwait(false))
             {
                 dto.Add("ExhaustiveAdaptation", e.Id, e.Name, e.Active, e.Version);
             }
@@ -256,7 +263,8 @@ namespace Jube.Data.Query.GetModelDependencyInputsQuery
 
             foreach (var modelInlineScript in await new EntityAnalysisModelInlineScriptRepository(dbContext,
                              tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false))
+                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                         .ConfigureAwait(false))
             {
                 if (!modelInlineScript.EntityAnalysisInlineScriptId.HasValue)
                 {

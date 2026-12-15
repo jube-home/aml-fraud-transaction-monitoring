@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: present but zero length. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: present but zero length. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchIsEmpty()
             {
                 return value.Start().MatchIsEmpty();
             }
 
-            [Description("Begins a pipeline from the value. True when: present but zero length. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: present but zero length. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectIsEmpty()
             {
                 return value.Start().RejectIsEmpty();
             }
 
-            [Description("Begins a pipeline from the value. True when: present but zero length. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: present but zero length. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakIsEmpty()
             {
                 return value.Start().BreakIsEmpty();
             }
 
-            [Description("Begins a pipeline from the value. True when: present but zero length. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: present but zero length. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireIsEmpty()
             {
                 return value.Start().RequireIsEmpty();
             }
 
-            [Description("Begins a pipeline from the value. True when: present but zero length. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: present but zero length. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureIsEmpty()
             {
                 return value.Start().EnsureIsEmpty();

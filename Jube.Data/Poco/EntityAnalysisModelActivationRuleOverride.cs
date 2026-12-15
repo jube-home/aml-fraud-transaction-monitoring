@@ -20,11 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("An override of one named activation rule for one key value, suppressing or forcing it until DeleteExpiryDate. OverrideKind says which.")]
+    [TableComment(
+        "An override of one named activation rule for one key value, suppressing or forcing it until DeleteExpiryDate. OverrideKind says which.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelActivationRuleSuppression")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelActivationRuleSuppression_ImportId_Import", ["ImportId"], "Import", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelActivationRuleSuppression_ImportId_Import", ["ImportId"], "Import",
+        ["Id"])]
     [TableIndex("IX_EntityAnalysisModelActivationRuleOverride_ImportId", ["ImportId"])]
-    [TableIndex("IX_EntityAnalysisModelActivationRuleOverride_Key_Value_Model", ["OverrideKey", "OverrideKeyValue", "EntityAnalysisModelGuid", "EntityAnalysisModelActivationRuleName"])]
+    [TableIndex("IX_EntityAnalysisModelActivationRuleOverride_Key_Value_Model",
+        ["OverrideKey", "OverrideKeyValue", "EntityAnalysisModelGuid", "EntityAnalysisModelActivationRuleName"])]
     [TableIndex("IX_EntityAnalysisModelActivationRuleSuppression_EntityAnalysisM", ["EntityAnalysisModelGuid"])]
     [TableIndex("IX_EntityAnalysisModelActivationRuleSuppression_Guid", ["Guid"])]
     public class EntityAnalysisModelActivationRuleOverride
@@ -77,7 +80,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(7)]
         public byte? Deleted { get; set; }
 
@@ -124,7 +128,8 @@ namespace Jube.Data.Poco
         [Column(Order = 18)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Direction of the override. 0=Suppress, preventing the rule from activating; 1=Force, activating it regardless. Force is only available on a rule that opted into it.")]
+        [ColumnComment(
+            "Direction of the override. 0=Suppress, preventing the rule from activating; 1=Force, activating it regardless. Force is only available on a rule that opted into it.")]
         [Key(15)]
         public byte? OverrideKind { get; set; }
 

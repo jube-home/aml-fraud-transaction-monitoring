@@ -11,22 +11,22 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { computed, inject, provide, ref, watch, type InjectionKey } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useRoute, useRouter } from 'vue-router'
-import { meQueryOptions } from '../../auth/me'
-import { queryKeys } from '../../api/queryKeys'
-import { useCommands, useHotkey } from '../../hotkeys/useHotkey'
-import type { ProcessTask } from '../../process/taskApi'
-import { useToasts } from '../../stores/toasts'
-import { checklistKeys } from '../checklist/api'
-import { handleChecklistRefusal } from '../checklist/refusal'
-import { useFormat } from '../../composables/useFormat'
-import { diaryTypeKeys } from '../labels'
-import type { CaseRow } from '../types'
-import { caseActions, casePermissions } from './caseActions'
-import { caseActionHotkeys, hotkeyId, sameAction } from './caseActionKeys'
+import {computed, inject, provide, ref, watch, type InjectionKey} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {useRoute, useRouter} from 'vue-router'
+import {meQueryOptions} from '../../auth/me'
+import {queryKeys} from '../../api/queryKeys'
+import {useCommands, useHotkey} from '../../hotkeys/useHotkey'
+import type {ProcessTask} from '../../process/taskApi'
+import {useToasts} from '../../stores/toasts'
+import {checklistKeys} from '../checklist/api'
+import {handleChecklistRefusal} from '../checklist/refusal'
+import {useFormat} from '../../composables/useFormat'
+import {diaryTypeKeys} from '../labels'
+import type {CaseRow} from '../types'
+import {caseActions, casePermissions} from './caseActions'
+import {caseActionHotkeys, hotkeyId, sameAction} from './caseActionKeys'
 import {
   carriesCaseLink,
   caseLinkArgs,
@@ -50,12 +50,12 @@ import {
   noteGateRefusal,
   sentNotice,
 } from './decisionApi'
-import { journalHost } from '../journal/journalHost'
-import { timelineNotes } from './noteGroups'
-import { closedStatus, operationsApi } from './operationsApi'
-import { refusalText } from './refusalText'
-import type { CaseDetail } from './types'
-import { useCaseActionData } from './useCaseActionData'
+import {journalHost} from '../journal/journalHost'
+import {timelineNotes} from './noteGroups'
+import {closedStatus, operationsApi} from './operationsApi'
+import {refusalText} from './refusalText'
+import type {CaseDetail} from './types'
+import {useCaseActionData} from './useCaseActionData'
 
 export interface CaseActionsOptions {
   detail: () => CaseDetail | undefined
@@ -71,8 +71,8 @@ const caseActionsKey: InjectionKey<CaseActions> = Symbol('caseActions')
 const closeReasonIds = [1, 2, 3, 4, 5, 6, 7, 8]
 
 function createCaseActions(options: CaseActionsOptions) {
-  const { t } = useI18n()
-  const { dateTime } = useFormat()
+  const {t} = useI18n()
+  const {dateTime} = useFormat()
   const toasts = useToasts()
   const client = useQueryClient()
   const route = useRoute()
@@ -96,7 +96,7 @@ function createCaseActions(options: CaseActionsOptions) {
   const lockedOut = computed(() => heldByOther.value && open.value)
   const materialDisabled = computed(() => lockedOut.value && !permissions.value.mayTakeOver)
 
-  const data = useCaseActionData({ detail, permissions, open, mine, userName: options.userName })
+  const data = useCaseActionData({detail, permissions, open, mine, userName: options.userName})
 
   const panel = ref<CasePanel | null>(null)
   const noteTab = ref<'note' | 'findings'>('note')
@@ -134,11 +134,11 @@ function createCaseActions(options: CaseActionsOptions) {
   const overridesOpen = computed(() => panel.value === 'suppress' || panel.value === 'suppression')
 
   function materialHint(hint = ''): string {
-    return lockedOut.value ? t('caseDetail.decide.takeOver.heldHint', { user: holder.value }) : hint
+    return lockedOut.value ? t('caseDetail.decide.takeOver.heldHint', {user: holder.value}) : hint
   }
 
   function materialTip(tip: string): string {
-    return lockedOut.value ? t('caseDetail.decide.takeOver.heldTip', { user: holder.value }) : tip
+    return lockedOut.value ? t('caseDetail.decide.takeOver.heldTip', {user: holder.value}) : tip
   }
 
   let afterTakeOver: (() => void) | null = null
@@ -155,8 +155,8 @@ function createCaseActions(options: CaseActionsOptions) {
   })
 
   function refresh(): void {
-    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
-    void client.invalidateQueries({ queryKey: checklistKeys.all })
+    void client.invalidateQueries({queryKey: queryKeys.service('Case')})
+    void client.invalidateQueries({queryKey: checklistKeys.all})
   }
 
   function takenOver(): void {
@@ -171,7 +171,7 @@ function createCaseActions(options: CaseActionsOptions) {
   const link = computed(() => parseCaseLink(route.query))
 
   function stripLink(): void {
-    if (carriesCaseLink(route.query)) void router.replace({ query: strippedQuery(route.query) })
+    if (carriesCaseLink(route.query)) void router.replace({query: strippedQuery(route.query)})
   }
 
   function settled(query: { isPending: { value: boolean } }, enabled = true): boolean {
@@ -336,7 +336,7 @@ function createCaseActions(options: CaseActionsOptions) {
     onSuccess: (result) => {
       if (decisionPending(result)) {
         toasts.info(sentNotice(result, t))
-        void client.invalidateQueries({ queryKey: decisionKey(data.caseId.value) })
+        void client.invalidateQueries({queryKey: decisionKey(data.caseId.value)})
       } else {
         toasts.success(t('caseDetail.decide.saved'))
       }
@@ -396,15 +396,15 @@ function createCaseActions(options: CaseActionsOptions) {
   })
 
   function take(): void {
-    change.mutate({ locked: true, lockedUser: userName.value })
+    change.mutate({locked: true, lockedUser: userName.value})
   }
 
   function release(): void {
-    change.mutate({ locked: false, lockedUser: null })
+    change.mutate({locked: false, lockedUser: null})
   }
 
   function reopen(): void {
-    change.mutate({ closedStatusId: closedStatus.open })
+    change.mutate({closedStatusId: closedStatus.open})
   }
 
   function prefillClose(note: string): void {
@@ -444,7 +444,7 @@ function createCaseActions(options: CaseActionsOptions) {
       .map((note) => note.createdDate)
       .sort((a, b) => Date.parse(b) - Date.parse(a))[0]
 
-    return { count: timeline.length, last: latest ? dateTime(latest) : '' }
+    return {count: timeline.length, last: latest ? dateTime(latest) : ''}
   })
 
   const diaryState = computed(() => {
@@ -484,9 +484,9 @@ function createCaseActions(options: CaseActionsOptions) {
     closedBy:
       !open.value && detail.value?.closedUser
         ? t('caseDetail.tileState.closedBy', {
-            date: dateTime(detail.value.closedDate),
-            user: detail.value.closedUser,
-          })
+          date: dateTime(detail.value.closedDate),
+          user: detail.value.closedUser,
+        })
         : '',
     actionableCount: data.actionable.value.length,
     tasks: data.nextSteps.value,
@@ -616,7 +616,7 @@ function createCaseActions(options: CaseActionsOptions) {
         journalHost.loaded,
       ] as const,
     consumeLink,
-    { immediate: true },
+    {immediate: true},
   )
 
   watch(

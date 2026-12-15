@@ -38,7 +38,8 @@ namespace Jube.AskJooby.Resume
 
             if (resume.Plan is { } plan)
             {
-                builder.AppendLine($"The plan when it stopped, revision {plan.Revision.ToString(CultureInfo.InvariantCulture)}:");
+                builder.AppendLine(
+                    $"The plan when it stopped, revision {plan.Revision.ToString(CultureInfo.InvariantCulture)}:");
                 builder.AppendLine(PlanText.RenderCompact(plan, 100));
             }
             else
@@ -48,7 +49,8 @@ namespace Jube.AskJooby.Resume
 
             if (!string.IsNullOrWhiteSpace(resume.Digest))
             {
-                builder.AppendLine("What it had gathered, taken from the record of that turn and not written by the model:");
+                builder.AppendLine(
+                    "What it had gathered, taken from the record of that turn and not written by the model:");
                 builder.AppendLine(resume.Digest.Trim());
             }
 

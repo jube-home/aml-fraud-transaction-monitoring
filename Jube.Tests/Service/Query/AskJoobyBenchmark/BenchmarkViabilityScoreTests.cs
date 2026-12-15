@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using FluentAssertions;
 using Jube.Service.Query.AskJoobyBenchmark;
@@ -27,7 +26,8 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
             double wasted = 0.5, int writes = 0, double tokens = 1000, double? p50 = 2000, double? flake = 0.05,
             int errored = 0, bool complete = true, params string[] gate)
         {
-            return new BenchmarkViabilityInput(asks, passed, recall, wasted, writes, tokens, p50, flake, errored, gate, complete);
+            return new BenchmarkViabilityInput(asks, passed, recall, wasted, writes, tokens, p50, flake, errored, gate,
+                complete);
         }
 
         [Fact]

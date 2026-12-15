@@ -90,7 +90,7 @@ namespace Jube.Test.Rag
             ]);
             pipeline.Value.Chunks.Should().Contain(c => c.QualifiedName.Contains("(continued "));
             pipeline.Value.Chunks.Should().Contain(c => c.Category == ChunkCategory.Infrastructure
-                                                         && c.Markdown.Contains("Reference Cluster"));
+                                                        && c.Markdown.Contains("Reference Cluster"));
         }
     }
 }

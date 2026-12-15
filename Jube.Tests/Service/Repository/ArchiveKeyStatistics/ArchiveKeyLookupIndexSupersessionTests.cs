@@ -60,7 +60,8 @@ namespace Jube.Test.Service.Repository.ArchiveKeyStatistics
 
         private static GetArchiveKeyIndexStatisticsQueryDto Index(string name, string? predicate, bool valid = true)
         {
-            return new GetArchiveKeyIndexStatisticsQueryDto { IndexName = name, Predicate = predicate!, IsValid = valid };
+            return new GetArchiveKeyIndexStatisticsQueryDto
+                { IndexName = name, Predicate = predicate!, IsValid = valid };
         }
     }
 }

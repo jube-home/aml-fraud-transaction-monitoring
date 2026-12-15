@@ -20,7 +20,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("The number at a path, otherwise NaN.")]
         public static double JsonNumberAt(this string? @this,
-            [Description("The path, for example $.a.b.")] string? path)
+            [Description("The path, for example $.a.b.")]
+            string? path)
         {
             var node = StructuredDataSupport.Navigate(StructuredDataSupport.Parse(@this), path);
 

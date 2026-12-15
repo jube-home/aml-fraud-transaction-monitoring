@@ -226,6 +226,5 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             await vetoed.ApplyResponseElevationRangeAsync();
             vetoed.EntityAnalysisModelInstanceEntryPayload.ResponseElevationOutcomeId.Should().Be(0);
         }
-
     }
 }

@@ -106,7 +106,8 @@ namespace Jube.Service.Repository.UserNotification
 
             try
             {
-                var rows = await repository.GetByRecipientUserOrderByCreatedDateDescActiveOnlyAsync(userName, MaximumTake, token)
+                var rows = await repository
+                    .GetByRecipientUserOrderByCreatedDateDescActiveOnlyAsync(userName, MaximumTake, token)
                     .ConfigureAwait(false);
 
                 var caseIds = rows.Where(w => w.CaseId.HasValue).Select(s => s.CaseId!.Value).Distinct().ToList();

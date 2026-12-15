@@ -20,11 +20,15 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The receiver operating characteristic of the promoted model: the confusion matrix at each threshold.")]
+    [TableComment(
+        "The receiver operating characteristic of the promoted model: the confusion matrix at each threshold.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstancePromotedTrialInstanceRoc")]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstancePromotedTrialInstanceRoc_ImportId_Im", ["ImportId"], "Import", ["Id"])]
-    [ForeignKeyConstraint("FK_Truncated_ESIPTIR_ESITI", ["ExhaustiveSearchInstanceTrialInstanceId"], "ExhaustiveSearchInstanceTrialInstance", ["Id"])]
-    [TableIndex("IX_ExhaustiveSearchInstancePromotedTrialInstanceRoc_ExhaustiveS", ["ExhaustiveSearchInstanceTrialInstanceId"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstancePromotedTrialInstanceRoc_ImportId_Im", ["ImportId"], "Import",
+        ["Id"])]
+    [ForeignKeyConstraint("FK_Truncated_ESIPTIR_ESITI", ["ExhaustiveSearchInstanceTrialInstanceId"],
+        "ExhaustiveSearchInstanceTrialInstance", ["Id"])]
+    [TableIndex("IX_ExhaustiveSearchInstancePromotedTrialInstanceRoc_ExhaustiveS",
+        ["ExhaustiveSearchInstanceTrialInstanceId"])]
     [TableIndex("IX_ExhaustiveSearchInstancePromotedTrialInstanceRoc_ImportId", ["ImportId"])]
     public class ExhaustiveSearchInstancePromotedTrialInstanceRoc
     {
@@ -88,7 +92,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(9)]
         public byte? Deleted { get; set; }
 

@@ -143,7 +143,8 @@ namespace Jube.Service.Query.CaseTriage
 
                     if (state.Spent)
                     {
-                        log.Warn($"CaseTriageJob: the daily budget for case triage is spent for tenant {tenant.Value} ({state.Describe()}); no further recommendation is started this cycle.");
+                        log.Warn(
+                            $"CaseTriageJob: the daily budget for case triage is spent for tenant {tenant.Value} ({state.Describe()}); no further recommendation is started this cycle.");
 
                         break;
                     }
@@ -176,7 +177,8 @@ namespace Jube.Service.Query.CaseTriage
                 }
                 catch (OperationCanceledException) when (!token.IsCancellationRequested)
                 {
-                    log.Warn($"CaseTriageJob: the turn for case {candidate.CaseId} was cancelled before it answered; the cycle goes on to the next case.");
+                    log.Warn(
+                        $"CaseTriageJob: the turn for case {candidate.CaseId} was cancelled before it answered; the cycle goes on to the next case.");
 
                     attempts++;
                     budgetIsDue = true;
@@ -199,7 +201,8 @@ namespace Jube.Service.Query.CaseTriage
             return written;
         }
 
-        private async Task<TriageOutcome> TriageAsync(DbContext dbContext, CaseAgentRunRepository repository, string user,
+        private async Task<TriageOutcome> TriageAsync(DbContext dbContext, CaseAgentRunRepository repository,
+            string user,
             GetCaseNarrativeCandidatesQueryDto candidate, CancellationToken token)
         {
             var caseKey = await new ArchiveKeyFieldResolver(dbContext,
@@ -222,7 +225,8 @@ namespace Jube.Service.Query.CaseTriage
             {
                 if (log.IsDebugEnabled)
                 {
-                    log.Debug($"CaseTriageJob: case {candidate.CaseId} failed recently on these facts; stepped over until the back-off passes or the facts change.");
+                    log.Debug(
+                        $"CaseTriageJob: case {candidate.CaseId} failed recently on these facts; stepped over until the back-off passes or the facts change.");
                 }
 
                 return TriageOutcome.Skipped;
@@ -254,7 +258,8 @@ namespace Jube.Service.Query.CaseTriage
 
             if (answer is { Incomplete: true })
             {
-                log.Warn($"CaseTriageJob: a run of the turn for case {candidate.CaseId} failed, so nothing is recommended from it; the case is not tried again on these facts for a day unless they change.");
+                log.Warn(
+                    $"CaseTriageJob: a run of the turn for case {candidate.CaseId} failed, so nothing is recommended from it; the case is not tried again on these facts for a day unless they change.");
 
                 failures.RecordFailure(candidate.CaseId, hash);
 

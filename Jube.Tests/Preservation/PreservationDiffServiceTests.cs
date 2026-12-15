@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.IO;
 using System.Linq;
@@ -65,7 +64,8 @@ namespace Jube.Test.Preservation
             var service = await PreservationHarness.BuildServiceAsync(db, tenant.UserName);
             await using var stream = new MemoryStream(bytes);
 
-            return await service.ImportPreviewAsync([new PreservationImportFileDto { FileName = "x.jemp", Content = stream }],
+            return await service.ImportPreviewAsync(
+                [new PreservationImportFileDto { FileName = "x.jemp", Content = stream }],
                 password);
         }
 
@@ -102,7 +102,9 @@ namespace Jube.Test.Preservation
 
             diff.DiffKindId.Should().Be(PreservationDiffKind.SnapshotAgainstLive);
             diff.Right.Label.Should().Be("Live");
-            diff.Identical.Should().BeTrue(string.Join("; ", diff.Entries.Select(e => string.Join(" > ", e.Path) + " " + string.Join(",", e.Changes.Select(c => c.Property + ":" + c.Before + "->" + c.After)))));
+            diff.Identical.Should().BeTrue(string.Join("; ",
+                diff.Entries.Select(e => string.Join(" > ", e.Path) + " " + string.Join(",",
+                    e.Changes.Select(c => c.Property + ":" + c.Before + "->" + c.After)))));
         }
 
         [Fact]

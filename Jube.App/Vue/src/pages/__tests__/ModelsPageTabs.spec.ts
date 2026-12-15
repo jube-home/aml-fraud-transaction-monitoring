@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import ModelsPage from '../ModelsPage.vue'
 
 const me = vi.fn()
@@ -20,34 +20,34 @@ const push = vi.fn()
 let query: Record<string, string> = {}
 
 vi.mock('vue-router', () => ({
-  useRoute: () => ({ query }),
-  useRouter: () => ({ push, replace: vi.fn() }),
+  useRoute: () => ({query}),
+  useRouter: () => ({push, replace: vi.fn()}),
 }))
 
 vi.mock('../../auth/me', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../auth/me')>()),
-  meQueryOptions: { queryKey: ['me-models-tabs-test'], queryFn: () => me() },
+  meQueryOptions: {queryKey: ['me-models-tabs-test'], queryFn: () => me()},
 }))
 
 vi.mock('../../composables/useStoryPath', () => ({
-  useStoryPath: () => ({ start: undefined, generation: 0, remember: vi.fn() }),
+  useStoryPath: () => ({start: undefined, generation: 0, remember: vi.fn()}),
 }))
 
 const stub = vi.hoisted(() => (testid: string) => async () => {
-  const { defineComponent, h } = await import('vue')
+  const {defineComponent, h} = await import('vue')
 
-  return { default: defineComponent({ setup: () => () => h('div', { 'data-testid': testid }) }) }
+  return {default: defineComponent({setup: () => () => h('div', {'data-testid': testid})})}
 })
 
 vi.mock('../../models/ModelsWaitingPanel.vue', stub('waiting'))
 vi.mock('../../models/ModelStory.vue', stub('story'))
 vi.mock('../../overrides/OverridesTab.vue', stub('overrides'))
 vi.mock('../../overrides/useOverridesAwaiting', async () => {
-  const { ref } = await import('vue')
+  const {ref} = await import('vue')
 
   return {
     useOverridesAwaiting: () => ({
-      rows: ref([{ name: 'AccountId = A1' }, { name: 'AccountId = A1 / Velocity' }]),
+      rows: ref([{name: 'AccountId = A1'}, {name: 'AccountId = A1 / Velocity'}]),
     }),
   }
 })
@@ -66,7 +66,7 @@ const tabs = (): string[] =>
 
 describe('ModelsPage tabs', () => {
   it('keeps the waiting panel above the tabs and shows the models tab by default', async () => {
-    me.mockResolvedValue({ landlord: false, permissions: [2, 3, 44] })
+    me.mockResolvedValue({landlord: false, permissions: [2, 3, 44]})
     harness = await mountWith(ModelsPage, {})
 
     expect(tabs()).toHaveLength(2)
@@ -76,8 +76,8 @@ describe('ModelsPage tabs', () => {
   })
 
   it('shows the overrides tab, with the count awaiting, when asked for', async () => {
-    query = { tab: 'overrides' }
-    me.mockResolvedValue({ landlord: false, permissions: [2, 3, 44] })
+    query = {tab: 'overrides'}
+    me.mockResolvedValue({landlord: false, permissions: [2, 3, 44]})
     harness = await mountWith(ModelsPage, {})
 
     expect(harness.byTestId('overrides')).not.toBeNull()
@@ -86,7 +86,7 @@ describe('ModelsPage tabs', () => {
   })
 
   it('shows no tab strip to a person who may only work with overrides, and lands them on overrides', async () => {
-    me.mockResolvedValue({ landlord: false, permissions: [2] })
+    me.mockResolvedValue({landlord: false, permissions: [2]})
     harness = await mountWith(ModelsPage, {})
 
     expect(tabs()).toEqual([])
@@ -94,7 +94,7 @@ describe('ModelsPage tabs', () => {
   })
 
   it('shows no tab strip to a person who may not work with overrides', async () => {
-    me.mockResolvedValue({ landlord: false, permissions: [3] })
+    me.mockResolvedValue({landlord: false, permissions: [3]})
     harness = await mountWith(ModelsPage, {})
 
     expect(tabs()).toEqual([])

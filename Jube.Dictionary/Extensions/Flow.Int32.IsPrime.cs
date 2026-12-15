@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: a prime number. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a prime number. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchIsPrime()
             {
                 return value.Start().MatchIsPrime();
             }
 
-            [Description("Begins a pipeline from the value. True when: a prime number. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a prime number. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectIsPrime()
             {
                 return value.Start().RejectIsPrime();
             }
 
-            [Description("Begins a pipeline from the value. True when: a prime number. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a prime number. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakIsPrime()
             {
                 return value.Start().BreakIsPrime();
             }
 
-            [Description("Begins a pipeline from the value. True when: a prime number. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a prime number. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireIsPrime()
             {
                 return value.Start().RequireIsPrime();
             }
 
-            [Description("Begins a pipeline from the value. True when: a prime number. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a prime number. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureIsPrime()
             {
                 return value.Start().EnsureIsPrime();

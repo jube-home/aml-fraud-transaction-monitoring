@@ -166,12 +166,14 @@ namespace Jube.Parser
         {
             if (count >= MaximumVariables)
             {
-                return $"a rule may declare at most {MaximumVariables.ToString(CultureInfo.InvariantCulture)} variables.";
+                return
+                    $"a rule may declare at most {MaximumVariables.ToString(CultureInfo.InvariantCulture)} variables.";
             }
 
             if (name.Length > MaximumNameLength)
             {
-                return $"the variable name is longer than {MaximumNameLength.ToString(CultureInfo.InvariantCulture)} characters.";
+                return
+                    $"the variable name is longer than {MaximumNameLength.ToString(CultureInfo.InvariantCulture)} characters.";
             }
 
             if (SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None || reserved.Contains(name))

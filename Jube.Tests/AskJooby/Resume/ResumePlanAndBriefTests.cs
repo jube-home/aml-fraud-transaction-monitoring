@@ -62,7 +62,8 @@ namespace Jube.Test.AskJooby.Resume
         public void TheBriefCarriesTheVerbatimAskThePlanWithMarksAndTheDigest()
         {
             var brief = ResumeBrief.Build(
-                new ResumeContext(7, "Count the rows for tenant X", "WallClock", Plan(), "- RunSqlQuery(x) returned: 4"),
+                new ResumeContext(7, "Count the rows for tenant X", "WallClock", Plan(),
+                    "- RunSqlQuery(x) returned: 4"),
                 600);
 
             brief.Should().StartWith("[Turn anchor");

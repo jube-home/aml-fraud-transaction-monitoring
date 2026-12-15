@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Audit history for EntityAnalysisModelListValue. On update the superseded EntityAnalysisModelListValue row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelListValueId points back at the live row. See EntityAnalysisModelListValue for what the columns mean.")]
+    [TableComment(
+        "Audit history for EntityAnalysisModelListValue. On update the superseded EntityAnalysisModelListValue row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelListValueId points back at the live row. See EntityAnalysisModelListValue for what the columns mean.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelListValueVersion")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelListValueVersion_EntityAnalysisModelListV", ["EntityAnalysisModelListValueId"], "EntityAnalysisModelListValue", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelListValueVersion_EntityAnalysisModelListV",
+        ["EntityAnalysisModelListValueId"], "EntityAnalysisModelListValue", ["Id"])]
     public class EntityAnalysisModelListValueVersion
     {
         [Column(Order = 1)]
@@ -67,7 +69,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(6)]
         public byte? Deleted { get; set; }
 

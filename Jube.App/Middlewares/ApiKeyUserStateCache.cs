@@ -96,8 +96,8 @@ namespace Jube.App.Middlewares
                 return state;
             }
             catch (Exception ex) when (held && serveHeldStateWhenUnreachable
-                                       && PostgresErrorClassification.IsUnavailable(ex)
-                                       && !PostgresErrorClassification.IsConnectionAcquisitionTimeout(ex))
+                                            && PostgresErrorClassification.IsUnavailable(ex)
+                                            && !PostgresErrorClassification.IsConnectionAcquisitionTimeout(ex))
             {
                 Warn(ex, now);
                 entries[userName] = (known.State, now + seconds * time.TimestampFrequency, true);

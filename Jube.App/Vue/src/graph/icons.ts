@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { Component } from 'vue'
-import { CircleDot } from 'lucide-vue-next'
-import { lucideIcons } from './lucideIcons.generated'
-import type { GraphEdgeDefinition } from './types'
+import type {Component} from 'vue'
+import {CircleDot} from 'lucide-vue-next'
+import {lucideIcons} from './lucideIcons.generated'
+import type {GraphEdgeDefinition} from './types'
 
 const keyWords: [string[], string][] = [
   [['case'], 'briefcase'],

@@ -69,9 +69,7 @@ namespace Jube.Dto.Repository.Erasure
         [Key(10)]
         public int? CasePayloadsNulled { get; set; }
 
-        [Description("Who asked.")]
-        [Key(11)]
-        public string RequestedUser { get; set; } = string.Empty;
+        [Description("Who asked.")] [Key(11)] public string RequestedUser { get; set; } = string.Empty;
 
         [Description("UTC. When it was asked.")]
         [Key(12)]

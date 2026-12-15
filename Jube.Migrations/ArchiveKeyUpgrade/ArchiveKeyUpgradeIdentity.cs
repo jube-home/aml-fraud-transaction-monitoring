@@ -27,28 +27,28 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
         public static readonly string[] Statements = [UniqueIndexSql];
 
         private const string UniqueIndexSql = """
-            CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS "IX_ArchiveKey_Entry_Kind_Key"
-                ON "ArchiveKey" ("EntityAnalysisModelInstanceEntryGuid", "ProcessingTypeId", "Key")
-                WHERE "Deleted" = 0
-            """;
+                                              CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS "IX_ArchiveKey_Entry_Kind_Key"
+                                                  ON "ArchiveKey" ("EntityAnalysisModelInstanceEntryGuid", "ProcessingTypeId", "Key")
+                                                  WHERE "Deleted" = 0
+                                              """;
 
         private const string ReindexSql = "REINDEX INDEX CONCURRENTLY \"" + UniqueIndexName + "\"";
 
         private const string DedupeSql = """
-            UPDATE "ArchiveKey" k
-            SET "Deleted" = 1, "DeletedDate" = now() AT TIME ZONE 'UTC', "DeletedUser" = @user
-            WHERE k."Id" > @lo AND k."Id" <= @hi AND k."Deleted" = 0
-              AND EXISTS (SELECT 1 FROM "ArchiveKey" o
-                          WHERE o."EntityAnalysisModelInstanceEntryGuid" = k."EntityAnalysisModelInstanceEntryGuid"
-                            AND o."ProcessingTypeId" = k."ProcessingTypeId" AND o."Key" = k."Key"
-                            AND o."Deleted" = 0 AND o."Id" < k."Id")
-            """;
+                                         UPDATE "ArchiveKey" k
+                                         SET "Deleted" = 1, "DeletedDate" = now() AT TIME ZONE 'UTC', "DeletedUser" = @user
+                                         WHERE k."Id" > @lo AND k."Id" <= @hi AND k."Deleted" = 0
+                                           AND EXISTS (SELECT 1 FROM "ArchiveKey" o
+                                                       WHERE o."EntityAnalysisModelInstanceEntryGuid" = k."EntityAnalysisModelInstanceEntryGuid"
+                                                         AND o."ProcessingTypeId" = k."ProcessingTypeId" AND o."Key" = k."Key"
+                                                         AND o."Deleted" = 0 AND o."Id" < k."Id")
+                                         """;
 
         private const string IndexStateSql = """
-            SELECT i.indisvalid
-            FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
-            WHERE c.relname = @name AND c.relnamespace = current_schema()::regnamespace
-            """;
+                                             SELECT i.indisvalid
+                                             FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+                                             WHERE c.relname = @name AND c.relnamespace = current_schema()::regnamespace
+                                             """;
 
         public async Task RunAsync()
         {
@@ -122,8 +122,9 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
             params NpgsqlParameter[] parameters)
         {
             var bounds = await session.QueryAsync(
-                $"SELECT min(\"Id\"), max(\"Id\") FROM \"{table}\"",
-                r => (Min: r.IsDBNull(0) ? (long?)null : r.GetInt64(0), Max: r.IsDBNull(1) ? (long?)null : r.GetInt64(1)))
+                    $"SELECT min(\"Id\"), max(\"Id\") FROM \"{table}\"",
+                    r => (Min: r.IsDBNull(0) ? (long?)null : r.GetInt64(0),
+                        Max: r.IsDBNull(1) ? (long?)null : r.GetInt64(1)))
                 .ConfigureAwait(false);
 
             var (min, max) = bounds[0];

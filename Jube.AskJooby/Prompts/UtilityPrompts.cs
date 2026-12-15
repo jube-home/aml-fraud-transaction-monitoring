@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.AskJooby.Prompts
 {
     public static class UtilityPrompts

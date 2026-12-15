@@ -23,8 +23,12 @@ using log4net;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
-    public sealed class GraphArchiveKeyIndexJob(ConnectionStringSource connectionString, string? migrationConnectionString, ILog log,
-        int commandTimeoutSeconds = 3600, string indexName = GraphBuildJob.ArchiveKeyIndexName,
+    public sealed class GraphArchiveKeyIndexJob(
+        ConnectionStringSource connectionString,
+        string? migrationConnectionString,
+        ILog log,
+        int commandTimeoutSeconds = 3600,
+        string indexName = GraphBuildJob.ArchiveKeyIndexName,
         string tableName = "ArchiveKey")
     {
         public const long AdvisoryLock = 7304021;
@@ -34,7 +38,9 @@ namespace Jube.Service.Query.Graph.Jobs
         public async Task<GraphIndexResult> RunOnceAsync(CancellationToken token = default)
         {
             await using var dbContext = DataConnectionDbContext.GetNgpsqlDbContextDataConnection(
-                string.IsNullOrWhiteSpace(migrationConnectionString) ? (string)connectionString : migrationConnectionString);
+                string.IsNullOrWhiteSpace(migrationConnectionString)
+                    ? (string)connectionString
+                    : migrationConnectionString);
 
             var validity = new GetIndexValidByNameQuery(dbContext);
 

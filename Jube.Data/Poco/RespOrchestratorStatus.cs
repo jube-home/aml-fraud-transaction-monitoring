@@ -20,13 +20,16 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A sample of one store node as the leader saw it: its role, whether it answered, its generation, replication offset, lag behind the primary and primary link. Written by the leader only, one row per node per sample interval.")]
+    [TableComment(
+        "A sample of one store node as the leader saw it: its role, whether it answered, its generation, replication offset, lag behind the primary and primary link. Written by the leader only, one row per node per sample interval.")]
     [PrimaryKeyConstraint("PK_RespOrchestratorStatus")]
-    [TableIndex("IX_RespOrchestratorStatus_ClusterName_Trgm", ["(lower(\"ClusterName\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_RespOrchestratorStatus_ClusterName_Trgm", ["(lower(\"ClusterName\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_RespOrchestratorStatus_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_RespOrchestratorStatus_Instance", ["Instance"])]
     [TableIndex("IX_RespOrchestratorStatus_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"], Method = "gin")]
-    [TableIndex("IX_RespOrchestratorStatus_NodeEndpoint_Trgm", ["(lower(\"NodeEndpoint\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_RespOrchestratorStatus_NodeEndpoint_Trgm", ["(lower(\"NodeEndpoint\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_RespOrchestratorStatus_NodeKey_Trgm", ["(lower(\"NodeKey\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_RespOrchestratorStatus_RoleId", ["RoleId"])]
     public class RespOrchestratorStatus
@@ -86,7 +89,8 @@ namespace Jube.Data.Poco
         [Column(Order = 8)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Enumeration (RespOrchestratorNodeRole): 1 Primary, 2 Replica, 3 Unassigned, 4 Unreachable. The role of the node.")]
+        [ColumnComment(
+            "Enumeration (RespOrchestratorNodeRole): 1 Primary, 2 Replica, 3 Unassigned, 4 Unreachable. The role of the node.")]
         [Key(7)]
         public int? RoleId { get; set; }
 
@@ -114,14 +118,16 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("bigint")]
         [Nullable]
-        [ColumnComment("How far the node is behind the primary, primary offset less its own. Empty for the primary and for a node that cannot be measured.")]
+        [ColumnComment(
+            "How far the node is behind the primary, primary offset less its own. Empty for the primary and for a node that cannot be measured.")]
         [Key(11)]
         public long? LagBytes { get; set; }
 
         [Column(Order = 13)]
         [ColumnType("boolean")]
         [Nullable]
-        [ColumnComment("For a replica, true when it reports its link to the primary as up. Empty for a node that is not a replica.")]
+        [ColumnComment(
+            "For a replica, true when it reports its link to the primary as up. Empty for a node that is not a replica.")]
         [Key(12)]
         public bool? PrimaryLinkUp { get; set; }
     }

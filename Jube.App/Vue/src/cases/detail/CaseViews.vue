@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { useRoute, useRouter } from 'vue-router'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {useRoute, useRouter} from 'vue-router'
 import TemplateForm from '../../datasource/TemplateForm.vue'
 import CaseDetailsSection from './CaseDetailsSection.vue'
-import { useFormat } from '../../composables/useFormat'
-import { operationsApi } from './operationsApi'
-import type { CaseDetail } from './types'
+import {useFormat} from '../../composables/useFormat'
+import {operationsApi} from './operationsApi'
+import type {CaseDetail} from './types'
 
 const props = defineProps<{ detail: CaseDetail }>()
 
-const { t } = useI18n()
-const { number } = useFormat()
+const {t} = useI18n()
+const {number} = useFormat()
 const route = useRoute()
 const router = useRouter()
 
@@ -56,15 +56,15 @@ const rendered = useQuery({
 
 function choose(id: number): void {
   void router.replace({
-    query: { ...route.query, display: id === 0 ? undefined : String(id) },
+    query: {...route.query, display: id === 0 ? undefined : String(id)},
   })
 }
 
 const fieldCount = computed(() => props.detail.formattedPayload?.length ?? 0)
 
 const tabs = computed(() => [
-  { id: 0, name: t('caseDetail.views.payload') },
-  ...choices.value.map((choice) => ({ id: choice.id, name: choice.name ?? '' })),
+  {id: 0, name: t('caseDetail.views.payload')},
+  ...choices.value.map((choice) => ({id: choice.id, name: choice.name ?? ''})),
 ])
 </script>
 

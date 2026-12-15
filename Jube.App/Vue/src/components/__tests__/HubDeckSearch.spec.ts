@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import HubDeckHost from './HubDeckHost.vue'
 
 let harness: Harness | undefined
@@ -38,7 +38,7 @@ async function type(text: string): Promise<void> {
   const search = harness!.byTestId('hub-search') as HTMLInputElement
 
   search.value = text
-  search.dispatchEvent(new Event('input', { bubbles: true }))
+  search.dispatchEvent(new Event('input', {bubbles: true}))
   await harness!.settle()
 }
 
@@ -90,7 +90,7 @@ describe('HubDeck', () => {
     await type('zzz')
     harness
       .byTestId('hub-search')!
-      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      .dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))
     await harness.settle()
 
     expect(visible('alpha')).toBe(true)
@@ -104,14 +104,14 @@ describe('HubDeck', () => {
     harness
       .byTestId('hub-search')!
       .dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+        new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}),
       )
 
     expect(harness.mounted.emitted.open).toEqual([['beta']])
   })
 
   it('draws only its tiles, with no search box, when bare', async () => {
-    harness = await mountWith(HubDeckHost, { bare: true })
+    harness = await mountWith(HubDeckHost, {bare: true})
 
     expect(harness.byTestId('hub-search')).toBeNull()
     expect(harness.byTestId('hub-alpha')).not.toBeNull()

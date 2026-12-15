@@ -27,7 +27,7 @@ namespace Jube.Test.Validations
     public sealed class DefaultProvisionAreaValidatorTests
     {
         private static readonly IStringLocalizer localiser = new ResourceManagerStringLocalizerFactory(
-            Options.Create(new LocalizationOptions()), NullLoggerFactory.Instance)
+                Options.Create(new LocalizationOptions()), NullLoggerFactory.Instance)
             .Create(typeof(DefaultProvisionResources));
 
         private static readonly DefaultProvisionAreaValidator validator =

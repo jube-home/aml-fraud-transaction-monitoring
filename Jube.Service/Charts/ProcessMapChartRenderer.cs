@@ -55,7 +55,7 @@ namespace Jube.Service.Charts
             foreach (var edge in map.Edges)
             {
                 if (!byId.TryGetValue(edge.To, out var target) || target.KindId != (int)ProcessMapKind.Process
-                                                              || !byId.ContainsKey(edge.From))
+                                                               || !byId.ContainsKey(edge.From))
                 {
                     continue;
                 }

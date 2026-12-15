@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(DateTime value)
         {
-            [Description("Begins a pipeline from the value. True when: later than the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: later than the argument. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchAfter([Description("The other date.")] DateTime other)
             {
                 return value.Start().MatchAfter(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: later than the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: later than the argument. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectAfter([Description("The other date.")] DateTime other)
             {
                 return value.Start().RejectAfter(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: later than the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: later than the argument. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakAfter([Description("The other date.")] DateTime other)
             {
                 return value.Start().BreakAfter(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: later than the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: later than the argument. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireAfter([Description("The other date.")] DateTime other)
             {
                 return value.Start().RequireAfter(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: later than the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: later than the argument. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureAfter([Description("The other date.")] DateTime other)
             {
                 return value.Start().EnsureAfter(other);

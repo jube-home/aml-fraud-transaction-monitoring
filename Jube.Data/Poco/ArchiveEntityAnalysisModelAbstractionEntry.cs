@@ -20,10 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Abstraction rule matches recorded against one distinct search key value during the background search key calculation, which is what lets an abstraction be counted without replaying the archive.")]
+    [TableComment(
+        "Abstraction rule matches recorded against one distinct search key value during the background search key calculation, which is what lets an abstraction be counted without replaying the archive.")]
     [PrimaryKeyConstraint("PK_ArchiveEntityAnalysisModelAbstractionEntry")]
-    [ForeignKeyConstraint("FK_Truncated_EAMSKCE_EAMSKDVCI", ["EntityAnalysisModelSearchKeyDistinctValueCalculationInstanceId"], "EntityAnalysisModelSearchKeyDistinctValueCalculationInstance", ["Id"])]
-    [TableIndex("IX_ArchiveEntityAnalysisModelAbstractionEntry_CreatedDate_Searc", ["CreatedDate DESC", "SearchKey", "Value"])]
+    [ForeignKeyConstraint("FK_Truncated_EAMSKCE_EAMSKDVCI",
+        ["EntityAnalysisModelSearchKeyDistinctValueCalculationInstanceId"],
+        "EntityAnalysisModelSearchKeyDistinctValueCalculationInstance", ["Id"])]
+    [TableIndex("IX_ArchiveEntityAnalysisModelAbstractionEntry_CreatedDate_Searc",
+        ["CreatedDate DESC", "SearchKey", "Value"])]
     public class ArchiveEntityAnalysisModelAbstractionEntry
     {
         [Column(Order = 1)]
@@ -38,7 +42,8 @@ namespace Jube.Data.Poco
         [Column(Order = 2)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Whether this field is a search key, meaning values are indexed and cached for lookup by that key. Nullable smallint, not a boolean: 1 is a search key, 0 or NULL is not.")]
+        [ColumnComment(
+            "Whether this field is a search key, meaning values are indexed and cached for lookup by that key. Nullable smallint, not a boolean: 1 is a search key, 0 or NULL is not.")]
         [Key(1)]
         public string SearchKey { get; set; }
 

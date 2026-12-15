@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.BackgroundJobs.PlatformHold;
 using Jube.Data.Context;
 using Jube.Data.Poco;
@@ -42,7 +43,8 @@ namespace Jube.Service.Query.SanctionEntryImport
 
             var imports = new SanctionEntryImportRepository(dbContext);
 
-            await imports.UpdateStaleToFailedAsync(PlatformHoldStale.Cutoff(DateTime.UtcNow, StaleAfter), StaleError, token)
+            await imports
+                .UpdateStaleToFailedAsync(PlatformHoldStale.Cutoff(DateTime.UtcNow, StaleAfter), StaleError, token)
                 .ConfigureAwait(false);
 
             var claimed = await new GetNextSanctionEntryImportQuery(dbContext, claimedBy).ExecuteAsync(token)
@@ -193,7 +195,8 @@ namespace Jube.Service.Query.SanctionEntryImport
 
             if (log.IsInfoEnabled)
             {
-                log.Info($"SanctionEntryImportJob: import {import.Guid} of source {source.Id} read {result.TotalRows} row(s): {inserted} inserted, {revived} revived, {unchanged} unchanged, {removed.Count} removed, {result.RejectedRows} rejected, completed={result.Completed}.");
+                log.Info(
+                    $"SanctionEntryImportJob: import {import.Guid} of source {source.Id} read {result.TotalRows} row(s): {inserted} inserted, {revived} revived, {unchanged} unchanged, {removed.Count} removed, {result.RejectedRows} rejected, completed={result.Completed}.");
             }
         }
 

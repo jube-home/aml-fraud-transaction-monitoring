@@ -22,8 +22,8 @@ namespace Jube.Preservation
             return
             [
                 .. (wrapper.Payload?.ExhaustiveInstanceDatasetUploadFile ?? [])
-                    .Where(file => file.Content is { Length: > 0 })
-                    .Select(file => new ReadOnlyMemory<byte>(file.Content))
+                .Where(file => file.Content is { Length: > 0 })
+                .Select(file => new ReadOnlyMemory<byte>(file.Content))
             ];
         }
     }

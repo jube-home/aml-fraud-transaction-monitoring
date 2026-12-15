@@ -10,17 +10,17 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import type { RecordedGrid } from '../../test-support/recordingGrid'
-import type { InstanceRow } from '../model'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import type {RecordedGrid} from '../../test-support/recordingGrid'
+import type {InstanceRow} from '../model'
 import BacktestInstances from '../BacktestInstances.vue'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
 
 vi.mock('../../components/DataGrid.vue', async () => {
-  const { defineComponent, h } = await import('vue')
-  const { recordingGrid } = await import('../../test-support/recordingGrid')
+  const {defineComponent, h} = await import('vue')
+  const {recordingGrid} = await import('../../test-support/recordingGrid')
   const inner = recordingGrid(grids)
 
   return {
@@ -28,19 +28,19 @@ vi.mock('../../components/DataGrid.vue', async () => {
       props: ['columns', 'rows', 'rowKey', 'emptyText', 'label'],
       emits: ['action'],
       setup:
-        (props, { emit }) =>
-        () =>
-          h('div', { 'data-testid': 'wrapper' }, [
-            h(inner, props as never),
-            h('button', {
-              'data-testid': 'act-show',
-              onClick: () => emit('action', { id: 'show', row: props.rows[0] }),
-            }),
-            h('button', {
-              'data-testid': 'act-stop',
-              onClick: () => emit('action', { id: 'stop', row: props.rows[0] }),
-            }),
-          ]),
+        (props, {emit}) =>
+          () =>
+            h('div', {'data-testid': 'wrapper'}, [
+              h(inner, props as never),
+              h('button', {
+                'data-testid': 'act-show',
+                onClick: () => emit('action', {id: 'show', row: props.rows[0]}),
+              }),
+              h('button', {
+                'data-testid': 'act-stop',
+                onClick: () => emit('action', {id: 'stop', row: props.rows[0]}),
+              }),
+            ]),
     }),
   }
 })
@@ -66,7 +66,7 @@ function row(patch: Partial<InstanceRow> = {}): InstanceRow {
     createdUser: 'ada',
     startedDate: null,
     error: null,
-    request: { from: null, to: null } as InstanceRow['request'],
+    request: {from: null, to: null} as InstanceRow['request'],
     fired: 7,
     positives: 5,
     truePositives: 4,
@@ -86,7 +86,7 @@ const column = (field: string) => grids[0]!.columns.find((candidate) => candidat
 
 describe('BacktestInstances', () => {
   it('is a grid of the backtests of the rule, saying so when there are none', async () => {
-    harness = await mountWith(BacktestInstances, { rows: [] })
+    harness = await mountWith(BacktestInstances, {rows: []})
 
     expect(grids[0]!.label).toBe('Backtests of this rule')
     expect(harness.root.textContent).toContain('No backtests of this rule yet.')
@@ -101,13 +101,13 @@ describe('BacktestInstances', () => {
     ['Cancelled', 'neutral'],
     ['Strange', 'neutral'],
   ])('badges status %s with the %s tone', async (status, tone) => {
-    harness = await mountWith(BacktestInstances, { rows: [] })
+    harness = await mountWith(BacktestInstances, {rows: []})
 
-    expect(column('status').badge!(status)).toEqual({ label: status, tone })
+    expect(column('status').badge!(status)).toEqual({label: status, tone})
   })
 
   it('writes rates as percentages and counts with separators, blank when unknown', async () => {
-    harness = await mountWith(BacktestInstances, { rows: [] })
+    harness = await mountWith(BacktestInstances, {rows: []})
 
     expect(column('precision').format!(0.5714)).toBe('57.1%')
     expect(column('progress').format!(null)).toBe('')
@@ -116,7 +116,7 @@ describe('BacktestInstances', () => {
   })
 
   it('says whether the rule was edited since and what window was read', async () => {
-    harness = await mountWith(BacktestInstances, { rows: [] })
+    harness = await mountWith(BacktestInstances, {rows: []})
 
     expect(column('edited').format!(true)).toBe('Edited since')
     expect(column('edited').format!(false)).toBe('As submitted')
@@ -125,14 +125,14 @@ describe('BacktestInstances', () => {
   it('states the window each backtest read, whole archive, open ended or bounded', async () => {
     harness = await mountWith(BacktestInstances, {
       rows: [
-        row({ id: 1 }),
+        row({id: 1}),
         row({
           id: 2,
-          request: { from: '2026-01-01T00:00:00Z', to: null } as InstanceRow['request'],
+          request: {from: '2026-01-01T00:00:00Z', to: null} as InstanceRow['request'],
         }),
         row({
           id: 3,
-          request: { from: null, to: '2026-02-01T00:00:00Z' } as InstanceRow['request'],
+          request: {from: null, to: '2026-02-01T00:00:00Z'} as InstanceRow['request'],
         }),
       ],
     })
@@ -145,16 +145,16 @@ describe('BacktestInstances', () => {
   })
 
   it('offers show on every row and stop only on one that can be stopped', async () => {
-    harness = await mountWith(BacktestInstances, { rows: [row()] })
+    harness = await mountWith(BacktestInstances, {rows: [row()]})
 
     const actions = column('actions').actions!
 
     expect(actions(row()).map((action) => action.id)).toEqual(['show'])
-    expect(actions(row({ stoppable: true })).map((action) => action.id)).toEqual(['show', 'stop'])
+    expect(actions(row({stoppable: true})).map((action) => action.id)).toEqual(['show', 'stop'])
   })
 
   it('asks to show or stop the backtest whose action was pressed', async () => {
-    harness = await mountWith(BacktestInstances, { rows: [row({ id: 9 })] }, ['show', 'stop'])
+    harness = await mountWith(BacktestInstances, {rows: [row({id: 9})]}, ['show', 'stop'])
 
     harness.byTestId('act-show')!.click()
     harness.byTestId('act-stop')!.click()

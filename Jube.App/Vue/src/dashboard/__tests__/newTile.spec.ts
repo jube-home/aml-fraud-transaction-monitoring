@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { copyOfTile, nextPriority, starterTile, uniqueName } from '../newTile'
-import type { TileDefinition } from '../types'
+import {describe, expect, it} from 'vitest'
+import {copyOfTile, nextPriority, starterTile, uniqueName} from '../newTile'
+import type {TileDefinition} from '../types'
 
 const tile = (id: number, name: string, priority = id): TileDefinition => ({
   id,
@@ -64,7 +64,7 @@ describe('copyOfTile', () => {
         name: 'Totals',
         command: 'select 1',
         displayKindId: 2,
-        mapping: [{ role: 1 }],
+        mapping: [{role: 1}],
         columnStart: 3,
         rowStart: 3,
         columnSpan: 4,
@@ -80,7 +80,7 @@ describe('copyOfTile', () => {
       locked: false,
       command: 'select 1',
       displayKindId: 2,
-      mapping: [{ role: 1 }],
+      mapping: [{role: 1}],
       columnSpan: 4,
       columnStart: 0,
       rowStart: 0,

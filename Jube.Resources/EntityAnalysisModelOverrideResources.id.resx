@@ -69,7 +69,7 @@
     <data name="ForceOverridePermissionDenied" xml:space="preserve">
     <value>Anda tidak memiliki izin untuk menerapkan override Force.</value>
   </data>
-  <data name="RemovalAwaitingApproval" xml:space="preserve">
+    <data name="RemovalAwaitingApproval" xml:space="preserve">
     <value>Penimpaan ini sedang dihapus dan penghapusannya menunggu persetujuan, sehingga masih berlaku. Minta penghapusan disetujui, atau ditolak lalu ditarik kembali, sebelum menambahkannya lagi.</value>
   </data>
 </root>

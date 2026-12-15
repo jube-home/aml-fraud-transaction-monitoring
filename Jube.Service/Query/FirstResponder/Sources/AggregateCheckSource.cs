@@ -77,7 +77,7 @@ namespace Jube.Service.Query.FirstResponder.Sources
         {
             return
             [
-                ..from row in rows
+                .. from row in rows
                 let measures = Measures(row.Measures)
                 from check in binding.Checks
                 let value = check.Value(measures)

@@ -29,14 +29,16 @@ namespace Jube.Validations.Repository.FirstResponderInstance
         {
             RuleFor(p => p.WindowToDate)
                 .Must((model, to) => to is not null && model.WindowFromDate is not null
-                                                    && (to.Value - model.WindowFromDate.Value).TotalMinutes >= MinWindowMinutes)
+                                                    && (to.Value - model.WindowFromDate.Value).TotalMinutes >=
+                                                    MinWindowMinutes)
                 .WithMessage(_ => localiser[FirstResponderInstanceResources.WindowToBeforeFrom])
                 .WithErrorCode("WindowToDateGreaterThan");
 
             RuleFor(p => p.WindowToDate)
                 .Must((model, to) => to is null || model.WindowFromDate is null
                                                 || (to.Value - model.WindowFromDate.Value).TotalHours <= MaxWindowHours)
-                .WithMessage(_ => string.Format(localiser[FirstResponderInstanceResources.WindowMaxHours], MaxWindowHours))
+                .WithMessage(_ =>
+                    string.Format(localiser[FirstResponderInstanceResources.WindowMaxHours], MaxWindowHours))
                 .WithErrorCode("WindowMaximumHours");
 
             RuleFor(p => p.WindowToDate)
@@ -46,19 +48,23 @@ namespace Jube.Validations.Repository.FirstResponderInstance
 
             RuleFor(p => p.WindowFromDate)
                 .Must(from => from is null || from.Value >= DateTime.UtcNow.AddDays(-MaxWindowAgeDays))
-                .WithMessage(_ => string.Format(localiser[FirstResponderInstanceResources.WindowTooOld], MaxWindowAgeDays))
+                .WithMessage(_ =>
+                    string.Format(localiser[FirstResponderInstanceResources.WindowTooOld], MaxWindowAgeDays))
                 .WithErrorCode("WindowFromDateMaximumAge");
 
             RuleFor(p => p.ContrastToDate)
                 .Must((model, to) => to is not null && model.ContrastFromDate is not null
-                                                    && (to.Value - model.ContrastFromDate.Value).TotalMinutes >= MinWindowMinutes)
+                                                    && (to.Value - model.ContrastFromDate.Value).TotalMinutes >=
+                                                    MinWindowMinutes)
                 .WithMessage(_ => localiser[FirstResponderInstanceResources.ContrastToBeforeFrom])
                 .WithErrorCode("ContrastToDateGreaterThan");
 
             RuleFor(p => p.ContrastToDate)
                 .Must((model, to) => to is null || model.ContrastFromDate is null
-                                                || (to.Value - model.ContrastFromDate.Value).TotalHours <= MaxWindowHours)
-                .WithMessage(_ => string.Format(localiser[FirstResponderInstanceResources.ContrastMaxHours], MaxWindowHours))
+                                                || (to.Value - model.ContrastFromDate.Value).TotalHours <=
+                                                MaxWindowHours)
+                .WithMessage(_ =>
+                    string.Format(localiser[FirstResponderInstanceResources.ContrastMaxHours], MaxWindowHours))
                 .WithErrorCode("ContrastMaximumHours");
 
             RuleFor(p => p.ContrastToDate)

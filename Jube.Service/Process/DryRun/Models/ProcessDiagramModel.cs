@@ -19,5 +19,7 @@
 namespace Jube.Service.Process.DryRun.Models
 {
     public sealed record ProcessDiagramModel(
-        string ProcessKey, IReadOnlyList<ProcessDiagramNode> Nodes, IReadOnlyList<ProcessDiagramFlow> Flows);
+        string ProcessKey,
+        IReadOnlyList<ProcessDiagramNode> Nodes,
+        IReadOnlyList<ProcessDiagramFlow> Flows);
 }

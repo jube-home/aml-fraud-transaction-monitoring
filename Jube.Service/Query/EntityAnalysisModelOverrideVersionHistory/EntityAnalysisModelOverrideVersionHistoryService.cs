@@ -32,8 +32,10 @@ namespace Jube.Service.Query.EntityAnalysisModelOverrideVersionHistory
         EntityAnalysisModelOverrideVersionHistoryService, EntityAnalysisModelOverrideVersion>
     {
         private static readonly int[] permissions = [2];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelOverrideDto), typeof(EntityAnalysisModelOverrideVersion));
+            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelOverrideDto),
+                typeof(EntityAnalysisModelOverrideVersion));
 
         private readonly GetEntityVersionHistoryQuery<EntityAnalysisModelOverrideVersion> query;
         private readonly EntityAnalysisModelOverrideRepository parentRepository;
@@ -168,8 +170,9 @@ namespace Jube.Service.Query.EntityAnalysisModelOverrideVersionHistory
                      + "show, such as stored secrets, are left out.")]
         [ServiceOperation("EntityAnalysisModelOverrideListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Override whose versions are wanted, the Override itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Override whose versions are wanted, the Override itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

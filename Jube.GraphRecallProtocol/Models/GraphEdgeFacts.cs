@@ -10,23 +10,19 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.GraphRecallProtocol.Models
 {
     using MessagePack;
+
     [MessagePackObject]
     public sealed class GraphEdgeFacts
     {
-        [Key(0)]
-        public bool Exists { get; set; }
-        [Key(1)]
-        public int Count { get; set; }
-        [Key(2)]
-        public double AmountSum { get; set; }
-        [Key(3)]
-        public double FirstSeenDays { get; set; }
-        [Key(4)]
-        public double LastSeenDays { get; set; }
-        [Key(5)]
-        public string Kind { get; set; } = string.Empty;
+        [Key(0)] public bool Exists { get; set; }
+        [Key(1)] public int Count { get; set; }
+        [Key(2)] public double AmountSum { get; set; }
+        [Key(3)] public double FirstSeenDays { get; set; }
+        [Key(4)] public double LastSeenDays { get; set; }
+        [Key(5)] public string Kind { get; set; } = string.Empty;
     }
 }

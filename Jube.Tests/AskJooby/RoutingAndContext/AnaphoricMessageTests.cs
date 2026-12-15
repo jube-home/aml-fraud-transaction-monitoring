@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using FluentAssertions;
 using Jube.AskJooby.Routing;
 using Xunit;
@@ -43,7 +42,8 @@ namespace Jube.Test.AskJooby.RoutingAndContext
         [InlineData("Show me the open cases that fired overnight")]
         [InlineData("Build a logistic regression model from this dataset")]
         [InlineData("Explain which variables drive the fraud classifier")]
-        [InlineData("I would like a full description of how payment hold elements are archived so it can be reviewed by compliance")]
+        [InlineData(
+            "I would like a full description of how payment hold elements are archived so it can be reviewed by compliance")]
         public void AMessageThatCarriesItsOwnSubjectIsNotAnaphoric(string message)
         {
             AnaphoricMessage.IsAnaphoric(message).Should().BeFalse();

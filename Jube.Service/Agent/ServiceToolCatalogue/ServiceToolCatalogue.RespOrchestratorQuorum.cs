@@ -27,7 +27,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "quorum, observer roster and quorum, whether the primary was reachable, replica attachment, " +
                     "redundancy and largest replica lag, and the worst quorum state. Filter by quorumStateId (1 " +
                     "Healthy, 2 Degraded, 3 Lost), redundancyId or modeId; defaults to the last hour. Use it to see " +
-                    "whether a RESP failover is possible now and why quorum was lost.", RespOrchestratorQuorumService.RequiredPermissions,
+                    "whether a RESP failover is possible now and why quorum was lost.",
+                    RespOrchestratorQuorumService.RequiredPermissions,
                     RespOrchestratorQuorumService.RequiresLandlord));
         }
     }

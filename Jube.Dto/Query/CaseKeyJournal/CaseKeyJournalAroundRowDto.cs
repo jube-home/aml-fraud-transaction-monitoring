@@ -28,12 +28,15 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Description("The archive id of the transaction.")]
         [Key(0)]
         public long Id { get; set; }
+
         [Description("The transaction's reference date (UTC).")]
         [Key(1)]
         public DateTimeOffset? ReferenceDate { get; set; }
+
         [Description("The response elevation the transaction was given.")]
         [Key(2)]
         public double ResponseElevation { get; set; }
+
         [Description("How many activations the transaction raised that the caller may see.")]
         [Key(3)]
         public int ActivationCount { get; set; }

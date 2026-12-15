@@ -28,7 +28,9 @@ namespace Jube.Test.Code;
 [Trait("Category", "Unit")]
 public sealed class ClientAssetStoreTests : IDisposable
 {
-    private readonly string webRoot = Path.Combine(Path.GetTempPath(), "jube-client-assets-" + Guid.NewGuid().ToString("N"));
+    private readonly string webRoot =
+        Path.Combine(Path.GetTempPath(), "jube-client-assets-" + Guid.NewGuid().ToString("N"));
+
     private readonly FakeRespDatabase shared = new();
 
     public ClientAssetStoreTests()

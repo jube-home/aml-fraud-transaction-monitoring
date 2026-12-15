@@ -33,10 +33,13 @@ namespace Jube.Test.Schema.Recording
         {
             var unexpected = fx.Parsed.Failures
                 .Where(f => !knownUnparseable.ContainsKey((f.MigrationVersion, f.RecordedOrdinal)))
-                .Select(f => $"{f.MigrationVersion} {f.MigrationName}#{f.RecordedOrdinal}: {f.Message} :: {f.TextStart}")
+                .Select(f =>
+                    $"{f.MigrationVersion} {f.MigrationName}#{f.RecordedOrdinal}: {f.Message} :: {f.TextStart}")
                 .ToList();
 
-            unexpected.Should().BeEmpty("a statement the Postgres parser rejects must be classified in the known list with its reason");
+            unexpected.Should()
+                .BeEmpty(
+                    "a statement the Postgres parser rejects must be classified in the known list with its reason");
         }
 
         [Fact]

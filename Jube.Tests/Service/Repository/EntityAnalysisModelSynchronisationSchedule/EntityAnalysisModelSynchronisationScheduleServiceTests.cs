@@ -363,7 +363,7 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSynchronisationSchedul
             await act.Should().ThrowAsync<RateLimitedException>();
 
             (await dbContext.EntityAnalysisModelSynchronisationSchedule.CountAsync(w =>
-                w.TenantRegistryId == tenantRegistryId && w.CreatedDate >= DateTime.UtcNow.AddMinutes(-10)))
+                    w.TenantRegistryId == tenantRegistryId && w.CreatedDate >= DateTime.UtcNow.AddMinutes(-10)))
                 .Should().Be(existing + 2);
         }
 

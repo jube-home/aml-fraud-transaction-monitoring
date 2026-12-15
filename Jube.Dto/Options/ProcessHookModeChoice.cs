@@ -18,6 +18,8 @@ namespace Jube.Dto.Options
     public enum ProcessHookModeChoice
     {
         [Description("Starts a process")] Start = 1,
-        [Description("Sends a message to a waiting process")] Correlate = 2
+
+        [Description("Sends a message to a waiting process")]
+        Correlate = 2
     }
 }

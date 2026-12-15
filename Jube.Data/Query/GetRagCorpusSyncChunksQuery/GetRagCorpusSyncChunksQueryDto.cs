@@ -30,12 +30,9 @@ namespace Jube.Data.Query.GetRagCorpusSyncChunksQuery
 
         public int? EndLine { get; set; }
 
-
         public short? RoutingDomainId { get; set; }
 
-
         public string SourceRoute { get; set; }
-
 
         public string SourceHash { get; set; }
 

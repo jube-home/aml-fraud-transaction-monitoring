@@ -15,9 +15,11 @@ namespace Jube.Dictionary.Extensions
 {
     public static partial class Extensions
     {
-        [Description("Replaces the value being tested with the value divided by the argument; a zero divisor errors the pipeline.")]
+        [Description(
+            "Replaces the value being tested with the value divided by the argument; a zero divisor errors the pipeline.")]
         public static Flow<double> DividedBy(this Flow<double> flow,
-            [Description("The number to divide by.")] double divisor)
+            [Description("The number to divide by.")]
+            double divisor)
         {
             if (flow.IsDecided)
             {

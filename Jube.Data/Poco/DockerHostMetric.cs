@@ -20,11 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A sample of the Docker host as a whole: its version and capacity, how many containers are in each state, and how much disk the images, containers and volumes occupy.")]
+    [TableComment(
+        "A sample of the Docker host as a whole: its version and capacity, how many containers are in each state, and how much disk the images, containers and volumes occupy.")]
     [PrimaryKeyConstraint("PK_DockerHostMetric")]
     [TableIndex("IX_DockerHostMetric_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_DockerHostMetric_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"], Method = "gin")]
-    [TableIndex("IX_DockerHostMetric_OperatingSystem_Trgm", ["(lower(\"OperatingSystem\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_DockerHostMetric_OperatingSystem_Trgm", ["(lower(\"OperatingSystem\")) gin_trgm_ops"],
+        Method = "gin")]
     public class DockerHostMetric
     {
         [Column(Order = 1)]

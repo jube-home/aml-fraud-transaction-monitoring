@@ -40,7 +40,8 @@ namespace Jube.Dto.Repository.CaseSuppression
         [Key(3)]
         public string? CaseKeyValue { get; set; }
 
-        [Description("The override key: the name of the request XPath, flagged Enable Override, that the suppression matches on.")]
+        [Description(
+            "The override key: the name of the request XPath, flagged Enable Override, that the suppression matches on.")]
         [Key(4)]
         public string OverrideKey { get; set; } = string.Empty;
 
@@ -64,7 +65,8 @@ namespace Jube.Dto.Repository.CaseSuppression
         [Key(9)]
         public int StateId { get; set; }
 
-        [Description("What the request is now as an integer: 1 Pending, 2 Approved, 3 Rejected, 4 Retracted, 5 Expired, 6 Removed. Expired and Removed are resolved against the override rows. Read-only.")]
+        [Description(
+            "What the request is now as an integer: 1 Pending, 2 Approved, 3 Rejected, 4 Retracted, 5 Expired, 6 Removed. Expired and Removed are resolved against the override rows. Read-only.")]
         [Key(10)]
         public int StandingId { get; set; }
 
@@ -84,7 +86,8 @@ namespace Jube.Dto.Repository.CaseSuppression
         [Key(14)]
         public int ApprovalsRecorded { get; set; }
 
-        [Description("True when the caller can approve or reject this request now: holds the approval permission, is not the maker, has not already approved this version, and the request is pending. Read-only.")]
+        [Description(
+            "True when the caller can approve or reject this request now: holds the approval permission, is not the maker, has not already approved this version, and the request is pending. Read-only.")]
         [Key(15)]
         public bool CanDecide { get; set; }
 
@@ -92,7 +95,8 @@ namespace Jube.Dto.Repository.CaseSuppression
         [Key(16)]
         public bool CanRetract { get; set; }
 
-        [Description("True when the caller is the maker and can resubmit this rejected or retracted request. Read-only.")]
+        [Description(
+            "True when the caller is the maker and can resubmit this rejected or retracted request. Read-only.")]
         [Key(17)]
         public bool CanResubmit { get; set; }
 
@@ -132,19 +136,23 @@ namespace Jube.Dto.Repository.CaseSuppression
         [Key(26)]
         public DateTimeOffset? DecidedDate { get; set; }
 
-        [Description("True when the caller can approve this request now: the caller can decide it and the maker can still apply it. Reject stays open whenever CanDecide is true. Read-only.")]
+        [Description(
+            "True when the caller can approve this request now: the caller can decide it and the maker can still apply it. Reject stays open whenever CanDecide is true. Read-only.")]
         [Key(27)]
         public bool CanApprove { get; set; }
 
-        [Description("Why the caller cannot decide this request as an integer: 0 None, 1 NotPending, 2 Lapsed, 3 OwnRequest, 4 AlreadyApproved, 5 NoPermission. Read-only.")]
+        [Description(
+            "Why the caller cannot decide this request as an integer: 0 None, 1 NotPending, 2 Lapsed, 3 OwnRequest, 4 AlreadyApproved, 5 NoPermission. Read-only.")]
         [Key(28)]
         public int DecideBlockId { get; set; }
 
-        [Description("Why the maker could not apply this request now as an integer, only filled for a caller holding the approval permission on a pending request: 0 None, 1 MakerNotAUser, 2 MakerNotActive, 3 MakerInAnotherTenant, 4 MakerLacksPermission. Read-only.")]
+        [Description(
+            "Why the maker could not apply this request now as an integer, only filled for a caller holding the approval permission on a pending request: 0 None, 1 MakerNotAUser, 2 MakerNotActive, 3 MakerInAnotherTenant, 4 MakerLacksPermission. Read-only.")]
         [Key(29)]
         public int ApplyBlockId { get; set; }
 
-        [Description("The permission the maker lacks when ApplyBlockId is 4 (2 Read Write Suppression, 62 Apply Force Override), otherwise empty. Read-only.")]
+        [Description(
+            "The permission the maker lacks when ApplyBlockId is 4 (2 Read Write Suppression, 62 Apply Force Override), otherwise empty. Read-only.")]
         [Key(30)]
         public int? ApplyBlockPermissionId { get; set; }
     }

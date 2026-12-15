@@ -31,13 +31,16 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
             migration.Create.ForeignKey("FK_CaseReport_CaseId_Case_Id").FromTable("CaseReport").ForeignColumn("CaseId")
                 .ToTable("Case").PrimaryColumn("Id");
 
-            migration.Create.ForeignKey("FK_CaseReportApproval_CaseReportId_CaseReport_Id").FromTable("CaseReportApproval").ForeignColumn("CaseReportId")
+            migration.Create.ForeignKey("FK_CaseReportApproval_CaseReportId_CaseReport_Id")
+                .FromTable("CaseReportApproval").ForeignColumn("CaseReportId")
                 .ToTable("CaseReport").PrimaryColumn("Id");
 
-            migration.Create.ForeignKey("FK_CaseReportFeedback_CaseReportId_CaseReport_Id").FromTable("CaseReportFeedback").ForeignColumn("CaseReportId")
+            migration.Create.ForeignKey("FK_CaseReportFeedback_CaseReportId_CaseReport_Id")
+                .FromTable("CaseReportFeedback").ForeignColumn("CaseReportId")
                 .ToTable("CaseReport").PrimaryColumn("Id");
 
-            migration.Create.ForeignKey("FK_CaseReportVersion_CaseReportId_CaseReport_Id").FromTable("CaseReportVersion").ForeignColumn("CaseReportId")
+            migration.Create.ForeignKey("FK_CaseReportVersion_CaseReportId_CaseReport_Id")
+                .FromTable("CaseReportVersion").ForeignColumn("CaseReportId")
                 .ToTable("CaseReport").PrimaryColumn("Id");
         }
 
@@ -65,21 +68,32 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
 
             migration.Create.Index("IX_CaseReport_CaseId").OnTable("CaseReport").OnColumn("CaseId").Ascending();
 
-            migration.Create.Index("IX_CaseReport_Guid").OnTable("CaseReport").OnColumn("Guid").Ascending().WithOptions().Unique();
+            migration.Create.Index("IX_CaseReport_Guid").OnTable("CaseReport").OnColumn("Guid").Ascending()
+                .WithOptions().Unique();
 
-            migration.Create.Index("IX_CaseReport_State").OnTable("CaseReport").OnColumn("TenantRegistryId").Ascending().OnColumn("StateId").Ascending();
+            migration.Create.Index("IX_CaseReport_State").OnTable("CaseReport").OnColumn("TenantRegistryId").Ascending()
+                .OnColumn("StateId").Ascending();
 
-            SchemaComment.OnTable(migration, "CaseReport", "A regulatory report filed about a case. It exists only as part of a case. Visible only to holders of the File, Approve or View Case Reports permissions, so that the existence of a report is not disclosed to anyone who does not need to know.");
+            SchemaComment.OnTable(migration, "CaseReport",
+                "A regulatory report filed about a case. It exists only as part of a case. Visible only to holders of the File, Approve or View Case Reports permissions, so that the existence of a report is not disclosed to anyone who does not need to know.");
             SchemaComment.OnColumn(migration, "CaseReport", "TenantRegistryId", "The tenant the case belongs to.");
-            SchemaComment.OnColumn(migration, "CaseReport", "CaseId", "The case the report is about. Joins Case on Id.");
+            SchemaComment.OnColumn(migration, "CaseReport", "CaseId",
+                "The case the report is about. Joins Case on Id.");
             SchemaComment.OnColumn(migration, "CaseReport", "CaseKey", "The case key name, copied from the case.");
-            SchemaComment.OnColumn(migration, "CaseReport", "CaseKeyValue", "The case key value, copied from the case.");
-            SchemaComment.OnColumn(migration, "CaseReport", "ProfileName", "The profile used. Joins CaseReportProfile on Name.");
-            SchemaComment.OnColumn(migration, "CaseReport", "ProfileVersion", "The profile version the report was started with.");
-            SchemaComment.OnColumn(migration, "CaseReport", "ReportCode", "The FIU report type, for example a suspicious activity or suspicious transaction report code.");
-            SchemaComment.OnColumn(migration, "CaseReport", "StateId", "Enumeration (CaseReportState): 1 Draft, 2 Validated, 3 Pending approval, 4 Approved, 5 Submitted, 6 Acknowledged, 7 Rejected by the FIU, 8 Withdrawn.");
-            SchemaComment.OnColumn(migration, "CaseReport", "CurrentVersion", "The version of the report now in force. Versions are never edited once validated.");
-            SchemaComment.OnColumn(migration, "CaseReport", "FiuReference", "The reference the FIU gave on receipt, recorded by hand.");
+            SchemaComment.OnColumn(migration, "CaseReport", "CaseKeyValue",
+                "The case key value, copied from the case.");
+            SchemaComment.OnColumn(migration, "CaseReport", "ProfileName",
+                "The profile used. Joins CaseReportProfile on Name.");
+            SchemaComment.OnColumn(migration, "CaseReport", "ProfileVersion",
+                "The profile version the report was started with.");
+            SchemaComment.OnColumn(migration, "CaseReport", "ReportCode",
+                "The FIU report type, for example a suspicious activity or suspicious transaction report code.");
+            SchemaComment.OnColumn(migration, "CaseReport", "StateId",
+                "Enumeration (CaseReportState): 1 Draft, 2 Validated, 3 Pending approval, 4 Approved, 5 Submitted, 6 Acknowledged, 7 Rejected by the FIU, 8 Withdrawn.");
+            SchemaComment.OnColumn(migration, "CaseReport", "CurrentVersion",
+                "The version of the report now in force. Versions are never edited once validated.");
+            SchemaComment.OnColumn(migration, "CaseReport", "FiuReference",
+                "The reference the FIU gave on receipt, recorded by hand.");
             SchemaComment.OnColumn(migration, "CaseReport", "SubmittedUser", "Who recorded the report as submitted.");
             SchemaComment.OnColumn(migration, "CaseReport", "SubmittedDate", "UTC. When it was recorded as submitted.");
         }
@@ -95,12 +109,17 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
                 .WithColumn("CreatedUser").AsString().NotNullable()
                 .WithColumn("CreatedDate").AsDateTime().NotNullable();
 
-            migration.Create.Index("IX_CaseReportApproval_CaseReportId").OnTable("CaseReportApproval").OnColumn("CaseReportId").Ascending();
+            migration.Create.Index("IX_CaseReportApproval_CaseReportId").OnTable("CaseReportApproval")
+                .OnColumn("CaseReportId").Ascending();
 
-            SchemaComment.OnTable(migration, "CaseReportApproval", "The second person's decision on a report version: approved, or rejected with a note. Never the author.");
-            SchemaComment.OnColumn(migration, "CaseReportApproval", "CaseReportId", "The report the decision is about, matching CaseReport.Id.");
-            SchemaComment.OnColumn(migration, "CaseReportApproval", "ReportVersion", "The version of the report that was decided.");
-            SchemaComment.OnColumn(migration, "CaseReportApproval", "DecisionId", "Enumeration (CaseReportDecision): 1 Approved, 2 Rejected.");
+            SchemaComment.OnTable(migration, "CaseReportApproval",
+                "The second person's decision on a report version: approved, or rejected with a note. Never the author.");
+            SchemaComment.OnColumn(migration, "CaseReportApproval", "CaseReportId",
+                "The report the decision is about, matching CaseReport.Id.");
+            SchemaComment.OnColumn(migration, "CaseReportApproval", "ReportVersion",
+                "The version of the report that was decided.");
+            SchemaComment.OnColumn(migration, "CaseReportApproval", "DecisionId",
+                "Enumeration (CaseReportDecision): 1 Approved, 2 Rejected.");
             SchemaComment.OnColumn(migration, "CaseReportApproval", "Note", "The reason given with the decision.");
         }
 
@@ -117,16 +136,23 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
                 .WithColumn("RecordedUser").AsString().NotNullable()
                 .WithColumn("CreatedDate").AsDateTime().NotNullable();
 
-            migration.Create.Index("IX_CaseReportFeedback_CaseReportId").OnTable("CaseReportFeedback").OnColumn("CaseReportId").Ascending();
+            migration.Create.Index("IX_CaseReportFeedback_CaseReportId").OnTable("CaseReportFeedback")
+                .OnColumn("CaseReportId").Ascending();
 
-            SchemaComment.OnTable(migration, "CaseReportFeedback", "What the FIU said about a submitted report, recorded by hand: acknowledgement, rejection or a request for information.");
-            SchemaComment.OnColumn(migration, "CaseReportFeedback", "CaseReportId", "The report the feedback is about, matching CaseReport.Id.");
-            SchemaComment.OnColumn(migration, "CaseReportFeedback", "ReportVersion", "The version of the report the feedback is about.");
-            SchemaComment.OnColumn(migration, "CaseReportFeedback", "KindId", "Enumeration (CaseReportFeedbackKind): 1 Acknowledged, 2 Rejected, 3 Information requested.");
+            SchemaComment.OnTable(migration, "CaseReportFeedback",
+                "What the FIU said about a submitted report, recorded by hand: acknowledgement, rejection or a request for information.");
+            SchemaComment.OnColumn(migration, "CaseReportFeedback", "CaseReportId",
+                "The report the feedback is about, matching CaseReport.Id.");
+            SchemaComment.OnColumn(migration, "CaseReportFeedback", "ReportVersion",
+                "The version of the report the feedback is about.");
+            SchemaComment.OnColumn(migration, "CaseReportFeedback", "KindId",
+                "Enumeration (CaseReportFeedbackKind): 1 Acknowledged, 2 Rejected, 3 Information requested.");
             SchemaComment.OnColumn(migration, "CaseReportFeedback", "Message", "The FIU's message.");
-            SchemaComment.OnColumn(migration, "CaseReportFeedback", "FieldPath", "The field the FIU said was wrong, when it said.");
+            SchemaComment.OnColumn(migration, "CaseReportFeedback", "FieldPath",
+                "The field the FIU said was wrong, when it said.");
             SchemaComment.OnColumn(migration, "CaseReportFeedback", "ReceivedDate", "UTC. When the FIU responded.");
-            SchemaComment.OnColumn(migration, "CaseReportFeedback", "RecordedUser", "The user who recorded the feedback.");
+            SchemaComment.OnColumn(migration, "CaseReportFeedback", "RecordedUser",
+                "The user who recorded the feedback.");
         }
 
         private static void CreateCaseReportProfile(Migration migration)
@@ -144,15 +170,23 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
                 .WithColumn("CreatedDate").AsDateTime().NotNullable();
 
             migration.Create.Index("IX_CaseReportProfile_Version").OnTable("CaseReportProfile")
-                .OnColumn("TenantRegistryId").Ascending().OnColumn("Name").Ascending().OnColumn("Version").Ascending().WithOptions().Unique();
+                .OnColumn("TenantRegistryId").Ascending().OnColumn("Name").Ascending().OnColumn("Version").Ascending()
+                .WithOptions().Unique();
 
-            SchemaComment.OnTable(migration, "CaseReportProfile", "How a regulatory report is built for one FIU: the template, the schema or schemas the FIU issued, and the code lists. Append only: each import is a new version and the highest version is current. Built and validated by the Jube.RegulatoryReport engine.");
-            SchemaComment.OnColumn(migration, "CaseReportProfile", "TenantRegistryId", "The tenant the profile belongs to.");
-            SchemaComment.OnColumn(migration, "CaseReportProfile", "Name", "The profile name, for example the FIU and report type.");
-            SchemaComment.OnColumn(migration, "CaseReportProfile", "Version", "Starts at 1 and rises with each import; the highest is current.");
-            SchemaComment.OnColumn(migration, "CaseReportProfile", "TemplateXml", "The report template with its jr: directives.");
-            SchemaComment.OnColumn(migration, "CaseReportProfile", "SchemaDocumentsJson", "JSON object of file name to the XSD text the FIU issued.");
-            SchemaComment.OnColumn(migration, "CaseReportProfile", "CodeListsJson", "JSON object of code list name to its value mappings.");
+            SchemaComment.OnTable(migration, "CaseReportProfile",
+                "How a regulatory report is built for one FIU: the template, the schema or schemas the FIU issued, and the code lists. Append only: each import is a new version and the highest version is current. Built and validated by the Jube.RegulatoryReport engine.");
+            SchemaComment.OnColumn(migration, "CaseReportProfile", "TenantRegistryId",
+                "The tenant the profile belongs to.");
+            SchemaComment.OnColumn(migration, "CaseReportProfile", "Name",
+                "The profile name, for example the FIU and report type.");
+            SchemaComment.OnColumn(migration, "CaseReportProfile", "Version",
+                "Starts at 1 and rises with each import; the highest is current.");
+            SchemaComment.OnColumn(migration, "CaseReportProfile", "TemplateXml",
+                "The report template with its jr: directives.");
+            SchemaComment.OnColumn(migration, "CaseReportProfile", "SchemaDocumentsJson",
+                "JSON object of file name to the XSD text the FIU issued.");
+            SchemaComment.OnColumn(migration, "CaseReportProfile", "CodeListsJson",
+                "JSON object of code list name to its value mappings.");
         }
 
         private static void CreateCaseReportVersion(Migration migration)
@@ -172,14 +206,21 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
             migration.Create.Index("IX_CaseReportVersion_Version").OnTable("CaseReportVersion")
                 .OnColumn("CaseReportId").Ascending().OnColumn("Version").Ascending().WithOptions().Unique();
 
-            SchemaComment.OnTable(migration, "CaseReportVersion", "One version of a report, append only. Holds the exact data given to the report engine, the hash of the XML it produced and the result of its last validation.");
-            SchemaComment.OnColumn(migration, "CaseReportVersion", "CaseReportId", "The row this earlier state belongs to, matching CaseReport.Id.");
+            SchemaComment.OnTable(migration, "CaseReportVersion",
+                "One version of a report, append only. Holds the exact data given to the report engine, the hash of the XML it produced and the result of its last validation.");
+            SchemaComment.OnColumn(migration, "CaseReportVersion", "CaseReportId",
+                "The row this earlier state belongs to, matching CaseReport.Id.");
             SchemaComment.OnColumn(migration, "CaseReportVersion", "Version", "The version number, from 1.");
-            SchemaComment.OnColumn(migration, "CaseReportVersion", "SupersedesVersion", "The earlier version this one corrects, when it follows an FIU rejection.");
-            SchemaComment.OnColumn(migration, "CaseReportVersion", "DataJson", "JSON: the case facts, the narrative and the fields the analyst entered, as given to the engine.");
-            SchemaComment.OnColumn(migration, "CaseReportVersion", "Xml", "The generated report XML, once validated. Kept here and not as a case file, because a case file hangs off a case note or research and so would reveal the report to everyone who can read the case.");
-            SchemaComment.OnColumn(migration, "CaseReportVersion", "PayloadSha256", "SHA-256 of the generated XML, as stored and as downloaded.");
-            SchemaComment.OnColumn(migration, "CaseReportVersion", "IssuesJson", "JSON list of the issues the last validation found, with data and element paths.");
+            SchemaComment.OnColumn(migration, "CaseReportVersion", "SupersedesVersion",
+                "The earlier version this one corrects, when it follows an FIU rejection.");
+            SchemaComment.OnColumn(migration, "CaseReportVersion", "DataJson",
+                "JSON: the case facts, the narrative and the fields the analyst entered, as given to the engine.");
+            SchemaComment.OnColumn(migration, "CaseReportVersion", "Xml",
+                "The generated report XML, once validated. Kept here and not as a case file, because a case file hangs off a case note or research and so would reveal the report to everyone who can read the case.");
+            SchemaComment.OnColumn(migration, "CaseReportVersion", "PayloadSha256",
+                "SHA-256 of the generated XML, as stored and as downloaded.");
+            SchemaComment.OnColumn(migration, "CaseReportVersion", "IssuesJson",
+                "JSON list of the issues the last validation found, with data and element paths.");
         }
     }
 }

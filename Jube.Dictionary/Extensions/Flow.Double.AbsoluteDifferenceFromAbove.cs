@@ -17,85 +17,110 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the size of the gap between the value and the other is above the bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the size of the gap between the value and the other is above the bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchAbsoluteDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleAbsoluteDifferenceFromAbove(flow.Value, other, bound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleAbsoluteDifferenceFromAbove(flow.Value, other, bound));
             }
 
-            [Description("True when: the size of the gap between the value and the other is above the bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the size of the gap between the value and the other is above the bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectAbsoluteDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleAbsoluteDifferenceFromAbove(flow.Value, other, bound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleAbsoluteDifferenceFromAbove(flow.Value, other, bound));
             }
 
-            [Description("True when: the size of the gap between the value and the other is above the bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the size of the gap between the value and the other is above the bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakAbsoluteDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleAbsoluteDifferenceFromAbove(flow.Value, other, bound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleAbsoluteDifferenceFromAbove(flow.Value, other, bound));
             }
 
-            [Description("True when: the size of the gap between the value and the other is above the bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the size of the gap between the value and the other is above the bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireAbsoluteDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleAbsoluteDifferenceFromAbove(flow.Value, other, bound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleAbsoluteDifferenceFromAbove(flow.Value, other, bound));
             }
 
-            [Description("True when: the size of the gap between the value and the other is above the bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the size of the gap between the value and the other is above the bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureAbsoluteDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleAbsoluteDifferenceFromAbove(flow.Value, other, bound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleAbsoluteDifferenceFromAbove(flow.Value, other, bound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the size of the gap between the value and the other is above the bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the size of the gap between the value and the other is above the bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchAbsoluteDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().MatchAbsoluteDifferenceFromAbove(other, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the size of the gap between the value and the other is above the bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the size of the gap between the value and the other is above the bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectAbsoluteDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RejectAbsoluteDifferenceFromAbove(other, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the size of the gap between the value and the other is above the bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the size of the gap between the value and the other is above the bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakAbsoluteDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().BreakAbsoluteDifferenceFromAbove(other, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the size of the gap between the value and the other is above the bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the size of the gap between the value and the other is above the bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireAbsoluteDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RequireAbsoluteDifferenceFromAbove(other, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the size of the gap between the value and the other is above the bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the size of the gap between the value and the other is above the bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureAbsoluteDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().EnsureAbsoluteDifferenceFromAbove(other, bound);
             }

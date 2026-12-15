@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { RouterLink, useRoute } from 'vue-router'
-import { queryKeys } from '../api/queryKeys'
-import { ApiError } from '../api/useApi'
-import { refusalReasons } from '../approval/model'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {RouterLink, useRoute} from 'vue-router'
+import {queryKeys} from '../api/queryKeys'
+import {ApiError} from '../api/useApi'
+import {refusalReasons} from '../approval/model'
 import ApprovalDecisionCard from '../components/ApprovalDecisionCard.vue'
 import ApprovalPanel from '../components/ApprovalPanel.vue'
 import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
-import { fromLocalInput, isFuture, toLocalInput } from '../composables/localDateTime'
-import { useFormat } from '../composables/useFormat'
-import { useToasts } from '../stores/toasts'
-import { suppressionApi } from './api'
-import { suppressionApprovalSource } from './approvalSource'
+import {fromLocalInput, isFuture, toLocalInput} from '../composables/localDateTime'
+import {useFormat} from '../composables/useFormat'
+import {useToasts} from '../stores/toasts'
+import {suppressionApi} from './api'
+import {suppressionApprovalSource} from './approvalSource'
 import SuppressionCounts from './SuppressionCounts.vue'
 import SuppressionStanding from './SuppressionStanding.vue'
 import {
@@ -40,14 +40,14 @@ import {
   state,
   targetName,
 } from './state'
-import type { CaseSuppression, SuppressionTarget } from './types'
+import type {CaseSuppression, SuppressionTarget} from './types'
 
 const props = defineProps<{ id: number }>()
 
 const emit = defineEmits<{ leave: []; decided: []; dirty: [dirty: boolean] }>()
 
-const { t } = useI18n()
-const { dateTime } = useFormat()
+const {t} = useI18n()
+const {dateTime} = useFormat()
 const route = useRoute()
 const client = useQueryClient()
 const toasts = useToasts()
@@ -113,7 +113,7 @@ const source = computed(() =>
       expiryInvalid: t('suppression.confirm.expiryInvalid'),
       failed: t('suppression.failed'),
     },
-    () => ({ value: expiryDate.value?.toISOString() ?? null, valid: !expiryInvalid.value }),
+    () => ({value: expiryDate.value?.toISOString() ?? null, valid: !expiryInvalid.value}),
   ),
 )
 
@@ -143,7 +143,7 @@ const applyLine = computed(() => {
 
   if (!item || !item.canDecide) return ''
 
-  const values = { maker: isolate(item.createdUser) }
+  const values = {maker: isolate(item.createdUser)}
 
   switch (item.applyBlockId) {
     case applyBlock.makerNotAUser:
@@ -182,8 +182,8 @@ const decide = useMutation({
     emit('dirty', false)
     toasts.success(t(`approval.done.${variables.action}`))
     await Promise.all([
-      client.invalidateQueries({ queryKey: ['service'] }),
-      client.invalidateQueries({ queryKey: queryKeys.integrityPendingAll() }),
+      client.invalidateQueries({queryKey: ['service']}),
+      client.invalidateQueries({queryKey: queryKeys.integrityPendingAll()}),
     ])
     emit('decided')
   },
@@ -191,7 +191,7 @@ const decide = useMutation({
     if (error instanceof ApiError && error.kind === 'validation') {
       refusal.value = refusalReasons(
         error.body,
-        t('approval.refused', { action: variables.action }),
+        t('approval.refused', {action: variables.action}),
       )
 
       return
@@ -204,19 +204,19 @@ const decide = useMutation({
 function decideOn(action: 'approve' | 'reject' | 'values', note: string): void {
   if (action === 'values' || decide.isPending.value) return
 
-  decide.mutate({ action: action === 'approve' ? 'Approve' : 'Reject', note })
+  decide.mutate({action: action === 'approve' ? 'Approve' : 'Reject', note})
 }
 
 function changed(): void {
   resetDraft()
   emit('dirty', false)
-  void client.invalidateQueries({ queryKey: ['service'] })
+  void client.invalidateQueries({queryKey: ['service']})
 }
 
 function journalLink(caseId: number, archiveId: number) {
   return {
     path: `/cases/${caseId}`,
-    query: { ...route.query, section: 'journal', jt: String(archiveId) },
+    query: {...route.query, section: 'journal', jt: String(archiveId)},
   }
 }
 
@@ -281,7 +281,7 @@ function changeLine(item: SuppressionTarget): string {
               })
             }}
           </span>
-          <SuppressionStanding :standing="current.standingId" />
+          <SuppressionStanding :standing="current.standingId"/>
           <span class="font-mono text-xs">
             {{
               t('suppression.card.requestedBy', {
@@ -369,7 +369,7 @@ function changeLine(item: SuppressionTarget): string {
         </p>
       </fieldset>
 
-      <ApprovalPanel :source="source" @changed="changed()" />
+      <ApprovalPanel :source="source" @changed="changed()"/>
     </div>
   </div>
 </template>

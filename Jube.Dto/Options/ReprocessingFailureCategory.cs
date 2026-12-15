@@ -19,7 +19,9 @@ namespace Jube.Dto.Options
     {
         [Description("Unexpected error")] Unexpected = 1,
         [Description("Rule not loaded")] RuleNotLoaded = 2,
-        [Description("Rule empty or unparsed")] RuleEmptyOrUnparsed = 3,
+
+        [Description("Rule empty or unparsed")]
+        RuleEmptyOrUnparsed = 3,
         [Description("Rule not compiled")] RuleNotCompiled = 4,
         [Description("Rule has no Match")] RuleHasNoMatch = 5,
         [Description("Interval not valid")] IntervalNotValid = 6

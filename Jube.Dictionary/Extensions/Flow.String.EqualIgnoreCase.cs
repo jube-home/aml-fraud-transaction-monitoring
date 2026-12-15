@@ -18,7 +18,9 @@ namespace Jube.Dictionary.Extensions
         extension(Flow<string?> flow)
         {
             [Description("True when: equals the argument, ignoring case. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchEqualIgnoreCase([Description("The text the value is compared with.")] string? other)
+            public Flow<string?> MatchEqualIgnoreCase(
+                [Description("The text the value is compared with.")]
+                string? other)
             {
                 return flow.IsDecided
                     ? flow
@@ -26,7 +28,9 @@ namespace Jube.Dictionary.Extensions
             }
 
             [Description("True when: equals the argument, ignoring case. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectEqualIgnoreCase([Description("The text the value is compared with.")] string? other)
+            public Flow<string?> RejectEqualIgnoreCase(
+                [Description("The text the value is compared with.")]
+                string? other)
             {
                 return flow.IsDecided
                     ? flow
@@ -34,7 +38,9 @@ namespace Jube.Dictionary.Extensions
             }
 
             [Description("True when: equals the argument, ignoring case. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakEqualIgnoreCase([Description("The text the value is compared with.")] string? other)
+            public Flow<string?> BreakEqualIgnoreCase(
+                [Description("The text the value is compared with.")]
+                string? other)
             {
                 return flow.IsDecided
                     ? flow
@@ -42,7 +48,9 @@ namespace Jube.Dictionary.Extensions
             }
 
             [Description("True when: equals the argument, ignoring case. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireEqualIgnoreCase([Description("The text the value is compared with.")] string? other)
+            public Flow<string?> RequireEqualIgnoreCase(
+                [Description("The text the value is compared with.")]
+                string? other)
             {
                 return flow.IsDecided
                     ? flow
@@ -50,7 +58,9 @@ namespace Jube.Dictionary.Extensions
             }
 
             [Description("True when: equals the argument, ignoring case. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureEqualIgnoreCase([Description("The text the value is compared with.")] string? other)
+            public Flow<string?> EnsureEqualIgnoreCase(
+                [Description("The text the value is compared with.")]
+                string? other)
             {
                 return flow.IsDecided
                     ? flow
@@ -60,32 +70,47 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: equals the argument, ignoring case. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchEqualIgnoreCase([Description("The text the value is compared with.")] string? other)
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument, ignoring case. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchEqualIgnoreCase(
+                [Description("The text the value is compared with.")]
+                string? other)
             {
                 return value.Start().MatchEqualIgnoreCase(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equals the argument, ignoring case. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectEqualIgnoreCase([Description("The text the value is compared with.")] string? other)
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument, ignoring case. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectEqualIgnoreCase(
+                [Description("The text the value is compared with.")]
+                string? other)
             {
                 return value.Start().RejectEqualIgnoreCase(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equals the argument, ignoring case. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakEqualIgnoreCase([Description("The text the value is compared with.")] string? other)
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument, ignoring case. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakEqualIgnoreCase(
+                [Description("The text the value is compared with.")]
+                string? other)
             {
                 return value.Start().BreakEqualIgnoreCase(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equals the argument, ignoring case. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireEqualIgnoreCase([Description("The text the value is compared with.")] string? other)
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument, ignoring case. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireEqualIgnoreCase(
+                [Description("The text the value is compared with.")]
+                string? other)
             {
                 return value.Start().RequireEqualIgnoreCase(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equals the argument, ignoring case. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureEqualIgnoreCase([Description("The text the value is compared with.")] string? other)
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument, ignoring case. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureEqualIgnoreCase(
+                [Description("The text the value is compared with.")]
+                string? other)
             {
                 return value.Start().EnsureEqualIgnoreCase(other);
             }

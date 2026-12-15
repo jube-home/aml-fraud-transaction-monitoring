@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {
   installDialogStubs,
   mountWith,
@@ -20,13 +20,13 @@ import {
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
 import PlatformHoldPage from '../PlatformHoldPage.vue'
-import { notePlatformHold, platformHeld } from '../platformHoldState'
+import {notePlatformHold, platformHeld} from '../platformHoldState'
 
 const me = vi.fn<() => Promise<unknown>>()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: { queryKey: ['me-platform-hold-test'], queryFn: () => me() },
+  meQueryOptions: {queryKey: ['me-platform-hold-test'], queryFn: () => me()},
 }))
 
 vi.mock('../../components/DataGrid.vue', async () => ({
@@ -83,7 +83,7 @@ afterEach(() => {
 
 function routes(put?: (body: unknown) => { status: number; body?: unknown }): StubRoute[] {
   return [
-    ['GET', /^\/api\/PlatformHold$/, () => ({ status: 200, body: current })],
+    ['GET', /^\/api\/PlatformHold$/, () => ({status: 200, body: current})],
     [
       'PUT',
       /^\/api\/PlatformHold$/,
@@ -98,14 +98,14 @@ function routes(put?: (body: unknown) => { status: number; body?: unknown }): St
           version: current.version + 1,
         })
 
-        return { status: 200, body: current }
+        return {status: 200, body: current}
       },
     ],
   ]
 }
 
 async function mount(landlord = true) {
-  me.mockResolvedValue({ userName: 'x', permissions: [], landlord })
+  me.mockResolvedValue({userName: 'x', permissions: [], landlord})
   harness = await mountWith(PlatformHoldPage, {})
   await harness.settle()
 }
@@ -177,7 +177,7 @@ describe('PlatformHoldPage', () => {
   })
 
   it('releases and keeps the reason it was held for', async () => {
-    current = state({ held: true, reason: 'Moving the database', version: 3 })
+    current = state({held: true, reason: 'Moving the database', version: 3})
     api = stubApi(routes())
     await mount()
 
@@ -195,7 +195,7 @@ describe('PlatformHoldPage', () => {
   })
 
   it('says it is safe to migrate when held and every node is quiesced', async () => {
-    current = state({ held: true, reason: 'x', nodes: [node('a', true), node('b', true)] })
+    current = state({held: true, reason: 'x', nodes: [node('a', true), node('b', true)]})
     api = stubApi(routes())
     await mount()
 
@@ -206,7 +206,7 @@ describe('PlatformHoldPage', () => {
   })
 
   it('says how many nodes are still working while any node is not quiesced', async () => {
-    current = state({ held: true, reason: 'x', nodes: [node('a', true), node('b', false)] })
+    current = state({held: true, reason: 'x', nodes: [node('a', true), node('b', false)]})
     api = stubApi(routes())
     await mount()
 
@@ -220,8 +220,8 @@ describe('PlatformHoldPage', () => {
       reason: 'x',
       nodes: [
         node('a', true),
-        { ...node('b', false), stopped: true },
-        { ...node('c', false), notResponding: true },
+        {...node('b', false), stopped: true},
+        {...node('c', false), notResponding: true},
       ],
     })
     api = stubApi(routes())
@@ -238,7 +238,7 @@ describe('PlatformHoldPage', () => {
     current = state({
       held: true,
       reason: 'x',
-      nodes: [{ ...node('a', true), stopped: true }],
+      nodes: [{...node('a', true), stopped: true}],
     })
     api = stubApi(routes())
     await mount()
@@ -256,7 +256,7 @@ describe('PlatformHoldPage', () => {
   })
 
   it('says so when no node has reported', async () => {
-    current = state({ nodes: [] })
+    current = state({nodes: []})
     api = stubApi(routes())
     await mount()
 
@@ -266,9 +266,9 @@ describe('PlatformHoldPage', () => {
   it('shows the latest state and a warning when someone else changed the hold first', async () => {
     api = stubApi(
       routes(() => {
-        current = state({ held: true, reason: 'Someone else', version: 5 })
+        current = state({held: true, reason: 'Someone else', version: 5})
 
-        return { status: 409, body: 'conflict' }
+        return {status: 409, body: 'conflict'}
       }),
     )
     await mount()
@@ -283,7 +283,7 @@ describe('PlatformHoldPage', () => {
     api = stubApi(
       routes(() => ({
         status: 400,
-        body: { errors: [{ propertyName: 'Reason', errorMessage: 'A reason is needed.' }] },
+        body: {errors: [{propertyName: 'Reason', errorMessage: 'A reason is needed.'}]},
       })),
     )
     await mount()
@@ -294,7 +294,7 @@ describe('PlatformHoldPage', () => {
   })
 
   it('says it could not be read when the server fails', async () => {
-    api = stubApi([['GET', /^\/api\/PlatformHold$/, () => ({ status: 500 })]])
+    api = stubApi([['GET', /^\/api\/PlatformHold$/, () => ({status: 500})]])
     await mount()
 
     expect(harness!.byTestId('platform-hold-failed')).not.toBeNull()

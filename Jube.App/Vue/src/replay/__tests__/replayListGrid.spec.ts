@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it, vi } from 'vitest'
-import type { Replay } from '../replayApi'
+import {describe, expect, it, vi} from 'vitest'
+import type {Replay} from '../replayApi'
 import {
   replayColumns,
   selectCell,
@@ -70,7 +70,7 @@ describe('the replays list columns', () => {
   it('lets only a completed replay be selected and reports a change to the page', () => {
     const subject = context()
     const completed = selectCell(replay(), subject) as HTMLInputElement
-    const running = selectCell(replay({ guid: 'g2', statusId: 2 }), subject) as HTMLInputElement
+    const running = selectCell(replay({guid: 'g2', statusId: 2}), subject) as HTMLInputElement
 
     expect(completed.disabled).toBe(false)
     expect(running.disabled).toBe(true)
@@ -91,12 +91,12 @@ describe('the replays list columns', () => {
   it('marks the state and the audit wait with the test ids the page is driven by', () => {
     const subject = context()
 
-    expect(stateCell(replay({ statusId: 4 }), subject).className).toContain('badge-error')
+    expect(stateCell(replay({statusId: 4}), subject).className).toContain('badge-error')
     expect(stateCell(replay(), subject).dataset.testid).toBe('replay-state-g1')
-    expect(auditStateCell(replay({ awaitingAudit: 7 }), subject).dataset.testid).toBe(
+    expect(auditStateCell(replay({awaitingAudit: 7}), subject).dataset.testid).toBe(
       'replay-awaiting-g1',
     )
-    expect(auditStateCell(replay({ audited: 3 }), subject).className).toContain('badge-success')
+    expect(auditStateCell(replay({audited: 3}), subject).className).toContain('badge-success')
     expect(auditStateCell(replay(), subject).textContent).toBe('')
   })
 

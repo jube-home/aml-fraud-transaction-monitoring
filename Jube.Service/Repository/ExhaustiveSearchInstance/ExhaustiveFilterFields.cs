@@ -52,7 +52,8 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
                 .. completions
                     .Where(completion => completion.DataType is { } dataType && dataTypes.Contains(dataType))
                     .DistinctBy(completion => completion.Name)
-                    .Select(completion => new CompletionSqlField(completion.Name, completion.Field, completion.DataType))
+                    .Select(completion =>
+                        new CompletionSqlField(completion.Name, completion.Field, completion.DataType))
             ];
         }
 

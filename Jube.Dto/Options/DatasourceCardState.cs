@@ -18,7 +18,11 @@ namespace Jube.Dto.Options
     public enum DatasourceCardState
     {
         [Description("Rendered")] Ready = 1,
-        [Description("The query returned no rows")] Empty = 2,
-        [Description("The card could not be produced")] Error = 3
+
+        [Description("The query returned no rows")]
+        Empty = 2,
+
+        [Description("The card could not be produced")]
+        Error = 3
     }
 }

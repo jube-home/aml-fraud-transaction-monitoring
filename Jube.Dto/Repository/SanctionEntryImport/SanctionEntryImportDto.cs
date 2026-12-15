@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.ComponentModel;
 using MessagePack;
 
@@ -20,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.SanctionEntryImport
 {
-    [Description("One load of a sanctions list into a source: an uploaded file imported in the background, or a list downloaded by the sanctions loader.")]
+    [Description(
+        "One load of a sanctions list into a source: an uploaded file imported in the background, or a list downloaded by the sanctions loader.")]
     [MessagePackObject]
     public class SanctionEntryImportDto
     {
@@ -32,7 +34,8 @@ namespace Jube.Dto.Repository.SanctionEntryImport
         [Key(1)]
         public int SanctionEntrySourceId { get; set; }
 
-        [Description("The status of the import: 1 Pending, an uploaded file waiting to be imported; 2 Running; 3 Succeeded; 4 Failed.")]
+        [Description(
+            "The status of the import: 1 Pending, an uploaded file waiting to be imported; 2 Running; 3 Succeeded; 4 Failed.")]
         [Key(2)]
         public int StatusId { get; set; }
 
@@ -64,7 +67,8 @@ namespace Jube.Dto.Repository.SanctionEntryImport
         [Key(9)]
         public int? UnchangedCount { get; set; }
 
-        [Description("How many entries were removed because the list no longer holds them. Nothing is removed by an import that failed.")]
+        [Description(
+            "How many entries were removed because the list no longer holds them. Nothing is removed by an import that failed.")]
         [Key(10)]
         public int? RemovedCount { get; set; }
 

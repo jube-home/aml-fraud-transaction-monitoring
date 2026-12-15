@@ -32,7 +32,9 @@ namespace Jube.Dto.Query.ExhaustiveSearchInstanceVariableStatistics
         [Key(0)]
         public int Id { get; set; }
 
-        [Description("Name of the variable.")] [Key(1)] public string? Name { get; set; }
+        [Description("Name of the variable.")]
+        [Key(1)]
+        public string? Name { get; set; }
 
         [Description("Statistics of all rows.")]
         [Key(2)]

@@ -42,16 +42,19 @@ namespace Jube.Data.Repository
                     new LinqToDB.Data.DataParameter("key", $"CaseTag:{caseId}"));
                 var kept = new List<long>();
 
-                foreach (var tag in tags.Select(t => t.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.Ordinal))
+                foreach (var tag in tags.Select(t => t.Trim()).Where(t => t.Length > 0)
+                             .Distinct(StringComparer.Ordinal))
                 {
-                    var existing = await dbContext.CaseTag.FirstOrDefaultAsync(t => t.CaseId == caseId && t.Name == tag, token)
+                    var existing = await dbContext.CaseTag
+                        .FirstOrDefaultAsync(t => t.CaseId == caseId && t.Name == tag, token)
                         .ConfigureAwait(false);
 
                     if (existing == null)
                     {
                         kept.Add(await dbContext.InsertWithInt64IdentityAsync(new CaseTag
                         {
-                            CaseId = caseId, Name = tag, Version = 1, CreatedUser = userName, CreatedDate = DateTime.UtcNow,
+                            CaseId = caseId, Name = tag, Version = 1, CreatedUser = userName,
+                            CreatedDate = DateTime.UtcNow,
                             Deleted = 0
                         }, token: token).ConfigureAwait(false));
                     }
@@ -68,7 +71,7 @@ namespace Jube.Data.Repository
                 }
 
                 await dbContext.CaseTag.Where(t => t.CaseId == caseId && !kept.Contains(t.Id)
-                                                   && (t.Deleted == null || t.Deleted == 0))
+                                                                      && (t.Deleted == null || t.Deleted == 0))
                     .Set(t => t.Deleted, (byte)1)
                     .Set(t => t.DeletedUser, userName)
                     .Set(t => t.DeletedDate, DateTime.UtcNow)

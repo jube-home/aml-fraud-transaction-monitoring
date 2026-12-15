@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using Jube.Data.Schema;
 using LinqToDB;
@@ -22,9 +21,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("How the case keys of a Case Workflow compare with one another on each numeric field of the Case Key Journal, so that a key can be read against its peers as well as against its own history. One row per workflow, case key, field and segment, holding the distribution of the median of the field for each case key in the window. It is rebuilt by the jobs server from the Archive; until it has been, the journal says peers are not available. Each rebuild updates the row for a workflow, case key, field and segment in place, or adds it, and marks as deleted any row it did not rebuild, so that a distribution that no longer qualifies stops being used without being removed. Rows are never edited by hand.")]
+    [TableComment(
+        "How the case keys of a Case Workflow compare with one another on each numeric field of the Case Key Journal, so that a key can be read against its peers as well as against its own history. One row per workflow, case key, field and segment, holding the distribution of the median of the field for each case key in the window. It is rebuilt by the jobs server from the Archive; until it has been, the journal says peers are not available. Each rebuild updates the row for a workflow, case key, field and segment in place, or adds it, and marks as deleted any row it did not rebuild, so that a distribution that no longer qualifies stops being used without being removed. Rows are never edited by hand.")]
     [PrimaryKeyConstraint("PK_CaseKeyJournalPeer")]
-    [TableIndex("IX_CaseKeyJournalPeer_Workflow_Field_Segment", ["CaseWorkflowGuid", "CaseKey", "Field", "(COALESCE(\"Segment\", ''))"], Unique = true)]
+    [TableIndex("IX_CaseKeyJournalPeer_Workflow_Field_Segment",
+        ["CaseWorkflowGuid", "CaseKey", "Field", "(COALESCE(\"Segment\", ''))"], Unique = true)]
     public class CaseKeyJournalPeer
     {
         [Column(Order = 1)]
@@ -47,28 +48,32 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("text")]
         [NotNull]
-        [ColumnComment("The payload field whose values are the case keys being compared, such as AccountId. A workflow can have several, and each is compared only with the others of its own kind.")]
+        [ColumnComment(
+            "The payload field whose values are the case keys being compared, such as AccountId. A workflow can have several, and each is compared only with the others of its own kind.")]
         [Key(2)]
         public string CaseKey { get; set; }
 
         [Column(Order = 4)]
         [ColumnType("text")]
         [NotNull]
-        [ColumnComment("The journal column the distribution is of, named as the Case Key Journal names it, such as Amount or abstraction:Volume.")]
+        [ColumnComment(
+            "The journal column the distribution is of, named as the Case Key Journal names it, such as Amount or abstraction:Volume.")]
         [Key(3)]
         public string Field { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The value of the workflow's segment field (a Case Workflow XPath with Segment set) that the peers share, such as a customer tier. Null for all keys of the workflow.")]
+        [ColumnComment(
+            "The value of the workflow's segment field (a Case Workflow XPath with Segment set) that the peers share, such as a customer tier. Null for all keys of the workflow.")]
         [Key(4)]
         public string Segment { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("How many case keys the distribution is of. A distribution is only stored for at least 20 keys.")]
+        [ColumnComment(
+            "How many case keys the distribution is of. A distribution is only stored for at least 20 keys.")]
         [Key(5)]
         public int KeyCount { get; set; }
 
@@ -89,7 +94,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("double precision")]
         [NotNull]
-        [ColumnComment("Robust spread of the key medians: the scaled median absolute deviation, falling back to the interquartile range and then the standard deviation. A key is scored against it as a robust z-score.")]
+        [ColumnComment(
+            "Robust spread of the key medians: the scaled median absolute deviation, falling back to the interquartile range and then the standard deviation. A key is scored against it as a robust z-score.")]
         [Key(8)]
         public double Scale { get; set; }
 
@@ -131,7 +137,8 @@ namespace Jube.Data.Poco
         [Column(Order = 15)]
         [ColumnType("jsonb")]
         [NotNull]
-        [ColumnComment("Histogram of the key medians as a JSON array of objects with From, To and Count, used to place a key as a percentile of its peers.")]
+        [ColumnComment(
+            "Histogram of the key medians as a JSON array of objects with From, To and Count, used to place a key as a percentile of its peers.")]
         [DataType(DataType.BinaryJson)]
         [Key(14)]
         public string Bins { get; set; }
@@ -154,7 +161,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("1 when the last rebuild did not produce this distribution, for example because fewer than 20 keys now have the field; the journal ignores it. A later rebuild that produces it again sets this back to 0.")]
+        [ColumnComment(
+            "1 when the last rebuild did not produce this distribution, for example because fewer than 20 keys now have the field; the journal ignores it. A later rebuild that produces it again sets this back to 0.")]
         [Key(17)]
         public byte Deleted { get; set; }
 

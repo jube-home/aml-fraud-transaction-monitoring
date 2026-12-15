@@ -26,7 +26,8 @@ namespace Jube.Test.Schema.Rendering
     [Trait("Category", "Unit")]
     public sealed class SchemaPageWriterTests : IDisposable
     {
-        private readonly string root = Path.Combine(Path.GetTempPath(), "jube-schema-writer-" + Guid.NewGuid().ToString("N"));
+        private readonly string root =
+            Path.Combine(Path.GetTempPath(), "jube-schema-writer-" + Guid.NewGuid().ToString("N"));
 
         public SchemaPageWriterTests()
         {
@@ -40,7 +41,10 @@ namespace Jube.Test.Schema.Rendering
 
         private static GeneratedPage[] Pages(params string[] tables)
         {
-            return [.. SyntheticPages.Pages([.. tables.Select(t => $"CREATE TABLE \"{t}\" (\"Id\" integer PRIMARY KEY)")])];
+            return
+            [
+                .. SyntheticPages.Pages([.. tables.Select(t => $"CREATE TABLE \"{t}\" (\"Id\" integer PRIMARY KEY)")])
+            ];
         }
 
         [Fact]
@@ -65,12 +69,15 @@ namespace Jube.Test.Schema.Rendering
 
             SchemaPageWriter.Write(root, pages, CancellationToken.None);
 
-            var untouched = Path.Combine(root, pages.Single(p => p.Path.EndsWith("/B.md", StringComparison.Ordinal)).Path);
+            var untouched = Path.Combine(root,
+                pages.Single(p => p.Path.EndsWith("/B.md", StringComparison.Ordinal)).Path);
             var stamp = new DateTime(2001, 2, 3, 4, 5, 6, DateTimeKind.Utc);
 
             File.SetLastWriteTimeUtc(untouched, stamp);
 
-            var changed = pages.Select(p => p.Path.EndsWith("/A.md", StringComparison.Ordinal) ? p with { Content = p.Content + "more\n" } : p).ToArray();
+            var changed = pages.Select(p =>
+                    p.Path.EndsWith("/A.md", StringComparison.Ordinal) ? p with { Content = p.Content + "more\n" } : p)
+                .ToArray();
 
             var report = SchemaPageWriter.Write(root, changed, CancellationToken.None);
 
@@ -132,22 +139,26 @@ namespace Jube.Test.Schema.Rendering
 
             SchemaPageWriter.Write(root, pages, CancellationToken.None);
 
-            var changed = pages.Select(p => p.Path.EndsWith("/A.md", StringComparison.Ordinal) ? p with { Content = p.Content + "x" } : p)
+            var changed = pages.Select(p =>
+                    p.Path.EndsWith("/A.md", StringComparison.Ordinal) ? p with { Content = p.Content + "x" } : p)
                 .Where(p => !p.Path.EndsWith("/B.md", StringComparison.Ordinal)).ToArray();
 
-            var before = SchemaPageWriter.ExistingPages(root).Select(p => File.ReadAllText(Path.Combine(root, p))).ToList();
+            var before = SchemaPageWriter.ExistingPages(root).Select(p => File.ReadAllText(Path.Combine(root, p)))
+                .ToList();
 
             var stale = SchemaPageWriter.Stale(root, changed);
 
             stale.Should().Contain(s => s.EndsWith("/A.md", StringComparison.Ordinal));
             stale.Should().Contain(s => s.EndsWith("/B.md", StringComparison.Ordinal));
-            SchemaPageWriter.ExistingPages(root).Select(p => File.ReadAllText(Path.Combine(root, p))).Should().Equal(before);
+            SchemaPageWriter.ExistingPages(root).Select(p => File.ReadAllText(Path.Combine(root, p))).Should()
+                .Equal(before);
         }
 
         [Fact]
         public void APageIsWrittenAsUtf8WithNoByteOrderMarkAndLineFeedsOnly()
         {
-            var pages = SyntheticPages.Pages("""CREATE TABLE "Ünï" ("Id" integer PRIMARY KEY)""", """COMMENT ON TABLE "Ünï" IS 'naïve café'""");
+            var pages = SyntheticPages.Pages("""CREATE TABLE "Ünï" ("Id" integer PRIMARY KEY)""",
+                """COMMENT ON TABLE "Ünï" IS 'naïve café'""");
 
             SchemaPageWriter.Write(root, pages, CancellationToken.None);
 

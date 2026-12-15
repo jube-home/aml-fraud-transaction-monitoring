@@ -627,8 +627,8 @@ namespace Jube.Service.Repository.DefaultProvision
         private void Publish(DefaultProvisionAreaDefinition area, ServiceChangeKind kind, int entityId)
         {
             ObservedChangePublish.FireAndForget(serviceChangeBus, new ServiceChangeEvent(
-                area.ChangeArea, tenantRegistryId, kind, entityId, null, userName, DateTimeOffset.UtcNow,
-                Guid.NewGuid().ToString("N")), log, $"DefaultProvision.{area.Area}");
+                    area.ChangeArea, tenantRegistryId, kind, entityId, null, userName, DateTimeOffset.UtcNow,
+                    Guid.NewGuid().ToString("N")), log, $"DefaultProvision.{area.Area}");
         }
     }
 }

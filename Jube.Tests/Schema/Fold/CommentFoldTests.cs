@@ -62,7 +62,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void ACommentWithQuotesAndNewlinesIsKeptExactly()
         {
-            var relation = FoldSql.Fold(Create, "COMMENT ON TABLE \"T\" IS 'it''s a \"table\"\nwith two lines; and a semicolon'")
+            var relation = FoldSql.Fold(Create,
+                    "COMMENT ON TABLE \"T\" IS 'it''s a \"table\"\nwith two lines; and a semicolon'")
                 .Relation("T");
 
             relation.Comment.Should().Be("it's a \"table\"\nwith two lines; and a semicolon");
@@ -71,7 +72,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void ACommentOnAnIndexIsKept()
         {
-            var relation = FoldSql.Fold(Create, """CREATE INDEX "IX" ON "T" ("a")""", """COMMENT ON INDEX "IX" IS 'index comment'""")
+            var relation = FoldSql.Fold(Create, """CREATE INDEX "IX" ON "T" ("a")""",
+                    """COMMENT ON INDEX "IX" IS 'index comment'""")
                 .Relation("T");
 
             relation.Indexes.Single().Comment.Should().Be("index comment");
@@ -80,7 +82,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void ACommentOnAMissingTableColumnOrIndexIsReported()
         {
-            var description = FoldSql.Fold(Create, """COMMENT ON TABLE "Nope" IS 'x'""", """COMMENT ON COLUMN "T"."zzz" IS 'x'""",
+            var description = FoldSql.Fold(Create, """COMMENT ON TABLE "Nope" IS 'x'""",
+                """COMMENT ON COLUMN "T"."zzz" IS 'x'""",
                 """COMMENT ON COLUMN "Nope"."a" IS 'x'""", """COMMENT ON INDEX "Nope" IS 'x'""");
 
             description.Unhandled.Select(u => u.Kind).Should().Equal(UnhandledKind.UnknownRelation,
@@ -100,7 +103,9 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void SeveralCommentsInOneRecordedTextAreAllApplied()
         {
-            var relation = FoldSql.Fold(Create + """; COMMENT ON TABLE "T" IS 'x'; COMMENT ON COLUMN "T"."a" IS 'y'; COMMENT ON COLUMN "T"."b" IS 'z'""")
+            var relation = FoldSql
+                .Fold(Create +
+                      """; COMMENT ON TABLE "T" IS 'x'; COMMENT ON COLUMN "T"."a" IS 'y'; COMMENT ON COLUMN "T"."b" IS 'z'""")
                 .Relation("T");
 
             relation.Comment.Should().Be("x");

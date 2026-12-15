@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { X } from 'lucide-vue-next'
+import {ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {X} from 'lucide-vue-next'
 import PanelCard from '../../components/PanelCard.vue'
 
 const props = defineProps<{ files: File[]; prefix: string; help: string }>()
 
 const emit = defineEmits<{ change: [files: File[]] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const inputKey = ref(0)
 
 function pick(event: Event): void {
@@ -39,7 +39,7 @@ function remove(index: number): void {
 }
 
 function kilobytes(size: number): string {
-  return t('caseDetail.notes.fileSize', { n: Math.max(1, Math.round(size / 1024)) })
+  return t('caseDetail.notes.fileSize', {n: Math.max(1, Math.round(size / 1024))})
 }
 </script>
 
@@ -74,7 +74,7 @@ function kilobytes(size: number): string {
           :data-testid="`${prefix}-remove-file`"
           @click="remove(index)"
         >
-          <X class="size-4" aria-hidden="true" />
+          <X class="size-4" aria-hidden="true"/>
         </button>
       </li>
     </ul>

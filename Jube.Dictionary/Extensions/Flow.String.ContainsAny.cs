@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: contains at least one of the listed strings. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: contains at least one of the listed strings. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchContainsAny([Description("The substrings to search for.")] params string[] values)
             {
                 return flow.IsDecided
@@ -25,15 +26,19 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.StringContainsAny(flow.Value, values));
             }
 
-            [Description("True when: contains at least one of the listed strings. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectContainsAny([Description("The substrings to search for.")] params string[] values)
+            [Description(
+                "True when: contains at least one of the listed strings. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectContainsAny(
+                [Description("The substrings to search for.")]
+                params string[] values)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.StringContainsAny(flow.Value, values));
             }
 
-            [Description("True when: contains at least one of the listed strings. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: contains at least one of the listed strings. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakContainsAny([Description("The substrings to search for.")] params string[] values)
             {
                 return flow.IsDecided
@@ -41,16 +46,22 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.StringContainsAny(flow.Value, values));
             }
 
-            [Description("True when: contains at least one of the listed strings. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireContainsAny([Description("The substrings to search for.")] params string[] values)
+            [Description(
+                "True when: contains at least one of the listed strings. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireContainsAny(
+                [Description("The substrings to search for.")]
+                params string[] values)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.StringContainsAny(flow.Value, values));
             }
 
-            [Description("True when: contains at least one of the listed strings. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureContainsAny([Description("The substrings to search for.")] params string[] values)
+            [Description(
+                "True when: contains at least one of the listed strings. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureContainsAny(
+                [Description("The substrings to search for.")]
+                params string[] values)
             {
                 return flow.IsDecided
                     ? flow
@@ -60,32 +71,43 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: contains at least one of the listed strings. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: contains at least one of the listed strings. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchContainsAny([Description("The substrings to search for.")] params string[] values)
             {
                 return value.Start().MatchContainsAny(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains at least one of the listed strings. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectContainsAny([Description("The substrings to search for.")] params string[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: contains at least one of the listed strings. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectContainsAny(
+                [Description("The substrings to search for.")]
+                params string[] values)
             {
                 return value.Start().RejectContainsAny(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains at least one of the listed strings. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: contains at least one of the listed strings. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakContainsAny([Description("The substrings to search for.")] params string[] values)
             {
                 return value.Start().BreakContainsAny(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains at least one of the listed strings. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireContainsAny([Description("The substrings to search for.")] params string[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: contains at least one of the listed strings. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireContainsAny(
+                [Description("The substrings to search for.")]
+                params string[] values)
             {
                 return value.Start().RequireContainsAny(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains at least one of the listed strings. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureContainsAny([Description("The substrings to search for.")] params string[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: contains at least one of the listed strings. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureContainsAny(
+                [Description("The substrings to search for.")]
+                params string[] values)
             {
                 return value.Start().EnsureContainsAny(values);
             }

@@ -179,7 +179,8 @@ namespace Jube.Test.Process
             var uploaded = (await authoring.UploadAsync(Upload(ProcessDocuments.Plain()))).Version!;
 
             (await Record.ExceptionAsync(() => authoring.ApproveAsync(uploaded.Id)))
-                .Should().BeOfType<ForbiddenException>("approving needs the approval permission, not the authoring one");
+                .Should()
+                .BeOfType<ForbiddenException>("approving needs the approval permission, not the authoring one");
 
             var approving = await ServiceAsync(approver);
 
@@ -202,7 +203,8 @@ namespace Jube.Test.Process
             var serviceB = await ServiceAsync(authorB);
 
             (await serviceB.ListAsync()).Should().BeEmpty();
-            (await Record.ExceptionAsync(() => serviceB.GetVersionAsync(versionA.Id))).Should().BeOfType<NotFoundException>();
+            (await Record.ExceptionAsync(() => serviceB.GetVersionAsync(versionA.Id))).Should()
+                .BeOfType<NotFoundException>();
             (await Record.ExceptionAsync(() => serviceB.SubmitAsync(versionA.Id, Submit(authorB))))
                 .Should().BeOfType<NotFoundException>();
 
@@ -223,7 +225,8 @@ namespace Jube.Test.Process
 
             var version = (await service.UploadAsync(Upload(ProcessDocuments.Plain()))).Version!;
 
-            (await Record.ExceptionAsync(() => service.SubmitAsync(version.Id, new ProcessDefinitionSubmitRequestDto())))
+            (await Record.ExceptionAsync(() =>
+                    service.SubmitAsync(version.Id, new ProcessDefinitionSubmitRequestDto())))
                 .Should().BeOfType<DtoValidationException>().Which.Message.Should().Contain("run as");
 
             (await Record.ExceptionAsync(() => service.SubmitAsync(version.Id, Submit("nobody-by-this-name"))))
@@ -310,7 +313,8 @@ namespace Jube.Test.Process
                 });
             }
 
-            (await Record.ExceptionAsync(() => approving.ApproveAsync(version.Id))).Should().BeOfType<ForbiddenException>();
+            (await Record.ExceptionAsync(() => approving.ApproveAsync(version.Id))).Should()
+                .BeOfType<ForbiddenException>();
             engine.Deployments.Should().BeEmpty();
 
             (await Record.ExceptionAsync(() => authoring.ApproveAsync(version.Id)))
@@ -336,7 +340,8 @@ namespace Jube.Test.Process
                 await dbContext.ProcessDefinitionVersion.Where(w => w.Id == version.Id)
                     .Set(s => s.RunAsUser, runAs)
                     .Set(s => s.SubmittedUser, Jube.Service.Process.Library.ProcessLibraryInstaller.Installer)
-                    .Set(s => s.DecisionReason, Jube.Service.Process.Library.ProcessLibraryInstaller.InstalledReasonPrefix)
+                    .Set(s => s.DecisionReason,
+                        Jube.Service.Process.Library.ProcessLibraryInstaller.InstalledReasonPrefix)
                     .UpdateAsync();
             }
 
@@ -398,13 +403,15 @@ namespace Jube.Test.Process
             deployed.TenantRegistryId.Should().Be(tenant);
             deployed.ContentHash.Should().Be(first.ContentHash);
 
-            var second = (await authoring.UploadAsync(Upload(ProcessDocuments.Plain("jube.step.next", "flow")))).Version!;
+            var second =
+                (await authoring.UploadAsync(Upload(ProcessDocuments.Plain("jube.step.next", "flow")))).Version!;
             await authoring.SubmitAsync(second.Id, Submit(runAs));
             await approving.ApproveAsync(second.Id);
 
             var versions = await approving.ListVersionsAsync(second.ProcessDefinitionId);
 
-            versions.Single(v => v.VersionNumber == 1).Status.Should().Be((int)ProcessDefinitionVersionStatus.Superseded);
+            versions.Single(v => v.VersionNumber == 1).Status.Should()
+                .Be((int)ProcessDefinitionVersionStatus.Superseded);
             versions.Single(v => v.VersionNumber == 2).Status.Should().Be((int)ProcessDefinitionVersionStatus.Approved);
 
             (await approving.ListAsync()).Single().ApprovedVersionNumber.Should().Be(2);
@@ -452,7 +459,8 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public async Task APersonStepThatSaysNothingIsWarnedAtUploadAndSubmitAndRefusedAtApprovalUntilItIsDocumentedAsync()
+        public async Task
+            APersonStepThatSaysNothingIsWarnedAtUploadAndSubmitAndRefusedAtApprovalUntilItIsDocumentedAsync()
         {
             var tenant = await SeedTenantAsync();
             var author = await SeedUserAsync(tenant, 81, 1);
@@ -466,14 +474,15 @@ namespace Jube.Test.Process
                 "<bpmn:startEvent id=\"s\"/>"
                 + "<bpmn:userTask id=\"u\" name=\"Check it\" camunda:candidateGroups=\"analysts\"/>"
                 + "<bpmn:userTask id=\"v\" name=\"Then sign\" camunda:candidateGroups=\"analysts\">"
-                + "<bpmn:documentation>  </bpmn:documentation></bpmn:userTask><bpmn:endEvent id=\"e\" name=\"Done\"/>", "silent");
+                + "<bpmn:documentation>  </bpmn:documentation></bpmn:userTask><bpmn:endEvent id=\"e\" name=\"Done\"/>",
+                "silent");
 
             var uploaded = await authoring.UploadAsync(Upload(silent));
 
             uploaded.Accepted.Should().BeTrue("a warning does not stop the upload");
             uploaded.Version.Should().NotBeNull();
             uploaded.Findings.Should().HaveCount(2).And.OnlyContain(f => f.IsWarning
-                                                                       && f.Code == "UserTaskNeedsInstruction");
+                                                                         && f.Code == "UserTaskNeedsInstruction");
             uploaded.Findings[0].Message.Should().Contain("'u'").And.Contain("Check it");
             uploaded.Findings[1].Message.Should().Contain("'v'").And.Contain("Then sign");
 
@@ -493,7 +502,7 @@ namespace Jube.Test.Process
 
             var documented = silent
                 .Replace("camunda:candidateGroups=\"analysts\"/>", "camunda:candidateGroups=\"analysts\">"
-                         + "<bpmn:documentation>Check the file and press Done.</bpmn:documentation></bpmn:userTask>")
+                                                                   + "<bpmn:documentation>Check the file and press Done.</bpmn:documentation></bpmn:userTask>")
                 .Replace("<bpmn:documentation>  </bpmn:documentation>",
                     "<bpmn:documentation>Sign it off and press Done.</bpmn:documentation>");
 
@@ -615,7 +624,8 @@ namespace Jube.Test.Process
             (await Record.ExceptionAsync(async () => await (await ServiceAsync(colleague)).RetractAsync(version.Id)))
                 .Should().BeOfType<ForbiddenException>();
 
-            (await Record.ExceptionAsync(() => approving.RejectAsync(version.Id, new ProcessDefinitionDecisionRequestDto())))
+            (await Record.ExceptionAsync(() =>
+                    approving.RejectAsync(version.Id, new ProcessDefinitionDecisionRequestDto())))
                 .Should().BeOfType<DtoValidationException>();
 
             var rejected = await approving.RejectAsync(version.Id,
@@ -683,7 +693,8 @@ namespace Jube.Test.Process
 
         private static ProcessDefinitionUploadRequestDto Upload(string xml)
         {
-            return new ProcessDefinitionUploadRequestDto { Kind = 1, Name = "Review", Content = xml, ProcessTypeId = 1 };
+            return new ProcessDefinitionUploadRequestDto
+                { Kind = 1, Name = "Review", Content = xml, ProcessTypeId = 1 };
         }
 
         private static ProcessDefinitionSubmitRequestDto Submit(string runAsUser)
@@ -717,12 +728,14 @@ namespace Jube.Test.Process
             return await dbContext.ProcessDefinitionVersion.FirstAsync(w => w.Id == versionId);
         }
 
-        private async Task ReconcileAsync(ProcessDefinitionServiceFakeEngine engine, IProcessDefinitionGuard? guard = null)
+        private async Task ReconcileAsync(ProcessDefinitionServiceFakeEngine engine,
+            IProcessDefinitionGuard? guard = null)
         {
             await using var dbContext = fx.GetDbContext();
 
             await new Jube.Service.Process.ProcessCatalogueReconciler(dbContext, engine, new ProcessTenantMapper(),
-                guard ?? new ProcessDefinitionGuard(tools: Jube.Service.Process.Tools.ProcessToolRegistry.Default), TestLog.NoOp).ReconcileOnceAsync();
+                guard ?? new ProcessDefinitionGuard(tools: Jube.Service.Process.Tools.ProcessToolRegistry.Default),
+                TestLog.NoOp).ReconcileOnceAsync();
         }
 
         [Fact]
@@ -805,7 +818,8 @@ namespace Jube.Test.Process
             var dbContext = Track(fx.GetApplicationDbContext());
 
             return ProcessDefinitionService.CreateAsync(dbContext, userName, TestLog.NoOp,
-                localizers, new NullServiceChangeBus(), guard ?? new ProcessDefinitionGuard(), engine ?? new ProcessDefinitionServiceFakeEngine(),
+                localizers, new NullServiceChangeBus(), guard ?? new ProcessDefinitionGuard(),
+                engine ?? new ProcessDefinitionServiceFakeEngine(),
                 new ProcessTenantMapper());
         }
 

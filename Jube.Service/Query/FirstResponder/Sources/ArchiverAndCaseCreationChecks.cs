@@ -23,61 +23,71 @@ namespace Jube.Service.Query.FirstResponder.Sources
 
         public static AggregateCheckSource Create()
         {
-            return new AggregateCheckSource(Source, FirstResponderFamily.ArchiverAndCaseCreation, "archiver and case creation counters", false,
-            [
-                new FirstResponderAggregateBinding(
-                    new FirstResponderAggregate("ArchiverWarning", "CreatedDate", ["\"Instance\"", "\"EntityAnalysisModelName\""],
+            return new AggregateCheckSource(Source, FirstResponderFamily.ArchiverAndCaseCreation,
+                "archiver and case creation counters", false,
+                [
+                    new FirstResponderAggregateBinding(
+                        new FirstResponderAggregate("ArchiverWarning", "CreatedDate",
+                            ["\"Instance\"", "\"EntityAnalysisModelName\""],
+                            [
+                                new FirstResponderMeasure("warnings", FirstResponderMeasureKind.Count)
+                            ]),
+                        [
+                            new FirstResponderCheckBinding(
+                                new FirstResponderCheck("ArchiverAndCaseCreation.ArchiverWarnings",
+                                    FirstResponderFamily.ArchiverAndCaseCreation,
+                                    FirstResponderSeverity.Alert, FirstResponderComparison.Above, 0, "count",
+                                    "The archiver logged slow stages",
+                                    "The number of times a stage of archiving the transactions of a model took longer than its warning threshold in the window."),
+                                m => m.Of("warnings"))
+                        ]),
+                    new FirstResponderAggregateBinding(
+                        new FirstResponderAggregate("ArchiverStagePerformanceCounter", "CreatedDate",
+                            ["\"Instance\"", "\"StageId\"::text"],
+                            [
+                                new FirstResponderMeasure("maximum", FirstResponderMeasureKind.Maximum,
+                                    "\"MaxMicroseconds\"")
+                            ]),
+                        [
+                            new FirstResponderCheckBinding(
+                                new FirstResponderCheck("ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds",
+                                    FirstResponderFamily.ArchiverAndCaseCreation,
+                                    FirstResponderSeverity.Alert, FirstResponderComparison.Above, 10000, "milliseconds",
+                                    "An archiver stage was very slow",
+                                    "The longest a stage of the archiver took on a node in the window. The subject is the node and the number of the stage."),
+                                m => m.Of("maximum") / 1000d)
+                        ]),
+                    new FirstResponderAggregateBinding(
+                        new FirstResponderAggregate("CaseCreationWarning", "CreatedDate", ["\"Instance\""],
                         [
                             new FirstResponderMeasure("warnings", FirstResponderMeasureKind.Count)
                         ]),
-                    [
-                        new FirstResponderCheckBinding(
-                            new FirstResponderCheck("ArchiverAndCaseCreation.ArchiverWarnings", FirstResponderFamily.ArchiverAndCaseCreation,
-                                FirstResponderSeverity.Alert, FirstResponderComparison.Above, 0, "count",
-                                "The archiver logged slow stages",
-                                "The number of times a stage of archiving the transactions of a model took longer than its warning threshold in the window."),
-                            m => m.Of("warnings"))
-                    ]),
-                new FirstResponderAggregateBinding(
-                    new FirstResponderAggregate("ArchiverStagePerformanceCounter", "CreatedDate", ["\"Instance\"", "\"StageId\"::text"],
                         [
-                            new FirstResponderMeasure("maximum", FirstResponderMeasureKind.Maximum, "\"MaxMicroseconds\"")
+                            new FirstResponderCheckBinding(
+                                new FirstResponderCheck("ArchiverAndCaseCreation.CaseCreationWarnings",
+                                    FirstResponderFamily.ArchiverAndCaseCreation,
+                                    FirstResponderSeverity.Alert, FirstResponderComparison.Above, 0, "count",
+                                    "Case creation logged slow stages",
+                                    "The number of times a stage of creating a case took longer than its warning threshold on a node in the window."),
+                                m => m.Of("warnings"))
                         ]),
-                    [
-                        new FirstResponderCheckBinding(
-                            new FirstResponderCheck("ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds", FirstResponderFamily.ArchiverAndCaseCreation,
-                                FirstResponderSeverity.Alert, FirstResponderComparison.Above, 10000, "milliseconds",
-                                "An archiver stage was very slow",
-                                "The longest a stage of the archiver took on a node in the window. The subject is the node and the number of the stage."),
-                            m => m.Of("maximum") / 1000d)
-                    ]),
-                new FirstResponderAggregateBinding(
-                    new FirstResponderAggregate("CaseCreationWarning", "CreatedDate", ["\"Instance\""],
+                    new FirstResponderAggregateBinding(
+                        new FirstResponderAggregate("CaseCreationStagePerformanceCounter", "CreatedDate",
+                            ["\"Instance\"", "\"StageId\"::text"],
+                            [
+                                new FirstResponderMeasure("maximum", FirstResponderMeasureKind.Maximum,
+                                    "\"MaxMicroseconds\"")
+                            ]),
                         [
-                            new FirstResponderMeasure("warnings", FirstResponderMeasureKind.Count)
-                        ]),
-                    [
-                        new FirstResponderCheckBinding(
-                            new FirstResponderCheck("ArchiverAndCaseCreation.CaseCreationWarnings", FirstResponderFamily.ArchiverAndCaseCreation,
-                                FirstResponderSeverity.Alert, FirstResponderComparison.Above, 0, "count",
-                                "Case creation logged slow stages",
-                                "The number of times a stage of creating a case took longer than its warning threshold on a node in the window."),
-                            m => m.Of("warnings"))
-                    ]),
-                new FirstResponderAggregateBinding(
-                    new FirstResponderAggregate("CaseCreationStagePerformanceCounter", "CreatedDate", ["\"Instance\"", "\"StageId\"::text"],
-                        [
-                            new FirstResponderMeasure("maximum", FirstResponderMeasureKind.Maximum, "\"MaxMicroseconds\"")
-                        ]),
-                    [
-                        new FirstResponderCheckBinding(
-                            new FirstResponderCheck("ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds", FirstResponderFamily.ArchiverAndCaseCreation,
-                                FirstResponderSeverity.Alert, FirstResponderComparison.Above, 10000, "milliseconds",
-                                "A case creation stage was very slow",
-                                "The longest a stage of creating a case took on a node in the window. The subject is the node and the number of the stage."),
-                            m => m.Of("maximum") / 1000d)
-                    ])
-            ], false);
+                            new FirstResponderCheckBinding(
+                                new FirstResponderCheck("ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds",
+                                    FirstResponderFamily.ArchiverAndCaseCreation,
+                                    FirstResponderSeverity.Alert, FirstResponderComparison.Above, 10000, "milliseconds",
+                                    "A case creation stage was very slow",
+                                    "The longest a stage of creating a case took on a node in the window. The subject is the node and the number of the stage."),
+                                m => m.Of("maximum") / 1000d)
+                        ])
+                ], false);
         }
     }
 }

@@ -70,7 +70,8 @@ namespace Jube.Test.AskJooby.TurnControl
 
                 tool = await db.InsertWithInt32IdentityAsync(new AskJoobyToolCall
                 {
-                    AskJoobyRunId = grandchild, ToolName = "RunSqlQuery", StatusId = (byte)AskJoobyToolCallStatus.Running,
+                    AskJoobyRunId = grandchild, ToolName = "RunSqlQuery",
+                    StatusId = (byte)AskJoobyToolCallStatus.Running,
                     CreatedDate = stale
                 });
             }
@@ -95,11 +96,13 @@ namespace Jube.Test.AskJooby.TurnControl
 
             var liveRow = await RunRowAsync(alive);
 
-            liveRow.StatusId.Should().Be((byte)AskJoobyRunStatus.Running, "a turn with a fresh heartbeat is left alone");
+            liveRow.StatusId.Should()
+                .Be((byte)AskJoobyRunStatus.Running, "a turn with a fresh heartbeat is left alone");
             liveRow.StopReasonId.Should().BeNull();
 
             await using var monitorDb = Fixture.GetApplicationDbContext();
-            var monitor = await AskJoobyRunMonitorService.CreateAsync(monitorDb, administrator, TestLog.NoOp, localizers);
+            var monitor =
+                await AskJoobyRunMonitorService.CreateAsync(monitorDb, administrator, TestLog.NoOp, localizers);
 
             (await monitor.GetAsync(dead)).Summary.StateId.Should().Be((int)AskJoobyRunMonitorState.Abandoned);
             (await monitor.GetAsync(alive)).Summary.StateId.Should().Be((int)AskJoobyRunMonitorState.Live);

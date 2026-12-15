@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { legendLabels, legendOf, recordPoints, recordRings } from './points'
-import type { IpRecord } from './types'
-import type { WatcherSource } from '../watcher/source'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {legendLabels, legendOf, recordPoints, recordRings} from './points'
+import type {IpRecord} from './types'
+import type {WatcherSource} from '../watcher/source'
 import ActivationWatcher from '../watcher/ActivationWatcher.vue'
 
 const props = defineProps<{ record: IpRecord; stored?: IpRecord | null }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const rows = computed(() => recordPoints(props.record, props.stored ?? null))
 const rings = computed(() => recordRings(props.record))

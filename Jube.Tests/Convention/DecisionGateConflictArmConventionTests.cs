@@ -45,7 +45,8 @@ namespace Jube.Test.Convention
                 .Select(f => Path.GetFileName(f.Path))
                 .ToList();
 
-            offenders.Should().BeEmpty("a request too large to be decided by a process is a conflict, not a server error");
+            offenders.Should()
+                .BeEmpty("a request too large to be decided by a process is a conflict, not a server error");
         }
     }
 }

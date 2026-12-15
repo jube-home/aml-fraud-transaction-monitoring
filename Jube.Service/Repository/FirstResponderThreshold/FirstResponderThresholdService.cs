@@ -208,7 +208,8 @@ namespace Jube.Service.Repository.FirstResponderThreshold
         public async Task<FirstResponderThresholdViewDto> SetAsync(
             [Description("The key of the check, such as Runtime.CpuShare, as FirstResponderThresholdList gives it.")]
             string key,
-            [Description("The threshold to use, in the unit of the check, at least 0 and at most 100 for a percent; whether the check stays evaluated; the reason for the change; and the version the change was based on.")]
+            [Description(
+                "The threshold to use, in the unit of the check, at least 0 and at most 100 for a percent; whether the check stays evaluated; the reason for the change; and the version the change was based on.")]
             FirstResponderThresholdChangeDto? request,
             CancellationToken token = default)
         {
@@ -270,7 +271,8 @@ namespace Jube.Service.Repository.FirstResponderThreshold
         public async Task<FirstResponderThresholdViewDto> ResetAsync(
             [Description("The key of the check, such as Runtime.CpuShare, as FirstResponderThresholdList gives it.")]
             string key,
-            [Description("The reason for the reset and the version it was based on. The threshold and whether the check is evaluated are ignored.")]
+            [Description(
+                "The reason for the reset and the version it was based on. The threshold and whether the check is evaluated are ignored.")]
             FirstResponderThresholdChangeDto? request,
             CancellationToken token = default)
         {
@@ -327,7 +329,8 @@ namespace Jube.Service.Repository.FirstResponderThreshold
         public async Task<FirstResponderThresholdViewDto> RevertAsync(
             [Description("The key of the check, such as Runtime.CpuShare, as FirstResponderThresholdList gives it.")]
             string key,
-            [Description("The version to restore, as FirstResponderThresholdVersions gives it; the reason; and the version the revert was based on.")]
+            [Description(
+                "The version to restore, as FirstResponderThresholdVersions gives it; the reason; and the version the revert was based on.")]
             FirstResponderThresholdRevertDto? request,
             CancellationToken token = default)
         {
@@ -367,8 +370,8 @@ namespace Jube.Service.Repository.FirstResponderThreshold
                 Validate(check, restored);
 
                 var outcome = await new FirstResponderThresholdRepository(dbContext, userName).SetAsync(check.Key,
-                    restored.OverrideValue, restored.Active, Note(request.ChangeNote),
-                    FirstResponderThresholdAction.Revert, source.Version, request.ExpectedVersion, token)
+                        restored.OverrideValue, restored.Active, Note(request.ChangeNote),
+                        FirstResponderThresholdAction.Revert, source.Version, request.ExpectedVersion, token)
                     .ConfigureAwait(false);
 
                 return await FinishAsync(check.Key, outcome, token).ConfigureAwait(false);

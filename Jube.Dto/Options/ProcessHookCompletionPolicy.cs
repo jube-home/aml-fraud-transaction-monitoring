@@ -18,7 +18,11 @@ namespace Jube.Dto.Options
     public enum ProcessHookCompletionPolicy
     {
         [Description("Nothing")] None = 0,
-        [Description("The case cannot be closed")] NoClose = 1,
-        [Description("The case cannot leave this status")] NoLeaveStatus = 2
+
+        [Description("The case cannot be closed")]
+        NoClose = 1,
+
+        [Description("The case cannot leave this status")]
+        NoLeaveStatus = 2
     }
 }

@@ -73,7 +73,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
             var row = await repository.InsertAsync(Row("a", RagCorpusSyncStatus.Applied));
 
-            await scenario.NonQueryAsync($"""UPDATE "{scenario.Schema}"."RagHash" SET "Deleted" = 1 WHERE "Id" = {row.Id}""");
+            await scenario.NonQueryAsync(
+                $"""UPDATE "{scenario.Schema}"."RagHash" SET "Deleted" = 1 WHERE "Id" = {row.Id}""");
 
             (await repository.GetLatestAppliedAsync()).Should().BeNull();
             (await repository.GetLatestAsync()).Should().BeNull();

@@ -42,13 +42,17 @@ namespace Jube.Test.Process
             return new ProcessDecisionCollector(Track(Fixture.GetApplicationDbContext()), engine, mapper, TestLog.NoOp);
         }
 
-        private DecisionEvaluation History(GovernedDecisionWorld world, string id, string? engineInstance, DateTimeOffset? at = null,
+        private DecisionEvaluation History(GovernedDecisionWorld world, string id, string? engineInstance,
+            DateTimeOffset? at = null,
             string key = "review_routing")
         {
             var evaluation = new DecisionEvaluation(id, key, 3, mapper.ToEngineTenantId(world.Tenant), engineInstance,
                 engineInstance is null ? null : "route", at ?? DateTimeOffset.UtcNow.AddSeconds(-30), null,
                 [new DecisionInput("score", "Long", "812")],
-                [new DecisionOutput("rule-a", "queue", "String", "senior"), new DecisionOutput("rule-a", "band", "String", "high")]);
+                [
+                    new DecisionOutput("rule-a", "queue", "String", "senior"),
+                    new DecisionOutput("rule-a", "band", "String", "high")
+                ]);
 
             engine.DecisionHistory.Add(evaluation);
 
@@ -60,9 +64,9 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             var version = await (from v in dbContext.ProcessDefinitionVersion
-                                 join d in dbContext.ProcessDefinition on v.ProcessDefinitionId equals d.Id
-                                 where d.TenantRegistryId == world.Tenant && d.DefinitionKey == ProcessKey
-                                 select v.Id).FirstAsync();
+                join d in dbContext.ProcessDefinition on v.ProcessDefinitionId equals d.Id
+                where d.TenantRegistryId == world.Tenant && d.DefinitionKey == ProcessKey
+                select v.Id).FirstAsync();
 
             var engineInstance = $"dl-{Guid.NewGuid():N}";
 
@@ -216,7 +220,9 @@ namespace Jube.Test.Process
 
             (await Collector().SweepOnceAsync()).Should().Be(0);
 
-            var repository = new Jube.Data.Repository.ProcessDecisionLogRepository(Track(Fixture.GetApplicationDbContext()), world.Tenant);
+            var repository =
+                new Jube.Data.Repository.ProcessDecisionLogRepository(Track(Fixture.GetApplicationDbContext()),
+                    world.Tenant);
 
             (await repository.CountOutstandingAsync()).Should().Be(1);
             (await repository.CountExhaustedAsync(ProcessDecisionRecorder.MaximumAttempts)).Should().Be(1);
@@ -243,13 +249,17 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync(bind: false);
 
-            engine.StandaloneResult = [new System.Collections.Generic.Dictionary<string, ProcessVariable>
-            {
-                ["queue"] = ProcessVariable.Text("senior")
-            }];
+            engine.StandaloneResult =
+            [
+                new System.Collections.Generic.Dictionary<string, ProcessVariable>
+                {
+                    ["queue"] = ProcessVariable.Text("senior")
+                }
+            ];
             engine.StandaloneHistoryId = "dec-7";
 
-            var evaluator = new ProcessDecisionEvaluator(Track(Fixture.GetApplicationDbContext()), engine, mapper, TestLog.NoOp);
+            var evaluator =
+                new ProcessDecisionEvaluator(Track(Fixture.GetApplicationDbContext()), engine, mapper, TestLog.NoOp);
 
             var result = await evaluator.EvaluateAsync(world.Tenant, "review_routing",
                 new System.Collections.Generic.Dictionary<string, ProcessVariable>
@@ -292,10 +302,12 @@ namespace Jube.Test.Process
 
             var outsider = (await SeedUserAsync(world.Tenant, null, 1)).User;
 
-            (await Record.ExceptionAsync(async () => await (await ServiceAsync(outsider)).ListAsync(world.CaseId, null, null)))
+            (await Record.ExceptionAsync(async () =>
+                    await (await ServiceAsync(outsider)).ListAsync(world.CaseId, null, null)))
                 .Should().BeOfType<NotFoundException>();
 
-            (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.NoPermission)).ListAsync(world.CaseId, null, null)))
+            (await Record.ExceptionAsync(async () =>
+                    await (await ServiceAsync(world.NoPermission)).ListAsync(world.CaseId, null, null)))
                 .Should().BeOfType<ForbiddenException>();
         }
 

@@ -81,7 +81,8 @@ namespace Jube.Test.Infrastructure
             var id = row.Id;
             var baseline = baselineVersion;
 
-            await dbContext.PlatformHoldVersion.Where(w => w.PlatformHoldId == id && w.Version > baseline).DeleteAsync();
+            await dbContext.PlatformHoldVersion.Where(w => w.PlatformHoldId == id && w.Version > baseline)
+                .DeleteAsync();
 
             await dbContext.PlatformHold.Where(w => w.Id == id)
                 .Set(s => s.Held, false)

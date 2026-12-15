@@ -45,7 +45,8 @@ namespace Jube.Dto.Repository.CaseReport
         [Key(4)]
         public string ReportCode { get; set; } = string.Empty;
 
-        [Description("1 Draft, 2 Validated, 3 Pending approval, 4 Approved, 5 Submitted, 6 Acknowledged, 7 Rejected by the FIU, 8 Withdrawn.")]
+        [Description(
+            "1 Draft, 2 Validated, 3 Pending approval, 4 Approved, 5 Submitted, 6 Acknowledged, 7 Rejected by the FIU, 8 Withdrawn.")]
         [Key(5)]
         public int StateId { get; set; }
 
@@ -69,9 +70,7 @@ namespace Jube.Dto.Repository.CaseReport
         [Key(10)]
         public string? SubmittedUser { get; set; }
 
-        [Description("When.")]
-        [Key(11)]
-        public DateTimeOffset? SubmittedDate { get; set; }
+        [Description("When.")] [Key(11)] public DateTimeOffset? SubmittedDate { get; set; }
 
         [Description("The analyst entered fields of the current version, a JSON object.")]
         [Key(12)]

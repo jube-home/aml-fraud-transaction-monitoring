@@ -574,7 +574,8 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
                 if (!string.IsNullOrWhiteSpace(model.CaseKey) && caseKeyValue.Length > 0)
                 {
                     var found = await caseRepository.GetLatestByCaseWorkflowIdCaseKeyCaseKeyValueAsync(
-                        form.CaseWorkflowId.GetValueOrDefault(), model.CaseKey, caseKeyValue, token).ConfigureAwait(false);
+                            form.CaseWorkflowId.GetValueOrDefault(), model.CaseKey, caseKeyValue, token)
+                        .ConfigureAwait(false);
 
                     caseId = found?.Id ?? 0;
                 }
@@ -588,8 +589,10 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
                     .ToDictionary(v => v.Key, v => v.Value!, StringComparer.OrdinalIgnoreCase);
 
                 var outcome = await FormValidatorEngine.TestAsync(schema, rule, values, caseKeyValue, caseId,
-                    FormValidatorRuntime.Lookups(dbContext, tenantRegistryId, modelGuid.Value, dynamicEnvironment),
-                    FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "FormValidatorAuthoring"), token).ConfigureAwait(false);
+                        FormValidatorRuntime.Lookups(dbContext, tenantRegistryId, modelGuid.Value, dynamicEnvironment),
+                        FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "FormValidatorAuthoring"),
+                        token)
+                    .ConfigureAwait(false);
 
                 return new CaseWorkflowFormValidatorTestResultDto
                 {
@@ -696,7 +699,8 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
 
             if (log.IsWarnEnabled)
             {
-                log.Warn($"{op}: SQL authoring permission denied user={userName} specs=[{string.Join(",", sqlPermissions)}]");
+                log.Warn(
+                    $"{op}: SQL authoring permission denied user={userName} specs=[{string.Join(",", sqlPermissions)}]");
             }
 
             throw new ForbiddenException(strings[CaseWorkflowFormValidatorResources.SqlPermissionDenied],

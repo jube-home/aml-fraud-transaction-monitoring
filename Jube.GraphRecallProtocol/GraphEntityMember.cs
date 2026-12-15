@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -59,7 +60,8 @@ namespace Jube.GraphRecallProtocol
 
         public string SqlPath(string entityLiteral)
         {
-            var path = string.Join(" -> ", Segments.Take(Segments.Count - 1).Select(s => $"'{GraphEntityMembers.CamelCase(s)}'"));
+            var path = string.Join(" -> ",
+                Segments.Take(Segments.Count - 1).Select(s => $"'{GraphEntityMembers.CamelCase(s)}'"));
 
             return
                 $"(\"Json\"-> 'graph' -> '{entityLiteral}'{(path.Length == 0 ? string.Empty : " -> " + path)} ->> '{GraphEntityMembers.CamelCase(Segments[^1])}'){SqlCast}";

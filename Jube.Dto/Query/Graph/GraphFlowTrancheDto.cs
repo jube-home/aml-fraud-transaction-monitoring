@@ -51,6 +51,5 @@ namespace Jube.Dto.Query.Graph
         [Description("Archive identifiers of the transactions that moved the tranche, one per hop.")]
         [Key(6)]
         public List<long> ArchiveIds { get; set; } = [];
-
     }
 }

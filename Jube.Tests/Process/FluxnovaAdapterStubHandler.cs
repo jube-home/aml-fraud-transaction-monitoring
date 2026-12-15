@@ -19,7 +19,8 @@ using System.Threading.Tasks;
 
 namespace Jube.Test.Process
 {
-    internal sealed class FluxnovaAdapterStubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
+    internal sealed class FluxnovaAdapterStubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond)
+        : HttpMessageHandler
     {
         public List<FluxnovaAdapterRecorded> Requests { get; } = [];
 

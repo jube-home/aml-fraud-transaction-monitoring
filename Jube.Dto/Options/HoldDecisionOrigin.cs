@@ -18,8 +18,7 @@ namespace Jube.Dto.Options
     [Description("Where a hold was decided.")]
     public enum HoldDecisionOrigin
     {
-        [Description("On a case")]
-        Case = 1,
+        [Description("On a case")] Case = 1,
 
         [Description("On the held payments of the model")]
         Model = 2

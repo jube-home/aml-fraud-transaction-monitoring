@@ -45,7 +45,8 @@ namespace Jube.Test.Service.Query.PaymentHold
                 NotificationTypeId = type,
                 NotificationDestination = destination,
                 ReleaseNotificationSubject = "Sent\r\nBcc: x@example.com",
-                ReleaseNotificationBody = "Dear [@Payload.Name@] [@Decision.Action@] [@Decision.Reason@][@Decision.User@]"
+                ReleaseNotificationBody =
+                    "Dear [@Payload.Name@] [@Decision.Action@] [@Decision.Reason@][@Decision.User@]"
             };
         }
 

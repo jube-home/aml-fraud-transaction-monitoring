@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { useDirtyGuard } from '../composables/useDirtyGuard'
-import { computed, ref, useId, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useFormat } from '../composables/useFormat'
-import { isoToLocalInput, localInputToIso } from './diaryApi'
-import { relativeText } from './duration'
-import { closedStatusKeys, diaryTypeKeys } from './labels'
-import type { CaseRow } from './types'
-import { useDiaryActions } from './useDiaryActions'
+import {useDirtyGuard} from '../composables/useDirtyGuard'
+import {computed, ref, useId, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useFormat} from '../composables/useFormat'
+import {isoToLocalInput, localInputToIso} from './diaryApi'
+import {relativeText} from './duration'
+import {closedStatusKeys, diaryTypeKeys} from './labels'
+import type {CaseRow} from './types'
+import {useDiaryActions} from './useDiaryActions'
 
 const props = defineProps<{ row: CaseRow }>()
 
-const { t } = useI18n()
-const { number, dateTime } = useFormat()
+const {t} = useI18n()
+const {number, dateTime} = useFormat()
 const id = useId()
 
 const type = ref(String(props.row.diary ? props.row.diaryTypeId : 1))
@@ -45,7 +45,7 @@ watch(
 )
 
 const choices = computed(() =>
-  Object.entries(diaryTypeKeys).map(([value, key]) => ({ value, label: t(key) })),
+  Object.entries(diaryTypeKeys).map(([value, key]) => ({value, label: t(key)})),
 )
 
 const iso = computed(() => localInputToIso(due.value))
@@ -67,9 +67,9 @@ const suspendTo = ref('1')
 const suspendedText = computed(() =>
   props.row.diaryDate
     ? t('cases.diary.suspend.current', {
-        status: t(closedStatusKeys[props.row.closedStatusId] ?? 'cases.closedStatus.open'),
-        when: dateTime(props.row.diaryDate),
-      })
+      status: t(closedStatusKeys[props.row.closedStatusId] ?? 'cases.closedStatus.open'),
+      when: dateTime(props.row.diaryDate),
+    })
     : t(closedStatusKeys[props.row.closedStatusId] ?? 'cases.closedStatus.open'),
 )
 
@@ -81,7 +81,7 @@ const dirty = computed(
 
 useDirtyGuard(dirty, () => t('crud.leave'))
 
-const { save, suspend, resume, clear } = useDiaryActions(
+const {save, suspend, resume, clear} = useDiaryActions(
   () => props.row.caseId,
   () => {
     loadedType.value = type.value
@@ -138,8 +138,8 @@ const { save, suspend, resume, clear } = useDiaryActions(
     >
       <fieldset class="fieldset">
         <label class="label" :for="`${id}-cases-diary-type`">{{
-          t('cases.diary.typeLabel')
-        }}</label>
+            t('cases.diary.typeLabel')
+          }}</label>
         <select
           :id="`${id}-cases-diary-type`"
           v-model="type"
@@ -189,8 +189,8 @@ const { save, suspend, resume, clear } = useDiaryActions(
         <legend class="fieldset-legend">{{ t('cases.diary.suspend.title') }}</legend>
         <p class="text-xs text-base-content/70">{{ t('cases.diary.suspend.hint') }}</p>
         <label class="label" :for="`${id}-cases-suspend-to`">{{
-          t('cases.diary.suspend.modeLabel')
-        }}</label>
+            t('cases.diary.suspend.modeLabel')
+          }}</label>
         <select
           :id="`${id}-cases-suspend-to`"
           v-model="suspendTo"

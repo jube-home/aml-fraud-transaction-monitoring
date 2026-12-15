@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { useRoute } from 'vue-router'
-import { parseJournalState } from '../cases/journal/state'
-import { useFormat } from '../composables/useFormat'
-import { FolderOpen, Layers } from 'lucide-vue-next'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {useRoute} from 'vue-router'
+import {parseJournalState} from '../cases/journal/state'
+import {useFormat} from '../composables/useFormat'
+import {FolderOpen, Layers} from 'lucide-vue-next'
 import CaseActionLauncher from '../cases/detail/CaseActionLauncher.vue'
 import TallySection from '../components/TallySection.vue'
 import TallyGroup from '../components/TallyGroup.vue'
-import { suppressionApi } from './api'
+import {suppressionApi} from './api'
 import CaseSuppressionCard from './CaseSuppressionCard.vue'
-import { isolate, mergeParameter, targetName } from './state'
+import {isolate, mergeParameter, targetName} from './state'
 
 const props = defineProps<{ caseId: number }>()
 
-const { t } = useI18n()
-const { dateTime } = useFormat()
+const {t} = useI18n()
+const {dateTime} = useFormat()
 const route = useRoute()
 
 const merge = computed(() => mergeParameter(parseJournalState(route.query).merge))
@@ -64,7 +64,7 @@ const elsewhere = computed(() =>
     <div class="flex min-w-0 flex-col gap-1">
       <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <h3 class="text-sm heading-title">{{ t('suppression.section.title') }}</h3>
-        <CaseActionLauncher action="overrides" density="button" place="overrides" />
+        <CaseActionLauncher action="overrides" density="button" place="overrides"/>
       </div>
       <p class="text-xs text-base-content/70">{{ t('suppression.section.hint') }}</p>
     </div>
@@ -79,7 +79,7 @@ const elsewhere = computed(() =>
         testid="suppression-own"
       >
         <template #icon>
-          <FolderOpen class="size-4" />
+          <FolderOpen class="size-4"/>
         </template>
         <ul class="flex flex-col gap-2">
           <CaseSuppressionCard
@@ -99,17 +99,17 @@ const elsewhere = computed(() =>
         testid="suppression-elsewhere"
       >
         <template #icon>
-          <Layers class="size-4" />
+          <Layers class="size-4"/>
         </template>
         <ul class="list rounded-box border border-base-300" data-testid="suppression-in-force">
           <li v-for="row in elsewhere" :key="`${row.isRule}-${row.id}`" class="list-row">
             <div class="list-col-grow flex flex-col gap-1 text-sm">
               <span class="font-mono font-medium">{{
-                t('suppression.pair', {
-                  key: isolate(row.overrideKey),
-                  value: isolate(row.overrideKeyValue),
-                })
-              }}</span>
+                  t('suppression.pair', {
+                    key: isolate(row.overrideKey),
+                    value: isolate(row.overrideKeyValue),
+                  })
+                }}</span>
               <span class="flex flex-wrap gap-2">
                 <span class="badge badge-ghost badge-sm">
                   {{
@@ -124,11 +124,11 @@ const elsewhere = computed(() =>
                 {{
                   t('suppression.section.meta', {
                     expiry: row.expiryDate
-                      ? t('suppression.card.until', { date: dateTime(row.expiryDate) })
+                      ? t('suppression.card.until', {date: dateTime(row.expiryDate)})
                       : t('suppression.section.noExpiry'),
                     user: isolate(row.createdUser),
                     origin: row.originCaseId
-                      ? t('suppression.section.fromCase', { id: row.originCaseId })
+                      ? t('suppression.section.fromCase', {id: row.originCaseId})
                       : t('suppression.section.fromOverridePage'),
                   })
                 }}

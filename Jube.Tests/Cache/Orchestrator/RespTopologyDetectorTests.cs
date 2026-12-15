@@ -232,7 +232,8 @@ namespace Jube.Test.Cache.Orchestrator
         [Fact]
         public void GarbageNeverThrows()
         {
-            var garbage = new[] { null, "", "ERR nope", ":::\n\0", "redis_mode:cluster", "redis_version:\nredis_mode:" };
+            var garbage = new[]
+                { null, "", "ERR nope", ":::\n\0", "redis_mode:cluster", "redis_version:\nredis_mode:" };
 
             foreach (var text in garbage)
             {

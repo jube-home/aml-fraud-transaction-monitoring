@@ -25,12 +25,18 @@ namespace Jube.Dto.Repository.CaseAgentReplay
     [MessagePackObject]
     public class CaseAgentReplayResultNoteDto
     {
-        [Description("The note's identifier.")] [Key(0)] public long Id { get; set; }
+        [Description("The note's identifier.")]
+        [Key(0)]
+        public long Id { get; set; }
 
         [Description("The note.")] [Key(1)] public string Note { get; set; } = string.Empty;
 
-        [Description("Who wrote it.")] [Key(2)] public string CreatedUser { get; set; } = string.Empty;
+        [Description("Who wrote it.")]
+        [Key(2)]
+        public string CreatedUser { get; set; } = string.Empty;
 
-        [Description("When it was written, in UTC.")] [Key(3)] public DateTime CreatedDate { get; set; }
+        [Description("When it was written, in UTC.")]
+        [Key(3)]
+        public DateTime CreatedDate { get; set; }
     }
 }

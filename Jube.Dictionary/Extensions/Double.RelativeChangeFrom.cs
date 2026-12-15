@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("The change from the previous value as a fraction of it.")]
         public static double RelativeChangeFrom(this double @this,
-            [Description("The earlier value the change is measured from.")] double previous)
+            [Description("The earlier value the change is measured from.")]
+            double previous)
         {
             return CalculationSupport.Finite((@this - previous) / previous);
         }

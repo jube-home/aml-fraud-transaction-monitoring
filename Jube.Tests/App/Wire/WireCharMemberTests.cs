@@ -27,7 +27,8 @@ namespace Jube.Test.App.Wire
         [Fact]
         public void ACharMemberOfADtoTravelsAsAOneCharacterStringBothWays()
         {
-            var dto = new EntityAnalysisModelDto { Name = "x", CacheTtlInterval = 'h', MaxResponseElevationInterval = 'd' };
+            var dto = new EntityAnalysisModelDto
+                { Name = "x", CacheTtlInterval = 'h', MaxResponseElevationInterval = 'd' };
 
             var bytes = MessagePackSerializer.Serialize(dto, WireSerializer.Options);
             var back = MessagePackSerializer.Deserialize<EntityAnalysisModelDto>(bytes, WireSerializer.Options);
@@ -55,10 +56,10 @@ namespace Jube.Test.App.Wire
             var sanction = new EntityAnalysisModelSanctionDto { CacheInterval = 's' };
 
             MessagePackSerializer.Deserialize<EntityAnalysisModelActivationRuleDto>(
-                MessagePackSerializer.Serialize(rule, WireSerializer.Options), WireSerializer.Options)
+                    MessagePackSerializer.Serialize(rule, WireSerializer.Options), WireSerializer.Options)
                 .BypassSuspendInterval.Should().Be('m');
             MessagePackSerializer.Deserialize<EntityAnalysisModelSanctionDto>(
-                MessagePackSerializer.Serialize(sanction, WireSerializer.Options), WireSerializer.Options)
+                    MessagePackSerializer.Serialize(sanction, WireSerializer.Options), WireSerializer.Options)
                 .CacheInterval.Should().Be('s');
             MessagePackSerializer.ConvertToJson(MessagePackSerializer.Serialize(rule, WireSerializer.Options))
                 .Should().Contain("\"m\"");

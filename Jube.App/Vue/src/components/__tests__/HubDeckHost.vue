@@ -22,7 +22,7 @@ const emit = defineEmits<{ open: [id: string] }>()
 
 <template>
   <HubDeck :bare="bare">
-    <HubTile id="alpha" label="Alpha rule" meta="first" @open="emit('open', 'alpha')" />
-    <HubTile id="beta" label="Beta model" meta="second" @open="emit('open', 'beta')" />
+    <HubTile id="alpha" label="Alpha rule" meta="first" @open="emit('open', 'alpha')"/>
+    <HubTile id="beta" label="Beta model" meta="second" @open="emit('open', 'beta')"/>
   </HubDeck>
 </template>

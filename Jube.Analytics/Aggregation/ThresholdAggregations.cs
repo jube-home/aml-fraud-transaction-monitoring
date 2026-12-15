@@ -17,7 +17,8 @@ namespace Jube.Analytics.Aggregation
 {
     public static class ThresholdAggregations
     {
-        private const string ThresholdText = "The value to compare against. A value equal to the threshold is not counted.";
+        private const string ThresholdText =
+            "The value to compare against. A value equal to the threshold is not counted.";
 
         [Aggregation(35)]
         [Description("How many values are strictly above the threshold.")]
@@ -48,7 +49,8 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(39, OrderSensitive = true)]
-        [Description("The longest run of consecutive values, in iteration order, that are all strictly above the threshold.")]
+        [Description(
+            "The longest run of consecutive values, in iteration order, that are all strictly above the threshold.")]
         public static double LongestRunAbove(double[] values, [Description(ThresholdText)] double threshold = 0)
         {
             var longest = 0;

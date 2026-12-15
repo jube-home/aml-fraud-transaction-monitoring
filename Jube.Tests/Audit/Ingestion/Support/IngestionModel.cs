@@ -65,10 +65,11 @@ namespace Jube.Test.Audit.Ingestion.Support
                 }
             };
 
-            model.Services.CacheService.CacheCallbackPublishSubscribe ??= new Jube.Cache.Resp.CacheCallbackPublishSubscribe(
-                new System.Collections.Concurrent.ConcurrentDictionary<Guid,
-                    System.Threading.Tasks.TaskCompletionSource<Jube.Cache.Resp.Callback.Callback>>(),
-                model.Services.Log, "ingestion-audit", new FakeHybridResilientRespDatabase());
+            model.Services.CacheService.CacheCallbackPublishSubscribe ??=
+                new Jube.Cache.Resp.CacheCallbackPublishSubscribe(
+                    new System.Collections.Concurrent.ConcurrentDictionary<Guid,
+                        System.Threading.Tasks.TaskCompletionSource<Jube.Cache.Resp.Callback.Callback>>(),
+                    model.Services.Log, "ingestion-audit", new FakeHybridResilientRespDatabase());
 
             if (queues)
             {

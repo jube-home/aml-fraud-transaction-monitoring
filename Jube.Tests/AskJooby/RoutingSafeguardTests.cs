@@ -111,7 +111,8 @@ namespace Jube.Test.AskJooby
         [Fact]
         public void AFollowUpDoesNotStickToAnAgentThatSaidItWasOutOfScope()
         {
-            ConversationRouting.Decide("and the next one?", Context(AgentRoutingStage.Embedding, true), candidates, null)
+            ConversationRouting.Decide("and the next one?", Context(AgentRoutingStage.Embedding, true), candidates,
+                    null)
                 .Should().BeNull();
         }
 

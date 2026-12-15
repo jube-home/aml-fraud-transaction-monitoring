@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Charts.Datasource.Exceptions;
 using System.Collections.Generic;
 using System.Globalization;
@@ -31,11 +30,11 @@ namespace Jube.Test.Charting.Datasource
         private static DatasourceFrame Frame(params object?[][] rows)
         {
             return new DatasourceFrame(
-                [
-                    new DatasourceColumn("region", 1, "text", SeriesDataType.Text),
-                    new DatasourceColumn("total", 2, "numeric", SeriesDataType.Decimal),
-                    new DatasourceColumn("order total", 3, "integer", SeriesDataType.Integer)
-                ], rows);
+            [
+                new DatasourceColumn("region", 1, "text", SeriesDataType.Text),
+                new DatasourceColumn("total", 2, "numeric", SeriesDataType.Decimal),
+                new DatasourceColumn("order total", 3, "integer", SeriesDataType.Integer)
+            ], rows);
         }
 
         private static readonly object?[][] two = [["North", 10.5, 3], ["South", 20.0, 4]];
@@ -89,7 +88,8 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void BindsAClassFromAConditional()
         {
-            Render("<td v-for=\"row in rows\" class=\"[@ row.total > 15 ? 'text-error' : 'text-base-content' @]\">[@ row.region @]</td>")
+            Render(
+                    "<td v-for=\"row in rows\" class=\"[@ row.total > 15 ? 'text-error' : 'text-base-content' @]\">[@ row.region @]</td>")
                 .Should().Be("<td class=\"text-base-content\">North</td><td class=\"text-error\">South</td>");
         }
 
@@ -230,7 +230,8 @@ namespace Jube.Test.Charting.Datasource
 
             try
             {
-                System.Net.WebUtility.HtmlDecode(Render("[@ 1234.5 | number(1) @]")).Replace('\u00a0', ' ').Should().Be("1 234,5");
+                System.Net.WebUtility.HtmlDecode(Render("[@ 1234.5 | number(1) @]")).Replace('\u00a0', ' ').Should()
+                    .Be("1 234,5");
             }
             finally
             {

@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A replay of the triage prompt over closed cases: for each case the model is shown only the facts that existed shortly after the case was created, with no tools, and its recommendation is compared with the outcome people actually reached. It measures a prompt and model, not the live tool-using agent.")]
+    [TableComment(
+        "A replay of the triage prompt over closed cases: for each case the model is shown only the facts that existed shortly after the case was created, with no tools, and its recommendation is compared with the outcome people actually reached. It measures a prompt and model, not the live tool-using agent.")]
     [PrimaryKeyConstraint("PK_CaseAgentReplay")]
     [TableIndex("IX_CaseAgentReplay_Guid", ["Guid"], Unique = true)]
     public class CaseAgentReplay
@@ -99,7 +100,8 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("How many minutes after a case was created the facts are cut off. Nothing later is shown to the model.")]
+        [ColumnComment(
+            "How many minutes after a case was created the facts are cut off. Nothing later is shown to the model.")]
         [Key(10)]
         public int AsOfMinutes { get; set; }
 

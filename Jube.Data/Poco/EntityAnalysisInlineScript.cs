@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A reusable inline script, written in Visual Basic .NET or C# and compiled by Roslyn, that models may attach. The compiled flag and any compilation error are recorded here; the attachment to a model is EntityAnalysisModelInlineScript.")]
+    [TableComment(
+        "A reusable inline script, written in Visual Basic .NET or C# and compiled by Roslyn, that models may attach. The compiled flag and any compilation error are recorded here; the attachment to a model is EntityAnalysisModelInlineScript.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisInlineScript")]
     public class EntityAnalysisInlineScript
     {
@@ -60,7 +61,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Language the script in Code is compiled as by Roslyn. 1=Visual Basic .NET, 2=C#. Only 2 selects C#, so any other value, NULL included, is compiled as Visual Basic .NET.")]
+        [ColumnComment(
+            "Language the script in Code is compiled as by Roslyn. 1=Visual Basic .NET, 2=C#. Only 2 selects C#, so any other value, NULL included, is compiled as Visual Basic .NET.")]
         [Key(5)]
         public byte? LanguageId { get; set; }
 

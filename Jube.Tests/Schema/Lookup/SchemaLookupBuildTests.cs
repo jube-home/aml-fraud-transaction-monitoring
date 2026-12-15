@@ -82,7 +82,10 @@ namespace Jube.Test.Schema.Lookup
                 one.Relations(name).Should().Be(two.Relations(name));
             }
 
-            foreach (var pair in new[] { ("Case", "EntityAnalysisModel"), ("Archive", "AskJoobyConversation"), ("CaseNote", "Import") })
+            foreach (var pair in new[]
+                     {
+                         ("Case", "EntityAnalysisModel"), ("Archive", "AskJoobyConversation"), ("CaseNote", "Import")
+                     })
             {
                 one.JoinPathText(pair.Item1, pair.Item2).Should().Be(two.JoinPathText(pair.Item1, pair.Item2));
             }
@@ -98,8 +101,9 @@ namespace Jube.Test.Schema.Lookup
 
             var after = GC.GetTotalMemory(true);
 
-            output.WriteLine($"one-off build {watch.ElapsedMilliseconds} ms, retained about {(after - before) / 1024} KiB, " +
-                             $"{index.Tables.Count} tables, {index.Relationships.Length} relationships");
+            output.WriteLine(
+                $"one-off build {watch.ElapsedMilliseconds} ms, retained about {(after - before) / 1024} KiB, " +
+                $"{index.Tables.Count} tables, {index.Relationships.Length} relationships");
 
             index.Tables.Should().HaveCount(419);
             index.Relationships.Should().HaveCount(582);

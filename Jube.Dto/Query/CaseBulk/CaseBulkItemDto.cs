@@ -25,9 +25,7 @@ namespace Jube.Dto.Query.CaseBulk
     [MessagePackObject]
     public class CaseBulkItemDto
     {
-        [Description("The case.")]
-        [Key(0)]
-        public int CaseId { get; set; }
+        [Description("The case.")] [Key(0)] public int CaseId { get; set; }
 
         [Description("True when the action was applied.")]
         [Key(1)]

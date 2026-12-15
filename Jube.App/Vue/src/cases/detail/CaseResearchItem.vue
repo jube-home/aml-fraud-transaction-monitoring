@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
-import { useFormat } from '../../composables/useFormat'
+import {useI18n} from 'vue-i18n'
+import {useFormat} from '../../composables/useFormat'
 import CaseNoteFiles from './CaseNoteFiles.vue'
 import NoteAvatar from './NoteAvatar.vue'
-import { researchHost } from './researchSources'
-import { safeAddress } from './noteGroups'
-import { plainText } from './text'
-import type { CaseResearchEntry } from './types'
+import {researchHost} from './researchSources'
+import {safeAddress} from './noteGroups'
+import {plainText} from './text'
+import type {CaseResearchEntry} from './types'
 
 const props = defineProps<{ research: CaseResearchEntry }>()
 
-const { t } = useI18n()
-const { date, dateTime } = useFormat()
+const {t} = useI18n()
+const {date, dateTime} = useFormat()
 
 const sourceLabel = () =>
   props.research.sourceId === 2
@@ -45,7 +45,7 @@ const avatarNote = () => ({
 
 <template>
   <li class="list-row" data-testid="case-research">
-    <NoteAvatar :note="avatarNote()" />
+    <NoteAvatar :note="avatarNote()"/>
     <div class="list-col-grow flex min-w-0 flex-col gap-2">
       <h4 class="text-sm heading-title" data-testid="case-research-topic-text">
         {{ plainText(research.topic) }}
@@ -72,29 +72,29 @@ const avatarNote = () => ({
               class="link min-w-0 break-all"
               target="_blank"
               rel="noopener noreferrer nofollow"
-              >{{ source.title || source.url }}</a
+            >{{ source.title || source.url }}</a
             >
             <span v-else class="min-w-0 break-all">{{ source.title || source.url }}</span>
             <span class="font-mono text-base-content/70" data-testid="case-research-source-host">{{
-              researchHost(source.url)
-            }}</span>
+                researchHost(source.url)
+              }}</span>
             <span class="font-mono text-base-content/70">{{
-              source.retrievedDate
-                ? t('caseDetail.research.retrieved', {
+                source.retrievedDate
+                  ? t('caseDetail.research.retrieved', {
                     date: date(`${source.retrievedDate.slice(0, 10)}T00:00:00`),
                   })
-                : ''
-            }}</span>
+                  : ''
+              }}</span>
           </li>
         </ul>
       </div>
-      <CaseNoteFiles v-if="research.files.length > 0" :files="research.files" />
+      <CaseNoteFiles v-if="research.files.length > 0" :files="research.files"/>
       <span
         class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-base-content/70"
       >
         <span class="badge badge-ghost badge-sm" data-testid="case-research-source">{{
-          sourceLabel()
-        }}</span>
+            sourceLabel()
+          }}</span>
         <span>{{ research.createdUser }}</span>
         <span>{{ dateTime(research.createdDate ?? '') }}</span>
       </span>

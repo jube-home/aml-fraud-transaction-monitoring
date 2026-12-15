@@ -76,7 +76,8 @@ namespace Jube.Test.Dictionary.Extensions
             var start = DateTime.Today.AddDays(-ageInDays).Start();
 
             FlowAssert.Kinds(expected, start.MatchYoungerThanDays(days), start.RejectYoungerThanDays(days),
-                start.BreakYoungerThanDays(days), start.RequireYoungerThanDays(days), start.EnsureYoungerThanDays(days));
+                start.BreakYoungerThanDays(days), start.RequireYoungerThanDays(days),
+                start.EnsureYoungerThanDays(days));
         }
     }
 }

@@ -17,7 +17,8 @@ namespace Jube.Dto.Options
 
     public enum ArchiveKeyReindexStatus
     {
-        [Description("Awaiting synchronisation")] AwaitingSynchronisation = 1,
+        [Description("Awaiting synchronisation")]
+        AwaitingSynchronisation = 1,
         [Description("Pending")] Pending = 2,
         [Description("Running")] Running = 3,
         [Description("Indexed")] Indexed = 4,

@@ -39,12 +39,14 @@ namespace Jube.Test.Cache.Resp
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            await dbContext.ExecuteAsync("DELETE FROM \"CacheSetHash\" WHERE \"Key\" = @k", new DataParameter("k", key));
+            await dbContext.ExecuteAsync("DELETE FROM \"CacheSetHash\" WHERE \"Key\" = @k",
+                new DataParameter("k", key));
             multiplexer?.Dispose();
         }
 
         private ResilientRespDatabase Database() =>
-            new(multiplexer!.GetDatabase(), Policy.NoOpAsync(), Policy.NoOpAsync(), () => fx.ApplicationConnectionString,
+            new(multiplexer!.GetDatabase(), Policy.NoOpAsync(), Policy.NoOpAsync(),
+                () => fx.ApplicationConnectionString,
                 TestLog.NoOp, true);
 
         [Fact]
@@ -101,7 +103,8 @@ namespace Jube.Test.Cache.Resp
                 rows.Should().HaveCount(3).And.OnlyContain(d => d == 1, "the rows are kept and marked, not removed");
             }
 
-            (await database.HashSetAsync(key, "a", "again", When.NotExists)).Should().BeTrue("a deleted field is free to be set");
+            (await database.HashSetAsync(key, "a", "again", When.NotExists)).Should()
+                .BeTrue("a deleted field is free to be set");
             ((string?)await database.HashGetAsync(key, "a")).Should().Be("again");
             (await database.HashIncrementAsync(key, "n", 2L)).Should().Be(2, "the count restarts from nothing");
             (await database.HashLengthAsync(key)).Should().Be(2);

@@ -127,7 +127,8 @@ namespace Jube.Cache.Orchestrator
                 || target.PrimaryNodeKey != intent.FromPrimaryNodeKey
                 || (retry && target.PromotionState == RespPromotionState.InProgress))
             {
-                log.Warn($"{Prefix}the promotion of {intent.TargetEndpoint} was not issued as the node no longer qualifies.");
+                log.Warn(
+                    $"{Prefix}the promotion of {intent.TargetEndpoint} was not issued as the node no longer qualifies.");
 
                 return RespExecutionOutcome.PreconditionFailed;
             }
@@ -136,7 +137,7 @@ namespace Jube.Cache.Orchestrator
             tracker.Issued(intent);
 
             return await CommandAsync(action with { EventTypeId = null }, settings,
-                commandToken => admin.PromoteAsync(action.NodeEndpoint, commandToken), false, token)
+                    commandToken => admin.PromoteAsync(action.NodeEndpoint, commandToken), false, token)
                 .ConfigureAwait(false);
         }
 
@@ -189,7 +190,7 @@ namespace Jube.Cache.Orchestrator
             if (admin.Kind == RespOrchestratorTopologyKind.RedisReplication)
             {
                 await CommandAsync(action with { EventTypeId = null }, settings,
-                    commandToken => admin.PromoteAsync(action.NodeEndpoint, commandToken), false, token)
+                        commandToken => admin.PromoteAsync(action.NodeEndpoint, commandToken), false, token)
                     .ConfigureAwait(false);
                 EnsureLease();
             }
@@ -213,7 +214,8 @@ namespace Jube.Cache.Orchestrator
                 NewValue = intent.TargetEndpoint,
                 EstimatedLossBytes = Loss(intent)
             });
-            log.Warn($"{Prefix}failover completed, the primary is {intent.TargetEndpoint}, estimated loss {Loss(intent)} bytes.");
+            log.Warn(
+                $"{Prefix}failover completed, the primary is {intent.TargetEndpoint}, estimated loss {Loss(intent)} bytes.");
 
             return RespExecutionOutcome.Done;
         }
@@ -235,7 +237,7 @@ namespace Jube.Cache.Orchestrator
             if (action.NodeEndpoint != null)
             {
                 await CommandAsync(action with { EventTypeId = null }, settings,
-                    commandToken => admin.AbortPromotionAsync(action.NodeEndpoint, commandToken), false, token)
+                        commandToken => admin.AbortPromotionAsync(action.NodeEndpoint, commandToken), false, token)
                     .ConfigureAwait(false);
             }
 
@@ -321,7 +323,7 @@ namespace Jube.Cache.Orchestrator
             EnsureLease();
 
             var outcome = await CommandAsync(action, settings,
-                commandToken => admin.FormAsync(action.NodeEndpoint, commandToken), false, token)
+                    commandToken => admin.FormAsync(action.NodeEndpoint, commandToken), false, token)
                 .ConfigureAwait(false);
 
             if (outcome != RespExecutionOutcome.Done)
@@ -380,9 +382,9 @@ namespace Jube.Cache.Orchestrator
             EnsureLease();
 
             var outcome = await CommandAsync(action, settings,
-                commandToken => restore
-                    ? admin.RestoreOwnershipAsync(action.NodeEndpoint, commandToken)
-                    : admin.HardenGenerationAsync(action.NodeEndpoint, commandToken), true, token)
+                    commandToken => restore
+                        ? admin.RestoreOwnershipAsync(action.NodeEndpoint, commandToken)
+                        : admin.HardenGenerationAsync(action.NodeEndpoint, commandToken), true, token)
                 .ConfigureAwait(false);
 
             if (outcome != RespExecutionOutcome.Done)
@@ -435,7 +437,7 @@ namespace Jube.Cache.Orchestrator
                     EnsureLease();
 
                     var forgotten = await CommandAsync(action with { EventTypeId = null }, settings,
-                        commandToken => admin.ForgetAsync(on, action.NodeKey, commandToken), true, token)
+                            commandToken => admin.ForgetAsync(on, action.NodeKey, commandToken), true, token)
                         .ConfigureAwait(false);
 
                     if (forgotten != RespExecutionOutcome.Done)

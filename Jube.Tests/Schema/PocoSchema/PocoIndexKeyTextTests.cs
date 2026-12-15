@@ -42,15 +42,19 @@ namespace Jube.Test.Schema.PocoSchema
             RoundTrips(new IndexKeyDescription("A", null, false, true, null, null), "A NULLS FIRST");
             RoundTrips(new IndexKeyDescription("A", null, false, false, "jsonb_path_ops", null), "A jsonb_path_ops");
             RoundTrips(new IndexKeyDescription("A", null, false, false, null, "C"), "A COLLATE C");
-            RoundTrips(new IndexKeyDescription("A", null, true, true, "text_pattern_ops", "en-GB-x-icu"), "A COLLATE en-GB-x-icu text_pattern_ops DESC");
+            RoundTrips(new IndexKeyDescription("A", null, true, true, "text_pattern_ops", "en-GB-x-icu"),
+                "A COLLATE en-GB-x-icu text_pattern_ops DESC");
         }
 
         [Fact]
         public void AnExpressionIsInParenthesesAndMayContainParenthesesAndQuotesOfItsOwn()
         {
-            RoundTrips(new IndexKeyDescription(null, "lower(\"Name\")", false, false, "gin_trgm_ops", null), "(lower(\"Name\")) gin_trgm_ops");
-            RoundTrips(new IndexKeyDescription(null, "\"Doc\" ->> 'a)b'", true, true, null, null), "(\"Doc\" ->> 'a)b') DESC");
-            RoundTrips(new IndexKeyDescription(null, "(\"Id\" + 1)::bigint", false, false, null, null), "((\"Id\" + 1)::bigint)");
+            RoundTrips(new IndexKeyDescription(null, "lower(\"Name\")", false, false, "gin_trgm_ops", null),
+                "(lower(\"Name\")) gin_trgm_ops");
+            RoundTrips(new IndexKeyDescription(null, "\"Doc\" ->> 'a)b'", true, true, null, null),
+                "(\"Doc\" ->> 'a)b') DESC");
+            RoundTrips(new IndexKeyDescription(null, "(\"Id\" + 1)::bigint", false, false, null, null),
+                "((\"Id\" + 1)::bigint)");
         }
 
         [Fact]
@@ -64,7 +68,8 @@ namespace Jube.Test.Schema.PocoSchema
         [Fact]
         public void AscAndLowerCaseKeywordsAreAcceptedOnReadingAndAnUnclosedExpressionOrBadNullsPlacementIsRefused()
         {
-            PocoIndexKeyText.Parse("A asc nulls last").Should().Be(new IndexKeyDescription("A", null, false, false, null, null));
+            PocoIndexKeyText.Parse("A asc nulls last").Should()
+                .Be(new IndexKeyDescription("A", null, false, false, null, null));
             PocoIndexKeyText.Parse("A desc").Should().Be(new IndexKeyDescription("A", null, true, true, null, null));
 
             ((Action)(() => PocoIndexKeyText.Parse("(lower(\"A\")"))).Should().Throw<FormatException>();

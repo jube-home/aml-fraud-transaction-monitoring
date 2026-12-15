@@ -21,10 +21,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The most recent payload per entry key value for a model, which is what a rule reads when it needs only the latest state of an entity rather than its history.")]
+    [TableComment(
+        "The most recent payload per entry key value for a model, which is what a rule reads when it needs only the latest state of an entity rather than its history.")]
     [PrimaryKeyConstraint("PK_CachePayloadLatest")]
-    [TableIndex("IX_CachePayloadLatest_EntityAnalysisModelId_EntryKey_EntryKeyVa", ["EntityAnalysisModelId", "EntryKey", "EntryKeyValue"], Unique = true)]
-    [TableIndex("IX_CachePayloadLatest_EntityAnalysisModelId_EntryKey_UpdatedDat", ["EntityAnalysisModelId", "EntryKey", "UpdatedDate DESC"])]
+    [TableIndex("IX_CachePayloadLatest_EntityAnalysisModelId_EntryKey_EntryKeyVa",
+        ["EntityAnalysisModelId", "EntryKey", "EntryKeyValue"], Unique = true)]
+    [TableIndex("IX_CachePayloadLatest_EntityAnalysisModelId_EntryKey_UpdatedDat",
+        ["EntityAnalysisModelId", "EntryKey", "UpdatedDate DESC"])]
     public class CachePayloadLatest
     {
         [Column(Order = 1)]

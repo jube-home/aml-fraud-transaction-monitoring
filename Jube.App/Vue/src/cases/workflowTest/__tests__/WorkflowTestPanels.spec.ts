@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../checklist/__tests__/support'
 import ChecklistItemTest from '../ChecklistItemTest.vue'
 import FormValidatorTest from '../FormValidatorTest.vue'
 
@@ -31,7 +31,7 @@ function type(id: string, value: string): void {
   input.dispatchEvent(new Event(input instanceof HTMLSelectElement ? 'change' : 'input'))
 }
 
-const props = { validatorId: 12, fieldName: 'last', formGuid: 'abc', caseWorkflowId: 4 }
+const props = {validatorId: 12, fieldName: 'last', formGuid: 'abc', caseWorkflowId: 4}
 
 const lookups: Parameters<typeof stubApi>[0] = [
   [
@@ -48,11 +48,11 @@ const lookups: Parameters<typeof stubApi>[0] = [
       ],
     }),
   ],
-  ['GET', /\/api\/CaseWorkflow\/4$/, () => ({ status: 200, body: { entityAnalysisModelId: 7 } })],
+  ['GET', /\/api\/CaseWorkflow\/4$/, () => ({status: 200, body: {entityAnalysisModelId: 7}})],
   [
     'GET',
     /\/api\/GetEntityAnalysisPotentialMultiPartStringNames\/7$/,
-    () => ({ status: 200, body: ['AccountId'] }),
+    () => ({status: 200, body: ['AccountId']}),
   ],
 ]
 
@@ -94,7 +94,7 @@ describe('FormValidatorTest', () => {
       id: 12,
       caseKey: 'AccountId',
       caseKeyValue: 'A1',
-      values: { last: '2024-03-03' },
+      values: {last: '2024-03-03'},
     })
     expect(harness.byTestId('case-test-outcome')!.textContent).toContain('Failed')
     expect(harness.byTestId('case-test-code')!.textContent).toContain('compare')
@@ -121,10 +121,10 @@ describe('ChecklistItemTest', () => {
       [
         'POST',
         /\/api\/CaseWorkflowChecklistItem\/Test$/,
-        () => ({ status: 200, body: { passed: true, code: null, message: null, milliseconds: 4 } }),
+        () => ({status: 200, body: {passed: true, code: null, message: null, milliseconds: 4}}),
       ],
     ])
-    harness = await mountWith(ChecklistItemTest, { itemId: 3, caseWorkflowId: 4 })
+    harness = await mountWith(ChecklistItemTest, {itemId: 3, caseWorkflowId: 4})
 
     type('item-test-condition', '2')
     await harness.settle()

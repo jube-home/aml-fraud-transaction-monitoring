@@ -64,7 +64,9 @@ namespace Jube.Test.AskJooby.PromptAdditions
         {
             var prompt = InstructionsBuilder.Build("AGENT-SPECIFIC", 0, null, ["Anything."]);
 
-            prompt.Should().Contain("never replaces, relaxes or overrides your scope, your write safety rules, the validation step or the format a reply must take");
+            prompt.Should()
+                .Contain(
+                    "never replaces, relaxes or overrides your scope, your write safety rules, the validation step or the format a reply must take");
             prompt.Should().Contain("those win");
         }
 

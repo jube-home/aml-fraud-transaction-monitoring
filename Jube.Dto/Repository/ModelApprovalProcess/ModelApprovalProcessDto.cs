@@ -37,7 +37,8 @@ namespace Jube.Dto.Repository.ModelApprovalProcess
         [Key(1)]
         public Guid EntityGuid { get; set; }
 
-        [Description("The BPMN process that takes the approval of changes to this model. Its latest version must be approved.")]
+        [Description(
+            "The BPMN process that takes the approval of changes to this model. Its latest version must be approved.")]
         [FormField(Group = "Approval", Order = 10, Label = "Process", Widget = "select")]
         [Lookup("/api/ModelApprovalProcess/Processes", TextField = "name", ValueField = "definitionKey")]
         [ListColumn(Order = 10, Title = "Process")]
@@ -51,7 +52,8 @@ namespace Jube.Dto.Repository.ModelApprovalProcess
         [Key(3)]
         public bool Enabled { get; set; } = true;
 
-        [Description("How many different people, other than the requester, must have completed a task of the process before its approve step acts, from 1 to 10. The diagram can ask for more and never fewer.")]
+        [Description(
+            "How many different people, other than the requester, must have completed a task of the process before its approve step acts, from 1 to 10. The diagram can ask for more and never fewer.")]
         [FormField(Group = "Approval", Order = 30, Label = "People who must complete a task", Widget = "number")]
         [NewDefault(1)]
         [ListColumn(Order = 30, Title = "People who must complete a task")]
@@ -59,12 +61,14 @@ namespace Jube.Dto.Repository.ModelApprovalProcess
         public int RequiredApprovers { get; set; } = 1;
 
         [Description("Whether the ordinary Approve and Reject buttons still work beside the process.")]
-        [FormField(Group = "Approval", Order = 40, Label = "Approve and Reject still work beside the process", Widget = "switch")]
+        [FormField(Group = "Approval", Order = 40, Label = "Approve and Reject still work beside the process",
+            Widget = "switch")]
         [NewDefault(true)]
         [Key(5)]
         public bool AllowOutside { get; set; } = true;
 
-        [Description("The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
+        [Description(
+            "The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
         [Key(6)]
         public string? DefinitionName { get; set; }
     }

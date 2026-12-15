@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -106,7 +105,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         public async Task SegmentsGetTheirOwnDistributionAndSmallOnesGetNoneAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var (model, workflowId, workflow) = await SeedAsync(dbContext, 30, tier: key => key < 24 ? "Gold" : "Silver");
+            var (model, workflowId, workflow) =
+                await SeedAsync(dbContext, 30, tier: key => key < 24 ? "Gold" : "Silver");
 
             await Job().RebuildAsync(dbContext, workflowId, workflow, model, CaseKey);
 
@@ -219,7 +219,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             revived.Id.Should().Be(original.Id);
             revived.Deleted.Should().Be(0);
             revived.DeletedDate.Should().BeNull();
-            (await repository.GetByCaseWorkflowGuidCaseKeySegmentAsync(workflow, CaseKey, null!)).Should().ContainSingle();
+            (await repository.GetByCaseWorkflowGuidCaseKeySegmentAsync(workflow, CaseKey, null!)).Should()
+                .ContainSingle();
         }
 
         [Fact]

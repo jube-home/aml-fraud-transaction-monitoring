@@ -68,7 +68,8 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static Task<IResult> DecideAsync([FromBody] CaseAgentRunDecisionDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus,
             CancellationToken token)
         {

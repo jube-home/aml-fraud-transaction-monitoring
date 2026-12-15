@@ -124,7 +124,8 @@ namespace Jube.Test.Preservation
                 CreatedUser = tenant.UserName
             });
 
-            return new GraphPreservationGraphSource(tenant, registry.Guid, eventEdge.Guid, caseEdge.Guid, modelId, workflowId);
+            return new GraphPreservationGraphSource(tenant, registry.Guid, eventEdge.Guid, caseEdge.Guid, modelId,
+                workflowId);
         }
 
         private static GraphRegistry RegistryRow(string name)
@@ -238,7 +239,7 @@ namespace Jube.Test.Preservation
                 "the workflow's graph reference follows the re-keyed registry");
 
             (await dbContext.EntityAnalysisModelGraphRecall.SingleAsync(w =>
-                w.EntityAnalysisModelId == model.Id && (w.Deleted == 0 || w.Deleted == null)))
+                    w.EntityAnalysisModelId == model.Id && (w.Deleted == 0 || w.Deleted == null)))
                 .GraphRegistryGuid.Should().Be(imported.Guid);
 
             (await dbContext.GraphRegistryRole.CountAsync(w => w.GraphRegistryGuid == imported.Guid))
@@ -254,7 +255,8 @@ namespace Jube.Test.Preservation
         }
 
         [Fact]
-        public async Task ReimportingIntoTheSameTenantKeepsGuidsSoftDeletesTheOldRowsAndResetsTheBuildOfEventEdgesOnlyAsync()
+        public async Task
+            ReimportingIntoTheSameTenantKeepsGuidsSoftDeletesTheOldRowsAndResetsTheBuildOfEventEdgesOnlyAsync()
         {
             var source = await SeedAsync("GxS");
             var bytes = await ExportAsync(source.Tenant, true);

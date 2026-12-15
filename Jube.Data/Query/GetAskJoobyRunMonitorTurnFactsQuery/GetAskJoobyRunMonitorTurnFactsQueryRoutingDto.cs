@@ -23,13 +23,10 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery
     [MessagePackObject]
     public sealed class GetAskJoobyRunMonitorTurnFactsQueryRoutingDto
     {
-        [Key(0)]
-        public int Id { get; set; }
+        [Key(0)] public int Id { get; set; }
 
-        [Key(1)]
-        public int? Stage { get; set; }
+        [Key(1)] public int? Stage { get; set; }
 
-        [Key(2)]
-        public string AgentType { get; set; }
+        [Key(2)] public string AgentType { get; set; }
     }
 }

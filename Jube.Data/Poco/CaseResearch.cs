@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Research captured on a case: a topic, what was found, and the sources the findings rely on. Append-only and rolled up to the case key and value like notes, but a record of its own, not a kind of note.")]
+    [TableComment(
+        "Research captured on a case: a topic, what was found, and the sources the findings rely on. Append-only and rolled up to the case key and value like notes, but a record of its own, not a kind of note.")]
     [PrimaryKeyConstraint("PK_CaseResearch")]
     [ForeignKeyConstraint("FK_CaseResearch_CaseId_Case_Id", ["CaseId"], "Case", ["Id"])]
     [TableIndex("IX_CaseResearch_CaseId_Id", ["CaseId", "Id"])]
@@ -75,7 +76,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("1")]
-        [ColumnComment("Who captured it. 1 User (a person, through the Decide Research lightbox), 2 AskJooby (the chat agent, for the calling user). Only the server sets it.")]
+        [ColumnComment(
+            "Who captured it. 1 User (a person, through the Decide Research lightbox), 2 AskJooby (the chat agent, for the calling user). Only the server sets it.")]
         [Key(6)]
         public int SourceId { get; set; } = 1;
 

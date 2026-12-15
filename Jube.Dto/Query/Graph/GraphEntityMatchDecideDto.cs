@@ -25,12 +25,16 @@ namespace Jube.Dto.Query.Graph
     [MessagePackObject]
     public class GraphEntityMatchDecideDto
     {
-        [Description("The candidate's identifier. Required.")] [Key(0)] public long Id { get; set; }
+        [Description("The candidate's identifier. Required.")]
+        [Key(0)]
+        public long Id { get; set; }
 
         [Description("The decision: 2 Confirmed, 3 Rejected, 1 Pending (undo). Required.")]
         [Key(1)]
         public int DecisionId { get; set; }
 
-        [Description("Optional reason, at most 500 characters.")] [Key(2)] public string? Note { get; set; }
+        [Description("Optional reason, at most 500 characters.")]
+        [Key(2)]
+        public string? Note { get; set; }
     }
 }

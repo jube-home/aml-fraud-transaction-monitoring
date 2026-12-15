@@ -41,12 +41,14 @@ namespace Jube.Validations.Repository.CaseAgentReplay
 
             RuleFor(p => p.MaximumCases)
                 .InclusiveBetween(MinCases, MaxCases)
-                .WithMessage(_ => string.Format(localiser[CaseAgentReplayResources.MaximumCasesRange], MinCases, MaxCases))
+                .WithMessage(_ =>
+                    string.Format(localiser[CaseAgentReplayResources.MaximumCasesRange], MinCases, MaxCases))
                 .WithErrorCode("MaximumCasesInclusiveBetween");
 
             RuleFor(p => p.AsOfMinutes)
                 .InclusiveBetween(MinAsOfMinutes, MaxAsOfMinutes)
-                .WithMessage(_ => string.Format(localiser[CaseAgentReplayResources.AsOfMinutesRange], MinAsOfMinutes, MaxAsOfMinutes))
+                .WithMessage(_ => string.Format(localiser[CaseAgentReplayResources.AsOfMinutesRange], MinAsOfMinutes,
+                    MaxAsOfMinutes))
                 .WithErrorCode("AsOfMinutesInclusiveBetween");
 
             RuleFor(p => p.Prompt)

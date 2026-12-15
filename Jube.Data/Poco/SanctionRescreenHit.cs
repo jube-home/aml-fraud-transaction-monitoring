@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A name that was screened earlier and matches a sanction entry that arrived with a later list update, found by the rescreen. One row per tenant, name and entry.")]
+    [TableComment(
+        "A name that was screened earlier and matches a sanction entry that arrived with a later list update, found by the rescreen. One row per tenant, name and entry.")]
     [PrimaryKeyConstraint("PK_SanctionRescreenHit")]
     [TableIndex("IX_SanctionRescreenHit_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_SanctionRescreenHit_Once", ["TenantRegistryId", "NameKey", "SanctionEntryId"], Unique = true)]

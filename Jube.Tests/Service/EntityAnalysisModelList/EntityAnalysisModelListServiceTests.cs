@@ -607,8 +607,10 @@ namespace Jube.Test.Service.EntityAnalysisModelList
 
             resubmitted.Version.Should().Be(3);
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelList>()
-                .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(1,
-                "resubmitting a rejected delete must re-open approval without un-deleting it");
+                    .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault()
+                .Should()
+                .Be(1,
+                    "resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -665,7 +667,7 @@ namespace Jube.Test.Service.EntityAnalysisModelList
 
             retracted.Version.Should().Be(3);
             retracted.Active.Should().BeFalse("retracting abandons the rejected edit and " +
-                                                                "restores the last approved content");
+                                              "restores the last approved content");
             retracted.Name.Should().Be(saved.Name);
 
             var rejectionRow = await dbContext.EntityApproval.FirstAsync(w =>
@@ -696,7 +698,8 @@ namespace Jube.Test.Service.EntityAnalysisModelList
 
             retracted.Version.Should().Be(3);
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelList>()
-                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(0,
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                0,
                 "retracting a rejected delete undeletes the record");
         }
 
@@ -727,7 +730,8 @@ namespace Jube.Test.Service.EntityAnalysisModelList
 
             retracted.Version.Should().Be(4);
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelList>()
-                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(1,
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                1,
                 "the last approved baseline was itself a delete, so retracting the rejected revive must restore " +
                 "that deleted state rather than refusing with 'no approved version to retract to'");
         }
@@ -966,7 +970,8 @@ namespace Jube.Test.Service.EntityAnalysisModelList
             createdIds.Add(saved.Id);
 
             saved.Description.Should().Be("Merchants blocked after a chargeback review.");
-            (await service.GetByIdAsync(saved.Id))!.Description.Should().Be("Merchants blocked after a chargeback review.");
+            (await service.GetByIdAsync(saved.Id))!.Description.Should()
+                .Be("Merchants blocked after a chargeback review.");
             (await service.GetAsync()).Single(w => w.Id == saved.Id).Description.Should()
                 .Be("Merchants blocked after a chargeback review.");
 

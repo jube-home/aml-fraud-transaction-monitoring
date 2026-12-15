@@ -35,7 +35,7 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
         public void Notify(int tenantRegistryId, ModelSynchronisationPhase phase)
         {
             ObservedChangePublish.FireAndForget(serviceChangeBus, new ServiceChangeEvent(Area, tenantRegistryId,
-                ServiceChangeKind.Updated, null, null, Actor, DateTimeOffset.UtcNow, phase.ToString()), log,
+                    ServiceChangeKind.Updated, null, null, Actor, DateTimeOffset.UtcNow, phase.ToString()), log,
                 $"{Area} {phase}");
         }
     }

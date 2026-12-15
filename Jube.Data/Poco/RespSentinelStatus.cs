@@ -20,12 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A sample of one entity known to Sentinel, whether master, replica or another sentinel, with its link status, quorum and lag.")]
+    [TableComment(
+        "A sample of one entity known to Sentinel, whether master, replica or another sentinel, with its link status, quorum and lag.")]
     [PrimaryKeyConstraint("PK_RespSentinelStatus")]
     [TableIndex("IX_RespSentinelStatus_EntityTypeId", ["EntityTypeId"])]
     [TableIndex("IX_RespSentinelStatus_Flags_Trgm", ["(lower(\"Flags\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_RespSentinelStatus_Ip_Trgm", ["(lower(\"Ip\")) gin_trgm_ops"], Method = "gin")]
-    [TableIndex("IX_RespSentinelStatus_MasterLinkStatus_Trgm", ["(lower(\"MasterLinkStatus\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_RespSentinelStatus_MasterLinkStatus_Trgm", ["(lower(\"MasterLinkStatus\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_RespSentinelStatus_Name_Trgm", ["(lower(\"Name\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_RespSentinelStatus_OccurredDate", ["OccurredDate"])]
     public class RespSentinelStatus

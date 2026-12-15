@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { AppNotification } from './notifications'
-import type { ServerNotification } from './api'
-import { caseLabel } from '../cases/labels'
-import { governancePath } from '../governance/governanceApi'
+import type {AppNotification} from './notifications'
+import type {ServerNotification} from './api'
+import {caseLabel} from '../cases/labels'
+import {governancePath} from '../governance/governanceApi'
 
 type Translate = (key: string, named?: Record<string, unknown>) => string
 
@@ -59,7 +59,7 @@ function stringArgument(argumentsJson: string | null, name: string): string {
   }
 }
 
-const storedDecisionNames: Record<string, number> = { Approved: 1, Rejected: 2 }
+const storedDecisionNames: Record<string, number> = {Approved: 1, Rejected: 2}
 const storedFeedbackNames: Record<string, number> = {
   Acknowledged: 1,
   Rejected: 2,
@@ -85,9 +85,9 @@ function taskTarget(
   const caseId = itemCaseId ?? numberArgument(argumentsJson, 'caseId')
   const taskId = stringArgument(argumentsJson, 'taskId')
 
-  if (caseId <= 0) return { route: '/tasks' }
+  if (caseId <= 0) return {route: '/tasks'}
 
-  return taskId === '' ? { caseId } : { caseId, caseAction: 'step', caseRef: taskId }
+  return taskId === '' ? {caseId} : {caseId, caseAction: 'step', caseRef: taskId}
 }
 
 function dimensionOf(argumentsJson: string | null): number {
@@ -168,7 +168,7 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
   if (item.kindId === processTaskOverdue) {
     return {
       id: item.guid,
-      title: t('notifications.kinds.11', { task: stringArgument(item.argumentsJson, 'task') }),
+      title: t('notifications.kinds.11', {task: stringArgument(item.argumentsJson, 'task')}),
       severity: 'warning',
       at: item.createdDate,
       read: item.read,
@@ -179,7 +179,7 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
   if (item.kindId === processTaskWaiting) {
     return {
       id: item.guid,
-      title: t('notifications.kinds.9', { task: stringArgument(item.argumentsJson, 'task') }),
+      title: t('notifications.kinds.9', {task: stringArgument(item.argumentsJson, 'task')}),
       severity: 'info',
       at: item.createdDate,
       read: item.read,
@@ -190,7 +190,7 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
   if (item.kindId === entityRiskReviewDue) {
     return {
       id: item.guid,
-      title: t('notifications.kinds.5', { count: numberArgument(item.argumentsJson, 'count') }),
+      title: t('notifications.kinds.5', {count: numberArgument(item.argumentsJson, 'count')}),
       severity: 'info',
       at: item.createdDate,
       read: item.read,
@@ -200,7 +200,7 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
   if (item.kindId === modelReviewDue) {
     return {
       id: item.guid,
-      title: t('notifications.kinds.14', { count: numberArgument(item.argumentsJson, 'count') }),
+      title: t('notifications.kinds.14', {count: numberArgument(item.argumentsJson, 'count')}),
       route: '/models',
       severity: 'info',
       at: item.createdDate,
@@ -250,7 +250,7 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
   if (item.kindId === sanctionRescreenHits) {
     return {
       id: item.guid,
-      title: t('notifications.kinds.2', { count: numberArgument(item.argumentsJson, 'count') }),
+      title: t('notifications.kinds.2', {count: numberArgument(item.argumentsJson, 'count')}),
       severity: item.priorityId >= 3 ? 'warning' : 'info',
       at: item.createdDate,
       read: item.read,
@@ -261,9 +261,9 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
     id: item.guid,
     title: known
       ? t('notifications.kinds.1', {
-          id: caseLabel(item.caseId as number),
-          dimension: t(`notifications.dimensions.${dimension}`),
-        })
+        id: caseLabel(item.caseId as number),
+        dimension: t(`notifications.dimensions.${dimension}`),
+      })
       : t('notifications.kinds.unknown'),
     severity: item.priorityId >= 3 ? 'warning' : 'info',
     at: item.createdDate,

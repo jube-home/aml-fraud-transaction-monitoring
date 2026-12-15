@@ -139,7 +139,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10, 0, 3, 6, double.NaN)]
         [InlineData(10, 5, 0, 1, double.NaN)]
         [InlineData(10, 5, 1, 0, double.NaN)]
-        public void RatioOfRatiosComputesTheDocumentedValue(double value, double denominator, double otherNumerator, double otherDenominator, double expected)
+        public void RatioOfRatiosComputesTheDocumentedValue(double value, double denominator, double otherNumerator,
+            double otherDenominator, double expected)
         {
             Check(value.RatioOfRatios(denominator, otherNumerator, otherDenominator), expected, true);
         }
@@ -281,7 +282,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(100, 0, 2, double.NaN)]
         [InlineData(100, 100, 0, double.NaN)]
         [InlineData(-1, 100, 2, double.NaN)]
-        public void CompoundGrowthRateComputesTheDocumentedValue(double value, double previous, double periods, double expected)
+        public void CompoundGrowthRateComputesTheDocumentedValue(double value, double previous, double periods,
+            double expected)
         {
             Check(value.CompoundGrowthRate(previous, periods), expected, false);
         }
@@ -317,7 +319,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(100, 100, 10, 0)]
         [InlineData(1, 1, 0, double.NaN)]
         [InlineData(90, 100, 10, -0.6745)]
-        public void ModifiedZScoreComputesTheDocumentedValue(double value, double median, double medianAbsoluteDeviation, double expected)
+        public void ModifiedZScoreComputesTheDocumentedValue(double value, double median,
+            double medianAbsoluteDeviation, double expected)
         {
             Check(value.ModifiedZScore(median, medianAbsoluteDeviation), expected, false);
         }
@@ -353,7 +356,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10, 0, 10, 1)]
         [InlineData(15, 0, 10, 1.5)]
         [InlineData(5, 3, 3, double.NaN)]
-        public void MinMaxNormaliseComputesTheDocumentedValue(double value, double minimum, double maximum, double expected)
+        public void MinMaxNormaliseComputesTheDocumentedValue(double value, double minimum, double maximum,
+            double expected)
         {
             Check(value.MinMaxNormalise(minimum, maximum), expected, true);
         }
@@ -370,7 +374,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 0, 10, 50)]
         [InlineData(25, 0, 100, 25)]
         [InlineData(5, 3, 3, double.NaN)]
-        public void PercentOfRangeComputesTheDocumentedValue(double value, double minimum, double maximum, double expected)
+        public void PercentOfRangeComputesTheDocumentedValue(double value, double minimum, double maximum,
+            double expected)
         {
             Check(value.PercentOfRange(minimum, maximum), expected, true);
         }
@@ -521,7 +526,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10, 1, 20, 3, 17.5)]
         [InlineData(10, 0, 20, 0, double.NaN)]
         [InlineData(10, 2, 20, 2, 15)]
-        public void WeightedMeanWithComputesTheDocumentedValue(double value, double weight, double other, double otherWeight, double expected)
+        public void WeightedMeanWithComputesTheDocumentedValue(double value, double weight, double other,
+            double otherWeight, double expected)
         {
             Check(value.WeightedMeanWith(weight, other, otherWeight), expected, true);
         }

@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<DateTime> flow)
         {
-            [Description("True when: more than the days after the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: more than the days after the argument. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchMoreThanDaysAfter([Description("The other date.")] DateTime other,
                 [Description("The number of days.")] double days)
             {
@@ -26,7 +27,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.DateTimeMoreThanDaysAfter(flow.Value, other, days));
             }
 
-            [Description("True when: more than the days after the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: more than the days after the argument. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectMoreThanDaysAfter([Description("The other date.")] DateTime other,
                 [Description("The number of days.")] double days)
             {
@@ -35,7 +37,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DateTimeMoreThanDaysAfter(flow.Value, other, days));
             }
 
-            [Description("True when: more than the days after the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: more than the days after the argument. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakMoreThanDaysAfter([Description("The other date.")] DateTime other,
                 [Description("The number of days.")] double days)
             {
@@ -44,7 +47,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.DateTimeMoreThanDaysAfter(flow.Value, other, days));
             }
 
-            [Description("True when: more than the days after the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: more than the days after the argument. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireMoreThanDaysAfter([Description("The other date.")] DateTime other,
                 [Description("The number of days.")] double days)
             {
@@ -53,7 +57,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.DateTimeMoreThanDaysAfter(flow.Value, other, days));
             }
 
-            [Description("True when: more than the days after the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: more than the days after the argument. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureMoreThanDaysAfter([Description("The other date.")] DateTime other,
                 [Description("The number of days.")] double days)
             {
@@ -65,35 +70,40 @@ namespace Jube.Dictionary.Extensions
 
         extension(DateTime value)
         {
-            [Description("Begins a pipeline from the value. True when: more than the days after the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: more than the days after the argument. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchMoreThanDaysAfter([Description("The other date.")] DateTime other,
                 [Description("The number of days.")] double days)
             {
                 return value.Start().MatchMoreThanDaysAfter(other, days);
             }
 
-            [Description("Begins a pipeline from the value. True when: more than the days after the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: more than the days after the argument. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectMoreThanDaysAfter([Description("The other date.")] DateTime other,
                 [Description("The number of days.")] double days)
             {
                 return value.Start().RejectMoreThanDaysAfter(other, days);
             }
 
-            [Description("Begins a pipeline from the value. True when: more than the days after the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: more than the days after the argument. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakMoreThanDaysAfter([Description("The other date.")] DateTime other,
                 [Description("The number of days.")] double days)
             {
                 return value.Start().BreakMoreThanDaysAfter(other, days);
             }
 
-            [Description("Begins a pipeline from the value. True when: more than the days after the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: more than the days after the argument. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireMoreThanDaysAfter([Description("The other date.")] DateTime other,
                 [Description("The number of days.")] double days)
             {
                 return value.Start().RequireMoreThanDaysAfter(other, days);
             }
 
-            [Description("Begins a pipeline from the value. True when: more than the days after the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: more than the days after the argument. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureMoreThanDaysAfter([Description("The other date.")] DateTime other,
                 [Description("The number of days.")] double days)
             {

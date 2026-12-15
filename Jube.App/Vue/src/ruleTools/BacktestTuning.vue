@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation } from '@tanstack/vue-query'
-import { describeApiError } from '../api/problems'
-import { ruleToolsApi } from './api'
-import { findPlaceholder, maximumCandidates, parseCandidates } from './model'
-import type { BacktestRequest, TuneVariant } from './types'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation} from '@tanstack/vue-query'
+import {describeApiError} from '../api/problems'
+import {ruleToolsApi} from './api'
+import {findPlaceholder, maximumCandidates, parseCandidates} from './model'
+import type {BacktestRequest, TuneVariant} from './types'
 import ProblemAlert from '../components/ProblemAlert.vue'
 import TablePort from '../components/TablePort.vue'
 
@@ -28,7 +28,7 @@ const props = defineProps<{
   buildRequest: () => BacktestRequest
 }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const example = '{{threshold}}'
 
@@ -88,17 +88,17 @@ const shadow = useMutation({
 <template>
   <section class="flex min-w-0 flex-col gap-2" data-testid="backtest-tuning">
     <h3 class="text-sm heading-title">{{ t('ruleTools.tune.title') }}</h3>
-    <p class="text-secondary text-sm">{{ t('ruleTools.tune.hint', { example }) }}</p>
+    <p class="text-secondary text-sm">{{ t('ruleTools.tune.hint', {example}) }}</p>
 
     <p v-if="!placeholder" class="text-sm" data-testid="tune-no-placeholder">
-      {{ t('ruleTools.tune.noPlaceholder', { example }) }}
+      {{ t('ruleTools.tune.noPlaceholder', {example}) }}
     </p>
     <form v-else class="flex flex-wrap items-end gap-3" @submit.prevent="sweep.mutate()">
       <span class="badge badge-sm font-mono" data-testid="tune-placeholder">{{ placeholder }}</span>
       <label class="flex min-w-0 grow flex-col gap-1">
         <span class="label text-xs">{{
-          t('ruleTools.tune.candidates', { count: maximumCandidates })
-        }}</span>
+            t('ruleTools.tune.candidates', {count: maximumCandidates})
+          }}</span>
         <input
           v-model="candidatesText"
           type="text"
@@ -116,58 +116,58 @@ const shadow = useMutation({
       </button>
     </form>
 
-    <ProblemAlert v-if="problems.length > 0" :reasons="problems" data-testid="tune-problems" />
+    <ProblemAlert v-if="problems.length > 0" :reasons="problems" data-testid="tune-problems"/>
 
     <TablePort v-if="variants.length > 0">
       <table class="table table-sm table-zebra table-pin-rows jube-table" data-testid="tune-table">
         <thead>
-          <tr>
-            <th>{{ t('ruleTools.tune.value') }}</th>
-            <th>{{ t('ruleTools.tune.fired') }}</th>
-            <th>{{ t('ruleTools.tune.precision') }}</th>
-            <th>{{ t('ruleTools.tune.recall') }}</th>
-            <th>{{ t('ruleTools.tune.tp') }}</th>
-            <th>{{ t('ruleTools.tune.fp') }}</th>
-            <th>{{ t('ruleTools.tune.fn') }}</th>
-            <th>{{ t('ruleTools.tune.tn') }}</th>
-            <th>
-              <span class="sr-only">{{ t('ruleTools.tune.save') }}</span>
-            </th>
-          </tr>
+        <tr>
+          <th>{{ t('ruleTools.tune.value') }}</th>
+          <th>{{ t('ruleTools.tune.fired') }}</th>
+          <th>{{ t('ruleTools.tune.precision') }}</th>
+          <th>{{ t('ruleTools.tune.recall') }}</th>
+          <th>{{ t('ruleTools.tune.tp') }}</th>
+          <th>{{ t('ruleTools.tune.fp') }}</th>
+          <th>{{ t('ruleTools.tune.fn') }}</th>
+          <th>{{ t('ruleTools.tune.tn') }}</th>
+          <th>
+            <span class="sr-only">{{ t('ruleTools.tune.save') }}</span>
+          </th>
+        </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="variant in variants"
-            :key="variant.value"
-            :data-testid="`tune-row-${variant.value}`"
-          >
-            <td class="font-mono">{{ variant.value }}</td>
-            <td>{{ variant.fired }}</td>
-            <td>{{ percent(variant.precision) }}</td>
-            <td>{{ percent(variant.recall) }}</td>
-            <td>{{ variant.truePositives }}</td>
-            <td>{{ variant.falsePositives }}</td>
-            <td>{{ variant.falseNegatives }}</td>
-            <td>{{ variant.trueNegatives }}</td>
-            <td>
-              <button
-                v-if="ruleId !== null"
-                type="button"
-                class="btn btn-xs"
-                :disabled="shadow.isPending.value"
-                :data-testid="`tune-shadow-${variant.value}`"
-                @click="shadow.mutate(variant.value)"
-              >
-                {{ t('ruleTools.tune.save') }}
-              </button>
-            </td>
-          </tr>
+        <tr
+          v-for="variant in variants"
+          :key="variant.value"
+          :data-testid="`tune-row-${variant.value}`"
+        >
+          <td class="font-mono">{{ variant.value }}</td>
+          <td>{{ variant.fired }}</td>
+          <td>{{ percent(variant.precision) }}</td>
+          <td>{{ percent(variant.recall) }}</td>
+          <td>{{ variant.truePositives }}</td>
+          <td>{{ variant.falsePositives }}</td>
+          <td>{{ variant.falseNegatives }}</td>
+          <td>{{ variant.trueNegatives }}</td>
+          <td>
+            <button
+              v-if="ruleId !== null"
+              type="button"
+              class="btn btn-xs"
+              :disabled="shadow.isPending.value"
+              :data-testid="`tune-shadow-${variant.value}`"
+              @click="shadow.mutate(variant.value)"
+            >
+              {{ t('ruleTools.tune.save') }}
+            </button>
+          </td>
+        </tr>
         </tbody>
       </table>
     </TablePort>
 
     <p v-for="name in saved" :key="name" class="text-sm" role="status" data-testid="tune-saved">
-      {{ t('ruleTools.tune.saved', { name }) }}
+      {{ t('ruleTools.tune.saved', {name}) }}
     </p>
   </section>
 </template>

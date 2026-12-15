@@ -93,7 +93,8 @@ namespace Jube.Data.Query.ArchiveKeyLookup
                 _ => $"{column} = {bind(Value)}"
             };
 
-            return $"{alias}.\"Deleted\" = 0 and {alias}.\"ProcessingTypeId\" = {processingType} and {alias}.\"Key\" = {key} and {comparison}";
+            return
+                $"{alias}.\"Deleted\" = 0 and {alias}.\"ProcessingTypeId\" = {processingType} and {alias}.\"Key\" = {key} and {comparison}";
         }
     }
 }

@@ -81,7 +81,7 @@
     <data name="NotRejected" xml:space="preserve">
         <value>Seule une demande rejetée peut être soumise à nouveau.</value>
     </data>
-  <data name="FilterInvalid" xml:space="preserve">
+    <data name="FilterInvalid" xml:space="preserve">
     <value>Une valeur de filtre n'est pas proposée.</value>
   </data>
 </root>

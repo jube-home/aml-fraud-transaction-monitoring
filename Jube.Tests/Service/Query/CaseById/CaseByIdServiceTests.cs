@@ -239,7 +239,8 @@ namespace Jube.Test.Service.Query.CaseById
                 Guid = guid,
                 Name = name,
                 SourceKindId = (byte)sourceKindId,
-                SourceGuid = sourceGuid ?? await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId, ArchiveKeySeed.NameOf(xPath), archiveKey: true),
+                SourceGuid = sourceGuid ?? await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId,
+                    ArchiveKeySeed.NameOf(xPath), archiveKey: true),
                 Active = 1,
                 Locked = 0,
                 Deleted = 0,
@@ -374,7 +375,8 @@ namespace Jube.Test.Service.Query.CaseById
         }
 
         [Fact]
-        public async Task AnActivationRuleFieldFlaggedAsAnArchiveKeyReadsAsTrueWhereTheRuleActivatedAndIsOmittedWhereItDidNotAsync()
+        public async Task
+            AnActivationRuleFieldFlaggedAsAnArchiveKeyReadsAsTrueWhereTheRuleActivatedAndIsOmittedWhereItDidNotAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var scenario = await CreateScenarioAsync(dbContext, fx.Seed.UserWithPermission, addXPaths: false);
@@ -561,7 +563,8 @@ namespace Jube.Test.Service.Query.CaseById
             using var cts = new CancellationTokenSource();
             await cts.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(scenario.CaseId, token: cts.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                service.GetAsync(scenario.CaseId, token: cts.Token));
             (await EventsForAsync(dbContext, scenario.CaseId)).Should().BeEmpty();
         }
 

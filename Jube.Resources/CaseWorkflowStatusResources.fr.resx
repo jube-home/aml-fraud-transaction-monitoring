@@ -108,10 +108,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>La description ne doit pas dépasser {0} caractères.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>Choisissez l'une des unités proposées.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>Saisissez un nombre entier de {0} à {1}.</value>
   </data>
 </root>

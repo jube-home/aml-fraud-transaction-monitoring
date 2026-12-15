@@ -10,9 +10,11 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 
 namespace Jube.Svirfd.Exceptions
 {
-    public sealed class SvirfdDisabledException() : InvalidOperationException("Svirfd is disabled: EnableSvirfd is False.");
+    public sealed class SvirfdDisabledException()
+        : InvalidOperationException("Svirfd is disabled: EnableSvirfd is False.");
 }

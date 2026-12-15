@@ -21,7 +21,9 @@ namespace Jube.Dto.Options
         [Description("Activation attached")] ActivationAttached = 2,
         [Description("Linked key changed")] LinkedKeyChanged = 3,
         [Description("Neighbour tagged")] NeighbourTagged = 4,
-        [Description("Diary or lane threshold")] DiaryLaneThreshold = 5,
+
+        [Description("Diary or lane threshold")]
+        DiaryLaneThreshold = 5,
         [Description("Payment hold")] PaymentHold = 6,
         [Description("Finding recorded")] FindingRecorded = 7,
         [Description("Typology changed")] TypologyChanged = 8,

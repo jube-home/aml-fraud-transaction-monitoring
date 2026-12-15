@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Text;
 using System.Threading.Tasks;
@@ -53,7 +52,8 @@ namespace Jube.Test.Audit.Ingestion.Endpoints
             var scaffold = fixture.Shared;
             var path = $"/api/Invoke/{route}/{Guid.NewGuid()}";
 
-            var oversize = await fixture.Api.SendAsync("POST", path, scaffold.UserName, Padded(4001), "application/json");
+            var oversize =
+                await fixture.Api.SendAsync("POST", path, scaffold.UserName, Padded(4001), "application/json");
             var empty = await fixture.Api.SendAsync("POST", path, scaffold.UserName, [], "application/json");
 
             oversize.Status.Should().Be(400);

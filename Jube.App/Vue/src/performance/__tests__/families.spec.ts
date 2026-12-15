@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { performanceFamilies, securityAreas } from '../families'
+import {describe, expect, it} from 'vitest'
+import {existsSync, readdirSync, readFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {performanceFamilies, securityAreas} from '../families'
 import en from '../../locales/en.json'
 
 const dtoDirectory = join(import.meta.dirname, '../../../../../Jube.Dto')
 
 function sourceFiles(directory: string): string[] {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+  return readdirSync(directory, {withFileTypes: true}).flatMap((entry) => {
     const path = join(directory, entry.name)
 
     if (entry.isDirectory()) return sourceFiles(path)

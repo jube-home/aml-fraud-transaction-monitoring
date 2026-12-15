@@ -103,7 +103,8 @@ namespace Jube.Test.Analytics.Aggregation
             {
                 var share = quantile.ThresholdShare(values, threshold);
 
-                ThresholdAggregations.ShareAbove(values, threshold).Should().BeApproximately(share.ProportionAbove, Tight);
+                ThresholdAggregations.ShareAbove(values, threshold).Should()
+                    .BeApproximately(share.ProportionAbove, Tight);
                 ThresholdAggregations.CountAbove(values, threshold).Should().Be(share.Above);
                 ThresholdAggregations.CountBelow(values, threshold).Should().Be(share.Below);
             }

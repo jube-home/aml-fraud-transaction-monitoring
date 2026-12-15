@@ -33,6 +33,7 @@ namespace Jube.Service.Query.CaseWorkflowVersionHistory
         CaseWorkflowVersion>
     {
         private static readonly int[] permissions = [18];
+
         private static readonly IReadOnlySet<string> exposedFields =
             VersionHistoryProjection.ExposedFields(typeof(CaseWorkflowDto), typeof(CaseWorkflowVersion));
 
@@ -168,8 +169,9 @@ namespace Jube.Service.Query.CaseWorkflowVersionHistory
                      + "show, such as stored secrets, are left out.")]
         [ServiceOperation("CaseWorkflowListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Case Workflow whose versions are wanted, the Case Workflow itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Case Workflow whose versions are wanted, the Case Workflow itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

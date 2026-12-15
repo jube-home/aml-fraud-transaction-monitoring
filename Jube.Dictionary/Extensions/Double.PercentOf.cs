@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("The value as a percentage of the total.")]
         public static double PercentOf(this double @this,
-            [Description("The total the value is a part of.")] double total)
+            [Description("The total the value is a part of.")]
+            double total)
         {
             return CalculationSupport.Finite(100.0 * @this / total);
         }

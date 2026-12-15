@@ -26,7 +26,9 @@ using Jube.Data.Query.RecomputeGraphEntityResolutionQuery;
 
 namespace Jube.Service.Query.Graph.Resolution
 {
-    public sealed class GraphEntityResolutionJob(ConnectionStringSource connectionString, ILog log,
+    public sealed class GraphEntityResolutionJob(
+        ConnectionStringSource connectionString,
+        ILog log,
         GraphEntityResolutionOptions options)
     {
         public const double HardPosterior = 0.999;
@@ -130,7 +132,8 @@ namespace Jube.Service.Query.Graph.Resolution
                 var seen = new HashSet<(long, long)>();
                 var repository = new GraphEntityMatchRepository(dbContext, tenant);
 
-                foreach (var list in postings.Values.Where(l => l.Count >= 2 && l.Count <= options.MaximumTokenFrequency))
+                foreach (var list in postings.Values.Where(l =>
+                             l.Count >= 2 && l.Count <= options.MaximumTokenFrequency))
                 {
                     for (var i = 0; i < list.Count; i++)
                     {
@@ -154,7 +157,8 @@ namespace Jube.Service.Query.Graph.Resolution
                                 continue;
                             }
 
-                            var posterior = FellegiSunter.Posterior(1d / Math.Max(2, folded.Count), [comparison.Value.Weight]);
+                            var posterior = FellegiSunter.Posterior(1d / Math.Max(2, folded.Count),
+                                [comparison.Value.Weight]);
 
                             if (posterior < options.MinimumPosterior)
                             {

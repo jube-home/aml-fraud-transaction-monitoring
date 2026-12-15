@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { buildInstanceDetails, taskDetails } from '../useDiagramDetails'
-import type { ProcessInstanceDetail } from '../instanceApi'
-import type { ProcessTask } from '../taskApi'
-import type { SearchRow } from '../searchApi'
+import {describe, expect, it} from 'vitest'
+import {buildInstanceDetails, taskDetails} from '../useDiagramDetails'
+import type {ProcessInstanceDetail} from '../instanceApi'
+import type {ProcessTask} from '../taskApi'
+import type {SearchRow} from '../searchApi'
 
 function instance(patch: Partial<ProcessInstanceDetail> = {}): ProcessInstanceDetail {
   return {

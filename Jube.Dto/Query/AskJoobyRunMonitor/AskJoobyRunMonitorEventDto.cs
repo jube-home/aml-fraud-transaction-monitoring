@@ -28,7 +28,8 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(0)]
         public int Id { get; set; }
 
-        [Description("What happened as an integer: 1 PlanWritten, 2 PlanUpdated, 3 Anchored, 4 SoftSteer, 5 DriftDetected, 6 DriftSteer, 7 WrapUp, 8 UserStop, 9 UserSteer, 10 Replan, 11 Refusal, 12 Resume, 13 UserFlag, 14 CompactionFailed, 15 Compacted, 16 OnTaskVerdict.")]
+        [Description(
+            "What happened as an integer: 1 PlanWritten, 2 PlanUpdated, 3 Anchored, 4 SoftSteer, 5 DriftDetected, 6 DriftSteer, 7 WrapUp, 8 UserStop, 9 UserSteer, 10 Replan, 11 Refusal, 12 Resume, 13 UserFlag, 14 CompactionFailed, 15 Compacted, 16 OnTaskVerdict.")]
         [Key(1)]
         public int KindId { get; set; }
 

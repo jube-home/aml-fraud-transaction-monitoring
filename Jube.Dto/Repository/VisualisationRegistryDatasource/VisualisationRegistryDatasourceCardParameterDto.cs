@@ -28,7 +28,8 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasource
         [Key(0)]
         public int Id { get; set; }
 
-        [Description("The value as text: a number in invariant form, 1 or 0 for a flag, an ISO 8601 date and time. Left out, the parameter default is used.")]
+        [Description(
+            "The value as text: a number in invariant form, 1 or 0 for a flag, an ISO 8601 date and time. Left out, the parameter default is used.")]
         [Key(1)]
         public string? Value { get; set; }
     }

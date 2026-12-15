@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { Info, ShieldAlert, TriangleAlert } from 'lucide-vue-next'
+import {computed} from 'vue'
+import {Info, ShieldAlert, TriangleAlert} from 'lucide-vue-next'
 
 const props = withDefaults(defineProps<{ kind?: 'error' | 'denied' | 'warning' | 'info' }>(), {
   kind: 'error',
@@ -32,9 +32,9 @@ const note = computed(() => props.kind === 'info')
       'alert-soft alert-info': kind === 'info',
     }"
   >
-    <ShieldAlert v-if="kind === 'denied'" class="size-5" aria-hidden="true" />
-    <Info v-else-if="kind === 'info'" class="size-5" aria-hidden="true" />
-    <TriangleAlert v-else class="size-5" aria-hidden="true" />
-    <span class="min-w-0"><slot /></span>
+    <ShieldAlert v-if="kind === 'denied'" class="size-5" aria-hidden="true"/>
+    <Info v-else-if="kind === 'info'" class="size-5" aria-hidden="true"/>
+    <TriangleAlert v-else class="size-5" aria-hidden="true"/>
+    <span class="min-w-0"><slot/></span>
   </div>
 </template>

@@ -21,7 +21,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A point in time export of a tenant's whole configuration, taken by hand from the Preservation page or automatically before a change, and able to be restored. Restoring removes anything the snapshot body does not hold, so every switch is exported whether or not it makes the body large. SnapshotSourceId says what caused it to be taken.")]
+    [TableComment(
+        "A point in time export of a tenant's whole configuration, taken by hand from the Preservation page or automatically before a change, and able to be restored. Restoring removes anything the snapshot body does not hold, so every switch is exported whether or not it makes the body large. SnapshotSourceId says what caused it to be taken.")]
     [PrimaryKeyConstraint("PK_PreservationSnapshot")]
     [TableIndex("IX_PreservationSnapshot_Json", ["Json jsonb_path_ops"], Method = "gin")]
     [TableIndex("IX_PreservationSnapshot_TenantRegistryId_CreatedDate", ["TenantRegistryId", "CreatedDate DESC"])]
@@ -52,7 +53,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("What caused the snapshot. 1=Preservation page, a person acting directly, which is the only source that requires the snapshot permission; 2=Model synchronisation; 3=AskJooby, taken automatically before the assistant changes configuration; 4=Before import, taken automatically before a .jemp package or a snapshot is imported, so the import can be undone.")]
+        [ColumnComment(
+            "What caused the snapshot. 1=Preservation page, a person acting directly, which is the only source that requires the snapshot permission; 2=Model synchronisation; 3=AskJooby, taken automatically before the assistant changes configuration; 4=Before import, taken automatically before a .jemp package or a snapshot is imported, so the import can be undone.")]
         [Key(3)]
         public byte SnapshotSourceId { get; set; }
 
@@ -126,7 +128,8 @@ namespace Jube.Data.Poco
         [Column(Order = 16)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(15)]
         public byte? Deleted { get; set; }
 

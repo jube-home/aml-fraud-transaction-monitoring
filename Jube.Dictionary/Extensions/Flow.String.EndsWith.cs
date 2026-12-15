@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: ends with the suffix. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: ends with the suffix. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchEndsWith([Description("The text the value must end with.")] string? suffix)
             {
                 return value.Start().MatchEndsWith(suffix);
             }
 
-            [Description("Begins a pipeline from the value. True when: ends with the suffix. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: ends with the suffix. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectEndsWith([Description("The text the value must end with.")] string? suffix)
             {
                 return value.Start().RejectEndsWith(suffix);
             }
 
-            [Description("Begins a pipeline from the value. True when: ends with the suffix. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: ends with the suffix. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakEndsWith([Description("The text the value must end with.")] string? suffix)
             {
                 return value.Start().BreakEndsWith(suffix);
             }
 
-            [Description("Begins a pipeline from the value. True when: ends with the suffix. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: ends with the suffix. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireEndsWith([Description("The text the value must end with.")] string? suffix)
             {
                 return value.Start().RequireEndsWith(suffix);
             }
 
-            [Description("Begins a pipeline from the value. True when: ends with the suffix. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: ends with the suffix. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureEndsWith([Description("The text the value must end with.")] string? suffix)
             {
                 return value.Start().EnsureEndsWith(suffix);

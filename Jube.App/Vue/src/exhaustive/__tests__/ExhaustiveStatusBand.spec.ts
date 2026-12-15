@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import ExhaustiveStatusBand from '../ExhaustiveStatusBand.vue'
 
 let harness: Harness | undefined
@@ -42,7 +42,7 @@ const instance = {
 }
 
 async function band(canActivate: boolean): Promise<HTMLInputElement> {
-  harness = await mountWith(ExhaustiveStatusBand, { instance, canActivate }, ['threshold'])
+  harness = await mountWith(ExhaustiveStatusBand, {instance, canActivate}, ['threshold'])
   await harness.settle()
 
   return harness.byTestId('exhaustive-threshold') as HTMLInputElement
@@ -50,7 +50,7 @@ async function band(canActivate: boolean): Promise<HTMLInputElement> {
 
 function enter(box: HTMLInputElement, value: string): void {
   box.value = value
-  box.dispatchEvent(new Event('change', { bubbles: true }))
+  box.dispatchEvent(new Event('change', {bubbles: true}))
 }
 
 describe('ExhaustiveStatusBand threshold', () => {

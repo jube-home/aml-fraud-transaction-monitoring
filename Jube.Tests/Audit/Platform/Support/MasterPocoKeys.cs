@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 
 namespace Jube.Test.Audit.Platform.Support
@@ -598,7 +597,8 @@ namespace Jube.Test.Audit.Platform.Support
                     (35, "EnableResponseElevationLimit", "byte?"),
                     (36, "Version", "int?"),
                     (37, "EntityAnalysisModelVersion", "IEnumerable<EntityAnalysisModelVersion>"),
-                    (38, "EntityAnalysisModelAbstractionCalculation", "IEnumerable<EntityAnalysisModelAbstractionCalculation>"),
+                    (38, "EntityAnalysisModelAbstractionCalculation",
+                        "IEnumerable<EntityAnalysisModelAbstractionCalculation>"),
                     (39, "EntityAnalysisModelAbstractionRule", "IEnumerable<EntityAnalysisModelAbstractionRule>"),
                     (40, "EntityAnalysisModelActivationRule", "IEnumerable<EntityAnalysisModelActivationRule>"),
                     (41, "EntityAnalysisModelHttpAdaptation", "IEnumerable<EntityAnalysisModelHttpAdaptation>"),
@@ -615,7 +615,8 @@ namespace Jube.Test.Audit.Platform.Support
                     (52, "CaseWorkflow", "IEnumerable<CaseWorkflow>"),
                     (53, "TenantRegistry", "TenantRegistry"),
                     (54, "EntityAnalysisModelSuppression", "IEnumerable<EntityAnalysisModelSuppression>"),
-                    (55, "EntityAnalysisModelActivationRuleSuppression", "IEnumerable<EntityAnalysisModelActivationRuleSuppression>"),
+                    (55, "EntityAnalysisModelActivationRuleSuppression",
+                        "IEnumerable<EntityAnalysisModelActivationRuleSuppression>"),
                     (56, "ImportId", "int?"),
                     (57, "EnableImplicitAsync", "byte?"),
                     (58, "ImplicitAsyncTimeoutMilliseconds", "int?"),
@@ -628,7 +629,8 @@ namespace Jube.Test.Audit.Platform.Support
                     (65, "EnableLogsWarnThreshold", "byte?"),
                     (66, "EnableLogs", "byte?"),
                     (67, "EntityAnalysisModelOverride", "IEnumerable<EntityAnalysisModelOverride>"),
-                    (68, "EntityAnalysisModelActivationRuleOverride", "IEnumerable<EntityAnalysisModelActivationRuleOverride>")
+                    (68, "EntityAnalysisModelActivationRuleOverride",
+                        "IEnumerable<EntityAnalysisModelActivationRuleOverride>")
                 ],
                 ["EntityAnalysisModelAbstractionCalculation"] =
                 [
@@ -1311,7 +1313,8 @@ namespace Jube.Test.Audit.Platform.Support
                     (32, "ExhaustiveSearchInstanceData", "IEnumerable<ExhaustiveSearchInstanceData>"),
                     (33, "ImportId", "int?"),
                     (34, "CategoricalOptionsJson", "string"),
-                    (35, "ExhaustiveSearchInstanceCategoricalField", "IEnumerable<ExhaustiveSearchInstanceCategoricalField>"),
+                    (35, "ExhaustiveSearchInstanceCategoricalField",
+                        "IEnumerable<ExhaustiveSearchInstanceCategoricalField>"),
                     (36, "AnomalyAlgorithmId", "int?"),
                     (37, "AnomalyParametersJson", "string"),
                     (38, "AnomalyReportJson", "string"),
@@ -1359,7 +1362,8 @@ namespace Jube.Test.Audit.Platform.Support
                     (3, "BinRangeStart", "double?"),
                     (4, "BinRangeEnd", "double?"),
                     (5, "Frequency", "int?"),
-                    (6, "ExhaustiveSearchInstancePromotedTrialInstanceVariable", "ExhaustiveSearchInstancePromotedTrialInstanceVariable")
+                    (6, "ExhaustiveSearchInstancePromotedTrialInstanceVariable",
+                        "ExhaustiveSearchInstancePromotedTrialInstanceVariable")
                 ],
                 ["ExhaustiveSearchInstancePromotedTrialInstance"] =
                 [
@@ -1406,7 +1410,8 @@ namespace Jube.Test.Audit.Platform.Support
                     (5, "Deleted", "byte?"),
                     (6, "ExhaustiveSearchInstanceTrialInstance", "ExhaustiveSearchInstanceTrialInstance"),
                     (7, "ImportId", "int?"),
-                    (8, "ExhaustiveSearchInstancePromotedTrialInstancePredictedActualVariableValue", "IEnumerable<ExhaustiveSearchInstancePromotedTrialInstancePredictedActualVariableValue>")
+                    (8, "ExhaustiveSearchInstancePromotedTrialInstancePredictedActualVariableValue",
+                        "IEnumerable<ExhaustiveSearchInstancePromotedTrialInstancePredictedActualVariableValue>")
                 ],
                 ["ExhaustiveSearchInstancePromotedTrialInstancePredictedActualVariableValue"] =
                 [
@@ -1417,7 +1422,8 @@ namespace Jube.Test.Audit.Platform.Support
                     (4, "DeletedDate", "DateTime?"),
                     (5, "Deleted", "byte?"),
                     (6, "ImportId", "int?"),
-                    (7, "ExhaustiveSearchInstancePromotedTrialInstancePredictedActual", "ExhaustiveSearchInstancePromotedTrialInstancePredictedActual"),
+                    (7, "ExhaustiveSearchInstancePromotedTrialInstancePredictedActual",
+                        "ExhaustiveSearchInstancePromotedTrialInstancePredictedActual"),
                     (8, "ExhaustiveSearchInstanceVariable", "ExhaustiveSearchInstanceVariable")
                 ],
                 ["ExhaustiveSearchInstancePromotedTrialInstanceRoc"] =
@@ -1443,7 +1449,8 @@ namespace Jube.Test.Audit.Platform.Support
                     (3, "SensitivityRank", "int?"),
                     (4, "DeletedDate", "DateTime?"),
                     (5, "Deleted", "byte?"),
-                    (6, "ExhaustiveSearchInstanceTrialInstanceVariable", "ExhaustiveSearchInstanceTrialInstanceVariable"),
+                    (6, "ExhaustiveSearchInstanceTrialInstanceVariable",
+                        "ExhaustiveSearchInstanceTrialInstanceVariable"),
                     (7, "ImportId", "int?")
                 ],
                 ["ExhaustiveSearchInstancePromotedTrialInstanceVariable"] =
@@ -1460,9 +1467,11 @@ namespace Jube.Test.Audit.Platform.Support
                     (9, "DeletedDate", "DateTime?"),
                     (10, "Deleted", "byte?"),
                     (11, "Positive", "bool?"),
-                    (19, "ExhaustiveSearchInstanceTrialInstanceVariable", "ExhaustiveSearchInstanceTrialInstanceVariable"),
+                    (19, "ExhaustiveSearchInstanceTrialInstanceVariable",
+                        "ExhaustiveSearchInstanceTrialInstanceVariable"),
                     (20, "ImportId", "int?"),
-                    (21, "ExhaustiveSearchInstancePrescriptionHistogram", "IEnumerable<ExhaustiveSearchInstancePrescriptionHistogram>")
+                    (21, "ExhaustiveSearchInstancePrescriptionHistogram",
+                        "IEnumerable<ExhaustiveSearchInstancePrescriptionHistogram>")
                 ],
                 ["ExhaustiveSearchInstanceTrialInstance"] =
                 [
@@ -1470,13 +1479,20 @@ namespace Jube.Test.Audit.Platform.Support
                     (1, "ExhaustiveSearchInstanceId", "int?"),
                     (2, "CreatedDate", "DateTime?"),
                     (3, "ExhaustiveSearchInstance", "ExhaustiveSearchInstance"),
-                    (4, "ExhaustiveSearchInstancePromotedTrialInstance", "IEnumerable<ExhaustiveSearchInstancePromotedTrialInstance>"),
-                    (5, "ExhaustiveSearchInstancePromotedTrialInstancePredictedActual", "IEnumerable<ExhaustiveSearchInstancePromotedTrialInstancePredictedActual>"),
-                    (6, "ExhaustiveSearchInstancePromotedTrialInstanceRoc", "IEnumerable<ExhaustiveSearchInstancePromotedTrialInstanceRoc>"),
-                    (7, "ExhaustiveSearchInstanceTrialInstanceTopologyTrial", "IEnumerable<ExhaustiveSearchInstanceTrialInstanceTopologyTrial>"),
-                    (8, "ExhaustiveSearchInstanceTrialInstanceActivationFunctionTrial", "IEnumerable<ExhaustiveSearchInstanceTrialInstanceActivationFunctionTrial>"),
-                    (9, "ExhaustiveSearchInstanceTrialInstanceSensitivity", "IEnumerable<ExhaustiveSearchInstanceTrialInstanceSensitivity>"),
-                    (10, "ExhaustiveSearchInstanceTrialInstanceVariable", "IEnumerable<ExhaustiveSearchInstanceTrialInstanceVariable>"),
+                    (4, "ExhaustiveSearchInstancePromotedTrialInstance",
+                        "IEnumerable<ExhaustiveSearchInstancePromotedTrialInstance>"),
+                    (5, "ExhaustiveSearchInstancePromotedTrialInstancePredictedActual",
+                        "IEnumerable<ExhaustiveSearchInstancePromotedTrialInstancePredictedActual>"),
+                    (6, "ExhaustiveSearchInstancePromotedTrialInstanceRoc",
+                        "IEnumerable<ExhaustiveSearchInstancePromotedTrialInstanceRoc>"),
+                    (7, "ExhaustiveSearchInstanceTrialInstanceTopologyTrial",
+                        "IEnumerable<ExhaustiveSearchInstanceTrialInstanceTopologyTrial>"),
+                    (8, "ExhaustiveSearchInstanceTrialInstanceActivationFunctionTrial",
+                        "IEnumerable<ExhaustiveSearchInstanceTrialInstanceActivationFunctionTrial>"),
+                    (9, "ExhaustiveSearchInstanceTrialInstanceSensitivity",
+                        "IEnumerable<ExhaustiveSearchInstanceTrialInstanceSensitivity>"),
+                    (10, "ExhaustiveSearchInstanceTrialInstanceVariable",
+                        "IEnumerable<ExhaustiveSearchInstanceTrialInstanceVariable>"),
                     (11, "DeletedDate", "DateTime?"),
                     (12, "Deleted", "byte?"),
                     (13, "ImportId", "int?"),
@@ -1531,8 +1547,10 @@ namespace Jube.Test.Audit.Platform.Support
                     (2, "Removed", "int?"),
                     (3, "ExhaustiveSearchInstanceTrialInstanceId", "int?"),
                     (4, "VariableSequence", "int?"),
-                    (5, "ExhaustiveSearchInstancePromotedTrialInstanceVariable", "IEnumerable<ExhaustiveSearchInstancePromotedTrialInstanceVariable>"),
-                    (6, "ExhaustiveSearchInstancePromotedTrialInstanceSensitivity", "IEnumerable<ExhaustiveSearchInstancePromotedTrialInstanceSensitivity>"),
+                    (5, "ExhaustiveSearchInstancePromotedTrialInstanceVariable",
+                        "IEnumerable<ExhaustiveSearchInstancePromotedTrialInstanceVariable>"),
+                    (6, "ExhaustiveSearchInstancePromotedTrialInstanceSensitivity",
+                        "IEnumerable<ExhaustiveSearchInstancePromotedTrialInstanceSensitivity>"),
                     (7, "DeletedDate", "DateTime?"),
                     (8, "Deleted", "byte?"),
                     (9, "ExhaustiveSearchInstanceTrialInstance", "ExhaustiveSearchInstanceTrialInstance"),
@@ -1560,12 +1578,18 @@ namespace Jube.Test.Audit.Platform.Support
                     (17, "Bins", "int?"),
                     (18, "VariableSequence", "int?"),
                     (19, "ExhaustiveSearchInstance", "ExhaustiveSearchInstance"),
-                    (20, "ExhaustiveSearchInstanceVariableAnomaly", "IEnumerable<ExhaustiveSearchInstanceVariableAnomaly>"),
-                    (21, "ExhaustiveSearchInstanceVariableClassification", "IEnumerable<ExhaustiveSearchInstanceVariableClassification>"),
-                    (22, "ExhaustiveSearchInstanceVariableHistogram", "IEnumerable<ExhaustiveSearchInstanceVariableHistogram>"),
-                    (23, "ExhaustiveSearchInstanceVariableHistogramClassification", "IEnumerable<ExhaustiveSearchInstanceVariableHistogramClassification>"),
-                    (24, "ExhaustiveSearchInstanceVariableHistogramAnomaly", "IEnumerable<ExhaustiveSearchInstanceVariableHistogramAnomaly>"),
-                    (25, "ExhaustiveSearchInstanceVariableMultiCollinearity", "IEnumerable<ExhaustiveSearchInstanceVariableMultiCollinearity>"),
+                    (20, "ExhaustiveSearchInstanceVariableAnomaly",
+                        "IEnumerable<ExhaustiveSearchInstanceVariableAnomaly>"),
+                    (21, "ExhaustiveSearchInstanceVariableClassification",
+                        "IEnumerable<ExhaustiveSearchInstanceVariableClassification>"),
+                    (22, "ExhaustiveSearchInstanceVariableHistogram",
+                        "IEnumerable<ExhaustiveSearchInstanceVariableHistogram>"),
+                    (23, "ExhaustiveSearchInstanceVariableHistogramClassification",
+                        "IEnumerable<ExhaustiveSearchInstanceVariableHistogramClassification>"),
+                    (24, "ExhaustiveSearchInstanceVariableHistogramAnomaly",
+                        "IEnumerable<ExhaustiveSearchInstanceVariableHistogramAnomaly>"),
+                    (25, "ExhaustiveSearchInstanceVariableMultiCollinearity",
+                        "IEnumerable<ExhaustiveSearchInstanceVariableMultiCollinearity>"),
                     (26, "DeletedDate", "DateTime?"),
                     (27, "Deleted", "byte?"),
                     (28, "ImportId", "int?"),
@@ -1573,7 +1597,8 @@ namespace Jube.Test.Audit.Platform.Support
                     (30, "CategoricalKind", "byte?"),
                     (31, "CategoricalLevel", "string"),
                     (32, "CategoricalIndicatorIndex", "int?"),
-                    (33, "ExhaustiveSearchInstanceVariableHistogramClass", "IEnumerable<ExhaustiveSearchInstanceVariableHistogramClass>")
+                    (33, "ExhaustiveSearchInstanceVariableHistogramClass",
+                        "IEnumerable<ExhaustiveSearchInstanceVariableHistogramClass>")
                 ],
                 ["ExhaustiveSearchInstanceVariableAnomaly"] =
                 [
@@ -1663,7 +1688,8 @@ namespace Jube.Test.Audit.Platform.Support
                     (5, "Frequency", "int?"),
                     (6, "DeletedDate", "DateTime?"),
                     (7, "Deleted", "byte?"),
-                    (8, "ExhaustiveSearchInstanceVariableClassification", "ExhaustiveSearchInstanceVariableClassification"),
+                    (8, "ExhaustiveSearchInstanceVariableClassification",
+                        "ExhaustiveSearchInstanceVariableClassification"),
                     (9, "ImportId", "int?")
                 ],
                 ["ExhaustiveSearchInstanceVariableMultiCollinearity"] =

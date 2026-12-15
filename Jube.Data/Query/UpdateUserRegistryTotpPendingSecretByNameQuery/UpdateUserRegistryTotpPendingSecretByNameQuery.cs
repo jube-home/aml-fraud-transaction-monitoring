@@ -22,11 +22,11 @@ namespace Jube.Data.Query.UpdateUserRegistryTotpPendingSecretByNameQuery
     public class UpdateUserRegistryTotpPendingSecretByNameQuery(DbContext dbContext)
     {
         private const string Sql = """
-            UPDATE "UserRegistry"
-            SET "TotpSecret" = @secret, "TotpEnrolledDate" = NULL, "TotpLastAcceptedStep" = NULL
-            WHERE "Name" = @user AND "TotpEnrolledDate" IS NULL AND "TotpEnrolmentCodeHash" = @codeHash
-              AND "TotpEnrolmentCodeIssuedDate" >= @notBefore AND ("Deleted" IS NULL OR "Deleted" = 0)
-            """;
+                                   UPDATE "UserRegistry"
+                                   SET "TotpSecret" = @secret, "TotpEnrolledDate" = NULL, "TotpLastAcceptedStep" = NULL
+                                   WHERE "Name" = @user AND "TotpEnrolledDate" IS NULL AND "TotpEnrolmentCodeHash" = @codeHash
+                                     AND "TotpEnrolmentCodeIssuedDate" >= @notBefore AND ("Deleted" IS NULL OR "Deleted" = 0)
+                                   """;
 
         public Task<int> ExecuteAsync(string userName, string protectedSecret, string codeHash,
             DateTime notBefore, CancellationToken token = default)

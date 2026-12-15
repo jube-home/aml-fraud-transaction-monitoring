@@ -118,7 +118,7 @@ namespace Jube.App.Endpoints.VersionHistory
             IReadOnlySet<string> fields)
             where TVersion : class
         {
-            return [..rows.Select(row => VersionHistoryProjection.Project(row, fields))];
+            return [.. rows.Select(row => VersionHistoryProjection.Project(row, fields))];
         }
 
         private static async Task<IResult> RunAsync<TService, TVersion>(HttpContext httpContext, ILog log,

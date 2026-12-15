@@ -15,7 +15,7 @@ const stops =
   'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
 
 function shown(element: HTMLElement): boolean {
-  return element.checkVisibility?.({ visibilityProperty: true }) ?? true
+  return element.checkVisibility?.({visibilityProperty: true}) ?? true
 }
 
 function oneStopPerRadioGroup(element: HTMLElement, index: number, all: HTMLElement[]): boolean {

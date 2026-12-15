@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(DateTime value)
         {
-            [Description("Begins a pipeline from the value. True when: later than now. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: later than now. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchIsFuture()
             {
                 return value.Start().MatchIsFuture();
             }
 
-            [Description("Begins a pipeline from the value. True when: later than now. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: later than now. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectIsFuture()
             {
                 return value.Start().RejectIsFuture();
             }
 
-            [Description("Begins a pipeline from the value. True when: later than now. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: later than now. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakIsFuture()
             {
                 return value.Start().BreakIsFuture();
             }
 
-            [Description("Begins a pipeline from the value. True when: later than now. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: later than now. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireIsFuture()
             {
                 return value.Start().RequireIsFuture();
             }
 
-            [Description("Begins a pipeline from the value. True when: later than now. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: later than now. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureIsFuture()
             {
                 return value.Start().EnsureIsFuture();

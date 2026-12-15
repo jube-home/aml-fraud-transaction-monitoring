@@ -12,25 +12,25 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { directionFor } from '../i18n'
-import type { EngineLoadedEntity } from './types'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {directionFor} from '../i18n'
+import type {EngineLoadedEntity} from './types'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridColumn } from '../components/dataGridTypes'
+import type {GridColumn} from '../components/dataGridTypes'
 
 const props = defineProps<{ entities: EngineLoadedEntity[] }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 
 const direction = computed(() => directionFor(locale.value))
 const rows = computed(() =>
-  props.entities.map((entity, index) => ({ ...entity, key: `${entity.name}|${index}` })),
+  props.entities.map((entity, index) => ({...entity, key: `${entity.name}|${index}`})),
 )
 
 const columns = computed<GridColumn[]>(() => [
-  { field: 'name', title: t('integrity.engine.name'), minWidth: 200 },
-  { field: 'id', title: t('integrity.engine.id'), align: 'end', mono: true, width: 100 },
+  {field: 'name', title: t('integrity.engine.name'), minWidth: 200},
+  {field: 'id', title: t('integrity.engine.id'), align: 'end', mono: true, width: 100},
   {
     field: 'guid',
     title: t('integrity.engine.guid'),

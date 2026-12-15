@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A named checklist carried by one CaseWorkflowStatus; different statuses carry different checklists. Every item that is shown on a case in that status must be ticked before the case can leave the status or be closed. Joins CaseWorkflowStatus by CaseWorkflowStatusGuid on Guid rather than on Id so that a configuration export carries the checklist with the status.")]
+    [TableComment(
+        "A named checklist carried by one CaseWorkflowStatus; different statuses carry different checklists. Every item that is shown on a case in that status must be ticked before the case can leave the status or be closed. Joins CaseWorkflowStatus by CaseWorkflowStatusGuid on Guid rather than on Id so that a configuration export carries the checklist with the status.")]
     [PrimaryKeyConstraint("PK_CaseWorkflowChecklist")]
     [TableIndex("IX_CaseWorkflowChecklist_CaseWorkflowStatusGuid_Deleted", ["CaseWorkflowStatusGuid", "Deleted"])]
     [TableIndex("IX_CaseWorkflowChecklist_Guid", ["Guid"])]
@@ -57,7 +58,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Ordering of the checklist among the checklists of its status; a lower number is listed first, as for CaseWorkflowStatus. Ties are broken by Name.")]
+        [ColumnComment(
+            "Ordering of the checklist among the checklists of its status; a lower number is listed first, as for CaseWorkflowStatus. Ties are broken by Name.")]
         [Key(4)]
         public int? Priority { get; set; }
 
@@ -118,7 +120,8 @@ namespace Jube.Data.Poco
         [Column(Order = 15)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(14)]
         public int? ImportId { get; set; }
 
@@ -126,18 +129,15 @@ namespace Jube.Data.Poco
         [Key(15)]
         public CaseWorkflowStatus CaseWorkflowStatus { get; set; }
 
-        [NotColumn]
-        [IgnoreMember]
-        public int CaseWorkflowId { get; set; }
+        [NotColumn] [IgnoreMember] public int CaseWorkflowId { get; set; }
 
-        [NotColumn]
-        [IgnoreMember]
-        public int CaseWorkflowStatusId { get; set; }
+        [NotColumn] [IgnoreMember] public int CaseWorkflowStatusId { get; set; }
 
         [Column(Order = 16)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Case Workflow Checklist is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Case Workflow Checklist is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(16)]
         public string Description { get; set; }
     }

@@ -217,7 +217,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1, 10, false)]
         [InlineData(10, 1, 10, false)]
         [InlineData(double.NaN, 1, 10, false)]
-        public void OutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum, bool expected)
+        public void OutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum,
+            bool expected)
         {
             var start = value.Start();
 
@@ -454,7 +455,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(120, 100, 10, false)]
         [InlineData(0, 0, 10, true)]
         [InlineData(1, 0, 10, false)]
-        public void WithinPercentOfAppliesTheOutcomeOfEveryStepKind(double value, double target, double percent, bool expected)
+        public void WithinPercentOfAppliesTheOutcomeOfEveryStepKind(double value, double target, double percent,
+            bool expected)
         {
             var start = value.Start();
 
@@ -478,7 +480,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(105, 100, 10, false)]
         [InlineData(1, 0, 10, true)]
         [InlineData(double.NaN, 100, 10, false)]
-        public void DeviatesFromByPercentAppliesTheOutcomeOfEveryStepKind(double value, double target, double percent, bool expected)
+        public void DeviatesFromByPercentAppliesTheOutcomeOfEveryStepKind(double value, double target, double percent,
+            bool expected)
         {
             var start = value.Start();
 
@@ -502,7 +505,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(400, 100, 300, false)]
         [InlineData(50, 100, 300, false)]
         [InlineData(0, 0, 10, false)]
-        public void IncreasedByMoreThanPercentAppliesTheOutcomeOfEveryStepKind(double value, double previous, double percent, bool expected)
+        public void IncreasedByMoreThanPercentAppliesTheOutcomeOfEveryStepKind(double value, double previous,
+            double percent, bool expected)
         {
             var start = value.Start();
 
@@ -526,7 +530,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(60, 100, 50, false)]
         [InlineData(500, 100, 50, false)]
         [InlineData(0, 0, 10, false)]
-        public void DecreasedByMoreThanPercentAppliesTheOutcomeOfEveryStepKind(double value, double previous, double percent, bool expected)
+        public void DecreasedByMoreThanPercentAppliesTheOutcomeOfEveryStepKind(double value, double previous,
+            double percent, bool expected)
         {
             var start = value.Start();
 
@@ -549,7 +554,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(16, 10, 2, 2, true)]
         [InlineData(12, 10, 2, 2, false)]
         [InlineData(5, 5, 0, 1, false)]
-        public void ZScoreAboveAppliesTheOutcomeOfEveryStepKind(double value, double mean, double standardDeviation, double threshold, bool expected)
+        public void ZScoreAboveAppliesTheOutcomeOfEveryStepKind(double value, double mean, double standardDeviation,
+            double threshold, bool expected)
         {
             var start = value.Start();
 
@@ -572,7 +578,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(4, 10, 2, -2, true)]
         [InlineData(9, 10, 2, -2, false)]
         [InlineData(5, 5, 0, 1, false)]
-        public void ZScoreBelowAppliesTheOutcomeOfEveryStepKind(double value, double mean, double standardDeviation, double threshold, bool expected)
+        public void ZScoreBelowAppliesTheOutcomeOfEveryStepKind(double value, double mean, double standardDeviation,
+            double threshold, bool expected)
         {
             var start = value.Start();
 
@@ -596,7 +603,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(4, 10, 2, 2, true)]
         [InlineData(11, 10, 2, 2, false)]
         [InlineData(5, 5, 0, 1, false)]
-        public void ZScoreOutsideAppliesTheOutcomeOfEveryStepKind(double value, double mean, double standardDeviation, double threshold, bool expected)
+        public void ZScoreOutsideAppliesTheOutcomeOfEveryStepKind(double value, double mean, double standardDeviation,
+            double threshold, bool expected)
         {
             var start = value.Start();
 
@@ -619,7 +627,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10, 2, 4, true)]
         [InlineData(10, 5, 4, false)]
         [InlineData(10, 0, 4, false)]
-        public void RatioAboveAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double threshold, bool expected)
+        public void RatioAboveAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double threshold,
+            bool expected)
         {
             var start = value.Start();
 
@@ -642,7 +651,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10, 5, 4, true)]
         [InlineData(10, 2, 4, false)]
         [InlineData(10, 0, 4, false)]
-        public void RatioBelowAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double threshold, bool expected)
+        public void RatioBelowAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double threshold,
+            bool expected)
         {
             var start = value.Start();
 
@@ -667,7 +677,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(8999, 10000, 10, false)]
         [InlineData(10000, 10000, 10, false)]
         [InlineData(10500, 10000, 10, false)]
-        public void IsJustBelowThresholdAppliesTheOutcomeOfEveryStepKind(double value, double threshold, double marginPercent, bool expected)
+        public void IsJustBelowThresholdAppliesTheOutcomeOfEveryStepKind(double value, double threshold,
+            double marginPercent, bool expected)
         {
             var start = value.Start();
 
@@ -692,7 +703,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(11001, 10000, 10, false)]
         [InlineData(10000, 10000, 10, false)]
         [InlineData(9000, 10000, 10, false)]
-        public void IsJustAboveThresholdAppliesTheOutcomeOfEveryStepKind(double value, double threshold, double marginPercent, bool expected)
+        public void IsJustAboveThresholdAppliesTheOutcomeOfEveryStepKind(double value, double threshold,
+            double marginPercent, bool expected)
         {
             var start = value.Start();
 
@@ -739,7 +751,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(51.5, -0.1, 51.5, -0.1, 1, true)]
         [InlineData(0, 0, 0, 1, 50, false)]
         [InlineData(0, 0, 0, 1, 200, true)]
-        public void WithinRadiusKmAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2, double longitude2, double radiusKm, bool expected)
+        public void WithinRadiusKmAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2,
+            double longitude2, double radiusKm, bool expected)
         {
             var start = value.Start();
 
@@ -762,7 +775,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 0, 0, 1, 50, true)]
         [InlineData(51.5, -0.1, 51.5, -0.1, 1, false)]
         [InlineData(0, 0, 0, 1, 200, false)]
-        public void OutsideRadiusKmAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2, double longitude2, double radiusKm, bool expected)
+        public void OutsideRadiusKmAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2,
+            double longitude2, double radiusKm, bool expected)
         {
             var start = value.Start();
 
@@ -786,7 +800,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 0, 0, 1, 500, false)]
         [InlineData(0, 0, 0, 1, 111.19, true)]
         [InlineData(0, 0, 0, 0, 1, false)]
-        public void DistanceKmAboveAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2, double longitude2, double kilometers, bool expected)
+        public void DistanceKmAboveAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2,
+            double longitude2, double kilometers, bool expected)
         {
             var start = value.Start();
 
@@ -810,7 +825,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 0, 0, 1, 50, false)]
         [InlineData(0, 0, 0, 1, 111.2, true)]
         [InlineData(0, 0, 0, 0, 1, true)]
-        public void DistanceKmBelowAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2, double longitude2, double kilometers, bool expected)
+        public void DistanceKmBelowAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2,
+            double longitude2, double kilometers, bool expected)
         {
             var start = value.Start();
 
@@ -833,7 +849,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 0, 0, 1, 1, 100, true)]
         [InlineData(0, 0, 0, 1, 2, 100, false)]
         [InlineData(0, 0, 0, 1, 0, 100, true)]
-        public void ImpliedSpeedAboveAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2, double longitude2, double hoursElapsed, double kilometersPerHour, bool expected)
+        public void ImpliedSpeedAboveAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2,
+            double longitude2, double hoursElapsed, double kilometersPerHour, bool expected)
         {
             var start = value.Start();
 
@@ -856,7 +873,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 0, 0, 1, 2, 100, true)]
         [InlineData(0, 0, 0, 1, 1, 100, false)]
         [InlineData(0, 0, 0, 1, 0, 100, false)]
-        public void ImpliedSpeedBelowAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2, double longitude2, double hoursElapsed, double kilometersPerHour, bool expected)
+        public void ImpliedSpeedBelowAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2,
+            double longitude2, double hoursElapsed, double kilometersPerHour, bool expected)
         {
             var start = value.Start();
 
@@ -928,7 +946,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(16, 5, 1, 3, false)]
         [InlineData(4, 5, 1, 3, false)]
         [InlineData(10, 0, 1, 3, false)]
-        public void RatioInRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double minimum, double maximum, bool expected)
+        public void RatioInRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double minimum,
+            double maximum, bool expected)
         {
             var start = value.Start();
 
@@ -952,7 +971,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(4, 5, 1, 3, true)]
         [InlineData(10, 5, 1, 3, false)]
         [InlineData(10, 0, 1, 3, false)]
-        public void RatioOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double minimum, double maximum, bool expected)
+        public void RatioOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double minimum,
+            double maximum, bool expected)
         {
             var start = value.Start();
 
@@ -978,7 +998,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5000, 10, new[] { 3000d, 10000d, 15000d }, false)]
         [InlineData(10000, 10, new[] { 3000d, 10000d, 15000d }, false)]
         [InlineData(2900, 10, new double[0], false)]
-        public void IsJustBelowAnyThresholdAppliesTheOutcomeOfEveryStepKind(double value, double marginPercent, double[] thresholds, bool expected)
+        public void IsJustBelowAnyThresholdAppliesTheOutcomeOfEveryStepKind(double value, double marginPercent,
+            double[] thresholds, bool expected)
         {
             var start = value.Start();
 
@@ -1003,7 +1024,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5000, 10, new[] { 3000d, 10000d }, false)]
         [InlineData(3000, 10, new[] { 3000d, 10000d }, false)]
         [InlineData(3100, 10, new double[0], false)]
-        public void IsJustAboveAnyThresholdAppliesTheOutcomeOfEveryStepKind(double value, double marginPercent, double[] thresholds, bool expected)
+        public void IsJustAboveAnyThresholdAppliesTheOutcomeOfEveryStepKind(double value, double marginPercent,
+            double[] thresholds, bool expected)
         {
             var start = value.Start();
 
@@ -1026,7 +1048,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(51.5, -0.1, 51.5, -0.1, 1, true)]
         [InlineData(0, 0, 0, 1, 50, false)]
         [InlineData(0, 0, 0, 1, 100, true)]
-        public void WithinRadiusMilesAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2, double longitude2, double radiusMiles, bool expected)
+        public void WithinRadiusMilesAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2,
+            double longitude2, double radiusMiles, bool expected)
         {
             var start = value.Start();
 
@@ -1049,7 +1072,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 0, 0, 1, 50, true)]
         [InlineData(51.5, -0.1, 51.5, -0.1, 1, false)]
         [InlineData(0, 0, 0, 1, 100, false)]
-        public void OutsideRadiusMilesAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2, double longitude2, double radiusMiles, bool expected)
+        public void OutsideRadiusMilesAppliesTheOutcomeOfEveryStepKind(double value, double longitude1,
+            double latitude2, double longitude2, double radiusMiles, bool expected)
         {
             var start = value.Start();
 
@@ -1073,7 +1097,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 0, 0, 1, 100, false)]
         [InlineData(0, 0, 0, 1, 69, true)]
         [InlineData(0, 0, 0, 0, 1, false)]
-        public void DistanceMilesAboveAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2, double longitude2, double miles, bool expected)
+        public void DistanceMilesAboveAppliesTheOutcomeOfEveryStepKind(double value, double longitude1,
+            double latitude2, double longitude2, double miles, bool expected)
         {
             var start = value.Start();
 
@@ -1097,7 +1122,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 0, 0, 1, 50, false)]
         [InlineData(0, 0, 0, 1, 69.2, true)]
         [InlineData(0, 0, 0, 0, 1, true)]
-        public void DistanceMilesBelowAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2, double longitude2, double miles, bool expected)
+        public void DistanceMilesBelowAppliesTheOutcomeOfEveryStepKind(double value, double longitude1,
+            double latitude2, double longitude2, double miles, bool expected)
         {
             var start = value.Start();
 
@@ -1120,7 +1146,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 0, 0, 1, 1, 60, true)]
         [InlineData(0, 0, 0, 1, 2, 60, false)]
         [InlineData(0, 0, 0, 1, 0, 60, true)]
-        public void ImpliedSpeedMphAboveAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2, double longitude2, double hoursElapsed, double milesPerHour, bool expected)
+        public void ImpliedSpeedMphAboveAppliesTheOutcomeOfEveryStepKind(double value, double longitude1,
+            double latitude2, double longitude2, double hoursElapsed, double milesPerHour, bool expected)
         {
             var start = value.Start();
 
@@ -1143,7 +1170,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 0, 0, 1, 2, 60, true)]
         [InlineData(0, 0, 0, 1, 1, 60, false)]
         [InlineData(0, 0, 0, 1, 0, 60, false)]
-        public void ImpliedSpeedMphBelowAppliesTheOutcomeOfEveryStepKind(double value, double longitude1, double latitude2, double longitude2, double hoursElapsed, double milesPerHour, bool expected)
+        public void ImpliedSpeedMphBelowAppliesTheOutcomeOfEveryStepKind(double value, double longitude1,
+            double latitude2, double longitude2, double hoursElapsed, double milesPerHour, bool expected)
         {
             var start = value.Start();
 
@@ -1178,7 +1206,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(-6, 3, -1.0, false)]
         [InlineData(-6, 3, -2.0, false)]
         [InlineData(double.PositiveInfinity, 2, 0, false)]
-        public void RatioOfAboveAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double bound, bool expected)
+        public void RatioOfAboveAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1213,7 +1242,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(-6, 3, -3.0, false)]
         [InlineData(-6, 3, -2.0, false)]
         [InlineData(double.PositiveInfinity, 2, 0, false)]
-        public void RatioOfBelowAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double bound, bool expected)
+        public void RatioOfBelowAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1248,7 +1278,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(-6, 3, -1.0, 0.0, false)]
         [InlineData(-6, 3, -2.0, -2.0, true)]
         [InlineData(double.PositiveInfinity, 2, -1000, 1000, false)]
-        public void RatioOfInRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double lowerBound, double upperBound, bool expected)
+        public void RatioOfInRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double lowerBound,
+            double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -1283,7 +1314,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(-6, 3, -3.0, -1.0, false)]
         [InlineData(-6, 3, -2.0, -2.0, false)]
         [InlineData(double.PositiveInfinity, 2, -1000, 1000, false)]
-        public void RatioOfOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double lowerBound, double upperBound, bool expected)
+        public void RatioOfOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -1314,7 +1346,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(300, 200, 151.0, false)]
         [InlineData(300, 200, 150.0, false)]
         [InlineData(double.NaN, 10, 0, false)]
-        public void PercentOfAboveAppliesTheOutcomeOfEveryStepKind(double value, double total, double bound, bool expected)
+        public void PercentOfAboveAppliesTheOutcomeOfEveryStepKind(double value, double total, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1345,7 +1378,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(300, 200, 149.0, false)]
         [InlineData(300, 200, 150.0, false)]
         [InlineData(double.NaN, 10, 0, false)]
-        public void PercentOfBelowAppliesTheOutcomeOfEveryStepKind(double value, double total, double bound, bool expected)
+        public void PercentOfBelowAppliesTheOutcomeOfEveryStepKind(double value, double total, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1376,7 +1410,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(300, 200, 151.0, 152.0, false)]
         [InlineData(300, 200, 150.0, 150.0, true)]
         [InlineData(double.NaN, 10, -1000, 1000, false)]
-        public void PercentOfInRangeAppliesTheOutcomeOfEveryStepKind(double value, double total, double lowerBound, double upperBound, bool expected)
+        public void PercentOfInRangeAppliesTheOutcomeOfEveryStepKind(double value, double total, double lowerBound,
+            double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -1407,7 +1442,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(300, 200, 149.0, 151.0, false)]
         [InlineData(300, 200, 150.0, 150.0, false)]
         [InlineData(double.NaN, 10, -1000, 1000, false)]
-        public void PercentOfOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double total, double lowerBound, double upperBound, bool expected)
+        public void PercentOfOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double total, double lowerBound,
+            double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -1441,7 +1477,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 5, 1.0, false)]
         [InlineData(0, 5, 0.0, false)]
         [InlineData(-1, 1, 0, false)]
-        public void ShareOfSumWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void ShareOfSumWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1475,7 +1512,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 5, -1.0, false)]
         [InlineData(0, 5, 0.0, false)]
         [InlineData(-1, 1, 0, false)]
-        public void ShareOfSumWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void ShareOfSumWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1509,7 +1547,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 5, 1.0, 2.0, false)]
         [InlineData(0, 5, 0.0, 0.0, true)]
         [InlineData(-1, 1, -1000, 1000, false)]
-        public void ShareOfSumWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void ShareOfSumWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound,
+            double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -1543,7 +1582,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 5, -1.0, 1.0, false)]
         [InlineData(0, 5, 0.0, 0.0, false)]
         [InlineData(-1, 1, -1000, 1000, false)]
-        public void ShareOfSumWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void ShareOfSumWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -1633,7 +1673,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(2, -2.0, 0.0, true)]
         [InlineData(2, 0.0, 1.0, false)]
         [InlineData(2, -1.0, -1.0, true)]
-        public void ComplementInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, bool expected)
+        public void ComplementInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound,
+            double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -1663,7 +1704,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(2, 0.0, 1.0, true)]
         [InlineData(2, -2.0, 0.0, false)]
         [InlineData(2, -1.0, -1.0, false)]
-        public void ComplementOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, bool expected)
+        public void ComplementOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound,
+            double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -1692,7 +1734,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 1, 0, false)]
         [InlineData(1, 0, 0, false)]
         [InlineData(-1, 1, 0, false)]
-        public void LogRatioOfAboveAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double bound, bool expected)
+        public void LogRatioOfAboveAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1721,7 +1764,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 1, 0, false)]
         [InlineData(1, 0, 0, false)]
         [InlineData(-1, 1, 0, false)]
-        public void LogRatioOfBelowAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double bound, bool expected)
+        public void LogRatioOfBelowAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1750,7 +1794,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 1, -1000, 1000, false)]
         [InlineData(1, 0, -1000, 1000, false)]
         [InlineData(-1, 1, -1000, 1000, false)]
-        public void LogRatioOfInRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double lowerBound, double upperBound, bool expected)
+        public void LogRatioOfInRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -1779,7 +1824,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 1, -1000, 1000, false)]
         [InlineData(1, 0, -1000, 1000, false)]
         [InlineData(-1, 1, -1000, 1000, false)]
-        public void LogRatioOfOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double lowerBound, double upperBound, bool expected)
+        public void LogRatioOfOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -1805,7 +1851,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10, 0, 3, 6, 0, false)]
         [InlineData(10, 5, 0, 1, 0, false)]
         [InlineData(10, 5, 1, 0, 0, false)]
-        public void RatioOfRatiosAboveAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double otherNumerator, double otherDenominator, double bound, bool expected)
+        public void RatioOfRatiosAboveAppliesTheOutcomeOfEveryStepKind(double value, double denominator,
+            double otherNumerator, double otherDenominator, double bound, bool expected)
         {
             var start = value.Start();
 
@@ -1831,7 +1878,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10, 0, 3, 6, 0, false)]
         [InlineData(10, 5, 0, 1, 0, false)]
         [InlineData(10, 5, 1, 0, 0, false)]
-        public void RatioOfRatiosBelowAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double otherNumerator, double otherDenominator, double bound, bool expected)
+        public void RatioOfRatiosBelowAppliesTheOutcomeOfEveryStepKind(double value, double denominator,
+            double otherNumerator, double otherDenominator, double bound, bool expected)
         {
             var start = value.Start();
 
@@ -1857,7 +1905,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10, 0, 3, 6, -1000, 1000, false)]
         [InlineData(10, 5, 0, 1, -1000, 1000, false)]
         [InlineData(10, 5, 1, 0, -1000, 1000, false)]
-        public void RatioOfRatiosInRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double otherNumerator, double otherDenominator, double lowerBound, double upperBound, bool expected)
+        public void RatioOfRatiosInRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator,
+            double otherNumerator, double otherDenominator, double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -1865,15 +1914,19 @@ namespace Jube.Test.Dictionary.Extensions
                 start.MatchRatioOfRatiosInRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
                 start.RejectRatioOfRatiosInRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
                 start.BreakRatioOfRatiosInRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
-                start.RequireRatioOfRatiosInRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
-                start.EnsureRatioOfRatiosInRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound));
+                start.RequireRatioOfRatiosInRange(denominator, otherNumerator, otherDenominator, lowerBound,
+                    upperBound),
+                start.EnsureRatioOfRatiosInRange(denominator, otherNumerator, otherDenominator, lowerBound,
+                    upperBound));
 
             FlowAssert.Kinds(expected,
                 value.MatchRatioOfRatiosInRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
                 value.RejectRatioOfRatiosInRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
                 value.BreakRatioOfRatiosInRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
-                value.RequireRatioOfRatiosInRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
-                value.EnsureRatioOfRatiosInRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound));
+                value.RequireRatioOfRatiosInRange(denominator, otherNumerator, otherDenominator, lowerBound,
+                    upperBound),
+                value.EnsureRatioOfRatiosInRange(denominator, otherNumerator, otherDenominator, lowerBound,
+                    upperBound));
         }
 
         [Theory]
@@ -1883,23 +1936,34 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10, 0, 3, 6, -1000, 1000, false)]
         [InlineData(10, 5, 0, 1, -1000, 1000, false)]
         [InlineData(10, 5, 1, 0, -1000, 1000, false)]
-        public void RatioOfRatiosOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator, double otherNumerator, double otherDenominator, double lowerBound, double upperBound, bool expected)
+        public void RatioOfRatiosOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double denominator,
+            double otherNumerator, double otherDenominator, double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
-                start.MatchRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
-                start.RejectRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
-                start.BreakRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
-                start.RequireRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
-                start.EnsureRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound));
+                start.MatchRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound,
+                    upperBound),
+                start.RejectRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound,
+                    upperBound),
+                start.BreakRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound,
+                    upperBound),
+                start.RequireRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound,
+                    upperBound),
+                start.EnsureRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound,
+                    upperBound));
 
             FlowAssert.Kinds(expected,
-                value.MatchRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
-                value.RejectRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
-                value.BreakRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
-                value.RequireRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound),
-                value.EnsureRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound, upperBound));
+                value.MatchRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound,
+                    upperBound),
+                value.RejectRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound,
+                    upperBound),
+                value.BreakRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound,
+                    upperBound),
+                value.RequireRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound,
+                    upperBound),
+                value.EnsureRatioOfRatiosOutsideRange(denominator, otherNumerator, otherDenominator, lowerBound,
+                    upperBound));
         }
 
         [Theory]
@@ -1910,7 +1974,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(8, 4, -0.5, true)]
         [InlineData(8, 4, 1.5, false)]
         [InlineData(8, 4, 0.5, false)]
-        public void InverseRatioOfAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void InverseRatioOfAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1937,7 +2002,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(8, 4, 1.5, true)]
         [InlineData(8, 4, -0.5, false)]
         [InlineData(8, 4, 0.5, false)]
-        public void InverseRatioOfBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void InverseRatioOfBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1964,7 +2030,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(8, 4, -0.5, 1.5, true)]
         [InlineData(8, 4, 1.5, 2.5, false)]
         [InlineData(8, 4, 0.5, 0.5, true)]
-        public void InverseRatioOfInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void InverseRatioOfInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound,
+            double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -1991,7 +2058,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(8, 4, 1.5, 2.5, true)]
         [InlineData(8, 4, -0.5, 1.5, false)]
         [InlineData(8, 4, 0.5, 0.5, false)]
-        public void InverseRatioOfOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void InverseRatioOfOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2018,7 +2086,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(4, 10, -5.0, false)]
         [InlineData(4, 10, -6.0, false)]
         [InlineData(double.NaN, 1, 0, false)]
-        public void DifferenceFromAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void DifferenceFromAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -2045,7 +2114,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(4, 10, -7.0, false)]
         [InlineData(4, 10, -6.0, false)]
         [InlineData(double.NaN, 1, 0, false)]
-        public void DifferenceFromBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void DifferenceFromBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -2072,7 +2142,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(4, 10, -5.0, -4.0, false)]
         [InlineData(4, 10, -6.0, -6.0, true)]
         [InlineData(double.NaN, 1, -1000, 1000, false)]
-        public void DifferenceFromInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void DifferenceFromInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound,
+            double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2099,7 +2170,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(4, 10, -7.0, -5.0, false)]
         [InlineData(4, 10, -6.0, -6.0, false)]
         [InlineData(double.NaN, 1, -1000, 1000, false)]
-        public void DifferenceFromOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void DifferenceFromOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2128,7 +2200,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 5, -1.0, true)]
         [InlineData(5, 5, 1.0, false)]
         [InlineData(5, 5, 0.0, false)]
-        public void AbsoluteDifferenceFromAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void AbsoluteDifferenceFromAboveAppliesTheOutcomeOfEveryStepKind(double value, double other,
+            double bound, bool expected)
         {
             var start = value.Start();
 
@@ -2157,7 +2230,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 5, 1.0, true)]
         [InlineData(5, 5, -1.0, false)]
         [InlineData(5, 5, 0.0, false)]
-        public void AbsoluteDifferenceFromBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void AbsoluteDifferenceFromBelowAppliesTheOutcomeOfEveryStepKind(double value, double other,
+            double bound, bool expected)
         {
             var start = value.Start();
 
@@ -2186,7 +2260,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 5, -1.0, 1.0, true)]
         [InlineData(5, 5, 1.0, 2.0, false)]
         [InlineData(5, 5, 0.0, 0.0, true)]
-        public void AbsoluteDifferenceFromInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void AbsoluteDifferenceFromInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2215,7 +2290,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 5, 1.0, 2.0, true)]
         [InlineData(5, 5, -1.0, 1.0, false)]
         [InlineData(5, 5, 0.0, 0.0, false)]
-        public void AbsoluteDifferenceFromOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void AbsoluteDifferenceFromOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2251,7 +2327,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(-50, 50, 201.0, false)]
         [InlineData(-50, 50, 200.0, false)]
         [InlineData(double.NaN, 1, 0, false)]
-        public void PercentDifferenceFromAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void PercentDifferenceFromAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -2287,7 +2364,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(-50, 50, 199.0, false)]
         [InlineData(-50, 50, 200.0, false)]
         [InlineData(double.NaN, 1, 0, false)]
-        public void PercentDifferenceFromBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void PercentDifferenceFromBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -2323,7 +2401,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(-50, 50, 201.0, 202.0, false)]
         [InlineData(-50, 50, 200.0, 200.0, true)]
         [InlineData(double.NaN, 1, -1000, 1000, false)]
-        public void PercentDifferenceFromInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void PercentDifferenceFromInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2359,7 +2438,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(-50, 50, 199.0, 201.0, false)]
         [InlineData(-50, 50, 200.0, 200.0, false)]
         [InlineData(double.NaN, 1, -1000, 1000, false)]
-        public void PercentDifferenceFromOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void PercentDifferenceFromOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2387,7 +2467,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(50, 100, -0.5, false)]
         [InlineData(5, 0, 0, false)]
         [InlineData(0, 0, 0, false)]
-        public void RelativeChangeFromAboveAppliesTheOutcomeOfEveryStepKind(double value, double previous, double bound, bool expected)
+        public void RelativeChangeFromAboveAppliesTheOutcomeOfEveryStepKind(double value, double previous, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -2415,7 +2496,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(50, 100, -0.5, false)]
         [InlineData(5, 0, 0, false)]
         [InlineData(0, 0, 0, false)]
-        public void RelativeChangeFromBelowAppliesTheOutcomeOfEveryStepKind(double value, double previous, double bound, bool expected)
+        public void RelativeChangeFromBelowAppliesTheOutcomeOfEveryStepKind(double value, double previous, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -2443,7 +2525,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(50, 100, -0.5, -0.5, true)]
         [InlineData(5, 0, -1000, 1000, false)]
         [InlineData(0, 0, -1000, 1000, false)]
-        public void RelativeChangeFromInRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous, double lowerBound, double upperBound, bool expected)
+        public void RelativeChangeFromInRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2471,7 +2554,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(50, 100, -0.5, -0.5, false)]
         [InlineData(5, 0, -1000, 1000, false)]
         [InlineData(0, 0, -1000, 1000, false)]
-        public void RelativeChangeFromOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous, double lowerBound, double upperBound, bool expected)
+        public void RelativeChangeFromOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2498,7 +2582,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(50, 100, 1.5, false)]
         [InlineData(50, 100, 0.5, false)]
         [InlineData(5, 0, 0, false)]
-        public void GrowthFactorFromAboveAppliesTheOutcomeOfEveryStepKind(double value, double previous, double bound, bool expected)
+        public void GrowthFactorFromAboveAppliesTheOutcomeOfEveryStepKind(double value, double previous, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -2525,7 +2610,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(50, 100, -0.5, false)]
         [InlineData(50, 100, 0.5, false)]
         [InlineData(5, 0, 0, false)]
-        public void GrowthFactorFromBelowAppliesTheOutcomeOfEveryStepKind(double value, double previous, double bound, bool expected)
+        public void GrowthFactorFromBelowAppliesTheOutcomeOfEveryStepKind(double value, double previous, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -2552,7 +2638,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(50, 100, 1.5, 2.5, false)]
         [InlineData(50, 100, 0.5, 0.5, true)]
         [InlineData(5, 0, -1000, 1000, false)]
-        public void GrowthFactorFromInRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous, double lowerBound, double upperBound, bool expected)
+        public void GrowthFactorFromInRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2579,7 +2666,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(50, 100, -0.5, 1.5, false)]
         [InlineData(50, 100, 0.5, 0.5, false)]
         [InlineData(5, 0, -1000, 1000, false)]
-        public void GrowthFactorFromOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous, double lowerBound, double upperBound, bool expected)
+        public void GrowthFactorFromOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2606,7 +2694,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(4, 10, 3, -1.0, false)]
         [InlineData(4, 10, 3, -2.0, false)]
         [InlineData(1, 1, 0, 0, false)]
-        public void SlopeFromAboveAppliesTheOutcomeOfEveryStepKind(double value, double previous, double elapsed, double bound, bool expected)
+        public void SlopeFromAboveAppliesTheOutcomeOfEveryStepKind(double value, double previous, double elapsed,
+            double bound, bool expected)
         {
             var start = value.Start();
 
@@ -2633,7 +2722,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(4, 10, 3, -3.0, false)]
         [InlineData(4, 10, 3, -2.0, false)]
         [InlineData(1, 1, 0, 0, false)]
-        public void SlopeFromBelowAppliesTheOutcomeOfEveryStepKind(double value, double previous, double elapsed, double bound, bool expected)
+        public void SlopeFromBelowAppliesTheOutcomeOfEveryStepKind(double value, double previous, double elapsed,
+            double bound, bool expected)
         {
             var start = value.Start();
 
@@ -2660,7 +2750,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(4, 10, 3, -1.0, 0.0, false)]
         [InlineData(4, 10, 3, -2.0, -2.0, true)]
         [InlineData(1, 1, 0, -1000, 1000, false)]
-        public void SlopeFromInRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous, double elapsed, double lowerBound, double upperBound, bool expected)
+        public void SlopeFromInRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous, double elapsed,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2687,7 +2778,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(4, 10, 3, -3.0, -1.0, false)]
         [InlineData(4, 10, 3, -2.0, -2.0, false)]
         [InlineData(1, 1, 0, -1000, 1000, false)]
-        public void SlopeFromOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous, double elapsed, double lowerBound, double upperBound, bool expected)
+        public void SlopeFromOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous, double elapsed,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2714,7 +2806,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(100, 0, 2, 0, false)]
         [InlineData(100, 100, 0, 0, false)]
         [InlineData(-1, 100, 2, 0, false)]
-        public void CompoundGrowthRateAboveAppliesTheOutcomeOfEveryStepKind(double value, double previous, double periods, double bound, bool expected)
+        public void CompoundGrowthRateAboveAppliesTheOutcomeOfEveryStepKind(double value, double previous,
+            double periods, double bound, bool expected)
         {
             var start = value.Start();
 
@@ -2741,7 +2834,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(100, 0, 2, 0, false)]
         [InlineData(100, 100, 0, 0, false)]
         [InlineData(-1, 100, 2, 0, false)]
-        public void CompoundGrowthRateBelowAppliesTheOutcomeOfEveryStepKind(double value, double previous, double periods, double bound, bool expected)
+        public void CompoundGrowthRateBelowAppliesTheOutcomeOfEveryStepKind(double value, double previous,
+            double periods, double bound, bool expected)
         {
             var start = value.Start();
 
@@ -2768,7 +2862,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(100, 0, 2, -1000, 1000, false)]
         [InlineData(100, 100, 0, -1000, 1000, false)]
         [InlineData(-1, 100, 2, -1000, 1000, false)]
-        public void CompoundGrowthRateInRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous, double periods, double lowerBound, double upperBound, bool expected)
+        public void CompoundGrowthRateInRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous,
+            double periods, double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2795,7 +2890,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(100, 0, 2, -1000, 1000, false)]
         [InlineData(100, 100, 0, -1000, 1000, false)]
         [InlineData(-1, 100, 2, -1000, 1000, false)]
-        public void CompoundGrowthRateOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous, double periods, double lowerBound, double upperBound, bool expected)
+        public void CompoundGrowthRateOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double previous,
+            double periods, double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2825,7 +2921,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(-90, -100, 9.0, true)]
         [InlineData(-90, -100, 11.0, false)]
         [InlineData(-90, -100, 10.0, false)]
-        public void PercentDeviationFromMeanAboveAppliesTheOutcomeOfEveryStepKind(double value, double mean, double bound, bool expected)
+        public void PercentDeviationFromMeanAboveAppliesTheOutcomeOfEveryStepKind(double value, double mean,
+            double bound, bool expected)
         {
             var start = value.Start();
 
@@ -2855,7 +2952,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(-90, -100, 11.0, true)]
         [InlineData(-90, -100, 9.0, false)]
         [InlineData(-90, -100, 10.0, false)]
-        public void PercentDeviationFromMeanBelowAppliesTheOutcomeOfEveryStepKind(double value, double mean, double bound, bool expected)
+        public void PercentDeviationFromMeanBelowAppliesTheOutcomeOfEveryStepKind(double value, double mean,
+            double bound, bool expected)
         {
             var start = value.Start();
 
@@ -2885,7 +2983,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(-90, -100, 9.0, 11.0, true)]
         [InlineData(-90, -100, 11.0, 12.0, false)]
         [InlineData(-90, -100, 10.0, 10.0, true)]
-        public void PercentDeviationFromMeanInRangeAppliesTheOutcomeOfEveryStepKind(double value, double mean, double lowerBound, double upperBound, bool expected)
+        public void PercentDeviationFromMeanInRangeAppliesTheOutcomeOfEveryStepKind(double value, double mean,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2915,7 +3014,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(-90, -100, 11.0, 12.0, true)]
         [InlineData(-90, -100, 9.0, 11.0, false)]
         [InlineData(-90, -100, 10.0, 10.0, false)]
-        public void PercentDeviationFromMeanOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double mean, double lowerBound, double upperBound, bool expected)
+        public void PercentDeviationFromMeanOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double mean,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -2942,7 +3042,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1, 0, 0, false)]
         [InlineData(90, 100, 10, -1.6745, true)]
         [InlineData(90, 100, 10, 0.3255, false)]
-        public void ModifiedZScoreAboveAppliesTheOutcomeOfEveryStepKind(double value, double median, double medianAbsoluteDeviation, double bound, bool expected)
+        public void ModifiedZScoreAboveAppliesTheOutcomeOfEveryStepKind(double value, double median,
+            double medianAbsoluteDeviation, double bound, bool expected)
         {
             var start = value.Start();
 
@@ -2969,7 +3070,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1, 0, 0, false)]
         [InlineData(90, 100, 10, 0.3255, true)]
         [InlineData(90, 100, 10, -1.6745, false)]
-        public void ModifiedZScoreBelowAppliesTheOutcomeOfEveryStepKind(double value, double median, double medianAbsoluteDeviation, double bound, bool expected)
+        public void ModifiedZScoreBelowAppliesTheOutcomeOfEveryStepKind(double value, double median,
+            double medianAbsoluteDeviation, double bound, bool expected)
         {
             var start = value.Start();
 
@@ -2996,7 +3098,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1, 0, -1000, 1000, false)]
         [InlineData(90, 100, 10, -1.6745, 0.3255, true)]
         [InlineData(90, 100, 10, 0.3255, 1.3255, false)]
-        public void ModifiedZScoreInRangeAppliesTheOutcomeOfEveryStepKind(double value, double median, double medianAbsoluteDeviation, double lowerBound, double upperBound, bool expected)
+        public void ModifiedZScoreInRangeAppliesTheOutcomeOfEveryStepKind(double value, double median,
+            double medianAbsoluteDeviation, double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -3023,7 +3126,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1, 0, -1000, 1000, false)]
         [InlineData(90, 100, 10, 0.3255, 1.3255, true)]
         [InlineData(90, 100, 10, -1.6745, 0.3255, false)]
-        public void ModifiedZScoreOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double median, double medianAbsoluteDeviation, double lowerBound, double upperBound, bool expected)
+        public void ModifiedZScoreOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double median,
+            double medianAbsoluteDeviation, double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -3050,7 +3154,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, -10, 1.5, false)]
         [InlineData(5, -10, 0.5, false)]
         [InlineData(5, 0, 0, false)]
-        public void CoefficientOfVariationAboveAppliesTheOutcomeOfEveryStepKind(double value, double mean, double bound, bool expected)
+        public void CoefficientOfVariationAboveAppliesTheOutcomeOfEveryStepKind(double value, double mean, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -3077,7 +3182,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, -10, -0.5, false)]
         [InlineData(5, -10, 0.5, false)]
         [InlineData(5, 0, 0, false)]
-        public void CoefficientOfVariationBelowAppliesTheOutcomeOfEveryStepKind(double value, double mean, double bound, bool expected)
+        public void CoefficientOfVariationBelowAppliesTheOutcomeOfEveryStepKind(double value, double mean, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -3104,7 +3210,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, -10, 1.5, 2.5, false)]
         [InlineData(5, -10, 0.5, 0.5, true)]
         [InlineData(5, 0, -1000, 1000, false)]
-        public void CoefficientOfVariationInRangeAppliesTheOutcomeOfEveryStepKind(double value, double mean, double lowerBound, double upperBound, bool expected)
+        public void CoefficientOfVariationInRangeAppliesTheOutcomeOfEveryStepKind(double value, double mean,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -3131,7 +3238,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, -10, -0.5, 1.5, false)]
         [InlineData(5, -10, 0.5, 0.5, false)]
         [InlineData(5, 0, -1000, 1000, false)]
-        public void CoefficientOfVariationOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double mean, double lowerBound, double upperBound, bool expected)
+        public void CoefficientOfVariationOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double mean,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -3164,7 +3272,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(15, 0, 10, 2.5, false)]
         [InlineData(15, 0, 10, 1.5, false)]
         [InlineData(5, 3, 3, 0, false)]
-        public void MinMaxNormaliseAboveAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum, double bound, bool expected)
+        public void MinMaxNormaliseAboveAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum,
+            double bound, bool expected)
         {
             var start = value.Start();
 
@@ -3197,7 +3306,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(15, 0, 10, 0.5, false)]
         [InlineData(15, 0, 10, 1.5, false)]
         [InlineData(5, 3, 3, 0, false)]
-        public void MinMaxNormaliseBelowAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum, double bound, bool expected)
+        public void MinMaxNormaliseBelowAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum,
+            double bound, bool expected)
         {
             var start = value.Start();
 
@@ -3230,7 +3340,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(15, 0, 10, 2.5, 3.5, false)]
         [InlineData(15, 0, 10, 1.5, 1.5, true)]
         [InlineData(5, 3, 3, -1000, 1000, false)]
-        public void MinMaxNormaliseInRangeAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum, double lowerBound, double upperBound, bool expected)
+        public void MinMaxNormaliseInRangeAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -3263,7 +3374,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(15, 0, 10, 0.5, 2.5, false)]
         [InlineData(15, 0, 10, 1.5, 1.5, false)]
         [InlineData(5, 3, 3, -1000, 1000, false)]
-        public void MinMaxNormaliseOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum, double lowerBound, double upperBound, bool expected)
+        public void MinMaxNormaliseOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double minimum,
+            double maximum, double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -3290,7 +3402,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(25, 0, 100, 26.0, false)]
         [InlineData(25, 0, 100, 25.0, false)]
         [InlineData(5, 3, 3, 0, false)]
-        public void PercentOfRangeAboveAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum, double bound, bool expected)
+        public void PercentOfRangeAboveAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum,
+            double bound, bool expected)
         {
             var start = value.Start();
 
@@ -3317,7 +3430,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(25, 0, 100, 24.0, false)]
         [InlineData(25, 0, 100, 25.0, false)]
         [InlineData(5, 3, 3, 0, false)]
-        public void PercentOfRangeBelowAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum, double bound, bool expected)
+        public void PercentOfRangeBelowAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum,
+            double bound, bool expected)
         {
             var start = value.Start();
 
@@ -3344,7 +3458,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(25, 0, 100, 26.0, 27.0, false)]
         [InlineData(25, 0, 100, 25.0, 25.0, true)]
         [InlineData(5, 3, 3, -1000, 1000, false)]
-        public void PercentOfRangeInRangeAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum, double lowerBound, double upperBound, bool expected)
+        public void PercentOfRangeInRangeAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -3371,7 +3486,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(25, 0, 100, 24.0, 26.0, false)]
         [InlineData(25, 0, 100, 25.0, 25.0, false)]
         [InlineData(5, 3, 3, -1000, 1000, false)]
-        public void PercentOfRangeOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double maximum, double lowerBound, double upperBound, bool expected)
+        public void PercentOfRangeOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double minimum,
+            double maximum, double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -3399,7 +3515,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1.0, new double[0], false)]
         [InlineData(double.NaN, 0, new[] { 1d }, false)]
         [InlineData(1, 0, new[] { double.NaN }, false)]
-        public void SumWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void SumWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others,
+            bool expected)
         {
             var start = value.Start();
 
@@ -3427,7 +3544,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1.0, new double[0], false)]
         [InlineData(double.NaN, 0, new[] { 1d }, false)]
         [InlineData(1, 0, new[] { double.NaN }, false)]
-        public void SumWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void SumWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others,
+            bool expected)
         {
             var start = value.Start();
 
@@ -3455,7 +3573,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1.0, 1.0, new double[0], true)]
         [InlineData(double.NaN, -1000, 1000, new[] { 1d }, false)]
         [InlineData(1, -1000, 1000, new[] { double.NaN }, false)]
-        public void SumWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void SumWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound,
+            double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -3483,7 +3602,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1.0, 1.0, new double[0], false)]
         [InlineData(double.NaN, -1000, 1000, new[] { 1d }, false)]
         [InlineData(1, -1000, 1000, new[] { double.NaN }, false)]
-        public void SumWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void SumWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound,
+            double upperBound, double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -3510,7 +3630,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 6.0, new double[0], false)]
         [InlineData(5, 5.0, new double[0], false)]
         [InlineData(double.NaN, 0, new[] { 1d }, false)]
-        public void MeanWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void MeanWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others,
+            bool expected)
         {
             var start = value.Start();
 
@@ -3537,7 +3658,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 4.0, new double[0], false)]
         [InlineData(5, 5.0, new double[0], false)]
         [InlineData(double.NaN, 0, new[] { 1d }, false)]
-        public void MeanWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void MeanWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others,
+            bool expected)
         {
             var start = value.Start();
 
@@ -3564,7 +3686,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 6.0, 7.0, new double[0], false)]
         [InlineData(5, 5.0, 5.0, new double[0], true)]
         [InlineData(double.NaN, -1000, 1000, new[] { 1d }, false)]
-        public void MeanWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void MeanWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound,
+            double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -3591,7 +3714,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 4.0, 6.0, new double[0], false)]
         [InlineData(5, 5.0, 5.0, new double[0], false)]
         [InlineData(double.NaN, -1000, 1000, new[] { 1d }, false)]
-        public void MeanWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void MeanWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound,
+            double upperBound, double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -3622,7 +3746,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1.0, new double[0], false)]
         [InlineData(double.NaN, 0, new[] { 1d }, false)]
         [InlineData(1, 0, new[] { double.NaN }, false)]
-        public void MaxWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void MaxWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others,
+            bool expected)
         {
             var start = value.Start();
 
@@ -3653,7 +3778,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1.0, new double[0], false)]
         [InlineData(double.NaN, 0, new[] { 1d }, false)]
         [InlineData(1, 0, new[] { double.NaN }, false)]
-        public void MaxWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void MaxWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others,
+            bool expected)
         {
             var start = value.Start();
 
@@ -3684,7 +3810,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1.0, 1.0, new double[0], true)]
         [InlineData(double.NaN, -1000, 1000, new[] { 1d }, false)]
         [InlineData(1, -1000, 1000, new[] { double.NaN }, false)]
-        public void MaxWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void MaxWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound,
+            double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -3715,7 +3842,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1.0, 1.0, new double[0], false)]
         [InlineData(double.NaN, -1000, 1000, new[] { 1d }, false)]
         [InlineData(1, -1000, 1000, new[] { double.NaN }, false)]
-        public void MaxWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void MaxWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound,
+            double upperBound, double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -3745,7 +3873,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 6.0, new double[0], false)]
         [InlineData(5, 5.0, new double[0], false)]
         [InlineData(double.NaN, 0, new[] { 1d }, false)]
-        public void MinWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void MinWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others,
+            bool expected)
         {
             var start = value.Start();
 
@@ -3775,7 +3904,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 4.0, new double[0], false)]
         [InlineData(5, 5.0, new double[0], false)]
         [InlineData(double.NaN, 0, new[] { 1d }, false)]
-        public void MinWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void MinWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others,
+            bool expected)
         {
             var start = value.Start();
 
@@ -3805,7 +3935,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 6.0, 7.0, new double[0], false)]
         [InlineData(5, 5.0, 5.0, new double[0], true)]
         [InlineData(double.NaN, -1000, 1000, new[] { 1d }, false)]
-        public void MinWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void MinWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound,
+            double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -3835,7 +3966,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 4.0, 6.0, new double[0], false)]
         [InlineData(5, 5.0, 5.0, new double[0], false)]
         [InlineData(double.NaN, -1000, 1000, new[] { 1d }, false)]
-        public void MinWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void MinWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound,
+            double upperBound, double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -3862,7 +3994,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(2, 1.0, new double[0], false)]
         [InlineData(2, 0.0, new double[0], false)]
         [InlineData(double.NaN, 0, new[] { 1d }, false)]
-        public void SpreadWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void SpreadWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others,
+            bool expected)
         {
             var start = value.Start();
 
@@ -3889,7 +4022,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(2, -1.0, new double[0], false)]
         [InlineData(2, 0.0, new double[0], false)]
         [InlineData(double.NaN, 0, new[] { 1d }, false)]
-        public void SpreadWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void SpreadWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others,
+            bool expected)
         {
             var start = value.Start();
 
@@ -3916,7 +4050,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(2, 1.0, 2.0, new double[0], false)]
         [InlineData(2, 0.0, 0.0, new double[0], true)]
         [InlineData(double.NaN, -1000, 1000, new[] { 1d }, false)]
-        public void SpreadWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void SpreadWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound,
+            double upperBound, double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -3943,7 +4078,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(2, -1.0, 1.0, new double[0], false)]
         [InlineData(2, 0.0, 0.0, new double[0], false)]
         [InlineData(double.NaN, -1000, 1000, new[] { 1d }, false)]
-        public void SpreadWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void SpreadWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound,
+            double upperBound, double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -3970,7 +4106,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10, 2, 20, 2, 14.0, true)]
         [InlineData(10, 2, 20, 2, 16.0, false)]
         [InlineData(10, 2, 20, 2, 15.0, false)]
-        public void WeightedMeanWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double weight, double other, double otherWeight, double bound, bool expected)
+        public void WeightedMeanWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double weight, double other,
+            double otherWeight, double bound, bool expected)
         {
             var start = value.Start();
 
@@ -3997,7 +4134,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10, 2, 20, 2, 16.0, true)]
         [InlineData(10, 2, 20, 2, 14.0, false)]
         [InlineData(10, 2, 20, 2, 15.0, false)]
-        public void WeightedMeanWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double weight, double other, double otherWeight, double bound, bool expected)
+        public void WeightedMeanWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double weight, double other,
+            double otherWeight, double bound, bool expected)
         {
             var start = value.Start();
 
@@ -4024,7 +4162,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10, 2, 20, 2, 14.0, 16.0, true)]
         [InlineData(10, 2, 20, 2, 16.0, 17.0, false)]
         [InlineData(10, 2, 20, 2, 15.0, 15.0, true)]
-        public void WeightedMeanWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double weight, double other, double otherWeight, double lowerBound, double upperBound, bool expected)
+        public void WeightedMeanWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double weight, double other,
+            double otherWeight, double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -4051,7 +4190,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10, 2, 20, 2, 16.0, 17.0, true)]
         [InlineData(10, 2, 20, 2, 14.0, 16.0, false)]
         [InlineData(10, 2, 20, 2, 15.0, 15.0, false)]
-        public void WeightedMeanWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double weight, double other, double otherWeight, double lowerBound, double upperBound, bool expected)
+        public void WeightedMeanWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double weight,
+            double other, double otherWeight, double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -4078,7 +4218,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 5, -1.0, true)]
         [InlineData(0, 5, 1.0, false)]
         [InlineData(0, 5, 0.0, false)]
-        public void GeometricMeanWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void GeometricMeanWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -4105,7 +4246,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 5, 1.0, true)]
         [InlineData(0, 5, -1.0, false)]
         [InlineData(0, 5, 0.0, false)]
-        public void GeometricMeanWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void GeometricMeanWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -4132,7 +4274,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 5, -1.0, 1.0, true)]
         [InlineData(0, 5, 1.0, 2.0, false)]
         [InlineData(0, 5, 0.0, 0.0, true)]
-        public void GeometricMeanWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void GeometricMeanWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -4159,7 +4302,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(0, 5, 1.0, 2.0, true)]
         [InlineData(0, 5, -1.0, 1.0, false)]
         [InlineData(0, 5, 0.0, 0.0, false)]
-        public void GeometricMeanWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void GeometricMeanWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -4184,7 +4328,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(2, 6, 3.0, false)]
         [InlineData(0, 0, 0, false)]
         [InlineData(1, -1, 0, false)]
-        public void HarmonicMeanWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void HarmonicMeanWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -4209,7 +4354,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(2, 6, 3.0, false)]
         [InlineData(0, 0, 0, false)]
         [InlineData(1, -1, 0, false)]
-        public void HarmonicMeanWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void HarmonicMeanWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -4234,7 +4380,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(2, 6, 3.0, 3.0, true)]
         [InlineData(0, 0, -1000, 1000, false)]
         [InlineData(1, -1, -1000, 1000, false)]
-        public void HarmonicMeanWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void HarmonicMeanWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -4259,7 +4406,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(2, 6, 3.0, 3.0, false)]
         [InlineData(0, 0, -1000, 1000, false)]
         [InlineData(1, -1, -1000, 1000, false)]
-        public void HarmonicMeanWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void HarmonicMeanWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -4286,7 +4434,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(20, 2.0, new[] { 10d }, false)]
         [InlineData(20, 1.0, new[] { 10d }, false)]
         [InlineData(0, 0, new[] { 0d }, false)]
-        public void ShareOfMaxAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void ShareOfMaxAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others,
+            bool expected)
         {
             var start = value.Start();
 
@@ -4313,7 +4462,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(20, 0.0, new[] { 10d }, false)]
         [InlineData(20, 1.0, new[] { 10d }, false)]
         [InlineData(0, 0, new[] { 0d }, false)]
-        public void ShareOfMaxBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void ShareOfMaxBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others,
+            bool expected)
         {
             var start = value.Start();
 
@@ -4340,7 +4490,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(20, 2.0, 3.0, new[] { 10d }, false)]
         [InlineData(20, 1.0, 1.0, new[] { 10d }, true)]
         [InlineData(0, -1000, 1000, new[] { 0d }, false)]
-        public void ShareOfMaxInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void ShareOfMaxInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound,
+            double upperBound, double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -4367,7 +4518,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(20, 0.0, 2.0, new[] { 10d }, false)]
         [InlineData(20, 1.0, 1.0, new[] { 10d }, false)]
         [InlineData(0, -1000, 1000, new[] { 0d }, false)]
-        public void ShareOfMaxOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void ShareOfMaxOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound,
+            double upperBound, double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -4398,7 +4550,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 0.25, new[] { 1d, 1d, 1d }, false)]
         [InlineData(0, 0, new[] { 0d }, false)]
         [InlineData(-1, 0, new[] { 2d }, false)]
-        public void HerfindahlWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void HerfindahlWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others,
+            bool expected)
         {
             var start = value.Start();
 
@@ -4429,7 +4582,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 0.25, new[] { 1d, 1d, 1d }, false)]
         [InlineData(0, 0, new[] { 0d }, false)]
         [InlineData(-1, 0, new[] { 2d }, false)]
-        public void HerfindahlWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void HerfindahlWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others,
+            bool expected)
         {
             var start = value.Start();
 
@@ -4460,7 +4614,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 0.25, 0.25, new[] { 1d, 1d, 1d }, true)]
         [InlineData(0, -1000, 1000, new[] { 0d }, false)]
         [InlineData(-1, -1000, 1000, new[] { 2d }, false)]
-        public void HerfindahlWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void HerfindahlWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound,
+            double upperBound, double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -4491,7 +4646,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 0.25, 0.25, new[] { 1d, 1d, 1d }, false)]
         [InlineData(0, -1000, 1000, new[] { 0d }, false)]
         [InlineData(-1, -1000, 1000, new[] { 2d }, false)]
-        public void HerfindahlWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void HerfindahlWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound,
+            double upperBound, double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -4521,7 +4677,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1.0, new[] { 0d }, false)]
         [InlineData(1, 0.0, new[] { 0d }, false)]
         [InlineData(0, 0, new[] { 0d }, false)]
-        public void EntropyOfSharesWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void EntropyOfSharesWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double bound,
+            double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -4551,7 +4708,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, -1.0, new[] { 0d }, false)]
         [InlineData(1, 0.0, new[] { 0d }, false)]
         [InlineData(0, 0, new[] { 0d }, false)]
-        public void EntropyOfSharesWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound, double[] others, bool expected)
+        public void EntropyOfSharesWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double bound,
+            double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -4581,7 +4739,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, 1.0, 2.0, new[] { 0d }, false)]
         [InlineData(1, 0.0, 0.0, new[] { 0d }, true)]
         [InlineData(0, -1000, 1000, new[] { 0d }, false)]
-        public void EntropyOfSharesWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void EntropyOfSharesWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound,
+            double upperBound, double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -4611,7 +4770,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(1, -1.0, 1.0, new[] { 0d }, false)]
         [InlineData(1, 0.0, 0.0, new[] { 0d }, false)]
         [InlineData(0, -1000, 1000, new[] { 0d }, false)]
-        public void EntropyOfSharesWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound, double upperBound, double[] others, bool expected)
+        public void EntropyOfSharesWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double lowerBound,
+            double upperBound, double[] others, bool expected)
         {
             var start = value.Start();
 
@@ -4638,7 +4798,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(120, 100, -19.0, false)]
         [InlineData(120, 100, -20.0, false)]
         [InlineData(double.NaN, 1, 0, false)]
-        public void HeadroomToAboveAppliesTheOutcomeOfEveryStepKind(double value, double limit, double bound, bool expected)
+        public void HeadroomToAboveAppliesTheOutcomeOfEveryStepKind(double value, double limit, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -4665,7 +4826,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(120, 100, -21.0, false)]
         [InlineData(120, 100, -20.0, false)]
         [InlineData(double.NaN, 1, 0, false)]
-        public void HeadroomToBelowAppliesTheOutcomeOfEveryStepKind(double value, double limit, double bound, bool expected)
+        public void HeadroomToBelowAppliesTheOutcomeOfEveryStepKind(double value, double limit, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -4692,7 +4854,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(120, 100, -19.0, -18.0, false)]
         [InlineData(120, 100, -20.0, -20.0, true)]
         [InlineData(double.NaN, 1, -1000, 1000, false)]
-        public void HeadroomToInRangeAppliesTheOutcomeOfEveryStepKind(double value, double limit, double lowerBound, double upperBound, bool expected)
+        public void HeadroomToInRangeAppliesTheOutcomeOfEveryStepKind(double value, double limit, double lowerBound,
+            double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -4719,7 +4882,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(120, 100, -21.0, -19.0, false)]
         [InlineData(120, 100, -20.0, -20.0, false)]
         [InlineData(double.NaN, 1, -1000, 1000, false)]
-        public void HeadroomToOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double limit, double lowerBound, double upperBound, bool expected)
+        public void HeadroomToOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double limit,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -4746,7 +4910,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(80, 100, 1.0, false)]
         [InlineData(80, 100, 0.0, false)]
         [InlineData(double.NaN, 1, 0, false)]
-        public void ExcessOverAboveAppliesTheOutcomeOfEveryStepKind(double value, double limit, double bound, bool expected)
+        public void ExcessOverAboveAppliesTheOutcomeOfEveryStepKind(double value, double limit, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -4773,7 +4938,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(80, 100, -1.0, false)]
         [InlineData(80, 100, 0.0, false)]
         [InlineData(double.NaN, 1, 0, false)]
-        public void ExcessOverBelowAppliesTheOutcomeOfEveryStepKind(double value, double limit, double bound, bool expected)
+        public void ExcessOverBelowAppliesTheOutcomeOfEveryStepKind(double value, double limit, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -4800,7 +4966,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(80, 100, 1.0, 2.0, false)]
         [InlineData(80, 100, 0.0, 0.0, true)]
         [InlineData(double.NaN, 1, -1000, 1000, false)]
-        public void ExcessOverInRangeAppliesTheOutcomeOfEveryStepKind(double value, double limit, double lowerBound, double upperBound, bool expected)
+        public void ExcessOverInRangeAppliesTheOutcomeOfEveryStepKind(double value, double limit, double lowerBound,
+            double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -4827,7 +4994,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(80, 100, -1.0, 1.0, false)]
         [InlineData(80, 100, 0.0, 0.0, false)]
         [InlineData(double.NaN, 1, -1000, 1000, false)]
-        public void ExcessOverOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double limit, double lowerBound, double upperBound, bool expected)
+        public void ExcessOverOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double limit,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -4854,7 +5022,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(120, 100, 1.0, false)]
         [InlineData(120, 100, 0.0, false)]
         [InlineData(double.NaN, 1, 0, false)]
-        public void ShortfallBelowAboveAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double bound, bool expected)
+        public void ShortfallBelowAboveAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -4881,7 +5050,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(120, 100, -1.0, false)]
         [InlineData(120, 100, 0.0, false)]
         [InlineData(double.NaN, 1, 0, false)]
-        public void ShortfallBelowBelowAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double bound, bool expected)
+        public void ShortfallBelowBelowAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -4908,7 +5078,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(120, 100, 1.0, 2.0, false)]
         [InlineData(120, 100, 0.0, 0.0, true)]
         [InlineData(double.NaN, 1, -1000, 1000, false)]
-        public void ShortfallBelowInRangeAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double lowerBound, double upperBound, bool expected)
+        public void ShortfallBelowInRangeAppliesTheOutcomeOfEveryStepKind(double value, double minimum,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -4935,7 +5106,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(120, 100, -1.0, 1.0, false)]
         [InlineData(120, 100, 0.0, 0.0, false)]
         [InlineData(double.NaN, 1, -1000, 1000, false)]
-        public void ShortfallBelowOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double minimum, double lowerBound, double upperBound, bool expected)
+        public void ShortfallBelowOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double minimum,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -4964,7 +5136,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10000, 10000, -1.0, true)]
         [InlineData(10000, 10000, 1.0, false)]
         [InlineData(10000, 10000, 0.0, false)]
-        public void DistanceToThresholdAboveAppliesTheOutcomeOfEveryStepKind(double value, double threshold, double bound, bool expected)
+        public void DistanceToThresholdAboveAppliesTheOutcomeOfEveryStepKind(double value, double threshold,
+            double bound, bool expected)
         {
             var start = value.Start();
 
@@ -4993,7 +5166,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10000, 10000, 1.0, true)]
         [InlineData(10000, 10000, -1.0, false)]
         [InlineData(10000, 10000, 0.0, false)]
-        public void DistanceToThresholdBelowAppliesTheOutcomeOfEveryStepKind(double value, double threshold, double bound, bool expected)
+        public void DistanceToThresholdBelowAppliesTheOutcomeOfEveryStepKind(double value, double threshold,
+            double bound, bool expected)
         {
             var start = value.Start();
 
@@ -5022,7 +5196,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10000, 10000, -1.0, 1.0, true)]
         [InlineData(10000, 10000, 1.0, 2.0, false)]
         [InlineData(10000, 10000, 0.0, 0.0, true)]
-        public void DistanceToThresholdInRangeAppliesTheOutcomeOfEveryStepKind(double value, double threshold, double lowerBound, double upperBound, bool expected)
+        public void DistanceToThresholdInRangeAppliesTheOutcomeOfEveryStepKind(double value, double threshold,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -5051,7 +5226,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10000, 10000, 1.0, 2.0, true)]
         [InlineData(10000, 10000, -1.0, 1.0, false)]
         [InlineData(10000, 10000, 0.0, 0.0, false)]
-        public void DistanceToThresholdOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double threshold, double lowerBound, double upperBound, bool expected)
+        public void DistanceToThresholdOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double threshold,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -5081,7 +5257,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10500, 10000, -4.0, false)]
         [InlineData(10500, 10000, -5.0, false)]
         [InlineData(5, 0, 0, false)]
-        public void PercentBelowThresholdAboveAppliesTheOutcomeOfEveryStepKind(double value, double threshold, double bound, bool expected)
+        public void PercentBelowThresholdAboveAppliesTheOutcomeOfEveryStepKind(double value, double threshold,
+            double bound, bool expected)
         {
             var start = value.Start();
 
@@ -5111,7 +5288,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10500, 10000, -6.0, false)]
         [InlineData(10500, 10000, -5.0, false)]
         [InlineData(5, 0, 0, false)]
-        public void PercentBelowThresholdBelowAppliesTheOutcomeOfEveryStepKind(double value, double threshold, double bound, bool expected)
+        public void PercentBelowThresholdBelowAppliesTheOutcomeOfEveryStepKind(double value, double threshold,
+            double bound, bool expected)
         {
             var start = value.Start();
 
@@ -5141,7 +5319,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10500, 10000, -4.0, -3.0, false)]
         [InlineData(10500, 10000, -5.0, -5.0, true)]
         [InlineData(5, 0, -1000, 1000, false)]
-        public void PercentBelowThresholdInRangeAppliesTheOutcomeOfEveryStepKind(double value, double threshold, double lowerBound, double upperBound, bool expected)
+        public void PercentBelowThresholdInRangeAppliesTheOutcomeOfEveryStepKind(double value, double threshold,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -5171,7 +5350,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(10500, 10000, -6.0, -4.0, false)]
         [InlineData(10500, 10000, -5.0, -5.0, false)]
         [InlineData(5, 0, -1000, 1000, false)]
-        public void PercentBelowThresholdOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double threshold, double lowerBound, double upperBound, bool expected)
+        public void PercentBelowThresholdOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double threshold,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -5201,7 +5381,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 5, 1.0, false)]
         [InlineData(5, 5, 0.0, false)]
         [InlineData(0, 0, 0, false)]
-        public void ImbalanceWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void ImbalanceWithAboveAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -5231,7 +5412,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 5, -1.0, false)]
         [InlineData(5, 5, 0.0, false)]
         [InlineData(0, 0, 0, false)]
-        public void ImbalanceWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound, bool expected)
+        public void ImbalanceWithBelowAppliesTheOutcomeOfEveryStepKind(double value, double other, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -5261,7 +5443,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 5, 1.0, 2.0, false)]
         [InlineData(5, 5, 0.0, 0.0, true)]
         [InlineData(0, 0, -1000, 1000, false)]
-        public void ImbalanceWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void ImbalanceWithInRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound,
+            double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -5291,7 +5474,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(5, 5, -1.0, 1.0, false)]
         [InlineData(5, 5, 0.0, 0.0, false)]
         [InlineData(0, 0, -1000, 1000, false)]
-        public void ImbalanceWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other, double lowerBound, double upperBound, bool expected)
+        public void ImbalanceWithOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double other,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -5321,7 +5505,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(100, 120, -1.2, true)]
         [InlineData(100, 120, 0.8, false)]
         [InlineData(100, 120, -0.2, false)]
-        public void RetentionAfterAboveAppliesTheOutcomeOfEveryStepKind(double value, double outflow, double bound, bool expected)
+        public void RetentionAfterAboveAppliesTheOutcomeOfEveryStepKind(double value, double outflow, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -5351,7 +5536,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(100, 120, 0.8, true)]
         [InlineData(100, 120, -1.2, false)]
         [InlineData(100, 120, -0.2, false)]
-        public void RetentionAfterBelowAppliesTheOutcomeOfEveryStepKind(double value, double outflow, double bound, bool expected)
+        public void RetentionAfterBelowAppliesTheOutcomeOfEveryStepKind(double value, double outflow, double bound,
+            bool expected)
         {
             var start = value.Start();
 
@@ -5381,7 +5567,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(100, 120, -1.2, 0.8, true)]
         [InlineData(100, 120, 0.8, 1.8, false)]
         [InlineData(100, 120, -0.2, -0.2, true)]
-        public void RetentionAfterInRangeAppliesTheOutcomeOfEveryStepKind(double value, double outflow, double lowerBound, double upperBound, bool expected)
+        public void RetentionAfterInRangeAppliesTheOutcomeOfEveryStepKind(double value, double outflow,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 
@@ -5411,7 +5598,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(100, 120, 0.8, 1.8, true)]
         [InlineData(100, 120, -1.2, 0.8, false)]
         [InlineData(100, 120, -0.2, -0.2, false)]
-        public void RetentionAfterOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double outflow, double lowerBound, double upperBound, bool expected)
+        public void RetentionAfterOutsideRangeAppliesTheOutcomeOfEveryStepKind(double value, double outflow,
+            double lowerBound, double upperBound, bool expected)
         {
             var start = value.Start();
 

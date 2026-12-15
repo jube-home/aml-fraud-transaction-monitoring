@@ -21,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.CaseAgentReplay
 {
-    [Description("One replay and, once it has run, how the model's recommendations compare with the outcomes people reached.")]
+    [Description(
+        "One replay and, once it has run, how the model's recommendations compare with the outcomes people reached.")]
     [MessagePackObject]
     public class CaseAgentReplayDto
     {
@@ -129,7 +130,8 @@ namespace Jube.Dto.Repository.CaseAgentReplay
         [Key(25)]
         public int AwaitingAudit { get; set; }
 
-        [Description("What the figures suggest should be done, worked out from fixed thresholds; empty until the replay has completed.")]
+        [Description(
+            "What the figures suggest should be done, worked out from fixed thresholds; empty until the replay has completed.")]
         [Key(26)]
         public List<CaseAgentReplayRecommendationDto> Recommendations { get; set; } = [];
     }

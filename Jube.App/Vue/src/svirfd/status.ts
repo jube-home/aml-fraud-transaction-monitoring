@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { svirfdMode } from './labels'
-import type { SvirfdStatus } from './types'
+import {svirfdMode} from './labels'
+import type {SvirfdStatus} from './types'
 
 export function tenantRemoteOff(status: SvirfdStatus | undefined): boolean {
   return status?.tenantRemoteLookupsEnabled === false

@@ -32,8 +32,10 @@ namespace Jube.Service.Query.EntityAnalysisModelGraphRecallVersionHistory
         EntityAnalysisModelGraphRecallVersionHistoryService, EntityAnalysisModelGraphRecallVersion>
     {
         private static readonly int[] permissions = [15];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelGraphRecallDto), typeof(EntityAnalysisModelGraphRecallVersion));
+            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelGraphRecallDto),
+                typeof(EntityAnalysisModelGraphRecallVersion));
 
         private readonly GetEntityVersionHistoryQuery<EntityAnalysisModelGraphRecallVersion> query;
         private readonly EntityAnalysisModelGraphRecallRepository parentRepository;
@@ -169,8 +171,9 @@ namespace Jube.Service.Query.EntityAnalysisModelGraphRecallVersionHistory
                      + "show, such as stored secrets, are left out.")]
         [ServiceOperation("EntityAnalysisModelGraphRecallListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Graph Recall whose versions are wanted, the Graph Recall itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Graph Recall whose versions are wanted, the Graph Recall itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

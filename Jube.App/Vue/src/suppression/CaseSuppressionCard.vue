@@ -12,29 +12,29 @@
  -->
 
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
-import { RouterLink, useRoute } from 'vue-router'
-import { useFormat } from '../composables/useFormat'
+import {useI18n} from 'vue-i18n'
+import {RouterLink, useRoute} from 'vue-router'
+import {useFormat} from '../composables/useFormat'
 import SuppressionCounts from './SuppressionCounts.vue'
 import SuppressionStanding from './SuppressionStanding.vue'
-import { isolate, targetName } from './state'
-import type { CaseSuppression } from './types'
+import {isolate, targetName} from './state'
+import type {CaseSuppression} from './types'
 
 defineProps<{ suppression: CaseSuppression }>()
 
-const { t } = useI18n()
-const { date, dateTime } = useFormat()
+const {t} = useI18n()
+const {date, dateTime} = useFormat()
 const route = useRoute()
 
 function overrideLink(suppression: CaseSuppression) {
   return {
     name: 'models',
-    query: { tab: 'overrides', key: suppression.overrideKey, value: suppression.overrideKeyValue },
+    query: {tab: 'overrides', key: suppression.overrideKey, value: suppression.overrideKeyValue},
   }
 }
 
 function journalLink(archiveId: number) {
-  return { query: { ...route.query, section: 'journal', jt: String(archiveId) } }
+  return {query: {...route.query, section: 'journal', jt: String(archiveId)}}
 }
 </script>
 
@@ -52,7 +52,7 @@ function journalLink(archiveId: number) {
           })
         }}
       </span>
-      <SuppressionStanding :standing="suppression.standingId" />
+      <SuppressionStanding :standing="suppression.standingId"/>
       <span v-if="suppression.sourceId === 2" key="jooby" class="badge badge-ghost badge-sm">
         {{ t('suppression.card.askJooby') }}
       </span>
@@ -82,7 +82,7 @@ function journalLink(archiveId: number) {
     <p class="text-sm" dir="auto" data-testid="suppression-card-reason">{{ suppression.reason }}</p>
 
     <p class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-base-content/70">
-      <span>{{ t('suppression.card.until', { date: dateTime(suppression.expiryDate) }) }}</span>
+      <span>{{ t('suppression.card.until', {date: dateTime(suppression.expiryDate)}) }}</span>
       <span>
         {{
           t('suppression.card.requestedBy', {
@@ -92,7 +92,7 @@ function journalLink(archiveId: number) {
         }}
       </span>
       <span v-if="suppression.decidedUser" key="decided">
-        {{ t('suppression.card.decidedBy', { user: isolate(suppression.decidedUser) }) }}
+        {{ t('suppression.card.decidedBy', {user: isolate(suppression.decidedUser)}) }}
       </span>
       <span v-if="suppression.stateId === 1" key="progress">
         {{
@@ -124,7 +124,7 @@ function journalLink(archiveId: number) {
         {{
           t(
             'suppression.card.evidence',
-            { n: suppression.transactions.length },
+            {n: suppression.transactions.length},
             suppression.transactions.length,
           )
         }}

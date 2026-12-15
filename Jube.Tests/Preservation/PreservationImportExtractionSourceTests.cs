@@ -115,7 +115,8 @@ namespace Jube.Test.Preservation
                 CreatedDate = DateTime.UtcNow
             });
 
-            await harness.ImportAsync(target, await harness.ExportAsync(source, PreservationHarness.ExportOptionsFor()));
+            await harness.ImportAsync(target,
+                await harness.ExportAsync(source, PreservationHarness.ExportOptionsFor()));
 
             var imported = await db.CaseWorkflowXPath
                 .Where(w => w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == target.Id

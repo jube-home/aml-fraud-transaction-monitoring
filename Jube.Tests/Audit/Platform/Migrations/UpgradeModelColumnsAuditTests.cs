@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Test.Audit.Platform.Support;
@@ -26,16 +25,22 @@ namespace Jube.Test.Audit.Platform.Migrations
         [Theory]
         [InlineData("ActiveModelGuid", "ZzTestActiveModel", 1, "$.a", "$.d")]
         [InlineData("InactiveModelGuid", "ZzTestInactiveModel", 0, "$.b", "$.e")]
-        public async Task AModelKeepsItsActiveStateNameAndXPathsThroughTheUpgradeAsync(string which, string name, int active,
+        public async Task AModelKeepsItsActiveStateNameAndXPathsThroughTheUpgradeAsync(string which, string name,
+            int active,
             string entry, string reference)
         {
             var guid = which == "ActiveModelGuid" ? fixture.ActiveModelGuid : fixture.InactiveModelGuid;
             var db = fixture.Database;
 
-            (await db.ScalarAsync<string>($"select \"Name\" from \"EntityAnalysisModel\" where \"Guid\" = '{guid}'")).Should().Be(name);
-            (await db.ScalarAsync<int>($"select \"Active\" from \"EntityAnalysisModel\" where \"Guid\" = '{guid}'")).Should().Be(active);
-            (await db.ScalarAsync<string>($"select \"EntryXPath\" from \"EntityAnalysisModel\" where \"Guid\" = '{guid}'")).Should().Be(entry);
-            (await db.ScalarAsync<string>($"select \"ReferenceDateXPath\" from \"EntityAnalysisModel\" where \"Guid\" = '{guid}'")).Should().Be(reference);
+            (await db.ScalarAsync<string>($"select \"Name\" from \"EntityAnalysisModel\" where \"Guid\" = '{guid}'"))
+                .Should().Be(name);
+            (await db.ScalarAsync<int>($"select \"Active\" from \"EntityAnalysisModel\" where \"Guid\" = '{guid}'"))
+                .Should().Be(active);
+            (await db.ScalarAsync<string>(
+                $"select \"EntryXPath\" from \"EntityAnalysisModel\" where \"Guid\" = '{guid}'")).Should().Be(entry);
+            (await db.ScalarAsync<string>(
+                    $"select \"ReferenceDateXPath\" from \"EntityAnalysisModel\" where \"Guid\" = '{guid}'")).Should()
+                .Be(reference);
         }
     }
 }

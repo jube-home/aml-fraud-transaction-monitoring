@@ -65,21 +65,24 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The graph node key the value is filed under when it differs from the field name, as GraphRegistryEdge.ToNodeKey; null means the field name.")]
+        [ColumnComment(
+            "The graph node key the value is filed under when it differs from the field name, as GraphRegistryEdge.ToNodeKey; null means the field name.")]
         [Key(5)]
         public string NodeKey { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("uuid")]
         [Nullable]
-        [ColumnComment("The Graph Registry whose edge definitions scope the edge facts against the counterpart; null uses every active definition of the tenant.")]
+        [ColumnComment(
+            "The Graph Registry whose edge definitions scope the edge facts against the counterpart; null uses every active definition of the tenant.")]
         [Key(6)]
         public Guid? GraphRegistryGuid { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The name of another entity of the same model this one is paired with for edge facts and bridge detection; joins are explicit, never guessed.")]
+        [ColumnComment(
+            "The name of another entity of the same model this one is paired with for edge facts and bridge detection; joins are explicit, never guessed.")]
         [Key(7)]
         public string CounterpartName { get; set; }
 
@@ -170,7 +173,8 @@ namespace Jube.Data.Poco
         [Column(Order = 22)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Graph Recall carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelGraphRecall.")]
+        [ColumnComment(
+            "The Description the Graph Recall carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelGraphRecall.")]
         [Key(21)]
         public string Description { get; set; }
     }

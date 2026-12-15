@@ -127,7 +127,7 @@ namespace Jube.Test.AskJooby.RunMonitor
                 [new AskJoobyRouting { Id = 1, Stage = 3 }], []);
 
             report.Flags.Should().Be(AskJoobyRunHealthFlag.EffortNoOutput | AskJoobyRunHealthFlag.AnomalousFinish
-                                     | AskJoobyRunHealthFlag.RoutingFallback);
+                                                                          | AskJoobyRunHealthFlag.RoutingFallback);
             report.RoutingFallbackCount.Should().Be(1);
             report.TotalFlags.Should().Be(2, "routing fallback is a rate in the audit, not a flagged item");
         }

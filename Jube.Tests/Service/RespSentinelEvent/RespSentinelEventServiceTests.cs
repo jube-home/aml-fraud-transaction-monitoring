@@ -355,7 +355,8 @@ namespace Jube.Test.Service.RespSentinelEvent
         {
             await using var dbContext = fx.GetDbContext();
 
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
         }
 
         [Fact]

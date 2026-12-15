@@ -19,7 +19,8 @@ using Microsoft.Extensions.Localization;
 
 namespace Jube.Validations.Repository.EntityAnalysisModelGraphRecall
 {
-    public sealed class EntityAnalysisModelGraphRecallDtoValidator : AbstractValidator<EntityAnalysisModelGraphRecallDto>
+    public sealed class
+        EntityAnalysisModelGraphRecallDtoValidator : AbstractValidator<EntityAnalysisModelGraphRecallDto>
     {
         private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 64;
@@ -31,7 +32,8 @@ namespace Jube.Validations.Repository.EntityAnalysisModelGraphRecall
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
                 .WithMessage(_ =>
-                    string.Format(localiser[EntityAnalysisModelGraphRecallResources.DescriptionMaxLength], MaxDescriptionLength))
+                    string.Format(localiser[EntityAnalysisModelGraphRecallResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.EntityAnalysisModelId)
@@ -46,11 +48,13 @@ namespace Jube.Validations.Repository.EntityAnalysisModelGraphRecall
                 .WithMessage(_ => localiser[EntityAnalysisModelGraphRecallResources.NameRequired])
                 .WithErrorCode("NameNotEmpty")
                 .MaximumLength(MaxNameLength)
-                .WithMessage(_ => string.Format(localiser[EntityAnalysisModelGraphRecallResources.NameMaxLength], MaxNameLength))
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelGraphRecallResources.NameMaxLength], MaxNameLength))
                 .WithErrorCode("NameMaximumLength")
                 .MustAsync(async (dto, name, cancellation) =>
                 {
-                    var existing = await repository.GetByNameEntityAnalysisModelIdAsync(name!, dto.EntityAnalysisModelId,
+                    var existing = await repository.GetByNameEntityAnalysisModelIdAsync(name!,
+                        dto.EntityAnalysisModelId,
                         cancellation);
 
                     return existing == null || existing.Id == dto.Id;
@@ -64,23 +68,27 @@ namespace Jube.Validations.Repository.EntityAnalysisModelGraphRecall
                 .WithMessage(_ => localiser[EntityAnalysisModelGraphRecallResources.RequestXPathNameRequired])
                 .WithErrorCode("RequestXPathNameNotEmpty")
                 .MaximumLength(MaxKeyLength)
-                .WithMessage(_ => string.Format(localiser[EntityAnalysisModelGraphRecallResources.KeyMaxLength], MaxKeyLength))
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelGraphRecallResources.KeyMaxLength], MaxKeyLength))
                 .WithErrorCode("RequestXPathNameMaximumLength");
 
             RuleFor(p => p.NodeKey)
                 .MaximumLength(MaxKeyLength)
-                .WithMessage(_ => string.Format(localiser[EntityAnalysisModelGraphRecallResources.KeyMaxLength], MaxKeyLength))
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelGraphRecallResources.KeyMaxLength], MaxKeyLength))
                 .WithErrorCode("NodeKeyMaximumLength");
 
             RuleFor(p => p.ResponsePayload)
                 .Must((dto, responsePayload) => !(responsePayload && dto.ReportTable))
-                .WithMessage(_ => localiser[EntityAnalysisModelGraphRecallResources.ReportTableAndResponsePayloadExclusive])
+                .WithMessage(_ =>
+                    localiser[EntityAnalysisModelGraphRecallResources.ReportTableAndResponsePayloadExclusive])
                 .WithErrorCode("ReportTableAndResponsePayloadExclusive");
 
             RuleFor(p => p.CounterpartName)
                 .Cascade(CascadeMode.Stop)
                 .MaximumLength(MaxNameLength)
-                .WithMessage(_ => string.Format(localiser[EntityAnalysisModelGraphRecallResources.NameMaxLength], MaxNameLength))
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelGraphRecallResources.NameMaxLength], MaxNameLength))
                 .WithErrorCode("CounterpartNameMaximumLength")
                 .Must((dto, counterpart) => !string.Equals(dto.Name, counterpart, StringComparison.OrdinalIgnoreCase))
                 .When(p => !string.IsNullOrWhiteSpace(p.CounterpartName))

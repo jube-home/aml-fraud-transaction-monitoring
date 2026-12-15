@@ -343,7 +343,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Simulation
                 .BeApproximately(105, 1e-9);
 
             (await RunAsync(
-                "If Payload.Country <> \"GB\" Then Continue For\nCursor.Result = Cursor.Result + 1", CursorResult))
+                    "If Payload.Country <> \"GB\" Then Continue For\nCursor.Result = Cursor.Result + 1", CursorResult))
                 .Value.Should().Be(5);
         }
 

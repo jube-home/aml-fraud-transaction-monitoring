@@ -15,8 +15,11 @@ using Jube.Process.Abstractions.Models;
 
 namespace Jube.Preservation.Models
 {
-    internal sealed class ProcessImportPlan(IReadOnlyDictionary<int, GuardedDefinition> guardedByVersionId, int guardVersion,
-        IReadOnlyList<SkippedProcessDefinition> skipped, IReadOnlySet<string> skippedKeys)
+    internal sealed class ProcessImportPlan(
+        IReadOnlyDictionary<int, GuardedDefinition> guardedByVersionId,
+        int guardVersion,
+        IReadOnlyList<SkippedProcessDefinition> skipped,
+        IReadOnlySet<string> skippedKeys)
     {
         public IReadOnlyDictionary<int, GuardedDefinition> GuardedByVersionId { get; } = guardedByVersionId;
         public int GuardVersion { get; } = guardVersion;

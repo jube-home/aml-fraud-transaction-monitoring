@@ -132,7 +132,8 @@ namespace Jube.Test.AskJooby
         [Fact]
         public void EveryHubOnThePathToReprocessingIsReachableWithOnlyTheTriggerOrOnlyTheStopPermission()
         {
-            foreach (var slug in new[] { "model-admin", "model-support", "model-support.navigation", "model-support.reprocessing" })
+            foreach (var slug in new[]
+                         { "model-admin", "model-support", "model-support.navigation", "model-support.reprocessing" })
             {
                 AgentDefinitions.All[slug].RequiredPermissions.Should().Contain([73, 74], slug);
             }

@@ -131,7 +131,8 @@ namespace Jube.Test.Middlewares
 
         private static DefaultHttpContext Context(string path, Endpoint? endpoint = null)
         {
-            var context = new DefaultHttpContext { Request = { Path = path }, Response = { Body = new MemoryStream() } };
+            var context = new DefaultHttpContext
+                { Request = { Path = path }, Response = { Body = new MemoryStream() } };
             context.SetEndpoint(endpoint);
 
             return context;

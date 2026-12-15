@@ -26,7 +26,8 @@ namespace Jube.Service.Repository.CaseNote
             return CaseFileMapper.ToDto(
                     await new CaseFileRepository(dbContext, userName)
                         .GetByCaseKeyValueActiveOnlyAsync(key, value, token).ConfigureAwait(false))
-                .Where(w => w.CaseNoteId.HasValue).GroupBy(w => w.CaseNoteId!.Value).ToDictionary(g => g.Key, g => g.ToList());
+                .Where(w => w.CaseNoteId.HasValue).GroupBy(w => w.CaseNoteId!.Value)
+                .ToDictionary(g => g.Key, g => g.ToList());
         }
     }
 }

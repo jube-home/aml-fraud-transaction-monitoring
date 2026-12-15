@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter, type Router } from 'vue-router'
-import { useConfirmStore } from '../../../stores/confirm'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {createMemoryHistory, createRouter, type Router} from 'vue-router'
+import {useConfirmStore} from '../../../stores/confirm'
 import {
   installDialogStubs,
   mountWith,
@@ -23,10 +23,10 @@ import {
   type StubRoute,
 } from '../../checklist/__tests__/support'
 import CanvasPlacementsHarness from '../../detail/__tests__/CanvasPlacementsHarness.vue'
-import { record } from '../../detail/__tests__/caseActionsSupport'
-import type { CaseDetail } from '../../detail/types'
+import {record} from '../../detail/__tests__/caseActionsSupport'
+import type {CaseDetail} from '../../detail/types'
 import CaseKeyJournal from '../CaseKeyJournal.vue'
-import { journalHost, resetJournalHost } from '../journalHost'
+import {journalHost, resetJournalHost} from '../journalHost'
 
 const workflow = 'workflow'
 
@@ -65,7 +65,7 @@ const rowsBody = {
     to: '2026-10-24T00:00:00Z',
   },
   columns,
-  lenses: [{ lens: 'payload', rows: 2 }],
+  lenses: [{lens: 'payload', rows: 2}],
   rows: [
     {
       Id: 1,
@@ -89,7 +89,7 @@ const rowsBody = {
 }
 
 const analyticsBody = {
-  meta: { rowCount: 0, limit: 2000, truncated: false, lowConfidence: false, sections: [] },
+  meta: {rowCount: 0, limit: 2000, truncated: false, lowConfidence: false, sections: []},
   fields: [],
   summary: null,
   notable: null,
@@ -127,12 +127,12 @@ const routes = (): StubRoute[] => [
   [
     'GET',
     /^\/api\/Me$/,
-    () => ({ status: 200, body: { userName: 'alex', permissions: [1], landlord: false } }),
+    () => ({status: 200, body: {userName: 'alex', permissions: [1], landlord: false}}),
   ],
-  ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({ status: 200, body: view([]) })],
-  ['GET', /^\/api\/SessionCaseJournal\//, () => ({ status: 200, body: { json: null } })],
-  ['POST', /^\/api\/CaseKeyJournal\/Rows$/, () => ({ status: 200, body: rowsBody })],
-  ['POST', /^\/api\/CaseKeyJournal\/Analytics$/, () => ({ status: 200, body: analyticsBody })],
+  ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({status: 200, body: view([])})],
+  ['GET', /^\/api\/SessionCaseJournal\//, () => ({status: 200, body: {json: null}})],
+  ['POST', /^\/api\/CaseKeyJournal\/Rows$/, () => ({status: 200, body: rowsBody})],
+  ['POST', /^\/api\/CaseKeyJournal\/Analytics$/, () => ({status: 200, body: analyticsBody})],
   [
     'POST',
     /^\/api\/CaseKeyJournal\/Activations$/,
@@ -152,44 +152,44 @@ const routes = (): StubRoute[] => [
       },
     }),
   ],
-  ['POST', /\/ByKey$/, () => ({ status: 200, body: { current: null, history: [] } })],
-  ['GET', /^\/api\/CaseKeyJournal\/Pins\//, () => ({ status: 200, body: { pinned: [] } })],
+  ['POST', /\/ByKey$/, () => ({status: 200, body: {current: null, history: []}})],
+  ['GET', /^\/api\/CaseKeyJournal\/Pins\//, () => ({status: 200, body: {pinned: []}})],
   [
     'GET',
     /^\/api\/CaseKeyJournal\/Tags\/ByCaseWorkflowGuid\//,
-    () => ({ status: 200, body: { tag: ['mule', 'review'] } }),
+    () => ({status: 200, body: {tag: ['mule', 'review']}}),
   ],
   [
     'GET',
     /^\/api\/CaseKeyJournal\/Replays\/ByCaseId\/9041$/,
-    () => ({ status: 200, body: { replays: savedViews } }),
+    () => ({status: 200, body: {replays: savedViews}}),
   ],
-  ['POST', /^\/api\/CaseKeyJournal\/Replays$/, () => ({ status: 200, body: savedViews[0] })],
+  ['POST', /^\/api\/CaseKeyJournal\/Replays$/, () => ({status: 200, body: savedViews[0]})],
   [
     'PUT',
     /^\/api\/CaseKeyJournal\/Tags$/,
     () =>
       tagFailure
-        ? { status: 422, body: 'The workflow refuses this tagging.' }
+        ? {status: 422, body: 'The workflow refuses this tagging.'}
         : {
-            status: 200,
-            body: {
-              previous: [{ transaction: 'tx-1', tag: ['mule'] }],
-              current: [{ transaction: 'tx-1', tag: ['review'] }],
-              skipped: 0,
-              locked: 0,
-            },
+          status: 200,
+          body: {
+            previous: [{transaction: 'tx-1', tag: ['mule']}],
+            current: [{transaction: 'tx-1', tag: ['review']}],
+            skipped: 0,
+            locked: 0,
           },
+        },
   ],
   [
     'POST',
     /^\/api\/CaseKeyJournal\/TagJobs\/Preview$/,
-    () => ({ status: 200, body: { matching: 2340, limit: 5000, tooMany: false } }),
+    () => ({status: 200, body: {matching: 2340, limit: 5000, tooMany: false}}),
   ],
   [
     'GET',
     /^\/api\/CaseKeyJournal\/TagJobs\/ByCaseWorkflowGuid\//,
-    () => ({ status: 200, body: [] }),
+    () => ({status: 200, body: []}),
   ],
 ]
 
@@ -216,7 +216,7 @@ async function mount(url = '/'): Promise<Harness> {
 
   router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', component: { template: '<div></div>' } }],
+    routes: [{path: '/', component: {template: '<div></div>'}}],
   })
 
   await router.push(url)
@@ -271,7 +271,7 @@ function type(testid: string, text: string): void {
   const field = harness!.byTestId(testid) as HTMLInputElement
 
   field.value = text
-  field.dispatchEvent(new Event('input', { bubbles: true }))
+  field.dispatchEvent(new Event('input', {bubbles: true}))
 }
 
 function dismiss(testid: string): void {
@@ -389,7 +389,7 @@ describe('journal tagging lightbox', () => {
     check('journal-tag-add', 1)
     await harness!.settle()
 
-    await harness!.client.invalidateQueries({ queryKey: ['service', 'Case', 'keyjournal'] })
+    await harness!.client.invalidateQueries({queryKey: ['service', 'Case', 'keyjournal']})
     await harness!.settle()
 
     expect(isOpen('journal-tag-dialog')).toBe(true)
@@ -409,13 +409,13 @@ describe('journal tagging lightbox', () => {
     stub = stubApi(routes())
     router = createRouter({
       history: createMemoryHistory(),
-      routes: [{ path: '/', component: { template: '<div></div>' } }],
+      routes: [{path: '/', component: {template: '<div></div>'}}],
     })
     await router.push('/')
     await router.isReady()
     harness = await mountWith(
       CaseKeyJournal,
-      { workflow, caseKey: 'AccountId', caseKeyValue: 'ACC-441', caseId: 9041 },
+      {workflow, caseKey: 'AccountId', caseKeyValue: 'ACC-441', caseId: 9041},
       [],
       [router],
     )
@@ -446,7 +446,7 @@ describe('journal tag all lightbox', () => {
     await mount('/?action=journalTagAll&keep=1')
 
     expect(isOpen('journal-tag-all-dialog')).toBe(true)
-    expect({ ...router!.currentRoute.value.query }).toEqual({ keep: '1' })
+    expect({...router!.currentRoute.value.query}).toEqual({keep: '1'})
   })
 
   it('submits the job and closes', async () => {
@@ -462,7 +462,7 @@ describe('journal tag all lightbox', () => {
       (call) => call.method === 'POST' && call.path.endsWith('/TagJobs'),
     )
 
-    expect(submit?.body).toMatchObject({ add: ['review'], remove: [] })
+    expect(submit?.body).toMatchObject({add: ['review'], remove: []})
     expect(isOpen('journal-tag-all-dialog')).toBe(false)
   })
 
@@ -518,7 +518,7 @@ describe('journal saved views lightbox', () => {
     await mount('/?action=journalViews&keep=1')
 
     expect(isOpen('journal-views-dialog')).toBe(true)
-    expect({ ...router!.currentRoute.value.query }).toEqual({ keep: '1' })
+    expect({...router!.currentRoute.value.query}).toEqual({keep: '1'})
   })
 
   it('saves the current view under the typed name and closes', async () => {
@@ -541,7 +541,7 @@ describe('journal saved views lightbox', () => {
       (call) => call.method === 'POST' && call.path === '/api/CaseKeyJournal/Replays',
     )
 
-    expect(post?.body).toMatchObject({ caseId: 9041, name: 'Weekend', days: 90 })
+    expect(post?.body).toMatchObject({caseId: 9041, name: 'Weekend', days: 90})
     expect(isOpen('journal-views-dialog')).toBe(false)
   })
 

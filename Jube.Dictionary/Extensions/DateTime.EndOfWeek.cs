@@ -9,7 +9,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Returns the end of the week.")]
         public static DateTime EndOfWeek(this DateTime dt,
-            [Description("The start day of week (optional).")] DayOfWeek startDayOfWeek = DayOfWeek.Sunday)
+            [Description("The start day of week (optional).")]
+            DayOfWeek startDayOfWeek = DayOfWeek.Sunday)
         {
             var end = dt;
             var endDayOfWeek = startDayOfWeek - 1;

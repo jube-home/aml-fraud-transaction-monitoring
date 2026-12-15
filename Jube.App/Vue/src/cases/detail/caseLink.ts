@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type { LocationQueryRaw, LocationQueryValue } from 'vue-router'
-import type { CaseActionArgs, CaseActionId } from './caseActionTypes'
+import type {LocationQueryRaw, LocationQueryValue} from 'vue-router'
+import type {CaseActionArgs, CaseActionId} from './caseActionTypes'
 
 export const deepLinkIds: CaseActionId[] = [
   'step',
@@ -55,23 +55,23 @@ function first(value: QueryValue): string {
 }
 
 export function caseActionQuery(id: string, ref?: string | number): LocationQueryRaw {
-  return ref === undefined || ref === '' ? { action: id } : { action: id, ref: String(ref) }
+  return ref === undefined || ref === '' ? {action: id} : {action: id, ref: String(ref)}
 }
 
 export function caseActionLocation(caseId: number, id?: string, ref?: string | number) {
   return id === undefined
-    ? { name: 'caseDetail', params: { caseId } }
-    : { name: 'caseDetail', params: { caseId }, query: caseActionQuery(id, ref) }
+    ? {name: 'caseDetail', params: {caseId}}
+    : {name: 'caseDetail', params: {caseId}, query: caseActionQuery(id, ref)}
 }
 
 export function parseCaseLink(query: Record<string, QueryValue>): CaseLink | null {
   const action = first(query.action)
 
-  if (action !== '') return { id: action, ref: first(query.ref) }
+  if (action !== '') return {id: action, ref: first(query.ref)}
 
   const legacy = first(query.suppression)
 
-  return legacy === '' ? null : { id: 'overrides', ref: legacy }
+  return legacy === '' ? null : {id: 'overrides', ref: legacy}
 }
 
 export function caseLinkArgs(link: CaseLink): CaseActionArgs | undefined | null {
@@ -80,28 +80,28 @@ export function caseLinkArgs(link: CaseLink): CaseActionArgs | undefined | null 
 
   switch (link.id) {
     case 'step':
-      return link.ref === '' ? null : { taskId: link.ref }
+      return link.ref === '' ? null : {taskId: link.ref}
     case 'process':
-      return link.ref === '' ? undefined : { key: link.ref }
+      return link.ref === '' ? undefined : {key: link.ref}
     case 'form':
     case 'macro':
       if (link.ref === '') return undefined
 
-      return numeric ? { id: number } : null
+      return numeric ? {id: number} : null
     case 'hold':
     case 'reports':
-      return link.ref === '' ? undefined : { guid: link.ref }
+      return link.ref === '' ? undefined : {guid: link.ref}
     case 'overrides':
       if (link.ref === '') return undefined
 
-      return numeric ? { id: number } : null
+      return numeric ? {id: number} : null
     default:
       return undefined
   }
 }
 
 export function strippedQuery(query: Record<string, QueryValue>): LocationQueryRaw {
-  return { ...query, action: undefined, ref: undefined, suppression: undefined }
+  return {...query, action: undefined, ref: undefined, suppression: undefined}
 }
 
 export function carriesCaseLink(query: Record<string, QueryValue>): boolean {

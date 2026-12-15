@@ -18,9 +18,17 @@ namespace Jube.Dto.Options
     public enum CaseSuppressionApplyBlock
     {
         [Description("None")] None = 0,
-        [Description("The maker is not a user")] MakerNotAUser = 1,
-        [Description("The maker is locked or switched off")] MakerNotActive = 2,
-        [Description("The maker is working in another tenant")] MakerInAnotherTenant = 3,
-        [Description("The maker lacks a permission")] MakerLacksPermission = 4
+
+        [Description("The maker is not a user")]
+        MakerNotAUser = 1,
+
+        [Description("The maker is locked or switched off")]
+        MakerNotActive = 2,
+
+        [Description("The maker is working in another tenant")]
+        MakerInAnotherTenant = 3,
+
+        [Description("The maker lacks a permission")]
+        MakerLacksPermission = 4
     }
 }

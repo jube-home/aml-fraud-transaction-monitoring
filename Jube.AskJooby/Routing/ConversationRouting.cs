@@ -34,7 +34,9 @@ namespace Jube.AskJooby.Routing
                 return null;
             }
 
-            var lastScore = scores is not null && scores.ByAgent.TryGetValue(last, out var found) ? found : (double?)null;
+            var lastScore = scores is not null && scores.ByAgent.TryGetValue(last, out var found)
+                ? found
+                : (double?)null;
 
             if (scores is not null && ClearChangeOfSubject(scores, last, lastScore ?? 0))
             {

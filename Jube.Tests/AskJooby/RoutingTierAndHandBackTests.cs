@@ -48,7 +48,8 @@ namespace Jube.Test.AskJooby
 
         private static readonly string[] freeFormSql =
         [
-            "ListQueryableTables", "SchemaTable", "SchemaRelations", "SchemaJoinPath", "RunSqlQuery", "ValidateSqlQuery",
+            "ListQueryableTables", "SchemaTable", "SchemaRelations", "SchemaJoinPath", "RunSqlQuery",
+            "ValidateSqlQuery",
             "ExplainSqlQuery", "InspectTableStatistics", "AnalyseQueryHistory"
         ];
 

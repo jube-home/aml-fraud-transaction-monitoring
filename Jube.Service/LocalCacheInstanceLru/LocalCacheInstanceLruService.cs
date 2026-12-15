@@ -101,14 +101,15 @@ namespace Jube.Service.LocalCacheInstanceLru
                 permissionValidation, log, auditLog, serviceChangeBus, strings);
         }
 
-        [Description("Lists local (in-process) cache LRU counters -- one row per node per flush with the size and entry "
-                     + "count of the node's local cache and the reads, adds, removals, least-recently-used evictions and "
-                     + "updates since the previous flush, in bytes and in entries -- most recent first. Steady evictions "
-                     + "mean the local cache is too small for the working set. Not scoped to any tenant, capped at 'take' "
-                     + "rows (max 100000, default 100000). Each of from/to defaults independently to the last hour when "
-                     + "omitted. Optionally restrict to a date range (by CreatedDate) and a case-insensitive search. The "
-                     + "response also carries the true Total row count (ignoring 'take') and summary Statistics for this "
-                     + "DTO's continuous measured columns over the full filtered set.")]
+        [Description(
+            "Lists local (in-process) cache LRU counters -- one row per node per flush with the size and entry "
+            + "count of the node's local cache and the reads, adds, removals, least-recently-used evictions and "
+            + "updates since the previous flush, in bytes and in entries -- most recent first. Steady evictions "
+            + "mean the local cache is too small for the working set. Not scoped to any tenant, capped at 'take' "
+            + "rows (max 100000, default 100000). Each of from/to defaults independently to the last hour when "
+            + "omitted. Optionally restrict to a date range (by CreatedDate) and a case-insensitive search. The "
+            + "response also carries the true Total row count (ignoring 'take') and summary Statistics for this "
+            + "DTO's continuous measured columns over the full filtered set.")]
         [ServiceOperation("LocalCacheInstanceLruList", OperationKind.Read, Idempotent = true)]
         public async Task<PayloadResult<LocalCacheInstanceLruDto>> ListAsync(
             [Description(
@@ -120,7 +121,8 @@ namespace Jube.Service.LocalCacheInstanceLru
             [Description(
                 "Only include rows with CreatedDate on or before this UTC timestamp; defaults to the current time when omitted.")]
             DateTime? to = null,
-            [Description("Case-insensitive contains match against the hostname of the node; null or empty matches every row.")]
+            [Description(
+                "Case-insensitive contains match against the hostname of the node; null or empty matches every row.")]
             string? search = null,
             [Description(
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row. Omit for the normal most-recent-first behaviour.")]
@@ -128,7 +130,8 @@ namespace Jube.Service.LocalCacheInstanceLru
             [Description(
                 "Column to sort by (e.g. 'createdDate', 'bytes', 'evictionCount'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
@@ -156,7 +159,13 @@ namespace Jube.Service.LocalCacheInstanceLru
                 var rows = await repository.GetLastAsync(clampedTake, from, to, search,
                     clampedSamplePercentage, sortField, sortDirection, token).ConfigureAwait(false);
 
-                var dtos = rows.Select(r => new LocalCacheInstanceLruDto(r.Id, r.CreatedDate.GetValueOrDefault(), r.Instance, r.Bytes.GetValueOrDefault(), r.Count.GetValueOrDefault(), r.RequestBytes.GetValueOrDefault(), r.RequestCount.GetValueOrDefault(), r.AddBytes.GetValueOrDefault(), r.AddCount.GetValueOrDefault(), r.RemoveBytes.GetValueOrDefault(), r.RemoveCount.GetValueOrDefault(), r.EvictionBytes.GetValueOrDefault(), r.EvictionCount.GetValueOrDefault(), r.UpdateBytes.GetValueOrDefault(), r.UpdateCount.GetValueOrDefault())).ToList();
+                var dtos = rows.Select(r => new LocalCacheInstanceLruDto(r.Id, r.CreatedDate.GetValueOrDefault(),
+                    r.Instance, r.Bytes.GetValueOrDefault(), r.Count.GetValueOrDefault(),
+                    r.RequestBytes.GetValueOrDefault(), r.RequestCount.GetValueOrDefault(),
+                    r.AddBytes.GetValueOrDefault(), r.AddCount.GetValueOrDefault(), r.RemoveBytes.GetValueOrDefault(),
+                    r.RemoveCount.GetValueOrDefault(), r.EvictionBytes.GetValueOrDefault(),
+                    r.EvictionCount.GetValueOrDefault(), r.UpdateBytes.GetValueOrDefault(),
+                    r.UpdateCount.GetValueOrDefault())).ToList();
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);

@@ -91,7 +91,8 @@ namespace Jube.Test.AskJooby.Scenario
 
             (await StreamAsync(client, options: new ChatOptions())).Single().Text.Should().StartWith("MY-WRAP-UP");
 
-            (await client.GetResponseAsync([new ChatMessage(ChatRole.User, "route this")])).Text.Should().Be("model-risk");
+            (await client.GetResponseAsync([new ChatMessage(ChatRole.User, "route this")])).Text.Should()
+                .Be("model-risk");
 
             (await client.GetResponseAsync([new ChatMessage(ChatRole.User, "no more tools are available")])).Text
                 .Should().StartWith("MY-WRAP-UP");

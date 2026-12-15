@@ -65,7 +65,7 @@ namespace Jube.Schema.Lookup
 
         public IEnumerable<string> TableNames => tables.Keys.Order(StringComparer.Ordinal);
 
-        public IReadOnlyCollection<JoinedRelation> Tables => [..tables.Values];
+        public IReadOnlyCollection<JoinedRelation> Tables => [.. tables.Values];
 
         public static SchemaLookupIndex Build(Assembly data)
         {

@@ -45,7 +45,8 @@ namespace Jube.Test.Rag.Building
             Directory.CreateDirectory(directory);
             File.WriteAllBytes(Path.Combine(directory, "index.msgpack"), [0x90]);
             File.WriteAllBytes(Path.Combine(directory, chunk.Hash + ".msgpack"), MessagePackSerializer.Serialize(
-                new RagLegacyChunkRow { Hash = chunk.Hash, Embedding = embedding, EmbeddingStateId = 1 }, legacyFormat));
+                new RagLegacyChunkRow
+                    { Hash = chunk.Hash, Embedding = embedding, EmbeddingStateId = 1 }, legacyFormat));
 
             return directory;
         }

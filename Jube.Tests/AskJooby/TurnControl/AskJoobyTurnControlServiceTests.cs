@@ -246,7 +246,8 @@ namespace Jube.Test.AskJooby.TurnControl
 
             var command = (await CommandsAsync(conversation)).Should().ContainSingle().Subject;
 
-            command.AskJoobyRunId.Should().BeNull("the root run did not exist yet, the conversation identifies the turn");
+            command.AskJoobyRunId.Should()
+                .BeNull("the root run did not exist yet, the conversation identifies the turn");
             command.KindId.Should().Be((short)AskJoobyTurnCommandKind.Stop);
             tenant.Should().BeGreaterThan(0);
         }
@@ -285,7 +286,8 @@ namespace Jube.Test.AskJooby.TurnControl
         }
 
         [Fact]
-        public async Task AStopAndASteerEachWriteExactlyOneAuditLineNamingTheOperationAndNothingIsAuditedWhenRefusedAsync()
+        public async Task
+            AStopAndASteerEachWriteExactlyOneAuditLineNamingTheOperationAndNothingIsAuditedWhenRefusedAsync()
         {
             var (tenant, owner, _, conversation) = await SeedAsync();
             var run = await LiveRunAsync(tenant, owner, conversation);
@@ -340,6 +342,5 @@ namespace Jube.Test.AskJooby.TurnControl
             await ((Func<Task>)(() => node.ControlAsync(Fixture.Seed.UserNoTenant))).Should()
                 .ThrowAsync<NotAuthenticatedException>();
         }
-
     }
 }

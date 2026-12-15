@@ -17,85 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchContainsSomehowInListWith([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The fuzzy options string, for example jw 0.9 nocase.")] string? options)
+            [Description(
+                "True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchContainsSomehowInListWith(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The fuzzy options string, for example jw 0.9 nocase.")]
+                string? options)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.StringContainsSomehowInListWith(flow.Value, list, options));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.StringContainsSomehowInListWith(flow.Value, list, options));
             }
 
-            [Description("True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectContainsSomehowInListWith([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The fuzzy options string, for example jw 0.9 nocase.")] string? options)
+            [Description(
+                "True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectContainsSomehowInListWith(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The fuzzy options string, for example jw 0.9 nocase.")]
+                string? options)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.StringContainsSomehowInListWith(flow.Value, list, options));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.StringContainsSomehowInListWith(flow.Value, list, options));
             }
 
-            [Description("True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakContainsSomehowInListWith([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The fuzzy options string, for example jw 0.9 nocase.")] string? options)
+            [Description(
+                "True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakContainsSomehowInListWith(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The fuzzy options string, for example jw 0.9 nocase.")]
+                string? options)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.StringContainsSomehowInListWith(flow.Value, list, options));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.StringContainsSomehowInListWith(flow.Value, list, options));
             }
 
-            [Description("True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireContainsSomehowInListWith([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The fuzzy options string, for example jw 0.9 nocase.")] string? options)
+            [Description(
+                "True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireContainsSomehowInListWith(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The fuzzy options string, for example jw 0.9 nocase.")]
+                string? options)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.StringContainsSomehowInListWith(flow.Value, list, options));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.StringContainsSomehowInListWith(flow.Value, list, options));
             }
 
-            [Description("True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureContainsSomehowInListWith([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The fuzzy options string, for example jw 0.9 nocase.")] string? options)
+            [Description(
+                "True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureContainsSomehowInListWith(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The fuzzy options string, for example jw 0.9 nocase.")]
+                string? options)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.StringContainsSomehowInListWith(flow.Value, list, options));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.StringContainsSomehowInListWith(flow.Value, list, options));
             }
         }
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchContainsSomehowInListWith([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The fuzzy options string, for example jw 0.9 nocase.")] string? options)
+            [Description(
+                "Begins a pipeline from the value. True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchContainsSomehowInListWith(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The fuzzy options string, for example jw 0.9 nocase.")]
+                string? options)
             {
                 return value.Start().MatchContainsSomehowInListWith(list, options);
             }
 
-            [Description("Begins a pipeline from the value. True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectContainsSomehowInListWith([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The fuzzy options string, for example jw 0.9 nocase.")] string? options)
+            [Description(
+                "Begins a pipeline from the value. True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectContainsSomehowInListWith(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The fuzzy options string, for example jw 0.9 nocase.")]
+                string? options)
             {
                 return value.Start().RejectContainsSomehowInListWith(list, options);
             }
 
-            [Description("Begins a pipeline from the value. True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakContainsSomehowInListWith([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The fuzzy options string, for example jw 0.9 nocase.")] string? options)
+            [Description(
+                "Begins a pipeline from the value. True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakContainsSomehowInListWith(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The fuzzy options string, for example jw 0.9 nocase.")]
+                string? options)
             {
                 return value.Start().BreakContainsSomehowInListWith(list, options);
             }
 
-            [Description("Begins a pipeline from the value. True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireContainsSomehowInListWith([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The fuzzy options string, for example jw 0.9 nocase.")] string? options)
+            [Description(
+                "Begins a pipeline from the value. True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireContainsSomehowInListWith(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The fuzzy options string, for example jw 0.9 nocase.")]
+                string? options)
             {
                 return value.Start().RequireContainsSomehowInListWith(list, options);
             }
 
-            [Description("Begins a pipeline from the value. True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureContainsSomehowInListWith([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The fuzzy options string, for example jw 0.9 nocase.")] string? options)
+            [Description(
+                "Begins a pipeline from the value. True when: some entry is found fuzzily inside the longer text, using an options string (scope is always within). Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureContainsSomehowInListWith(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The fuzzy options string, for example jw 0.9 nocase.")]
+                string? options)
             {
                 return value.Start().EnsureContainsSomehowInListWith(list, options);
             }

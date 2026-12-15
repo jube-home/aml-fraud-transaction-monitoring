@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { decode } from '@msgpack/msgpack'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import {decode} from '@msgpack/msgpack'
+import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 interface Sent {
   method?: string
@@ -28,8 +28,8 @@ vi.mock('../../api/useApi', async (original) => ({
   useApiDownload: vi.fn<() => void>(),
 }))
 
-import { ApiError } from '../../api/useApi'
-import { encodeWire, resetWire, setWireSchema } from '../../api/wire'
+import {ApiError} from '../../api/useApi'
+import {encodeWire, resetWire, setWireSchema} from '../../api/wire'
 import {
   downloadPackage,
   followOperation,
@@ -38,7 +38,7 @@ import {
   sha256Of,
   uploadPackage,
 } from '../transfer'
-import type { Operation, StoredPackage } from '../types'
+import type {Operation, StoredPackage} from '../types'
 
 beforeEach(() => {
   useApi.mockReset()
@@ -79,7 +79,7 @@ const source = () => {
 
   return {
     whole,
-    file: Object.assign(blob, { name: 'abc.jemp', arrayBuffer: whole }),
+    file: Object.assign(blob, {name: 'abc.jemp', arrayBuffer: whole}),
   }
 }
 
@@ -90,15 +90,15 @@ const pieces = () => useApi.mock.calls.filter(([url]) => String(url).endsWith('/
 describe('uploading a package in pieces', () => {
   it('sends each piece with its hash in a serialised body and never reads the whole file', async () => {
     useApi.mockImplementation((url: string) =>
-      Promise.resolve(url === '/api/PreservationPackage' ? stored() : stored({ receivedBytes: 5 })),
+      Promise.resolve(url === '/api/PreservationPackage' ? stored() : stored({receivedBytes: 5})),
     )
-    const { file, whole } = source()
+    const {file, whole} = source()
     const progress = vi.fn<(fraction: number) => void>()
 
-    expect(await uploadPackage(file, { progress })).toBe('p1')
+    expect(await uploadPackage(file, {progress})).toBe('p1')
 
     expect(whole).not.toHaveBeenCalled()
-    expect(useApi.mock.calls[0]![1].body).toEqual({ fileName: 'abc.jemp', sizeBytes: 5 })
+    expect(useApi.mock.calls[0]![1].body).toEqual({fileName: 'abc.jemp', sizeBytes: 5})
     expect(pieces().map(([, options]) => [...options.body.content])).toEqual([
       [1, 2],
       [3, 4],
@@ -120,10 +120,10 @@ describe('uploading a package in pieces', () => {
         return Promise.reject(new ApiError(failures === 1 ? 0 : 503, undefined, true))
       }
 
-      return Promise.resolve(stored({ chunkCount: 1, sizeBytes: 2 }))
+      return Promise.resolve(stored({chunkCount: 1, sizeBytes: 2}))
     })
 
-    await uploadPackage(source().file, { pause })
+    await uploadPackage(source().file, {pause})
 
     expect(pieces().map(([, options]) => options.body.sequence)).toEqual([0, 0, 0])
   })
@@ -135,7 +135,7 @@ describe('uploading a package in pieces', () => {
         : Promise.resolve(stored()),
     )
 
-    await expect(uploadPackage(source().file, { pause })).rejects.toThrow('HTTP 0')
+    await expect(uploadPackage(source().file, {pause})).rejects.toThrow('HTTP 0')
     expect(pieces()).toHaveLength(pieceAttempts)
 
     useApi.mockClear()
@@ -145,7 +145,7 @@ describe('uploading a package in pieces', () => {
         : Promise.resolve(stored()),
     )
 
-    await expect(uploadPackage(source().file, { pause })).rejects.toThrow('HTTP 413')
+    await expect(uploadPackage(source().file, {pause})).rejects.toThrow('HTTP 413')
     expect(pieces()).toHaveLength(1)
   })
 
@@ -158,7 +158,7 @@ describe('uploading a package in pieces', () => {
       return Promise.resolve(stored())
     })
 
-    await expect(uploadPackage(source().file, { signal: controller.signal })).rejects.toMatchObject(
+    await expect(uploadPackage(source().file, {signal: controller.signal})).rejects.toMatchObject(
       {
         name: 'AbortError',
       },
@@ -170,8 +170,8 @@ describe('uploading a package in pieces', () => {
 describe('following and downloading', () => {
   it('waits on the operation, never longer than twenty seconds, until it has ended', async () => {
     useApi
-      .mockResolvedValueOnce(operation({ statusId: 2 }))
-      .mockResolvedValueOnce(operation({ statusId: 3 }))
+      .mockResolvedValueOnce(operation({statusId: 2}))
+      .mockResolvedValueOnce(operation({statusId: 3}))
     const seen: number[] = []
 
     const done = await followOperation(operation(), {
@@ -180,21 +180,21 @@ describe('following and downloading', () => {
 
     expect(done.statusId).toBe(3)
     expect(seen).toEqual([1, 2, 3])
-    expect(useApi.mock.calls[0]![1].query).toEqual({ waitSeconds: 20 })
+    expect(useApi.mock.calls[0]![1].query).toEqual({waitSeconds: 20})
   })
 
   it('joins the pieces in order into one file named for the package', async () => {
     useApi.mockImplementation((url: string) =>
       Promise.resolve(
         url.endsWith('/Chunk/0')
-          ? { content: new Uint8Array([1, 2]) }
+          ? {content: new Uint8Array([1, 2])}
           : url.endsWith('/Chunk/1')
-            ? { content: btoa(String.fromCharCode(3)) }
-            : stored({ chunkCount: 2 }),
+            ? {content: btoa(String.fromCharCode(3))}
+            : stored({chunkCount: 2}),
       ),
     )
 
-    const { blob, disposition } = await downloadPackage('p1')
+    const {blob, disposition} = await downloadPackage('p1')
 
     expect(blob.size).toBe(3)
     expect(disposition).toBe('attachment; filename="abc.jemp"')
@@ -202,10 +202,10 @@ describe('following and downloading', () => {
 
   it('finds this user own unfinished operation again', () => {
     const list = [
-      operation({ guid: 'done', statusId: 3 }),
-      operation({ guid: 'theirs', createdUser: 'sam' }),
-      operation({ guid: 'export', preservationOperationKindId: 3 }),
-      operation({ guid: 'mine' }),
+      operation({guid: 'done', statusId: 3}),
+      operation({guid: 'theirs', createdUser: 'sam'}),
+      operation({guid: 'export', preservationOperationKindId: 3}),
+      operation({guid: 'mine'}),
     ]
 
     expect(resumable(list, 'alex', [1, 2])?.guid).toBe('mine')
@@ -221,8 +221,8 @@ describe('a bytes member on the wire', () => {
       types: {
         'Jube.Package': {
           fields: [
-            { index: 0, name: 'password', type: 'string' },
-            { index: 1, name: 'package', type: 'bytes' },
+            {index: 0, name: 'password', type: 'string'},
+            {index: 1, name: 'package', type: 'bytes'},
           ],
         },
       },
@@ -230,7 +230,7 @@ describe('a bytes member on the wire', () => {
     })
 
     const bytes = new Uint8Array([0, 1, 2, 3, 255])
-    const packed = encodeWire('Jube.Package', { password: 'p', package: bytes })
+    const packed = encodeWire('Jube.Package', {password: 'p', package: bytes})
     const decoded = decode(packed) as [string, Uint8Array]
 
     expect(decoded[0]).toBe('p')
@@ -241,7 +241,7 @@ describe('a bytes member on the wire', () => {
   it('encodes an absent bytes member as nil', () => {
     setWireSchema({
       hash: 'b',
-      types: { 'Jube.Package': { fields: [{ index: 0, name: 'package', type: 'bytes' }] } },
+      types: {'Jube.Package': {fields: [{index: 0, name: 'package', type: 'bytes'}]}},
       routes: [],
     })
 

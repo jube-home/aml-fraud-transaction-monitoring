@@ -49,7 +49,8 @@ namespace Jube.Schema.Statements
                         var (kind, commands, detail) = StatementClassifier.Classify(raw.Stmt);
 
                         var analysis = kind == StatementKind.DoBlock
-                            ? DoBlockAnalyser.Analyse(raw.Stmt.DoStmt.Args.First(a => a.DefElem.Defname == "as").DefElem.Arg.String.Sval)
+                            ? DoBlockAnalyser.Analyse(raw.Stmt.DoStmt.Args.First(a => a.DefElem.Defname == "as").DefElem
+                                .Arg.String.Sval)
                             : null;
 
                         statements.Add(new ParsedStatement(migration.Version, migration.Name, recorded.Ordinal,

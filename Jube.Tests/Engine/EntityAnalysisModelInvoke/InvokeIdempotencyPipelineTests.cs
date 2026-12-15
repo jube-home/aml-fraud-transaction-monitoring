@@ -54,7 +54,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                 ConcurrentQueues =
                 {
                     PersistToDatabaseAsync = TestRespMessageQueues.Archive(),
-                    PendingEntityInvoke = TestRespMessageQueues.Queue<AsyncInvokeMessage>(RespMessageQueueName.AsyncInvoke)
+                    PendingEntityInvoke =
+                        TestRespMessageQueues.Queue<AsyncInvokeMessage>(RespMessageQueueName.AsyncInvoke)
                 },
                 Instance = { Name = "Pipeline", Id = 1, TenantRegistryId = 1, Guid = Guid.NewGuid() },
                 Services =

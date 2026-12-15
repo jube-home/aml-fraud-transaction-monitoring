@@ -102,16 +102,17 @@ namespace Jube.Service.RespOrchestratorQuorum
                 permissionValidation, log, auditLog, serviceChangeBus, strings);
         }
 
-        [Description("Lists RESP orchestrator quorum samples: what each instance could see of every party to a failover " +
-                     "of the RESP store, which is etcd, the observers, the replicas of the primary and the redundancy " +
-                     "of the store. One row per instance per sample interval and one at once when a quorum state " +
-                     "changes, so rows of different instances for the same moment are expected and are not duplicates: " +
-                     "group by Instance. Most recent first when no sort is given, capped at 'take' rows (max 100000, " +
-                     "default 100000). Each of from/to defaults independently to the last hour when omitted. Not scoped " +
-                     "to any Model or tenant. Optionally filter by quorumStateId (3 shows lost quorum), redundancyId " +
-                     "(3 and 4 mean no failover is possible), modeId, a case-insensitive substring search, and " +
-                     "samplePercentage for an unbiased random subset. The response also carries the true Total row " +
-                     "count and summary Statistics for the counts and the largest replica lag.")]
+        [Description(
+            "Lists RESP orchestrator quorum samples: what each instance could see of every party to a failover " +
+            "of the RESP store, which is etcd, the observers, the replicas of the primary and the redundancy " +
+            "of the store. One row per instance per sample interval and one at once when a quorum state " +
+            "changes, so rows of different instances for the same moment are expected and are not duplicates: " +
+            "group by Instance. Most recent first when no sort is given, capped at 'take' rows (max 100000, " +
+            "default 100000). Each of from/to defaults independently to the last hour when omitted. Not scoped " +
+            "to any Model or tenant. Optionally filter by quorumStateId (3 shows lost quorum), redundancyId " +
+            "(3 and 4 mean no failover is possible), modeId, a case-insensitive substring search, and " +
+            "samplePercentage for an unbiased random subset. The response also carries the true Total row " +
+            "count and summary Statistics for the counts and the largest replica lag.")]
         [ServiceOperation("RespOrchestratorQuorumList", OperationKind.Read, Idempotent = true)]
         public async Task<PayloadResult<RespOrchestratorQuorumDto>> ListAsync(
             [Description(
@@ -141,7 +142,8 @@ namespace Jube.Service.RespOrchestratorQuorum
             [Description(
                 "Column to sort by (e.g. 'createdDate', 'instance'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
@@ -166,16 +168,19 @@ namespace Jube.Service.RespOrchestratorQuorum
             {
                 EnsurePermitted("RespOrchestratorQuorum.List");
 
-                var rows = await repository.GetLastAsync(clampedTake, from, to, modeId, redundancyId, quorumStateId, search,
+                var rows = await repository.GetLastAsync(clampedTake, from, to, modeId, redundancyId, quorumStateId,
+                    search,
                     clampedSamplePercentage, sortField, sortDirection, token).ConfigureAwait(false);
 
                 var dtos = rows.Select(ToDto).ToList();
 
-                var total = await repository.CountAsync(from, to, modeId, redundancyId, quorumStateId, search, clampedSamplePercentage,
+                var total = await repository.CountAsync(from, to, modeId, redundancyId, quorumStateId, search,
+                    clampedSamplePercentage,
                     token).ConfigureAwait(false);
 
                 var statistics = await repository
-                    .GetStatisticsAsync(from, to, modeId, redundancyId, quorumStateId, search, clampedSamplePercentage, MaxListTake, token)
+                    .GetStatisticsAsync(from, to, modeId, redundancyId, quorumStateId, search, clampedSamplePercentage,
+                        MaxListTake, token)
                     .ConfigureAwait(false);
 
                 op.Rows(dtos.Count);

@@ -49,7 +49,8 @@ namespace Jube.Service.Process.DryRun
                         StringComparer.Ordinal);
 
                 var process = document.Descendants().FirstOrDefault(e => e.Name.LocalName == "process"
-                                                                         && e.Elements().Any(c => c.Name.LocalName == "startEvent"));
+                                                                         && e.Elements().Any(c =>
+                                                                             c.Name.LocalName == "startEvent"));
 
                 if (process is null)
                 {
@@ -135,7 +136,7 @@ namespace Jube.Service.Process.DryRun
         private static string? Attribute(XElement element, string localName)
         {
             return element.Attributes().FirstOrDefault(a => a.Name.LocalName == localName
-                                                           && a.Name.NamespaceName != string.Empty)?.Value
+                                                            && a.Name.NamespaceName != string.Empty)?.Value
                    ?? (string?)element.Attribute(localName);
         }
     }

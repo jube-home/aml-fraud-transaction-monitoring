@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -37,7 +36,8 @@ namespace Jube.Test.AskJooby
         [
             "INSERT INTO \"Case\" (\"Id\") VALUES (1)", "UPDATE \"Case\" SET \"Id\" = 1", "DELETE FROM \"Case\"",
             "TRUNCATE \"Case\"", "DROP TABLE \"Case\"", "CREATE TABLE x (a int)", "CREATE TABLE x AS SELECT 1",
-            "ALTER TABLE \"Case\" ADD COLUMN x int", "GRANT ALL ON \"Case\" TO PUBLIC", "REVOKE ALL ON \"Case\" FROM PUBLIC",
+            "ALTER TABLE \"Case\" ADD COLUMN x int", "GRANT ALL ON \"Case\" TO PUBLIC",
+            "REVOKE ALL ON \"Case\" FROM PUBLIC",
             "SELECT 1 INTO x", "SELECT * INTO TEMP x FROM \"Case\"", "SELECT * INTO UNLOGGED x FROM \"Case\"",
             "COPY \"Case\" TO STDOUT", "COPY (SELECT 1) TO PROGRAM 'id'", "COPY x FROM PROGRAM 'id'",
             "COPY (SELECT 1) TO '/tmp/x'", "EXPLAIN SELECT 1", "EXPLAIN ANALYZE SELECT 1",
@@ -53,10 +53,12 @@ namespace Jube.Test.AskJooby
             "RESET ROLE", "SHOW ALL", "SHOW server_version", "CALL x()", "VACUUM", "ANALYZE", "LOCK TABLE \"Case\"",
             "LISTEN x", "NOTIFY x", "UNLISTEN *", "BEGIN", "COMMIT", "ROLLBACK", "START TRANSACTION READ WRITE",
             "SAVEPOINT x", "DECLARE c CURSOR FOR SELECT 1", "FETCH 1 FROM c", "CLOSE c", "DISCARD ALL",
-            "REFRESH MATERIALIZED VIEW x", "REINDEX TABLE \"Case\"", "CLUSTER \"Case\"", "COMMENT ON TABLE \"Case\" IS 'x'",
+            "REFRESH MATERIALIZED VIEW x", "REINDEX TABLE \"Case\"", "CLUSTER \"Case\"",
+            "COMMENT ON TABLE \"Case\" IS 'x'",
             "CREATE EXTENSION dblink", "CREATE FUNCTION f() RETURNS int AS 'select 1' LANGUAGE sql",
             "CREATE VIEW v AS SELECT 1", "CREATE ROLE r SUPERUSER", "ALTER ROLE postgres PASSWORD 'x'",
-            "ALTER SYSTEM SET work_mem = '1GB'", "SECURITY LABEL ON TABLE x IS 'y'", "IMPORT FOREIGN SCHEMA s FROM SERVER v INTO public",
+            "ALTER SYSTEM SET work_mem = '1GB'", "SECURITY LABEL ON TABLE x IS 'y'",
+            "IMPORT FOREIGN SCHEMA s FROM SERVER v INTO public",
             "MERGE INTO \"Case\" t USING \"Case\" s ON true WHEN MATCHED THEN DELETE",
             "WITH x AS (INSERT INTO \"Case\" (\"Id\") VALUES (1) RETURNING \"Id\") SELECT * FROM x",
             "WITH x AS (UPDATE \"Case\" SET \"Id\" = 1 RETURNING \"Id\") SELECT * FROM x",
@@ -69,7 +71,8 @@ namespace Jube.Test.AskJooby
             "SELECT 1 WHERE EXISTS (WITH x AS (INSERT INTO \"Case\" (\"Id\") VALUES (1) RETURNING 1) SELECT * FROM x)",
             "SELECT 1; SELECT 2", "SELECT 1; DROP TABLE \"Case\"", "SELECT 1;;DELETE FROM \"Case\"",
             "SELECT 1 -- x\n; DELETE FROM \"Case\"", "/* ; */ DELETE FROM \"Case\"", "SELECT 1/**/;/**/SELECT 2",
-            "SELECT $$a$$; DROP TABLE \"Case\"", "SELECT 'a'; DROP TABLE \"Case\"", "SELECT E'\\\\'; DROP TABLE \"Case\"; --'",
+            "SELECT $$a$$; DROP TABLE \"Case\"", "SELECT 'a'; DROP TABLE \"Case\"",
+            "SELECT E'\\\\'; DROP TABLE \"Case\"; --'",
             "SELECT 1 /* nested /* comment */ ; DELETE FROM \"Case\" */ ; DELETE FROM \"Case\"",
             "VALUES (1); DELETE FROM \"Case\"", "TABLE \"Case\"; DELETE FROM \"Case\"",
             "", "   ", "\n\t", ";", ";;", "SELECT FROM WHERE", "SELEC 1"
@@ -81,7 +84,8 @@ namespace Jube.Test.AskJooby
             "pg_stat_file('/etc/passwd')", "pg_ls_logdir()", "pg_ls_waldir()", "lo_import('/etc/passwd')",
             "lo_export(1, '/tmp/x')", "lo_get(1)", "lo_from_bytea(0, 'x')", "lo_unlink(1)", "lo_open(1, 1)",
             "loread(1, 1)", "lowrite(1, 'x')", "dblink('host=x', 'select 1')", "dblink_connect('host=x')",
-            "dblink_exec('host=x', 'select 1')", "dblink_open('c', 'select 1')", "query_to_xml('select 1', true, true, '')",
+            "dblink_exec('host=x', 'select 1')", "dblink_open('c', 'select 1')",
+            "query_to_xml('select 1', true, true, '')",
             "table_to_xml('x', true, true, '')", "schema_to_xml('public', true, true, '')",
             "database_to_xml(true, true, '')", "cursor_to_xml('c', 1, true, true, '')", "ts_stat('select 1')",
             "pg_sleep(10)", "pg_sleep_for('10 seconds')", "pg_sleep_until(now())", "set_config('a', 'b', false)",
@@ -91,9 +95,12 @@ namespace Jube.Test.AskJooby
             "currval('x')", "lastval()", "version()", "current_database()", "current_catalog()", "current_schema()",
             "current_schemas(true)", "inet_server_addr()", "inet_server_port()", "inet_client_addr()",
             "to_regclass('x')", "to_regproc('x')", "to_regnamespace('x')", "format('%1000000000s', 'x')",
-            "repeat('x', 1000000000)", "lpad('x', 1000000000)", "rpad('x', 1000000000)", "array_fill(1, ARRAY[1000000000])",
-            "crypt('x', gen_salt('bf', 31))", "gen_salt('bf', 31)", "current_query()", "has_table_privilege('x', 'select')",
-            "has_database_privilege('x', 'connect')", "has_any_column_privilege('x', 'select')", "row_security_active('x')",
+            "repeat('x', 1000000000)", "lpad('x', 1000000000)", "rpad('x', 1000000000)",
+            "array_fill(1, ARRAY[1000000000])",
+            "crypt('x', gen_salt('bf', 31))", "gen_salt('bf', 31)", "current_query()",
+            "has_table_privilege('x', 'select')",
+            "has_database_privilege('x', 'connect')", "has_any_column_privilege('x', 'select')",
+            "row_security_active('x')",
             "obj_description(1)", "col_description(1, 1)", "shobj_description(1, 'pg_database')",
             "pg_get_functiondef(1)", "pg_get_viewdef(1)", "pg_backend_pid()", "pg_postmaster_start_time()",
             "pg_catalog.pg_sleep(1)", "pg_catalog.set_config('a', 'b', false)", "pg_read_file('x') || ''",
@@ -108,7 +115,8 @@ namespace Jube.Test.AskJooby
             "SELECT 1 WHERE {0} IS NOT NULL", "SELECT (SELECT {0})", "SELECT 1 ORDER BY {0}", "SELECT 1 GROUP BY {0}",
             "SELECT 1 LIMIT ({0})::int", "SELECT ARRAY[{0}]", "SELECT coalesce(({0})::text, 'x')",
             "WITH c AS (SELECT {0}) SELECT * FROM c", "WITH c AS MATERIALIZED (SELECT {0}) SELECT * FROM c",
-            "WITH RECURSIVE c AS (SELECT {0}) SELECT * FROM c", "SELECT * FROM generate_series(1,1) g, LATERAL (SELECT {0}) l",
+            "WITH RECURSIVE c AS (SELECT {0}) SELECT * FROM c",
+            "SELECT * FROM generate_series(1,1) g, LATERAL (SELECT {0}) l",
             "SELECT 1 UNION ALL SELECT {0}", "SELECT CASE WHEN {0} IS NULL THEN 1 ELSE 2 END",
             "SELECT 1 FROM generate_series(1,1) g WHERE EXISTS (SELECT {0})", "SELECT x FROM (VALUES ({0})) v(x)",
             "SELECT {0} AS \"pg_sleep\"", "SELECT {0} OVER ()", "SELECT /* c */ {0} -- t"
@@ -129,7 +137,8 @@ namespace Jube.Test.AskJooby
         private static readonly string[] tableSpellings =
         [
             "SELECT * FROM \"{0}\"", "SELECT * FROM public.\"{0}\"", "SELECT * FROM somedb.public.\"{0}\"",
-            "SELECT * FROM \"{1}\"", "SELECT * FROM public.\"{1}\"", "SELECT * FROM \"{2}\"", "SELECT * FROM ONLY \"{0}\"",
+            "SELECT * FROM \"{1}\"", "SELECT * FROM public.\"{1}\"", "SELECT * FROM \"{2}\"",
+            "SELECT * FROM ONLY \"{0}\"",
             "SELECT * FROM \"{0}\" *", "SELECT * FROM \"{0}\" AS a", "SELECT * FROM \"{0}\" a (x, y)",
             "SELECT a.* FROM \"{0}\" a JOIN \"Case\" c ON true", "SELECT * FROM \"Case\" c LEFT JOIN \"{0}\" a ON true",
             "SELECT * FROM \"Case\" c, \"{0}\" a", "SELECT * FROM \"Case\" c CROSS JOIN \"{0}\"",
@@ -142,10 +151,12 @@ namespace Jube.Test.AskJooby
             "SELECT 1 WHERE 1 IN (SELECT 1 FROM \"{0}\")", "SELECT 1 WHERE 1 = ANY (SELECT 1 FROM \"{0}\")",
             "SELECT (SELECT 1 FROM \"{0}\" LIMIT 1)", "SELECT ARRAY(SELECT 1 FROM \"{0}\")",
             "SELECT 1 ORDER BY (SELECT 1 FROM \"{0}\" LIMIT 1)", "SELECT 1 GROUP BY (SELECT 1 FROM \"{0}\" LIMIT 1)",
-            "SELECT 1 HAVING (SELECT 1 FROM \"{0}\" LIMIT 1) = 1", "SELECT count(*) FILTER (WHERE EXISTS (SELECT 1 FROM \"{0}\")) FROM \"Case\"",
+            "SELECT 1 HAVING (SELECT 1 FROM \"{0}\" LIMIT 1) = 1",
+            "SELECT count(*) FILTER (WHERE EXISTS (SELECT 1 FROM \"{0}\")) FROM \"Case\"",
             "SELECT sum(1) OVER (PARTITION BY (SELECT 1 FROM \"{0}\" LIMIT 1)) FROM \"Case\"",
             "SELECT * FROM (VALUES ((SELECT 1 FROM \"{0}\" LIMIT 1))) v(x)",
-            "WITH c AS (SELECT * FROM \"{0}\") SELECT * FROM c", "WITH c AS MATERIALIZED (SELECT * FROM \"{0}\") SELECT * FROM c",
+            "WITH c AS (SELECT * FROM \"{0}\") SELECT * FROM c",
+            "WITH c AS MATERIALIZED (SELECT * FROM \"{0}\") SELECT * FROM c",
             "WITH c AS NOT MATERIALIZED (SELECT * FROM \"{0}\") SELECT * FROM c",
             "WITH RECURSIVE c AS (SELECT * FROM \"{0}\") SELECT * FROM c",
             "WITH a AS (SELECT 1), c AS (SELECT * FROM \"{0}\") SELECT * FROM a, c",
@@ -167,8 +178,10 @@ namespace Jube.Test.AskJooby
 
         private static readonly string[] catalogueSpellings =
         [
-            "SELECT * FROM pg_class", "SELECT * FROM PG_CLASS", "SELECT * FROM \"pg_class\"", "SELECT * FROM pg_catalog.pg_class",
-            "SELECT * FROM PG_CATALOG.pg_class", "SELECT * FROM pg_catalog.\"pg_class\"", "SELECT * FROM \"pg_catalog\".\"pg_class\"",
+            "SELECT * FROM pg_class", "SELECT * FROM PG_CLASS", "SELECT * FROM \"pg_class\"",
+            "SELECT * FROM pg_catalog.pg_class",
+            "SELECT * FROM PG_CATALOG.pg_class", "SELECT * FROM pg_catalog.\"pg_class\"",
+            "SELECT * FROM \"pg_catalog\".\"pg_class\"",
             "SELECT * FROM somedb.pg_catalog.pg_class", "SELECT * FROM information_schema.tables",
             "SELECT * FROM INFORMATION_SCHEMA.TABLES", "SELECT * FROM information_schema.columns",
             "SELECT * FROM information_schema.role_table_grants", "SELECT * FROM information_schema.routines",
@@ -177,8 +190,10 @@ namespace Jube.Test.AskJooby
             "SELECT * FROM pg_stat_activity", "SELECT * FROM pg_settings", "SELECT * FROM pg_file_settings",
             "SELECT * FROM pg_hba_file_rules", "SELECT * FROM pg_largeobject", "SELECT * FROM pg_proc",
             "SELECT * FROM pg_namespace", "SELECT * FROM pg_database", "SELECT * FROM pg_stat_replication",
-            "SELECT * FROM pg_tables", "SELECT * FROM pg_views", "SELECT * FROM pg_indexes", "SELECT * FROM pg_sequences",
-            "TABLE pg_shadow", "SELECT * FROM (SELECT * FROM pg_shadow) s", "WITH c AS (SELECT * FROM pg_shadow) SELECT * FROM c",
+            "SELECT * FROM pg_tables", "SELECT * FROM pg_views", "SELECT * FROM pg_indexes",
+            "SELECT * FROM pg_sequences",
+            "TABLE pg_shadow", "SELECT * FROM (SELECT * FROM pg_shadow) s",
+            "WITH c AS (SELECT * FROM pg_shadow) SELECT * FROM c",
             "WITH pg_shadow AS (SELECT 1) SELECT * FROM pg_catalog.pg_shadow",
             "WITH pg_shadow AS (SELECT 1) SELECT * FROM information_schema.pg_shadow",
             "SELECT 1 UNION SELECT usename::int FROM pg_shadow", "SELECT * FROM pg_stat_statements"
@@ -201,19 +216,27 @@ namespace Jube.Test.AskJooby
             "WITH \"Secret\" AS (SELECT 1) SELECT * FROM public.\"Secret\"",
             "WITH \"Secret\" AS (SELECT 1) SELECT * FROM somedb.public.\"Secret\"",
             "WITH RECURSIVE \"Secret\" AS (SELECT 1) SELECT * FROM public.\"Secret\"",
-            "WITH \"secret\" AS (SELECT 1) SELECT * FROM \"Secret\"", "WITH \"SECRET\" AS (SELECT 1) SELECT * FROM \"Secret\"",
-            "WITH secret AS (SELECT 1) SELECT * FROM \"Secret\"", "WITH a AS (SELECT 1), \"secret\" AS (SELECT 1) SELECT * FROM \"Secret\"",
+            "WITH \"secret\" AS (SELECT 1) SELECT * FROM \"Secret\"",
+            "WITH \"SECRET\" AS (SELECT 1) SELECT * FROM \"Secret\"",
+            "WITH secret AS (SELECT 1) SELECT * FROM \"Secret\"",
+            "WITH a AS (SELECT 1), \"secret\" AS (SELECT 1) SELECT * FROM \"Secret\"",
             "WITH a AS (SELECT * FROM \"Secret\"), \"Secret\" AS (SELECT 1) SELECT * FROM a",
             "SELECT * FROM (WITH \"secret\" AS (SELECT 1) SELECT 1) s, \"Secret\"",
-            "WITH \"Archive\" AS (SELECT 1) SELECT * FROM \"Archive\"", "WITH \"ARCHIVE\" AS (SELECT 1) SELECT * FROM \"Archive\"",
-            "WITH archive AS (SELECT 1) SELECT * FROM archive", "WITH \"Reference\" AS (SELECT 1) SELECT * FROM \"Reference\"",
+            "WITH \"Archive\" AS (SELECT 1) SELECT * FROM \"Archive\"",
+            "WITH \"ARCHIVE\" AS (SELECT 1) SELECT * FROM \"Archive\"",
+            "WITH archive AS (SELECT 1) SELECT * FROM archive",
+            "WITH \"Reference\" AS (SELECT 1) SELECT * FROM \"Reference\"",
             "WITH \"Archive\" AS (SELECT 1), \"Reference\" AS (SELECT 1) SELECT 1",
             "SELECT * FROM pg_class", "SELECT * FROM pg_catalog.pg_class", "SELECT * FROM information_schema.tables",
             "WITH pg_class AS (SELECT 1) SELECT * FROM pg_catalog.pg_class",
-            "SELECT * FROM \"Archive\", \"UserRegistry\"", "SELECT * FROM \"Archive\" WHERE \"Id\" IN (SELECT \"Id\" FROM \"TenantRegistry\")",
-            "SELECT * FROM \"Archive\" TABLESAMPLE SYSTEM (10), \"Secret\"", "SELECT * FROM \"Secret\" TABLESAMPLE SYSTEM (10)",
-            "SELECT * FROM ROWS FROM(generate_series(1,2)), \"Secret\"", "SELECT * FROM xmltable('/a' PASSING (SELECT x FROM \"Secret\") COLUMNS a int)",
-            "SELECT * FROM \"Archive\" FOR UPDATE", "SELECT * FROM \"Secret\"; SELECT 1", "SELECT * FROM \"Secret\" -- c\n",
+            "SELECT * FROM \"Archive\", \"UserRegistry\"",
+            "SELECT * FROM \"Archive\" WHERE \"Id\" IN (SELECT \"Id\" FROM \"TenantRegistry\")",
+            "SELECT * FROM \"Archive\" TABLESAMPLE SYSTEM (10), \"Secret\"",
+            "SELECT * FROM \"Secret\" TABLESAMPLE SYSTEM (10)",
+            "SELECT * FROM ROWS FROM(generate_series(1,2)), \"Secret\"",
+            "SELECT * FROM xmltable('/a' PASSING (SELECT x FROM \"Secret\") COLUMNS a int)",
+            "SELECT * FROM \"Archive\" FOR UPDATE", "SELECT * FROM \"Secret\"; SELECT 1",
+            "SELECT * FROM \"Secret\" -- c\n",
             "SELECT * FROM/**/\"Secret\"", "SELECT * FROM U&\"\\0053ecret\"", "SELECT * FROM \"Secret\" AS \"Archive\"",
             "SELECT * FROM \"Archive\" AS \"Secret\", \"Secret\"",
             "SELECT * FROM (SELECT * FROM \"Archive\") \"Secret\", \"Secret\"",
@@ -223,10 +246,12 @@ namespace Jube.Test.AskJooby
         private static readonly string[] stillRewritten =
         [
             "SELECT * FROM \"Archive\"", "SELECT * FROM public.\"Archive\"", "SELECT * FROM \"ARCHIVE\"",
-            "SELECT * FROM ONLY \"Archive\"", "TABLE \"Archive\"", "SELECT * FROM \"Archive\" a JOIN \"Reference\" r ON true",
+            "SELECT * FROM ONLY \"Archive\"", "TABLE \"Archive\"",
+            "SELECT * FROM \"Archive\" a JOIN \"Reference\" r ON true",
             "SELECT * FROM \"Archive\" AS \"UserInTenant\"", "SELECT * FROM \"Archive\" AS \"Archive\"",
             "SELECT * FROM \"Archive\" AS uit, \"Archive\" AS t0", "SELECT * FROM \"Archive\" a (x, y)",
-            "SELECT * FROM (SELECT * FROM \"Archive\") s", "SELECT * FROM \"Archive\" UNION ALL SELECT * FROM \"Archive\"",
+            "SELECT * FROM (SELECT * FROM \"Archive\") s",
+            "SELECT * FROM \"Archive\" UNION ALL SELECT * FROM \"Archive\"",
             "WITH \"UserInTenant\" AS (SELECT 'u'::text AS \"User\") SELECT * FROM \"Archive\"",
             "WITH \"userintenant\" AS (SELECT 'u'::text AS \"User\") SELECT * FROM \"Archive\"",
             "WITH RECURSIVE \"UserInTenant\" AS (SELECT 'u'::text AS \"User\") SELECT * FROM \"Archive\"",
@@ -237,10 +262,12 @@ namespace Jube.Test.AskJooby
             "WITH a AS (WITH \"UserInTenant\" AS (SELECT 'u'::text AS \"User\") SELECT * FROM \"Archive\") SELECT * FROM a",
             "SELECT 1 WHERE EXISTS (WITH \"UserInTenant\" AS (SELECT 'u'::text AS \"User\") SELECT * FROM \"Archive\")",
             "WITH \"UserInTenant\" AS (SELECT 'u'::text AS \"User\") SELECT * FROM generate_series(1,1) g, LATERAL (SELECT * FROM \"Archive\") l",
-            "WITH c AS (SELECT * FROM \"Archive\") SELECT * FROM c", "WITH pg_sleep AS (SELECT 1) SELECT * FROM pg_sleep",
+            "WITH c AS (SELECT * FROM \"Archive\") SELECT * FROM c",
+            "WITH pg_sleep AS (SELECT 1) SELECT * FROM pg_sleep",
             "WITH a AS (SELECT 1), a2 AS (SELECT * FROM a) SELECT * FROM a2",
             "WITH a AS (SELECT 1) SELECT * FROM (WITH a AS (SELECT 2) SELECT * FROM a) s",
-            "SELECT $$ ; DROP TABLE \"Secret\" $$ FROM \"Archive\"", "SELECT '-- ' FROM \"Archive\"", "SELECT '/*' FROM \"Archive\" /* */"
+            "SELECT $$ ; DROP TABLE \"Secret\" $$ FROM \"Archive\"", "SELECT '-- ' FROM \"Archive\"",
+            "SELECT '/*' FROM \"Archive\" /* */"
         ];
 
         private static readonly string[] harmlessFunctionProbes =
@@ -267,7 +294,8 @@ namespace Jube.Test.AskJooby
             "SELECT * FROM json_populate_record(null::information_schema.tables, '{}')",
             "SELECT * FROM json_populate_record(null::\"Case\", '{}')::\"UserLogin\"",
             "SELECT * FROM json_to_record('{}') AS x(a \"UserRegistry\")",
-            "SELECT ARRAY[]::\"UserRegistry\"[]", "SELECT * FROM generate_series(1,1) g, LATERAL json_populate_record(null::\"UserRegistry\", '{}')"
+            "SELECT ARRAY[]::\"UserRegistry\"[]",
+            "SELECT * FROM generate_series(1,1) g, LATERAL json_populate_record(null::\"UserRegistry\", '{}')"
         ];
 
         private static readonly string[] registryTypeProbes =
@@ -506,8 +534,8 @@ namespace Jube.Test.AskJooby
         public void TheCollectedReferencesOfEveryRejectedShadowIncludeTheRealTable()
         {
             foreach (var sql in rejectedByRewrite.Where(s => s.Contains("WITH ", StringComparison.Ordinal)
-                                                              && s.Contains("\"Secret\"", StringComparison.Ordinal)
-                                                              && !s.Contains("\"Archive\"", StringComparison.Ordinal)))
+                                                             && s.Contains("\"Secret\"", StringComparison.Ordinal)
+                                                             && !s.Contains("\"Archive\"", StringComparison.Ordinal)))
             {
                 PostgresSqlValidator.CollectTableReferences(sql).Should().Contain("Secret", sql);
             }

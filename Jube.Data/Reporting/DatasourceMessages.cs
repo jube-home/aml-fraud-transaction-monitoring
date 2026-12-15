@@ -85,7 +85,8 @@ namespace Jube.Data.Reporting
 
         private static readonly Dictionary<string, string> english = new(StringComparer.Ordinal)
         {
-            ["CellTooLarge"] = "A value in column \"{0}\" is larger than the limit of {1} bytes. Select less of it in SQL.",
+            ["CellTooLarge"] =
+                "A value in column \"{0}\" is larger than the limit of {1} bytes. Select less of it in SQL.",
             ["ResultTooLarge"] = "The result is larger than the limit of {0} bytes. Aggregate or filter it in SQL.",
             ["ColumnMissing"] = "The result has no column named \"{0}\".",
             ["ColumnNotATime"] = "The column \"{0}\" holds a value that is not a date and time.",
@@ -95,14 +96,19 @@ namespace Jube.Data.Reporting
             ["OverrideColumnMissing"] = "The result has no column named \"{0}\" for the role {1}.",
             ["OverrideColumnType"] = "The column \"{0}\" cannot fill the role {1}: it needs {2}.",
             ["RoleUnsatisfied"] = "The {0} needs a column for the role {1}, but no unused {2} is left in the result.",
-            ["PivotDuplicate"] = "The result has more than one row for \"{0}\" in \"{1}\". Aggregate it in SQL so each pair appears once.",
-            ["HeatmapDuplicate"] = "The result has more than one row for \"{0}\" and \"{1}\". Aggregate it in SQL so each pair appears once.",
+            ["PivotDuplicate"] =
+                "The result has more than one row for \"{0}\" in \"{1}\". Aggregate it in SQL so each pair appears once.",
+            ["HeatmapDuplicate"] =
+                "The result has more than one row for \"{0}\" and \"{1}\". Aggregate it in SQL so each pair appears once.",
             ["NoRows"] = "The query returned no rows, so there is nothing to draw.",
-            ["LimitExceeded"] = "The {0} cannot draw this much data ({1} against a limit of {2} for {3}). Aggregate the query in SQL, or filter it down.",
+            ["LimitExceeded"] =
+                "The {0} cannot draw this much data ({1} against a limit of {2} for {3}). Aggregate the query in SQL, or filter it down.",
             ["SeriesNeedsOneValue"] = "When rows are split into series by a column, exactly one value column is drawn.",
-            ["SeriesNeedsOneVertical"] = "When rows are split into series by a column, exactly one vertical column is drawn.",
+            ["SeriesNeedsOneVertical"] =
+                "When rows are split into series by a column, exactly one vertical column is drawn.",
             ["MapNeedsBoth"] = "A map of points needs both a latitude and a longitude column.",
-            ["MapNeedsPlace"] = "A map needs either a latitude and a longitude column, or a country column. Name them in the mapping if their names are not obvious.",
+            ["MapNeedsPlace"] =
+                "A map needs either a latitude and a longitude column, or a country column. Name them in the mapping if their names are not obvious.",
             ["MapEither"] = "A map plots either points or countries, not both.",
             ["MapNeedsValue"] = "A map of countries needs a numeric value column to colour them by.",
             ["GaugeNeedsRow"] = "The gauge needs a row to read its value from.",
@@ -117,48 +123,72 @@ namespace Jube.Data.Reporting
             ["RoleAssignedTwice"] = "The role {0} is assigned twice.",
             ["SqlEmpty"] = "The SQL command is empty.",
             ["ColumnDuplicate"] = "The column name \"{0}\" appears more than once. Give each column its own alias.",
-            ["ColumnsUnnamed"] = "More than one column has no name. Give each column an alias, for example: AS \"Total\".",
+            ["ColumnsUnnamed"] =
+                "More than one column has no name. Give each column an alias, for example: AS \"Total\".",
             ["ParameterForeign"] = "The parameter {0} does not belong to this visualisation registry.",
             ["ParameterValue"] = "The value for \"{0}\" must be {1}.",
-            ["SqlSelectOnly"] = "The SQL command must be a single SELECT statement that uses no blocked statement, function or table.",
+            ["SqlSelectOnly"] =
+                "The SQL command must be a single SELECT statement that uses no blocked statement, function or table.",
             ["SqlRejectedGeneric"] = "The SQL command was rejected by the reporting database.",
             ["TemplateEmpty"] = "The template is empty.",
             ["TemplateTooLong"] = "The template is longer than the limit of {0} characters.",
             ["TemplateUnclosedTag"] = "Template line {0}, column {1}: the tag <{2}> is never closed.",
-            ["TemplateUnexpectedClose"] = "Template line {0}, column {1}: the closing tag </{2}> has no matching opening tag.",
+            ["TemplateUnexpectedClose"] =
+                "Template line {0}, column {1}: the closing tag </{2}> has no matching opening tag.",
             ["TemplateTagNotAllowed"] = "Template line {0}, column {1}: the tag <{2}> is not allowed.",
-            ["TemplateAttributeNotAllowed"] = "Template line {0}, column {1}: the attribute \"{2}\" is not allowed on <{3}>.",
+            ["TemplateAttributeNotAllowed"] =
+                "Template line {0}, column {1}: the attribute \"{2}\" is not allowed on <{3}>.",
             ["TemplateDirectiveInvalid"] = "Template line {0}, column {1}: the directive \"{2}\" is not valid here.",
-            ["TemplateLoopInvalid"] = "Template line {0}, column {1}: the v-for \"{2}\" must look like \"row in rows\" or \"(row, index) in rows\".",
-            ["TemplateExpressionInvalid"] = "Template line {0}, column {1}: the expression \"{2}\" is not valid near \"{3}\".",
-            ["TemplateNameUnknown"] = "Template line {0}, column {1}: \"{2}\" is not known here. The names known here are {3}.",
+            ["TemplateLoopInvalid"] =
+                "Template line {0}, column {1}: the v-for \"{2}\" must look like \"row in rows\" or \"(row, index) in rows\".",
+            ["TemplateExpressionInvalid"] =
+                "Template line {0}, column {1}: the expression \"{2}\" is not valid near \"{3}\".",
+            ["TemplateNameUnknown"] =
+                "Template line {0}, column {1}: \"{2}\" is not known here. The names known here are {3}.",
             ["TemplateFilterUnknown"] = "Template line {0}, column {1}: the filter \"{2}\" does not exist.",
-            ["TemplateFilterArguments"] = "Template line {0}, column {1}: the filter \"{2}\" does not take that many arguments.",
+            ["TemplateFilterArguments"] =
+                "Template line {0}, column {1}: the filter \"{2}\" does not take that many arguments.",
             ["TemplateInterpolationOpen"] = "Template line {0}, column {1}: an opening [@ is never closed with @].",
             ["TemplateTooDeep"] = "Template line {0}, column {1}: the template nests deeper than {2} levels.",
             ["TemplateTooLarge"] = "The template produced more than {0} characters of output. Narrow the rows in SQL.",
-            ["TemplateTooManySteps"] = "The template needed more than {0} steps to render. Narrow the rows in SQL or loop less.",
+            ["TemplateTooManySteps"] =
+                "The template needed more than {0} steps to render. Narrow the rows in SQL or loop less.",
             ["FormFieldNameMissing"] = "Template line {0}, column {1}: the <{2}> needs a name.",
-            ["FormFieldNameInvalid"] = "Template line {0}, column {1}: the field name \"{2}\" must start with a letter and use only letters, digits and underscores.",
-            ["FormFieldNameDuplicate"] = "Template line {0}, column {1}: the field name \"{2}\" is used more than once.",
-            ["FormFieldInLoop"] = "Template line {0}, column {1}: a <{2}> field cannot be inside a v-for, because a field name must be fixed.",
+            ["FormFieldNameInvalid"] =
+                "Template line {0}, column {1}: the field name \"{2}\" must start with a letter and use only letters, digits and underscores.",
+            ["FormFieldNameDuplicate"] =
+                "Template line {0}, column {1}: the field name \"{2}\" is used more than once.",
+            ["FormFieldInLoop"] =
+                "Template line {0}, column {1}: a <{2}> field cannot be inside a v-for, because a field name must be fixed.",
             ["FormInputTypeInvalid"] = "Template line {0}, column {1}: the input type \"{2}\" is not allowed.",
-            ["FormOptionsFixed"] = "Template line {0}, column {1}: the field \"{2}\" needs fixed options, each with a plain value and none inside a v-for.",
-            ["FormLabelTargetUnknown"] = "Template line {0}, column {1}: the label is for \"{2}\", which is not a field in this form.",
-            ["TemplateVersionOneChanged"] = "This template was written as version 1 markup. It is still read as it was and can be saved unchanged, but a change must be written in the current template language: {0}"
+            ["FormOptionsFixed"] =
+                "Template line {0}, column {1}: the field \"{2}\" needs fixed options, each with a plain value and none inside a v-for.",
+            ["FormLabelTargetUnknown"] =
+                "Template line {0}, column {1}: the label is for \"{2}\", which is not a field in this form.",
+            ["TemplateVersionOneChanged"] =
+                "This template was written as version 1 markup. It is still read as it was and can be saved unchanged, but a change must be written in the current template language: {0}"
         };
 
         public static readonly MessageTerm NeedsNumeric = new("Term.Needs.Numeric", "a numeric column");
         public static readonly MessageTerm NeedsTime = new("Term.Needs.Time", "a date and time column");
-        public static readonly MessageTerm NeedsNumericOrTime = new("Term.Needs.NumericOrTime", "a numeric or date and time column");
+
+        public static readonly MessageTerm NeedsNumericOrTime =
+            new("Term.Needs.NumericOrTime", "a numeric or date and time column");
+
         public static readonly MessageTerm NeedsAny = new("Term.Needs.Any", "a column");
         public static readonly MessageTerm NounNumeric = new("Term.Noun.Numeric", "numeric column");
         public static readonly MessageTerm NounTime = new("Term.Noun.Time", "date and time column");
-        public static readonly MessageTerm NounNumericOrTime = new("Term.Noun.NumericOrTime", "numeric or date and time column");
+
+        public static readonly MessageTerm NounNumericOrTime =
+            new("Term.Noun.NumericOrTime", "numeric or date and time column");
+
         public static readonly MessageTerm NounAny = new("Term.Noun.Any", "column");
         public static readonly MessageTerm ExpectedWholeNumber = new("Term.Expected.WholeNumber", "a whole number");
         public static readonly MessageTerm ExpectedNumber = new("Term.Expected.Number", "a number");
-        public static readonly MessageTerm ExpectedDateTime = new("Term.Expected.DateTime", "an ISO 8601 date and time");
+
+        public static readonly MessageTerm
+            ExpectedDateTime = new("Term.Expected.DateTime", "an ISO 8601 date and time");
+
         public static readonly MessageTerm ExpectedFlag = new("Term.Expected.Flag", "1 or 0");
 
         public static IReadOnlyDictionary<string, string> English => english;
@@ -181,7 +211,8 @@ namespace Jube.Data.Reporting
 
         public static string Format(string code, IReadOnlyList<object> arguments)
         {
-            return string.Format(CultureInfo.InvariantCulture, english[code], [.. arguments.Select(a => a?.ToString() ?? string.Empty)]);
+            return string.Format(CultureInfo.InvariantCulture, english[code],
+                [.. arguments.Select(a => a?.ToString() ?? string.Empty)]);
         }
     }
 }

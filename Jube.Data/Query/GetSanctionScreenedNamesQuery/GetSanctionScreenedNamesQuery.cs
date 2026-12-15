@@ -23,13 +23,13 @@ namespace Jube.Data.Query.GetSanctionScreenedNamesQuery
     public class GetSanctionScreenedNamesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT DISTINCT a."Json" -> 'payload' ->> @field AS name
-            FROM "Archive" a
-            WHERE a."EntityAnalysisModelId" = @model
-              AND a."ReferenceDate" >= @since
-              AND a."Json" -> 'payload' ->> @field IS NOT NULL
-            LIMIT @maximum
-            """;
+                                   SELECT DISTINCT a."Json" -> 'payload' ->> @field AS name
+                                   FROM "Archive" a
+                                   WHERE a."EntityAnalysisModelId" = @model
+                                     AND a."ReferenceDate" >= @since
+                                     AND a."Json" -> 'payload' ->> @field IS NOT NULL
+                                   LIMIT @maximum
+                                   """;
 
         public Task<List<string>> ExecuteAsync(int entityAnalysisModelId, string field, DateTime since,
             int maximum, CancellationToken token = default)

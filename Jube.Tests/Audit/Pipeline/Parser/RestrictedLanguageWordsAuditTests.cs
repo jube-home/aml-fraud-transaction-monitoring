@@ -41,12 +41,14 @@ namespace Jube.Test.Audit.Pipeline.Parser
         {
             var parser = new Jube.Parser.Parser(TestLog.NoOp, []);
 
-            var errors = parser.Parse(new ParsedRule { ErrorSpans = [], OriginalRuleText = rule, ParsedRuleText = rule })
+            var errors = parser
+                .Parse(new ParsedRule { ErrorSpans = [], OriginalRuleText = rule, ParsedRuleText = rule })
                 .ErrorSpans;
 
             errors.Should().NotBeEmpty();
             errors.Should().OnlyContain(e => e.Code == "RestrictedToken");
-            errors[0].Message.Should().Be($"Line 1: Security restricted token '{token}'  has been discovered in user code.");
+            errors[0].Message.Should()
+                .Be($"Line 1: Security restricted token '{token}'  has been discovered in user code.");
         }
 
         [Fact]
@@ -55,7 +57,8 @@ namespace Jube.Test.Audit.Pipeline.Parser
             var parser = new Jube.Parser.Parser(TestLog.NoOp, []);
             const string rule = "\tReturn True";
 
-            var errors = parser.Parse(new ParsedRule { ErrorSpans = [], OriginalRuleText = rule, ParsedRuleText = rule })
+            var errors = parser
+                .Parse(new ParsedRule { ErrorSpans = [], OriginalRuleText = rule, ParsedRuleText = rule })
                 .ErrorSpans;
 
             errors.Should().ContainSingle().Which.Message.Should().Contain("'\tReturn'");
@@ -67,7 +70,8 @@ namespace Jube.Test.Audit.Pipeline.Parser
             var parser = new Jube.Parser.Parser(TestLog.NoOp, []);
             const string rule = "Return True AndAlso True OrElse True";
 
-            var errors = parser.Parse(new ParsedRule { ErrorSpans = [], OriginalRuleText = rule, ParsedRuleText = rule })
+            var errors = parser
+                .Parse(new ParsedRule { ErrorSpans = [], OriginalRuleText = rule, ParsedRuleText = rule })
                 .ErrorSpans;
 
             errors.Select(e => e.Message).Should().Equal(

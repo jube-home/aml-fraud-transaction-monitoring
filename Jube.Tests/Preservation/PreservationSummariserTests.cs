@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using FluentAssertions;
 using Jube.Preservation.Diff;
@@ -24,19 +23,19 @@ namespace Jube.Test.Preservation
     public sealed class PreservationSummariserTests
     {
         private const string Payload = """
-            {
-              "EntityAnalysisModel": [
-                { "Name": "M1",
-                  "EntityAnalysisModelTag": [ { "Name": "t" } ],
-                  "EntityAnalysisModelList": [ { "Name": "L", "EntityAnalysisModelListValue": [ { "ListValue": "a" }, { "ListValue": "b" } ] } ],
-                  "EntityAnalysisModelDictionary": [ { "Name": "D", "EntityAnalysisModelDictionaryKvp": [ { "KvpKey": "k" } ] } ],
-                  "ExhaustiveSearchInstance": [ { "Name": "E" } ] }
-              ],
-              "VisualisationRegistry": [ { "Name": "V", "VisualisationRegistryDatasource": [ { "Name": "d" } ] } ],
-              "RoleRegistry": [ { "Name": "R", "RoleRegistryPermission": [ { "PermissionSpecificationId": 1 } ] } ],
-              "EntityApproval": [ { "EntityId": 1 } ]
-            }
-            """;
+                                       {
+                                         "EntityAnalysisModel": [
+                                           { "Name": "M1",
+                                             "EntityAnalysisModelTag": [ { "Name": "t" } ],
+                                             "EntityAnalysisModelList": [ { "Name": "L", "EntityAnalysisModelListValue": [ { "ListValue": "a" }, { "ListValue": "b" } ] } ],
+                                             "EntityAnalysisModelDictionary": [ { "Name": "D", "EntityAnalysisModelDictionaryKvp": [ { "KvpKey": "k" } ] } ],
+                                             "ExhaustiveSearchInstance": [ { "Name": "E" } ] }
+                                         ],
+                                         "VisualisationRegistry": [ { "Name": "V", "VisualisationRegistryDatasource": [ { "Name": "d" } ] } ],
+                                         "RoleRegistry": [ { "Name": "R", "RoleRegistryPermission": [ { "PermissionSpecificationId": 1 } ] } ],
+                                         "EntityApproval": [ { "EntityId": 1 } ]
+                                       }
+                                       """;
 
         private static Jube.Preservation.Models.SummarySection Section(string key)
         {
@@ -47,7 +46,8 @@ namespace Jube.Test.Preservation
         public void EverySectionIsAlwaysPresent()
         {
             PreservationSummariser.Summarise([]).Select(s => s.Key).Should().Equal("models", "visualisations",
-                "roles", "lists", "dictionaries", "exhaustive", "advancedAnalytics", "approvals", "processes", "graphs");
+                "roles", "lists", "dictionaries", "exhaustive", "advancedAnalytics", "approvals", "processes",
+                "graphs");
         }
 
         [Fact]

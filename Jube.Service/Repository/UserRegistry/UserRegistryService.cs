@@ -1,4 +1,4 @@
-﻿﻿﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+﻿/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -1025,7 +1025,7 @@ namespace Jube.Service.Repository.UserRegistry
                 op.Entity(id);
                 op.Updated();
 
-                return new TotpEnrolmentCodeDto {EnrolmentCode = enrolmentCode};
+                return new TotpEnrolmentCodeDto { EnrolmentCode = enrolmentCode };
             }
             catch (ForbiddenException)
             {

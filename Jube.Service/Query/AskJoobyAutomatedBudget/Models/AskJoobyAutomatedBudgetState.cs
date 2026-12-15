@@ -19,7 +19,8 @@ namespace Jube.Service.Query.AskJoobyAutomatedBudget.Models
     {
         public string Describe()
         {
-            return string.Create(CultureInfo.InvariantCulture, $"{Used:0.##} of {Limit:0.##} {Measure.ToLowerInvariant()}");
+            return string.Create(CultureInfo.InvariantCulture,
+                $"{Used:0.##} of {Limit:0.##} {Measure.ToLowerInvariant()}");
         }
     }
 }

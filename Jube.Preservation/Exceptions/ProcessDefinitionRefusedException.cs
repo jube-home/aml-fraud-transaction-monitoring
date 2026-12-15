@@ -13,7 +13,9 @@
 
 namespace Jube.Preservation.Exceptions
 {
-    public class ProcessDefinitionRefusedException(string definitionKey, int versionNumber,
+    public class ProcessDefinitionRefusedException(
+        string definitionKey,
+        int versionNumber,
         IReadOnlyList<string> findingCodes)
         : InvalidProcessPreservationException(
             $"Version {versionNumber} of process definition {definitionKey} is refused by the process definition " +

@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { List, Search } from 'lucide-vue-next'
-import { queryKeys } from '../api/queryKeys'
-import { directionFor } from '../i18n'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { integrityApi } from './api'
-import { dependencyRows } from './model'
-import { entityKindLabel } from './labels'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {List, Search} from 'lucide-vue-next'
+import {queryKeys} from '../api/queryKeys'
+import {directionFor} from '../i18n'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {integrityApi} from './api'
+import {dependencyRows} from './model'
+import {entityKindLabel} from './labels'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent, GridBadge, GridColumn } from '../components/dataGridTypes'
+import type {GridActionEvent, GridBadge, GridColumn} from '../components/dataGridTypes'
 import DependencyLinksDetail from './DependencyLinksDetail.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 import PanelCard from '../components/PanelCard.vue'
@@ -33,7 +33,7 @@ const props = defineProps<{ modelId: number }>()
 
 const emit = defineEmits<{ select: [id: string] }>()
 
-const { t, te, locale } = useI18n()
+const {t, te, locale} = useI18n()
 const expandLabels = useGridExpandLabels()
 const pagerLabels = usePagerLabels()
 
@@ -50,8 +50,8 @@ const rows = computed(() => (graph.data.value ? dependencyRows(graph.data.value)
 
 function missingBadge(value: unknown): GridBadge {
   return (value as number) > 0
-    ? { label: String(value), tone: 'error' }
-    : { label: '0', tone: 'neutral' }
+    ? {label: String(value), tone: 'error'}
+    : {label: '0', tone: 'neutral'}
 }
 
 const columns = computed<GridColumn[]>(() => [
@@ -61,14 +61,14 @@ const columns = computed<GridColumn[]>(() => [
     width: 190,
     format: (value) => entityKindLabel(t, te, String(value)),
   },
-  { field: 'name', title: t('integrity.deps.col.entity'), minWidth: 200 },
+  {field: 'name', title: t('integrity.deps.col.entity'), minWidth: 200},
   {
     field: 'active',
     title: t('integrity.deps.col.active'),
     width: 90,
     format: (value) => (value ? t('integrity.yes') : t('integrity.no')),
   },
-  { field: 'usesCount', title: t('integrity.deps.col.uses'), align: 'end', mono: true, width: 90 },
+  {field: 'usesCount', title: t('integrity.deps.col.uses'), align: 'end', mono: true, width: 90},
   {
     field: 'usedByCount',
     title: t('integrity.deps.col.usedBy'),
@@ -88,7 +88,7 @@ const columns = computed<GridColumn[]>(() => [
     title: '',
     hiddenTitle: t('integrity.deps.col.actions'),
     width: 120,
-    actions: () => [{ id: 'show', label: t('integrity.deps.show') }],
+    actions: () => [{id: 'show', label: t('integrity.deps.show')}],
   },
 ])
 
@@ -99,11 +99,13 @@ function onAction(event: GridActionEvent): void {
 
 <template>
   <PanelCard class="min-w-0" :level="2" :title="t('integrity.deps.entities')" flush>
-    <template #icon><List class="size-4" aria-hidden="true" /></template>
+    <template #icon>
+      <List class="size-4" aria-hidden="true"/>
+    </template>
     <template #actions>
       <span class="badge badge-primary badge-sm font-mono tabular-nums">{{ rows.length }}</span>
       <label class="input input-sm ms-auto w-56">
-        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70" />
+        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70"/>
         <input
           v-model="search"
           type="search"

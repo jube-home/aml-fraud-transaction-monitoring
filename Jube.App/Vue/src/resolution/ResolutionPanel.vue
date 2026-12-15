@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { GitMerge, TriangleAlert } from 'lucide-vue-next'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {GitMerge, TriangleAlert} from 'lucide-vue-next'
 import PanelCard from '../components/PanelCard.vue'
-import { useDirtyGuard } from '../composables/useDirtyGuard'
-import { hasPermission, meQueryOptions } from '../auth/me'
-import { useToasts } from '../stores/toasts'
+import {useDirtyGuard} from '../composables/useDirtyGuard'
+import {hasPermission, meQueryOptions} from '../auth/me'
+import {useToasts} from '../stores/toasts'
 import {
   canDecide,
   decidePermission,
@@ -30,7 +30,7 @@ import {
   resolutionKey,
 } from './resolutionApi'
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -63,7 +63,7 @@ const decide = useMutation({
   onSuccess: (_, input) => {
     delete notes.value[input.id]
     toasts.success(t('resolution.decided'))
-    void client.invalidateQueries({ queryKey: resolutionKey })
+    void client.invalidateQueries({queryKey: resolutionKey})
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -77,7 +77,7 @@ const decide = useMutation({
 
     <PanelCard :title="t('resolution.title')" :level="2">
       <template #icon>
-        <GitMerge class="size-4" />
+        <GitMerge class="size-4"/>
       </template>
       <template #actions>
         <span
@@ -99,7 +99,7 @@ const decide = useMutation({
       </template>
 
       <div v-if="matches.isError.value" role="alert" class="alert alert-error">
-        <TriangleAlert class="size-5" aria-hidden="true" />
+        <TriangleAlert class="size-5" aria-hidden="true"/>
         <span>{{ t('resolution.failed') }}</span>
       </div>
       <div v-else-if="matches.isPending.value" class="flex flex-col gap-3" role="status">
@@ -124,15 +124,15 @@ const decide = useMutation({
         >
           <div class="flex flex-wrap items-center gap-2">
             <span class="badge badge-outline font-mono">{{ match.keyA }} {{ match.valueA }}</span>
-            <GitMerge class="text-base-content/60 size-4" aria-hidden="true" />
+            <GitMerge class="text-base-content/60 size-4" aria-hidden="true"/>
             <span class="badge badge-outline font-mono">{{ match.keyB }} {{ match.valueB }}</span>
             <span class="badge badge-sm badge-info badge-soft">{{
-              t(`resolution.sources.${match.sourceId}`)
-            }}</span>
+                t(`resolution.sources.${match.sourceId}`)
+              }}</span>
             <span class="font-mono tabular-nums">{{ percent(match.posterior) }}</span>
             <span class="badge badge-sm ms-auto" :class="decisionClass(match.decisionId)">{{
-              t(`resolution.decisions.${match.decisionId}`)
-            }}</span>
+                t(`resolution.decisions.${match.decisionId}`)
+              }}</span>
           </div>
           <p v-if="match.evidence" class="text-base-content/70">{{ match.evidence }}</p>
           <div v-if="mayDecide && canDecide(match)" class="join w-full">

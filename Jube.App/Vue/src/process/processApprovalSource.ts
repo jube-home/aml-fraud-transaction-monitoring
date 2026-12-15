@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { ApprovalSource } from '../approval/source'
-import type { ApprovalStatus, HistoryRow, VersionRow } from '../approval/model'
-import type { Translate } from '../cases/duration'
+import type {ApprovalSource} from '../approval/source'
+import type {ApprovalStatus, HistoryRow, VersionRow} from '../approval/model'
+import type {Translate} from '../cases/duration'
 import {
   availableActions,
   processApi,
@@ -45,7 +45,7 @@ function newest(versions: ProcessVersion[]): ProcessVersion | undefined {
 }
 
 export function processApprovalSource(options: ProcessApprovalOptions): ApprovalSource {
-  const { definition, caller, t } = options
+  const {definition, caller, t} = options
   let known: ProcessVersion[] = []
 
   async function load(): Promise<ProcessVersion[]> {
@@ -126,11 +126,11 @@ export function processApprovalSource(options: ProcessApprovalOptions): Approval
       const allowed = availableActions(version, caller())
 
       return [
-        ...(allowed.includes('submit') ? [{ id: 'submit', label: t('process.do.submit') }] : []),
-        ...(allowed.includes('approve') ? [{ id: 'approve', label: t('approval.approve') }] : []),
-        ...(allowed.includes('reject') ? [{ id: 'reject', label: t('approval.reject') }] : []),
-        ...(allowed.includes('retract') ? [{ id: 'retract', label: t('approval.retract') }] : []),
-        { id: 'open', label: t('process.view') },
+        ...(allowed.includes('submit') ? [{id: 'submit', label: t('process.do.submit')}] : []),
+        ...(allowed.includes('approve') ? [{id: 'approve', label: t('approval.approve')}] : []),
+        ...(allowed.includes('reject') ? [{id: 'reject', label: t('approval.reject')}] : []),
+        ...(allowed.includes('retract') ? [{id: 'retract', label: t('approval.retract')}] : []),
+        {id: 'open', label: t('process.view')},
       ]
     },
     custom: (id, row) => {

@@ -21,7 +21,9 @@ using Jube.Preservation.Models;
 
 namespace Jube.Preservation
 {
-    internal sealed class ExhaustiveInstanceDatasetUploadPreservation(DbContext dbContext, int tenantRegistryId,
+    internal sealed class ExhaustiveInstanceDatasetUploadPreservation(
+        DbContext dbContext,
+        int tenantRegistryId,
         string userName)
     {
         private const string NotReadMessage =
@@ -40,7 +42,7 @@ namespace Jube.Preservation
             var files = uploads.Count == 0 || !includeContent
                 ? []
                 : await fileRepository
-                    .GetByExhaustiveInstanceDatasetUploadIdsAsync([..uploads.Select(s => s.Id)], token)
+                    .GetByExhaustiveInstanceDatasetUploadIdsAsync([.. uploads.Select(s => s.Id)], token)
                     .ConfigureAwait(false);
 
             foreach (var upload in uploads)
@@ -89,7 +91,8 @@ namespace Jube.Preservation
             {
                 if (!uploadIds.Contains(file.ExhaustiveInstanceDatasetUploadId))
                 {
-                    throw Invalid("ExhaustiveInstanceDatasetUploadFile refers to an upload that is not in the package.");
+                    throw Invalid(
+                        "ExhaustiveInstanceDatasetUploadFile refers to an upload that is not in the package.");
                 }
 
                 if (!fileUploadIds.Add(file.ExhaustiveInstanceDatasetUploadId))
@@ -102,7 +105,7 @@ namespace Jube.Preservation
 
             var filesByUploadId = files.ToDictionary(f => f.ExhaustiveInstanceDatasetUploadId);
 
-            var inUse = (await uploadRepository.GetGuidsInUseAsync([..uploads.Select(s => s.Guid)], token)
+            var inUse = (await uploadRepository.GetGuidsInUseAsync([.. uploads.Select(s => s.Guid)], token)
                 .ConfigureAwait(false)).ToHashSet();
 
             var seen = new HashSet<Guid>();
@@ -246,7 +249,8 @@ namespace Jube.Preservation
             if (json.Length > AdvancedAnalyticsPreservationLimits.MaximumJsonCharacters
                 || json.Contains("\\u0000", StringComparison.Ordinal))
             {
-                throw Invalid("ExhaustiveInstanceDatasetUpload.ReportJson is too large or holds a null character escape.");
+                throw Invalid(
+                    "ExhaustiveInstanceDatasetUpload.ReportJson is too large or holds a null character escape.");
             }
 
             try

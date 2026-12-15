@@ -44,7 +44,8 @@ namespace Jube.Schema.Relationships
 
                 foreach (var column in child.Columns)
                 {
-                    if (column.Name.Length <= Suffix.Length || !column.Name.EndsWith(Suffix, StringComparison.Ordinal) ||
+                    if (column.Name.Length <= Suffix.Length ||
+                        !column.Name.EndsWith(Suffix, StringComparison.Ordinal) ||
                         used.Contains((child.Name, column.Name)))
                     {
                         continue;

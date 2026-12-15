@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
-import { useConfirmStore } from '../../stores/confirm'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import {useConfirmStore} from '../../stores/confirm'
 
 vi.mock('../RuleBuilderIsland.vue', async () =>
   (await import('./editorFieldStubs')).editorStub('stub-island', ['ready', 'change']),
@@ -39,12 +39,12 @@ const amount = {
 
 async function open(initialValue: Record<string, unknown>): Promise<Harness> {
   api = stubApi([
-    ['POST', /./, () => ({ status: 200, body: { message: 'Compiled', errorSpans: [] } })],
-    ['GET', /Completions|completions/, () => ({ status: 200, body: [amount] })],
+    ['POST', /./, () => ({status: 200, body: {message: 'Compiled', errorSpans: []}})],
+    ['GET', /Completions|completions/, () => ({status: 200, body: [amount]})],
   ])
   harness = await mountWith(
     BuilderCoder,
-    { parseType: 5, entityAnalysisModelId: 1, initialValue },
+    {parseType: 5, entityAnalysisModelId: 1, initialValue},
     ['change', 'settle'],
   )
   await harness.settle()
@@ -70,14 +70,14 @@ afterEach(() => {
 const gone = JSON.stringify({
   condition: 'AND',
   rules: [
-    { id: 'Payload.Gone', operator: 'greater', value: '1' },
-    { id: 'Payload.Amount', operator: 'greater', value: '2' },
+    {id: 'Payload.Gone', operator: 'greater', value: '1'},
+    {id: 'Payload.Amount', operator: 'greater', value: '2'},
   ],
 })
 
 describe('BuilderCoder fails open on a stored rule it cannot rebuild (D10, decision 8)', () => {
   it('F-17 opens a rule naming a removed field under coder control with its stored text and a notice', async () => {
-    const opened = await open({ ruleType: 1, ruleTextBuilder: storedText, ruleJsonBuilder: gone })
+    const opened = await open({ruleType: 1, ruleTextBuilder: storedText, ruleJsonBuilder: gone})
 
     expect(opened.byTestId('builder-locked')).not.toBeNull()
     expect(opened.byTestId('builder-warning')?.textContent).toContain('Payload.Gone')
@@ -93,9 +93,9 @@ describe('BuilderCoder fails open on a stored rule it cannot rebuild (D10, decis
   it('F-18 keeps the stored rule when every field is unknown', async () => {
     const all = JSON.stringify({
       condition: 'OR',
-      rules: [{ id: 'Payload.Gone', operator: 'greater', value: '1' }],
+      rules: [{id: 'Payload.Gone', operator: 'greater', value: '1'}],
     })
-    const opened = await open({ ruleType: 1, ruleTextBuilder: storedText, ruleJsonBuilder: all })
+    const opened = await open({ruleType: 1, ruleTextBuilder: storedText, ruleJsonBuilder: all})
 
     expect(lastValue(opened).ruleJsonBuilder).toBe(all)
     expect(coderText(opened)).toBe(storedText)
@@ -105,11 +105,11 @@ describe('BuilderCoder fails open on a stored rule it cannot rebuild (D10, decis
     const nested = JSON.stringify({
       condition: 'AND',
       rules: [
-        { id: 'Payload.Amount', operator: 'greater', value: '2' },
-        { condition: 'OR', rules: [{ id: 'Payload.Gone', operator: 'greater', value: '1' }] },
+        {id: 'Payload.Amount', operator: 'greater', value: '2'},
+        {condition: 'OR', rules: [{id: 'Payload.Gone', operator: 'greater', value: '1'}]},
       ],
     })
-    const opened = await open({ ruleType: 1, ruleTextBuilder: storedText, ruleJsonBuilder: nested })
+    const opened = await open({ruleType: 1, ruleTextBuilder: storedText, ruleJsonBuilder: nested})
 
     expect(opened.byTestId('builder-warning')?.textContent).toContain('Payload.Gone')
     expect(lastValue(opened).ruleJsonBuilder).toBe(nested)
@@ -120,7 +120,7 @@ describe('BuilderCoder fails open on a stored rule it cannot rebuild (D10, decis
     ['F-21 JSON null', 'null'],
     ['F-22 a JSON array', '[1, 2]'],
   ])('%s keeps the stored text and says so', async (_, json) => {
-    const opened = await open({ ruleType: 1, ruleTextBuilder: storedText, ruleJsonBuilder: json })
+    const opened = await open({ruleType: 1, ruleTextBuilder: storedText, ruleJsonBuilder: json})
 
     expect(opened.byTestId('builder-warning')).not.toBeNull()
     expect(coderText(opened)).toBe(storedText)
@@ -131,7 +131,7 @@ describe('BuilderCoder fails open on a stored rule it cannot rebuild (D10, decis
 
 describe('Reset asks first (decision 4)', () => {
   it('F-13 leaves the code alone when the writer keeps it, and rebuilds when the writer resets', async () => {
-    const opened = await open({ ruleType: 2, ruleTextCoder: 'Return True' })
+    const opened = await open({ruleType: 2, ruleTextCoder: 'Return True'})
     const confirm = useConfirmStore(opened.pinia)
 
     opened.byTestId('builder-reset')!.click()
@@ -157,7 +157,7 @@ describe('Reset asks first (decision 4)', () => {
 
 describe('the saved value (D18, F-31..34)', () => {
   it('F-34 stores the empty rule text for an empty builder', async () => {
-    const opened = await open({ ruleType: 1, ruleTextCoder: '' })
+    const opened = await open({ruleType: 1, ruleTextCoder: ''})
 
     expect(lastValue(opened).ruleType).toBe(1)
     expect(typeof lastValue(opened).ruleTextBuilder).toBe('string')
@@ -165,14 +165,14 @@ describe('the saved value (D18, F-31..34)', () => {
   })
 
   it('F-32 emits nothing when read only', async () => {
-    api = stubApi([['GET', /./, () => ({ status: 200, body: [] })]])
+    api = stubApi([['GET', /./, () => ({status: 200, body: []})]])
     harness = await mountWith(
       BuilderCoder,
       {
         parseType: 5,
         entityAnalysisModelId: 1,
         readonly: true,
-        initialValue: { ruleType: 2, ruleTextCoder: 'Return True' },
+        initialValue: {ruleType: 2, ruleTextCoder: 'Return True'},
       },
       ['change', 'settle'],
     )

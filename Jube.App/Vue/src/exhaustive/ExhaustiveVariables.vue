@@ -12,26 +12,26 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { useFormat } from '../composables/useFormat'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { directionFor } from '../i18n'
-import { exhaustiveApi } from './api'
-import { correlationTone, variableLabel } from './model'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {useFormat} from '../composables/useFormat'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {directionFor} from '../i18n'
+import {exhaustiveApi} from './api'
+import {correlationTone, variableLabel} from './model'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridColumn } from '../components/dataGridTypes'
+import type {GridColumn} from '../components/dataGridTypes'
 import ExhaustiveVariableDetail from './ExhaustiveVariableDetail.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 
 const props = defineProps<{ instanceId: number; version: string }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const pagerLabels = usePagerLabels()
-const { fixed, number } = useFormat()
+const {fixed, number} = useFormat()
 const expandLabels = useGridExpandLabels()
 
 const direction = computed(() => directionFor(locale.value))
@@ -45,20 +45,20 @@ const variables = useQuery({
 })
 
 const rows = computed(() =>
-  (variables.data.value ?? []).map((variable) => ({ ...variable, label: variableLabel(variable) })),
+  (variables.data.value ?? []).map((variable) => ({...variable, label: variableLabel(variable)})),
 )
 
 const figure = (value: unknown) => (typeof value === 'number' ? fixed(value, 3) : '')
 
 const columns = computed<GridColumn[]>(() => [
-  { field: 'label', title: t('exhaustive.variables.variable'), minWidth: 220 },
+  {field: 'label', title: t('exhaustive.variables.variable'), minWidth: 220},
   {
     field: 'correlation',
     title: t('exhaustive.variables.correlation'),
     align: 'end',
     mono: true,
     width: 130,
-    badge: (value) => ({ label: fixed(Number(value), 3), tone: correlationTone(Number(value)) }),
+    badge: (value) => ({label: fixed(Number(value), 3), tone: correlationTone(Number(value))}),
   },
   {
     field: 'mean',
@@ -124,7 +124,7 @@ const columns = computed<GridColumn[]>(() => [
     width: 110,
     format: (value) => (typeof value === 'number' ? number(value) : ''),
   },
-  { field: 'normalisationType', title: t('exhaustive.variables.normalisation'), width: 150 },
+  {field: 'normalisationType', title: t('exhaustive.variables.normalisation'), width: 150},
 ])
 </script>
 

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi, useApiOrNull } from '../../api/useApi'
+import {useApi, useApiOrNull} from '../../api/useApi'
 import type {
   JournalActivations,
   JournalAnalytics,
@@ -87,7 +87,7 @@ export function chartBody(
   field: string | undefined,
   dark: boolean,
 ): JournalChartBody {
-  return { request: chartScope(request), field: field || undefined, dark }
+  return {request: chartScope(request), field: field || undefined, dark}
 }
 
 function chartScope(request: JournalQuery): JournalBody {
@@ -115,7 +115,7 @@ export function transactionChartBody(
   sourceId: number,
   dark: boolean,
 ): TransactionChartBody {
-  return { request: { caseWorkflowGuid: workflow, id }, adaptation, sourceId, dark }
+  return {request: {caseWorkflowGuid: workflow, id}, adaptation, sourceId, dark}
 }
 
 export function transactionChartUrl(
@@ -134,12 +134,12 @@ export const journalApi = {
   saveLayout: (workflow: string, json: string) =>
     useApi<SavedLayout>('/api/SessionCaseJournal', {
       method: 'POST',
-      body: { caseWorkflowGuid: workflow, json },
+      body: {caseWorkflowGuid: workflow, json},
     }),
   rows: (request: JournalQuery) =>
     useApi<JournalRows>('/api/CaseKeyJournal/Rows', {
       method: 'POST',
-      body: { ...bodyOf(request), filter: request.filter },
+      body: {...bodyOf(request), filter: request.filter},
     }),
   analytics: (request: JournalQuery) =>
     useApi<JournalAnalytics>('/api/CaseKeyJournal/Analytics', {
@@ -149,33 +149,33 @@ export const journalApi = {
   activations: (request: JournalQuery) =>
     useApi<JournalActivations>('/api/CaseKeyJournal/Activations', {
       method: 'POST',
-      body: { ...bodyOf(request), filter: request.filter },
+      body: {...bodyOf(request), filter: request.filter},
     }),
   transactionActivations: (workflow: string, id: number) =>
     useApi<JournalActivations>('/api/CaseKeyJournal/Transaction/Activations', {
       method: 'POST',
-      body: { caseWorkflowGuid: workflow, id },
+      body: {caseWorkflowGuid: workflow, id},
     }),
   transaction: (workflow: string, id: number) =>
     useApi<TransactionCard>('/api/CaseKeyJournal/Transaction', {
       method: 'POST',
-      body: { caseWorkflowGuid: workflow, id },
+      body: {caseWorkflowGuid: workflow, id},
     }),
   payload: (workflow: string, id: number) =>
     useApi<TransactionPayload>('/api/CaseKeyJournal/Transaction/Payload', {
       method: 'POST',
-      body: { caseWorkflowGuid: workflow, id },
+      body: {caseWorkflowGuid: workflow, id},
     }),
   around: (workflow: string, id: number) =>
     useApi<AroundResult>('/api/CaseKeyJournal/Around', {
       method: 'POST',
-      body: { caseWorkflowGuid: workflow, id },
+      body: {caseWorkflowGuid: workflow, id},
     }),
   pins: (caseId: number) => useApi<PinList>(`/api/CaseKeyJournal/Pins/ByCaseId/${caseId}`),
   setPins: (caseId: number, transactions: string[], pinned: boolean) =>
     useApi<PinList>('/api/CaseKeyJournal/Pins', {
       method: 'PUT',
-      body: { caseId, transactions, pinned },
+      body: {caseId, transactions, pinned},
     }),
   track: (
     request: JournalQuery & {
@@ -212,9 +212,9 @@ export const journalApi = {
     impossibleOnly?: boolean
     showAll?: boolean
     lens?: string
-  }) => useApi<SavedView>('/api/CaseKeyJournal/Replays', { method: 'POST', body }),
+  }) => useApi<SavedView>('/api/CaseKeyJournal/Replays', {method: 'POST', body}),
   deleteReplay: (guid: string) =>
-    useApi<void>(`/api/CaseKeyJournal/Replays/${guid}`, { method: 'DELETE' }),
+    useApi<void>(`/api/CaseKeyJournal/Replays/${guid}`, {method: 'DELETE'}),
   tagJobPreview: (request: JournalQuery) =>
     useApi<TagJobPreview>('/api/CaseKeyJournal/TagJobs/Preview', {
       method: 'POST',
@@ -247,19 +247,19 @@ export const journalApi = {
     useApi<TagJob[]>(`/api/CaseKeyJournal/TagJobs/ByCaseWorkflowGuid/${workflow}`),
   tagJob: (guid: string) => useApi<TagJob>(`/api/CaseKeyJournal/TagJobs/${guid}`),
   tagJobCancel: (guid: string) =>
-    useApi<TagJob>(`/api/CaseKeyJournal/TagJobs/${guid}/Cancel`, { method: 'POST' }),
+    useApi<TagJob>(`/api/CaseKeyJournal/TagJobs/${guid}/Cancel`, {method: 'POST'}),
   tagJobUndo: (guid: string) =>
-    useApi<TagJob>(`/api/CaseKeyJournal/TagJobs/${guid}/Undo`, { method: 'POST' }),
+    useApi<TagJob>(`/api/CaseKeyJournal/TagJobs/${guid}/Undo`, {method: 'POST'}),
   tagOptions: (workflow: string) =>
     useApi<TagOptions>(`/api/CaseKeyJournal/Tags/ByCaseWorkflowGuid/${workflow}`),
   tag: (workflow: string, transactions: string[], add: string[], remove: string[]) =>
     useApi<TagResult>('/api/CaseKeyJournal/Tags', {
       method: 'PUT',
-      body: { caseWorkflowGuid: workflow, transactions, add, remove },
+      body: {caseWorkflowGuid: workflow, transactions, add, remove},
     }),
   restore: (workflow: string, sets: TagSet[]) =>
     useApi<TagResult>('/api/CaseKeyJournal/Tags/Restore', {
       method: 'PUT',
-      body: { caseWorkflowGuid: workflow, sets },
+      body: {caseWorkflowGuid: workflow, sets},
     }),
 }

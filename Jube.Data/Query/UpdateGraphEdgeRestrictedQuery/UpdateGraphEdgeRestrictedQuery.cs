@@ -22,11 +22,11 @@ namespace Jube.Data.Query.UpdateGraphEdgeRestrictedQuery
     public class UpdateGraphEdgeRestrictedQuery(DbContext dbContext)
     {
         private const string Sql = """
-            UPDATE "GraphEdge" e SET "Restricted" = COALESCE(d."Restricted", 0)
-            FROM "GraphRegistryEdge" d
-            WHERE e."TenantRegistryId" = @tenant AND d."Guid" = e."GraphRegistryEdgeGuid" AND COALESCE(d."Deleted", 0) = 0
-              AND e."Restricted" <> COALESCE(d."Restricted", 0)
-            """;
+                                   UPDATE "GraphEdge" e SET "Restricted" = COALESCE(d."Restricted", 0)
+                                   FROM "GraphRegistryEdge" d
+                                   WHERE e."TenantRegistryId" = @tenant AND d."Guid" = e."GraphRegistryEdgeGuid" AND COALESCE(d."Deleted", 0) = 0
+                                     AND e."Restricted" <> COALESCE(d."Restricted", 0)
+                                   """;
 
         public Task<int> ExecuteAsync(int tenantRegistryId, CancellationToken token = default)
         {

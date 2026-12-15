@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Linq;
 using System.Xml.Linq;
@@ -36,7 +37,8 @@ namespace Jube.Test.Charting
                 .ToList();
 
             bars.Should().HaveCount(24);
-            bars.Select(b => b.Attribute("data-bin")!.Value).Should().Equal(Enumerable.Range(0, 24).Select(i => i.ToString()));
+            bars.Select(b => b.Attribute("data-bin")!.Value).Should()
+                .Equal(Enumerable.Range(0, 24).Select(i => i.ToString()));
             bars[0].Attribute("data-from")!.Value.Should().Be(start.ToUnixTimeSeconds().ToString());
             bars[0].Attribute("data-to")!.Value.Should().Be(start.AddHours(1).ToUnixTimeSeconds().ToString());
             bars[23].Attribute("data-to")!.Value.Should().Be(start.AddHours(24).ToUnixTimeSeconds().ToString());
@@ -47,9 +49,11 @@ namespace Jube.Test.Charting
         public void HasABaselineAndThreeTickLabels()
         {
             var document = XDocument.Parse(ChartSamples.TimeStrip().Render());
-            document.Descendants().Count(e => e.Name.LocalName == "line" && e.Attribute("class")?.Value == "ax").Should().Be(1);
+            document.Descendants().Count(e => e.Name.LocalName == "line" && e.Attribute("class")?.Value == "ax")
+                .Should().Be(1);
 
-            var ticks = document.Descendants().Where(e => e.Name.LocalName == "text" && (e.Attribute("class")?.Value ?? string.Empty).StartsWith("tk"))
+            var ticks = document.Descendants().Where(e =>
+                    e.Name.LocalName == "text" && (e.Attribute("class")?.Value ?? string.Empty).StartsWith("tk"))
                 .ToList();
 
             ticks.Select(t => t.Attribute("class")!.Value).Should().Equal("tk", "tk ctr", "tk end");

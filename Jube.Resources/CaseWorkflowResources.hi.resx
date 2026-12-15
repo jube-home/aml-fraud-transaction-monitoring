@@ -126,10 +126,10 @@
     <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
     <value>समाधान लक्ष्य पहली बार देखने या स्वामित्व लेने के लक्ष्य से छोटा नहीं होना चाहिए।</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>दी गई इकाइयों में से एक चुनें।</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>{0} से {1} तक की पूर्ण संख्या दर्ज करें।</value>
   </data>
 </root>

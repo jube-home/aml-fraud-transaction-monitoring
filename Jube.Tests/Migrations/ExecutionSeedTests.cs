@@ -29,9 +29,15 @@ namespace Jube.Test.Migrations
     {
         private const string CapturePath = "Jube.Migrations/SeedTools/captures/execution-2026-11-22.json";
         private const string CaseAiCapturePath = "Jube.Migrations/SeedTools/captures/execution-case-ai-2026-11-23.json";
-        private const string ConfigurationCapturePath = "Jube.Migrations/SeedTools/captures/execution-configuration-2026-11-23.json";
+
+        private const string ConfigurationCapturePath =
+            "Jube.Migrations/SeedTools/captures/execution-configuration-2026-11-23.json";
+
         private const string EngineCapturePath = "Jube.Migrations/SeedTools/captures/execution-engine-2026-11-23.json";
-        private const string ReplayCapturePath = "Jube.Migrations/SeedTools/captures/execution-agent-replay-2026-11-23.json";
+
+        private const string ReplayCapturePath =
+            "Jube.Migrations/SeedTools/captures/execution-agent-replay-2026-11-23.json";
+
         private const string CataloguePath = "docs/Developers/Testing/ExecutedSeedData.md";
 
         private DbContext? context;
@@ -69,28 +75,33 @@ namespace Jube.Test.Migrations
 
         private static JArray ReplayRows(string table)
         {
-            var capture = JObject.Parse(File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), ReplayCapturePath)));
+            var capture =
+                JObject.Parse(File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), ReplayCapturePath)));
 
             return (JArray)capture["features"]!["AgentReplays"]![table]!;
         }
 
         private static JArray ConfigurationRows(string feature, string table)
         {
-            var capture = JObject.Parse(File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), ConfigurationCapturePath)));
+            var capture =
+                JObject.Parse(File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(),
+                    ConfigurationCapturePath)));
 
             return (JArray)capture["features"]![feature]![table]!;
         }
 
         private static JArray EngineRows(string feature, string table)
         {
-            var capture = JObject.Parse(File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), EngineCapturePath)));
+            var capture =
+                JObject.Parse(File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), EngineCapturePath)));
 
             return (JArray)capture["features"]![feature]![table]!;
         }
 
         private static JArray CaseAiRows(string feature, string table)
         {
-            var capture = JObject.Parse(File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), CaseAiCapturePath)));
+            var capture =
+                JObject.Parse(File.ReadAllText(Path.Combine(SqlScriptSteps.SolutionDirectory(), CaseAiCapturePath)));
 
             return (JArray)capture["features"]![feature]![table]!;
         }
@@ -135,8 +146,9 @@ namespace Jube.Test.Migrations
 
             notifications.Should().NotBeEmpty();
 
-            (await CountAsync($"\"UserNotification\" where \"Guid\" = {Quoted(notifications.First()["Guid"]!)}")).Should().BeGreaterThan(0,
-                "the migration seeds this on every database; nothing was found, so the seed was not applied");
+            (await CountAsync($"\"UserNotification\" where \"Guid\" = {Quoted(notifications.First()["Guid"]!)}"))
+                .Should().BeGreaterThan(0,
+                    "the migration seeds this on every database; nothing was found, so the seed was not applied");
 
             foreach (var notification in notifications)
             {
@@ -153,11 +165,13 @@ namespace Jube.Test.Migrations
                               "and (n.\"ArgumentsJson\"->>'caseId')::int = c.\"Id\" " +
                               "and exists (select 1 from \"CaseEvent\" e where e.\"CaseId\" = c.\"Id\" and e.\"CaseEventTypeId\" = 38 " +
                               "and n.\"DedupeKey\" = 'takeover:' || e.\"Id\")"))
-                .Should().Be(takenOver, "a take over names a case of this database, locked to who took it, with the event behind it");
+                .Should().Be(takenOver,
+                    "a take over names a case of this database, locked to who took it, with the event behind it");
         }
 
         [Fact]
-        public async Task TheCapturedWatcherActivationsCarryAPreviousLocationAndTheCapturedRangesHoldAndDeclineAboveEveryRuleAsync()
+        public async Task
+            TheCapturedWatcherActivationsCarryAPreviousLocationAndTheCapturedRangesHoldAndDeclineAboveEveryRuleAsync()
         {
             var watched = EngineRows("WatcherMovement", "ActivationWatcher");
             var ranges = EngineRows("ResponseElevationRanges", "EntityAnalysisModelResponseElevationRange");
@@ -166,24 +180,31 @@ namespace Jube.Test.Migrations
                                           // ReSharper disable once CompareOfFloatsByEqualityOperator
                                           && w["PreviousLatitude"]!.Value<double>() != w["Latitude"]!.Value<double>(),
                 "the capture holds an activation whose key had moved");
-            ranges.Should().Contain(r => r["Hold"]!.Value<int>() == 1).And.Contain(r => r["Decline"]!.Value<int>() == 1);
+            ranges.Should().Contain(r => r["Hold"]!.Value<int>() == 1).And
+                .Contain(r => r["Decline"]!.Value<int>() == 1);
 
-            (await CountAsync($"\"EntityAnalysisModelResponseElevationRange\" where \"Guid\" = {Quoted(ranges.First()["Guid"]!)}")).Should().BeGreaterThan(0,
-                "the migration seeds this on every database; nothing was found, so the seed was not applied");
+            (await CountAsync(
+                    $"\"EntityAnalysisModelResponseElevationRange\" where \"Guid\" = {Quoted(ranges.First()["Guid"]!)}"))
+                .Should().BeGreaterThan(0,
+                    "the migration seeds this on every database; nothing was found, so the seed was not applied");
 
-            (await CountAsync("\"ActivationWatcher\" where \"PreviousLatitude\" is not null and \"PreviousLatitude\" <> \"Latitude\""))
+            (await CountAsync(
+                    "\"ActivationWatcher\" where \"PreviousLatitude\" is not null and \"PreviousLatitude\" <> \"Latitude\""))
                 .Should().BeGreaterThanOrEqualTo(watched.Count(w => w["PreviousLatitude"]!.Type != JTokenType.Null
-                                                               // ReSharper disable once CompareOfFloatsByEqualityOperator
-                                                               && w["PreviousLatitude"]!.Value<double>() != w["Latitude"]!.Value<double>()));
+                                                                    // ReSharper disable once CompareOfFloatsByEqualityOperator
+                                                                    && w["PreviousLatitude"]!.Value<double>() !=
+                                                                    w["Latitude"]!.Value<double>()));
 
             foreach (var range in ranges)
             {
-                (await CountAsync("\"EntityAnalysisModelResponseElevationRange\" g join \"EntityAnalysisModel\" m on m.\"Id\" = g.\"EntityAnalysisModelId\" " +
-                                  $"where g.\"Guid\" = {Quoted(range["Guid"]!)} and m.\"Guid\" = '90c425fd-101a-420b-91d1-cb7a24a969cc' " +
-                                  "and not exists (select 1 from \"EntityAnalysisModelActivationRule\" r where r.\"EntityAnalysisModelId\" = m.\"Id\" " +
-                                  "and coalesce(r.\"Deleted\", 0) = 0 and r.\"ResponseElevation\" >= g.\"Minimum\" " +
-                                  "and r.\"Name\" not in ('HoldDemonstrationPayments', 'DeclineDemonstrationPayments'))"))
-                    .Should().Be(1, "only the two rules for the mock payment channels reach a seeded range that holds or declines, so other behaviour is unchanged");
+                (await CountAsync(
+                        "\"EntityAnalysisModelResponseElevationRange\" g join \"EntityAnalysisModel\" m on m.\"Id\" = g.\"EntityAnalysisModelId\" " +
+                        $"where g.\"Guid\" = {Quoted(range["Guid"]!)} and m.\"Guid\" = '90c425fd-101a-420b-91d1-cb7a24a969cc' " +
+                        "and not exists (select 1 from \"EntityAnalysisModelActivationRule\" r where r.\"EntityAnalysisModelId\" = m.\"Id\" " +
+                        "and coalesce(r.\"Deleted\", 0) = 0 and r.\"ResponseElevation\" >= g.\"Minimum\" " +
+                        "and r.\"Name\" not in ('HoldDemonstrationPayments', 'DeclineDemonstrationPayments'))"))
+                    .Should().Be(1,
+                        "only the two rules for the mock payment channels reach a seeded range that holds or declines, so other behaviour is unchanged");
             }
         }
 
@@ -194,8 +215,9 @@ namespace Jube.Test.Migrations
 
             filters.Should().NotBeEmpty().And.OnlyContain(f => f["CreatedUser"]!.Value<string>() == "Administrator");
 
-            (await CountAsync($"\"CaseSearchFilter\" where \"Guid\" = {Quoted(filters.First()["Guid"]!)}")).Should().BeGreaterThan(0,
-                "the migration seeds this on every database; nothing was found, so the seed was not applied");
+            (await CountAsync($"\"CaseSearchFilter\" where \"Guid\" = {Quoted(filters.First()["Guid"]!)}")).Should()
+                .BeGreaterThan(0,
+                    "the migration seeds this on every database; nothing was found, so the seed was not applied");
 
             foreach (var filter in filters)
             {
@@ -204,7 +226,8 @@ namespace Jube.Test.Migrations
                                   "and f.\"CreatedUser\" = 'Administrator' and coalesce(f.\"Deleted\", 0) = 0 " +
                                   "and lower(w.\"Name\") like 'detailed account financial transactions cases%' " +
                                   $"and f.\"FilterJson\" = {Quoted(filter["FilterJson"]!.ToString(Newtonsoft.Json.Formatting.None))}::jsonb"))
-                    .Should().Be(1, "a seeded filter is its owner's, on the example Case Workflow, with the captured conditions");
+                    .Should().Be(1,
+                        "a seeded filter is its owner's, on the example Case Workflow, with the captured conditions");
             }
         }
 
@@ -215,16 +238,19 @@ namespace Jube.Test.Migrations
 
             validators.Should().NotBeEmpty();
 
-            (await CountAsync($"\"CaseWorkflowFormValidator\" where \"Guid\" = {Quoted(validators.First()["Guid"]!)}")).Should().BeGreaterThan(0,
-                "the migration seeds this on every database; nothing was found, so the seed was not applied");
+            (await CountAsync($"\"CaseWorkflowFormValidator\" where \"Guid\" = {Quoted(validators.First()["Guid"]!)}"))
+                .Should().BeGreaterThan(0,
+                    "the migration seeds this on every database; nothing was found, so the seed was not applied");
 
             foreach (var validator in validators)
             {
-                (await CountAsync("\"CaseWorkflowFormValidator\" v join \"CaseWorkflowForm\" f on f.\"Guid\" = v.\"CaseWorkflowFormGuid\" " +
-                                  $"where v.\"Guid\" = {Quoted(validator["Guid"]!)} and v.\"KindId\" = {validator["KindId"]!.Value<int>()} " +
-                                  "and v.\"Active\" = 1 and coalesce(v.\"Deleted\", 0) = 0 and coalesce(f.\"Deleted\", 0) = 0 " +
-                                  "and position(lower('name=\"' || v.\"FieldName\" || '\"') in lower(f.\"Html\")) > 0"))
-                    .Should().Be(1, "a seeded validator is active on a form of this database and checks a field of its template");
+                (await CountAsync(
+                        "\"CaseWorkflowFormValidator\" v join \"CaseWorkflowForm\" f on f.\"Guid\" = v.\"CaseWorkflowFormGuid\" " +
+                        $"where v.\"Guid\" = {Quoted(validator["Guid"]!)} and v.\"KindId\" = {validator["KindId"]!.Value<int>()} " +
+                        "and v.\"Active\" = 1 and coalesce(v.\"Deleted\", 0) = 0 and coalesce(f.\"Deleted\", 0) = 0 " +
+                        "and position(lower('name=\"' || v.\"FieldName\" || '\"') in lower(f.\"Html\")) > 0"))
+                    .Should().Be(1,
+                        "a seeded validator is active on a form of this database and checks a field of its template");
             }
         }
 
@@ -238,12 +264,14 @@ namespace Jube.Test.Migrations
                                            && r["Rationale"]!.Value<string>()!.Length > 0
                                            && r["Evidence"]!.Type != JTokenType.Null);
             runs.Where(r => r["StateId"]!.Value<int>() != 1).Should()
-                .OnlyContain(r => r["DecidedUser"]!.Value<string>() == "Reviewer", "a recommendation is decided by a second person");
+                .OnlyContain(r => r["DecidedUser"]!.Value<string>() == "Reviewer",
+                    "a recommendation is decided by a second person");
             runs.Where(r => r["StateId"]!.Value<int>() == 3).Should()
                 .OnlyContain(r => r["OverrideReason"]!.Type != JTokenType.Null, "an override carries its reason");
 
             CaseAiRows("CaseNarratives", "CaseNote").Should().NotBeEmpty().And
-                .OnlyContain(n => n["CreatedUser"]!.Value<string>() == "Administrator" && n["FactsHash"]!.Type != JTokenType.Null);
+                .OnlyContain(n =>
+                    n["CreatedUser"]!.Value<string>() == "Administrator" && n["FactsHash"]!.Type != JTokenType.Null);
         }
 
         [Fact]
@@ -251,8 +279,9 @@ namespace Jube.Test.Migrations
         {
             var runs = CaseAiRows("CaseTriage", "CaseAgentRun");
 
-            (await CountAsync($"\"CaseAgentRun\" where \"Guid\" = {Quoted(runs.First()["Guid"]!)}")).Should().BeGreaterThan(0,
-                "the migration seeds this on every database; nothing was found, so the seed was not applied");
+            (await CountAsync($"\"CaseAgentRun\" where \"Guid\" = {Quoted(runs.First()["Guid"]!)}")).Should()
+                .BeGreaterThan(0,
+                    "the migration seeds this on every database; nothing was found, so the seed was not applied");
 
             foreach (var run in runs)
             {
@@ -268,8 +297,9 @@ namespace Jube.Test.Migrations
             var overridden = runs.Count(r => r["StateId"]!.Value<int>() == 3);
             var guids = string.Join(",", runs.Select(r => Quoted(r["Guid"]!)));
 
-            (await CountAsync("\"CaseAgentRun\" r join \"CaseEvent\" e on e.\"CaseId\" = r.\"CaseId\" and e.\"CaseEventTypeId\" = 31 " +
-                              $"and e.\"After\" = r.\"OverrideReason\" where r.\"Guid\" in ({guids}) and r.\"StateId\" = 3"))
+            (await CountAsync(
+                    "\"CaseAgentRun\" r join \"CaseEvent\" e on e.\"CaseId\" = r.\"CaseId\" and e.\"CaseEventTypeId\" = 31 " +
+                    $"and e.\"After\" = r.\"OverrideReason\" where r.\"Guid\" in ({guids}) and r.\"StateId\" = 3"))
                 .Should().Be(overridden, "an override leaves its reason in the history of the case");
         }
 
@@ -278,8 +308,10 @@ namespace Jube.Test.Migrations
         {
             var notes = CaseAiRows("CaseNarratives", "CaseNote");
 
-            (await CountAsync($"\"CaseNote\" where \"KindId\" = 2 and \"SourceId\" = 3 and \"Note\" = {Quoted(notes.First()["Note"]!)}")).Should().BeGreaterThan(0,
-                "the migration seeds this on every database; nothing was found, so the seed was not applied");
+            (await CountAsync(
+                    $"\"CaseNote\" where \"KindId\" = 2 and \"SourceId\" = 3 and \"Note\" = {Quoted(notes.First()["Note"]!)}"))
+                .Should().BeGreaterThan(0,
+                    "the migration seeds this on every database; nothing was found, so the seed was not applied");
 
             foreach (var note in notes)
             {
@@ -289,7 +321,8 @@ namespace Jube.Test.Migrations
                                   $"and n.\"FactsHash\" = {Quoted(note["FactsHash"]!)} " +
                                   "and (n.\"Version\" = 1 or exists (select 1 from \"CaseNote\" o where o.\"Id\" = n.\"SupersedesNoteId\" " +
                                   "and o.\"CaseId\" = n.\"CaseId\" and o.\"Version\" = n.\"Version\" - 1))"))
-                    .Should().Be(1, "a seeded narrative keeps its text and facts hash and follows the version before it");
+                    .Should().Be(1,
+                        "a seeded narrative keeps its text and facts hash and follows the version before it");
             }
         }
 
@@ -303,11 +336,14 @@ namespace Jube.Test.Migrations
                 "WorkingCalendarHolidays", "SavedJournalViews", "RuleBacktests"
             ]);
 
-            features.Should().NotContain("AgentReplays", "the replays are seeded from their own capture, which keeps what the model wrote");
-            ReplayRows("CaseAgentReplay").Select(r => r["CreatedUser"]!.Value<string>()).Should().OnlyContain(u => u == "Administrator");
+            features.Should().NotContain("AgentReplays",
+                "the replays are seeded from their own capture, which keeps what the model wrote");
+            ReplayRows("CaseAgentReplay").Select(r => r["CreatedUser"]!.Value<string>()).Should()
+                .OnlyContain(u => u == "Administrator");
 
             var users = Capture().Descendants().OfType<JProperty>()
-                .Where(p => p.Name.EndsWith("User", System.StringComparison.Ordinal) && p.Value.Type == JTokenType.String)
+                .Where(p => p.Name.EndsWith("User", System.StringComparison.Ordinal) &&
+                            p.Value.Type == JTokenType.String)
                 .Select(p => p.Value.Value<string>()).Distinct().ToList();
 
             users.Should().BeSubsetOf(["Administrator", "Reviewer", "Supervisor", "Analyst"]);
@@ -316,7 +352,9 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task EveryCapturedReplayIsCompletedAndHoldsTheResultsThatWereCapturedAsync()
         {
-            seeded.Should().BeTrue("the migration seeds the replays on every database; nothing was found, so the seed was not applied");
+            seeded.Should()
+                .BeTrue(
+                    "the migration seeds the replays on every database; nothing was found, so the seed was not applied");
 
             var results = ReplayRows("CaseAgentReplayResult");
 
@@ -338,7 +376,9 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task EveryScoredReplayResultKeepsTheReasonTheModelGaveWordForWordAsync()
         {
-            seeded.Should().BeTrue("the migration seeds the replays on every database; nothing was found, so the seed was not applied");
+            seeded.Should()
+                .BeTrue(
+                    "the migration seeds the replays on every database; nothing was found, so the seed was not applied");
 
             var results = ReplayRows("CaseAgentReplayResult");
 
@@ -356,26 +396,32 @@ namespace Jube.Test.Migrations
                                   $"where r.\"ReplayGuid\" = '{result["ReplayGuid"]!.Value<string>()}' " +
                                   $"and c.\"CaseKeyValue\" = {Quoted(result["CaseKeyValue"]!)} " +
                                   $"and r.\"Rationale\" = {Quoted(result["Rationale"]!)} and r.\"Evidence\" {evidence}"))
-                    .Should().BeGreaterThan(0, "a seeded result keeps the reason and the evidence of the run it was captured from");
+                    .Should().BeGreaterThan(0,
+                        "a seeded result keeps the reason and the evidence of the run it was captured from");
             }
         }
 
         [Fact]
         public async Task TheReplaysSeededBeforeReasonsWereKeptAreGoneAsync()
         {
-            seeded.Should().BeTrue("the migration seeds the replays on every database; nothing was found, so the seed was not applied");
+            seeded.Should()
+                .BeTrue(
+                    "the migration seeds the replays on every database; nothing was found, so the seed was not applied");
 
             (await CountAsync("\"CaseAgentReplay\" where \"Guid\" in ('745c3e03-7f11-4d5b-bab7-d87ee635abb6', " +
                               "'2702741d-e4df-4558-b629-b6d47b4c06d3')")).Should().Be(0);
 
-            (await CountAsync("\"CaseAgentReplayResult\" where \"ReplayGuid\" in ('745c3e03-7f11-4d5b-bab7-d87ee635abb6', " +
-                              "'2702741d-e4df-4558-b629-b6d47b4c06d3')")).Should().Be(0);
+            (await CountAsync(
+                "\"CaseAgentReplayResult\" where \"ReplayGuid\" in ('745c3e03-7f11-4d5b-bab7-d87ee635abb6', " +
+                "'2702741d-e4df-4558-b629-b6d47b4c06d3')")).Should().Be(0);
         }
 
         [Fact]
         public async Task EveryReplayResultPointsAtAClosedCaseAndKeepsTheOutcomeThatWasCapturedAsync()
         {
-            seeded.Should().BeTrue("the migration seeds the replays on every database; nothing was found, so the seed was not applied");
+            seeded.Should()
+                .BeTrue(
+                    "the migration seeds the replays on every database; nothing was found, so the seed was not applied");
 
             var results = ReplayRows("CaseAgentReplayResult");
             var guids = string.Join(",", Replays().Select(r => $"'{r["Guid"]!.Value<string>()}'"));
@@ -403,7 +449,9 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task TheSeededSettingsAndPromptAdditionsLeaveAskJoobyBehavingAsItDoesByDefaultAsync()
         {
-            seeded.Should().BeTrue("the migration seeds the replays on every database; nothing was found, so the seed was not applied");
+            seeded.Should()
+                .BeTrue(
+                    "the migration seeds the replays on every database; nothing was found, so the seed was not applied");
 
             foreach (var version in Rows("AskJoobySettingHistory", "AskJoobySettingVersion"))
             {
@@ -414,7 +462,8 @@ namespace Jube.Test.Migrations
             }
 
             Rows("AskJoobySettingHistory", "AskJoobySetting").Should()
-                .OnlyContain(r => r["Deleted"]!.Value<int>() == 1, "each seeded setting ends on a reset to its default");
+                .OnlyContain(r => r["Deleted"]!.Value<int>() == 1,
+                    "each seeded setting ends on a reset to its default");
 
             Rows("AskJoobyPromptAdditions", "AskJoobyPromptAddition").Should()
                 .OnlyContain(r => !r["Active"]!.Value<bool>() || r["Deleted"]!.Value<int>() == 1,
@@ -433,7 +482,9 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task TheSeededBacktestsBelongToTheirRuleAndTheirSamplesResolveToTransactionsAsync()
         {
-            seeded.Should().BeTrue("the migration seeds the replays on every database; nothing was found, so the seed was not applied");
+            seeded.Should()
+                .BeTrue(
+                    "the migration seeds the replays on every database; nothing was found, so the seed was not applied");
 
             foreach (var backtest in Rows("RuleBacktests", "EntityAnalysisModelBacktestInstance"))
             {
@@ -459,13 +510,16 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task TheEntityRiskProposalsAreInTheStatesTheyWereLeftInAsync()
         {
-            seeded.Should().BeTrue("the migration seeds the replays on every database; nothing was found, so the seed was not applied");
+            seeded.Should()
+                .BeTrue(
+                    "the migration seeds the replays on every database; nothing was found, so the seed was not applied");
 
             foreach (var request in Rows("EntityRiskRatings", "EntityRiskRatingRequest"))
             {
-                (await CountAsync($"\"EntityRiskRatingRequest\" where \"Guid\" = '{request["Guid"]!.Value<string>()}' " +
-                                  $"and \"StateId\" = {request["StateId"]!.Value<int>()} " +
-                                  $"and \"KeyValue\" = '{request["KeyValue"]!.Value<string>()}'"))
+                (await CountAsync(
+                        $"\"EntityRiskRatingRequest\" where \"Guid\" = '{request["Guid"]!.Value<string>()}' " +
+                        $"and \"StateId\" = {request["StateId"]!.Value<int>()} " +
+                        $"and \"KeyValue\" = '{request["KeyValue"]!.Value<string>()}'"))
                     .Should().Be(1);
             }
 

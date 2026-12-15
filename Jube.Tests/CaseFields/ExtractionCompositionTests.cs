@@ -56,12 +56,18 @@ namespace Jube.Test.CaseFields
         }
 
         [Theory]
-        [InlineData(CompositionKind.Join, "{\"inputs\":[{\"id\":\"Payload.Account\"}],\"cases\":[{\"when\":{},\"label\":\"a\"}]}")]
-        [InlineData(CompositionKind.Count, "{\"inputs\":[{\"id\":\"Payload.Account\"}],\"steps\":[{\"operator\":\"upper\"}]}")]
-        [InlineData(CompositionKind.Calculate, "{\"inputs\":[{\"id\":\"Payload.Amount\"}],\"steps\":[{\"operator\":\"add\"}]}")]
-        [InlineData(CompositionKind.Calculate, "{\"inputs\":[{\"id\":\"Payload.Amount\"}],\"steps\":[{\"operator\":\"add\",\"field\":\"Payload.Account\"}]}")]
-        [InlineData(CompositionKind.Calculate, "{\"inputs\":[{\"id\":\"Payload.Amount\"}],\"steps\":[{\"operator\":\"round\",\"value\":99}]}")]
-        [InlineData(CompositionKind.Calculate, "{\"inputs\":[{\"id\":\"Payload.Amount\"}],\"steps\":[{\"operator\":\"clamp\",\"value\":[5,1]}]}")]
+        [InlineData(CompositionKind.Join,
+            "{\"inputs\":[{\"id\":\"Payload.Account\"}],\"cases\":[{\"when\":{},\"label\":\"a\"}]}")]
+        [InlineData(CompositionKind.Count,
+            "{\"inputs\":[{\"id\":\"Payload.Account\"}],\"steps\":[{\"operator\":\"upper\"}]}")]
+        [InlineData(CompositionKind.Calculate,
+            "{\"inputs\":[{\"id\":\"Payload.Amount\"}],\"steps\":[{\"operator\":\"add\"}]}")]
+        [InlineData(CompositionKind.Calculate,
+            "{\"inputs\":[{\"id\":\"Payload.Amount\"}],\"steps\":[{\"operator\":\"add\",\"field\":\"Payload.Account\"}]}")]
+        [InlineData(CompositionKind.Calculate,
+            "{\"inputs\":[{\"id\":\"Payload.Amount\"}],\"steps\":[{\"operator\":\"round\",\"value\":99}]}")]
+        [InlineData(CompositionKind.Calculate,
+            "{\"inputs\":[{\"id\":\"Payload.Amount\"}],\"steps\":[{\"operator\":\"clamp\",\"value\":[5,1]}]}")]
         [InlineData(CompositionKind.Single, "{}")]
         [InlineData(CompositionKind.FirstPresent, "{\"inputs\":[{\"id\":\"Payload.Account\",\"x\":1}]}")]
         [InlineData(CompositionKind.Join, "{\"inputs\":[{\"id\":\"Payload.Account\"}],\"separator\":\"a\\nb\"}")]

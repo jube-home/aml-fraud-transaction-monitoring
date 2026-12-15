@@ -48,7 +48,8 @@ namespace Jube.Dto.Query.Graph
         [Key(5)]
         public double? ConfirmedRate { get; set; }
 
-        [Description("ConfirmedRate over the tenant-wide confirmed rate; above 1 means riskier than typical. Null when either rate is unknown.")]
+        [Description(
+            "ConfirmedRate over the tenant-wide confirmed rate; above 1 means riskier than typical. Null when either rate is unknown.")]
         [Key(6)]
         public double? TenantRateRatio { get; set; }
 
@@ -60,13 +61,13 @@ namespace Jube.Dto.Query.Graph
         [Key(8)]
         public DateTimeOffset ComputedDate { get; set; }
 
-        [Description("The most central members by PageRank, at most 50, when one community is read. Empty in a list of communities.")]
+        [Description(
+            "The most central members by PageRank, at most 50, when one community is read. Empty in a list of communities.")]
         [Key(9)]
         public List<GraphNodeDto> Members { get; set; } = [];
 
         [Description("A one-line reading of the community in the caller's language.")]
         [Key(10)]
         public string? Sentence { get; set; }
-
     }
 }

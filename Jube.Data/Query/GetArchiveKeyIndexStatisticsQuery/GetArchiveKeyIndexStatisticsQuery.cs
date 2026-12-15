@@ -22,20 +22,20 @@ namespace Jube.Data.Query.GetArchiveKeyIndexStatisticsQuery
     public class GetArchiveKeyIndexStatisticsQuery(DbContext dbContext)
     {
         public const string Statement = """
-            select ic.relname::text as "IndexName",
-                   pg_relation_size(ic.oid)::bigint as "IndexSizeBytes",
-                   coalesce(s.idx_scan, 0)::bigint as "IndexScans",
-                   ix.indisunique as "IsUnique",
-                   ix.indisprimary as "IsPrimary",
-                   (ix.indisvalid and ix.indisready) as "IsValid",
-                   pg_get_expr(ix.indpred, ix.indrelid) as "Predicate",
-                   pg_get_indexdef(ix.indexrelid) as "Definition"
-            from pg_index ix
-            join pg_class ic on ic.oid = ix.indexrelid
-            left join pg_stat_user_indexes s on s.indexrelid = ix.indexrelid
-            where ix.indrelid = '"ArchiveKey"'::regclass
-            order by pg_relation_size(ic.oid) desc, ic.relname
-            """;
+                                        select ic.relname::text as "IndexName",
+                                               pg_relation_size(ic.oid)::bigint as "IndexSizeBytes",
+                                               coalesce(s.idx_scan, 0)::bigint as "IndexScans",
+                                               ix.indisunique as "IsUnique",
+                                               ix.indisprimary as "IsPrimary",
+                                               (ix.indisvalid and ix.indisready) as "IsValid",
+                                               pg_get_expr(ix.indpred, ix.indrelid) as "Predicate",
+                                               pg_get_indexdef(ix.indexrelid) as "Definition"
+                                        from pg_index ix
+                                        join pg_class ic on ic.oid = ix.indexrelid
+                                        left join pg_stat_user_indexes s on s.indexrelid = ix.indexrelid
+                                        where ix.indrelid = '"ArchiveKey"'::regclass
+                                        order by pg_relation_size(ic.oid) desc, ic.relname
+                                        """;
 
         public Task<List<GetArchiveKeyIndexStatisticsQueryDto>> ExecuteAsync(CancellationToken token = default)
         {

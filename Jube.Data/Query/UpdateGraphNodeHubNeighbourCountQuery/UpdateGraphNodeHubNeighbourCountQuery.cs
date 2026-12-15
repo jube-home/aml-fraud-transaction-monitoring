@@ -22,15 +22,15 @@ namespace Jube.Data.Query.UpdateGraphNodeHubNeighbourCountQuery
     public class UpdateGraphNodeHubNeighbourCountQuery(DbContext dbContext)
     {
         private const string Sql = """
-            WITH touching AS (
-                SELECT e."FromNodeId" AS "Node", e."ToHub" AS "OtherHub" FROM "GraphEdge" e WHERE e."TenantRegistryId" = @tenant AND e."Restricted" = 0
-                UNION ALL
-                SELECT e."ToNodeId", e."FromHub" FROM "GraphEdge" e WHERE e."TenantRegistryId" = @tenant AND e."Restricted" = 0
-            ), counts AS (SELECT t."Node", COUNT(*) FILTER (WHERE t."OtherHub" = 1)::integer AS "Hubs" FROM touching t GROUP BY t."Node")
-            UPDATE "GraphNode" n SET "HubNeighbourCount" = COALESCE(c."Hubs", 0)
-            FROM "GraphNode" g LEFT JOIN counts c ON c."Node" = g."Id"
-            WHERE n."Id" = g."Id" AND n."TenantRegistryId" = @tenant AND n."HubNeighbourCount" <> COALESCE(c."Hubs", 0)
-            """;
+                                   WITH touching AS (
+                                       SELECT e."FromNodeId" AS "Node", e."ToHub" AS "OtherHub" FROM "GraphEdge" e WHERE e."TenantRegistryId" = @tenant AND e."Restricted" = 0
+                                       UNION ALL
+                                       SELECT e."ToNodeId", e."FromHub" FROM "GraphEdge" e WHERE e."TenantRegistryId" = @tenant AND e."Restricted" = 0
+                                   ), counts AS (SELECT t."Node", COUNT(*) FILTER (WHERE t."OtherHub" = 1)::integer AS "Hubs" FROM touching t GROUP BY t."Node")
+                                   UPDATE "GraphNode" n SET "HubNeighbourCount" = COALESCE(c."Hubs", 0)
+                                   FROM "GraphNode" g LEFT JOIN counts c ON c."Node" = g."Id"
+                                   WHERE n."Id" = g."Id" AND n."TenantRegistryId" = @tenant AND n."HubNeighbourCount" <> COALESCE(c."Hubs", 0)
+                                   """;
 
         public Task<int> ExecuteAsync(int tenantRegistryId, CancellationToken token = default)
         {

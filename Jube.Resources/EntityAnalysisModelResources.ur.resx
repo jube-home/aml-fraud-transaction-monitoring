@@ -130,28 +130,28 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
   </data>
-  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
     <value>پے لوڈ کا فارمیٹ JSON یا XML ہونا چاہیے۔</value>
   </data>
-  <data name="XPathInvalid" xml:space="preserve">
+    <data name="XPathInvalid" xml:space="preserve">
     <value>راستہ درست XPath اظہار نہیں ہے۔</value>
   </data>
-  <data name="JsonPathInvalid" xml:space="preserve">
+    <data name="JsonPathInvalid" xml:space="preserve">
     <value>راستہ درست JSONPath اظہار نہیں ہے۔</value>
   </data>
-  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
     <value>جب تک {0} فعال درخواستی راستے نئے فارمیٹ کے لیے درست نہیں، پے لوڈ کا فارمیٹ تبدیل نہیں کیا جا سکتا: {1}۔ پہلے انہیں غیر فعال کریں یا دوبارہ لکھیں۔</value>
   </data>
-  <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
+    <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
     <value>ریکارڈ کی قسم {0} منظوریوں کے تابع نہیں ہے۔</value>
   </data>
-  <data name="ApprovalRequirementRange" xml:space="preserve">
+    <data name="ApprovalRequirementRange" xml:space="preserve">
     <value>منظوریوں کی تعداد {0} اور {1} کے درمیان ہونی چاہیے۔</value>
   </data>
-  <data name="ApprovalRequirementDuplicate" xml:space="preserve">
+    <data name="ApprovalRequirementDuplicate" xml:space="preserve">
     <value>ہر قسم کے ریکارڈ کو منظوریوں کی تعداد صرف ایک بار دی جا سکتی ہے۔</value>
   </data>
-  <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
+    <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
     <value>{0} کے لیے منظوریوں کی تعداد اس وقت تک کم نہیں کی جا سکتی جب تک اس ماڈل پر اس قسم کی {1} تبدیلی(اں) منظوری کی منتظر ہیں۔ پہلے انہیں منظور یا مسترد کریں۔</value>
   </data>
 </root>

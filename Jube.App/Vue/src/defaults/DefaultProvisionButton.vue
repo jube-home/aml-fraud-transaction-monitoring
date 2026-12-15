@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { ApiError } from '../api/useApi'
-import { queryKeys } from '../api/queryKeys'
-import { hasPermission, meQueryOptions } from '../auth/me'
-import { useConfirmStore } from '../stores/confirm'
-import { useToasts } from '../stores/toasts'
-import { defaultsApi, type DefaultProvisionResult } from './api'
-import { defaultAreaOf } from './areas'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {ApiError} from '../api/useApi'
+import {queryKeys} from '../api/queryKeys'
+import {hasPermission, meQueryOptions} from '../auth/me'
+import {useConfirmStore} from '../stores/confirm'
+import {useToasts} from '../stores/toasts'
+import {defaultsApi, type DefaultProvisionResult} from './api'
+import {defaultAreaOf} from './areas'
 
 const props = defineProps<{ areaId: number }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const confirm = useConfirmStore()
 const client = useQueryClient()
@@ -53,10 +53,10 @@ watch(
 )
 
 function refresh(): void {
-  void client.invalidateQueries({ queryKey: queryKeys.defaultProvision(props.areaId) })
+  void client.invalidateQueries({queryKey: queryKeys.defaultProvision(props.areaId)})
 
   for (const family of area.value?.families ?? []) {
-    void client.invalidateQueries({ queryKey: [...family] })
+    void client.invalidateQueries({queryKey: [...family]})
   }
 }
 
@@ -70,18 +70,18 @@ function failed(error: unknown): void {
 
 function announce(result: DefaultProvisionResult): void {
   if (result.renamedNames.length > 0) {
-    toasts.info(t('defaults.renamed', { names: result.renamedNames.join(', ') }))
+    toasts.info(t('defaults.renamed', {names: result.renamedNames.join(', ')}))
   }
 
   if (result.keptNames.length > 0) {
-    toasts.info(t('defaults.keptNames', { names: result.keptNames.join(', ') }))
+    toasts.info(t('defaults.keptNames', {names: result.keptNames.join(', ')}))
   }
 }
 
 const provision = useMutation({
   mutationFn: () => defaultsApi.provision(props.areaId),
   onSuccess: (result) => {
-    toasts.success(t('defaults.provisioned', { count: result.copied }))
+    toasts.success(t('defaults.provisioned', {count: result.copied}))
     announce(result)
     refresh()
   },
@@ -91,7 +91,7 @@ const provision = useMutation({
 const reset = useMutation({
   mutationFn: () => defaultsApi.reset(props.areaId),
   onSuccess: (result) => {
-    toasts.success(t('defaults.resetDone', { replaced: result.replaced, kept: result.kept }))
+    toasts.success(t('defaults.resetDone', {replaced: result.replaced, kept: result.kept}))
     announce(result)
     refresh()
   },

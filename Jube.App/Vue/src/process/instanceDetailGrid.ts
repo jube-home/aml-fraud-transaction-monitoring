@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { GridColumn } from '../components/dataGridTypes'
-import { wrappedCell } from '../components/gridCells'
+import type {GridColumn} from '../components/dataGridTypes'
+import {wrappedCell} from '../components/gridCells'
 import {
   formatWhen,
   variableTypeKeys,
@@ -21,7 +21,7 @@ import {
   type ProcessStep,
   type ProcessVariable,
 } from './instanceApi'
-import type { InstanceGridContext } from './instanceGrid'
+import type {InstanceGridContext} from './instanceGrid'
 
 function dateColumn(field: string, title: string, locale: string, missing = ''): GridColumn {
   return {
@@ -32,7 +32,7 @@ function dateColumn(field: string, title: string, locale: string, missing = ''):
   }
 }
 
-export function incidentRows(incidents: ProcessIncident[], { t }: InstanceGridContext) {
+export function incidentRows(incidents: ProcessIncident[], {t}: InstanceGridContext) {
   return incidents.map((incident) => ({
     ...incident,
     status: incident.open
@@ -42,12 +42,12 @@ export function incidentRows(incidents: ProcessIncident[], { t }: InstanceGridCo
 }
 
 export function incidentColumns(
-  { t, locale }: InstanceGridContext,
+  {t, locale}: InstanceGridContext,
   retrying: boolean,
 ): GridColumn[] {
   return [
-    { field: 'activityId', title: t('processInstances.activity') },
-    { field: 'type', title: t('processInstances.type') },
+    {field: 'activityId', title: t('processInstances.activity')},
+    {field: 'type', title: t('processInstances.type')},
     {
       field: 'message',
       title: t('processInstances.message'),
@@ -55,20 +55,20 @@ export function incidentColumns(
       draw: (row) => wrappedCell((row as ProcessIncident).message ?? ''),
     },
     dateColumn('timestamp', t('processInstances.raised'), locale),
-    { field: 'status', title: t('processInstances.status') },
+    {field: 'status', title: t('processInstances.status')},
     {
       field: 'retry',
       title: '',
       width: 110,
       actions: (row) =>
         (row as ProcessIncident).canRetry
-          ? [{ id: 'retry', label: t('processInstances.retry'), disabled: retrying }]
+          ? [{id: 'retry', label: t('processInstances.retry'), disabled: retrying}]
           : [],
     },
   ]
 }
 
-export function activityRows(activities: ProcessActivity[], { t }: InstanceGridContext) {
+export function activityRows(activities: ProcessActivity[], {t}: InstanceGridContext) {
   return activities.map((activity, index) => ({
     index,
     activity: activity.name ?? activity.activityId,
@@ -80,20 +80,20 @@ export function activityRows(activities: ProcessActivity[], { t }: InstanceGridC
   }))
 }
 
-export function activityColumns({ t, locale }: InstanceGridContext): GridColumn[] {
+export function activityColumns({t, locale}: InstanceGridContext): GridColumn[] {
   return [
-    { field: 'activity', title: t('processInstances.activity') },
-    { field: 'type', title: t('processInstances.type') },
+    {field: 'activity', title: t('processInstances.activity')},
+    {field: 'type', title: t('processInstances.type')},
     dateColumn('started', t('processInstances.started'), locale),
     dateColumn('ended', t('processInstances.ended'), locale),
   ]
 }
 
-export function stepRows(steps: ProcessStep[], { t }: InstanceGridContext) {
+export function stepRows(steps: ProcessStep[], {t}: InstanceGridContext) {
   return steps.map((step, index) => ({
     index,
     topic: step.topic,
-    agentRun: step.correlationId ? t('processInstances.agentRun', { key: step.correlationId }) : '',
+    agentRun: step.correlationId ? t('processInstances.agentRun', {key: step.correlationId}) : '',
     status: t(`processInstances.stepStatuses.${step.status}`),
     attempts: step.attempts,
     code: step.errorCode ?? '',
@@ -101,7 +101,7 @@ export function stepRows(steps: ProcessStep[], { t }: InstanceGridContext) {
   }))
 }
 
-export function stepColumns({ t, locale }: InstanceGridContext): GridColumn[] {
+export function stepColumns({t, locale}: InstanceGridContext): GridColumn[] {
   return [
     {
       field: 'topic',
@@ -113,9 +113,9 @@ export function stepColumns({ t, locale }: InstanceGridContext): GridColumn[] {
         return wrappedCell(step.topic, step.agentRun)
       },
     },
-    { field: 'status', title: t('processInstances.status') },
-    { field: 'attempts', title: t('processInstances.attempts') },
-    { field: 'code', title: t('processInstances.code') },
+    {field: 'status', title: t('processInstances.status')},
+    {field: 'attempts', title: t('processInstances.attempts')},
+    {field: 'code', title: t('processInstances.code')},
     dateColumn(
       'acknowledged',
       t('processInstances.acknowledged'),
@@ -125,7 +125,7 @@ export function stepColumns({ t, locale }: InstanceGridContext): GridColumn[] {
   ]
 }
 
-export function variableRows(variables: ProcessVariable[], { t }: InstanceGridContext) {
+export function variableRows(variables: ProcessVariable[], {t}: InstanceGridContext) {
   return variables.map((variable) => ({
     name: variable.name,
     type: t(variableTypeKeys[variable.typeId] ?? variableTypeKeys[1]!),
@@ -133,10 +133,10 @@ export function variableRows(variables: ProcessVariable[], { t }: InstanceGridCo
   }))
 }
 
-export function variableColumns({ t }: InstanceGridContext): GridColumn[] {
+export function variableColumns({t}: InstanceGridContext): GridColumn[] {
   return [
-    { field: 'name', title: t('processInstances.name') },
-    { field: 'type', title: t('processInstances.type') },
+    {field: 'name', title: t('processInstances.name')},
+    {field: 'type', title: t('processInstances.type')},
     {
       field: 'value',
       title: t('processInstances.value'),

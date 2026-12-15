@@ -108,28 +108,28 @@
     <data name="PreviewLimitInvalid" xml:space="preserve">
     <value>Antalet rader att förhandsgranska måste vara mellan 1 och {0}.</value>
   </data>
-  <data name="CompositionKindInvalid" xml:space="preserve">
+    <data name="CompositionKindInvalid" xml:space="preserve">
     <value>Typen av sammansättning känns inte igen.</value>
   </data>
-  <data name="CompositionRequired" xml:space="preserve">
+    <data name="CompositionRequired" xml:space="preserve">
     <value>En sammansatt extraktion behöver en sammansättning.</value>
   </data>
-  <data name="CompositionInvalid" xml:space="preserve">
+    <data name="CompositionInvalid" xml:space="preserve">
     <value>Sammansättningen är inte giltig JSON av förväntad form.</value>
   </data>
-  <data name="CompositionInputsInvalid" xml:space="preserve">
+    <data name="CompositionInputsInvalid" xml:space="preserve">
     <value>Antalet indata är inte tillåtet för denna typ av sammansättning: Beräkning tar ett, Fall inga, övriga 1 till 8.</value>
   </data>
-  <data name="CompositionStepInvalid" xml:space="preserve">
+    <data name="CompositionStepInvalid" xml:space="preserve">
     <value>Steg {0} är inte tillåtet här, passar inte värdets typ eller saknar användbar operand (0 avser antalet steg).</value>
   </data>
-  <data name="CompositionCaseInvalid" xml:space="preserve">
+    <data name="CompositionCaseInvalid" xml:space="preserve">
     <value>Fall {0} saknar ett användbart villkor (0 avser antalet fall).</value>
   </data>
-  <data name="CompositionFieldUnknown" xml:space="preserve">
+    <data name="CompositionFieldUnknown" xml:space="preserve">
     <value>Post {0} anger ett fält som inte finns i arbetsflödets modell.</value>
   </data>
-  <data name="CompositionTextInvalid" xml:space="preserve">
+    <data name="CompositionTextInvalid" xml:space="preserve">
     <value>En etikett, annars-värdet eller avgränsaren är tom, för lång, innehåller styrtecken eller är inte tillåten för denna typ (post {0}).</value>
   </data>
 </root>

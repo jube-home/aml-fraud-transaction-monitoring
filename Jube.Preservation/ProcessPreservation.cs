@@ -202,7 +202,8 @@ namespace Jube.Preservation
                     {
                         var codes = result.Findings.Where(w => !w.IsWarning).Select(s => s.Code).Distinct().ToList();
 
-                        refusal = new SkippedProcessDefinition(Printable(definition.DefinitionKey), version.VersionNumber,
+                        refusal = new SkippedProcessDefinition(Printable(definition.DefinitionKey),
+                            version.VersionNumber,
                             codes.Count == 0 ? [UnspecifiedFindingCode] : codes);
 
                         break;
@@ -211,7 +212,8 @@ namespace Jube.Preservation
                     if (!string.Equals(result.Definition.DefinitionKey, definition.DefinitionKey,
                             StringComparison.Ordinal))
                     {
-                        refusal = new SkippedProcessDefinition(Printable(definition.DefinitionKey), version.VersionNumber,
+                        refusal = new SkippedProcessDefinition(Printable(definition.DefinitionKey),
+                            version.VersionNumber,
                             [KeyMismatchCode]);
 
                         break;
@@ -219,7 +221,8 @@ namespace Jube.Preservation
 
                     if (!string.Equals(result.Definition.ContentHash, version.ContentHash, StringComparison.Ordinal))
                     {
-                        refusal = new SkippedProcessDefinition(Printable(definition.DefinitionKey), version.VersionNumber,
+                        refusal = new SkippedProcessDefinition(Printable(definition.DefinitionKey),
+                            version.VersionNumber,
                             [HashMismatchCode]);
 
                         break;
@@ -381,7 +384,7 @@ namespace Jube.Preservation
                 foreach (var version in own)
                 {
                     var match = existing.FirstOrDefault(f => !matches.ContainsValue(f)
-                                                              && f.ContentHash == version.ContentHash);
+                                                             && f.ContentHash == version.ContentHash);
 
                     if (match is not null)
                     {

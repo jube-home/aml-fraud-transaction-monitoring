@@ -32,9 +32,10 @@ namespace Jube.Test.Preservation
                      "FirstResponder|EnvironmentSetting|PlatformHold|RagHash|DefaultProvision$)",
                     PreservationSchemaDisposition.NotConfiguration,
                     "Telemetry, logs and sessions of one running environment; meaningless in another environment."),
-                Rule("^(Cache|HashCache|LocalCache|GraphEdgeEvent|GraphBuildState|GraphCommunity|GraphEdge$|GraphNode|" +
-                     "GraphPattern|GraphEntityMatch|TransactionInboundQueue|ActivationWatcher|ModelDriftObservation|" +
-                     "SanctionEntry$|SanctionEntryImport|SanctionEntryRejection|SanctionRescreen)",
+                Rule(
+                    "^(Cache|HashCache|LocalCache|GraphEdgeEvent|GraphBuildState|GraphCommunity|GraphEdge$|GraphNode|" +
+                    "GraphPattern|GraphEntityMatch|TransactionInboundQueue|ActivationWatcher|ModelDriftObservation|" +
+                    "SanctionEntry$|SanctionEntryImport|SanctionEntryRejection|SanctionRescreen)",
                     PreservationSchemaDisposition.NotConfiguration,
                     "Derived or queued runtime data of one environment (caches, graph derivations, queues, feeds, " +
                     "drift observations, sanction entries and their rescreens), rebuilt as transactions flow."),
@@ -45,9 +46,10 @@ namespace Jube.Test.Preservation
                     PreservationSchemaDisposition.NotConfiguration,
                     "Case data, business data supplied by the institution, or the audit of a governed operation; " +
                     "never carried by a configuration export."),
-                Rule("^AskJooby(Conversation|Message|Run|ToolCall|ModelCall|Compaction|File|DataCache|Routing|TurnCost|" +
-                     "WebSearchCall|OpenCorporatesCall|EmbeddingCall|RerankCall|WorkflowStep|AgentGuardRejection|Memory|" +
-                     "RagChunk|Setting|PromptAddition|TurnEvent|TurnCommand|SeedProvenance)",
+                Rule(
+                    "^AskJooby(Conversation|Message|Run|ToolCall|ModelCall|Compaction|File|DataCache|Routing|TurnCost|" +
+                    "WebSearchCall|OpenCorporatesCall|EmbeddingCall|RerankCall|WorkflowStep|AgentGuardRejection|Memory|" +
+                    "RagChunk|Setting|PromptAddition|TurnEvent|TurnCommand|SeedProvenance)",
                     PreservationSchemaDisposition.NotConfiguration,
                     "Conversation, run, cost and memory data of Ask Jooby, its generated retrieval corpus, or the " +
                     "overrides of its operational limits and their history, which tune one running environment and " +
@@ -70,9 +72,10 @@ namespace Jube.Test.Preservation
                     "Identity, tenancy and notifications. Users are never carried (see Production Data and Role Import " +
                     "and Orphaned Users); tenant level switches on the tenant row are set by the landlord per " +
                     "environment."),
-                Rule("^(AskJoobyAgentGuardRule|AskJoobyEndpointFee|AskJoobyRerankFee|AskJoobyErrata|SanctionEntrySource|" +
-                     "SanctionStopToken|WafException|WafSignature|WafAttack|OpenTelemetryExclude|HttpResponseHeader|" +
-                     "EntityAnalysisInlineScript)",
+                Rule(
+                    "^(AskJoobyAgentGuardRule|AskJoobyEndpointFee|AskJoobyRerankFee|AskJoobyErrata|SanctionEntrySource|" +
+                    "SanctionStopToken|WafException|WafSignature|WafAttack|OpenTelemetryExclude|HttpResponseHeader|" +
+                    "EntityAnalysisInlineScript)",
                     PreservationSchemaDisposition.InstallationWide,
                     "Installation wide settings of the landlord with no tenant column, or inline script code that a " +
                     "tenant export deliberately never carries; a tenant package cannot and should not set them."),

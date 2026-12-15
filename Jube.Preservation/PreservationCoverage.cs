@@ -18,10 +18,10 @@ namespace Jube.Preservation
     public static class PreservationCoverage
     {
         public static readonly string[] CoveredPrefixes =
-            [
-                "ExhaustiveSearchInstance", "ExhaustiveInstance", "AdvancedAnalytics", "AskJoobyAnalytics", "Process",
-                "WorkingCalendar", "CaseDecisionRequest"
-            ];
+        [
+            "ExhaustiveSearchInstance", "ExhaustiveInstance", "AdvancedAnalytics", "AskJoobyAnalytics", "Process",
+            "WorkingCalendar", "CaseDecisionRequest"
+        ];
 
         public static readonly IReadOnlyDictionary<Type, string> Excluded = new Dictionary<Type, string>
         {

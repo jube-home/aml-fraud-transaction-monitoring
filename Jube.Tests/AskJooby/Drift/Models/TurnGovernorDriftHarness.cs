@@ -57,8 +57,10 @@ namespace Jube.Test.AskJooby.Drift.Models
         public void Plan(params PlanStepStatus[] statuses)
         {
             Ledger.PlanOf(null).Apply(
-                [.. statuses.Select((status, index) => new PlanStepState(index + 1, $"Step {index + 1}", null,
-                    null, "Check", status))], null, 2);
+            [
+                .. statuses.Select((status, index) => new PlanStepState(index + 1, $"Step {index + 1}", null,
+                    null, "Check", status))
+            ], null, 2);
         }
 
         public void Wander()

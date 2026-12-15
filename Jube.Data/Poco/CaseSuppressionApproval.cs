@@ -20,11 +20,15 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One decision on one version of a request. It is recorded only for a request that awaits a decision of its own, which one approval decides; the maker cannot approve, and nobody approves a version twice. A request made now is applied at once and its override is approved on the model, so it records nothing here.")]
+    [TableComment(
+        "One decision on one version of a request. It is recorded only for a request that awaits a decision of its own, which one approval decides; the maker cannot approve, and nobody approves a version twice. A request made now is applied at once and its override is approved on the model, so it records nothing here.")]
     [PrimaryKeyConstraint("PK_CaseSuppressionApproval")]
-    [ForeignKeyConstraint("FK_CaseSuppressionApproval_CaseSuppressionId_CaseSuppression_Id", ["CaseSuppressionId"], "CaseSuppression", ["Id"])]
-    [TableIndex("IX_CaseSuppressionApproval_CaseSuppressionId_SuppressionVersion", ["CaseSuppressionId", "SuppressionVersion"])]
-    [TableIndex("UX_CaseSuppressionApproval_OneApprovalPerUser", ["CaseSuppressionId", "SuppressionVersion", "CreatedUser"], Unique = true, Predicate = "\"DecisionId\" = 1")]
+    [ForeignKeyConstraint("FK_CaseSuppressionApproval_CaseSuppressionId_CaseSuppression_Id", ["CaseSuppressionId"],
+        "CaseSuppression", ["Id"])]
+    [TableIndex("IX_CaseSuppressionApproval_CaseSuppressionId_SuppressionVersion",
+        ["CaseSuppressionId", "SuppressionVersion"])]
+    [TableIndex("UX_CaseSuppressionApproval_OneApprovalPerUser",
+        ["CaseSuppressionId", "SuppressionVersion", "CreatedUser"], Unique = true, Predicate = "\"DecisionId\" = 1")]
     public class CaseSuppressionApproval
     {
         [Column(Order = 1)]

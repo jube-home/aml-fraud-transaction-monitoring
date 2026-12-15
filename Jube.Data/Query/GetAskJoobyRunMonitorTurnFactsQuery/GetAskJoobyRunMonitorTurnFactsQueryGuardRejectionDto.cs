@@ -24,16 +24,12 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery
     [MessagePackObject]
     public sealed class GetAskJoobyRunMonitorTurnFactsQueryGuardRejectionDto
     {
-        [Key(0)]
-        public int ConversationId { get; set; }
+        [Key(0)] public int ConversationId { get; set; }
 
-        [Key(1)]
-        public string RuleName { get; set; }
+        [Key(1)] public string RuleName { get; set; }
 
-        [Key(2)]
-        public string PipelineName { get; set; }
+        [Key(2)] public string PipelineName { get; set; }
 
-        [Key(3)]
-        public DateTime? CreatedDate { get; set; }
+        [Key(3)] public DateTime? CreatedDate { get; set; }
     }
 }

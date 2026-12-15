@@ -30,7 +30,8 @@ namespace Jube.Dto.Query.AskJoobyConversationSearch
         [Key(0)]
         public AskJoobyConversationSearchRowDto Summary { get; set; } = new();
 
-        [Description("Everything said and done in the conversation, oldest first, in the shape the chat replays. Empty for a caller who may not read conversations.")]
+        [Description(
+            "Everything said and done in the conversation, oldest first, in the shape the chat replays. Empty for a caller who may not read conversations.")]
         [Key(1)]
         public List<AskJoobyConversationEntryDto> Entries { get; set; } = [];
 
@@ -46,7 +47,8 @@ namespace Jube.Dto.Query.AskJoobyConversationSearch
         [Key(4)]
         public bool CanControl { get; set; }
 
-        [Description("The turns of the conversation, oldest first, each with its state, cost and health. Empty for a caller who may not read runs. When the conversation has more turns than the service returns at once, these are the latest.")]
+        [Description(
+            "The turns of the conversation, oldest first, each with its state, cost and health. Empty for a caller who may not read runs. When the conversation has more turns than the service returns at once, these are the latest.")]
         [Key(5)]
         public List<AskJoobyRunMonitorRowDto> Turns { get; set; } = [];
     }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -38,10 +37,10 @@ namespace Jube.Test.Audit.Platform.Migrations
             await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand($"""
-                select "EntityId","EntityVersion","StateId","CreatedUser","Note","ReturnedNote","RequiredApprovals"
-                from "EntityApproval" where "EntityApprovalKindId" = 1 and "EntityId" = {fixture.ModelId}
-                and coalesce("Deleted", 0) = 0
-                """, connection);
+                                                         select "EntityId","EntityVersion","StateId","CreatedUser","Note","ReturnedNote","RequiredApprovals"
+                                                         from "EntityApproval" where "EntityApprovalKindId" = 1 and "EntityId" = {fixture.ModelId}
+                                                         and coalesce("Deleted", 0) = 0
+                                                         """, connection);
 
             await using var reader = await command.ExecuteReaderAsync();
 
@@ -49,7 +48,8 @@ namespace Jube.Test.Audit.Platform.Migrations
             {
                 rows.Add(new EntityApprovalRow(reader.GetInt32(0), reader.GetInt32(1),
                     (EntityApprovalState)reader.GetInt32(2), reader.GetString(3),
-                    await reader.IsDBNullAsync(4) ? null! : reader.GetString(4), await reader.IsDBNullAsync(5) ? null! : reader.GetString(5),
+                    await reader.IsDBNullAsync(4) ? null! : reader.GetString(4),
+                    await reader.IsDBNullAsync(5) ? null! : reader.GetString(5),
                     await reader.IsDBNullAsync(6) ? null : reader.GetInt32(6)));
             }
 

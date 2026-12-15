@@ -45,11 +45,13 @@ namespace Jube.Service.Charts.Datasource
             catch (ChartLimitException e)
             {
                 throw new DatasourceChartException(
-                    [new DatasourceChartProblem(DatasourceMessages.LimitExceeded,
+                [
+                    new DatasourceChartProblem(DatasourceMessages.LimitExceeded,
                     [
                         DatasourceChartText.KindTerm(chartKind), e.Actual.ToString("N0", CultureInfo.InvariantCulture),
                         e.Maximum.ToString("N0", CultureInfo.InvariantCulture), e.Limit
-                    ])]);
+                    ])
+                ]);
             }
             catch (ChartSpecificationException e)
             {

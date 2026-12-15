@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
 import BacktestPanel from './BacktestPanel.vue'
 import RuleDependencies from './RuleDependencies.vue'
 import RuleIntegrity from '../integrity/RuleIntegrity.vue'
-import { useCollapsedCards } from '../preferences/useCollapsedCards'
+import {useCollapsedCards} from '../preferences/useCollapsedCards'
 
 const cards = useCollapsedCards()
 
@@ -39,7 +39,7 @@ const props = withDefaults(
   },
 )
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const opened = ref<string[]>([])
 

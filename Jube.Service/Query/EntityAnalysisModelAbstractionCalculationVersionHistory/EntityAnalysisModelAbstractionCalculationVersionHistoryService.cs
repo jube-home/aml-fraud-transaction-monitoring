@@ -33,8 +33,10 @@ namespace Jube.Service.Query.EntityAnalysisModelAbstractionCalculationVersionHis
         EntityAnalysisModelAbstractionCalculationVersion>
     {
         private static readonly int[] permissions = [14];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelAbstractionCalculationDto), typeof(EntityAnalysisModelAbstractionCalculationVersion));
+            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelAbstractionCalculationDto),
+                typeof(EntityAnalysisModelAbstractionCalculationVersion));
 
         private readonly GetEntityVersionHistoryQuery<EntityAnalysisModelAbstractionCalculationVersion> query;
         private readonly EntityAnalysisModelAbstractionCalculationRepository parentRepository;
@@ -163,16 +165,19 @@ namespace Jube.Service.Query.EntityAnalysisModelAbstractionCalculationVersionHis
             return await query.LatestAsync(parentId, token).ConfigureAwait(false);
         }
 
-        [Description("Lists the saved versions of one Abstraction Calculation in the caller's tenant, newest first and capped at "
-                     + "the newest 200, one row per version with the Abstraction Calculation's settings as they stood when it was "
-                     + "saved, the version number, who saved it and when. Use it to see what a Abstraction Calculation used to say "
-                     + "or who changed it; the current Abstraction Calculation is read with its own Get. Returns an empty list when "
-                     + "the Abstraction Calculation does not exist or is not in the caller's tenant. Fields the Abstraction Calculation page does not "
-                     + "show, such as stored secrets, are left out.")]
-        [ServiceOperation("EntityAnalysisModelAbstractionCalculationListVersions", OperationKind.Read, Idempotent = true)]
+        [Description(
+            "Lists the saved versions of one Abstraction Calculation in the caller's tenant, newest first and capped at "
+            + "the newest 200, one row per version with the Abstraction Calculation's settings as they stood when it was "
+            + "saved, the version number, who saved it and when. Use it to see what a Abstraction Calculation used to say "
+            + "or who changed it; the current Abstraction Calculation is read with its own Get. Returns an empty list when "
+            + "the Abstraction Calculation does not exist or is not in the caller's tenant. Fields the Abstraction Calculation page does not "
+            + "show, such as stored secrets, are left out.")]
+        [ServiceOperation("EntityAnalysisModelAbstractionCalculationListVersions", OperationKind.Read,
+            Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Abstraction Calculation whose versions are wanted, the Abstraction Calculation itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Abstraction Calculation whose versions are wanted, the Abstraction Calculation itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

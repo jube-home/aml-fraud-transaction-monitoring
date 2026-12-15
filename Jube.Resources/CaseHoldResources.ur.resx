@@ -81,13 +81,13 @@
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>ریلیز ہک نے 200 کے بجائے اسٹیٹس {0} کے ساتھ جواب دیا۔</value>
   </data>
-  <data name="NotificationDisabled" xml:space="preserve">
+    <data name="NotificationDisabled" xml:space="preserve">
     <value>اس پلیٹ فارم پر اطلاعات بند ہیں، اس لیے کچھ نہیں بھیجا گیا۔</value>
   </data>
-  <data name="NotificationNoDestination" xml:space="preserve">
+    <data name="NotificationNoDestination" xml:space="preserve">
     <value>منزل سے کوئی پتہ یا نمبر نہیں ملا، اس لیے کچھ نہیں بھیجا گیا۔</value>
   </data>
-  <data name="NotificationFailed" xml:space="preserve">
+    <data name="NotificationFailed" xml:space="preserve">
     <value>پیغام نہیں بھیجا جا سکا۔ فیصلہ برقرار ہے۔</value>
   </data>
 </root>

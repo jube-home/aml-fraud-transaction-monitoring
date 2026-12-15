@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { collapseEvents } from '../collapseEvents'
-import type { CaseEventEntry } from '../types'
+import {describe, expect, it} from 'vitest'
+import {collapseEvents} from '../collapseEvents'
+import type {CaseEventEntry} from '../types'
 
 function event(id: number, type: number, user = 'sam'): CaseEventEntry {
-  return { id, caseId: 1, caseEventTypeId: type, createdUser: user } as CaseEventEntry
+  return {id, caseId: 1, caseEventTypeId: type, createdUser: user} as CaseEventEntry
 }
 
 describe('collapseEvents', () => {
@@ -34,7 +34,7 @@ describe('collapseEvents', () => {
   })
 
   it('keeps rows that carry a change', () => {
-    const changed = { ...event(1, 9), before: 'a', after: 'b' }
+    const changed = {...event(1, 9), before: 'a', after: 'b'}
 
     expect(collapseEvents([changed, changed], true)).toHaveLength(2)
   })

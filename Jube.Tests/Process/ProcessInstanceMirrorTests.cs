@@ -94,9 +94,9 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             return await (from u in dbContext.UserRegistry
-                          join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
-                          where u.Name == user
-                          select r.Name).FirstAsync();
+                join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
+                where u.Name == user
+                select r.Name).FirstAsync();
         }
 
         private void AddTask(GovernedDecisionWorld world, string role, string? assignee, DateTimeOffset created)
@@ -139,7 +139,7 @@ namespace Jube.Test.Process
             foreach (var area in new[] { "ProcessTask", "ProcessInstance", "ProcessSearch" })
             {
                 bus.Of(area).Should().Contain(e => e.TenantRegistryId == world.Tenant && e.EntityId == world.CaseId
-                                                   && e.Kind == ServiceChangeKind.Updated,
+                        && e.Kind == ServiceChangeKind.Updated,
                     $"a task the engine created on case {world.CaseId} must reach open pages through {area}");
             }
 
@@ -224,7 +224,8 @@ namespace Jube.Test.Process
 
             var row = await ReadAsync(id);
 
-            row.DueDate.Should().Be(new DateTime(2026, 11, 16, 10, 0, 0), "an hour on Friday and an hour on Monday morning");
+            row.DueDate.Should().Be(new DateTime(2026, 11, 16, 10, 0, 0),
+                "an hour on Friday and an hour on Monday morning");
             row.Overdue.Should().BeTrue();
         }
 
@@ -314,7 +315,8 @@ namespace Jube.Test.Process
 
             engine.Activities.Add(new ActivityHistoryItem("start", "Start", "startEvent", false,
                 ended.AddMinutes(-10), ended.AddMinutes(-10), null, null));
-            engine.Activities.Add(new ActivityHistoryItem("end", "End", "noneEndEvent", false, ended, ended, null, null));
+            engine.Activities.Add(
+                new ActivityHistoryItem("end", "End", "noneEndEvent", false, ended, ended, null, null));
             engine.Variables["outcome"] = ProcessVariable.Text("approved");
             await SweepAsync();
 
@@ -340,8 +342,10 @@ namespace Jube.Test.Process
 
             engine.Activities.Add(new ActivityHistoryItem("start", "Start", "startEvent", false,
                 ended.AddMinutes(-10), ended.AddMinutes(-10), null, null));
-            engine.Activities.Add(new ActivityHistoryItem("end", "Reviewed", "noneEndEvent", false, ended, ended, null, null));
-            engine.Activities.Add(new ActivityHistoryItem("gateway", "Answered?", "exclusiveGateway", false, ended, ended, null, null));
+            engine.Activities.Add(new ActivityHistoryItem("end", "Reviewed", "noneEndEvent", false, ended, ended, null,
+                null));
+            engine.Activities.Add(new ActivityHistoryItem("gateway", "Answered?", "exclusiveGateway", false, ended,
+                ended, null, null));
             await SweepAsync();
 
             var row = await ReadAsync(id);
@@ -351,7 +355,8 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public async Task AnInstanceWhoseLastActivityWasCancelledEndsTerminatedWithNoOutcomeWhenTheVariableIsAbsentAsync()
+        public async Task
+            AnInstanceWhoseLastActivityWasCancelledEndsTerminatedWithNoOutcomeWhenTheVariableIsAbsentAsync()
         {
             var world = await SeedAsync();
             var id = await InsertAsync(world);

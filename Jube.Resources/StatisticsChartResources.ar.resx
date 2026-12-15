@@ -51,7 +51,7 @@
     <data name="Median" xml:space="preserve">
         <value>الوسيط</value>
     </data>
-  <data name="BoxPlotSubtitle" xml:space="preserve">
+    <data name="BoxPlotSubtitle" xml:space="preserve">
     <value>الأرباع والشعيرات والقيم الشاذة</value>
   </data>
 </root>

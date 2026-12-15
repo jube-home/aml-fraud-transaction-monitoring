@@ -21,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.CaseWorkflowChecklistItem
 {
-    [Description("Request to try a saved checklist item's show or validate SQL against a case, without ticking anything.")]
+    [Description(
+        "Request to try a saved checklist item's show or validate SQL against a case, without ticking anything.")]
     [MessagePackObject]
     public class CaseWorkflowChecklistItemTestDto
     {

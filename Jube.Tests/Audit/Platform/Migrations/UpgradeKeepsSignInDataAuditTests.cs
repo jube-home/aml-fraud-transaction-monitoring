@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Security;
@@ -40,23 +39,24 @@ namespace Jube.Test.Audit.Platform.Migrations
             var db = fixture.Database;
 
             (await db.ScalarAsync<int>(
-                $"select \"PasswordLocked\" from \"UserRegistry\" where \"Name\" = '{MasterUpgradeFixture.UserName}'")).Should().Be(0);
+                    $"select \"PasswordLocked\" from \"UserRegistry\" where \"Name\" = '{MasterUpgradeFixture.UserName}'"))
+                .Should().Be(0);
 
             (await db.ScalarAsync<int>($"""
-                select count(*) from "RoleRegistryPermission" p
-                join "RoleRegistry" r on r."Id" = p."RoleRegistryId"
-                join "UserRegistry" u on u."RoleRegistryGuid" = r."Guid"
-                where u."Name" = '{MasterUpgradeFixture.UserName}' and coalesce(p."Deleted", 0) = 0
-                """)).Should().Be(2);
+                                        select count(*) from "RoleRegistryPermission" p
+                                        join "RoleRegistry" r on r."Id" = p."RoleRegistryId"
+                                        join "UserRegistry" u on u."RoleRegistryGuid" = r."Guid"
+                                        where u."Name" = '{MasterUpgradeFixture.UserName}' and coalesce(p."Deleted", 0) = 0
+                                        """)).Should().Be(2);
         }
 
         [Fact]
         public async Task TheApiKeyRowIsLiveWithTheSameHashAsync()
         {
             (await fixture.Database.ScalarAsync<int>($"""
-                select count(*) from "UserRegistryApiKey"
-                where "ApiKey" = '{MasterUpgradeFixture.ApiKeyHash}' and coalesce("Deleted", 0) = 0
-                """)).Should().Be(1);
+                                                      select count(*) from "UserRegistryApiKey"
+                                                      where "ApiKey" = '{MasterUpgradeFixture.ApiKeyHash}' and coalesce("Deleted", 0) = 0
+                                                      """)).Should().Be(1);
         }
     }
 }

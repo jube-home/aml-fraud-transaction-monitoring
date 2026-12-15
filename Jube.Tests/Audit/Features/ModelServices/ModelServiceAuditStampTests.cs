@@ -32,8 +32,9 @@ namespace Jube.Test.Audit.Features.ModelServices
 
         [Theory]
         [MemberData(nameof(ModelServiceRows.Labels), MemberType = typeof(ModelServiceRows))]
-        public async Task TheUpdatingUserAndTimeAreStampedWhateverTheClientSendsAndTheSupersededRowKeepsTheOriginalAsync(
-            string label)
+        public async Task
+            TheUpdatingUserAndTimeAreStampedWhateverTheClientSendsAndTheSupersededRowKeepsTheOriginalAsync(
+                string label)
         {
             await using var dbContext = fx.GetDbContext();
             var author = fx.Seed.UserWithPermission;
@@ -52,7 +53,8 @@ namespace Jube.Test.Audit.Features.ModelServices
             var updated = await editorService.UpdateAsync(saved);
 
             ((string)updated.CreatedUser).Should().Be(editor);
-            ((DateTimeOffset)updated.CreatedDate).UtcDateTime.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+            ((DateTimeOffset)updated.CreatedDate).UtcDateTime.Should()
+                .BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
             (await ModelServiceHarness.TableStringAsync(dbContext, row, (int)updated.Id, "CreatedUser"))
                 .Should().Be(editor);
 

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
 import AskJoobyAnalyticsInstances from '../AskJoobyAnalyticsInstances.vue'
 
 vi.mock('../../components/DataGrid.vue', async () => ({
@@ -21,7 +21,7 @@ vi.mock('../../components/DataGrid.vue', async () => ({
   ),
 }))
 
-vi.mock('../AskJoobyAnalyticsModels.vue', () => ({ default: { render: () => null } }))
+vi.mock('../AskJoobyAnalyticsModels.vue', () => ({default: {render: () => null}}))
 
 let harness: Harness | undefined
 let stub: ReturnType<typeof stubApi> | undefined
@@ -85,22 +85,22 @@ async function mount(): Promise<Harness> {
     [
       'GET',
       /\/api\/AskJoobyAnalyticsInstance/,
-      () => ({ status: 200, body: [instance(3), instance(4)] }),
+      () => ({status: 200, body: [instance(3), instance(4)]}),
     ],
     [
       'GET',
       /\/api\/EntityAnalysisModel/,
-      () => ({ status: 200, body: [{ id: 7, name: 'Payments' }] }),
+      () => ({status: 200, body: [{id: 7, name: 'Payments'}]}),
     ],
     [
       'POST',
       /\/api\/EntityApproval\/ValueStatus$/,
-      () => ({ status: 200, body: [status(3), status(4)] }),
+      () => ({status: 200, body: [status(3), status(4)]}),
     ],
     [
       'POST',
       /\/api\/AskJoobyAnalyticsInstance\/\d+\/(Retract|Resubmit)$/,
-      () => ({ status: 200, body: {} }),
+      () => ({status: 200, body: {}}),
     ],
   ])
 

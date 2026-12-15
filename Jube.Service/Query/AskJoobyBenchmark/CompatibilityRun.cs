@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.AskJooby.Reasoning.Models;
 using Jube.BackgroundJobs;
 using Jube.BackgroundJobs.PlatformHold;
@@ -129,7 +128,8 @@ namespace Jube.Service.Query.AskJoobyBenchmark
                 }
             }
 
-            return new BenchmarkRunOutcome(AskJoobyBenchmarkStatus.Succeeded, AskJoobyBenchmarkStopCause.Completed, null);
+            return new BenchmarkRunOutcome(AskJoobyBenchmarkStatus.Succeeded, AskJoobyBenchmarkStopCause.Completed,
+                null);
         }
     }
 }

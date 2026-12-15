@@ -51,7 +51,8 @@ namespace Jube.Dto.Repository.CaseWorkflowAction
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Case Workflow Action is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Case Workflow Action is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(2)]
         public string? Description { get; set; }
@@ -116,7 +117,8 @@ namespace Jube.Dto.Repository.CaseWorkflowAction
         public string? NotificationSubject { get; set; }
 
         [Description("Notification body. Supports token substitution from the filed Case Note and its Case.")]
-        [FormField(Group = "Notification", Order = 50, Widget = "textarea", Placeholder = "Please review the case for [@Payload.AccountId@].")]
+        [FormField(Group = "Notification", Order = 50, Widget = "textarea",
+            Placeholder = "Please review the case for [@Payload.AccountId@].")]
         [VisibleWhen(nameof(EnableNotification), true)]
         [Key(12)]
         public string? NotificationBody { get; set; }

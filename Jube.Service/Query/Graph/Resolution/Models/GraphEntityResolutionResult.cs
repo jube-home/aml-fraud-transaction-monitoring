@@ -13,6 +13,10 @@
 
 namespace Jube.Service.Query.Graph.Resolution.Models
 {
-    public sealed record GraphEntityResolutionResult(int Tenants, int HardCandidates, int FuzzyCandidates,
-        int AutoConfirmed, int ResolvedNodes);
+    public sealed record GraphEntityResolutionResult(
+        int Tenants,
+        int HardCandidates,
+        int FuzzyCandidates,
+        int AutoConfirmed,
+        int ResolvedNodes);
 }

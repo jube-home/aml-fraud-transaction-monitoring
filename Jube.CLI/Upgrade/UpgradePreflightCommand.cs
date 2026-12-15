@@ -38,7 +38,8 @@ namespace Jube.CLI.Upgrade
 
             if (string.IsNullOrWhiteSpace(connectionString))
             {
-                await output.WriteLineAsync("Upgrade preflight: No database connection string passed in arguments (-cs).");
+                await output.WriteLineAsync(
+                    "Upgrade preflight: No database connection string passed in arguments (-cs).");
 
                 return 2;
             }

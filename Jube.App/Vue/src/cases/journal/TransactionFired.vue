@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
 import PanelCard from '../../components/PanelCard.vue'
 import ServerChart from '../../components/ServerChart.vue'
-import { useFormat } from '../../composables/useFormat'
-import { useUiStore } from '../../stores/ui'
-import { bandKey } from './activations'
+import {useFormat} from '../../composables/useFormat'
+import {useUiStore} from '../../stores/ui'
+import {bandKey} from './activations'
 import AdaptationPanel from './AdaptationPanel.vue'
 import {
   journalApi,
@@ -45,8 +45,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ facts: [] }>()
 
-const { t } = useI18n()
-const { fixed, number, percent } = useFormat()
+const {t} = useI18n()
+const {fixed, number, percent} = useFormat()
 const ui = useUiStore()
 const dark = computed(() => ui.resolvedTheme === 'jube-dark')
 
@@ -158,11 +158,11 @@ function groupText(groupId: number): string {
             <div class="flex flex-wrap items-center gap-2">
               <h4 dir="auto" class="text-sm heading-title">{{ rule.name }}</h4>
               <span v-if="rule.forced" class="badge badge-warning badge-sm">{{
-                t('journal.rule.forced')
-              }}</span>
+                  t('journal.rule.forced')
+                }}</span>
               <span v-if="rule.shadow" class="badge badge-ghost badge-sm">{{
-                t('journal.rule.shadow')
-              }}</span>
+                  t('journal.rule.shadow')
+                }}</span>
             </div>
             <dl v-if="rule.path.length > 0" key="path" class="flex flex-col gap-1 text-sm">
               <div
@@ -181,7 +181,7 @@ function groupText(groupId: number): string {
               {{ t('journal.activations.noPath') }}
             </p>
             <p v-if="rule.hiddenPath > 0" key="hidden" class="text-xs text-base-content/70">
-              {{ t('journal.activations.hidden', { n: number(rule.hiddenPath) }) }}
+              {{ t('journal.activations.hidden', {n: number(rule.hiddenPath)}) }}
             </p>
           </article>
         </PanelCard>
@@ -206,8 +206,8 @@ function groupText(groupId: number): string {
             />
             <p class="flex flex-wrap items-center gap-2 text-xs text-base-content/70">
               <span v-if="bandText(model)" class="badge badge-sm" :class="bandClass(model)">{{
-                bandText(model)
-              }}</span>
+                  bandText(model)
+                }}</span>
               <span v-if="model.observedRate !== null && model.bandSample !== null">
                 {{
                   t('journal.activations.observed', {

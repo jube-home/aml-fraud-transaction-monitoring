@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.IO;
 using FluentAssertions;
@@ -42,7 +41,8 @@ namespace Jube.Test.Audit.Platform.Startup
             var at = configure.IndexOf(marker, StringComparison.Ordinal);
 
             at.Should().BeGreaterThan(0);
-            configure[Math.Max(0, at - 330)..at].Should().Contain("UseWhen(").And.Contain("!httpContext.Request.Path.StartsWithSegments(\"/api/invoke\"");
+            configure[Math.Max(0, at - 330)..at].Should().Contain("UseWhen(").And
+                .Contain("!httpContext.Request.Path.StartsWithSegments(\"/api/invoke\"");
         }
 
         [Theory]

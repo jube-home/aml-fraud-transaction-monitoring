@@ -20,11 +20,15 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Audit history for CaseWorkflow. On update the superseded CaseWorkflow row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. CaseWorkflowId points back at the live row. See CaseWorkflow for what the columns mean.")]
+    [TableComment(
+        "Audit history for CaseWorkflow. On update the superseded CaseWorkflow row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. CaseWorkflowId points back at the live row. See CaseWorkflow for what the columns mean.")]
     [PrimaryKeyConstraint("PK_CaseWorkflowVersion")]
-    [ForeignKeyConstraint("FK_CaseWorkflowVersion_CaseWorkflowId_CaseWorkflow_Id", ["CaseWorkflowId"], "CaseWorkflow", ["Id"])]
-    [ForeignKeyConstraint("FK_CaseWorkflowVersion_EntityAnalysisModelId_EntityAnalysisMode", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
-    [ForeignKeyConstraint("FK_CaseWorkflowVersion_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_CaseWorkflowVersion_CaseWorkflowId_CaseWorkflow_Id", ["CaseWorkflowId"], "CaseWorkflow",
+        ["Id"])]
+    [ForeignKeyConstraint("FK_CaseWorkflowVersion_EntityAnalysisModelId_EntityAnalysisMode", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("FK_CaseWorkflowVersion_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
     [TableIndex("IX_CaseWorkflowVersion_CaseWorkflowId", ["CaseWorkflowId"])]
     public class CaseWorkflowVersion
     {
@@ -58,21 +62,24 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Carried from the baseline schema and dead: no code path reads or writes it. The statuses a workflow offers are rows in CaseWorkflowStatus, keyed by CaseWorkflowId, and a case holds its own status as Case.CaseWorkflowStatusId.")]
+        [ColumnComment(
+            "Carried from the baseline schema and dead: no code path reads or writes it. The statuses a workflow offers are rows in CaseWorkflowStatus, keyed by CaseWorkflowId, and a case holds its own status as Case.CaseWorkflowStatusId.")]
         [Key(4)]
         public int? CaseStatusId { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(5)]
         public byte? Active { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(6)]
         public byte? Locked { get; set; }
 
@@ -103,7 +110,8 @@ namespace Jube.Data.Poco
         [Column(Order = 14)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(11)]
         public byte? Deleted { get; set; }
 
@@ -154,7 +162,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("3")]
-        [ColumnComment("Version history copy of CaseWorkflow.TypologySeverityId. 1 Minimal, 2 Low, 3 Moderate, 4 High, 5 Severe.")]
+        [ColumnComment(
+            "Version history copy of CaseWorkflow.TypologySeverityId. 1 Minimal, 2 Low, 3 Moderate, 4 High, 5 Severe.")]
         [Key(19)]
         public byte TypologySeverityId { get; set; }
 
@@ -273,7 +282,8 @@ namespace Jube.Data.Poco
         [Column(Order = 39)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Case Workflow carried at the moment this superseded version was copied out of the live row in CaseWorkflow.")]
+        [ColumnComment(
+            "The Description the Case Workflow carried at the moment this superseded version was copied out of the live row in CaseWorkflow.")]
         [Key(36)]
         public string Description { get; set; }
 

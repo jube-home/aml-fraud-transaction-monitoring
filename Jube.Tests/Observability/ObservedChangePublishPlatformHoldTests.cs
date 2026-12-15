@@ -51,7 +51,8 @@ namespace Jube.Test.Observability
         public void AChangePublishWhileHeldIsSkippedAndNeverReachesTheBus()
         {
             var bus = new RecordingServiceChangeBus();
-            var job = new BackgroundJobRegistry().Register("ZzHeldPublish" + Guid.NewGuid().ToString("N"), oneShot: true);
+            var job = new BackgroundJobRegistry().Register("ZzHeldPublish" + Guid.NewGuid().ToString("N"),
+                oneShot: true);
 
             PlatformHoldGate.Set(true);
 

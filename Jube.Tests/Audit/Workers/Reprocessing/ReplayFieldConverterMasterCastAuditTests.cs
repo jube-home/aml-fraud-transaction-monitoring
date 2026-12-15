@@ -27,7 +27,8 @@ namespace Jube.Test.Audit.Workers.Reprocessing
     {
         private static JToken Token(string json)
         {
-            return JToken.Load(new JsonTextReader(new StringReader(json)) { DateParseHandling = DateParseHandling.None });
+            return JToken.Load(
+                new JsonTextReader(new StringReader(json)) { DateParseHandling = DateParseHandling.None });
         }
 
         private static InternalValue Convert(string json, int dataTypeId)

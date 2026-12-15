@@ -273,11 +273,13 @@ namespace Jube.Data.Repository
 
         public Task<CaseWorkflow> GetByGuidAllTenantsAsync(Guid guid, CancellationToken token = default)
         {
-            return dbContext.CaseWorkflow.FirstOrDefaultAsync(w => w.Guid == guid && (w.Deleted == null || w.Deleted == 0),
+            return dbContext.CaseWorkflow.FirstOrDefaultAsync(
+                w => w.Guid == guid && (w.Deleted == null || w.Deleted == 0),
                 token);
         }
 
-        public Task<List<CaseWorkflow>> GetByEntityAnalysisModelIdsAsync(IReadOnlyCollection<int> entityAnalysisModelIds,
+        public Task<List<CaseWorkflow>> GetByEntityAnalysisModelIdsAsync(
+            IReadOnlyCollection<int> entityAnalysisModelIds,
             CancellationToken token = default)
         {
             return dbContext.CaseWorkflow

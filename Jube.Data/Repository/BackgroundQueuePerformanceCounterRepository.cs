@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -33,7 +32,8 @@ namespace Jube.Data.Repository
             return dbContext.BulkCopyAsync(models, token);
         }
 
-        public async Task<IEnumerable<BackgroundQueuePerformanceCounter>> GetLastAsync(int take, DateTime? from, DateTime? to,
+        public async Task<IEnumerable<BackgroundQueuePerformanceCounter>> GetLastAsync(int take, DateTime? from,
+            DateTime? to,
             string search, double? samplePercentage, string sortField, string sortDirection,
             CancellationToken token = default)
         {
@@ -69,7 +69,8 @@ namespace Jube.Data.Repository
 
             var dropped = entries.Select(s => (double)s.Dropped.GetValueOrDefault()).ToArray();
 
-            var oldestMilliseconds = entries.Where(s => s.OldestMilliseconds.HasValue).Select(s => (double)s.OldestMilliseconds!.Value).ToArray();
+            var oldestMilliseconds = entries.Where(s => s.OldestMilliseconds.HasValue)
+                .Select(s => (double)s.OldestMilliseconds!.Value).ToArray();
 
             return SummaryStatistics.Build(new Dictionary<string, double[]>
             {
@@ -82,7 +83,8 @@ namespace Jube.Data.Repository
             });
         }
 
-        private IQueryable<BackgroundQueuePerformanceCounter> BuildFilteredQuery(DateTime? from, DateTime? to, string search,
+        private IQueryable<BackgroundQueuePerformanceCounter> BuildFilteredQuery(DateTime? from, DateTime? to,
+            string search,
             double? samplePercentage)
         {
             var query = dbContext.BackgroundQueuePerformanceCounter.AsQueryable();
@@ -112,7 +114,8 @@ namespace Jube.Data.Repository
             return query;
         }
 
-        private static IOrderedQueryable<BackgroundQueuePerformanceCounter> ApplySort(IQueryable<BackgroundQueuePerformanceCounter> query,
+        private static IOrderedQueryable<BackgroundQueuePerformanceCounter> ApplySort(
+            IQueryable<BackgroundQueuePerformanceCounter> query,
             string sortField, string sortDirection)
         {
             var descending = DynamicOrdering.IsDescending(sortDirection);

@@ -46,7 +46,8 @@ namespace Jube.Schema.Diagrams
 
             var parts = arguments.Match(text);
             var args = parts.Success
-                ? parts.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                ? parts.Groups[1].Value
+                    .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
                 : [];
 
             var words = string.Join(" ", arguments.Replace(text, " ")

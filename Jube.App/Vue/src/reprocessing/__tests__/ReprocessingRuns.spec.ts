@@ -10,27 +10,27 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { ref } from 'vue'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { QueryClient } from '@tanstack/vue-query'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
-import { queryKeys } from '../../api/queryKeys'
-import { changedFieldsKey } from '../../formModel/changedKey'
-import { notePlatformHold } from '../../platformHold/platformHoldState'
-import { useConfirmStore } from '../../stores/confirm'
+import {ref} from 'vue'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {QueryClient} from '@tanstack/vue-query'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import {queryKeys} from '../../api/queryKeys'
+import {changedFieldsKey} from '../../formModel/changedKey'
+import {notePlatformHold} from '../../platformHold/platformHoldState'
+import {useConfirmStore} from '../../stores/confirm'
 import ReprocessingRuns from '../ReprocessingRuns.vue'
-import type { ReprocessingRun } from '../types'
+import type {ReprocessingRun} from '../types'
 
 vi.mock('../ReprocessingRunsGrid.vue', async () => {
-  const { defineComponent, h } = await import('vue')
+  const {defineComponent, h} = await import('vue')
 
-  return { default: defineComponent({ setup: () => () => h('div') }) }
+  return {default: defineComponent({setup: () => () => h('div')})}
 })
 
 let harness: Harness | undefined
 let api: ReturnType<typeof stubApi> | undefined
 
-const props = { ruleId: 7, name: 'High value', active: true, sample: 100, value: 3, interval: 'd' }
+const props = {ruleId: 7, name: 'High value', active: true, sample: 100, value: 3, interval: 'd'}
 
 beforeEach(() => notePlatformHold(false))
 
@@ -55,13 +55,13 @@ async function mount(options: Options = {}): Promise<Harness> {
     [
       'GET',
       /ByEntityAnalysisModelReprocessingId\/7$/,
-      () => ({ status: 200, body: options.runs ?? [] }),
+      () => ({status: 200, body: options.runs ?? []}),
     ],
-    ['POST', /ByExistingUpdateUncompleted$/, () => options.post ?? { status: 200, body: {} }],
+    ['POST', /ByExistingUpdateUncompleted$/, () => options.post ?? {status: 200, body: {}}],
   ])
 
   const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
+    defaultOptions: {queries: {retry: false, staleTime: 60_000}},
   })
   client.setQueryData(queryKeys.me(), {
     userName: 'ada',
@@ -71,9 +71,9 @@ async function mount(options: Options = {}): Promise<Harness> {
 
   harness = await mountWith(
     ReprocessingRuns,
-    { ...props, active: options.active ?? true },
+    {...props, active: options.active ?? true},
     [],
-    [{ install: (app) => app.provide(changedFieldsKey, ref(options.changed ?? [])) }],
+    [{install: (app) => app.provide(changedFieldsKey, ref(options.changed ?? []))}],
     client,
   )
 
@@ -100,12 +100,12 @@ describe('ReprocessingRuns', () => {
   })
 
   it.each([
-    ['without permission', { permissions: [26] }, 'You do not have permission to start a run.'],
-    ['on an inactive filter', { active: false }, 'The filter is not active.'],
-    ['with unsaved changes', { changed: ['name'] }, 'Save the changes to the filter first.'],
+    ['without permission', {permissions: [26]}, 'You do not have permission to start a run.'],
+    ['on an inactive filter', {active: false}, 'The filter is not active.'],
+    ['with unsaved changes', {changed: ['name']}, 'Save the changes to the filter first.'],
     [
       'while a run is unfinished',
-      { runs: [{ id: 1, statusId: 0 }] },
+      {runs: [{id: 1, statusId: 0}]},
       'A run of this filter has not finished.',
     ],
   ])('is disabled %s and says why', async (_, options, reason) => {
@@ -120,7 +120,7 @@ describe('ReprocessingRuns', () => {
 
     await press(true)
 
-    expect(posts().map((call) => call.body)).toEqual([{ entityAnalysisModelReprocessingRuleId: 7 }])
+    expect(posts().map((call) => call.body)).toEqual([{entityAnalysisModelReprocessingRuleId: 7}])
   })
 
   it('posts nothing when the confirmation is declined', async () => {
@@ -133,7 +133,7 @@ describe('ReprocessingRuns', () => {
 
   it('shows the message of a refusal', async () => {
     await mount({
-      post: { status: 409, body: { code: 'Conflict', message: 'Another rule runs.' } },
+      post: {status: 409, body: {code: 'Conflict', message: 'Another rule runs.'}},
     })
 
     await press(true)

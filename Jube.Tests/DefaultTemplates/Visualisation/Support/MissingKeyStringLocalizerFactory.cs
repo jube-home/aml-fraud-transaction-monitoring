@@ -15,7 +15,8 @@ using Microsoft.Extensions.Localization;
 
 namespace Jube.Test.DefaultTemplates.Visualisation.Support
 {
-    internal sealed class MissingKeyStringLocalizerFactory(IStringLocalizerFactory inner, string missing) : IStringLocalizerFactory
+    internal sealed class MissingKeyStringLocalizerFactory(IStringLocalizerFactory inner, string missing)
+        : IStringLocalizerFactory
     {
         public IStringLocalizer Create(System.Type resourceSource)
         {

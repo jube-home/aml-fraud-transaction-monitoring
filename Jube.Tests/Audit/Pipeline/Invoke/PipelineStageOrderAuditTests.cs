@@ -79,16 +79,17 @@ namespace Jube.Test.Audit.Pipeline.Invoke
             }));
 
             var model = AuditPipelineModel.Create((_, _, _, _, _) => gatewayMatches, TestLog.NoOp, out _);
-            model.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Trace", attributes + """
+            model.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Trace",
+                attributes + """
 
-                    public Task<bool> Run(Context context, InlineScriptEvent e)
-                    {
-                        var seen = (System.Collections.Concurrent.ConcurrentQueue<string>)context.Bag.GetOrAdd("Seen", _ => new System.Collections.Concurrent.ConcurrentQueue<string>());
-                        seen.Enqueue($"{e.Stage}.{e.Phase}");
+                                 public Task<bool> Run(Context context, InlineScriptEvent e)
+                                 {
+                                     var seen = (System.Collections.Concurrent.ConcurrentQueue<string>)context.Bag.GetOrAdd("Seen", _ => new System.Collections.Concurrent.ConcurrentQueue<string>());
+                                     seen.Enqueue($"{e.Stage}.{e.Phase}");
 
-                        return Task.FromResult(false);
-                    }
-                """));
+                                     return Task.FromResult(false);
+                                 }
+                             """));
             AuditPipelineModel.Publish(model);
 
             return model;
@@ -127,7 +128,7 @@ namespace Jube.Test.Audit.Pipeline.Invoke
 
             var model = Model(true);
             var context = new EntityAnalysisModelDictionaryNoBoxingExtractor(model,
-                model.Dependencies.ActiveEntityAnalysisModels, model.Services.JubeEnvironment, model.Services.Log)
+                    model.Dependencies.ActiveEntityAnalysisModels, model.Services.JubeEnvironment, model.Services.Log)
                 .CreateContext(row, 7);
 
             await PipelineInvoke.InvokeAsync(context);

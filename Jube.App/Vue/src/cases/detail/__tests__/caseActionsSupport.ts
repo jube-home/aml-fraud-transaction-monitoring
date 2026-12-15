@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { createMemoryHistory, createRouter, type Router } from 'vue-router'
+import {createMemoryHistory, createRouter, type Router} from 'vue-router'
 import {
   mountWith,
   stubApi,
@@ -20,7 +20,7 @@ import {
   type StubRoute,
 } from '../../checklist/__tests__/support'
 import CaseActionsHarness from './CaseActionsHarness.vue'
-import type { CaseDetail } from '../types'
+import type {CaseDetail} from '../types'
 
 export const record = {
   id: 9041,
@@ -45,20 +45,20 @@ export async function mountActions(
 ): Promise<{ harness: Harness; stub: ReturnType<typeof stubApi>; router: Router }> {
   const stub = stubApi([
     ...(options.routes ?? []),
-    ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({ status: 200, body: view([]) })],
+    ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({status: 200, body: view([])})],
     [
       'GET',
       /^\/api\/Me$/,
       () => ({
         status: 200,
-        body: { userName: 'alex', permissions: options.permissions ?? [], landlord: false },
+        body: {userName: 'alex', permissions: options.permissions ?? [], landlord: false},
       }),
     ],
   ])
 
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', component: { template: '<div></div>' } }],
+    routes: [{path: '/', component: {template: '<div></div>'}}],
   })
 
   await router.push(options.url ?? '/')
@@ -67,7 +67,7 @@ export async function mountActions(
   const harness = await mountWith(
     CaseActionsHarness,
     {
-      detail: { ...record, ...options.detail } as unknown as CaseDetail,
+      detail: {...record, ...options.detail} as unknown as CaseDetail,
       row: null,
       userName: 'alex',
       ...props,
@@ -76,5 +76,5 @@ export async function mountActions(
     [router],
   )
 
-  return { harness, stub, router }
+  return {harness, stub, router}
 }

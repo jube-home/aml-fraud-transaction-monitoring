@@ -19,5 +19,7 @@
 namespace Jube.Service.Process.Tools.Models
 {
     public sealed record ProcessToolClassificationEntry(
-        string Name, ProcessToolClassification Classification, string? Reason);
+        string Name,
+        ProcessToolClassification Classification,
+        string? Reason);
 }

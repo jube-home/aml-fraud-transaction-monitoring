@@ -23,12 +23,12 @@ namespace Jube.Data.Query.GetGraphHubCandidatesQuery
     public class GetGraphHubCandidatesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT e."GraphRegistryEdgeGuid" AS "Definition", e."ToNodeId", COUNT(DISTINCT e."FromNodeId")::integer AS "DistinctFrom"
-            FROM "GraphEdge" e
-            WHERE e."TenantRegistryId" = @tenant AND e."Restricted" = 0
-            GROUP BY e."GraphRegistryEdgeGuid", e."ToNodeId"
-            HAVING COUNT(DISTINCT e."FromNodeId") >= @minimum
-            """;
+                                   SELECT e."GraphRegistryEdgeGuid" AS "Definition", e."ToNodeId", COUNT(DISTINCT e."FromNodeId")::integer AS "DistinctFrom"
+                                   FROM "GraphEdge" e
+                                   WHERE e."TenantRegistryId" = @tenant AND e."Restricted" = 0
+                                   GROUP BY e."GraphRegistryEdgeGuid", e."ToNodeId"
+                                   HAVING COUNT(DISTINCT e."FromNodeId") >= @minimum
+                                   """;
 
         public Task<List<GetGraphHubCandidatesQueryDto>> ExecuteAsync(int tenantRegistryId, int minimum,
             CancellationToken token = default)

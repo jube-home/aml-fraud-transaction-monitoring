@@ -34,8 +34,8 @@ namespace Jube.Test.Audit.Workers.Archiver
             await Probe.EventuallyAsync(async () => await Probe.ArchivedAsync(guids) == 1,
                 "a lone transaction is archived without further traffic");
             await Probe.EventuallyAsync(async () => await Probe.ScalarAsync(
-                    "SELECT count(*) FROM \"ArchiveKey\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value)",
-                    guids.ToArray()) > 0, "its archive keys are written with it");
+                "SELECT count(*) FROM \"ArchiveKey\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value)",
+                guids.ToArray()) > 0, "its archive keys are written with it");
             (await Probe.DeadLettersAsync(scaffold.ModelGuid)).Should().Be(0);
         }
     }

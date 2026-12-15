@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, toRef, useTemplateRef, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { LayoutDashboard, Maximize, Printer } from 'lucide-vue-next'
-import { hasPermission, meQueryOptions } from '../auth/me'
-import { ApiError } from '../api/useApi'
-import { queryKeys } from '../api/queryKeys'
+import {computed, ref, toRef, useTemplateRef, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {LayoutDashboard, Maximize, Printer} from 'lucide-vue-next'
+import {hasPermission, meQueryOptions} from '../auth/me'
+import {ApiError} from '../api/useApi'
+import {queryKeys} from '../api/queryKeys'
 import BeatActions from '../components/BeatActions.vue'
 import DashboardCanvas from './DashboardCanvas.vue'
 import DashboardGrid from './DashboardGrid.vue'
 import VisualisationParameters from './VisualisationParameters.vue'
-import { dashboardApi } from './api'
-import { auditParameters } from './parameters'
-import { useBeatContext } from '../story/beatContext'
-import { cardParameters, initialValues, missingRequired, orderedTiles } from './state'
-import { namedValues, sameValues, type EditTarget } from './url'
-import type { CardParameter } from '../datasource/types'
-import type { ParameterValues, ViewMode } from './types'
+import {dashboardApi} from './api'
+import {auditParameters} from './parameters'
+import {useBeatContext} from '../story/beatContext'
+import {cardParameters, initialValues, missingRequired, orderedTiles} from './state'
+import {namedValues, sameValues, type EditTarget} from './url'
+import type {CardParameter} from '../datasource/types'
+import type {ParameterValues, ViewMode} from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -52,7 +52,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{ run: [values: Record<string, string>]; edit: [target: EditTarget] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const registryQuery = useQuery({
   queryKey: computed(() => queryKeys.visualisationRegistry(props.guid)),
@@ -88,13 +88,14 @@ function present(): void {
 function print(): void {
   window.print()
 }
+
 const arrange = useBeatContext<{ editing: boolean; view: ViewMode }>('arrange', () => ({
   editing: false,
   view: 'edit',
 }))
 const editing = toRef(arrange, 'editing')
 const view = toRef(arrange, 'view')
-const viewWidths = { edit: '100%', desktop: '100%', tablet: '48rem', phone: '24rem' } as const
+const viewWidths = {edit: '100%', desktop: '100%', tablet: '48rem', phone: '24rem'} as const
 const editingParameters = computed(
   () => applied.value ?? cardParameters(definitions.value, values.value),
 )
@@ -107,6 +108,7 @@ function finishEditing(): void {
   editing.value = false
   view.value = 'edit'
 }
+
 const canEdit = computed(
   () => props.editable && hasPermission(me.data.value, 33) && registry.value?.locked !== true,
 )
@@ -172,7 +174,7 @@ watch(
       run(false)
     }
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 watch(
@@ -208,10 +210,10 @@ watch(
 )
 
 function change(id: number, value: string): void {
-  values.value = { ...values.value, [id]: value }
+  values.value = {...values.value, [id]: value}
 }
 
-defineExpose({ run: submit })
+defineExpose({run: submit})
 </script>
 
 <template>
@@ -268,7 +270,7 @@ defineExpose({ run: submit })
             data-testid="dashboard-present"
             @click="present"
           >
-            <Maximize class="size-4" aria-hidden="true" />
+            <Maximize class="size-4" aria-hidden="true"/>
             {{ t('visualisation.present') }}
           </button>
           <button
@@ -278,7 +280,7 @@ defineExpose({ run: submit })
             data-testid="dashboard-print"
             @click="print"
           >
-            <Printer class="size-4" aria-hidden="true" />
+            <Printer class="size-4" aria-hidden="true"/>
             {{ t('visualisation.print') }}
           </button>
           <button
@@ -288,7 +290,7 @@ defineExpose({ run: submit })
             data-testid="dashboard-edit"
             @click="startEditing"
           >
-            <LayoutDashboard class="size-4" aria-hidden="true" />
+            <LayoutDashboard class="size-4" aria-hidden="true"/>
             {{ t('visualisation.edit.start') }}
           </button>
         </BeatActions>

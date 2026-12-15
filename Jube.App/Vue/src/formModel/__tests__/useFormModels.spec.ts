@@ -10,26 +10,26 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { QueryClient, VueQueryPlugin, focusManager } from '@tanstack/vue-query'
-import { apiLanguage } from '../../api/language'
-import { ApiError } from '../../api/useApi'
-import { runInApp, type HostedSetup } from '../../test-support/runInApp'
-import type { FormModel } from '../types'
-import { useFormModel, useFormModels } from '../useFormModels'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {QueryClient, VueQueryPlugin, focusManager} from '@tanstack/vue-query'
+import {apiLanguage} from '../../api/language'
+import {ApiError} from '../../api/useApi'
+import {runInApp, type HostedSetup} from '../../test-support/runInApp'
+import type {FormModel} from '../types'
+import {useFormModel, useFormModels} from '../useFormModels'
 
 const models = vi.hoisted(() => vi.fn())
 
-vi.mock('../api', () => ({ formModelApi: { models } }))
+vi.mock('../api', () => ({formModelApi: {models}}))
 
 function formModel(area: string, patch: Partial<FormModel> = {}): FormModel {
-  return { area, approval: null, roles: null, values: null, ...patch } as FormModel
+  return {area, approval: null, roles: null, values: null, ...patch} as FormModel
 }
 
 const hosted: HostedSetup<unknown>[] = []
 
 function mount<T>(client: QueryClient, setup: () => T): HostedSetup<T> {
-  const app = runInApp(setup, [[VueQueryPlugin, { queryClient: client }]])
+  const app = runInApp(setup, [[VueQueryPlugin, {queryClient: client}]])
 
   hosted.push(app)
 
@@ -63,8 +63,8 @@ describe('useFormModels', () => {
 
   it('narrows the models to those that carry approval', async () => {
     models.mockResolvedValue([
-      formModel('A', { approval: {} as FormModel['approval'] }),
-      formModel('B', { roles: {} as FormModel['roles'] }),
+      formModel('A', {approval: {} as FormModel['approval']}),
+      formModel('B', {roles: {} as FormModel['roles']}),
       formModel('C'),
     ])
 

@@ -33,7 +33,8 @@ namespace Jube.Rag.Building
 
             if (file is null || file.FormatVersion != FormatVersion || string.IsNullOrEmpty(file.SourceFile))
             {
-                throw new InvalidDataException("A corpus file has no header or a format version this build cannot read.");
+                throw new InvalidDataException(
+                    "A corpus file has no header or a format version this build cannot read.");
             }
 
             return file.Rows.Any(row => string.IsNullOrEmpty(row.Hash))

@@ -51,7 +51,7 @@
     <data name="Median" xml:space="preserve">
         <value>Median</value>
     </data>
-  <data name="BoxPlotSubtitle" xml:space="preserve">
+    <data name="BoxPlotSubtitle" xml:space="preserve">
     <value>Kuartil, whisker, dan pencilan</value>
   </data>
 </root>

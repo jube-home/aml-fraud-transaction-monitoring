@@ -38,6 +38,7 @@ namespace Jube.Service.Query.CaseSimilarity
 
         private readonly Func<string, string, string>? hash =
             CaseSimilarityHash.KeyOf(dynamicEnvironment) is { } secret ? CaseSimilarityHash.For(secret) : null;
+
         private readonly SimilaritySettings similarity = new();
 
         public static bool IsOpen(byte? closedStatusId) => closedStatusId is null or 0 or 1;
@@ -88,7 +89,8 @@ namespace Jube.Service.Query.CaseSimilarity
                     failed++;
                     log.Error($"CaseSimilarityJob: rebuilding case {row.CaseId} failed.", ex);
 
-                    await new CaseRepository(dbContext).UpdateSimilarityCheckedDateAsync(row.CaseId, DateTime.UtcNow, token)
+                    await new CaseRepository(dbContext)
+                        .UpdateSimilarityCheckedDateAsync(row.CaseId, DateTime.UtcNow, token)
                         .ConfigureAwait(false);
                 }
             }

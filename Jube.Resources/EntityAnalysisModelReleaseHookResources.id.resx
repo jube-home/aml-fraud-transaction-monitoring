@@ -111,19 +111,19 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
   </data>
-  <data name="NotificationTypeIdInvalid" xml:space="preserve">
+    <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>Saluran notifikasi harus email atau SMS.</value>
   </data>
-  <data name="NotificationDestinationInvalid" xml:space="preserve">
+    <data name="NotificationDestinationInvalid" xml:space="preserve">
     <value>Isikan alamat email atau satu nomor telepon, atau token payload utuh seperti [@Payload.Email@].</value>
   </data>
-  <data name="NotificationBodyRequired" xml:space="preserve">
+    <data name="NotificationBodyRequired" xml:space="preserve">
     <value>Isikan pesan pelepasan, pesan penolakan, atau keduanya.</value>
   </data>
-  <data name="NotificationBodyTooLong" xml:space="preserve">
+    <data name="NotificationBodyTooLong" xml:space="preserve">
     <value>Isi pesan maksimal 8000 karakter.</value>
   </data>
-  <data name="NotificationSubjectTooLong" xml:space="preserve">
+    <data name="NotificationSubjectTooLong" xml:space="preserve">
     <value>Subjek maksimal 256 karakter.</value>
   </data>
 </root>

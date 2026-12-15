@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { colourRules, localProblems } from '../intellisense/diagnostics'
-import { buildVocabulary } from '../intellisense/typeResolver'
-import { baseWords, cursorWords, fields } from '../intellisense/__tests__/vocabularyFixture'
-import { colourOf } from '../language/ruleLanguage'
-import { tokenise } from '../language/tokens'
+import {describe, expect, it} from 'vitest'
+import {colourRules, localProblems} from '../intellisense/diagnostics'
+import {buildVocabulary} from '../intellisense/typeResolver'
+import {baseWords, cursorWords, fields} from '../intellisense/__tests__/vocabularyFixture'
+import {colourOf} from '../language/ruleLanguage'
+import {tokenise} from '../language/tokens'
 
 const general = buildVocabulary(baseWords)
 const abstraction = buildVocabulary([...baseWords, ...cursorWords])

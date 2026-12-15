@@ -72,8 +72,9 @@ namespace Jube.Data.Repository
                 .ToListAsync(token).ConfigureAwait(false);
         }
 
-        public async Task<IEnumerable<AskJoobyAnalyticsTrainedModel>> GetByEntityAnalysisModelIdOrderByIdActiveOnlyAsync(
-            int entityAnalysisModelId, CancellationToken token = default)
+        public async Task<IEnumerable<AskJoobyAnalyticsTrainedModel>>
+            GetByEntityAnalysisModelIdOrderByIdActiveOnlyAsync(
+                int entityAnalysisModelId, CancellationToken token = default)
         {
             return await (from trainedModel in dbContext.AskJoobyAnalyticsTrainedModel
                     join instance in dbContext.AskJoobyAnalyticsInstance

@@ -15,6 +15,11 @@ using System;
 
 namespace Jube.Test.Preservation.Models
 {
-    internal sealed record GraphPreservationGraphSource(PreservationTenant Tenant, Guid RegistryGuid, Guid EventEdgeGuid,
-        Guid CaseEdgeGuid, int ModelId, int WorkflowId);
+    internal sealed record GraphPreservationGraphSource(
+        PreservationTenant Tenant,
+        Guid RegistryGuid,
+        Guid EventEdgeGuid,
+        Guid CaseEdgeGuid,
+        int ModelId,
+        int WorkflowId);
 }

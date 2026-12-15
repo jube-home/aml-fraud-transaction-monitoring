@@ -36,7 +36,9 @@ namespace Jube.Data.Query.GetModelIntegrityInputsQuery
             }
 
             var xPaths = (await new EntityAnalysisModelRequestXpathRepository(dbContext, tenantRegistryId)
-                .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false)).ToList();
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false))
+                .ToList();
 
             foreach (var a in await new EntityAnalysisModelAbstractionRuleRepository(dbContext, tenantRegistryId)
                          .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token: token)

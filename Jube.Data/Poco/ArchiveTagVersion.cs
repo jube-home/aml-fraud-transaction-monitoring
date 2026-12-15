@@ -24,7 +24,8 @@ namespace Jube.Data.Poco
     [PrimaryKeyConstraint("PK_ArchiveTagVersion")]
     [ForeignKeyConstraint("FK_ArchiveTagVersion_ArchiveTagId_ArchiveTag_Id", ["ArchiveTagId"], "ArchiveTag", ["Id"])]
     [TableIndex("IX_ArchiveTagVersion_ArchiveTagId", ["ArchiveTagId"])]
-    [TableIndex("IX_ArchiveTagVersion_EntityAnalysisModelInstanceEntryGuid_Name", ["EntityAnalysisModelInstanceEntryGuid", "Name"])]
+    [TableIndex("IX_ArchiveTagVersion_EntityAnalysisModelInstanceEntryGuid_Name",
+        ["EntityAnalysisModelInstanceEntryGuid", "Name"])]
     public class ArchiveTagVersion
     {
         [Column(Order = 1)]

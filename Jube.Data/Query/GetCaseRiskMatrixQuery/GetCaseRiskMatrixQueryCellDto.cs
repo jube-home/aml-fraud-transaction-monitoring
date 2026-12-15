@@ -18,7 +18,6 @@
 
 namespace Jube.Data.Query.GetCaseRiskMatrixQuery
 {
-
     public class GetCaseRiskMatrixQueryCellDto
     {
         public int LikelihoodBandId { get; set; }

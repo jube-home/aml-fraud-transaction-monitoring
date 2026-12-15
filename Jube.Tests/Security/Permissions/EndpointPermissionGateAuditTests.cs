@@ -35,7 +35,7 @@ public sealed class EndpointPermissionGateAuditTests
 
     private static readonly Lazy<IReadOnlyList<RouteEndpoint>> apiEndpoints = new(() =>
     [
-        ..EndpointCatalogue.Instance.Endpoints
+        .. EndpointCatalogue.Instance.Endpoints
             .Where(endpoint => Template(endpoint).StartsWith("/api/", StringComparison.OrdinalIgnoreCase))
     ]);
 
@@ -54,7 +54,8 @@ public sealed class EndpointPermissionGateAuditTests
         var restricted = RestrictedRowsOfTheAccessAllowList();
 
         var unexplained = Ungated()
-            .Where(key => !restricted.Contains(key) && !IsInvoke(key) && !PenTestAnonymousAllowList.IsAllowed(PathOf(key)))
+            .Where(key =>
+                !restricted.Contains(key) && !IsInvoke(key) && !PenTestAnonymousAllowList.IsAllowed(PathOf(key)))
             .Order(StringComparer.Ordinal)
             .ToList();
 

@@ -21,9 +21,11 @@ namespace Jube.Data.Poco
     [MessagePackObject]
     [TableComment("The parameter values one dashboard tile execution was given.")]
     [PrimaryKeyConstraint("PK_VisualisationRegistryDatasourceExecutionLogParameter")]
-    [ForeignKeyConstraint("FK_VisualisationRegistryDatasourceExecutionLogParameter_Visuali", ["VisualisationRegistryParameterId"], "VisualisationRegistryParameter", ["Id"])]
+    [ForeignKeyConstraint("FK_VisualisationRegistryDatasourceExecutionLogParameter_Visuali",
+        ["VisualisationRegistryParameterId"], "VisualisationRegistryParameter", ["Id"])]
     [TableIndex("IX_Truncated_VRDELP_VRDELI", ["VisualisationRegistryDatasourceExecutionLogId"])]
-    [TableIndex("IX_VisualisationRegistryDatasourceExecutionLogParameter_Visuali", ["VisualisationRegistryParameterId"])]
+    [TableIndex("IX_VisualisationRegistryDatasourceExecutionLogParameter_Visuali",
+        ["VisualisationRegistryParameterId"])]
     public class VisualisationRegistryDatasourceExecutionLogParameter
     {
         [Column(Order = 1)]

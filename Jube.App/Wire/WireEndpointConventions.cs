@@ -23,7 +23,7 @@ namespace Jube.App.Wire
         private const string Json = "application/json";
 
         public static TBuilder AllowMessagePack<TBuilder>(this TBuilder builder, bool encryption = false)
-        where TBuilder : IEndpointConventionBuilder
+            where TBuilder : IEndpointConventionBuilder
         {
             builder.Finally(endpoint =>
             {
@@ -37,7 +37,7 @@ namespace Jube.App.Wire
 
                     var contentTypes = encryption
                         ? [.. accepts.ContentTypes, WireMediaType.MessagePack, WireMediaType.Encrypted]
-                        : (string[]) [.. accepts.ContentTypes, WireMediaType.MessagePack];
+                        : (string[])[.. accepts.ContentTypes, WireMediaType.MessagePack];
 
                     endpoint.Metadata.Remove(accepts);
                     endpoint.Metadata.Add(new AcceptsMetadata(contentTypes, accepts.RequestType,

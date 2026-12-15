@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { PendingRow } from '../integrity/types'
+import type {PendingRow} from '../integrity/types'
 
 export function awaitingOverrides(
   rows: PendingRow[],

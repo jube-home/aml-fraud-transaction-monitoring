@@ -24,24 +24,24 @@ namespace Jube.Data.Query.GetCaseSimilarityDueQuery
     public class GetCaseSimilarityDueQuery(DbContext dbContext)
     {
         public const string Statement = """
-            SELECT c."Id" AS "CaseId", c."CaseKey", c."CaseKeyValue", c."CaseWorkflowGuid",
-                   s."EntityAnalysisModelId", s."TenantRegistryId", c."CreatedDate", c."ClosedDate",
-                   c."ClosedStatusId", c."RiskLaneId", c."RiskValue"
-            FROM "Case" c
-            LEFT JOIN LATERAL (
-                SELECT m."Id" AS "EntityAnalysisModelId", m."TenantRegistryId"
-                FROM "CaseWorkflow" w
-                JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId" AND COALESCE(m."Deleted", 0) = 0
-                WHERE w."Guid" = c."CaseWorkflowGuid" AND COALESCE(w."Deleted", 0) = 0
-                ORDER BY w."Id" DESC
-                LIMIT 1) s ON true
-            WHERE (c."SimilarityCheckedDate" IS NULL OR COALESCE(c."ClosedStatusId", 0) IN (0, 1)
-                   OR c."ClosedDate" > c."SimilarityCheckedDate")
-              AND (c."SimilarityCheckedDate" IS NULL OR c."SimilarityCheckedDate" < @stale
-                   OR (COALESCE(c."ClosedStatusId", 0) NOT IN (0, 1) AND c."ClosedDate" > c."SimilarityCheckedDate"))
-            ORDER BY c."SimilarityCheckedDate" NULLS FIRST, c."Id"
-            LIMIT @take
-            """;
+                                        SELECT c."Id" AS "CaseId", c."CaseKey", c."CaseKeyValue", c."CaseWorkflowGuid",
+                                               s."EntityAnalysisModelId", s."TenantRegistryId", c."CreatedDate", c."ClosedDate",
+                                               c."ClosedStatusId", c."RiskLaneId", c."RiskValue"
+                                        FROM "Case" c
+                                        LEFT JOIN LATERAL (
+                                            SELECT m."Id" AS "EntityAnalysisModelId", m."TenantRegistryId"
+                                            FROM "CaseWorkflow" w
+                                            JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId" AND COALESCE(m."Deleted", 0) = 0
+                                            WHERE w."Guid" = c."CaseWorkflowGuid" AND COALESCE(w."Deleted", 0) = 0
+                                            ORDER BY w."Id" DESC
+                                            LIMIT 1) s ON true
+                                        WHERE (c."SimilarityCheckedDate" IS NULL OR COALESCE(c."ClosedStatusId", 0) IN (0, 1)
+                                               OR c."ClosedDate" > c."SimilarityCheckedDate")
+                                          AND (c."SimilarityCheckedDate" IS NULL OR c."SimilarityCheckedDate" < @stale
+                                               OR (COALESCE(c."ClosedStatusId", 0) NOT IN (0, 1) AND c."ClosedDate" > c."SimilarityCheckedDate"))
+                                        ORDER BY c."SimilarityCheckedDate" NULLS FIRST, c."Id"
+                                        LIMIT @take
+                                        """;
 
         public Task<List<GetCaseSimilarityDueQueryDto>> ExecuteAsync(DateTime staleBefore, int take,
             CancellationToken token = default)

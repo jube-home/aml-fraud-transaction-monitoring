@@ -19,7 +19,8 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
 {
     public static class CaseWorkflowTemplateRoots
     {
-        public static IReadOnlyDictionary<string, object?> Build(Data.Poco.Case existingCase, Data.Poco.CaseWorkflowStatus status,
+        public static IReadOnlyDictionary<string, object?> Build(Data.Poco.Case existingCase,
+            Data.Poco.CaseWorkflowStatus status,
             EntityAnalysisModelInstanceEntryPayload payload)
         {
             return new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)

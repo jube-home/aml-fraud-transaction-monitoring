@@ -38,10 +38,12 @@ namespace Jube.Test.Service.Repository.CaseResearch
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
-        private static Task<CaseResearchService> BuildServiceAsync(DbContext dbContext, string? userName, ILog? log = null,
+        private static Task<CaseResearchService> BuildServiceAsync(DbContext dbContext, string? userName,
+            ILog? log = null,
             ILog? auditLog = null, IServiceChangeBus? bus = null)
         {
-            return CaseResearchService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers, bus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
+            return CaseResearchService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers,
+                bus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
         }
 
         [Theory]

@@ -87,7 +87,7 @@
     <data name="ActivationRuleOverrideKeyMismatch" xml:space="preserve">
     <value>ایکٹیویشن رول ایک مختلف اوور رائیڈ کی سے منسلک ہے۔</value>
   </data>
-  <data name="RemovalAwaitingApproval" xml:space="preserve">
+    <data name="RemovalAwaitingApproval" xml:space="preserve">
     <value>یہ اوور رائیڈ ہٹایا جا رہا ہے اور ہٹانے کی منظوری کا انتظار ہے، اس لیے یہ ابھی بھی لاگو ہے۔ اسے دوبارہ شامل کرنے سے پہلے ہٹانے کو منظور کروائیں، یا مسترد کروا کر واپس لیں۔</value>
   </data>
 </root>

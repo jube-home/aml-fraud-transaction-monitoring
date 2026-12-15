@@ -17,9 +17,11 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("The weighted average of the value and another value.")]
         public static double WeightedMeanWith(this double @this,
-            [Description("The weight of the value.")] double weight,
+            [Description("The weight of the value.")]
+            double weight,
             [Description("The other number.")] double other,
-            [Description("The weight of the other value.")] double otherWeight)
+            [Description("The weight of the other value.")]
+            double otherWeight)
         {
             return CalculationSupport.Finite((@this * weight + other * otherWeight) / (weight + otherWeight));
         }

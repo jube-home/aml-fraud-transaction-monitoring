@@ -27,11 +27,12 @@ namespace Jube.Service.Query.FirstResponder.Sources
             [
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("AskJoobyRun", "CreatedDate", [],
-                        [
-                            new FirstResponderMeasure("turns", FirstResponderMeasureKind.Count),
-                            new FirstResponderMeasure("failed", FirstResponderMeasureKind.CountWhere, "\"StatusId\" = 3"),
-                            new FirstResponderMeasure("offTrack", FirstResponderMeasureKind.CountWhere, "\"PeakHealthLevelId\" = 3")
-                        ], "\"ParentAskJoobyRunId\" IS NULL"),
+                    [
+                        new FirstResponderMeasure("turns", FirstResponderMeasureKind.Count),
+                        new FirstResponderMeasure("failed", FirstResponderMeasureKind.CountWhere, "\"StatusId\" = 3"),
+                        new FirstResponderMeasure("offTrack", FirstResponderMeasureKind.CountWhere,
+                            "\"PeakHealthLevelId\" = 3")
+                    ], "\"ParentAskJoobyRunId\" IS NULL"),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("AskJooby.FailedTurnShare", FirstResponderFamily.AskJooby,

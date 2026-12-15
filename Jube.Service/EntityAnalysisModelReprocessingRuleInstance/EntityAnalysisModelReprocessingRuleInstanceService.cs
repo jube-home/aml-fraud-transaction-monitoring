@@ -271,8 +271,8 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
                 EnsurePermitted("EntityAnalysisModelReprocessingRuleInstance.Get");
 
                 var reprocessingRuleInstance = await JobAwaiter.WaitAsync(
-                    read => repository.GetByIdAsync(id, read),
-                    instance => instance is null || instance.StatusId is 4 or 5, waitSeconds, token)
+                        read => repository.GetByIdAsync(id, read),
+                        instance => instance is null || instance.StatusId is 4 or 5, waitSeconds, token)
                     .ConfigureAwait(false);
 
                 if (reprocessingRuleInstance == null)
@@ -733,7 +733,8 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
             try
             {
                 ArgumentNullException.ThrowIfNull(model);
-                EnsurePermitted("EntityAnalysisModelReprocessingRuleInstance.CreateByExistingUpdateUncompleted", triggerPermissions);
+                EnsurePermitted("EntityAnalysisModelReprocessingRuleInstance.CreateByExistingUpdateUncompleted",
+                    triggerPermissions);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -912,7 +913,7 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
         private List<EntityAnalysisModelReprocessingRuleInstanceDto> ToDtos(
             IEnumerable<ReprocessingRuleInstancePoco> source)
         {
-            return [..source.Select(ToDto)];
+            return [.. source.Select(ToDto)];
         }
 
         private string? FailureReason(int? failureCategoryId)
@@ -950,9 +951,11 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
                 .ConfigureAwait(false);
 
             return new ConflictException(blocking?.Name is { } name
-                ? string.Format(
-                    strings[EntityAnalysisModelReprocessingRuleInstanceResources.ModelAlreadyHasActiveInstance], name)
-                : strings[EntityAnalysisModelReprocessingRuleInstanceResources.ModelAlreadyHasActiveInstanceUnnamed],
+                    ? string.Format(
+                        strings[EntityAnalysisModelReprocessingRuleInstanceResources.ModelAlreadyHasActiveInstance],
+                        name)
+                    : strings[
+                        EntityAnalysisModelReprocessingRuleInstanceResources.ModelAlreadyHasActiveInstanceUnnamed],
                 ex);
         }
 

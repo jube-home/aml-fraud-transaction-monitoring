@@ -19,5 +19,9 @@
 namespace Jube.Service.Process.DryRun.Models
 {
     public sealed record ProcessDryRunDecision(
-        string ElementId, string Name, string Kind, IReadOnlyList<ProcessDryRunOption> Options, string Used);
+        string ElementId,
+        string Name,
+        string Kind,
+        IReadOnlyList<ProcessDryRunOption> Options,
+        string Used);
 }

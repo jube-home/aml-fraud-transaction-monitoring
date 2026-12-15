@@ -86,8 +86,10 @@ namespace Jube.Test.Service.Query.PaymentHold
             var model = Guid.NewGuid();
 
             var observation = PaymentHoldCheckSource.Observe(
-                [new GetFirstResponderOverdueHoldObservationsQueryDto
-                    { EntityAnalysisModelGuid = model, Overdue = 3 }]).Single();
+            [
+                new GetFirstResponderOverdueHoldObservationsQueryDto
+                    { EntityAnalysisModelGuid = model, Overdue = 3 }
+            ]).Single();
 
             observation.CheckKey.Should().Be(PaymentHoldCheckSource.Overdue);
             observation.Subject.Should().Be(model.ToString());

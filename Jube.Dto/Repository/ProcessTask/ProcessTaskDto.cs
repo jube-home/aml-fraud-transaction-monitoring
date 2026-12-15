@@ -68,7 +68,8 @@ namespace Jube.Dto.Repository.ProcessTask
         [Key(10)]
         public string? FormName { get; set; }
 
-        [Description("The person who has claimed the task, empty when it is waiting for anyone in the role. Read-only.")]
+        [Description(
+            "The person who has claimed the task, empty when it is waiting for anyone in the role. Read-only.")]
         [Key(11)]
         public string? Assignee { get; set; }
 
@@ -76,15 +77,18 @@ namespace Jube.Dto.Repository.ProcessTask
         [Key(12)]
         public bool ClaimedByMe { get; set; }
 
-        [Description("The decision request this task belongs to, when the process is deciding an action on a case: the person is asked to approve or reject it. Read-only.")]
+        [Description(
+            "The decision request this task belongs to, when the process is deciding an action on a case: the person is asked to approve or reject it. Read-only.")]
         [Key(13)]
         public long? DecisionRequestId { get; set; }
 
-        [Description("What the decision request is about: 1 close, 2 status move, 3 reopen, 4 hold release, 5 hold refusal, 6 form, 7 macro. Read-only.")]
+        [Description(
+            "What the decision request is about: 1 close, 2 status move, 3 reopen, 4 hold release, 5 hold refusal, 6 form, 7 macro. Read-only.")]
         [Key(14)]
         public int? DecisionKind { get; set; }
 
-        [Description("When the task is due, from the due duration the diagram declares on the step, or null when it declares none. Read-only.")]
+        [Description(
+            "When the task is due, from the due duration the diagram declares on the step, or null when it declares none. Read-only.")]
         [Key(15)]
         public DateTimeOffset? DueDate { get; set; }
 
@@ -92,7 +96,8 @@ namespace Jube.Dto.Repository.ProcessTask
         [Key(16)]
         public bool Overdue { get; set; }
 
-        [Description("True when the person decides the task by approving or rejecting it, as for a decision request or the approval of a change. Read-only.")]
+        [Description(
+            "True when the person decides the task by approving or rejecting it, as for a decision request or the approval of a change. Read-only.")]
         [Key(17)]
         public bool OffersOutcome { get; set; }
 
@@ -100,15 +105,18 @@ namespace Jube.Dto.Repository.ProcessTask
         [Key(18)]
         public string? Subject { get; set; }
 
-        [Description("What the person must do, the plain text of the documentation the diagram gives the step, up to 600 characters, or null when it gives none. Read-only.")]
+        [Description(
+            "What the person must do, the plain text of the documentation the diagram gives the step, up to 600 characters, or null when it gives none. Read-only.")]
         [Key(19)]
         public string? Description { get; set; }
 
-        [Description("The outcomes the diagram offers the person to choose from, empty when it declares none. When there are some, one must be chosen to complete the task. Read-only.")]
+        [Description(
+            "The outcomes the diagram offers the person to choose from, empty when it declares none. When there are some, one must be chosen to complete the task. Read-only.")]
         [Key(20)]
         public List<ProcessTaskOutcomeDto> Outcomes { get; set; } = [];
 
-        [Description("The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
+        [Description(
+            "The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
         [Key(21)]
         public string? DefinitionName { get; set; }
     }

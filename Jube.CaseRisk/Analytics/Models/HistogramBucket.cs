@@ -16,5 +16,9 @@ using MessagePack;
 namespace Jube.CaseRisk.Analytics.Models
 {
     [MessagePackObject]
-    public sealed record HistogramBucket([property: Key(0)] string Label, [property: Key(1)] double From, [property: Key(2)] double? To, [property: Key(3)] int Count);
+    public sealed record HistogramBucket(
+        [property: Key(0)] string Label,
+        [property: Key(1)] double From,
+        [property: Key(2)] double? To,
+        [property: Key(3)] int Count);
 }

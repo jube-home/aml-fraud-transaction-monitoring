@@ -23,19 +23,19 @@ namespace Jube.Data.Query.GetCaseAgentReplayResultsQuery
     public class GetCaseAgentReplayResultsQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT r."Id", r."CaseId", r."HumanOutcomeId", r."RecommendedOutcomeId", r."AsOfDate", r."Rationale",
-                   r."Evidence", r."DispositionId", r."DispositionUser", r."DispositionDate",
-                   c."CaseKey", c."CaseKeyValue", c."CreatedDate" AS "CaseCreatedDate", c."ClosedDate",
-                   c."ClosedUser", w."Name" AS "CaseWorkflowName",
-                   (SELECT COUNT(*)::int FROM "CaseAgentReplayResultNote" n
-                    WHERE n."CaseAgentReplayResultId" = r."Id") AS "Notes"
-            FROM "CaseAgentReplayResult" r
-            JOIN "CaseAgentReplay" p ON p."Guid" = r."ReplayGuid" AND p."TenantRegistryId" = @tenant
-            JOIN "Case" c ON c."Id" = r."CaseId"
-            JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid" AND (w."Deleted" IS NULL OR w."Deleted" = 0)
-            WHERE r."ReplayGuid" = @replay AND c."CaseWorkflowGuid" = ANY(@workflows)
-            ORDER BY r."CaseId"
-            """;
+                                   SELECT r."Id", r."CaseId", r."HumanOutcomeId", r."RecommendedOutcomeId", r."AsOfDate", r."Rationale",
+                                          r."Evidence", r."DispositionId", r."DispositionUser", r."DispositionDate",
+                                          c."CaseKey", c."CaseKeyValue", c."CreatedDate" AS "CaseCreatedDate", c."ClosedDate",
+                                          c."ClosedUser", w."Name" AS "CaseWorkflowName",
+                                          (SELECT COUNT(*)::int FROM "CaseAgentReplayResultNote" n
+                                           WHERE n."CaseAgentReplayResultId" = r."Id") AS "Notes"
+                                   FROM "CaseAgentReplayResult" r
+                                   JOIN "CaseAgentReplay" p ON p."Guid" = r."ReplayGuid" AND p."TenantRegistryId" = @tenant
+                                   JOIN "Case" c ON c."Id" = r."CaseId"
+                                   JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid" AND (w."Deleted" IS NULL OR w."Deleted" = 0)
+                                   WHERE r."ReplayGuid" = @replay AND c."CaseWorkflowGuid" = ANY(@workflows)
+                                   ORDER BY r."CaseId"
+                                   """;
 
         public Task<List<GetCaseAgentReplayResultsQueryDto>> ExecuteAsync(Guid replayGuid, int tenantRegistryId,
             Guid[] workflowGuids, CancellationToken token = default)

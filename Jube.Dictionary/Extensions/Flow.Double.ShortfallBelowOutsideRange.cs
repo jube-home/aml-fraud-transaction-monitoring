@@ -17,95 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchShortfallBelowOutsideRange([Description("The lower bound.")] double minimum,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleShortfallBelowOutsideRange(flow.Value, minimum, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleShortfallBelowOutsideRange(flow.Value, minimum, lowerBound, upperBound));
             }
 
-            [Description("True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectShortfallBelowOutsideRange([Description("The lower bound.")] double minimum,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleShortfallBelowOutsideRange(flow.Value, minimum, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleShortfallBelowOutsideRange(flow.Value, minimum, lowerBound, upperBound));
             }
 
-            [Description("True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakShortfallBelowOutsideRange([Description("The lower bound.")] double minimum,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleShortfallBelowOutsideRange(flow.Value, minimum, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleShortfallBelowOutsideRange(flow.Value, minimum, lowerBound, upperBound));
             }
 
-            [Description("True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireShortfallBelowOutsideRange([Description("The lower bound.")] double minimum,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleShortfallBelowOutsideRange(flow.Value, minimum, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleShortfallBelowOutsideRange(flow.Value, minimum, lowerBound, upperBound));
             }
 
-            [Description("True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureShortfallBelowOutsideRange([Description("The lower bound.")] double minimum,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleShortfallBelowOutsideRange(flow.Value, minimum, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleShortfallBelowOutsideRange(flow.Value, minimum, lowerBound, upperBound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchShortfallBelowOutsideRange([Description("The lower bound.")] double minimum,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().MatchShortfallBelowOutsideRange(minimum, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectShortfallBelowOutsideRange([Description("The lower bound.")] double minimum,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RejectShortfallBelowOutsideRange(minimum, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakShortfallBelowOutsideRange([Description("The lower bound.")] double minimum,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().BreakShortfallBelowOutsideRange(minimum, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireShortfallBelowOutsideRange([Description("The lower bound.")] double minimum,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RequireShortfallBelowOutsideRange(minimum, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is under the minimum, zero when at or above it is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureShortfallBelowOutsideRange([Description("The lower bound.")] double minimum,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().EnsureShortfallBelowOutsideRange(minimum, lowerBound, upperBound);
             }

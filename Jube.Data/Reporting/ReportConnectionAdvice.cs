@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using Npgsql;
 using Jube.Data.Reporting.Models;

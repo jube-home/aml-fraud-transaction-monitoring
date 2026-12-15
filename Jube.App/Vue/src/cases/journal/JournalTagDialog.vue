@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { Tag } from 'lucide-vue-next'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {Tag} from 'lucide-vue-next'
 import PanelCard from '../../components/PanelCard.vue'
 import DecideDialog from '../detail/DecideDialog.vue'
-import type { PresentTag } from './tags'
+import type {PresentTag} from './tags'
 
 const props = defineProps<{
   open: boolean
@@ -35,7 +35,7 @@ const emit = defineEmits<{
   apply: [change: { add: string[]; remove: string[] }]
 }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const add = ref<string[]>([])
 const remove = ref<string[]>([])
@@ -50,7 +50,7 @@ watch(
     add.value = []
     remove.value = []
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 function toggle(list: 'add' | 'remove', name: string, on: boolean): void {
@@ -67,7 +67,7 @@ function toggle(list: 'add' | 'remove', name: string, on: boolean): void {
 function apply(): void {
   if (!ready.value || props.busy) return
 
-  emit('apply', { add: [...add.value], remove: [...remove.value] })
+  emit('apply', {add: [...add.value], remove: [...remove.value]})
 }
 </script>
 
@@ -120,7 +120,7 @@ function apply(): void {
         />
         <bdi class="min-w-0 break-words">{{ item.name }}</bdi>
         <span class="text-base-content/70">
-          {{ t('journal.tags.of', { n: item.rows, total: count }) }}
+          {{ t('journal.tags.of', {n: item.rows, total: count}) }}
         </span>
       </label>
     </PanelCard>

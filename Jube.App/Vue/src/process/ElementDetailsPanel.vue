@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
-import { X } from 'lucide-vue-next'
-import type { ElementDetail, Explanation } from './diagramExplain'
-import { renderMessage, stateBadge, stateLine } from './diagramText'
+import {useI18n} from 'vue-i18n'
+import {X} from 'lucide-vue-next'
+import type {ElementDetail, Explanation} from './diagramExplain'
+import {renderMessage, stateBadge, stateLine} from './diagramText'
 
 defineProps<{ title: string; explanation: Explanation; detail?: ElementDetail }>()
 
 const emit = defineEmits<{ close: [] }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 </script>
 
 <template>
@@ -43,7 +43,7 @@ const { t, locale } = useI18n()
           data-testid="element-details-close"
           @click="emit('close')"
         >
-          <X class="size-4" aria-hidden="true" />
+          <X class="size-4" aria-hidden="true"/>
         </button>
       </div>
 
@@ -83,13 +83,13 @@ const { t, locale } = useI18n()
           <span
             class="badge badge-sm h-auto py-0.5 text-start whitespace-normal"
             :class="stateBadge[detail.state]"
-            >{{ stateLine(t, detail, locale) }}</span
+          >{{ stateLine(t, detail, locale) }}</span
           >
           <span
             v-if="detail.overdue && detail.state === 'waiting'"
             class="badge badge-error badge-sm"
             data-testid="element-details-overdue"
-            >{{ t('processDiagram.states.overdue') }}</span
+          >{{ t('processDiagram.states.overdue') }}</span
           >
         </p>
         <p
@@ -97,7 +97,7 @@ const { t, locale } = useI18n()
           class="text-base-content/70 text-xs"
           data-testid="element-details-attempts"
         >
-          {{ t('processDiagram.attempts', { count: detail.attempts }) }}
+          {{ t('processDiagram.attempts', {count: detail.attempts}) }}
         </p>
         <p
           v-if="detail.stepStatus"
@@ -124,7 +124,7 @@ const { t, locale } = useI18n()
           <li v-for="(step, index) in explanation.next" :key="index">
             {{
               step.flow && step.target
-                ? t('processDiagram.nextFlow', { flow: step.flow, target: step.target })
+                ? t('processDiagram.nextFlow', {flow: step.flow, target: step.target})
                 : (step.target ?? step.flow ?? t('processDiagram.nextUnnamed'))
             }}
           </li>

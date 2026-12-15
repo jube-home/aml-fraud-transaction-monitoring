@@ -18,8 +18,12 @@ namespace Jube.Dto.Options
     public enum ArchiverStage
     {
         [Description("Build archive JSON")] BuildArchiveJson = 1,
-        [Description("Case creation dispatch")] CaseCreationDispatch = 2,
+
+        [Description("Case creation dispatch")]
+        CaseCreationDispatch = 2,
         [Description("RDBMS archive write")] RdbmsArchiveWrite = 3,
-        [Description("Bulk copy archive buffer")] BulkCopyArchiveBuffer = 4
+
+        [Description("Bulk copy archive buffer")]
+        BulkCopyArchiveBuffer = 4
     }
 }

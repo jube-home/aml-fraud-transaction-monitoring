@@ -727,14 +727,16 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
 
                 try
                 {
-                    var (roleColumns, gridHidden) = await displayRules.ResolveSeriesAsync(model, token).ConfigureAwait(false);
+                    var (roleColumns, gridHidden) =
+                        await displayRules.ResolveSeriesAsync(model, token).ConfigureAwait(false);
 
                     saved = await UniqueViolation.GuardAsync(() =>
                                 new CreateOrUpdateVisualisationRegistryDatasourceWithValidationQuery(dbContext,
                                         tenantRegistryId, userName)
                                     .ExecuteAsync(VisualisationRegistryDatasourceMapper.ToPoco(model), false, log,
                                         dynamicEnvironment.AppSettings("ReportConnectionString") ??
-                                        dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString"),
+                                        dbContext.ConnectionString ??
+                                        dynamicEnvironment.AppSettings("ConnectionString"),
                                         AllowedTablesOrNullForDenyMode(), roleColumns, gridHidden,
                                         token),
                             r => new DtoValidationException(r),
@@ -867,8 +869,9 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
 
             if (log.IsDebugEnabled)
             {
-                log.Debug($"VisualisationRegistryDatasource.Introspect: entry registry={request?.VisualisationRegistryId} " +
-                          $"user={userName}");
+                log.Debug(
+                    $"VisualisationRegistryDatasource.Introspect: entry registry={request?.VisualisationRegistryId} " +
+                    $"user={userName}");
             }
 
             try
@@ -883,7 +886,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                         .ExecuteAsync(request.VisualisationRegistryId, request.Command!,
                             dynamicEnvironment.AppSettings("ReportConnectionString") ??
                             dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString"),
-                            log, AllowedTablesOrNullForDenyMode(), token, ReportLimits.From(dynamicEnvironment.AppSettings("ReportStatementTimeoutSeconds"),
+                            log, AllowedTablesOrNullForDenyMode(), token, ReportLimits.From(
+                                dynamicEnvironment.AppSettings("ReportStatementTimeoutSeconds"),
                                 dynamicEnvironment.AppSettings("ReportMaximumCellBytes"),
                                 dynamicEnvironment.AppSettings("ReportMaximumResultBytes")))
                         .ConfigureAwait(false);
@@ -893,13 +897,16 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                     var result = new VisualisationRegistryDatasourceIntrospectionDto
                     {
                         Valid = true,
-                        Columns = [.. columns.Select(c => new VisualisationRegistryDatasourceIntrospectionColumnDto
-                        {
-                            Name = c.Name,
-                            Ordinal = c.Ordinal,
-                            DataTypeName = c.DataTypeName,
-                            DataTypeId = (int)c.DataType
-                        })]
+                        Columns =
+                        [
+                            .. columns.Select(c => new VisualisationRegistryDatasourceIntrospectionColumnDto
+                            {
+                                Name = c.Name,
+                                Ordinal = c.Ordinal,
+                                DataTypeName = c.DataTypeName,
+                                DataTypeId = (int)c.DataType
+                            })
+                        ]
                     };
 
                     displayRules.DescribeChartShape(result, columns, request);
@@ -992,19 +999,23 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                     var findings = await new CheckSqlQuery(dbContext, tenantRegistryId)
                         .ExecuteAsync(request.VisualisationRegistryId, request.Command!,
                             dynamicEnvironment.AppSettings("ReportConnectionString") ??
-                            dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString"), allowed, token)
+                            dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString"), allowed,
+                            token)
                         .ConfigureAwait(false);
 
                     var result = new VisualisationRegistryDatasourceSqlCheckDto
                     {
-                        Findings = [.. findings.Select(f => new VisualisationRegistryDatasourceSqlFindingDto
-                        {
-                            Code = f.Code,
-                            Message = SqlFindingText.Render(f),
-                            Line = f.Line,
-                            Column = f.Column,
-                            Suggestion = f.Suggestion
-                        })]
+                        Findings =
+                        [
+                            .. findings.Select(f => new VisualisationRegistryDatasourceSqlFindingDto
+                            {
+                                Code = f.Code,
+                                Message = SqlFindingText.Render(f),
+                                Line = f.Line,
+                                Column = f.Column,
+                                Suggestion = f.Suggestion
+                            })
+                        ]
                     };
 
                     if (result.Findings.Count == 0)
@@ -1085,7 +1096,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                      "columns and which column types they accept. Columns are assigned to roles by position unless " +
                      "a mapping says otherwise. Nothing is stored or changed.")]
         [ServiceOperation("VisualisationRegistryDatasourceChartKinds", OperationKind.Read, Idempotent = true)]
-        public Task<List<VisualisationRegistryDatasourceChartKindDto>> ChartKindsAsync(CancellationToken token = default)
+        public Task<List<VisualisationRegistryDatasourceChartKindDto>> ChartKindsAsync(
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("VisualisationRegistryDatasource", "ChartKinds", userName,
                 tenantRegistryId, auditLog, log, serviceChangeBus);
@@ -1099,15 +1111,18 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                     KindId = (int)k.Kind,
                     Name = chartText.KindName(k),
                     Description = chartText.KindDescription(k),
-                    Roles = [.. k.Roles.Select(r => new VisualisationRegistryDatasourceChartRoleDto
-                    {
-                        RoleId = (int)r.Role,
-                        Name = chartText.RoleName(r.Role),
-                        Description = chartText.RoleDescription(r.Role),
-                        Many = r.Many,
-                        Optional = r.Optional,
-                        AcceptsId = (int)r.Accepts
-                    })]
+                    Roles =
+                    [
+                        .. k.Roles.Select(r => new VisualisationRegistryDatasourceChartRoleDto
+                        {
+                            RoleId = (int)r.Role,
+                            Name = chartText.RoleName(r.Role),
+                            Description = chartText.RoleDescription(r.Role),
+                            Many = r.Many,
+                            Optional = r.Optional,
+                            AcceptsId = (int)r.Accepts
+                        })
+                    ]
                 }).ToList();
 
                 op.Rows(kinds.Count);
@@ -1144,8 +1159,9 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
 
             if (log.IsDebugEnabled)
             {
-                log.Debug($"VisualisationRegistryDatasource.Preview: entry registry={request?.VisualisationRegistryId} " +
-                          $"user={userName}");
+                log.Debug(
+                    $"VisualisationRegistryDatasource.Preview: entry registry={request?.VisualisationRegistryId} " +
+                    $"user={userName}");
             }
 
             try
@@ -1171,7 +1187,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                             dynamicEnvironment.AppSettings("ReportConnectionString") ??
                             dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString"),
                             log, AllowedTablesOrNullForDenyMode(), DatasourceCardAssembler.MaximumRows,
-                            card.ContextId, ReportLimits.From(dynamicEnvironment.AppSettings("ReportStatementTimeoutSeconds"),
+                            card.ContextId, ReportLimits.From(
+                                dynamicEnvironment.AppSettings("ReportStatementTimeoutSeconds"),
                                 dynamicEnvironment.AppSettings("ReportMaximumCellBytes"),
                                 dynamicEnvironment.AppSettings("ReportMaximumResultBytes")), token)
                         .ConfigureAwait(false);
@@ -1199,7 +1216,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                 catch (ParameterValueInvalidException ex)
                 {
                     throw new DtoValidationException(new ValidationResult([
-                        new ValidationFailure("Card.Parameters", chartText.Describe(ex)) { ErrorCode = "ParameterValueInvalid" }
+                        new ValidationFailure("Card.Parameters", chartText.Describe(ex))
+                            { ErrorCode = "ParameterValueInvalid" }
                     ]));
                 }
                 catch (KeyNotFoundException ex)
@@ -1277,14 +1295,16 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
 
                 try
                 {
-                    var (roleColumns, gridHidden) = await displayRules.ResolveSeriesAsync(model, token).ConfigureAwait(false);
+                    var (roleColumns, gridHidden) =
+                        await displayRules.ResolveSeriesAsync(model, token).ConfigureAwait(false);
 
                     saved = await UniqueViolation.GuardAsync(() =>
                                 new CreateOrUpdateVisualisationRegistryDatasourceWithValidationQuery(dbContext,
                                         tenantRegistryId, userName)
                                     .ExecuteAsync(poco, true, log,
                                         dynamicEnvironment.AppSettings("ReportConnectionString") ??
-                                        dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString"),
+                                        dbContext.ConnectionString ??
+                                        dynamicEnvironment.AppSettings("ConnectionString"),
                                         AllowedTablesOrNullForDenyMode(), roleColumns, gridHidden,
                                         token),
                             r => new DtoValidationException(r),
@@ -1421,7 +1441,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                     saved = await new UpdateVisualisationRegistryDatasourceLayoutQuery(dbContext, tenantRegistryId,
                             userName)
                         .ExecuteAsync(model.VisualisationRegistryId,
-                            [.. model.Tiles.Select(t => new UpdateVisualisationRegistryDatasourceLayoutQueryDto
+                        [
+                            .. model.Tiles.Select(t => new UpdateVisualisationRegistryDatasourceLayoutQueryDto
                             {
                                 Id = t.Id,
                                 Version = t.Version,
@@ -1430,7 +1451,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                                 ColumnSpan = t.ColumnSpan,
                                 RowSpan = t.RowSpan,
                                 Priority = t.Priority
-                            })], token).ConfigureAwait(false);
+                            })
+                        ], token).ConfigureAwait(false);
                 }
                 catch (KeyNotFoundException ex)
                 {
@@ -1448,23 +1470,27 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"VisualisationRegistryDatasource.UpdateLayout: registry={model.VisualisationRegistryId} " +
-                             $"tiles={saved.Count} user={userName}");
+                    log.Info(
+                        $"VisualisationRegistryDatasource.UpdateLayout: registry={model.VisualisationRegistryId} " +
+                        $"tiles={saved.Count} user={userName}");
                 }
 
                 return new VisualisationRegistryDatasourceLayoutDto
                 {
                     VisualisationRegistryId = model.VisualisationRegistryId,
-                    Tiles = [.. saved.Select(t => new VisualisationRegistryDatasourceLayoutTileDto
-                    {
-                        Id = t.Id,
-                        Version = t.Version,
-                        ColumnStart = t.ColumnStart.GetValueOrDefault(),
-                        RowStart = t.RowStart.GetValueOrDefault(),
-                        ColumnSpan = t.ColumnSpan,
-                        RowSpan = t.RowSpan,
-                        Priority = t.Priority
-                    })]
+                    Tiles =
+                    [
+                        .. saved.Select(t => new VisualisationRegistryDatasourceLayoutTileDto
+                        {
+                            Id = t.Id,
+                            Version = t.Version,
+                            ColumnStart = t.ColumnStart.GetValueOrDefault(),
+                            RowStart = t.RowStart.GetValueOrDefault(),
+                            ColumnSpan = t.ColumnSpan,
+                            RowSpan = t.RowSpan,
+                            Priority = t.Priority
+                        })
+                    ]
                 };
             }
             catch (ForbiddenException)

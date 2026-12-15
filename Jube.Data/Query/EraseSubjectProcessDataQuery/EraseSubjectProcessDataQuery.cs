@@ -23,40 +23,40 @@ namespace Jube.Data.Query.EraseSubjectProcessDataQuery
     public class EraseSubjectProcessDataQuery(DbContext dbContext)
     {
         private const string Prefix = $"""
-            WITH subject AS ({ErasureSubjectSql.SubjectEntries}),
-            cases AS ({ErasureSubjectSql.SubjectCases}),
-            case_keys AS (SELECT id::text AS business_key FROM cases),
-            inst AS (SELECT "EngineInstanceId" AS id FROM "ProcessInstance"
-                WHERE "TenantRegistryId" = @tenant AND "BusinessKey" IN (SELECT business_key FROM case_keys)
-                  AND "EngineInstanceId" IS NOT NULL),
-            """;
+                                       WITH subject AS ({ErasureSubjectSql.SubjectEntries}),
+                                       cases AS ({ErasureSubjectSql.SubjectCases}),
+                                       case_keys AS (SELECT id::text AS business_key FROM cases),
+                                       inst AS (SELECT "EngineInstanceId" AS id FROM "ProcessInstance"
+                                           WHERE "TenantRegistryId" = @tenant AND "BusinessKey" IN (SELECT business_key FROM case_keys)
+                                             AND "EngineInstanceId" IS NOT NULL),
+                                       """;
 
         private const string Body = """
-            ended AS (UPDATE "ProcessInstance" SET "EndedNote" = NULL
-                WHERE "TenantRegistryId" = @tenant AND "BusinessKey" IN (SELECT business_key FROM case_keys)
-                  AND "EndedNote" IS NOT NULL RETURNING 1),
-            ledger AS (UPDATE "ProcessStepLedger" SET "ResultJson" = NULL, "Message" = NULL
-                WHERE "TenantRegistryId" = @tenant
-                  AND ("BusinessKey" IN (SELECT business_key FROM case_keys) OR "ProcessInstanceId" IN (SELECT id FROM inst))
-                  AND ("ResultJson" IS NOT NULL OR "Message" IS NOT NULL) RETURNING 1),
-            outbox AS (UPDATE "ProcessOutbox" SET "VariablesJson" = NULL,
-                    "StatusId" = CASE WHEN "StatusId" IN (1, 2) THEN 4 ELSE "StatusId" END,
-                    "ReasonCode" = CASE WHEN "StatusId" IN (1, 2) THEN 'Erased' ELSE "ReasonCode" END
-                WHERE "TenantRegistryId" = @tenant
-                  AND ("BusinessKey" IN (SELECT business_key FROM case_keys) OR "OriginProcessInstanceId" IN (SELECT id FROM inst))
-                  AND ("VariablesJson" IS NOT NULL OR "StatusId" IN (1, 2)) RETURNING 1),
-            emission AS (UPDATE "ProcessEmission" SET "EventJson" = '{}'::jsonb
-                WHERE "TenantRegistryId" = @tenant AND "BusinessKey" IN (SELECT business_key FROM case_keys)
-                  AND "EventJson" <> '{}'::jsonb RETURNING 1),
-            decisions AS (UPDATE "CaseDecisionRequest" SET "PayloadJson" = '{}'::jsonb, "FingerprintJson" = NULL, "DecisionReason" = NULL
-                WHERE "TenantRegistryId" = @tenant AND "CaseId" IN (SELECT id FROM cases) RETURNING 1),
-            decision_log AS (DELETE FROM "ProcessDecisionLog"
-                WHERE "TenantRegistryId" = @tenant
-                  AND ("CaseId" IN (SELECT id FROM cases) OR "CaseKeyValue" = @value) RETURNING 1)
-            SELECT (SELECT count(*) FROM ended) + (SELECT count(*) FROM ledger) + (SELECT count(*) FROM outbox)
-                   + (SELECT count(*) FROM emission) + (SELECT count(*) FROM decisions)
-                   + (SELECT count(*) FROM decision_log) AS "ProcessRowsScrubbed"
-            """;
+                                    ended AS (UPDATE "ProcessInstance" SET "EndedNote" = NULL
+                                        WHERE "TenantRegistryId" = @tenant AND "BusinessKey" IN (SELECT business_key FROM case_keys)
+                                          AND "EndedNote" IS NOT NULL RETURNING 1),
+                                    ledger AS (UPDATE "ProcessStepLedger" SET "ResultJson" = NULL, "Message" = NULL
+                                        WHERE "TenantRegistryId" = @tenant
+                                          AND ("BusinessKey" IN (SELECT business_key FROM case_keys) OR "ProcessInstanceId" IN (SELECT id FROM inst))
+                                          AND ("ResultJson" IS NOT NULL OR "Message" IS NOT NULL) RETURNING 1),
+                                    outbox AS (UPDATE "ProcessOutbox" SET "VariablesJson" = NULL,
+                                            "StatusId" = CASE WHEN "StatusId" IN (1, 2) THEN 4 ELSE "StatusId" END,
+                                            "ReasonCode" = CASE WHEN "StatusId" IN (1, 2) THEN 'Erased' ELSE "ReasonCode" END
+                                        WHERE "TenantRegistryId" = @tenant
+                                          AND ("BusinessKey" IN (SELECT business_key FROM case_keys) OR "OriginProcessInstanceId" IN (SELECT id FROM inst))
+                                          AND ("VariablesJson" IS NOT NULL OR "StatusId" IN (1, 2)) RETURNING 1),
+                                    emission AS (UPDATE "ProcessEmission" SET "EventJson" = '{}'::jsonb
+                                        WHERE "TenantRegistryId" = @tenant AND "BusinessKey" IN (SELECT business_key FROM case_keys)
+                                          AND "EventJson" <> '{}'::jsonb RETURNING 1),
+                                    decisions AS (UPDATE "CaseDecisionRequest" SET "PayloadJson" = '{}'::jsonb, "FingerprintJson" = NULL, "DecisionReason" = NULL
+                                        WHERE "TenantRegistryId" = @tenant AND "CaseId" IN (SELECT id FROM cases) RETURNING 1),
+                                    decision_log AS (DELETE FROM "ProcessDecisionLog"
+                                        WHERE "TenantRegistryId" = @tenant
+                                          AND ("CaseId" IN (SELECT id FROM cases) OR "CaseKeyValue" = @value) RETURNING 1)
+                                    SELECT (SELECT count(*) FROM ended) + (SELECT count(*) FROM ledger) + (SELECT count(*) FROM outbox)
+                                           + (SELECT count(*) FROM emission) + (SELECT count(*) FROM decisions)
+                                           + (SELECT count(*) FROM decision_log) AS "ProcessRowsScrubbed"
+                                    """;
 
         public async Task<EraseSubjectProcessDataQueryDto> ExecuteAsync(int tenantRegistryId, string keyName,
             string keyValue, CancellationToken token = default)

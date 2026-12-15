@@ -284,7 +284,8 @@ namespace Jube.Test.Migrations
         [RespFact]
         public async Task NoPageIsEverLargerThanTheStatedSizeAsync()
         {
-            var expected = await RespHashSnapshot.SeedAsync(Database, key, RespHashSnapshot.Entries(RespHashFieldMover.PageSize * 11 / 2));
+            var expected = await RespHashSnapshot.SeedAsync(Database, key,
+                RespHashSnapshot.Entries(RespHashFieldMover.PageSize * 11 / 2));
             var deletes = new List<int>();
             var setsBetweenDeletes = new List<int>();
             var sets = 0;

@@ -11,25 +11,25 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { computed } from 'vue'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {computed} from 'vue'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {
   installDialogStubs,
   mountWith,
   type Harness,
 } from '../../cases/checklist/__tests__/support'
-import type { AreaRoot } from '../../areaStory/types'
-import type { FormModel } from '../../formModel/types'
-import { payloads } from './areaStoryStubs'
+import type {AreaRoot} from '../../areaStory/types'
+import type {FormModel} from '../../formModel/types'
+import {payloads} from './areaStoryStubs'
 
 const records = vi.hoisted(() => vi.fn())
-const models = vi.hoisted(() => ({ value: [] as FormModel[] }))
+const models = vi.hoisted(() => ({value: [] as FormModel[]}))
 
 vi.mock('../../formModel/api', () => ({
-  formModelApi: { records, models: () => Promise.resolve([]) },
+  formModelApi: {records, models: () => Promise.resolve([])},
 }))
 vi.mock('../../formModel/useFormModels', () => ({
-  useFormModels: () => ({ models: computed(() => models.value) }),
+  useFormModels: () => ({models: computed(() => models.value)}),
 }))
 vi.mock('../CrudPanel.vue', async () =>
   (await import('./areaStoryStubs')).areaStub('crud', [
@@ -61,7 +61,7 @@ function form(area: string, children: unknown[] = []): FormModel {
     area,
     endpoint: `/api/${area}`,
     operations: ['list'],
-    keys: { id: 'id', naturalKey: 'name', parent: null },
+    keys: {id: 'id', naturalKey: 'name', parent: null},
     approval: null,
     roles: null,
     values: null,
@@ -85,9 +85,9 @@ function form(area: string, children: unknown[] = []): FormModel {
   } as unknown as FormModel
 }
 
-const rules: AreaRoot = { id: 'rules', title: 'Rules', singular: 'Rule', hint: '', area: 'Rule' }
-const lists: AreaRoot = { id: 'lists', title: 'Lists', singular: 'List', hint: '', area: 'List' }
-const board: AreaRoot = { id: 'board', title: 'Board', singular: 'Board', hint: '' }
+const rules: AreaRoot = {id: 'rules', title: 'Rules', singular: 'Rule', hint: '', area: 'Rule'}
+const lists: AreaRoot = {id: 'lists', title: 'Lists', singular: 'List', hint: '', area: 'List'}
+const board: AreaRoot = {id: 'board', title: 'Board', singular: 'Board', hint: ''}
 
 const props = (extra: Record<string, unknown> = {}) => ({
   title: 'Reference',
@@ -110,7 +110,7 @@ beforeEach(() => {
   installDialogStubs()
   for (const key of Object.keys(payloads)) delete payloads[key]
   records.mockReset()
-  records.mockResolvedValue([{ id: 12, guid: 'g-12', name: 'Velocity' }])
+  records.mockResolvedValue([{id: 12, guid: 'g-12', name: 'Velocity'}])
   models.value = [
     form('Rule', [
       {
@@ -163,14 +163,14 @@ describe('AreaStory', () => {
   })
 
   it('counts only the rows the root shows', async () => {
-    harness = await mount({ solo: true, roots: [{ ...rules, rowFilter: () => false }] })
+    harness = await mount({solo: true, roots: [{...rules, rowFilter: () => false}]})
     await harness.settle()
 
     expect(beat('root')?.querySelectorAll('.badge')).toHaveLength(1)
   })
 
   it('goes straight to the only root when it is solo', async () => {
-    harness = await mount({ solo: true, roots: [rules] })
+    harness = await mount({solo: true, roots: [rules]})
 
     expect(beat('entry')).toBeNull()
     expect(harness.byTestId('crud')?.getAttribute('data-area')).toBe('Rule')
@@ -179,7 +179,7 @@ describe('AreaStory', () => {
   it('opens a record chosen from the list, showing it as a beat with its name and address', async () => {
     harness = await mount()
     payloads['crud-opened'] = [
-      { id: 12, guid: 'g-12', name: 'Velocity', values: { id: 12, name: 'Velocity' } },
+      {id: 12, guid: 'g-12', name: 'Velocity', values: {id: 12, name: 'Velocity'}},
     ]
 
     await click('root-card-open')
@@ -203,7 +203,7 @@ describe('AreaStory', () => {
   })
 
   it('opens the record of a deep link once the list has loaded', async () => {
-    harness = await mount({ path: 'rules:12' })
+    harness = await mount({path: 'rules:12'})
     await harness.settle()
 
     expect(records).toHaveBeenCalled()
@@ -212,7 +212,7 @@ describe('AreaStory', () => {
   })
 
   it('ignores a deep link to a root it does not have', async () => {
-    harness = await mount({ path: 'nowhere:12' })
+    harness = await mount({path: 'nowhere:12'})
 
     expect(beat('entry')?.getAttribute('data-state')).toBe('working')
     expect(records).not.toHaveBeenCalled()
@@ -236,7 +236,7 @@ describe('AreaStory', () => {
   it('opens the record that was just created', async () => {
     harness = await mount()
     payloads['new-record-opened'] = [
-      { id: 30, guid: undefined, name: 'Fresh', values: { id: 30, name: 'Fresh' } },
+      {id: 30, guid: undefined, name: 'Fresh', values: {id: 30, name: 'Fresh'}},
     ]
 
     await click('root-card-open')
@@ -251,7 +251,7 @@ describe('AreaStory', () => {
     harness = await mount()
     const child = models.value[0]!.children[0]!
     payloads['crud-opened'] = [
-      { id: 12, guid: 'g-12', name: 'Velocity', values: { id: 12, name: 'Velocity' } },
+      {id: 12, guid: 'g-12', name: 'Velocity', values: {id: 12, name: 'Velocity'}},
     ]
     payloads['record-child'] = [child, false]
 
@@ -268,7 +268,7 @@ describe('AreaStory', () => {
   })
 
   it('shows the view slot for a root that has no area', async () => {
-    harness = await mount({ roots: [board], solo: true })
+    harness = await mount({roots: [board], solo: true})
 
     expect(beat('view')?.getAttribute('data-state')).toBe('working')
   })
@@ -309,7 +309,7 @@ describe('AreaStory', () => {
   it('forwards its toolbar slot to the list of the root it opens', async () => {
     harness = await mountWith(
       AreaStoryToolbarHost,
-      { title: 'Reference', roots: [rules], views: {}, solo: true },
+      {title: 'Reference', roots: [rules], views: {}, solo: true},
       ['path'],
     )
 
@@ -319,7 +319,7 @@ describe('AreaStory', () => {
   it('tells the toolbar slot which root the list belongs to', async () => {
     harness = await mountWith(
       AreaStoryToolbarHost,
-      { title: 'Reference', roots: [rules], views: {}, solo: true },
+      {title: 'Reference', roots: [rules], views: {}, solo: true},
       ['path'],
     )
 
@@ -327,7 +327,7 @@ describe('AreaStory', () => {
   })
 
   it('gives the list no toolbar when the story has no toolbar slot', async () => {
-    harness = await mount({ solo: true, roots: [rules] })
+    harness = await mount({solo: true, roots: [rules]})
 
     expect(harness.byTestId('toolbar-probe')).toBeNull()
   })

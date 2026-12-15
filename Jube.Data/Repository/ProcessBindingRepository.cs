@@ -27,7 +27,8 @@ namespace Jube.Data.Repository
     {
         public Task<ProcessBinding> GetByIdAsync(int id, CancellationToken token = default)
         {
-            return dbContext.ProcessBinding.Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
+            return dbContext.ProcessBinding
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .FirstOrDefaultAsync(token);
         }
 
@@ -35,15 +36,15 @@ namespace Jube.Data.Repository
             short kindId, Guid entityGuid, short decisionKindId, CancellationToken token = default)
         {
             return dbContext.ProcessBinding.Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
-                                                       && w.EntityKindId == kindId && w.EntityGuid == entityGuid
-                                                       && w.DecisionKindId == decisionKindId)
+                    && w.EntityKindId == kindId && w.EntityGuid == entityGuid
+                    && w.DecisionKindId == decisionKindId)
                 .FirstOrDefaultAsync(token);
         }
 
         public Task<List<ProcessBinding>> ListByEntityGuidAsync(Guid entityGuid, CancellationToken token = default)
         {
             return dbContext.ProcessBinding.Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
-                                                       && w.EntityGuid == entityGuid)
+                    && w.EntityGuid == entityGuid)
                 .OrderBy(o => o.DecisionKindId).ThenBy(o => o.Id).ToListAsync(token);
         }
 

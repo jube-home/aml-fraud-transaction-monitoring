@@ -17,40 +17,55 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<DateTime> flow)
         {
-            [Description("True when: a weekend in that time zone. An unknown zone is false. Decides matched if so; otherwise continues.")]
-            public Flow<DateTime> MatchIsWeekendInZone([Description("The IANA or Windows time zone id, for example Europe/London.")] string zoneId)
+            [Description(
+                "True when: a weekend in that time zone. An unknown zone is false. Decides matched if so; otherwise continues.")]
+            public Flow<DateTime> MatchIsWeekendInZone(
+                [Description("The IANA or Windows time zone id, for example Europe/London.")]
+                string zoneId)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Match, FlowPredicates.DateTimeIsWeekendInZone(flow.Value, zoneId));
             }
 
-            [Description("True when: a weekend in that time zone. An unknown zone is false. Decides rejected if so; otherwise continues.")]
-            public Flow<DateTime> RejectIsWeekendInZone([Description("The IANA or Windows time zone id, for example Europe/London.")] string zoneId)
+            [Description(
+                "True when: a weekend in that time zone. An unknown zone is false. Decides rejected if so; otherwise continues.")]
+            public Flow<DateTime> RejectIsWeekendInZone(
+                [Description("The IANA or Windows time zone id, for example Europe/London.")]
+                string zoneId)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DateTimeIsWeekendInZone(flow.Value, zoneId));
             }
 
-            [Description("True when: a weekend in that time zone. An unknown zone is false. Decides broken if so; otherwise continues.")]
-            public Flow<DateTime> BreakIsWeekendInZone([Description("The IANA or Windows time zone id, for example Europe/London.")] string zoneId)
+            [Description(
+                "True when: a weekend in that time zone. An unknown zone is false. Decides broken if so; otherwise continues.")]
+            public Flow<DateTime> BreakIsWeekendInZone(
+                [Description("The IANA or Windows time zone id, for example Europe/London.")]
+                string zoneId)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Break, FlowPredicates.DateTimeIsWeekendInZone(flow.Value, zoneId));
             }
 
-            [Description("True when: a weekend in that time zone. An unknown zone is false. Continues if so; otherwise decides rejected.")]
-            public Flow<DateTime> RequireIsWeekendInZone([Description("The IANA or Windows time zone id, for example Europe/London.")] string zoneId)
+            [Description(
+                "True when: a weekend in that time zone. An unknown zone is false. Continues if so; otherwise decides rejected.")]
+            public Flow<DateTime> RequireIsWeekendInZone(
+                [Description("The IANA or Windows time zone id, for example Europe/London.")]
+                string zoneId)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.DateTimeIsWeekendInZone(flow.Value, zoneId));
             }
 
-            [Description("True when: a weekend in that time zone. An unknown zone is false. Continues if so; otherwise decides broken.")]
-            public Flow<DateTime> EnsureIsWeekendInZone([Description("The IANA or Windows time zone id, for example Europe/London.")] string zoneId)
+            [Description(
+                "True when: a weekend in that time zone. An unknown zone is false. Continues if so; otherwise decides broken.")]
+            public Flow<DateTime> EnsureIsWeekendInZone(
+                [Description("The IANA or Windows time zone id, for example Europe/London.")]
+                string zoneId)
             {
                 return flow.IsDecided
                     ? flow
@@ -60,32 +75,47 @@ namespace Jube.Dictionary.Extensions
 
         extension(DateTime value)
         {
-            [Description("Begins a pipeline from the value. True when: a weekend in that time zone. An unknown zone is false. Decides matched if so; otherwise continues.")]
-            public Flow<DateTime> MatchIsWeekendInZone([Description("The IANA or Windows time zone id, for example Europe/London.")] string zoneId)
+            [Description(
+                "Begins a pipeline from the value. True when: a weekend in that time zone. An unknown zone is false. Decides matched if so; otherwise continues.")]
+            public Flow<DateTime> MatchIsWeekendInZone(
+                [Description("The IANA or Windows time zone id, for example Europe/London.")]
+                string zoneId)
             {
                 return value.Start().MatchIsWeekendInZone(zoneId);
             }
 
-            [Description("Begins a pipeline from the value. True when: a weekend in that time zone. An unknown zone is false. Decides rejected if so; otherwise continues.")]
-            public Flow<DateTime> RejectIsWeekendInZone([Description("The IANA or Windows time zone id, for example Europe/London.")] string zoneId)
+            [Description(
+                "Begins a pipeline from the value. True when: a weekend in that time zone. An unknown zone is false. Decides rejected if so; otherwise continues.")]
+            public Flow<DateTime> RejectIsWeekendInZone(
+                [Description("The IANA or Windows time zone id, for example Europe/London.")]
+                string zoneId)
             {
                 return value.Start().RejectIsWeekendInZone(zoneId);
             }
 
-            [Description("Begins a pipeline from the value. True when: a weekend in that time zone. An unknown zone is false. Decides broken if so; otherwise continues.")]
-            public Flow<DateTime> BreakIsWeekendInZone([Description("The IANA or Windows time zone id, for example Europe/London.")] string zoneId)
+            [Description(
+                "Begins a pipeline from the value. True when: a weekend in that time zone. An unknown zone is false. Decides broken if so; otherwise continues.")]
+            public Flow<DateTime> BreakIsWeekendInZone(
+                [Description("The IANA or Windows time zone id, for example Europe/London.")]
+                string zoneId)
             {
                 return value.Start().BreakIsWeekendInZone(zoneId);
             }
 
-            [Description("Begins a pipeline from the value. True when: a weekend in that time zone. An unknown zone is false. Continues if so; otherwise decides rejected.")]
-            public Flow<DateTime> RequireIsWeekendInZone([Description("The IANA or Windows time zone id, for example Europe/London.")] string zoneId)
+            [Description(
+                "Begins a pipeline from the value. True when: a weekend in that time zone. An unknown zone is false. Continues if so; otherwise decides rejected.")]
+            public Flow<DateTime> RequireIsWeekendInZone(
+                [Description("The IANA or Windows time zone id, for example Europe/London.")]
+                string zoneId)
             {
                 return value.Start().RequireIsWeekendInZone(zoneId);
             }
 
-            [Description("Begins a pipeline from the value. True when: a weekend in that time zone. An unknown zone is false. Continues if so; otherwise decides broken.")]
-            public Flow<DateTime> EnsureIsWeekendInZone([Description("The IANA or Windows time zone id, for example Europe/London.")] string zoneId)
+            [Description(
+                "Begins a pipeline from the value. True when: a weekend in that time zone. An unknown zone is false. Continues if so; otherwise decides broken.")]
+            public Flow<DateTime> EnsureIsWeekendInZone(
+                [Description("The IANA or Windows time zone id, for example Europe/London.")]
+                string zoneId)
             {
                 return value.Start().EnsureIsWeekendInZone(zoneId);
             }

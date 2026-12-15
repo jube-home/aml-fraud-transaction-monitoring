@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
 import DiagramZoom from '../components/DiagramZoom.vue'
-import { attachZoom, type ZoomHandle, type ZoomScrollLike } from './bpmnZoom'
+import {attachZoom, type ZoomHandle, type ZoomScrollLike} from './bpmnZoom'
 import {
   explain,
   inputFromElement,
@@ -24,7 +24,7 @@ import {
   type ElementDetail,
   type Explanation,
 } from './diagramExplain'
-import { renderMessage, stateLine } from './diagramText'
+import {renderMessage, stateLine} from './diagramText'
 import ElementDetailsPanel from './ElementDetailsPanel.vue'
 
 const props = defineProps<{
@@ -35,7 +35,7 @@ const props = defineProps<{
   quiet?: boolean
 }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const container = ref<HTMLElement | null>(null)
 const failed = ref(false)
 const loading = ref(true)
@@ -72,10 +72,10 @@ interface Described {
 const wrapper = ref<HTMLElement | null>(null)
 const pinned = ref<Described | null>(null)
 const hovered = ref<Described | null>(null)
-const tooltipAt = ref({ left: 0, top: 0 })
+const tooltipAt = ref({left: 0, top: 0})
 const choices = ref<Described[]>([])
 
-const pendingDetail: ElementDetail = { state: 'pending' }
+const pendingDetail: ElementDetail = {state: 'pending'}
 
 function detailFor(id: string): ElementDetail | undefined {
   if (props.details === undefined) return undefined
@@ -172,7 +172,7 @@ async function render(): Promise<void> {
   loading.value = true
 
   try {
-    const [{ default: NavigatedViewer }] = await Promise.all([
+    const [{default: NavigatedViewer}] = await Promise.all([
       import('bpmn-js/lib/NavigatedViewer'),
       import('bpmn-js/dist/assets/diagram-js.css'),
       import('bpmn-js/dist/assets/bpmn-js.css'),
@@ -181,7 +181,7 @@ async function render(): Promise<void> {
     if (mine !== generation || container.value === null) return
 
     release()
-    viewer = new NavigatedViewer({ container: container.value }) as unknown as Viewer
+    viewer = new NavigatedViewer({container: container.value}) as unknown as Viewer
 
     const created = viewer
 
@@ -262,7 +262,7 @@ function applyMarkers(): void {
 }
 
 onMounted(() => void render())
-watch(() => props.markers, applyMarkers, { deep: true })
+watch(() => props.markers, applyMarkers, {deep: true})
 watch(
   () => props.xml,
   () => void render(),
@@ -286,7 +286,7 @@ onBeforeUnmount(() => {
     <p v-if="failed" class="text-sm" role="alert" data-testid="process-preview-failed">
       {{ t('process.previewFailed') }}
     </p>
-    <DiagramZoom testid="preview-zoom" @zoom-out="zoomOut" @fit="fit" @zoom-in="zoomIn" />
+    <DiagramZoom testid="preview-zoom" @zoom-out="zoomOut" @fit="fit" @zoom-in="zoomIn"/>
     <div
       ref="container"
       class="border-base-300 bg-base-100 h-96 min-w-0 overflow-hidden rounded border"

@@ -29,64 +29,64 @@ namespace Jube.Service.Process.Library
         public const string CompletedCase = "SMK-CL-ALL-DONE-01";
 
         private const string Seed = """
-                        DO $walk$
-                        DECLARE
-                            v_now timestamp := date_trunc('second', now() at time zone 'utc');
-                            v_tenant integer;
-                            v_version integer;
-                            v_conversation integer;
-                            v_run integer;
-                            v_instance bigint;
-                            v_case integer;
-                        BEGIN
-                            IF pg_temp.seed_skip({unitKey}) THEN
-                                RETURN;
-                            END IF;
+                                    DO $walk$
+                                    DECLARE
+                                        v_now timestamp := date_trunc('second', now() at time zone 'utc');
+                                        v_tenant integer;
+                                        v_version integer;
+                                        v_conversation integer;
+                                        v_run integer;
+                                        v_instance bigint;
+                                        v_case integer;
+                                    BEGIN
+                                        IF pg_temp.seed_skip({unitKey}) THEN
+                                            RETURN;
+                                        END IF;
 
-                            SELECT p."TenantRegistryId", p."AskJoobyConversationId" INTO v_tenant, v_conversation
-                            FROM "AskJoobySeedProvenance" p WHERE p."SeedKey" = {seedKey} AND p."Deleted" = 0 LIMIT 1;
+                                        SELECT p."TenantRegistryId", p."AskJoobyConversationId" INTO v_tenant, v_conversation
+                                        FROM "AskJoobySeedProvenance" p WHERE p."SeedKey" = {seedKey} AND p."Deleted" = 0 LIMIT 1;
 
-                            IF v_conversation IS NULL THEN
-                                PERFORM pg_temp.seed_not_applied({unitKey}, 'The seeded Ask Jooby conversation was not found in the provenance table.');
-                                RETURN;
-                            END IF;
+                                        IF v_conversation IS NULL THEN
+                                            PERFORM pg_temp.seed_not_applied({unitKey}, 'The seeded Ask Jooby conversation was not found in the provenance table.');
+                                            RETURN;
+                                        END IF;
 
-                            SELECT r."Id" INTO v_run FROM "AskJoobyRun" r
-                            WHERE r."AskJoobyConversationId" = v_conversation AND r."ParentAskJoobyRunId" IS NULL ORDER BY r."Id" LIMIT 1;
+                                        SELECT r."Id" INTO v_run FROM "AskJoobyRun" r
+                                        WHERE r."AskJoobyConversationId" = v_conversation AND r."ParentAskJoobyRunId" IS NULL ORDER BY r."Id" LIMIT 1;
 
-                            SELECT i."Id" INTO v_instance FROM "ProcessInstance" i WHERE i."TenantRegistryId" = v_tenant AND i."DedupKey" = {dedupKey};
+                                        SELECT i."Id" INTO v_instance FROM "ProcessInstance" i WHERE i."TenantRegistryId" = v_tenant AND i."DedupKey" = {dedupKey};
 
-                            IF v_instance IS NOT NULL THEN
-                                UPDATE "AskJoobyRun" SET "ProcessInstanceId" = v_instance WHERE "Id" = v_run AND ("ProcessInstanceId" IS NULL
-                                    OR "ProcessInstanceId" IN (SELECT a."Id" FROM "ProcessInstance" a WHERE a."TenantRegistryId" = v_tenant AND a."DedupKey" LIKE {dedupKey} || ':abandoned:%'));
-                                RETURN;
-                            END IF;
+                                        IF v_instance IS NOT NULL THEN
+                                            UPDATE "AskJoobyRun" SET "ProcessInstanceId" = v_instance WHERE "Id" = v_run AND ("ProcessInstanceId" IS NULL
+                                                OR "ProcessInstanceId" IN (SELECT a."Id" FROM "ProcessInstance" a WHERE a."TenantRegistryId" = v_tenant AND a."DedupKey" LIKE {dedupKey} || ':abandoned:%'));
+                                            RETURN;
+                                        END IF;
 
-                            SELECT c."Id" INTO v_case FROM "Case" c WHERE c."CaseKeyValue" = {caseKey} AND c."CaseWorkflowGuid" = pg_temp.seed_workflow_guid() ORDER BY c."Id" LIMIT 1;
+                                        SELECT c."Id" INTO v_case FROM "Case" c WHERE c."CaseKeyValue" = {caseKey} AND c."CaseWorkflowGuid" = pg_temp.seed_workflow_guid() ORDER BY c."Id" LIMIT 1;
 
-                            SELECT v."Id" INTO v_version FROM "ProcessDefinitionVersion" v
-                            JOIN "ProcessDefinition" d ON d."Id" = v."ProcessDefinitionId"
-                            WHERE v."Deleted" = 0 AND d."Deleted" = 0 AND d."TenantRegistryId" = v_tenant AND d."DefinitionKey" = 'platform-health-review'
-                            ORDER BY v."VersionNumber" DESC LIMIT 1;
+                                        SELECT v."Id" INTO v_version FROM "ProcessDefinitionVersion" v
+                                        JOIN "ProcessDefinition" d ON d."Id" = v."ProcessDefinitionId"
+                                        WHERE v."Deleted" = 0 AND d."Deleted" = 0 AND d."TenantRegistryId" = v_tenant AND d."DefinitionKey" = 'platform-health-review'
+                                        ORDER BY v."VersionNumber" DESC LIMIT 1;
 
-                            IF v_case IS NULL OR v_version IS NULL THEN
-                                PERFORM pg_temp.seed_not_applied({unitKey}, 'The smoke case on the example workflow or the platform-health-review process version could not be resolved.');
-                                RETURN;
-                            END IF;
+                                        IF v_case IS NULL OR v_version IS NULL THEN
+                                            PERFORM pg_temp.seed_not_applied({unitKey}, 'The smoke case on the example workflow or the platform-health-review process version could not be resolved.');
+                                            RETURN;
+                                        END IF;
 
-                            INSERT INTO "ProcessInstance" ("Guid", "TenantRegistryId", "DefinitionKey", "DefinitionVersionId", "BusinessKey", "DedupKey", "EngineInstanceId",
-                                "StartedUser", "RunAsUser", "CreatedDate", "StateId", "EndedDate", "EndedUser", "EndedNote", "CurrentStepKey", "CurrentStepName", "WaitingOnKindId",
-                                "WaitingOnName", "WaitingSince", "Overdue", "HasIncident", "LastChangeDate", "Outcome", "StartedVia")
-                            VALUES ({guid}::uuid, v_tenant, 'platform-health-review', v_version, {caseKey}, {dedupKey}, NULL,
-                                'Administrator', 'Administrator', v_now - interval '40 minutes', {state}, {ended}, {endedUser}, {endedNote}, {stepKey}, {stepName}, {waitKind},
-                                {waitName}, {waitSince}, false, false, v_now - interval '30 minutes', {outcome}, 'seed')
-                            RETURNING "Id" INTO v_instance;
+                                        INSERT INTO "ProcessInstance" ("Guid", "TenantRegistryId", "DefinitionKey", "DefinitionVersionId", "BusinessKey", "DedupKey", "EngineInstanceId",
+                                            "StartedUser", "RunAsUser", "CreatedDate", "StateId", "EndedDate", "EndedUser", "EndedNote", "CurrentStepKey", "CurrentStepName", "WaitingOnKindId",
+                                            "WaitingOnName", "WaitingSince", "Overdue", "HasIncident", "LastChangeDate", "Outcome", "StartedVia")
+                                        VALUES ({guid}::uuid, v_tenant, 'platform-health-review', v_version, {caseKey}, {dedupKey}, NULL,
+                                            'Administrator', 'Administrator', v_now - interval '40 minutes', {state}, {ended}, {endedUser}, {endedNote}, {stepKey}, {stepName}, {waitKind},
+                                            {waitName}, {waitSince}, false, false, v_now - interval '30 minutes', {outcome}, 'seed')
+                                        RETURNING "Id" INTO v_instance;
 
-                            UPDATE "AskJoobyRun" SET "ProcessInstanceId" = v_instance WHERE "Id" = v_run AND ("ProcessInstanceId" IS NULL
-                                OR "ProcessInstanceId" IN (SELECT a."Id" FROM "ProcessInstance" a WHERE a."TenantRegistryId" = v_tenant AND a."DedupKey" LIKE {dedupKey} || ':abandoned:%'));
-                        END
-                        $walk$;
-                        """;
+                                        UPDATE "AskJoobyRun" SET "ProcessInstanceId" = v_instance WHERE "Id" = v_run AND ("ProcessInstanceId" IS NULL
+                                            OR "ProcessInstanceId" IN (SELECT a."Id" FROM "ProcessInstance" a WHERE a."TenantRegistryId" = v_tenant AND a."DedupKey" LIKE {dedupKey} || ':abandoned:%'));
+                                    END
+                                    $walk$;
+                                    """;
 
         public async Task SeedAsync(CancellationToken token = default)
         {
@@ -103,7 +103,8 @@ namespace Jube.Service.Process.Library
                 "NULL", "NULL", "'No action needed'"), token).ConfigureAwait(false);
         }
 
-        private static string For(string seedName, string seedKey, string dedupKey, string caseKey, string guid, string state,
+        private static string For(string seedName, string seedKey, string dedupKey, string caseKey, string guid,
+            string state,
             string ended, string endedUser, string endedNote, string stepKey, string stepName, string waitKind,
             string waitName, string waitSince, string outcome)
         {

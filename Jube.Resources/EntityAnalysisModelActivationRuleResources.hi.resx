@@ -153,7 +153,7 @@
     <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
     <value>प्रक्रिया इस टेनेंट में स्वीकृत संस्करण वाली BPMN प्रक्रिया होनी चाहिए।</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>लेनदेन प्रक्रिया चुनें: यह प्रक्रिया दूसरे प्रकार की है।</value>
   </data>
 </root>

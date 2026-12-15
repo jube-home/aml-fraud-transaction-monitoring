@@ -25,7 +25,6 @@ namespace Jube.Dto.AskJoobyConversation
     [MessagePackObject]
     public class AskJoobyStartConversationRequestDto
     {
-        [Key(0)]
-        public string PageContext { get; set; } = string.Empty;
+        [Key(0)] public string PageContext { get; set; } = string.Empty;
     }
 }

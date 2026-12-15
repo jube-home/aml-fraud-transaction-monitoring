@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import TablePortHost from './TablePortHost.vue'
 
 let harness: Harness | undefined

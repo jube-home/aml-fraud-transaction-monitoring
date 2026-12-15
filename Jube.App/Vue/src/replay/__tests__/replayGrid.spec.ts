@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { describe, expect, it, vi } from 'vitest'
-import { auditCell, caseCell, resultColumns } from '../replayGrid'
-import type { ReplayResult } from '../replayApi'
+import {describe, expect, it, vi} from 'vitest'
+import {auditCell, caseCell, resultColumns} from '../replayGrid'
+import type {ReplayResult} from '../replayApi'
 
 const t = (key: string, named?: Record<string, unknown>) =>
   named === undefined ? key : `${key}${JSON.stringify(named)}`
@@ -44,7 +44,7 @@ function result(patch: Partial<ReplayResult> = {}): ReplayResult {
 describe('caseCell', () => {
   it('shows the case key value as a button that opens the result, with the workflow name beneath', () => {
     const open = vi.fn()
-    const cell = caseCell(result(), { t, open })
+    const cell = caseCell(result(), {t, open})
     const button = cell.querySelector<HTMLButtonElement>('[data-testid="replay-result-open-11"]')!
 
     expect(button.textContent).toBe('ACC-1')
@@ -57,7 +57,7 @@ describe('caseCell', () => {
   })
 
   it('falls back to the case id when the case has no key value', () => {
-    const cell = caseCell(result({ caseKeyValue: null, caseWorkflowName: null }), {
+    const cell = caseCell(result({caseKeyValue: null, caseWorkflowName: null}), {
       t,
       open: vi.fn(),
     })
@@ -67,10 +67,10 @@ describe('caseCell', () => {
 })
 
 describe('auditCell', () => {
-  const context = { t, open: vi.fn() }
+  const context = {t, open: vi.fn()}
 
   it('shows the disposition as an info badge and the note count', () => {
-    const cell = auditCell(result({ dispositionId: 2, notes: 3 }), context)
+    const cell = auditCell(result({dispositionId: 2, notes: 3}), context)
 
     expect(cell.dataset.testid).toBe('replay-result-audit-11')
     expect(cell.querySelector('.badge-info')!.textContent).toBe('replay.dispositions.2')
@@ -79,7 +79,7 @@ describe('auditCell', () => {
 
   it('warns that nothing was recorded when a non-agreeing verdict has no disposition', () => {
     expect(
-      auditCell(result({ verdictId: 2 }), context).querySelector('.badge-warning')!.textContent,
+      auditCell(result({verdictId: 2}), context).querySelector('.badge-warning')!.textContent,
     ).toBe('replay.audit.none')
   })
 
@@ -89,7 +89,7 @@ describe('auditCell', () => {
 })
 
 describe('resultColumns', () => {
-  const columns = resultColumns({ t, open: vi.fn() })
+  const columns = resultColumns({t, open: vi.fn()})
   const column = (field: string) => columns.find((candidate) => candidate.field === field)!
 
   it('lists the case, verdict, human, agent, reason and audit columns and a pinned action column', () => {
@@ -102,7 +102,7 @@ describe('resultColumns', () => {
       'dispositionId',
       '',
     ])
-    expect(columns.at(-1)!.actions!({})).toEqual([{ id: 'open', label: 'crud.open' }])
+    expect(columns.at(-1)!.actions!({})).toEqual([{id: 'open', label: 'crud.open'}])
   })
 
   it('badges the verdict with a tone', () => {
@@ -121,6 +121,6 @@ describe('resultColumns', () => {
 
   it('draws the rationale, and blank when there is none', () => {
     expect(column('rationale').draw!(result()).textContent).toBe('Because')
-    expect(column('rationale').draw!(result({ rationale: null })).textContent).toBe('')
+    expect(column('rationale').draw!(result({rationale: null})).textContent).toBe('')
   })
 })

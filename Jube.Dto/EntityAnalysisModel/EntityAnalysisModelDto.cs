@@ -48,7 +48,8 @@ namespace Jube.Dto.EntityAnalysisModel
 {
     [FormChild(typeof(EntityAnalysisModelRequestXPathDto), Label = "Request XPath", Hub = "References", Order = 10)]
     [FormChild(typeof(EntityAnalysisModelSvirfdDto), Label = "Svirfd", Hub = "Network", Order = 20)]
-    [FormChild(typeof(EntityAnalysisModelInlineFunctionDto), Label = "Inline Functions", Hub = "References", Order = 30)]
+    [FormChild(typeof(EntityAnalysisModelInlineFunctionDto), Label = "Inline Functions", Hub = "References",
+        Order = 30)]
     [FormChild(typeof(EntityAnalysisModelInlineScriptDto), Label = "Inline Scripts", Hub = "References", Order = 40)]
     [FormChild(typeof(EntityAnalysisModelListDto), Label = "Lists", Hub = "References", Order = 50)]
     [FormChild(typeof(EntityAnalysisModelDictionaryDto), Label = "Dictionary", Hub = "References", Order = 60)]
@@ -56,16 +57,22 @@ namespace Jube.Dto.EntityAnalysisModel
     [FormChild(typeof(EntityAnalysisModelSanctionDto), Label = "Sanctions", Hub = "References", Order = 80)]
     [FormChild(typeof(EntityAnalysisModelTtlCounterDto), Label = "TTL Counters", Hub = "Abstraction", Order = 90)]
     [FormChild(typeof(EntityAnalysisModelGraphRecallDto), Label = "Graph Recall", Hub = "Network", Order = 100)]
-    [FormChild(typeof(EntityAnalysisModelAbstractionRuleDto), Label = "Abstraction Rules", Hub = "Abstraction", Order = 110)]
-    [FormChild(typeof(EntityAnalysisModelAbstractionCalculationDto), Label = "Abstraction Calculation", Hub = "Abstraction", Order = 120)]
-    [FormChild(typeof(ExhaustiveSearchInstanceDto), Label = "Exhaustive Adaptation", Hub = "Machine Learning", Order = 130)]
-    [FormChild(typeof(EntityAnalysisModelHttpAdaptationDto), Label = "HTTP Adaptation", Hub = "Machine Learning", Order = 140)]
+    [FormChild(typeof(EntityAnalysisModelAbstractionRuleDto), Label = "Abstraction Rules", Hub = "Abstraction",
+        Order = 110)]
+    [FormChild(typeof(EntityAnalysisModelAbstractionCalculationDto), Label = "Abstraction Calculation",
+        Hub = "Abstraction", Order = 120)]
+    [FormChild(typeof(ExhaustiveSearchInstanceDto), Label = "Exhaustive Adaptation", Hub = "Machine Learning",
+        Order = 130)]
+    [FormChild(typeof(EntityAnalysisModelHttpAdaptationDto), Label = "HTTP Adaptation", Hub = "Machine Learning",
+        Order = 140)]
     [FormChild(typeof(EntityAnalysisModelActivationRuleDto), Label = "Activation Rules", Hub = "", Order = 150)]
-    [FormChild(typeof(EntityAnalysisModelResponseElevationRangeDto), Label = "Response Elevation Ranges", Hub = "References", Order = 160)]
+    [FormChild(typeof(EntityAnalysisModelResponseElevationRangeDto), Label = "Response Elevation Ranges",
+        Hub = "References", Order = 160)]
     [FormChild(typeof(EntityAnalysisModelReleaseHookDto), Label = "Release Hooks", Hub = "References", Order = 170)]
     [FormChild(typeof(EntityAnalysisModelTagDto), Label = "Tags", Hub = "References", Order = 180)]
     [FormChild(typeof(CaseWorkflowDto), Label = "Cases Workflows", Hub = "", Order = 190)]
-    [FormChild(typeof(EntityAnalysisModelReprocessingRuleDto), Label = "Reprocessing", Hub = "Reprocessing", Order = 200)]
+    [FormChild(typeof(EntityAnalysisModelReprocessingRuleDto), Label = "Reprocessing", Hub = "Reprocessing",
+        Order = 200)]
     [FormChild(typeof(ModelApprovalProcessDto), Label = "Approval processes", Hub = "", Order = 900)]
     [FormEndpoint("EntityAnalysisModel")]
     [FormApproval]
@@ -92,7 +99,8 @@ namespace Jube.Dto.EntityAnalysisModel
         [Key(0)]
         public string? Name { get; init; }
 
-        [Description("Optional free-text description of what this Model is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Model is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(48)]
         public string? Description { get; set; }
@@ -103,7 +111,8 @@ namespace Jube.Dto.EntityAnalysisModel
         [Key(1)]
         public string? EntryName { get; init; }
 
-        [Description("JSONPath (JSON payload format) or XPath (XML payload format) specifying the location of the entry identifier in the HTTP POST body.")]
+        [Description(
+            "JSONPath (JSON payload format) or XPath (XML payload format) specifying the location of the entry identifier in the HTTP POST body.")]
         [FormField(Group = "Entry & Reference Date", Order = 20, Placeholder = "$.TxnId", Label = "Entry path")]
         [Key(2)]
         public string? EntryXPath { get; init; }
@@ -131,9 +140,11 @@ namespace Jube.Dto.EntityAnalysisModel
         [Key(5)]
         public byte ReferenceDatePayloadLocationTypeId { get; set; }
 
-        [Description("JSONPath (JSON payload format) or XPath (XML payload format) specifying the location of the reference date in the HTTP POST body. Required " +
-                     "unless Reference Date Payload Location is Now.")]
-        [FormField(Group = "Entry & Reference Date", Order = 50, Placeholder = "$.TxnDateTime", Label = "Reference date path")]
+        [Description(
+            "JSONPath (JSON payload format) or XPath (XML payload format) specifying the location of the reference date in the HTTP POST body. Required " +
+            "unless Reference Date Payload Location is Now.")]
+        [FormField(Group = "Entry & Reference Date", Order = 50, Placeholder = "$.TxnDateTime",
+            Label = "Reference date path")]
         [VisibleWhen(nameof(ReferenceDatePayloadLocationTypeId), (byte)1)]
         [RequiredWhen(nameof(ReferenceDatePayloadLocationTypeId), (byte)1)]
         [Key(6)]

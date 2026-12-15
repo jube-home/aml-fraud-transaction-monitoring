@@ -20,17 +20,21 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("What one instance could see of every party to a RESP failover at one moment: etcd, the observers, the replicas of the primary and the redundancy of the store. One row per instance per sample interval and one at once when a quorum state of that instance changes, written by every instance whether or not it is the leader.")]
+    [TableComment(
+        "What one instance could see of every party to a RESP failover at one moment: etcd, the observers, the replicas of the primary and the redundancy of the store. One row per instance per sample interval and one at once when a quorum state of that instance changes, written by every instance whether or not it is the leader.")]
     [PrimaryKeyConstraint("PK_RespOrchestratorQuorum")]
-    [TableIndex("IX_RespOrchestratorQuorum_ClusterName_Trgm", ["(lower(\"ClusterName\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_RespOrchestratorQuorum_ClusterName_Trgm", ["(lower(\"ClusterName\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_RespOrchestratorQuorum_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_RespOrchestratorQuorum_EvidenceId", ["EvidenceId"])]
     [TableIndex("IX_RespOrchestratorQuorum_Instance", ["Instance"])]
     [TableIndex("IX_RespOrchestratorQuorum_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"], Method = "gin")]
-    [TableIndex("IX_RespOrchestratorQuorum_LeaderInstance_Trgm", ["(lower(\"LeaderInstance\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_RespOrchestratorQuorum_LeaderInstance_Trgm", ["(lower(\"LeaderInstance\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_RespOrchestratorQuorum_ModeId", ["ModeId"])]
     [TableIndex("IX_RespOrchestratorQuorum_ObserverQuorumBasisId", ["ObserverQuorumBasisId"])]
-    [TableIndex("IX_RespOrchestratorQuorum_PrimaryEndpoint_Trgm", ["(lower(\"PrimaryEndpoint\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_RespOrchestratorQuorum_PrimaryEndpoint_Trgm", ["(lower(\"PrimaryEndpoint\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_RespOrchestratorQuorum_QuorumStateId", ["QuorumStateId"])]
     [TableIndex("IX_RespOrchestratorQuorum_RedundancyId", ["RedundancyId"])]
     [TableIndex("IX_RespOrchestratorQuorum_TopologyKindId", ["TopologyKindId"])]
@@ -77,14 +81,16 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Enumeration (RespOrchestratorTopologyKind): 0 Unknown, 1 Single node, 2 Garnet cluster, 3 Garnet standalone, 4 RESP replication, 5 Sentinel managed, 6 Redis Cluster. What the instance detected the store to be.")]
+        [ColumnComment(
+            "Enumeration (RespOrchestratorTopologyKind): 0 Unknown, 1 Single node, 2 Garnet cluster, 3 Garnet standalone, 4 RESP replication, 5 Sentinel managed, 6 Redis Cluster. What the instance detected the store to be.")]
         [Key(5)]
         public int? TopologyKindId { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Enumeration (RespOrchestratorMode): 1 Act, 2 Observe only, 3 Idle, 4 Refused. What the orchestrator does with that store.")]
+        [ColumnComment(
+            "Enumeration (RespOrchestratorMode): 1 Act, 2 Observe only, 3 Idle, 4 Refused. What the orchestrator does with that store.")]
         [Key(6)]
         public int? ModeId { get; set; }
 
@@ -105,7 +111,8 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("bigint")]
         [Nullable]
-        [ColumnComment("The leadership term, the etcd create revision of the leader key. Empty when there is no leader.")]
+        [ColumnComment(
+            "The leadership term, the etcd create revision of the leader key. Empty when there is no leader.")]
         [Key(9)]
         public long? Term { get; set; }
 
@@ -161,7 +168,8 @@ namespace Jube.Data.Poco
         [Column(Order = 18)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Enumeration (RespOrchestratorQuorumBasis): 1 Roster (a majority of the roster), 2 Degraded (unanimity of the instances still live). How the required number was reached.")]
+        [ColumnComment(
+            "Enumeration (RespOrchestratorQuorumBasis): 1 Roster (a majority of the roster), 2 Degraded (unanimity of the instances still live). How the required number was reached.")]
         [Key(17)]
         public int? ObserverQuorumBasisId { get; set; }
 
@@ -196,7 +204,8 @@ namespace Jube.Data.Poco
         [Column(Order = 23)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Enumeration (RespOrchestratorEvidence): 1 Hard (the links of every reachable replica to the primary are down), 2 Silent (the primary does not answer). The kind of evidence held that the primary is dead. Empty while the primary is reachable.")]
+        [ColumnComment(
+            "Enumeration (RespOrchestratorEvidence): 1 Hard (the links of every reachable replica to the primary are down), 2 Silent (the primary does not answer). The kind of evidence held that the primary is dead. Empty while the primary is reachable.")]
         [Key(22)]
         public int? EvidenceId { get; set; }
 
@@ -224,28 +233,32 @@ namespace Jube.Data.Poco
         [Column(Order = 27)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Enumeration (RespOrchestratorRedundancy): 1 Full, 2 Degraded, 3 None, 4 No primary. How much redundancy the store has.")]
+        [ColumnComment(
+            "Enumeration (RespOrchestratorRedundancy): 1 Full, 2 Degraded, 3 None, 4 No primary. How much redundancy the store has.")]
         [Key(26)]
         public int? RedundancyId { get; set; }
 
         [Column(Order = 28)]
         [ColumnType("bigint")]
         [Nullable]
-        [ColumnComment("The largest lag of a replica behind the primary, primary offset less replica offset. Empty when there is no replica to measure.")]
+        [ColumnComment(
+            "The largest lag of a replica behind the primary, primary offset less replica offset. Empty when there is no replica to measure.")]
         [Key(27)]
         public long? MaximumReplicaLagBytes { get; set; }
 
         [Column(Order = 29)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("Host and port of the replica that would be promoted if the primary died now. Empty when there is no candidate.")]
+        [ColumnComment(
+            "Host and port of the replica that would be promoted if the primary died now. Empty when there is no candidate.")]
         [Key(28)]
         public string CandidateEndpoint { get; set; }
 
         [Column(Order = 30)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Enumeration (RespOrchestratorQuorumState): 1 Healthy, 2 Degraded, 3 Lost. The worst state of any party.")]
+        [ColumnComment(
+            "Enumeration (RespOrchestratorQuorumState): 1 Healthy, 2 Degraded, 3 Lost. The worst state of any party.")]
         [Key(29)]
         public int? QuorumStateId { get; set; }
     }

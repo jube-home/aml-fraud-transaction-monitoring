@@ -20,14 +20,17 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A block of HTML shown as part of a case in this workflow, which is how a workflow presents payload content in a shape of its own choosing.")]
+    [TableComment(
+        "A block of HTML shown as part of a case in this workflow, which is how a workflow presents payload content in a shape of its own choosing.")]
     [PrimaryKeyConstraint("PK_CaseWorkflowDisplay")]
-    [ForeignKeyConstraint("FK_CaseWorkflowDisplay_CaseWorkflowId_CaseWorkflow_Id", ["CaseWorkflowId"], "CaseWorkflow", ["Id"])]
+    [ForeignKeyConstraint("FK_CaseWorkflowDisplay_CaseWorkflowId_CaseWorkflow_Id", ["CaseWorkflowId"], "CaseWorkflow",
+        ["Id"])]
     [ForeignKeyConstraint("FK_CaseWorkflowDisplay_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
     [TableIndex("IX_CaseWorkflowDisplay_CaseWorkflowId_Deleted", ["CaseWorkflowId", "Deleted"])]
     [TableIndex("IX_CaseWorkflowDisplay_Guid", ["Guid"])]
     [TableIndex("IX_CaseWorkflowDisplay_ImportId", ["ImportId"])]
-    [TableIndex("UX_CaseWorkflowDisplay_CaseWorkflowId_Name", ["CaseWorkflowId", "(lower(\"Name\"))"], Unique = true, Predicate = "COALESCE(\"Deleted\", 0) = 0")]
+    [TableIndex("UX_CaseWorkflowDisplay_CaseWorkflowId_Name", ["CaseWorkflowId", "(lower(\"Name\"))"], Unique = true,
+        Predicate = "COALESCE(\"Deleted\", 0) = 0")]
     public class CaseWorkflowDisplay
     {
         [Column(Order = 1)]
@@ -54,14 +57,16 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(3)]
         public byte? Active { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(4)]
         public byte? Locked { get; set; }
 
@@ -92,7 +97,8 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(9)]
         public byte? Deleted { get; set; }
 
@@ -149,21 +155,24 @@ namespace Jube.Data.Poco
         [Column(Order = 18)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Optional. A single SELECT run for a case, read only against the tenant's own rows, whose rows the layout and the notification and HTTP templates of this record are drawn from as rows. It may use the bound parameters @Id, the id of the case, and @CaseKeyValue. When it is empty the record keeps the earlier behaviour of drawing from the case's stored payload.")]
+        [ColumnComment(
+            "Optional. A single SELECT run for a case, read only against the tenant's own rows, whose rows the layout and the notification and HTTP templates of this record are drawn from as rows. It may use the bound parameters @Id, the id of the case, and @CaseKeyValue. When it is empty the record keeps the earlier behaviour of drawing from the case's stored payload.")]
         [Key(19)]
         public string Sql { get; set; }
 
         [Column(Order = 19)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Case Workflow Display is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Case Workflow Display is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(20)]
         public string Description { get; set; }
 
         [Column(Order = 20)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Which template language Html is written in. 1 = version 1 markup, written before the current template language and read by the version 1 reader, which drops the tags and attributes the current language refuses and reads id as the field name where name is absent; such a row can be saved unchanged, and a change must be written in the current language. NULL = the current template language. The upgrade sets 1 on the rows whose Html the current language refuses.")]
+        [ColumnComment(
+            "Which template language Html is written in. 1 = version 1 markup, written before the current template language and read by the version 1 reader, which drops the tags and attributes the current language refuses and reads id as the field name where name is absent; such a row can be saved unchanged, and a change must be written in the current language. NULL = the current template language. The upgrade sets 1 on the rows whose Html the current language refuses.")]
         [Key(21)]
         public byte? TemplateDialectId { get; set; }
     }

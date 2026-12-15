@@ -101,9 +101,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager
                     .NotContain(n => n.StartsWith("ModelSyncTask:", StringComparison.Ordinal),
                         "every parked wait ended when the engine stopped");
 
-                host.Log.Entries.Should().Contain(e => e.Message.Contains("ModelSyncTask: the drain on stop was skipped"));
+                host.Log.Entries.Should()
+                    .Contain(e => e.Message.Contains("ModelSyncTask: the drain on stop was skipped"));
 
-                (await LiveNodeRowsAsync()).Should().Be(liveBefore, "the node was not retired while the store may be away");
+                (await LiveNodeRowsAsync()).Should()
+                    .Be(liveBefore, "the node was not retired while the store may be away");
             }
             finally
             {

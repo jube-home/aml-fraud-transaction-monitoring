@@ -85,7 +85,8 @@ namespace Jube.Test.BackgroundJobs
             Volatile.Read(ref cycles).Should().Be(parkedAt);
 
             await cts.CancelAsync();
-            await FluentActions.Awaiting(() => loop.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None)).Should()
+            await FluentActions.Awaiting(() => loop.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None))
+                .Should()
                 .ThrowAsync<OperationCanceledException>();
 
             PlatformHoldGate.Snapshot().ParkedNames.Should().NotContain(name);
@@ -106,7 +107,8 @@ namespace Jube.Test.BackgroundJobs
                 "the loop to park at the gate");
 
             await cts.CancelAsync();
-            await FluentActions.Awaiting(() => loop.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None)).Should()
+            await FluentActions.Awaiting(() => loop.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None))
+                .Should()
                 .ThrowAsync<OperationCanceledException>();
 
             registry.Find(name)!.Sample().Failures.Should().Be(0);

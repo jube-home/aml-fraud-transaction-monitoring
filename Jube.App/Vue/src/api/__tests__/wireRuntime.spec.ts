@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { buildRows, dict, many, rows, setOwn } from '../wireRuntime'
+import {describe, expect, it} from 'vitest'
+import {buildRows, dict, many, rows, setOwn} from '../wireRuntime'
 
 describe('setOwn', () => {
   it('assigns an ordinary key', () => {
@@ -26,7 +26,7 @@ describe('setOwn', () => {
   it('defines __proto__ as an own property without changing the prototype', () => {
     const target: Record<string, unknown> = {}
 
-    setOwn(target, '__proto__', { polluted: true })
+    setOwn(target, '__proto__', {polluted: true})
 
     expect(Object.getPrototypeOf(target)).toBe(Object.prototype)
     expect(Object.keys(target)).toEqual(['__proto__'])
@@ -49,8 +49,8 @@ describe('buildRows', () => {
         null,
       ),
     ).toEqual([
-      { a: 1, b: 'x' },
-      { a: 2, b: 'y' },
+      {a: 1, b: 'x'},
+      {a: 2, b: 'y'},
     ])
   })
 
@@ -67,8 +67,8 @@ describe('buildRows', () => {
       null,
     )
 
-    expect(result[0]).toEqual({ a: 1 })
-    expect(result[1]).toEqual({ a: 2, b: 'y' })
+    expect(result[0]).toEqual({a: 1})
+    expect(result[1]).toEqual({a: 2, b: 'y'})
     expect(result[2]).toBeNull()
   })
 
@@ -77,7 +77,7 @@ describe('buildRows', () => {
       cell === null ? 'none' : Number(cell) * 2,
     )
 
-    expect(result).toEqual([{ a: 'none', b: 8 }])
+    expect(result).toEqual([{a: 'none', b: 8}])
   })
 
   it('returns an empty array for zero rows', () => {
@@ -98,7 +98,7 @@ describe('many', () => {
 
 describe('dict', () => {
   it('maps each value and keeps the keys', () => {
-    expect(dict({ a: 1, b: 2 }, (item) => Number(item) * 10)).toEqual({ a: 10, b: 20 })
+    expect(dict({a: 1, b: 2}, (item) => Number(item) * 10)).toEqual({a: 10, b: 20})
   })
 
   it('returns null and undefined unchanged', () => {
@@ -118,7 +118,7 @@ describe('dict', () => {
 
 describe('rows', () => {
   it('expands a columnar payload into objects', () => {
-    expect(rows([2, ['id'], [[1, 2]], null, null], null)).toEqual([{ id: 1 }, { id: 2 }])
+    expect(rows([2, ['id'], [[1, 2]], null, null], null)).toEqual([{id: 1}, {id: 2}])
   })
 
   it('applies the inner converter and honours sparse and null rows', () => {
@@ -136,7 +136,7 @@ describe('rows', () => {
         ],
         (cell) => Number(cell) + 1,
       ),
-    ).toEqual([{ id: 2 }, { id: 3, v: 7 }, null])
+    ).toEqual([{id: 2}, {id: 3, v: 7}, null])
   })
 
   it('returns null and undefined unchanged', () => {

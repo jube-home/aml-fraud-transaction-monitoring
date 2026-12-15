@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import { ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { Eye, EyeOff, LockKeyhole } from 'lucide-vue-next'
+import {ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {Eye, EyeOff, LockKeyhole} from 'lucide-vue-next'
 
 defineProps<{
   id: string
@@ -22,8 +22,8 @@ defineProps<{
   autocomplete: 'current-password' | 'new-password'
 }>()
 
-const model = defineModel<string>({ required: true })
-const { t } = useI18n()
+const model = defineModel<string>({required: true})
+const {t} = useI18n()
 const revealed = ref(false)
 </script>
 
@@ -31,7 +31,7 @@ const revealed = ref(false)
   <div class="flex flex-col gap-1">
     <label class="label" :for="id">{{ label }}</label>
     <label class="input input-sm validator w-full">
-      <LockKeyhole aria-hidden="true" class="size-4 opacity-70" />
+      <LockKeyhole aria-hidden="true" class="size-4 opacity-70"/>
       <input
         :id="id"
         v-model="model"
@@ -51,8 +51,8 @@ const revealed = ref(false)
         :aria-label="revealed ? t('login.hide') : t('login.show')"
         @click="revealed = !revealed"
       >
-        <EyeOff v-if="revealed" aria-hidden="true" class="size-4" />
-        <Eye v-else aria-hidden="true" class="size-4" />
+        <EyeOff v-if="revealed" aria-hidden="true" class="size-4"/>
+        <Eye v-else aria-hidden="true" class="size-4"/>
       </button>
     </label>
   </div>

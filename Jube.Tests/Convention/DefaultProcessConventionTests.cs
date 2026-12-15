@@ -37,7 +37,8 @@ namespace Jube.Test.Convention
         {
             var sql = Read("Jube.Data", "Seeding", "DefaultProcessProvision.sql");
 
-            Regex.IsMatch(sql, @"\b(DELETE\s+FROM|TRUNCATE|DROP\s+(TABLE|SCHEMA|COLUMN)|EXECUTE)\b", RegexOptions.IgnoreCase)
+            Regex.IsMatch(sql, @"\b(DELETE\s+FROM|TRUNCATE|DROP\s+(TABLE|SCHEMA|COLUMN)|EXECUTE)\b",
+                    RegexOptions.IgnoreCase)
                 .Should().BeFalse("provisioning and reset never remove a row and never run dynamic SQL");
             Regex.Count(sql, @"\bnow\(\)").Should().BeGreaterThan(0);
             Regex.Count(sql, @"now\(\)(?!\s+at\s+time\s+zone\s+'utc')", RegexOptions.IgnoreCase).Should().Be(0);
@@ -48,7 +49,8 @@ namespace Jube.Test.Convention
         {
             var sql = Read("Jube.Data", "Seeding", "DefaultProcessProvision.sql");
 
-            foreach (Match update in Regex.Matches(sql, """UPDATE\s+"ProcessDefinition"\s+SET[^;]*;""", RegexOptions.IgnoreCase))
+            foreach (Match update in Regex.Matches(sql, """UPDATE\s+"ProcessDefinition"\s+SET[^;]*;""",
+                         RegexOptions.IgnoreCase))
             {
                 update.Value.Should().Contain("\"TenantRegistryId\" = p_tenant");
             }
@@ -72,7 +74,8 @@ namespace Jube.Test.Convention
         [Fact]
         public void TheProcessTemplateRepositoryOnlyReads()
         {
-            typeof(DefaultProcessDefinitionRepository).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+            typeof(DefaultProcessDefinitionRepository)
+                .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                 .Select(s => s.Name).Should().Equal("GetAsync");
         }
 
@@ -93,7 +96,8 @@ namespace Jube.Test.Convention
             var text = Read("Jube.Service", "Process", "Library", "ProcessLibraryInstaller.cs");
             var install = text[text.IndexOf("public async Task<int> InstallAsync", System.StringComparison.Ordinal)..];
 
-            install = install[..install.IndexOf("public async Task<int> UpgradeTenantAsync", System.StringComparison.Ordinal)];
+            install = install[
+                ..install.IndexOf("public async Task<int> UpgradeTenantAsync", System.StringComparison.Ordinal)];
 
             install.Should().Contain("DefaultArea.Process").And.Contain("continue;");
             install.Should().NotContain("InstallTenantAsync(");

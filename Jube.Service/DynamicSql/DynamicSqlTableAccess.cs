@@ -54,21 +54,34 @@ namespace Jube.Service.DynamicSql
                 ["Archive"] = ([1],
                     RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"Archive\" t0 ", "t0", "EntityAnalysisModelId")),
                 ["ArchiveEntityAnalysisModelAbstractionEntry"] = ([1],
-                    RowSecurityScopes.ModelOwnedByGuid("SELECT t0.* FROM \"ArchiveEntityAnalysisModelAbstractionEntry\" t0 JOIN \"EntityAnalysisModelSearchKeyDistinctValueCalculationInstance\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelSearchKeyDistinctValueCalculationInstanceId\" JOIN \"EntityAnalysisModelSearchKeyCalculationInstance\" t2 ON t2.\"Id\" = t1.\"EntityAnalysisModelSearchKeyCalculationInstanceId\" ", "t3", "t2", "EntityAnalysisModelGuid")),
+                    RowSecurityScopes.ModelOwnedByGuid(
+                        "SELECT t0.* FROM \"ArchiveEntityAnalysisModelAbstractionEntry\" t0 JOIN \"EntityAnalysisModelSearchKeyDistinctValueCalculationInstance\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelSearchKeyDistinctValueCalculationInstanceId\" JOIN \"EntityAnalysisModelSearchKeyCalculationInstance\" t2 ON t2.\"Id\" = t1.\"EntityAnalysisModelSearchKeyCalculationInstanceId\" ",
+                        "t3", "t2", "EntityAnalysisModelGuid")),
                 ["ArchiveKey"] = ([1],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ArchiveKey\" t0 JOIN \"Archive\" t1 ON t1.\"EntityAnalysisModelInstanceEntryGuid\" = t0.\"EntityAnalysisModelInstanceEntryGuid\" ", "t1", "EntityAnalysisModelId", " AND t0.\"Deleted\" = 0")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ArchiveKey\" t0 JOIN \"Archive\" t1 ON t1.\"EntityAnalysisModelInstanceEntryGuid\" = t0.\"EntityAnalysisModelInstanceEntryGuid\" ",
+                        "t1", "EntityAnalysisModelId", " AND t0.\"Deleted\" = 0")),
                 ["ArchiveKeyVersion"] = ([1],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ArchiveKeyVersion\" t0 JOIN \"ArchiveKey\" t1 ON t1.\"Id\" = t0.\"ArchiveKeyId\" AND t1.\"Deleted\" = 0 JOIN \"Archive\" t2 ON t2.\"EntityAnalysisModelInstanceEntryGuid\" = t1.\"EntityAnalysisModelInstanceEntryGuid\" ", "t2", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ArchiveKeyVersion\" t0 JOIN \"ArchiveKey\" t1 ON t1.\"Id\" = t0.\"ArchiveKeyId\" AND t1.\"Deleted\" = 0 JOIN \"Archive\" t2 ON t2.\"EntityAnalysisModelInstanceEntryGuid\" = t1.\"EntityAnalysisModelInstanceEntryGuid\" ",
+                        "t2", "EntityAnalysisModelId")),
                 ["ArchiverStagePerformanceCounter"] = ([AskJoobyPermissions.Access],
-                    RowSecurityScopes.ModelOwnedByGuid("SELECT t0.* FROM \"ArchiverStagePerformanceCounter\" t0 ", "t1", "t0", "EntityAnalysisModelGuid")),
+                    RowSecurityScopes.ModelOwnedByGuid("SELECT t0.* FROM \"ArchiverStagePerformanceCounter\" t0 ", "t1",
+                        "t0", "EntityAnalysisModelGuid")),
                 ["ArchiverWarning"] = ([AskJoobyPermissions.Access],
-                    RowSecurityScopes.ModelOwnedByGuid("SELECT t0.* FROM \"ArchiverWarning\" t0 ", "t1", "t0", "EntityAnalysisModelGuid")),
+                    RowSecurityScopes.ModelOwnedByGuid("SELECT t0.* FROM \"ArchiverWarning\" t0 ", "t1", "t0",
+                        "EntityAnalysisModelGuid")),
                 ["ArchiveTag"] = ([1],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ArchiveTag\" t0 JOIN \"Archive\" t1 ON t1.\"EntityAnalysisModelInstanceEntryGuid\" = t0.\"EntityAnalysisModelInstanceEntryGuid\" ", "t1", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ArchiveTag\" t0 JOIN \"Archive\" t1 ON t1.\"EntityAnalysisModelInstanceEntryGuid\" = t0.\"EntityAnalysisModelInstanceEntryGuid\" ",
+                        "t1", "EntityAnalysisModelId")),
                 ["ArchiveTagVersion"] = ([1],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ArchiveTagVersion\" t0 JOIN \"ArchiveTag\" t1 ON t1.\"Id\" = t0.\"ArchiveTagId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"Archive\" t2 ON t2.\"EntityAnalysisModelInstanceEntryGuid\" = t1.\"EntityAnalysisModelInstanceEntryGuid\" ", "t2", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ArchiveTagVersion\" t0 JOIN \"ArchiveTag\" t1 ON t1.\"Id\" = t0.\"ArchiveTagId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"Archive\" t2 ON t2.\"EntityAnalysisModelInstanceEntryGuid\" = t1.\"EntityAnalysisModelInstanceEntryGuid\" ",
+                        "t2", "EntityAnalysisModelId")),
                 ["ArchiveVersion"] = ([1],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ArchiveVersion\" t0 ", "t0", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ArchiveVersion\" t0 ", "t0",
+                        "EntityAnalysisModelId")),
                 ["AskJoobyCompaction"] = ([AskJoobyPermissions.Access],
                     "SELECT t0.* FROM \"AskJoobyCompaction\" t0 JOIN \"AskJoobyConversation\" t1 ON t1.\"Id\" = t0.\"AskJoobyConversationId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t2.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND t1.\"Id\" = {{CONVERSATION_ID}}"),
                 ["AskJoobyConversation"] = ([AskJoobyPermissions.Access],
@@ -112,27 +125,46 @@ namespace Jube.Service.DynamicSql
                 ["Case"] = ([1],
                     RowSecurityScopes.CaseWorkflowJoins("SELECT t0.* FROM \"Case\" t0 ", "t0", 1)),
                 ["CaseCreationWarning"] = ([27],
-                    RowSecurityScopes.TenantMemberOwned("SELECT t0.* FROM \"CaseCreationWarning\" t0 ", "TenantRegistryId")),
+                    RowSecurityScopes.TenantMemberOwned("SELECT t0.* FROM \"CaseCreationWarning\" t0 ",
+                        "TenantRegistryId")),
                 ["CaseEvent"] = ([1],
-                    RowSecurityScopes.CaseWorkflowJoins("SELECT t0.* FROM \"CaseEvent\" t0 JOIN \"Case\" t1 ON t1.\"Id\" = t0.\"CaseId\" ", "t1", 2)),
+                    RowSecurityScopes.CaseWorkflowJoins(
+                        "SELECT t0.* FROM \"CaseEvent\" t0 JOIN \"Case\" t1 ON t1.\"Id\" = t0.\"CaseId\" ", "t1", 2)),
                 ["CaseFile"] = ([1],
-                    RowSecurityScopes.CaseWorkflowJoins("SELECT t0.\"Id\", t0.\"CreatedDate\", t0.\"Name\", t0.\"ContentType\", t0.\"Extension\", t0.\"Size\", t0.\"CaseKey\", t0.\"CreatedUser\", t0.\"CaseKeyValue\", t0.\"CaseId\", t0.\"CaseNoteId\", t0.\"DeletedDate\", t0.\"DeletedUser\", t0.\"Deleted\" FROM \"CaseFile\" t0 JOIN \"Case\" t1 ON t1.\"Id\" = t0.\"CaseId\" ", "t1", 2)),
+                    RowSecurityScopes.CaseWorkflowJoins(
+                        "SELECT t0.\"Id\", t0.\"CreatedDate\", t0.\"Name\", t0.\"ContentType\", t0.\"Extension\", t0.\"Size\", t0.\"CaseKey\", t0.\"CreatedUser\", t0.\"CaseKeyValue\", t0.\"CaseId\", t0.\"CaseNoteId\", t0.\"DeletedDate\", t0.\"DeletedUser\", t0.\"Deleted\" FROM \"CaseFile\" t0 JOIN \"Case\" t1 ON t1.\"Id\" = t0.\"CaseId\" ",
+                        "t1", 2)),
                 ["CaseNote"] = ([1],
-                    RowSecurityScopes.CaseWorkflowJoins("SELECT t0.* FROM \"CaseNote\" t0 JOIN \"Case\" t1 ON t1.\"Id\" = t0.\"CaseId\" ", "t1", 2)),
+                    RowSecurityScopes.CaseWorkflowJoins(
+                        "SELECT t0.* FROM \"CaseNote\" t0 JOIN \"Case\" t1 ON t1.\"Id\" = t0.\"CaseId\" ", "t1", 2)),
                 ["CaseResearch"] = ([1],
-                    RowSecurityScopes.CaseWorkflowJoins("SELECT t0.* FROM \"CaseResearch\" t0 JOIN \"Case\" t1 ON t1.\"Id\" = t0.\"CaseId\" ", "t1", 2)),
+                    RowSecurityScopes.CaseWorkflowJoins(
+                        "SELECT t0.* FROM \"CaseResearch\" t0 JOIN \"Case\" t1 ON t1.\"Id\" = t0.\"CaseId\" ", "t1",
+                        2)),
                 ["CaseResearchCitation"] = ([1],
-                    RowSecurityScopes.CaseWorkflowJoins("SELECT t0.* FROM \"CaseResearchCitation\" t0 JOIN \"CaseResearch\" tr ON tr.\"Id\" = t0.\"CaseResearchId\" JOIN \"Case\" t1 ON t1.\"Id\" = tr.\"CaseId\" ", "t1", 2)),
+                    RowSecurityScopes.CaseWorkflowJoins(
+                        "SELECT t0.* FROM \"CaseResearchCitation\" t0 JOIN \"CaseResearch\" tr ON tr.\"Id\" = t0.\"CaseResearchId\" JOIN \"Case\" t1 ON t1.\"Id\" = tr.\"CaseId\" ",
+                        "t1", 2)),
                 ["CaseSuppression"] = ([1],
-                    RowSecurityScopes.CaseWorkflowJoins("SELECT t0.* FROM \"CaseSuppression\" t0 JOIN \"Case\" t1 ON t1.\"Id\" = t0.\"CaseId\" ", "t1", 2)),
+                    RowSecurityScopes.CaseWorkflowJoins(
+                        "SELECT t0.* FROM \"CaseSuppression\" t0 JOIN \"Case\" t1 ON t1.\"Id\" = t0.\"CaseId\" ", "t1",
+                        2)),
                 ["CaseSuppressionVersion"] = ([1],
-                    RowSecurityScopes.CaseWorkflowJoins("SELECT t0.* FROM \"CaseSuppressionVersion\" t0 JOIN \"CaseSuppression\" tr ON tr.\"Id\" = t0.\"CaseSuppressionId\" JOIN \"Case\" t1 ON t1.\"Id\" = tr.\"CaseId\" ", "t1", 2)),
+                    RowSecurityScopes.CaseWorkflowJoins(
+                        "SELECT t0.* FROM \"CaseSuppressionVersion\" t0 JOIN \"CaseSuppression\" tr ON tr.\"Id\" = t0.\"CaseSuppressionId\" JOIN \"Case\" t1 ON t1.\"Id\" = tr.\"CaseId\" ",
+                        "t1", 2)),
                 ["CaseSuppressionTarget"] = ([1],
-                    RowSecurityScopes.CaseWorkflowJoins("SELECT t0.* FROM \"CaseSuppressionTarget\" t0 JOIN \"CaseSuppression\" tr ON tr.\"Id\" = t0.\"CaseSuppressionId\" JOIN \"Case\" t1 ON t1.\"Id\" = tr.\"CaseId\" ", "t1", 2)),
+                    RowSecurityScopes.CaseWorkflowJoins(
+                        "SELECT t0.* FROM \"CaseSuppressionTarget\" t0 JOIN \"CaseSuppression\" tr ON tr.\"Id\" = t0.\"CaseSuppressionId\" JOIN \"Case\" t1 ON t1.\"Id\" = tr.\"CaseId\" ",
+                        "t1", 2)),
                 ["CaseSuppressionTransaction"] = ([1],
-                    RowSecurityScopes.CaseWorkflowJoins("SELECT t0.* FROM \"CaseSuppressionTransaction\" t0 JOIN \"CaseSuppression\" tr ON tr.\"Id\" = t0.\"CaseSuppressionId\" JOIN \"Case\" t1 ON t1.\"Id\" = tr.\"CaseId\" ", "t1", 2)),
+                    RowSecurityScopes.CaseWorkflowJoins(
+                        "SELECT t0.* FROM \"CaseSuppressionTransaction\" t0 JOIN \"CaseSuppression\" tr ON tr.\"Id\" = t0.\"CaseSuppressionId\" JOIN \"Case\" t1 ON t1.\"Id\" = tr.\"CaseId\" ",
+                        "t1", 2)),
                 ["CaseSuppressionApproval"] = ([1],
-                    RowSecurityScopes.CaseWorkflowJoins("SELECT t0.* FROM \"CaseSuppressionApproval\" t0 JOIN \"CaseSuppression\" tr ON tr.\"Id\" = t0.\"CaseSuppressionId\" JOIN \"Case\" t1 ON t1.\"Id\" = tr.\"CaseId\" ", "t1", 2)),
+                    RowSecurityScopes.CaseWorkflowJoins(
+                        "SELECT t0.* FROM \"CaseSuppressionApproval\" t0 JOIN \"CaseSuppression\" tr ON tr.\"Id\" = t0.\"CaseSuppressionId\" JOIN \"Case\" t1 ON t1.\"Id\" = tr.\"CaseId\" ",
+                        "t1", 2)),
                 ["CaseWorkflow"] = ([18],
                     "SELECT t0.* FROM \"CaseWorkflow\" t0 JOIN \"EntityAnalysisModel\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t2.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t2.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["CaseWorkflowAction"] = ([22],
@@ -156,9 +188,13 @@ namespace Jube.Service.DynamicSql
                 ["CaseWorkflowForm"] = ([21],
                     "SELECT t0.* FROM \"CaseWorkflowForm\" t0 JOIN \"CaseWorkflow\" t1 ON t1.\"Id\" = t0.\"CaseWorkflowId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"EntityAnalysisModel\" t2 ON t2.\"Id\" = t1.\"EntityAnalysisModelId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t3 ON t3.\"Id\" = t2.\"TenantRegistryId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t3.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t2.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t2.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t3.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["CaseWorkflowFormEntry"] = ([1],
-                    RowSecurityScopes.CaseWorkflowJoins("SELECT t0.* FROM \"CaseWorkflowFormEntry\" t0 JOIN \"Case\" t1 ON t1.\"Id\" = t0.\"CaseId\" ", "t1", 2)),
+                    RowSecurityScopes.CaseWorkflowJoins(
+                        "SELECT t0.* FROM \"CaseWorkflowFormEntry\" t0 JOIN \"Case\" t1 ON t1.\"Id\" = t0.\"CaseId\" ",
+                        "t1", 2)),
                 ["CaseWorkflowFormEntryValue"] = ([1],
-                    RowSecurityScopes.CaseWorkflowJoins("SELECT t0.* FROM \"CaseWorkflowFormEntryValue\" t0 JOIN \"CaseWorkflowFormEntry\" t1 ON t1.\"Id\" = t0.\"CaseWorkflowFormEntryId\" JOIN \"Case\" t2 ON t2.\"Id\" = t1.\"CaseId\" ", "t2", 3)),
+                    RowSecurityScopes.CaseWorkflowJoins(
+                        "SELECT t0.* FROM \"CaseWorkflowFormEntryValue\" t0 JOIN \"CaseWorkflowFormEntry\" t1 ON t1.\"Id\" = t0.\"CaseWorkflowFormEntryId\" JOIN \"Case\" t2 ON t2.\"Id\" = t1.\"CaseId\" ",
+                        "t2", 3)),
                 ["CaseWorkflowFormRole"] = ([21],
                     "SELECT t0.* FROM \"CaseWorkflowFormRole\" t0 JOIN \"CaseWorkflowForm\" t1 ON t1.\"Guid\" = t0.\"CaseWorkflowFormGuid\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"CaseWorkflow\" t2 ON t2.\"Id\" = t1.\"CaseWorkflowId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"EntityAnalysisModel\" t3 ON t3.\"Id\" = t2.\"EntityAnalysisModelId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t4 ON t4.\"Id\" = t3.\"TenantRegistryId\" AND (t4.\"Deleted\" = 0 OR t4.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t4.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t3.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t3.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t4.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["CaseWorkflowFormVersion"] = ([21],
@@ -210,7 +246,9 @@ namespace Jube.Service.DynamicSql
                 ["EntityAnalysisModelActivationRule"] = ([17],
                     "SELECT t0.* FROM \"EntityAnalysisModelActivationRule\" t0 JOIN \"EntityAnalysisModel\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t2.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t2.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["EntityAnalysisModelActivationRuleCounterHistory"] = ([17],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"EntityAnalysisModelActivationRuleCounterHistory\" t0 JOIN \"EntityAnalysisModelActivationRule\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelActivationRuleId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) ", "t1", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"EntityAnalysisModelActivationRuleCounterHistory\" t0 JOIN \"EntityAnalysisModelActivationRule\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelActivationRuleId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) ",
+                        "t1", "EntityAnalysisModelId")),
                 ["EntityAnalysisModelActivationRuleOverride"] = ([2],
                     "SELECT t0.* FROM \"EntityAnalysisModelActivationRuleOverride\" t0 JOIN \"EntityAnalysisModel\" t1 ON t1.\"Guid\" = t0.\"EntityAnalysisModelGuid\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t2.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t2.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["EntityAnalysisModelActivationRuleOverrideVersion"] = ([2],
@@ -222,7 +260,9 @@ namespace Jube.Service.DynamicSql
                 ["EntityAnalysisModelActivationRuleVersion"] = ([17],
                     "SELECT t0.* FROM \"EntityAnalysisModelActivationRuleVersion\" t0 JOIN \"EntityAnalysisModelActivationRule\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelActivationRuleId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"EntityAnalysisModel\" t2 ON t2.\"Id\" = t1.\"EntityAnalysisModelId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t3 ON t3.\"Id\" = t2.\"TenantRegistryId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t3.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t2.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t2.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t3.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["EntityAnalysisModelAsynchronousQueueBalance"] = ([AskJoobyPermissions.Access],
-                    RowSecurityScopes.ModelOwnedByGuid("SELECT t0.* FROM \"EntityAnalysisModelAsynchronousQueueBalance\" t0 ", "t1", "t0", "EntityAnalysisModelGuid")),
+                    RowSecurityScopes.ModelOwnedByGuid(
+                        "SELECT t0.* FROM \"EntityAnalysisModelAsynchronousQueueBalance\" t0 ", "t1", "t0",
+                        "EntityAnalysisModelGuid")),
                 ["EntityAnalysisModelBacktestInstance"] = ([61],
                     "SELECT t0.* FROM \"EntityAnalysisModelBacktestInstance\" t0 JOIN \"TenantRegistry\" t1 ON t1.\"Id\" = t0.\"TenantRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t1.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}})"),
                 ["EntityAnalysisModelDictionary"] = ([4],
@@ -238,7 +278,9 @@ namespace Jube.Service.DynamicSql
                 ["EntityAnalysisModelGatewayRule"] = ([10],
                     "SELECT t0.* FROM \"EntityAnalysisModelGatewayRule\" t0 JOIN \"EntityAnalysisModel\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t2.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t2.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["EntityAnalysisModelGatewayRuleCounterHistory"] = ([10],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"EntityAnalysisModelGatewayRuleCounterHistory\" t0 JOIN \"EntityAnalysisModelGatewayRule\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelGatewayRuleId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) ", "t1", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"EntityAnalysisModelGatewayRuleCounterHistory\" t0 JOIN \"EntityAnalysisModelGatewayRule\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelGatewayRuleId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) ",
+                        "t1", "EntityAnalysisModelId")),
                 ["EntityAnalysisModelGatewayRuleVersion"] = ([10],
                     "SELECT t0.* FROM \"EntityAnalysisModelGatewayRuleVersion\" t0 JOIN \"EntityAnalysisModelGatewayRule\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelGatewayRuleId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"EntityAnalysisModel\" t2 ON t2.\"Id\" = t1.\"EntityAnalysisModelId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t3 ON t3.\"Id\" = t2.\"TenantRegistryId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t3.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t2.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t2.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t3.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["EntityAnalysisModelHttpAdaptation"] = ([15],
@@ -266,7 +308,8 @@ namespace Jube.Service.DynamicSql
                 ["EntityAnalysisModelListVersion"] = ([3],
                     "SELECT t0.* FROM \"EntityAnalysisModelListVersion\" t0 JOIN \"EntityAnalysisModelList\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelListId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"EntityAnalysisModel\" t2 ON t2.\"Guid\" = t1.\"EntityAnalysisModelGuid\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t3 ON t3.\"Id\" = t2.\"TenantRegistryId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t3.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t2.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t2.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t3.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["EntityAnalysisModelProcessingCounter"] = ([AskJoobyPermissions.Access],
-                    RowSecurityScopes.ModelOwnedByGuid("SELECT t0.* FROM \"EntityAnalysisModelProcessingCounter\" t0 ", "t1", "t0", "EntityAnalysisModelGuid")),
+                    RowSecurityScopes.ModelOwnedByGuid("SELECT t0.* FROM \"EntityAnalysisModelProcessingCounter\" t0 ",
+                        "t1", "t0", "EntityAnalysisModelGuid")),
                 ["EntityAnalysisModelReprocessingRule"] = (ReprocessingPermissions.Read,
                     "SELECT t0.* FROM \"EntityAnalysisModelReprocessingRule\" t0 JOIN \"EntityAnalysisModel\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t2.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t2.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["EntityAnalysisModelReprocessingRuleInstance"] = (ReprocessingPermissions.Read,
@@ -276,11 +319,14 @@ namespace Jube.Service.DynamicSql
                 ["EntityAnalysisModelRequestXpathVersion"] = ([7],
                     "SELECT t0.* FROM \"EntityAnalysisModelRequestXpathVersion\" t0 JOIN \"EntityAnalysisModelRequestXpath\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelRequestXpathId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"EntityAnalysisModel\" t2 ON t2.\"Id\" = t1.\"EntityAnalysisModelId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t3 ON t3.\"Id\" = t2.\"TenantRegistryId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t3.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t2.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t2.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t3.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["EntityAnalysisModelResponseTimePipelineCounter"] = ([AskJoobyPermissions.Access],
-                    RowSecurityScopes.ModelOwnedByGuid("SELECT t0.* FROM \"EntityAnalysisModelResponseTimePipelineCounter\" t0 ", "t1", "t0", "EntityAnalysisModelGuid")),
+                    RowSecurityScopes.ModelOwnedByGuid(
+                        "SELECT t0.* FROM \"EntityAnalysisModelResponseTimePipelineCounter\" t0 ", "t1", "t0",
+                        "EntityAnalysisModelGuid")),
                 ["EntityAnalysisModelRole"] = ([6],
                     "SELECT t0.* FROM \"EntityAnalysisModelRole\" t0 JOIN \"EntityAnalysisModel\" t1 ON t1.\"Guid\" = t0.\"EntityAnalysisModelGuid\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t2.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t2.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["EntityAnalysisModelSampleExecutionLog"] = ([40],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"EntityAnalysisModelSampleExecutionLog\" t0 ", "t0", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"EntityAnalysisModelSampleExecutionLog\" t0 ", "t0",
+                        "EntityAnalysisModelId")),
                 ["EntityAnalysisModelResponseElevationRange"] = ([17],
                     "SELECT t0.* FROM \"EntityAnalysisModelResponseElevationRange\" t0 JOIN \"EntityAnalysisModel\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t2.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t2.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["EntityAnalysisModelResponseElevationRangeVersion"] = ([17],
@@ -294,7 +340,9 @@ namespace Jube.Service.DynamicSql
                 ["EntityAnalysisModelSearchKeyDistinctValueCalculationInstance"] = ([AskJoobyPermissions.Access],
                     "SELECT t0.* FROM \"EntityAnalysisModelSearchKeyDistinctValueCalculationInstance\" t0 JOIN \"EntityAnalysisModelSearchKeyCalculationInstance\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelSearchKeyCalculationInstanceId\" JOIN \"EntityAnalysisModel\" t2 ON t2.\"Guid\" = t1.\"EntityAnalysisModelGuid\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t3 ON t3.\"Id\" = t2.\"TenantRegistryId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t3.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t2.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t2.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t3.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["EntityAnalysisModelStagePerformanceCounter"] = ([AskJoobyPermissions.Access],
-                    RowSecurityScopes.ModelOwnedByGuid("SELECT t0.* FROM \"EntityAnalysisModelStagePerformanceCounter\" t0 ", "t1", "t0", "EntityAnalysisModelGuid")),
+                    RowSecurityScopes.ModelOwnedByGuid(
+                        "SELECT t0.* FROM \"EntityAnalysisModelStagePerformanceCounter\" t0 ", "t1", "t0",
+                        "EntityAnalysisModelGuid")),
                 ["EntityAnalysisModelSynchronisationNodeStatusEntry"] = ([5],
                     "SELECT t0.* FROM \"EntityAnalysisModelSynchronisationNodeStatusEntry\" t0 JOIN \"TenantRegistry\" t1 ON t1.\"Id\" = t0.\"TenantRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t1.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND t0.\"Deleted\" = 0"),
                 ["EntityAnalysisModelSynchronisationSchedule"] = ([5],
@@ -304,7 +352,9 @@ namespace Jube.Service.DynamicSql
                 ["EntityAnalysisModelTagVersion"] = ([37],
                     "SELECT t0.* FROM \"EntityAnalysisModelTagVersion\" t0 JOIN \"EntityAnalysisModelTag\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelTagId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"EntityAnalysisModel\" t2 ON t2.\"Id\" = t1.\"EntityAnalysisModelId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t3 ON t3.\"Id\" = t2.\"TenantRegistryId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t3.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t2.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t2.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t3.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["EntityAnalysisModelTaskPerformanceCounter"] = ([AskJoobyPermissions.Access],
-                    RowSecurityScopes.ModelOwnedByGuid("SELECT t0.* FROM \"EntityAnalysisModelTaskPerformanceCounter\" t0 ", "t1", "t0", "EntityAnalysisModelGuid")),
+                    RowSecurityScopes.ModelOwnedByGuid(
+                        "SELECT t0.* FROM \"EntityAnalysisModelTaskPerformanceCounter\" t0 ", "t1", "t0",
+                        "EntityAnalysisModelGuid")),
                 ["EntityAnalysisModelTtlCounter"] = ([12],
                     "SELECT t0.* FROM \"EntityAnalysisModelTtlCounter\" t0 JOIN \"EntityAnalysisModel\" t1 ON t1.\"Id\" = t0.\"EntityAnalysisModelId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t2.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"EntityAnalysisModelRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"EntityAnalysisModelRole\".\"EntityAnalysisModelGuid\" = t1.\"Guid\" AND \"EntityAnalysisModelRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"EntityAnalysisModelRole\".\"Deleted\" = 0 OR \"EntityAnalysisModelRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t2.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["EntityAnalysisModelTtlCounterVersion"] = ([12],
@@ -320,53 +370,99 @@ namespace Jube.Service.DynamicSql
                 ["ExampleGeoCoded"] = ([33, 28, 1],
                     "SELECT t0.* FROM \"ExampleGeoCoded\" t0"),
                 ["ExhaustiveSearchInstance"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstance\" t0 ", "t0", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstance\" t0 ", "t0",
+                        "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceCategoricalField"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceCategoricalField\" t0 JOIN \"ExhaustiveSearchInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) ", "t1", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceCategoricalField\" t0 JOIN \"ExhaustiveSearchInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) ",
+                        "t1", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceData"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceData\" t0 JOIN \"ExhaustiveSearchInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) ", "t1", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceData\" t0 JOIN \"ExhaustiveSearchInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) ",
+                        "t1", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstancePrescriptionHistogram"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstancePrescriptionHistogram\" t0 JOIN \"ExhaustiveSearchInstancePromotedTrialInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstancePromotedTrialInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstanceTrialInstanceVariable\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceTrialInstanceVariableId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstanceTrialInstance\" t3 ON t3.\"Id\" = t2.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t4 ON t4.\"Id\" = t3.\"ExhaustiveSearchInstanceId\" AND (t4.\"Deleted\" = 0 OR t4.\"Deleted\" IS NULL) ", "t4", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstancePrescriptionHistogram\" t0 JOIN \"ExhaustiveSearchInstancePromotedTrialInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstancePromotedTrialInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstanceTrialInstanceVariable\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceTrialInstanceVariableId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstanceTrialInstance\" t3 ON t3.\"Id\" = t2.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t4 ON t4.\"Id\" = t3.\"ExhaustiveSearchInstanceId\" AND (t4.\"Deleted\" = 0 OR t4.\"Deleted\" IS NULL) ",
+                        "t4", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstancePromotedTrialInstance"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstancePromotedTrialInstance\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ", "t2", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstancePromotedTrialInstance\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ",
+                        "t2", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstancePromotedTrialInstancePredictedActual"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstancePromotedTrialInstancePredictedActual\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ", "t2", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstancePromotedTrialInstancePredictedActual\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ",
+                        "t2", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstancePromotedTrialInstancePredictedActualVar"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstancePromotedTrialInstancePredictedActualVar\" t0 JOIN \"ExhaustiveSearchInstancePromotedTrialInstancePredictedActual\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstancePromotedTrialInstancePredictedActualId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstanceTrialInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t3 ON t3.\"Id\" = t2.\"ExhaustiveSearchInstanceId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) ", "t3", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstancePromotedTrialInstancePredictedActualVar\" t0 JOIN \"ExhaustiveSearchInstancePromotedTrialInstancePredictedActual\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstancePromotedTrialInstancePredictedActualId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstanceTrialInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t3 ON t3.\"Id\" = t2.\"ExhaustiveSearchInstanceId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) ",
+                        "t3", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstancePromotedTrialInstanceRoc"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstancePromotedTrialInstanceRoc\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ", "t2", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstancePromotedTrialInstanceRoc\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ",
+                        "t2", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstancePromotedTrialInstanceSensitivity"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstancePromotedTrialInstanceSensitivity\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstanceTrialInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t3 ON t3.\"Id\" = t2.\"ExhaustiveSearchInstanceId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) ", "t3", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstancePromotedTrialInstanceSensitivity\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstanceTrialInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t3 ON t3.\"Id\" = t2.\"ExhaustiveSearchInstanceId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) ",
+                        "t3", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstancePromotedTrialInstanceVariable"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstancePromotedTrialInstanceVariable\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstanceTrialInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t3 ON t3.\"Id\" = t2.\"ExhaustiveSearchInstanceId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) ", "t3", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstancePromotedTrialInstanceVariable\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstanceTrialInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t3 ON t3.\"Id\" = t2.\"ExhaustiveSearchInstanceId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) ",
+                        "t3", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceTrialInstance"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceTrialInstance\" t0 JOIN \"ExhaustiveSearchInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) ", "t1", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceTrialInstance\" t0 JOIN \"ExhaustiveSearchInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) ",
+                        "t1", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceTrialInstanceActivationFunctionTrial"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceTrialInstanceActivationFunctionTrial\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ", "t2", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceTrialInstanceActivationFunctionTrial\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ",
+                        "t2", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceTrialInstanceSensitivity"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceTrialInstanceSensitivity\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ", "t2", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceTrialInstanceSensitivity\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ",
+                        "t2", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceTrialInstanceTopologyTrial"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceTrialInstanceTopologyTrial\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ", "t2", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceTrialInstanceTopologyTrial\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ",
+                        "t2", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceTrialInstanceVariable"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceTrialInstanceVariable\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ", "t2", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceTrialInstanceVariable\" t0 JOIN \"ExhaustiveSearchInstanceTrialInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceTrialInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ",
+                        "t2", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceVariable"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceVariable\" t0 JOIN \"ExhaustiveSearchInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) ", "t1", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceVariable\" t0 JOIN \"ExhaustiveSearchInstance\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) ",
+                        "t1", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceVariableAnomaly"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceVariableAnomaly\" t0 JOIN \"ExhaustiveSearchInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ", "t2", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceVariableAnomaly\" t0 JOIN \"ExhaustiveSearchInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ",
+                        "t2", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceVariableClassification"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceVariableClassification\" t0 JOIN \"ExhaustiveSearchInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ", "t2", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceVariableClassification\" t0 JOIN \"ExhaustiveSearchInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ",
+                        "t2", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceVariableHistogram"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceVariableHistogram\" t0 JOIN \"ExhaustiveSearchInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ", "t2", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceVariableHistogram\" t0 JOIN \"ExhaustiveSearchInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ",
+                        "t2", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceVariableHistogramAnomaly"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceVariableHistogramAnomaly\" t0 JOIN \"ExhaustiveSearchInstanceVariableAnomaly\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceVariableAnomalyId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstanceVariable\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceVariableId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t3 ON t3.\"Id\" = t2.\"ExhaustiveSearchInstanceId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) ", "t3", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceVariableHistogramAnomaly\" t0 JOIN \"ExhaustiveSearchInstanceVariableAnomaly\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceVariableAnomalyId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstanceVariable\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceVariableId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t3 ON t3.\"Id\" = t2.\"ExhaustiveSearchInstanceId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) ",
+                        "t3", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceVariableHistogramClass"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceVariableHistogramClass\" t0 JOIN \"ExhaustiveSearchInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ", "t2", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceVariableHistogramClass\" t0 JOIN \"ExhaustiveSearchInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ",
+                        "t2", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceVariableHistogramClassification"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceVariableHistogramClassification\" t0 JOIN \"ExhaustiveSearchInstanceVariableClassification\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceVariableClassificationId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstanceVariable\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceVariableId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t3 ON t3.\"Id\" = t2.\"ExhaustiveSearchInstanceId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) ", "t3", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceVariableHistogramClassification\" t0 JOIN \"ExhaustiveSearchInstanceVariableClassification\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceVariableClassificationId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstanceVariable\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceVariableId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t3 ON t3.\"Id\" = t2.\"ExhaustiveSearchInstanceId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) ",
+                        "t3", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceVariableMultiCollinearity"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceVariableMultiCollinearity\" t0 JOIN \"ExhaustiveSearchInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ", "t2", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned(
+                        "SELECT t0.* FROM \"ExhaustiveSearchInstanceVariableMultiCollinearity\" t0 JOIN \"ExhaustiveSearchInstanceVariable\" t1 ON t1.\"Id\" = t0.\"ExhaustiveSearchInstanceVariableId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"ExhaustiveSearchInstance\" t2 ON t2.\"Id\" = t1.\"ExhaustiveSearchInstanceId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) ",
+                        "t2", "EntityAnalysisModelId")),
                 ["ExhaustiveSearchInstanceVersion"] = ([16],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceVersion\" t0 ", "t0", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"ExhaustiveSearchInstanceVersion\" t0 ", "t0",
+                        "EntityAnalysisModelId")),
                 ["Export"] = ([38],
                     "SELECT t0.* FROM \"Export\" t0 JOIN \"TenantRegistry\" t1 ON t1.\"Id\" = t0.\"TenantRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t1.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}})"),
                 ["PreservationDiff"] = ([38],
@@ -378,13 +474,16 @@ namespace Jube.Service.DynamicSql
                 ["GraphNode"] = ([49],
                     RowSecurityScopes.TenantOwned("SELECT t0.* FROM \"GraphNode\" t0 ", "t0")),
                 ["GraphNodeTag"] = ([49],
-                    RowSecurityScopes.TenantOwned("SELECT t0.* FROM \"GraphNodeTag\" t0 ", "t0", " AND t0.\"Deleted\" = 0")),
+                    RowSecurityScopes.TenantOwned("SELECT t0.* FROM \"GraphNodeTag\" t0 ", "t0",
+                        " AND t0.\"Deleted\" = 0")),
                 ["GraphPattern"] = ([49],
                     RowSecurityScopes.TenantOwned("SELECT t0.* FROM \"GraphPattern\" t0 ", "t0")),
                 ["GraphRegistry"] = ([50, 49, 1],
                     "SELECT t0.* FROM \"GraphRegistry\" t0 JOIN \"TenantRegistry\" t1 ON t1.\"Id\" = t0.\"TenantRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t1.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (NOT EXISTS (SELECT 1 FROM \"GraphRegistryRole\" WHERE \"GraphRegistryRole\".\"GraphRegistryGuid\" = t0.\"Guid\" AND (\"GraphRegistryRole\".\"Deleted\" = 0 OR \"GraphRegistryRole\".\"Deleted\" IS NULL)) OR EXISTS (SELECT 1 FROM \"GraphRegistryRole\", \"RoleRegistry\", \"UserRegistry\" WHERE \"GraphRegistryRole\".\"GraphRegistryGuid\" = t0.\"Guid\" AND \"GraphRegistryRole\".\"RoleRegistryGuid\" = \"RoleRegistry\".\"Guid\" AND (\"GraphRegistryRole\".\"Deleted\" = 0 OR \"GraphRegistryRole\".\"Deleted\" IS NULL) AND \"RoleRegistry\".\"Guid\" = \"UserRegistry\".\"RoleRegistryGuid\" AND \"RoleRegistry\".\"TenantRegistryId\" = t1.\"Id\" AND (\"RoleRegistry\".\"Deleted\" = 0 OR \"RoleRegistry\".\"Deleted\" IS NULL) AND \"UserRegistry\".\"Name\" = {{ESCAPED_USER}}))"),
                 ["GraphRegistryEdge"] = ([50, 49, 1],
-                    RowSecurityScopes.TenantOwned("SELECT t0.* FROM \"GraphRegistryEdge\" t0 JOIN \"GraphRegistry\" t1 ON t1.\"Id\" = t0.\"GraphRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) ", "t1")),
+                    RowSecurityScopes.TenantOwned(
+                        "SELECT t0.* FROM \"GraphRegistryEdge\" t0 JOIN \"GraphRegistry\" t1 ON t1.\"Id\" = t0.\"GraphRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) ",
+                        "t1")),
                 ["Import"] = ([38],
                     "SELECT t0.* FROM \"Import\" t0 JOIN \"TenantRegistry\" t1 ON t1.\"Id\" = t0.\"TenantRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t1.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}})"),
                 ["Language"] = ([AskJoobyPermissions.Access],
@@ -392,7 +491,8 @@ namespace Jube.Service.DynamicSql
                 ["LanguageString"] = ([AskJoobyPermissions.Access],
                     "SELECT t0.* FROM \"LanguageString\" t0"),
                 ["MockArchive"] = ([1],
-                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"MockArchive\" t0 ", "t0", "EntityAnalysisModelId")),
+                    RowSecurityScopes.ModelOwned("SELECT t0.* FROM \"MockArchive\" t0 ", "t0",
+                        "EntityAnalysisModelId")),
                 ["PermissionSpecification"] = ([36],
                     "SELECT t0.* FROM \"PermissionSpecification\" t0"),
                 ["PreservationSnapshot"] = ([38],
@@ -418,7 +518,8 @@ namespace Jube.Service.DynamicSql
                 ["SanctionStopToken"] = ([11, 29],
                     "SELECT t0.* FROM \"SanctionStopToken\" t0"),
                 ["SessionCaseJournal"] = ([1],
-                    RowSecurityScopes.CaseWorkflowOwned("SELECT t0.* FROM \"SessionCaseJournal\" t0 ", "t1", "CaseWorkflowGuid")),
+                    RowSecurityScopes.CaseWorkflowOwned("SELECT t0.* FROM \"SessionCaseJournal\" t0 ", "t1",
+                        "CaseWorkflowGuid")),
                 ["UserInTenant"] = ([1],
                     "SELECT t0.* FROM \"UserInTenant\" t0 JOIN \"TenantRegistry\" t1 ON t1.\"Id\" = t0.\"TenantRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t1.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}})"),
                 ["UserInTenantSwitchLog"] = ([1],
@@ -430,25 +531,37 @@ namespace Jube.Service.DynamicSql
                 ["UserRegistryVersion"] = ([35],
                     "SELECT t0.\"UserRegistryId\", t0.\"RoleRegistryGuid\", t0.\"Email\", t0.\"Name\", t0.\"FailedPasswordCount\", t0.\"PasswordCreatedDate\", t0.\"PasswordLockedDate\", t0.\"PasswordExpiryDate\", t0.\"LastLoginDate\", t0.\"PasswordLocked\", t0.\"CreatedDate\", t0.\"CreatedUser\", t0.\"Deleted\", t0.\"DeletedDate\", t0.\"DeletedUser\", t0.\"Version\", t0.\"Active\", t0.\"InheritedId\" FROM \"UserRegistryVersion\" t0 JOIN \"UserRegistry\" t1 ON t1.\"Id\" = t0.\"UserRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uo JOIN \"TenantRegistry\" tr ON tr.\"Id\" = uo.\"TenantRegistryId\" AND (tr.\"Deleted\" = 0 OR tr.\"Deleted\" IS NULL) WHERE uo.\"User\" = t1.\"Name\" AND EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = uo.\"TenantRegistryId\" AND uit.\"User\" = {{ESCAPED_USER}}))"),
                 ["VisualisationRegistry"] = ([31, 28, 1],
-                    "SELECT t0.* FROM \"VisualisationRegistry\" t0 JOIN \"TenantRegistry\" t1 ON t1.\"Id\" = t0.\"TenantRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) WHERE " + RowSecurityScopes.VisualisationVisible("t0")),
+                    "SELECT t0.* FROM \"VisualisationRegistry\" t0 JOIN \"TenantRegistry\" t1 ON t1.\"Id\" = t0.\"TenantRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) WHERE " +
+                    RowSecurityScopes.VisualisationVisible("t0")),
                 ["VisualisationRegistryDatasource"] = ([33, 28, 1],
-                    "SELECT t0.* FROM \"VisualisationRegistryDatasource\" t0 JOIN \"VisualisationRegistry\" t1 ON t1.\"Id\" = t0.\"VisualisationRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE " + RowSecurityScopes.VisualisationVisible("t1")),
+                    "SELECT t0.* FROM \"VisualisationRegistryDatasource\" t0 JOIN \"VisualisationRegistry\" t1 ON t1.\"Id\" = t0.\"VisualisationRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE " +
+                    RowSecurityScopes.VisualisationVisible("t1")),
                 ["VisualisationRegistryDatasourceExecutionLog"] = ([33, 28, 1],
-                    RowSecurityScopes.VisualisationDatasourceOwned("SELECT t0.* FROM \"VisualisationRegistryDatasourceExecutionLog\" t0 ", "VisualisationRegistryDatasourceId")),
+                    RowSecurityScopes.VisualisationDatasourceOwned(
+                        "SELECT t0.* FROM \"VisualisationRegistryDatasourceExecutionLog\" t0 ",
+                        "VisualisationRegistryDatasourceId")),
                 ["VisualisationRegistryDatasourceExecutionLogParameter"] = ([33, 28, 1],
-                    RowSecurityScopes.VisualisationParameterOwned("SELECT t0.* FROM \"VisualisationRegistryDatasourceExecutionLogParameter\" t0 ", "VisualisationRegistryParameterId")),
+                    RowSecurityScopes.VisualisationParameterOwned(
+                        "SELECT t0.* FROM \"VisualisationRegistryDatasourceExecutionLogParameter\" t0 ",
+                        "VisualisationRegistryParameterId")),
                 ["VisualisationRegistryDatasourceSeries"] = ([28, 1],
-                    "SELECT t0.* FROM \"VisualisationRegistryDatasourceSeries\" t0 JOIN \"VisualisationRegistryDatasource\" t1 ON t1.\"Id\" = t0.\"VisualisationRegistryDatasourceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"VisualisationRegistry\" t2 ON t2.\"Id\" = t1.\"VisualisationRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t3 ON t3.\"Id\" = t2.\"TenantRegistryId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) WHERE " + RowSecurityScopes.VisualisationVisible("t2") + " AND t0.\"Deleted\" = 0"),
+                    "SELECT t0.* FROM \"VisualisationRegistryDatasourceSeries\" t0 JOIN \"VisualisationRegistryDatasource\" t1 ON t1.\"Id\" = t0.\"VisualisationRegistryDatasourceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"VisualisationRegistry\" t2 ON t2.\"Id\" = t1.\"VisualisationRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t3 ON t3.\"Id\" = t2.\"TenantRegistryId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) WHERE " +
+                    RowSecurityScopes.VisualisationVisible("t2") + " AND t0.\"Deleted\" = 0"),
                 ["VisualisationRegistryDatasourceVersion"] = ([33, 28, 1],
-                    "SELECT t0.* FROM \"VisualisationRegistryDatasourceVersion\" t0 JOIN \"VisualisationRegistryDatasource\" t1 ON t1.\"Id\" = t0.\"VisualisationRegistryDatasourceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"VisualisationRegistry\" t2 ON t2.\"Id\" = t1.\"VisualisationRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t3 ON t3.\"Id\" = t2.\"TenantRegistryId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) WHERE " + RowSecurityScopes.VisualisationVisible("t2")),
+                    "SELECT t0.* FROM \"VisualisationRegistryDatasourceVersion\" t0 JOIN \"VisualisationRegistryDatasource\" t1 ON t1.\"Id\" = t0.\"VisualisationRegistryDatasourceId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"VisualisationRegistry\" t2 ON t2.\"Id\" = t1.\"VisualisationRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t3 ON t3.\"Id\" = t2.\"TenantRegistryId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) WHERE " +
+                    RowSecurityScopes.VisualisationVisible("t2")),
                 ["VisualisationRegistryParameter"] = ([32],
-                    "SELECT t0.* FROM \"VisualisationRegistryParameter\" t0 JOIN \"VisualisationRegistry\" t1 ON t1.\"Id\" = t0.\"VisualisationRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE " + RowSecurityScopes.VisualisationVisible("t1")),
+                    "SELECT t0.* FROM \"VisualisationRegistryParameter\" t0 JOIN \"VisualisationRegistry\" t1 ON t1.\"Id\" = t0.\"VisualisationRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE " +
+                    RowSecurityScopes.VisualisationVisible("t1")),
                 ["VisualisationRegistryParameterVersion"] = ([32],
-                    "SELECT t0.* FROM \"VisualisationRegistryParameterVersion\" t0 JOIN \"VisualisationRegistryParameter\" t1 ON t1.\"Id\" = t0.\"VisualisationRegistryParameterId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"VisualisationRegistry\" t2 ON t2.\"Id\" = t1.\"VisualisationRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t3 ON t3.\"Id\" = t2.\"TenantRegistryId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) WHERE " + RowSecurityScopes.VisualisationVisible("t2")),
+                    "SELECT t0.* FROM \"VisualisationRegistryParameterVersion\" t0 JOIN \"VisualisationRegistryParameter\" t1 ON t1.\"Id\" = t0.\"VisualisationRegistryParameterId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"VisualisationRegistry\" t2 ON t2.\"Id\" = t1.\"VisualisationRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t3 ON t3.\"Id\" = t2.\"TenantRegistryId\" AND (t3.\"Deleted\" = 0 OR t3.\"Deleted\" IS NULL) WHERE " +
+                    RowSecurityScopes.VisualisationVisible("t2")),
                 ["VisualisationRegistryRole"] = ([31],
-                    "SELECT t0.* FROM \"VisualisationRegistryRole\" t0 JOIN \"VisualisationRegistry\" t1 ON t1.\"Guid\" = t0.\"VisualisationRegistryGuid\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE " + RowSecurityScopes.VisualisationVisible("t1")),
+                    "SELECT t0.* FROM \"VisualisationRegistryRole\" t0 JOIN \"VisualisationRegistry\" t1 ON t1.\"Guid\" = t0.\"VisualisationRegistryGuid\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE " +
+                    RowSecurityScopes.VisualisationVisible("t1")),
                 ["VisualisationRegistryVersion"] = ([31, 28, 1],
-                    "SELECT t0.* FROM \"VisualisationRegistryVersion\" t0 JOIN \"VisualisationRegistry\" t1 ON t1.\"Id\" = t0.\"VisualisationRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE " + RowSecurityScopes.VisualisationVisible("t1"))
+                    "SELECT t0.* FROM \"VisualisationRegistryVersion\" t0 JOIN \"VisualisationRegistry\" t1 ON t1.\"Id\" = t0.\"VisualisationRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) JOIN \"TenantRegistry\" t2 ON t2.\"Id\" = t1.\"TenantRegistryId\" AND (t2.\"Deleted\" = 0 OR t2.\"Deleted\" IS NULL) WHERE " +
+                    RowSecurityScopes.VisualisationVisible("t1"))
             };
 
         private static readonly string[] neverChartable =
@@ -459,7 +572,7 @@ namespace Jube.Service.DynamicSql
             "EntityAnalysisModelHttpAdaptationVersion"
         ];
 
-        public static IReadOnlyCollection<string> RegisteredTables => [..rules.Keys];
+        public static IReadOnlyCollection<string> RegisteredTables => [.. rules.Keys];
 
         public static IReadOnlyDictionary<string, string> BuildVisualisationAllowedTables(
             string userName, Func<int[], bool> hasPermission)

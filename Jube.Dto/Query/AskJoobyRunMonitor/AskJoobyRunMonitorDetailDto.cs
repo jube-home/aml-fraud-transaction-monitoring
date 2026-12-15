@@ -33,7 +33,8 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(1)]
         public bool CanControl { get; set; }
 
-        [Description("The most characters of a tool payload returned when the caller cannot see full payloads. Tasks and results are cut to 200.")]
+        [Description(
+            "The most characters of a tool payload returned when the caller cannot see full payloads. Tasks and results are cut to 200.")]
         [Key(2)]
         public int PayloadLimit { get; set; }
 
@@ -65,7 +66,8 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(9)]
         public List<AskJoobyRunMonitorEventDto> Events { get; set; } = [];
 
-        [Description("How well the run is going, or went, with the reasons and how much of each limit it used. The same grade the chat shows.")]
+        [Description(
+            "How well the run is going, or went, with the reasons and how much of each limit it used. The same grade the chat shows.")]
         [Key(10)]
         public AskJoobyTurnHealthDto TurnHealth { get; set; } = new();
     }

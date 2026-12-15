@@ -153,7 +153,8 @@ namespace Jube.Service.Repository.CaseSuppression
             return new CaseSuppressionService(dbContext, userName, resolvedTenantRegistryId.Value,
                 permissionValidation, log, auditLog, serviceChangeBus, stringLocalizerFactory, strings,
                 CaseSuppressionLimits.MaxDurationDays(dynamicEnvironment.AppSettings("CaseSuppressionMaxDurationDays")),
-                CaseSuppressionLimits.PendingLapseDays(dynamicEnvironment.AppSettings("CaseSuppressionPendingLapseDays")),
+                CaseSuppressionLimits.PendingLapseDays(
+                    dynamicEnvironment.AppSettings("CaseSuppressionPendingLapseDays")),
                 candidates);
         }
 
@@ -223,32 +224,34 @@ namespace Jube.Service.Repository.CaseSuppression
                     .ConfigureAwait(false);
 
                 var saved = await repository.InsertAsync(new SuppressionPoco
-                {
-                    CaseId = scope.Case.Id,
-                    CaseKey = scope.Case.CaseKey,
-                    CaseKeyValue = scope.Case.CaseKeyValue,
-                    OverrideKey = model.OverrideKey,
-                    OverrideKeyValue = value,
-                    PathId = model.PathId,
-                    Reason = HtmlSanitiser.Sanitise(model.Reason.Trim()),
-                    ExpiryDate = expiry,
-                    SourceId = (int)(AgentInvocationScope.Active
+                    {
+                        CaseId = scope.Case.Id,
+                        CaseKey = scope.Case.CaseKey,
+                        CaseKeyValue = scope.Case.CaseKeyValue,
+                        OverrideKey = model.OverrideKey,
+                        OverrideKeyValue = value,
+                        PathId = model.PathId,
+                        Reason = HtmlSanitiser.Sanitise(model.Reason.Trim()),
+                        ExpiryDate = expiry,
+                        SourceId = (int)(AgentInvocationScope.Active
                             ? CaseSuppressionSource.AskJooby
                             : CaseSuppressionSource.User),
-                    CountInCase = counts.CountInCase,
-                    FirstSeenDate = counts.FirstSeenDate?.UtcDateTime,
-                    LastSeenDate = counts.LastSeenDate?.UtcDateTime,
-                    WiderCountStateId = counts.WiderCountStateId,
-                    WiderTransactions = counts.WiderTransactions,
-                    WiderKeys = counts.WiderKeys,
-                    WiderCapped = (byte)(counts.WiderCapped ? 1 : 0)
-                }, targets,
-                    [.. evidence.Select(e => new CaseSuppressionTransaction
-                    {
-                        ArchiveId = e.ArchiveId,
-                        ReferenceDate = e.ReferenceDate?.UtcDateTime,
-                        LaneKey = e.LaneKey
-                    })], token).ConfigureAwait(false);
+                        CountInCase = counts.CountInCase,
+                        FirstSeenDate = counts.FirstSeenDate?.UtcDateTime,
+                        LastSeenDate = counts.LastSeenDate?.UtcDateTime,
+                        WiderCountStateId = counts.WiderCountStateId,
+                        WiderTransactions = counts.WiderTransactions,
+                        WiderKeys = counts.WiderKeys,
+                        WiderCapped = (byte)(counts.WiderCapped ? 1 : 0)
+                    }, targets,
+                    [
+                        .. evidence.Select(e => new CaseSuppressionTransaction
+                        {
+                            ArchiveId = e.ArchiveId,
+                            ReferenceDate = e.ReferenceDate?.UtcDateTime,
+                            LaneKey = e.LaneKey
+                        })
+                    ], token).ConfigureAwait(false);
 
                 saved = await ApplyNowAsync(saved, token).ConfigureAwait(false);
 
@@ -359,7 +362,8 @@ namespace Jube.Service.Repository.CaseSuppression
 
                     RequireWithinMaximum(expiry);
 
-                    var targets = await new CaseSuppressionTargetRepository(dbContext).GetByCaseSuppressionIdsOrderByIdAsync([locked.Id], token).ConfigureAwait(false);
+                    var targets = await new CaseSuppressionTargetRepository(dbContext)
+                        .GetByCaseSuppressionIdsOrderByIdAsync([locked.Id], token).ConfigureAwait(false);
 
                     if (targets.Any(t => t.OverrideKindId == (int)EntityAnalysisModelOverrideKind.Force)
                         && !permissionValidation.Validate(forcePermissions))
@@ -417,7 +421,8 @@ namespace Jube.Service.Repository.CaseSuppression
                     RequirePendingAndNotOwn(locked);
                     RequireLive(locked);
 
-                    var approvals = await new CaseSuppressionApprovalRepository(dbContext, userName).GetByCaseSuppressionIdsOrderByIdAsync([locked.Id], token).ConfigureAwait(false);
+                    var approvals = await new CaseSuppressionApprovalRepository(dbContext, userName)
+                        .GetByCaseSuppressionIdsOrderByIdAsync([locked.Id], token).ConfigureAwait(false);
 
                     if (approvals.Any(a => a.SuppressionVersion == locked.Version
                                            && a.DecisionId == (int)CaseSuppressionDecision.Approved
@@ -556,7 +561,8 @@ namespace Jube.Service.Repository.CaseSuppression
                      "can see. Read-only.")]
         [ServiceOperation("CaseSuppressionListByCase", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseSuppressionDto>> ListByCaseAsync(
-            [Description("The case whose suppression requests are listed.")] int caseId,
+            [Description("The case whose suppression requests are listed.")]
+            int caseId,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseSuppression", "ListByCase", userName, tenantRegistryId,
@@ -733,7 +739,8 @@ namespace Jube.Service.Repository.CaseSuppression
             var scope = await candidates.LoadScopeAsync(suppression.CaseId, null, token).ConfigureAwait(false);
             candidates.EnsureKeyEnabled(scope, suppression.OverrideKey);
 
-            var targets = await new CaseSuppressionTargetRepository(dbContext).GetByCaseSuppressionIdsOrderByIdAsync([suppression.Id], token).ConfigureAwait(false);
+            var targets = await new CaseSuppressionTargetRepository(dbContext)
+                .GetByCaseSuppressionIdsOrderByIdAsync([suppression.Id], token).ConfigureAwait(false);
             var makerName = suppression.CreatedUser ?? string.Empty;
 
             ModelOverrideService modelService;
@@ -777,7 +784,8 @@ namespace Jube.Service.Repository.CaseSuppression
                         token).ConfigureAwait(false);
                 }
 
-                await new CaseSuppressionTargetRepository(dbContext).MarkAppliedAsync(target.Id, overrideId, token).ConfigureAwait(false);
+                await new CaseSuppressionTargetRepository(dbContext).MarkAppliedAsync(target.Id, overrideId, token)
+                    .ConfigureAwait(false);
             }
         }
 
@@ -920,9 +928,12 @@ namespace Jube.Service.Repository.CaseSuppression
             }
 
             var ids = rows.Select(r => r.Id).ToList();
-            var targets = await new CaseSuppressionTargetRepository(dbContext).GetByCaseSuppressionIdsOrderByIdAsync(ids, token).ConfigureAwait(false);
-            var transactions = await new CaseSuppressionTransactionRepository(dbContext).GetByCaseSuppressionIdsOrderByIdAsync(ids, token).ConfigureAwait(false);
-            var approvals = await new CaseSuppressionApprovalRepository(dbContext, userName).GetByCaseSuppressionIdsOrderByIdAsync(ids, token).ConfigureAwait(false);
+            var targets = await new CaseSuppressionTargetRepository(dbContext)
+                .GetByCaseSuppressionIdsOrderByIdAsync(ids, token).ConfigureAwait(false);
+            var transactions = await new CaseSuppressionTransactionRepository(dbContext)
+                .GetByCaseSuppressionIdsOrderByIdAsync(ids, token).ConfigureAwait(false);
+            var approvals = await new CaseSuppressionApprovalRepository(dbContext, userName)
+                .GetByCaseSuppressionIdsOrderByIdAsync(ids, token).ConfigureAwait(false);
 
             var applied = targets.Where(t => t.AppliedOverrideId.HasValue).ToList();
 

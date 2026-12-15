@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.App.Code.Authorization;
 using Microsoft.Extensions.Localization;
 using System;
@@ -72,7 +71,8 @@ namespace Jube.App.Endpoints.Query
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus bus, CancellationToken token)
         {
             return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
-                async service => TypedResults.Ok(await service.ListAsync(request.DecisionId, request.Limit, token)), token);
+                async service => TypedResults.Ok(await service.ListAsync(request.DecisionId, request.Limit, token)),
+                token);
         }
 
         private static Task<IResult> ByNodeAsync(long nodeId, HttpContext httpContext, ILog log,

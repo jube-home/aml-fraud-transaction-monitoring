@@ -31,7 +31,8 @@ namespace Jube.Test.Process
         [Fact]
         public void OnlyAgentTopicsAreHandledAndTheyRunAsTheInitiator()
         {
-            var executor = new AgentStepExecutor(new AgentStepExecutorScriptedRunner(_ => Result(AgentTurnStatus.Completed)));
+            var executor =
+                new AgentStepExecutor(new AgentStepExecutorScriptedRunner(_ => Result(AgentTurnStatus.Completed)));
 
             executor.Handles(Topic).Should().BeTrue();
             executor.Handles("jube.agent.").Should().BeFalse();
@@ -48,10 +49,12 @@ namespace Jube.Test.Process
         public async Task EveryTurnStatusBecomesAnOutcomeADiagramCanBranchOnAsync(
             AgentTurnStatus status, StepOutcomeKind kind, string? code)
         {
-            var executor = new AgentStepExecutor(new AgentStepExecutorScriptedRunner(_ => new AgentTurnResult(status, "the answer",
+            var executor = new AgentStepExecutor(new AgentStepExecutorScriptedRunner(_ => new AgentTurnResult(status,
+                "the answer",
                 new Dictionary<string, object?> { ["risk"] = "high" })));
 
-            var outcome = await executor.ExecuteAsync(Context(Holding(82), "Summarise the case."), CancellationToken.None);
+            var outcome =
+                await executor.ExecuteAsync(Context(Holding(82), "Summarise the case."), CancellationToken.None);
 
             outcome.Kind.Should().Be(kind);
             outcome.Code.Should().Be(code);
@@ -122,7 +125,9 @@ namespace Jube.Test.Process
             var outcome = await new AgentStepExecutor(runner).ExecuteAsync(
                 Context(Holding(82), null, new Dictionary<string, ProcessVariable>
                 {
-                    ["prompt"] = ProcessVariable.Json("\"" + new string('x', AgentStepExecutor.MaximumPromptCharacters + 1) + "\"")
+                    ["prompt"] =
+                        ProcessVariable.Json("\"" + new string('x', AgentStepExecutor.MaximumPromptCharacters + 1) +
+                                             "\"")
                 }), CancellationToken.None);
 
             outcome.Code.Should().Be(ProcessErrorCodes.StepRefused);
@@ -133,7 +138,8 @@ namespace Jube.Test.Process
         [InlineData("VERDICT: OK\nAll good.", "OK")]
         [InlineData("\n  verdict:critical the database is down", "CRITICAL")]
         [InlineData("Verdict:   Degraded", "DEGRADED")]
-        public async Task AReplyThatStartsWithAVerdictSetsTheVerdictVariableInUpperCaseAsync(string answer, string verdict)
+        public async Task AReplyThatStartsWithAVerdictSetsTheVerdictVariableInUpperCaseAsync(string answer,
+            string verdict)
         {
             var executor = new AgentStepExecutor(new AgentStepExecutorScriptedRunner(_ =>
                 new AgentTurnResult(AgentTurnStatus.Completed, answer, new Dictionary<string, object?>())));

@@ -81,13 +81,13 @@
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>El hook de liberación respondió con el estado {0} en lugar de 200.</value>
   </data>
-  <data name="NotificationDisabled" xml:space="preserve">
+    <data name="NotificationDisabled" xml:space="preserve">
     <value>La notificación está desactivada en esta plataforma, por lo que no se envió nada.</value>
   </data>
-  <data name="NotificationNoDestination" xml:space="preserve">
+    <data name="NotificationNoDestination" xml:space="preserve">
     <value>El destino no se resolvió en una dirección o un número, por lo que no se envió nada.</value>
   </data>
-  <data name="NotificationFailed" xml:space="preserve">
+    <data name="NotificationFailed" xml:space="preserve">
     <value>No se pudo enviar el mensaje. La decisión se mantiene.</value>
   </data>
 </root>

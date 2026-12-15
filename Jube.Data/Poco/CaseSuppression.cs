@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A request, made from a case, to suppress or force an override key and value on models and activation rules. Nothing reaches the engine until enough different people have approved it; approval applies it through the override services in one transaction. The override tables are untouched until then. Not a kind of note and not an extension of the override tables.")]
+    [TableComment(
+        "A request, made from a case, to suppress or force an override key and value on models and activation rules. Nothing reaches the engine until enough different people have approved it; approval applies it through the override services in one transaction. The override tables are untouched until then. Not a kind of note and not an extension of the override tables.")]
     [PrimaryKeyConstraint("PK_CaseSuppression")]
     [ForeignKeyConstraint("FK_CaseSuppression_CaseId_Case_Id", ["CaseId"], "Case", ["Id"])]
     [TableIndex("IX_CaseSuppression_CaseId", ["CaseId"])]
@@ -61,14 +62,16 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("character varying(256)")]
         [NotNull]
-        [ColumnComment("The name of the request XPath (flagged Enable Override) the suppression matches on, for example an IP address field.")]
+        [ColumnComment(
+            "The name of the request XPath (flagged Enable Override) the suppression matches on, for example an IP address field.")]
         [Key(4)]
         public string OverrideKey { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("character varying(256)")]
         [NotNull]
-        [ColumnComment("The value of the override key, resolved by the server from the case journal, never supplied freely by the browser.")]
+        [ColumnComment(
+            "The value of the override key, resolved by the server from the case journal, never supplied freely by the browser.")]
         [Key(5)]
         public string OverrideKeyValue { get; set; }
 
@@ -76,7 +79,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("1")]
-        [ColumnComment("How the key was chosen. 1 CaseKey (the case key and value of the case itself), 2 Transaction (a value picked from the distinct values of the case key journal).")]
+        [ColumnComment(
+            "How the key was chosen. 1 CaseKey (the case key and value of the case itself), 2 Transaction (a value picked from the distinct values of the case key journal).")]
         [Key(6)]
         public int PathId { get; set; } = 1;
 
@@ -90,7 +94,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("timestamp without time zone")]
         [NotNull]
-        [ColumnComment("When the override created on approval is removed by the engine. Required and in the future when requested. Requests do not lapse.")]
+        [ColumnComment(
+            "When the override created on approval is removed by the engine. Required and in the future when requested. Requests do not lapse.")]
         [Key(8)]
         public DateTime ExpiryDate { get; set; }
 
@@ -98,7 +103,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("1")]
-        [ColumnComment("Where the request is. 1 Pending (awaiting approval, no engine effect), 2 Approved (applied), 3 Rejected (a version ended by a rejection), 4 Retracted (withdrawn by the maker). Whether an approved request has since expired or been removed is resolved against the override rows, not stored.")]
+        [ColumnComment(
+            "Where the request is. 1 Pending (awaiting approval, no engine effect), 2 Approved (applied), 3 Rejected (a version ended by a rejection), 4 Retracted (withdrawn by the maker). Whether an approved request has since expired or been removed is resolved against the override rows, not stored.")]
         [Key(9)]
         public int StateId { get; set; } = 1;
 
@@ -106,7 +112,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("1")]
-        [ColumnComment("Who raised it. 1 User (a person through the Decide Suppress lightbox), 2 AskJooby (the chat agent, for the calling user). Only the server sets it.")]
+        [ColumnComment(
+            "Who raised it. 1 User (a person through the Decide Suppress lightbox), 2 AskJooby (the chat agent, for the calling user). Only the server sets it.")]
         [Key(10)]
         public int SourceId { get; set; } = 1;
 
@@ -122,7 +129,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Transactions in the case key journal (and merged lanes) that carried the value when the request was made.")]
+        [ColumnComment(
+            "Transactions in the case key journal (and merged lanes) that carried the value when the request was made.")]
         [Key(12)]
         public int CountInCase { get; set; }
 
@@ -144,7 +152,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("2")]
-        [ColumnComment("Whether the wider count could be made. 1 Counted, 2 NotIndexed (the archive index for the key was not ready, the wider impact was unknown).")]
+        [ColumnComment(
+            "Whether the wider count could be made. 1 Counted, 2 NotIndexed (the archive index for the key was not ready, the wider impact was unknown).")]
         [Key(15)]
         public int WiderCountStateId { get; set; } = 2;
 
@@ -205,7 +214,8 @@ namespace Jube.Data.Poco
         [Column(Order = 25)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The user whose decision last moved the request: the approver, the rejecter or the retracting maker.")]
+        [ColumnComment(
+            "The user whose decision last moved the request: the approver, the rejecter or the retracting maker.")]
         [Key(24)]
         public string DecidedUser { get; set; }
 

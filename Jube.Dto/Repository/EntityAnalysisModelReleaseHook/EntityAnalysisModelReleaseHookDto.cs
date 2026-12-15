@@ -50,7 +50,8 @@ namespace Jube.Dto.Repository.EntityAnalysisModelReleaseHook
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this release hook is for, entered by the user. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this release hook is for, entered by the user. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(21)]
         public string? Description { get; set; }
@@ -128,9 +129,10 @@ namespace Jube.Dto.Repository.EntityAnalysisModelReleaseHook
         [Key(11)]
         public string? CredentialVariable { get; set; }
 
-        [Description("When true, a message is sent after a payment this hook handles is released or refused. Think before " +
-                     "telling the payer: where a payment is held on a suspicion of money laundering, telling them may " +
-                     "be unlawful, so leave this off or use neutral wording.")]
+        [Description(
+            "When true, a message is sent after a payment this hook handles is released or refused. Think before " +
+            "telling the payer: where a payment is held on a suspicion of money laundering, telling them may " +
+            "be unlawful, so leave this off or use neutral wording.")]
         [FormField(Group = "Notification", Order = 10, Widget = "switch")]
         [NewDefault(false)]
         [Key(22)]
@@ -144,8 +146,9 @@ namespace Jube.Dto.Repository.EntityAnalysisModelReleaseHook
         [Key(23)]
         public int NotificationTypeId { get; set; }
 
-        [Description("Where the message is sent: email addresses or a telephone number. A token such as [@Payload.Email@] " +
-                     "must resolve to exactly one. Required when EnableNotification is true.")]
+        [Description(
+            "Where the message is sent: email addresses or a telephone number. A token such as [@Payload.Email@] " +
+            "must resolve to exactly one. Required when EnableNotification is true.")]
         [FormField(Group = "Notification", Order = 30, Placeholder = "[@Payload.Email@]")]
         [VisibleWhen(nameof(EnableNotification), true)]
         [RequiredWhen(nameof(EnableNotification), true)]
@@ -173,8 +176,9 @@ namespace Jube.Dto.Repository.EntityAnalysisModelReleaseHook
         [Key(27)]
         public string? RefuseNotificationSubject { get; set; }
 
-        [Description("Body of the message sent after a refusal; leave empty to send nothing on refusal. The same tokens as " +
-                     "the release body may be used.")]
+        [Description(
+            "Body of the message sent after a refusal; leave empty to send nothing on refusal. The same tokens as " +
+            "the release body may be used.")]
         [FormField(Group = "Notification", Order = 70, Widget = "textarea", Span = 2,
             Placeholder = "Your payment [@Payload.PaymentId@] was not sent. Please contact us.")]
         [VisibleWhen(nameof(EnableNotification), true)]

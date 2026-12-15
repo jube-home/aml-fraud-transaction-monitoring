@@ -93,7 +93,7 @@ namespace Jube.Test.Service.ModelScaffolding
             try
             {
                 await WaitForAsync(() => signal.Notices.Any(a => a.TenantRegistryId == model.TenantRegistryId
-                                                                && a.Phase == ModelSynchronisationPhase.Finished));
+                                                                 && a.Phase == ModelSynchronisationPhase.Finished));
             }
             finally
             {

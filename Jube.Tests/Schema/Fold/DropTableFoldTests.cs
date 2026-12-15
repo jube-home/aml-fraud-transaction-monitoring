@@ -24,7 +24,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void DroppingATableRemovesItWithItsCommentsIndexesAndKeys()
         {
-            var description = FoldSql.Fold("""CREATE TABLE "T" ("a" int PRIMARY KEY)""", """COMMENT ON TABLE "T" IS 'x'""",
+            var description = FoldSql.Fold("""CREATE TABLE "T" ("a" int PRIMARY KEY)""",
+                """COMMENT ON TABLE "T" IS 'x'""",
                 """CREATE INDEX "IX" ON "T" ("a")""", """DROP TABLE "T" """);
 
             description.Relations.Should().BeEmpty();
@@ -50,7 +51,8 @@ namespace Jube.Test.Schema.Fold
         public void DroppingATableDropsTheForeignKeysOtherTablesHaveToIt()
         {
             var description = FoldSql.Fold("""CREATE TABLE "P" ("Id" int PRIMARY KEY)""",
-                """CREATE TABLE "C" ("PId" int REFERENCES "P" ("Id"), "Other" int CHECK ("Other" > 0))""", """DROP TABLE "P" """);
+                """CREATE TABLE "C" ("PId" int REFERENCES "P" ("Id"), "Other" int CHECK ("Other" > 0))""",
+                """DROP TABLE "P" """);
 
             description.Relation("C").Constraints.Select(c => c.Kind).Should().Equal(ConstraintKind.Check);
         }
@@ -66,7 +68,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void SeveralTablesInOneDropAreAllDropped()
         {
-            FoldSql.Fold("""CREATE TABLE "A" ("x" int)""", """CREATE TABLE "B" ("x" int)""", """CREATE TABLE "C" ("x" int)""",
+            FoldSql.Fold("""CREATE TABLE "A" ("x" int)""", """CREATE TABLE "B" ("x" int)""",
+                """CREATE TABLE "C" ("x" int)""",
                 """DROP TABLE "A", "B" """).Relations.Select(r => r.Name).Should().Equal("C");
         }
 
@@ -74,7 +77,8 @@ namespace Jube.Test.Schema.Fold
         public void DroppingAPartitionedTableDropsItsPartitions()
         {
             var description = FoldSql.Fold("""CREATE TABLE "P" ("k" text) PARTITION BY HASH ("k")""",
-                """CREATE TABLE "P_0" PARTITION OF "P" FOR VALUES WITH (MODULUS 2, REMAINDER 0)""", """DROP TABLE "P" """);
+                """CREATE TABLE "P_0" PARTITION OF "P" FOR VALUES WITH (MODULUS 2, REMAINDER 0)""",
+                """DROP TABLE "P" """);
 
             description.Relations.Should().BeEmpty();
         }

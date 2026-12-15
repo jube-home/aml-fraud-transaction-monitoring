@@ -22,10 +22,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Audit history for ExhaustiveSearchInstance. On update the superseded ExhaustiveSearchInstance row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. ExhaustiveSearchInstanceId points back at the live row. See ExhaustiveSearchInstance for what the columns mean.")]
+    [TableComment(
+        "Audit history for ExhaustiveSearchInstance. On update the superseded ExhaustiveSearchInstance row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. ExhaustiveSearchInstanceId points back at the live row. See ExhaustiveSearchInstance for what the columns mean.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstanceVersion")]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVersion_EntityAnalysisModelId_Entity", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVersion_ExhaustiveSearchInstanceId_E", ["ExhaustiveSearchInstanceId"], "ExhaustiveSearchInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVersion_EntityAnalysisModelId_Entity", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVersion_ExhaustiveSearchInstanceId_E",
+        ["ExhaustiveSearchInstanceId"], "ExhaustiveSearchInstance", ["Id"])]
     [TableIndex("IX_ExhaustiveSearchInstanceVersion_EntityAnalysisModelId", ["EntityAnalysisModelId"])]
     [TableIndex("IX_ExhaustiveSearchInstanceVersion_ExhaustiveSearchInstanceId", ["ExhaustiveSearchInstanceId"])]
     public class ExhaustiveSearchInstanceVersion
@@ -60,28 +63,32 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(4)]
         public byte? Active { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(5)]
         public byte? Locked { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
+        [ColumnComment(
+            "Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
         [Key(6)]
         public byte? ReportTable { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
+        [ColumnComment(
+            "Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
         [Key(7)]
         public byte? ResponsePayload { get; set; }
 
@@ -106,7 +113,8 @@ namespace Jube.Data.Poco
         [Column(Order = 18)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("How far the training run has got, counting up through the pipeline. 0=Awaiting Server, 1=Query for base case data, 2=Calculating statistics for base case, 3=Normalising data for unsupervised learning, 4=Unsupervised training, 5=Unsupervised training recall, 6=Unsupervised training statistics creation, 7=Query for class filter data, 8=Statistics for class filter data, 9=Shuffling data, 10=Normalising data, 11=Over sampling or symmetric sampling, 12=Storing final data, 13=Correlation analysis, 14=Multicollinearity analysis, 15=Supervised learning, 16=Finished, 17=Finished no class available, 18=Stopping, 19=Stopped, 20=No data found for the configured data source. 16, 17, 19, 20 and anything above 20 are terminal; a run is only picked up by a server while it is still 0. Performance charts are only meaningful from 14 onwards.")]
+        [ColumnComment(
+            "How far the training run has got, counting up through the pipeline. 0=Awaiting Server, 1=Query for base case data, 2=Calculating statistics for base case, 3=Normalising data for unsupervised learning, 4=Unsupervised training, 5=Unsupervised training recall, 6=Unsupervised training statistics creation, 7=Query for class filter data, 8=Statistics for class filter data, 9=Shuffling data, 10=Normalising data, 11=Over sampling or symmetric sampling, 12=Storing final data, 13=Correlation analysis, 14=Multicollinearity analysis, 15=Supervised learning, 16=Finished, 17=Finished no class available, 18=Stopping, 19=Stopped, 20=No data found for the configured data source. 16, 17, 19, 20 and anything above 20 are terminal; a run is only picked up by a server while it is still 0. Performance charts are only meaningful from 14 onwards.")]
         [Key(11)]
         public byte? StatusId { get; set; }
 
@@ -149,7 +157,8 @@ namespace Jube.Data.Poco
         [Column(Order = 25)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(18)]
         public byte? Deleted { get; set; }
 
@@ -240,7 +249,8 @@ namespace Jube.Data.Poco
         [Column(Order = 33)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Exhaustive Search Instance carried at the moment this superseded version was copied out of the live row in ExhaustiveSearchInstance.")]
+        [ColumnComment(
+            "The Description the Exhaustive Search Instance carried at the moment this superseded version was copied out of the live row in ExhaustiveSearchInstance.")]
         [Key(33)]
         public string Description { get; set; }
 

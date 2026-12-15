@@ -33,7 +33,8 @@ namespace Jube.Dto.Repository.CaseQaReview
         [Key(1)]
         public int AnalystVerdictId { get; set; }
 
-        [Description("How good the triage agent's recommendation was: 1 Pass, 2 Fail, 3 Not applicable; leave empty when there was none.")]
+        [Description(
+            "How good the triage agent's recommendation was: 1 Pass, 2 Fail, 3 Not applicable; leave empty when there was none.")]
         [Key(2)]
         public int? AgentVerdictId { get; set; }
 

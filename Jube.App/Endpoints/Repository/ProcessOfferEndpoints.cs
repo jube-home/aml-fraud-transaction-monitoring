@@ -70,7 +70,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/ForCase/{caseId}", context, log, environment, stringLocalizerFactory, serviceChangeBus,
+            return ExecuteAsync("GET", $"{Base}/ForCase/{caseId}", context, log, environment, stringLocalizerFactory,
+                serviceChangeBus,
                 async service => TypedResults.Ok(await service.ForCaseAsync(caseId, token)), token);
         }
 
@@ -78,7 +79,8 @@ namespace Jube.App.Endpoints.Repository
             HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/ByEntityKindEntityGuid/{entityKind}/{entityGuid}", context, log, environment, stringLocalizerFactory, serviceChangeBus,
+            return ExecuteAsync("GET", $"{Base}/ByEntityKindEntityGuid/{entityKind}/{entityGuid}", context, log,
+                environment, stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.ListAsync(entityKind, entityGuid, token)),
                 token);
         }

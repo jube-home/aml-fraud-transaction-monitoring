@@ -42,7 +42,8 @@ namespace Jube.Test.App.Code
 
         public async Task InitializeAsync()
         {
-            var builder = new NpgsqlConnectionStringBuilder(fx.ConnectionString) { Database = "postgres", Pooling = false };
+            var builder = new NpgsqlConnectionStringBuilder(fx.ConnectionString)
+                { Database = "postgres", Pooling = false };
 
             await using (var admin = new NpgsqlConnection(builder.ConnectionString))
             {
@@ -58,17 +59,17 @@ namespace Jube.Test.App.Code
             await TransientStep.OpenAsync(connection);
 
             await using var ddl = new NpgsqlCommand("""
-                CREATE TABLE "EnvironmentSetting" ("Id" serial PRIMARY KEY, "Guid" uuid NOT NULL, "Instance" varchar(255) NOT NULL,
-                    "Key" varchar(100) NOT NULL, "Value" varchar(4000), "SourceId" smallint NOT NULL, "OverrideValue" varchar(4000),
-                    "ReportedDate" timestamp NOT NULL, "Version" int NOT NULL DEFAULT 0, "CreatedDate" timestamp NOT NULL,
-                    "CreatedUser" varchar(450) NOT NULL, "UpdatedDate" timestamp, "UpdatedUser" varchar(450));
-                CREATE UNIQUE INDEX "UX_B_Instance_Key" ON "EnvironmentSetting" ("Instance", "Key");
-                CREATE TABLE "EnvironmentSettingVersion" ("Id" serial PRIMARY KEY, "EnvironmentSettingId" int NOT NULL,
-                    "Instance" varchar(255) NOT NULL, "Key" varchar(100) NOT NULL, "OverrideValue" varchar(4000),
-                    "Version" int NOT NULL, "ActionId" smallint NOT NULL, "AllInstances" smallint NOT NULL DEFAULT 0,
-                    "CreatedDate" timestamp NOT NULL, "CreatedUser" varchar(450) NOT NULL);
-                CREATE UNIQUE INDEX "UX_BV_Instance_Key_Version" ON "EnvironmentSettingVersion" ("Instance", "Key", "Version");
-                """, connection);
+                                                    CREATE TABLE "EnvironmentSetting" ("Id" serial PRIMARY KEY, "Guid" uuid NOT NULL, "Instance" varchar(255) NOT NULL,
+                                                        "Key" varchar(100) NOT NULL, "Value" varchar(4000), "SourceId" smallint NOT NULL, "OverrideValue" varchar(4000),
+                                                        "ReportedDate" timestamp NOT NULL, "Version" int NOT NULL DEFAULT 0, "CreatedDate" timestamp NOT NULL,
+                                                        "CreatedUser" varchar(450) NOT NULL, "UpdatedDate" timestamp, "UpdatedUser" varchar(450));
+                                                    CREATE UNIQUE INDEX "UX_B_Instance_Key" ON "EnvironmentSetting" ("Instance", "Key");
+                                                    CREATE TABLE "EnvironmentSettingVersion" ("Id" serial PRIMARY KEY, "EnvironmentSettingId" int NOT NULL,
+                                                        "Instance" varchar(255) NOT NULL, "Key" varchar(100) NOT NULL, "OverrideValue" varchar(4000),
+                                                        "Version" int NOT NULL, "ActionId" smallint NOT NULL, "AllInstances" smallint NOT NULL DEFAULT 0,
+                                                        "CreatedDate" timestamp NOT NULL, "CreatedUser" varchar(450) NOT NULL);
+                                                    CREATE UNIQUE INDEX "UX_BV_Instance_Key_Version" ON "EnvironmentSettingVersion" ("Instance", "Key", "Version");
+                                                    """, connection);
             await ddl.ExecuteNonQueryAsync();
         }
 
@@ -76,12 +77,14 @@ namespace Jube.Test.App.Code
         {
             NpgsqlConnection.ClearAllPools();
 
-            var builder = new NpgsqlConnectionStringBuilder(fx.ConnectionString) { Database = "postgres", Pooling = false };
+            var builder = new NpgsqlConnectionStringBuilder(fx.ConnectionString)
+                { Database = "postgres", Pooling = false };
 
             await using (var admin = new NpgsqlConnection(builder.ConnectionString))
             {
                 await TransientStep.OpenAsync(admin);
-                await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{databaseB}\" WITH (FORCE)", admin);
+                await using var drop =
+                    new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{databaseB}\" WITH (FORCE)", admin);
                 await drop.ExecuteNonQueryAsync();
             }
 
@@ -139,7 +142,8 @@ namespace Jube.Test.App.Code
 
             var rows = await verify.EnvironmentSetting.Where(w => w.Instance == instance).ToListAsync();
 
-            rows.Single(r => r.Key == KeyA).Should().Match<EnvironmentSetting>(r => r.OverrideValue == "7" && r.Version == 1);
+            rows.Single(r => r.Key == KeyA).Should()
+                .Match<EnvironmentSetting>(r => r.OverrideValue == "7" && r.Version == 1);
             rows.Single(r => r.Key == "ConnectionString").Should()
                 .Match<EnvironmentSetting>(r => r.OverrideValue == connectionB && r.Version == 1);
 
@@ -173,8 +177,10 @@ namespace Jube.Test.App.Code
 
             var rows = await b.EnvironmentSetting.Where(w => w.Instance == instance).ToListAsync();
 
-            rows.Single(r => r.Key == KeyA).Should().Match<EnvironmentSetting>(r => r.OverrideValue == "y" && r.Version == 2);
-            rows.Single(r => r.Key == KeyB).Should().Match<EnvironmentSetting>(r => r.OverrideValue == "z" && r.Version == 1);
+            rows.Single(r => r.Key == KeyA).Should()
+                .Match<EnvironmentSetting>(r => r.OverrideValue == "y" && r.Version == 2);
+            rows.Single(r => r.Key == KeyB).Should()
+                .Match<EnvironmentSetting>(r => r.OverrideValue == "z" && r.Version == 1);
         }
 
         [Fact]
@@ -197,7 +203,8 @@ namespace Jube.Test.App.Code
                 named.Should().BeEmpty($"{file} must treat every key the same");
             }
 
-            System.IO.File.ReadAllText(System.IO.Path.Combine(root, "Jube.Data/Repository/EnvironmentSettingRepository.cs"))
+            System.IO.File
+                .ReadAllText(System.IO.Path.Combine(root, "Jube.Data/Repository/EnvironmentSettingRepository.cs"))
                 .Should().NotContain("\"ConnectionString\"");
         }
     }

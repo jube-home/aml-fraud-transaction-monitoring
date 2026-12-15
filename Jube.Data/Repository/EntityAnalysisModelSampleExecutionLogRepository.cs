@@ -21,7 +21,8 @@ namespace Jube.Data.Repository
 
     public class EntityAnalysisModelSampleExecutionLogRepository(DbContext dbContext)
     {
-        public async Task<EntityAnalysisModelSampleExecutionLog> InsertAsync(EntityAnalysisModelSampleExecutionLog model, CancellationToken token = default)
+        public async Task<EntityAnalysisModelSampleExecutionLog> InsertAsync(
+            EntityAnalysisModelSampleExecutionLog model, CancellationToken token = default)
         {
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
 

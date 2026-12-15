@@ -32,8 +32,10 @@ namespace Jube.Service.Query.EntityAnalysisModelInlineScriptVersionHistory
         EntityAnalysisModelInlineScriptVersionHistoryService, EntityAnalysisModelInlineScriptVersion>
     {
         private static readonly int[] permissions = [9];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelInlineScriptDto), typeof(EntityAnalysisModelInlineScriptVersion));
+            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelInlineScriptDto),
+                typeof(EntityAnalysisModelInlineScriptVersion));
 
         private readonly GetEntityVersionHistoryQuery<EntityAnalysisModelInlineScriptVersion> query;
         private readonly EntityAnalysisModelInlineScriptRepository parentRepository;
@@ -168,8 +170,9 @@ namespace Jube.Service.Query.EntityAnalysisModelInlineScriptVersionHistory
                      + "show, such as stored secrets, are left out.")]
         [ServiceOperation("EntityAnalysisModelInlineScriptListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Inline Script whose versions are wanted, the Inline Script itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Inline Script whose versions are wanted, the Inline Script itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

@@ -52,7 +52,8 @@ namespace Jube.Test.AskJooby.ConversationSearch
         [Fact]
         public void ACursorLongerThanTheLimitIsRefused()
         {
-            AskJoobyConversationCursor.TryParse(new string('A', AskJoobyConversationCursor.MaximumCharacters + 1), out _,
+            AskJoobyConversationCursor.TryParse(new string('A', AskJoobyConversationCursor.MaximumCharacters + 1),
+                out _,
                 out _).Should().BeFalse();
         }
 

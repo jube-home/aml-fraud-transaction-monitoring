@@ -22,24 +22,24 @@ namespace Jube.Data.Query.UpdateGraphNodeDegreesQuery
     public class UpdateGraphNodeDegreesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            WITH touching AS (
-                SELECT e."FromNodeId" AS "Node", e."ToNodeId" AS "Other", e."KindId" FROM "GraphEdge" e WHERE e."TenantRegistryId" = @tenant AND e."Restricted" = 0
-                UNION ALL
-                SELECT e."ToNodeId", e."FromNodeId", e."KindId" FROM "GraphEdge" e WHERE e."TenantRegistryId" = @tenant AND e."Restricted" = 0
-            ), degrees AS (
-                SELECT t."Node",
-                       COUNT(DISTINCT t."Other")::integer AS "Degree",
-                       COUNT(DISTINCT t."Other") FILTER (WHERE t."KindId" = 2)::integer AS "DegreeMoney",
-                       COUNT(DISTINCT t."Other") FILTER (WHERE t."KindId" <> 2)::integer AS "DegreeIdentity"
-                FROM touching t GROUP BY t."Node")
-            UPDATE "GraphNode" n SET "Degree" = COALESCE(d."Degree", 0), "DegreeMoney" = COALESCE(d."DegreeMoney", 0),
-                "DegreeIdentity" = COALESCE(d."DegreeIdentity", 0)
-            FROM "GraphNode" g LEFT JOIN degrees d ON d."Node" = g."Id"
-            WHERE n."Id" = g."Id" AND n."TenantRegistryId" = @tenant
-              AND (n."Degree" IS DISTINCT FROM COALESCE(d."Degree", 0)
-                   OR n."DegreeMoney" IS DISTINCT FROM COALESCE(d."DegreeMoney", 0)
-                   OR n."DegreeIdentity" IS DISTINCT FROM COALESCE(d."DegreeIdentity", 0))
-            """;
+                                   WITH touching AS (
+                                       SELECT e."FromNodeId" AS "Node", e."ToNodeId" AS "Other", e."KindId" FROM "GraphEdge" e WHERE e."TenantRegistryId" = @tenant AND e."Restricted" = 0
+                                       UNION ALL
+                                       SELECT e."ToNodeId", e."FromNodeId", e."KindId" FROM "GraphEdge" e WHERE e."TenantRegistryId" = @tenant AND e."Restricted" = 0
+                                   ), degrees AS (
+                                       SELECT t."Node",
+                                              COUNT(DISTINCT t."Other")::integer AS "Degree",
+                                              COUNT(DISTINCT t."Other") FILTER (WHERE t."KindId" = 2)::integer AS "DegreeMoney",
+                                              COUNT(DISTINCT t."Other") FILTER (WHERE t."KindId" <> 2)::integer AS "DegreeIdentity"
+                                       FROM touching t GROUP BY t."Node")
+                                   UPDATE "GraphNode" n SET "Degree" = COALESCE(d."Degree", 0), "DegreeMoney" = COALESCE(d."DegreeMoney", 0),
+                                       "DegreeIdentity" = COALESCE(d."DegreeIdentity", 0)
+                                   FROM "GraphNode" g LEFT JOIN degrees d ON d."Node" = g."Id"
+                                   WHERE n."Id" = g."Id" AND n."TenantRegistryId" = @tenant
+                                     AND (n."Degree" IS DISTINCT FROM COALESCE(d."Degree", 0)
+                                          OR n."DegreeMoney" IS DISTINCT FROM COALESCE(d."DegreeMoney", 0)
+                                          OR n."DegreeIdentity" IS DISTINCT FROM COALESCE(d."DegreeIdentity", 0))
+                                   """;
 
         public Task<int> ExecuteAsync(int tenantRegistryId, CancellationToken token = default)
         {

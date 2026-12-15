@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { DirectoryEntry, ParameterDefinition, ParameterValues } from './types'
+import type {DirectoryEntry, ParameterDefinition, ParameterValues} from './types'
 
 export type EditTarget =
   | { kind: 'new' }
@@ -32,11 +32,11 @@ export function parseEdit(value: unknown, onDashboard: boolean): EditTarget | un
 
   if (typeof first !== 'string') return undefined
 
-  if (first === 'new') return onDashboard ? undefined : { kind: 'new' }
+  if (first === 'new') return onDashboard ? undefined : {kind: 'new'}
 
   if (!onDashboard) return undefined
 
-  if (first === 'settings') return { kind: 'settings' }
+  if (first === 'settings') return {kind: 'settings'}
 
   const match = /^(parameter|tile):([1-9]\d*)$/.exec(first)
 
@@ -44,7 +44,7 @@ export function parseEdit(value: unknown, onDashboard: boolean): EditTarget | un
 
   const id = Number(match[2])
 
-  return Number.isSafeInteger(id) ? { kind: match[1] as 'parameter' | 'tile', id } : undefined
+  return Number.isSafeInteger(id) ? {kind: match[1] as 'parameter' | 'tile', id} : undefined
 }
 
 export function withEdit(
@@ -53,7 +53,7 @@ export function withEdit(
 ): Record<string, string> {
   const kept = parametersFromQuery(query)
 
-  return target ? { ...kept, [editQueryKey]: serialiseEdit(target) } : kept
+  return target ? {...kept, [editQueryKey]: serialiseEdit(target)} : kept
 }
 
 export function parametersFromQuery(query: Record<string, unknown>): Record<string, string> {

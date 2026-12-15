@@ -23,27 +23,34 @@ using MessagePack;
 
 namespace Jube.Dto.EntityAnalysisModelAsynchronousQueueBalance
 {
-    [GridEndpoint("EntityAnalysisModelAsynchronousQueueBalance", Title = "Model asynchronous queue balance", DefaultSort = "createdDate")]
+    [GridEndpoint("EntityAnalysisModelAsynchronousQueueBalance", Title = "Model asynchronous queue balance",
+        DefaultSort = "createdDate")]
     [GridSearch(Label = "Model name contains")]
     [MessagePackObject]
     public sealed record EntityAnalysisModelAsynchronousQueueBalanceDto(
-        [property: Key(0)] [property: Description("Name of the Entity Analysis Model this row's queue balance belongs to.")]
+        [property: Key(0)]
+        [property: Description("Name of the Entity Analysis Model this row's queue balance belongs to.")]
         [property: ListColumn(Order = 10, Title = "Entity Analysis Model")]
         string Name,
-        [property: Key(1)] [property: Description("Hostname of the node that wrote this row.")]
+        [property: Key(1)]
+        [property: Description("Hostname of the node that wrote this row.")]
         [property: ListColumn(Order = 20)]
         string Instance,
-        [property: Key(2)] [property: Description("UTC timestamp this row's flush interval was written.")]
+        [property: Key(2)]
+        [property: Description("UTC timestamp this row's flush interval was written.")]
         [property: ListColumn(Order = 30)]
         [property: GridTimeRange]
         DateTimeOffset? CreatedDate,
-        [property: Key(3)] [property: Description("Count of items queued for asynchronous archiving in this interval.")]
+        [property: Key(3)]
+        [property: Description("Count of items queued for asynchronous archiving in this interval.")]
         [property: ListColumn(Order = 40, Format = GridFormat.Integer)]
         int Archive,
-        [property: Key(4)] [property: Description("Count of items queued for the asynchronous activation watcher in this interval.")]
+        [property: Key(4)]
+        [property: Description("Count of items queued for the asynchronous activation watcher in this interval.")]
         [property: ListColumn(Order = 50, Format = GridFormat.Integer)]
         int ActivationWatcher,
-        [property: Key(5)] [property: Description("Identifier of the Entity Analysis Model this row's queue balance belongs to.")]
+        [property: Key(5)]
+        [property: Description("Identifier of the Entity Analysis Model this row's queue balance belongs to.")]
         [property: ListColumn(Hidden = true)]
         Guid EntityAnalysisModelGuid);
 }

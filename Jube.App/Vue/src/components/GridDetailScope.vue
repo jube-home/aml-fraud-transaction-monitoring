@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import { onBeforeUnmount, watch } from 'vue'
-import { useDirtyScope } from '../composables/useDirtyScope'
+import {onBeforeUnmount, watch} from 'vue'
+import {useDirtyScope} from '../composables/useDirtyScope'
 
 const emit = defineEmits<{ dirty: [dirty: boolean] }>()
 

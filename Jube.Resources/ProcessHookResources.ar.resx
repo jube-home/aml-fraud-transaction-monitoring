@@ -90,25 +90,25 @@
     <data name="HookNotFound" xml:space="preserve">
     <value>لا يوجد حدث حالة {0}.</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>العملية {0} من نوع لا يمكن استخدامه هنا.</value>
   </data>
-  <data name="CaseWorkflowRequired" xml:space="preserve">
+    <data name="CaseWorkflowRequired" xml:space="preserve">
     <value>حدث الحالة يتبع سير عمل الحالات: أنشئه على سير العمل.</value>
   </data>
-  <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <data name="CaseWorkflowNotFound" xml:space="preserve">
     <value>سير عمل الحالات غير موجود.</value>
   </data>
-  <data name="EventSetOnActivationRule" xml:space="preserve">
+    <data name="EventSetOnActivationRule" xml:space="preserve">
     <value>مطابقة قاعدة التفعيل تُضبط على القاعدة وليس كحدث حالة.</value>
   </data>
-  <data name="EventKindFixed" xml:space="preserve">
+    <data name="EventKindFixed" xml:space="preserve">
     <value>لا يمكن تغيير الحدث. أنشئ حدث حالة جديداً.</value>
   </data>
-  <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
+    <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
     <value>كل سير عمل الحالات</value>
   </data>
-  <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
+    <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
     <value>سير العمل هذا</value>
   </data>
 </root>

@@ -80,7 +80,7 @@ namespace Jube.Test.Schema.PocoSchema.OddTypes
                 }
 
                 var stored = await db.ExecuteAsync<string>(
-                    $"SELECT \"{oddCase.Property}\"::text FROM \"{table}\" WHERE \"Id\" = {Convert.ToInt64(id)}")
+                        $"SELECT \"{oddCase.Property}\"::text FROM \"{table}\" WHERE \"Id\" = {Convert.ToInt64(id)}")
                     .ConfigureAwait(false);
 
                 var read = await ReadAsync<T>(db, id, property).ConfigureAwait(false);
@@ -98,7 +98,8 @@ namespace Jube.Test.Schema.PocoSchema.OddTypes
                     CultureInfo.CurrentCulture = previous;
                 }
 
-                var predicate = rawText ? "not tried" : await PredicateAsync<T>(db, property, probe).ConfigureAwait(false);
+                var predicate =
+                    rawText ? "not tried" : await PredicateAsync<T>(db, property, probe).ConfigureAwait(false);
 
                 return new OddTypeObservation(label, input, true, null, stored, read, underComma, predicate);
             }
@@ -115,7 +116,8 @@ namespace Jube.Test.Schema.PocoSchema.OddTypes
                 var parameter = Expression.Parameter(typeof(T), "t");
                 var key = typeof(T).GetProperty("Id")!;
                 var idValue = Convert.ChangeType(id, key.PropertyType, CultureInfo.InvariantCulture);
-                var body = Expression.Equal(Expression.Property(parameter, key), Expression.Constant(idValue, key.PropertyType));
+                var body = Expression.Equal(Expression.Property(parameter, key),
+                    Expression.Constant(idValue, key.PropertyType));
                 var lambda = Expression.Lambda<Func<T, bool>>(body, parameter);
                 var row = await db.GetTable<T>().Where(lambda).FirstAsync().ConfigureAwait(false);
 

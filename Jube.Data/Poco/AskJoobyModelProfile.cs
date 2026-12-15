@@ -20,11 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One candidate model on one endpoint that the Model Benchmark page can check for compatibility and benchmark against the Ask Jooby golden asks. Platform wide, for the landlord; it holds no tenant data and nothing in it changes how the live platform calls its own models. The api key is held protected in ProtectedApiKey and is never returned.")]
+    [TableComment(
+        "One candidate model on one endpoint that the Model Benchmark page can check for compatibility and benchmark against the Ask Jooby golden asks. Platform wide, for the landlord; it holds no tenant data and nothing in it changes how the live platform calls its own models. The api key is held protected in ProtectedApiKey and is never returned.")]
     [PrimaryKeyConstraint("PK_AskJoobyModelProfile")]
     [TableIndex("UX_AskJoobyModelProfile_Guid", ["Guid"], Unique = true)]
     [TableIndex("UX_AskJoobyModelProfile_Name", ["(lower(\"Name\"))"], Unique = true, Predicate = "\"Deleted\" = 0")]
-    [TableIndex("UX_AskJoobyModelProfile_Baseline", ["Baseline"], Unique = true, Predicate = "\"Baseline\" = 1 AND \"Deleted\" = 0")]
+    [TableIndex("UX_AskJoobyModelProfile_Baseline", ["Baseline"], Unique = true,
+        Predicate = "\"Baseline\" = 1 AND \"Deleted\" = 0")]
     public class AskJoobyModelProfile
     {
         [Column(Order = 1)]
@@ -53,14 +55,16 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("character varying(2000)")]
         [Nullable]
-        [ColumnComment("Optional free text describing what the profile is for, up to 2000 characters. NULL when none was entered.")]
+        [ColumnComment(
+            "Optional free text describing what the profile is for, up to 2000 characters. NULL when none was entered.")]
         [Key(3)]
         public string Description { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("character varying(500)")]
         [NotNull]
-        [ColumnComment("The base address of the OpenAI compatible endpoint, ending at the version segment, for example https://host/v1. It carries no credentials, query or route.")]
+        [ColumnComment(
+            "The base address of the OpenAI compatible endpoint, ending at the version segment, for example https://host/v1. It carries no credentials, query or route.")]
         [Key(4)]
         public string Endpoint { get; set; }
 
@@ -74,7 +78,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The api key of the endpoint, encrypted with a key derived from the server secret and bound to this row. Never returned by any operation; NULL when no key has been set.")]
+        [ColumnComment(
+            "The api key of the endpoint, encrypted with a key derived from the server secret and bound to this row. Never returned by any operation; NULL when no key has been set.")]
         [Key(6)]
         public string ProtectedApiKey { get; set; }
 
@@ -82,7 +87,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("1")]
-        [ColumnComment("Enumeration (ThinkingDialect): 1 DeepSeek, 2 None, 3 ReasoningEffort, 4 OpenRouterReasoning, 5 EnableThinkingFlag, 6 ChatTemplateKwargs. How the request asks the model to think or not.")]
+        [ColumnComment(
+            "Enumeration (ThinkingDialect): 1 DeepSeek, 2 None, 3 ReasoningEffort, 4 OpenRouterReasoning, 5 EnableThinkingFlag, 6 ChatTemplateKwargs. How the request asks the model to think or not.")]
         [Key(7)]
         public short ThinkingDialectId { get; set; }
 
@@ -119,21 +125,24 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The context window the operator has configured the server for, in tokens. NULL when not stated.")]
+        [ColumnComment(
+            "The context window the operator has configured the server for, in tokens. NULL when not stated.")]
         [Key(12)]
         public int? ContextWindowTokens { get; set; }
 
         [Column(Order = 14)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (AskJoobyModelMemoryTier): 1 CpuOnly, 2 Gpu8, 3 Gpu16, 4 Gpu24, 5 Larger, 6 Hosted. The graphics memory the model needs when run locally.")]
+        [ColumnComment(
+            "Enumeration (AskJoobyModelMemoryTier): 1 CpuOnly, 2 Gpu8, 3 Gpu16, 4 Gpu24, 5 Larger, 6 Hosted. The graphics memory the model needs when run locally.")]
         [Key(13)]
         public short MemoryTierId { get; set; }
 
         [Column(Order = 15)]
         [ColumnType("double precision")]
         [Nullable]
-        [ColumnComment("The size of the model in billions of parameters, used to order models within a tier. NULL when unknown.")]
+        [ColumnComment(
+            "The size of the model in billions of parameters, used to order models within a tier. NULL when unknown.")]
         [Key(14)]
         public double? ParameterBillions { get; set; }
 
@@ -155,7 +164,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("1")]
-        [ColumnComment("1 when prompts sent to this endpoint leave the organisation, which drives the wording of the confirmation before a run.")]
+        [ColumnComment(
+            "1 when prompts sent to this endpoint leave the organisation, which drives the wording of the confirmation before a run.")]
         [Key(17)]
         public short ThirdParty { get; set; }
 
@@ -237,7 +247,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("1 when runs of this profile ask the model to reason on the first call only, the one that writes the plan, at the effort set for the profile, otherwise 0. Has no effect when reasoning is on for every call.")]
+        [ColumnComment(
+            "1 when runs of this profile ask the model to reason on the first call only, the one that writes the plan, at the effort set for the profile, otherwise 0. Has no effect when reasoning is on for every call.")]
         [Key(28)]
         public short PlanningCallThinking { get; set; }
     }

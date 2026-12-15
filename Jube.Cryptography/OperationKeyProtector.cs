@@ -21,7 +21,7 @@ namespace Jube.Cryptography
     {
         private const int NonceBytes = 12;
         private const int TagBytes = 16;
-        private static readonly byte[] info = [.."jube-preservation-operation-key-v1"u8];
+        private static readonly byte[] info = [.. "jube-preservation-operation-key-v1"u8];
 
         public static string Protect(byte[] key, string? serverSecret, Guid operationGuid)
         {

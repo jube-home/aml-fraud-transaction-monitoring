@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Metrics received over OpenTelemetry, one row per instrument and tag set per sampling period, with count, sum, minimum and maximum.")]
+    [TableComment(
+        "Metrics received over OpenTelemetry, one row per instrument and tag set per sampling period, with count, sum, minimum and maximum.")]
     [PrimaryKeyConstraint("PK_OpenTelemetryMetric")]
     [TableIndex("IX_OpenTelemetryMetric_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_OpenTelemetryMetric_MetricName_Trgm", ["(lower(\"MetricName\")) gin_trgm_ops"], Method = "gin")]

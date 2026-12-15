@@ -25,23 +25,23 @@ namespace Jube.Test.Schema.DoBlocks
         public void ABlockOfInsertsUpdatesAndDeletesIsDataOnly()
         {
             DoBlockClassifier.Classify("""
-                DECLARE v integer;
-                BEGIN
-                    INSERT INTO "T" ("A") VALUES (1) RETURNING "Id" INTO v;
-                    UPDATE "T" SET "A" = 2;
-                    DELETE FROM "T" WHERE "A" = 3;
-                END
-                """).Should().Be(DoBlockShape.DataOnly);
+                                       DECLARE v integer;
+                                       BEGIN
+                                           INSERT INTO "T" ("A") VALUES (1) RETURNING "Id" INTO v;
+                                           UPDATE "T" SET "A" = 2;
+                                           DELETE FROM "T" WHERE "A" = 3;
+                                       END
+                                       """).Should().Be(DoBlockShape.DataOnly);
         }
 
         [Fact]
         public void ADdlKeywordInsideAStringOfADataStatementDoesNotMakeABlockSchemaWork()
         {
             DoBlockClassifier.Classify("""
-                BEGIN
-                    INSERT INTO "Note" ("Text") VALUES ('ALTER TABLE "X" DROP COLUMN "Y"; COMMENT ON TABLE "X" IS ''z''');
-                END
-                """).Should().Be(DoBlockShape.DataOnly);
+                                       BEGIN
+                                           INSERT INTO "Note" ("Text") VALUES ('ALTER TABLE "X" DROP COLUMN "Y"; COMMENT ON TABLE "X" IS ''z''');
+                                       END
+                                       """).Should().Be(DoBlockShape.DataOnly);
         }
 
         [Fact]
@@ -55,34 +55,34 @@ namespace Jube.Test.Schema.DoBlocks
         public void SelectsPerformRaiseDiagnosticsLoopsAndAssignmentsAreDataOnly()
         {
             DoBlockClassifier.Classify("""
-                DECLARE v integer; n integer;
-                BEGIN
-                    SELECT count(*) INTO v FROM "T";
-                    PERFORM pg_temp.helper();
-                    FOR i IN 1..3 LOOP
-                        n := i;
-                        UPDATE "T" SET "A" = n;
-                    END LOOP;
-                    GET DIAGNOSTICS n = ROW_COUNT;
-                    RAISE NOTICE 'done %', n;
-                    IF v > 1 THEN RETURN; END IF;
-                END
-                """).Should().Be(DoBlockShape.DataOnly);
+                                       DECLARE v integer; n integer;
+                                       BEGIN
+                                           SELECT count(*) INTO v FROM "T";
+                                           PERFORM pg_temp.helper();
+                                           FOR i IN 1..3 LOOP
+                                               n := i;
+                                               UPDATE "T" SET "A" = n;
+                                           END LOOP;
+                                           GET DIAGNOSTICS n = ROW_COUNT;
+                                           RAISE NOTICE 'done %', n;
+                                           IF v > 1 THEN RETURN; END IF;
+                                       END
+                                       """).Should().Be(DoBlockShape.DataOnly);
         }
 
         [Fact]
         public void ABlockWhoseOnlySchemaStatementsAreOnItsOwnTemporaryTablesIsTemporaryObjectsOnly()
         {
             DoBlockClassifier.Classify("""
-                BEGIN
-                    CREATE TEMP TABLE scratch (a int) ON COMMIT DROP;
-                    CREATE TEMPORARY TABLE other_scratch ON COMMIT DROP AS SELECT 1 AS a;
-                    ALTER TABLE scratch ADD COLUMN b int;
-                    CREATE INDEX ON scratch (a);
-                    INSERT INTO scratch VALUES (1, 2);
-                    DROP TABLE scratch;
-                END
-                """).Should().Be(DoBlockShape.TemporaryObjectsOnly);
+                                       BEGIN
+                                           CREATE TEMP TABLE scratch (a int) ON COMMIT DROP;
+                                           CREATE TEMPORARY TABLE other_scratch ON COMMIT DROP AS SELECT 1 AS a;
+                                           ALTER TABLE scratch ADD COLUMN b int;
+                                           CREATE INDEX ON scratch (a);
+                                           INSERT INTO scratch VALUES (1, 2);
+                                           DROP TABLE scratch;
+                                       END
+                                       """).Should().Be(DoBlockShape.TemporaryObjectsOnly);
         }
 
         [Fact]
@@ -91,25 +91,28 @@ namespace Jube.Test.Schema.DoBlocks
             DoBlockClassifier.Classify("""BEGIN ALTER TABLE "Real" ADD COLUMN b int; END""")
                 .Should().Be(DoBlockShape.NeedsInterpretation);
 
-            DoBlockClassifier.Reason("""BEGIN ALTER TABLE "Real" ADD COLUMN b int; END""").Should().Contain("ALTER TABLE");
+            DoBlockClassifier.Reason("""BEGIN ALTER TABLE "Real" ADD COLUMN b int; END""").Should()
+                .Contain("ALTER TABLE");
         }
 
         [Fact]
         public void ATableOfTheSameNameInAnExplicitSchemaIsNotTheTemporaryTable()
         {
             DoBlockClassifier.Classify("""
-                BEGIN
-                    CREATE TEMP TABLE scratch (a int);
-                    ALTER TABLE public.scratch ADD COLUMN b int;
-                END
-                """).Should().Be(DoBlockShape.NeedsInterpretation);
+                                       BEGIN
+                                           CREATE TEMP TABLE scratch (a int);
+                                           ALTER TABLE public.scratch ADD COLUMN b int;
+                                       END
+                                       """).Should().Be(DoBlockShape.NeedsInterpretation);
         }
 
         [Fact]
         public void ACommentOrACreateOrADropOfARealObjectNeedsInterpretation()
         {
-            DoBlockClassifier.Classify("""BEGIN COMMENT ON TABLE "T" IS 'x'; END""").Should().Be(DoBlockShape.NeedsInterpretation);
-            DoBlockClassifier.Classify("""BEGIN CREATE INDEX "I" ON "T" ("A"); END""").Should().Be(DoBlockShape.NeedsInterpretation);
+            DoBlockClassifier.Classify("""BEGIN COMMENT ON TABLE "T" IS 'x'; END""").Should()
+                .Be(DoBlockShape.NeedsInterpretation);
+            DoBlockClassifier.Classify("""BEGIN CREATE INDEX "I" ON "T" ("A"); END""").Should()
+                .Be(DoBlockShape.NeedsInterpretation);
             DoBlockClassifier.Classify("""BEGIN DROP INDEX "I"; END""").Should().Be(DoBlockShape.NeedsInterpretation);
         }
 
@@ -127,15 +130,15 @@ namespace Jube.Test.Schema.DoBlocks
         public void ASchemaStatementDeepInsideAnIfOrALoopStillNeedsInterpretation()
         {
             DoBlockClassifier.Classify("""
-                DECLARE r record;
-                BEGIN
-                    FOR r IN SELECT 1 LOOP
-                        IF true THEN
-                            EXECUTE format('DROP TABLE %I', 'T');
-                        END IF;
-                    END LOOP;
-                END
-                """).Should().Be(DoBlockShape.NeedsInterpretation);
+                                       DECLARE r record;
+                                       BEGIN
+                                           FOR r IN SELECT 1 LOOP
+                                               IF true THEN
+                                                   EXECUTE format('DROP TABLE %I', 'T');
+                                               END IF;
+                                           END LOOP;
+                                       END
+                                       """).Should().Be(DoBlockShape.NeedsInterpretation);
         }
 
         [Fact]

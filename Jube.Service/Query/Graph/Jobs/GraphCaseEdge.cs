@@ -45,7 +45,8 @@ namespace Jube.Service.Query.Graph.Jobs
                     Guid = SeedGuid.For(nameof(GraphRegistryEdge), $"{registry.Guid}/{Name}"),
                     GraphRegistryId = registry.Id, Name = Name, KindId = KindId, FromKey = FromKey, ToKey = NodeKey,
                     FromNodeKey = null, ToNodeKey = null, IconName = "briefcase", ToNodeIcon = "briefcase",
-                    HalfLifeDays = HalfLifeDays, HalfLifeInterval = "d", HalfLifeValue = HalfLifeDays, KindPrior = 1, MinimumAmount = 0,
+                    HalfLifeDays = HalfLifeDays, HalfLifeInterval = "d", HalfLifeValue = HalfLifeDays, KindPrior = 1,
+                    MinimumAmount = 0,
                     Hard = 0, Restricted = 0, Active = 1, Locked = 1, Deleted = 0
                 }, token).ConfigureAwait(false);
 

@@ -44,7 +44,8 @@ namespace Jube.Dto.Repository.CaseSuppression
         [Key(4)]
         public int OverrideKindId { get; set; }
 
-        [Description("Id of the override row created, or found already in force, when the request was approved. Null until applied. Read-only.")]
+        [Description(
+            "Id of the override row created, or found already in force, when the request was approved. Null until applied. Read-only.")]
         [Key(5)]
         public int? AppliedOverrideId { get; set; }
 
@@ -52,7 +53,8 @@ namespace Jube.Dto.Repository.CaseSuppression
         [Key(6)]
         public DateTimeOffset? AppliedDate { get; set; }
 
-        [Description("What the override is now as an integer: 1 Pending, 2 Approved, 3 Rejected, 4 Retracted, 5 Expired, 6 Removed. Server-assigned and read-only.")]
+        [Description(
+            "What the override is now as an integer: 1 Pending, 2 Approved, 3 Rejected, 4 Retracted, 5 Expired, 6 Removed. Server-assigned and read-only.")]
         [Key(7)]
         public int StandingId { get; set; }
     }

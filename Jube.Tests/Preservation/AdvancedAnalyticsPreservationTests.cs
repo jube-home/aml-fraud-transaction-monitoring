@@ -255,7 +255,9 @@ namespace Jube.Test.Preservation
                 && o.CreatedUser == target.UserName);
 
             t.Instances.OrderBy(o => o.Name, StringComparer.Ordinal).Select(s => (s.Name, s.Version)).Should()
-                .Equal(before.Instances.OrderBy(o => o.Name, StringComparer.Ordinal).Select(s => (s.Name, Math.Max(s.Version, 1))),
+                .Equal(
+                    before.Instances.OrderBy(o => o.Name, StringComparer.Ordinal)
+                        .Select(s => (s.Name, Math.Max(s.Version, 1))),
                     "the import preserves each instance's version so the carried approval history replays identically");
 
             t.Instances.Select(s => s.Guid).Should().NotIntersectWith(before.Instances.Select(s => s.Guid));

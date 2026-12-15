@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent } from 'vue'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {defineComponent} from 'vue'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import PendingApprovalStep from '../PendingApprovalStep.vue'
 
 const tasks = vi.fn()
@@ -22,11 +22,11 @@ const start = vi.fn()
 
 vi.mock('../../process/taskApi', async (original) => ({
   ...(await original<typeof import('../../process/taskApi')>()),
-  taskApi: { list: () => tasks() },
+  taskApi: {list: () => tasks()},
 }))
 vi.mock('../../process/instanceApi', async (original) => ({
   ...(await original<typeof import('../../process/instanceApi')>()),
-  instanceApi: { list: () => instances() },
+  instanceApi: {list: () => instances()},
 }))
 vi.mock('../../integrity/approvalStep', async (original) => ({
   ...(await original<typeof import('../../integrity/approvalStep')>()),
@@ -36,7 +36,7 @@ vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
   meQueryOptions: {
     queryKey: ['me'],
-    queryFn: () => Promise.resolve({ permissions: [44, 45] }),
+    queryFn: () => Promise.resolve({permissions: [44, 45]}),
   },
 }))
 vi.mock('../../process/TaskActions.vue', () => ({
@@ -85,7 +85,7 @@ describe('PendingApprovalStep', () => {
       },
     ])
     instances.mockResolvedValue([])
-    harness = await mountWith(PendingApprovalStep, { entity })
+    harness = await mountWith(PendingApprovalStep, {entity})
     await settle()
 
     expect(harness.byTestId('pending-step-1-7')?.textContent).toContain('Review the change')
@@ -104,7 +104,7 @@ describe('PendingApprovalStep', () => {
         state: 'ACTIVE',
       },
     ])
-    harness = await mountWith(PendingApprovalStep, { entity })
+    harness = await mountWith(PendingApprovalStep, {entity})
     await settle()
 
     expect(harness.byTestId('pending-step-1-7')?.textContent).toContain('Approval review')
@@ -114,8 +114,8 @@ describe('PendingApprovalStep', () => {
   it('offers to send the change when the model is bound and nothing is running', async () => {
     tasks.mockResolvedValue([])
     instances.mockResolvedValue([])
-    start.mockResolvedValue({ instanceId: 5, alreadyStarted: false })
-    harness = await mountWith(PendingApprovalStep, { entity, bound: true })
+    start.mockResolvedValue({instanceId: 5, alreadyStarted: false})
+    harness = await mountWith(PendingApprovalStep, {entity, bound: true})
     await settle()
 
     const button = harness.byTestId('pending-send-1-7') as HTMLButtonElement
@@ -130,7 +130,7 @@ describe('PendingApprovalStep', () => {
   it('shows nothing when the model has no approval process', async () => {
     tasks.mockResolvedValue([])
     instances.mockResolvedValue([])
-    harness = await mountWith(PendingApprovalStep, { entity, bound: false })
+    harness = await mountWith(PendingApprovalStep, {entity, bound: false})
     await settle()
 
     expect(harness.byTestId('pending-step-1-7')).toBeNull()

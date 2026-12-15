@@ -24,7 +24,8 @@ namespace Jube.Dto.Repository.ProcessOffer
     [MessagePackObject]
     public class ProcessOfferReplaceDto
     {
-        [Description("What the offers attach to: 3 a case workflow status, 4 a case workflow, the default for statuses that offer nothing.")]
+        [Description(
+            "What the offers attach to: 3 a case workflow status, 4 a case workflow, the default for statuses that offer nothing.")]
         [Key(0)]
         public int EntityKind { get; set; }
 
@@ -32,7 +33,8 @@ namespace Jube.Dto.Repository.ProcessOffer
         [Key(1)]
         public Guid EntityGuid { get; set; }
 
-        [Description("The keys of the approved BPMN processes to offer, in the order to show them. At most 20, no duplicates. An empty list removes every offer.")]
+        [Description(
+            "The keys of the approved BPMN processes to offer, in the order to show them. At most 20, no duplicates. An empty list removes every offer.")]
         [Key(2)]
         public List<string> DefinitionKeys { get; set; } = [];
     }

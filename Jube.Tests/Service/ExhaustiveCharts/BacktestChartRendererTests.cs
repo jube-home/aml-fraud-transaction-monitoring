@@ -43,7 +43,8 @@ namespace Jube.Test.Service.ExhaustiveCharts
             WellFormed(svg);
             svg.Should().Contain("Read").And.Contain("Kept by the filter").And.Contain("Fired");
 
-            var empty = BacktestChartRenderer.Funnel(new BacktestChartFigures(false, 0, 0, 0, 0, 0, 0, 0, 0, false, []));
+            var empty = BacktestChartRenderer.Funnel(new BacktestChartFigures(false, 0, 0, 0, 0, 0, 0, 0, 0, false,
+                []));
 
             WellFormed(empty);
         }
@@ -92,7 +93,8 @@ namespace Jube.Test.Service.ExhaustiveCharts
             new Action(() => BacktestChartRenderer.Funnel(Request() with { Fired = -1 })).Should()
                 .Throw<ArgumentException>();
 
-            var hostile = BacktestChartRenderer.Tags(Request(true, new BacktestChartTag("<script>alert(1)</script>", 3)));
+            var hostile =
+                BacktestChartRenderer.Tags(Request(true, new BacktestChartTag("<script>alert(1)</script>", 3)));
 
             hostile.Should().NotContainEquivalentOf("<script");
             WellFormed(hostile);

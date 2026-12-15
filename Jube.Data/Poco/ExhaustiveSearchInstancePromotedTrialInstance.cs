@@ -22,11 +22,15 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The trial that was promoted to be the live Exhaustive model, with its confusion matrix, its score, the serialised network and everything about how its probabilities were calibrated and why.")]
+    [TableComment(
+        "The trial that was promoted to be the live Exhaustive model, with its confusion matrix, its score, the serialised network and everything about how its probabilities were calibrated and why.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstancePromotedTrialInstance")]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstancePromotedTrialInstance_ImportId_Impor", ["ImportId"], "Import", ["Id"])]
-    [ForeignKeyConstraint("FK_Truncated_ESIPTI_ESITI", ["ExhaustiveSearchInstanceTrialInstanceId"], "ExhaustiveSearchInstanceTrialInstance", ["Id"])]
-    [TableIndex("IX_ExhaustiveSearchInstancePromotedTrialInstance_ExhaustiveSear", ["ExhaustiveSearchInstanceTrialInstanceId"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstancePromotedTrialInstance_ImportId_Impor", ["ImportId"], "Import",
+        ["Id"])]
+    [ForeignKeyConstraint("FK_Truncated_ESIPTI_ESITI", ["ExhaustiveSearchInstanceTrialInstanceId"],
+        "ExhaustiveSearchInstanceTrialInstance", ["Id"])]
+    [TableIndex("IX_ExhaustiveSearchInstancePromotedTrialInstance_ExhaustiveSear",
+        ["ExhaustiveSearchInstanceTrialInstanceId"])]
     [TableIndex("IX_ExhaustiveSearchInstancePromotedTrialInstance_ImportId", ["ImportId"])]
     public class ExhaustiveSearchInstancePromotedTrialInstance
     {
@@ -97,7 +101,8 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(10)]
         public byte? Active { get; set; }
 
@@ -115,7 +120,8 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(13)]
         public byte? Deleted { get; set; }
 

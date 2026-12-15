@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { isSubmitKey, submitTarget } from '../submitKey'
+import {afterEach, describe, expect, it} from 'vitest'
+import {isSubmitKey, submitTarget} from '../submitKey'
 
 let root: HTMLElement | undefined
 
@@ -31,13 +31,13 @@ function build(html: string): HTMLElement {
 
 describe('the submit key of a dialog', () => {
   it('is Enter with Control or Command and nothing else', () => {
-    expect(isSubmitKey(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true }))).toBe(true)
-    expect(isSubmitKey(new KeyboardEvent('keydown', { key: 'Enter', metaKey: true }))).toBe(true)
-    expect(isSubmitKey(new KeyboardEvent('keydown', { key: 'Enter' }))).toBe(false)
+    expect(isSubmitKey(new KeyboardEvent('keydown', {key: 'Enter', ctrlKey: true}))).toBe(true)
+    expect(isSubmitKey(new KeyboardEvent('keydown', {key: 'Enter', metaKey: true}))).toBe(true)
+    expect(isSubmitKey(new KeyboardEvent('keydown', {key: 'Enter'}))).toBe(false)
     expect(
-      isSubmitKey(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, shiftKey: true })),
+      isSubmitKey(new KeyboardEvent('keydown', {key: 'Enter', ctrlKey: true, shiftKey: true})),
     ).toBe(false)
-    expect(isSubmitKey(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))).toBe(false)
+    expect(isSubmitKey(new KeyboardEvent('keydown', {key: 'k', ctrlKey: true}))).toBe(false)
   })
 
   it('prefers the submit button of a form over other primary buttons', () => {

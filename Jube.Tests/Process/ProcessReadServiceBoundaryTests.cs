@@ -52,9 +52,11 @@ namespace Jube.Test.Process
             foreach (var user in new[] { Fixture.Seed.UnknownUser, Fixture.Seed.UserNoTenant })
             {
                 await Assert.ThrowsAsync<NotAuthenticatedException>(() => ProcessMapService.CreateAsync(
-                    Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp, localizers, new NullServiceChangeBus()));
+                    Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp, localizers,
+                    new NullServiceChangeBus()));
                 await Assert.ThrowsAsync<NotAuthenticatedException>(() => ProcessSearchService.CreateAsync(
-                    Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp, localizers, new NullServiceChangeBus()));
+                    Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp, localizers,
+                    new NullServiceChangeBus()));
             }
         }
 

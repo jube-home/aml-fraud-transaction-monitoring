@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("The value divided by the denominator.")]
         public static double RatioOf(this double @this,
-            [Description("The number the value is divided by.")] double denominator)
+            [Description("The number the value is divided by.")]
+            double denominator)
         {
             return CalculationSupport.Finite(@this / denominator);
         }

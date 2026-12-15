@@ -180,7 +180,9 @@ namespace Jube.Data.Repository
                 return false;
             }
 
-            var approved = await GetApprovedByEntityAnalysisModelIdOrderByIdAsync(current.EntityAnalysisModelId.Value, token).ConfigureAwait(false);
+            var approved =
+                await GetApprovedByEntityAnalysisModelIdOrderByIdAsync(current.EntityAnalysisModelId.Value, token)
+                    .ConfigureAwait(false);
 
             return approved.Any(a => a.Id == id && a.Active == 1);
         }

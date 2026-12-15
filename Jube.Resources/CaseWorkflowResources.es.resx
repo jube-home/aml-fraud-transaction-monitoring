@@ -126,10 +126,10 @@
     <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
     <value>El objetivo de resolución no debe ser más corto que el objetivo de primera consulta o de asignación.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>Elija una de las unidades ofrecidas.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>Introduzca un número entero de {0} a {1}.</value>
   </data>
 </root>

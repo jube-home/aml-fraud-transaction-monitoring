@@ -21,7 +21,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A saved exploration on the Graph page, per user: the seed, window, layout, edge filter and expanded nodes as an address string, like CaseSearchFilter. Never versioned and never approved.")]
+    [TableComment(
+        "A saved exploration on the Graph page, per user: the seed, window, layout, edge filter and expanded nodes as an address string, like CaseSearchFilter. Never versioned and never approved.")]
     [PrimaryKeyConstraint("GraphExploration_pkey")]
     [TableIndex("IX_GraphExploration_Tenant_User", ["TenantRegistryId", "User", "Deleted"])]
     public class GraphExploration

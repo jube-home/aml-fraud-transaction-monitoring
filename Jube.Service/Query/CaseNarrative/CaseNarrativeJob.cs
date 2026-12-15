@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.BackgroundJobs.PlatformHold;
 using Jube.AskJooby.Prompts;
 using Jube.Data.Context;
@@ -135,7 +136,8 @@ namespace Jube.Service.Query.CaseNarrative
 
                     if (state.Spent)
                     {
-                        log.Warn($"CaseNarrativeJob: the daily budget for case narratives is spent for tenant {tenant.Value} ({state.Describe()}); no further narrative is started this cycle.");
+                        log.Warn(
+                            $"CaseNarrativeJob: the daily budget for case narratives is spent for tenant {tenant.Value} ({state.Describe()}); no further narrative is started this cycle.");
 
                         break;
                     }
@@ -168,7 +170,8 @@ namespace Jube.Service.Query.CaseNarrative
                 }
                 catch (OperationCanceledException) when (!token.IsCancellationRequested)
                 {
-                    log.Warn($"CaseNarrativeJob: the turn for case {candidate.CaseId} was cancelled before it answered; the cycle goes on to the next case.");
+                    log.Warn(
+                        $"CaseNarrativeJob: the turn for case {candidate.CaseId} was cancelled before it answered; the cycle goes on to the next case.");
 
                     attempts++;
                     budgetIsDue = true;
@@ -235,7 +238,7 @@ namespace Jube.Service.Query.CaseNarrative
             }
 
             return await NarrateAsync(dbContext, repository, user, candidate, true, token).ConfigureAwait(false)
-                == NarrateOutcome.Saved
+                   == NarrateOutcome.Saved
                 ? CaseNarrativeRefreshOutcome.Written
                 : CaseNarrativeRefreshOutcome.Failed;
         }
@@ -273,7 +276,8 @@ namespace Jube.Service.Query.CaseNarrative
                 {
                     if (log.IsDebugEnabled)
                     {
-                        log.Debug($"CaseNarrativeJob: case {candidate.CaseId} was refused or failed recently on these facts; stepped over until the back-off passes or the facts change.");
+                        log.Debug(
+                            $"CaseNarrativeJob: case {candidate.CaseId} was refused or failed recently on these facts; stepped over until the back-off passes or the facts change.");
                     }
 
                     return NarrateOutcome.Skipped;
@@ -328,7 +332,8 @@ namespace Jube.Service.Query.CaseNarrative
 
             if (answer is { Incomplete: true })
             {
-                log.Warn($"CaseNarrativeJob: a run of the turn for case {candidate.CaseId} failed, so no narrative is written from it; the case is not tried again on these facts for a day unless they change or a refresh is asked for.");
+                log.Warn(
+                    $"CaseNarrativeJob: a run of the turn for case {candidate.CaseId} failed, so no narrative is written from it; the case is not tried again on these facts for a day unless they change or a refresh is asked for.");
 
                 failures.RecordFailure(candidate.CaseId, hash);
 

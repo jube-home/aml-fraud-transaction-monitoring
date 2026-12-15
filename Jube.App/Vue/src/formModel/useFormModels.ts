@@ -10,13 +10,13 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { computed, toValue, type MaybeRefOrGetter } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { typeModelCache } from '../api/typeModelCache'
-import { ApiError } from '../api/useApi'
-import { formModelApi } from './api'
-import type { FormModel } from './types'
+import {computed, toValue, type MaybeRefOrGetter} from 'vue'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {typeModelCache} from '../api/typeModelCache'
+import {ApiError} from '../api/useApi'
+import {formModelApi} from './api'
+import type {FormModel} from './types'
 
 function useFormModelSet() {
   return useQuery({

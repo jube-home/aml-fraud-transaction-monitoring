@@ -50,13 +50,14 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelsSynchronisationSchedulesBy
             instance = $"{DatabaseFixture.Prefix}Node{Guid.NewGuid():N}"[..40];
             now = DateTime.UtcNow;
 
-            nodeIds.Add(await dbContext.InsertWithInt32IdentityAsync(new EntityAnalysisModelSynchronisationNodeStatusEntry
-            {
-                Instance = instance,
-                TenantRegistryId = tenantRegistryId,
-                HeartbeatDate = now,
-                SynchronisedDate = now.AddMinutes(-1)
-            }));
+            nodeIds.Add(await dbContext.InsertWithInt32IdentityAsync(
+                new EntityAnalysisModelSynchronisationNodeStatusEntry
+                {
+                    Instance = instance,
+                    TenantRegistryId = tenantRegistryId,
+                    HeartbeatDate = now,
+                    SynchronisedDate = now.AddMinutes(-1)
+                }));
         }
 
         public async Task DisposeAsync()

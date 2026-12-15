@@ -25,10 +25,11 @@ namespace Jube.Data.Query.GetGraphPatternsByGraphNodeIdQuery
     {
         public Task<List<GraphPattern>> ExecuteAsync(long nodeId, CancellationToken token = default)
         {
-            var patternIds = dbContext.GraphPatternNode.Where(m => m.GraphNodeId == nodeId).Select(m => m.GraphPatternId);
+            var patternIds = dbContext.GraphPatternNode.Where(m => m.GraphNodeId == nodeId)
+                .Select(m => m.GraphPatternId);
 
             return dbContext.GraphPattern.Where(p => p.TenantRegistryId == tenantRegistryId && patternIds.Contains(p.Id)
-                                                     && p.StateId != 3)
+                    && p.StateId != 3)
                 .OrderByDescending(p => p.LastDetectedDate).ToListAsync(token);
         }
     }

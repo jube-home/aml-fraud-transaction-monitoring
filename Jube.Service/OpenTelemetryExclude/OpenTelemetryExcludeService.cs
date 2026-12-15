@@ -238,7 +238,8 @@ namespace Jube.Service.OpenTelemetryExclude
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"OpenTelemetryExclude.Create: created Id={saved.Id} name={saved.Name} active={saved.Active} user={userName}");
+                    log.Info(
+                        $"OpenTelemetryExclude.Create: created Id={saved.Id} name={saved.Name} active={saved.Active} user={userName}");
                 }
 
                 return OpenTelemetryExcludeMapper.ToDto(saved);
@@ -369,7 +370,8 @@ namespace Jube.Service.OpenTelemetryExclude
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"OpenTelemetryExclude.Update: updated Id={saved.Id} name={saved.Name} active={saved.Active} user={userName}");
+                    log.Info(
+                        $"OpenTelemetryExclude.Update: updated Id={saved.Id} name={saved.Name} active={saved.Active} user={userName}");
                 }
 
                 return OpenTelemetryExcludeMapper.ToDto(saved);

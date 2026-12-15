@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onMounted, ref, useSlots, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { decodeAreaAddress, encodeAreaAddress } from '../areaStory/path'
-import type { AreaRoot } from '../areaStory/types'
-import { formModelApi } from '../formModel/api'
+import {computed, onMounted, ref, useSlots, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {decodeAreaAddress, encodeAreaAddress} from '../areaStory/path'
+import type {AreaRoot} from '../areaStory/types'
+import {formModelApi} from '../formModel/api'
 import {
   newLevel,
   parentValueOf,
@@ -26,12 +26,12 @@ import {
   type Level,
   type OpenedRecord,
 } from '../formModel/hierarchy'
-import { useFormModels } from '../formModel/useFormModels'
-import type { FormChild, FormModel, RecordValues } from '../formModel/types'
-import { recordFacts, type FactLabels } from '../story/facts'
-import { summaryFacts, useListFacts } from '../story/useListFacts'
-import { whereOf, type Beat } from '../story/model'
-import type { StoryStep } from '../story/path'
+import {useFormModels} from '../formModel/useFormModels'
+import type {FormChild, FormModel, RecordValues} from '../formModel/types'
+import {recordFacts, type FactLabels} from '../story/facts'
+import {summaryFacts, useListFacts} from '../story/useListFacts'
+import {whereOf, type Beat} from '../story/model'
+import type {StoryStep} from '../story/path'
 import AreaRecordBeat from './AreaRecordBeat.vue'
 import AreaRootCard from './AreaRootCard.vue'
 import HubDeck from './HubDeck.vue'
@@ -69,8 +69,8 @@ defineSlots<{
 }>()
 
 const slots = useSlots()
-const { t } = useI18n()
-const { models } = useFormModels()
+const {t} = useI18n()
+const {models} = useFormModels()
 
 const rootId = ref<string>()
 const record = ref<OpenedRecord>()
@@ -93,8 +93,8 @@ const labels = computed<FactLabels>(() => ({
   active: t('models.active'),
   inactive: t('models.inactive'),
   locked: t('models.locked'),
-  version: (version) => t('models.version', { version }),
-  awaiting: (count) => t('models.awaitingFact', { count }),
+  version: (version) => t('models.version', {version}),
+  awaiting: (count) => t('models.awaitingFact', {count}),
 }))
 
 const lookup = useQuery({
@@ -128,7 +128,7 @@ function publish(): void {
       recordId: record.value?.id,
       view: recordView.value,
       steps: levels.value.flatMap((level) =>
-        level.record ? [{ area: level.area, id: level.record.id }] : [],
+        level.record ? [{area: level.area, id: level.record.id}] : [],
       ),
     }),
   )
@@ -184,20 +184,20 @@ const rootFacts = computed(() => {
 })
 
 const builtBeats = computed<Beat[]>(() => {
-  const list: Beat[] = solo.value ? [] : [{ id: 'entry', title: props.title, facts: [] }]
+  const list: Beat[] = solo.value ? [] : [{id: 'entry', title: props.title, facts: []}]
   const current = root.value
 
   if (!current) return list
 
   if (!current.area) {
-    list.push({ id: 'view', title: current.title, facts: [] })
+    list.push({id: 'view', title: current.title, facts: []})
     return list
   }
 
-  if (props.direct !== true) list.push({ id: 'root', title: current.title, facts: rootFacts.value })
+  if (props.direct !== true) list.push({id: 'root', title: current.title, facts: rootFacts.value})
 
   if (creating.value) {
-    list.push({ id: 'create', title: current.singular, name: t('story.newName'), facts: [] })
+    list.push({id: 'create', title: current.singular, name: t('story.newName'), facts: []})
     return list
   }
 
@@ -233,9 +233,9 @@ const builtBeats = computed<Beat[]>(() => {
         facts: recordFacts(form, level.record.values, labels.value),
       })
     } else if (level.startNew) {
-      list.push({ id: newBeatId(level), title: level.label, name: t('story.newName'), facts: [] })
+      list.push({id: newBeatId(level), title: level.label, name: t('story.newName'), facts: []})
     } else {
-      list.push({ id: level.key, title: level.label, facts: listFacts(level) })
+      list.push({id: level.key, title: level.label, facts: listFacts(level)})
     }
   }
 
@@ -244,7 +244,7 @@ const builtBeats = computed<Beat[]>(() => {
 
 const beats = computed<Beat[]>(() =>
   builtBeats.value.map((beat, index, all) =>
-    index === all.length - 1 && dirty.value ? { ...beat, unsaved: true } : beat,
+    index === all.length - 1 && dirty.value ? {...beat, unsaved: true} : beat,
   ),
 )
 
@@ -464,7 +464,7 @@ function levelOpened(index: number, opened: OpenedRecord): void {
 
   levels.value = [
     ...levels.value.slice(0, index),
-    { ...current, record: opened, startNew: false },
+    {...current, record: opened, startNew: false},
     ...(same ? levels.value.slice(index + 1) : []),
   ]
 
@@ -488,7 +488,7 @@ function levelClosed(index: number): void {
 
   levels.value = [
     ...levels.value.slice(0, index),
-    { ...current, record: undefined, initialId: undefined },
+    {...current, record: undefined, initialId: undefined},
   ]
   publish()
 }
@@ -500,7 +500,7 @@ function startLevelNew(index: number): void {
 
   levels.value = [
     ...levels.value.slice(0, index),
-    { ...current, startNew: true, initialId: undefined },
+    {...current, startNew: true, initialId: undefined},
   ]
   publish()
 }
@@ -513,7 +513,7 @@ function cancelLevelNew(index: number): void {
 
     levels.value = [
       ...levels.value.slice(0, index),
-      { ...current, startNew: false, record: undefined, initialId: undefined },
+      {...current, startNew: false, record: undefined, initialId: undefined},
     ]
     publish()
   })
@@ -592,7 +592,7 @@ function createdOpened(created: OpenedRecord): void {
         @dirty="setDirty"
       >
         <template v-if="slots.toolbar" #toolbar>
-          <slot name="toolbar" :root-id="root.id" />
+          <slot name="toolbar" :root-id="root.id"/>
         </template>
       </CrudPanel>
 

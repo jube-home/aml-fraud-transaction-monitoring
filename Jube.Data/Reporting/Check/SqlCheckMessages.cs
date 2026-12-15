@@ -62,7 +62,8 @@ namespace Jube.Data.Reporting.Check
             [UnknownTable] = "There is no table \"{0}\" that you may query.",
             [UnknownTableSuggest] = "There is no table \"{0}\" that you may query. Did you mean \"{1}\"?",
             [UnknownColumn] = "There is no column \"{0}\" in this query.",
-            [UnknownColumnSuggest] = "There is no column \"{0}\" in this query. Did you mean \"{1}\"? Names with capital letters must be in double quotes.",
+            [UnknownColumnSuggest] =
+                "There is no column \"{0}\" in this query. Did you mean \"{1}\"? Names with capital letters must be in double quotes.",
             [UnknownAlias] = "There is no table or alias named \"{0}\" in this query.",
             [UnknownAliasSuggest] = "There is no table or alias named \"{0}\" in this query. Did you mean \"{1}\"?",
             [AmbiguousColumn] = "The column \"{0}\" is ambiguous. Put a table name or alias in front of it.",
@@ -72,7 +73,8 @@ namespace Jube.Data.Reporting.Check
             [OverNotWindow] = "OVER cannot be used with \"{0}\" because it is not an aggregate or window function.",
             [WindowNeedsOver] = "The window function \"{0}\" needs an OVER clause.",
             [WindowNotAllowed] = "The window function \"{0}\" is not allowed in this part of the query.",
-            [AggregateInWhere] = "The aggregate function \"{0}\" is not allowed in WHERE. Filter on aggregates in HAVING instead.",
+            [AggregateInWhere] =
+                "The aggregate function \"{0}\" is not allowed in WHERE. Filter on aggregates in HAVING instead.",
             [AggregateInJoin] = "The aggregate function \"{0}\" is not allowed in a JOIN condition.",
             [AggregateInGroupBy] = "The aggregate function \"{0}\" is not allowed in GROUP BY.",
             [AggregateNested] = "Aggregate functions cannot be nested. \"{0}\" is used inside another aggregate.",
@@ -88,7 +90,8 @@ namespace Jube.Data.Reporting.Check
             [LimitType] = "{0} needs a whole number, not a value of type {1}.",
             [LimitVariables] = "{0} cannot refer to columns.",
             [OrdinalOutOfRange] = "{0} position {1} is not in the select list.",
-            [SetOperationColumns] = "Each query in a UNION, INTERSECT or EXCEPT must return the same number of columns, but these return {0} and {1}.",
+            [SetOperationColumns] =
+                "Each query in a UNION, INTERSECT or EXCEPT must return the same number of columns, but these return {0} and {1}.",
             [SubqueryColumns] = "A subquery used as a value must return exactly one column.",
             [UnknownType] = "There is no data type \"{0}\".",
             [ParameterUnknown] = "The parameter @{0} is not available here.",

@@ -26,9 +26,16 @@ namespace Jube.Dto.Query.ExhaustiveSearchInstanceVariableStatistics
     public class ExhaustiveSearchInstanceVariableStatisticsSummaryDto
     {
         [Description("Mean.")] [Key(0)] public double Mean { get; set; }
-        [Description("Standard deviation.")] [Key(1)] public double StandardDeviation { get; set; }
+
+        [Description("Standard deviation.")]
+        [Key(1)]
+        public double StandardDeviation { get; set; }
+
         [Description("Minimum.")] [Key(2)] public double Minimum { get; set; }
         [Description("Maximum.")] [Key(3)] public double Maximum { get; set; }
-        [Description("Interquartile range.")] [Key(4)] public double Iqr { get; set; }
+
+        [Description("Interquartile range.")]
+        [Key(4)]
+        public double Iqr { get; set; }
     }
 }

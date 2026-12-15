@@ -20,12 +20,17 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Named evaluation metrics for one trial of a training run, each tied to the split it was measured on, so the same metric name appears once per split.")]
+    [TableComment(
+        "Named evaluation metrics for one trial of a training run, each tied to the split it was measured on, so the same metric name appears once per split.")]
     [PrimaryKeyConstraint("PK_AdvancedAnalyticsTrainingRunMetric")]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunMetric_Instance", ["AskJoobyAnalyticsInstanceId"], "AskJoobyAnalyticsInstance", ["Id"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunMetric_Run", ["AdvancedAnalyticsTrainingRunId"], "AdvancedAnalyticsTrainingRun", ["Id"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunMetric_TenantRegistry", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsTrainingRunMetric_Trial", ["AdvancedAnalyticsTrainingRunTrialId"], "AdvancedAnalyticsTrainingRunTrial", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunMetric_Instance", ["AskJoobyAnalyticsInstanceId"],
+        "AskJoobyAnalyticsInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunMetric_Run", ["AdvancedAnalyticsTrainingRunId"],
+        "AdvancedAnalyticsTrainingRun", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunMetric_TenantRegistry", ["TenantRegistryId"], "TenantRegistry",
+        ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsTrainingRunMetric_Trial", ["AdvancedAnalyticsTrainingRunTrialId"],
+        "AdvancedAnalyticsTrainingRunTrial", ["Id"])]
     [TableIndex("IX_AdvancedAnalyticsRunMetric_Instance", ["AskJoobyAnalyticsInstanceId"])]
     [TableIndex("IX_AdvancedAnalyticsRunMetric_Tenant_Run", ["TenantRegistryId", "AdvancedAnalyticsTrainingRunId"])]
     public class AdvancedAnalyticsTrainingRunMetric

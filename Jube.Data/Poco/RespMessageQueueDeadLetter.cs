@@ -18,7 +18,8 @@ using LinqToDB.Mapping;
 namespace Jube.Data.Poco
 {
     [Table]
-    [TableComment("Queued messages the database rejected for a reason that can never succeed, or that could not be read, kept with the error so an operator can replay them. Normally empty.")]
+    [TableComment(
+        "Queued messages the database rejected for a reason that can never succeed, or that could not be read, kept with the error so an operator can replay them. Normally empty.")]
     [TableIndex("IX_RespMessageQueueDeadLetter_CreatedDate", ["CreatedDate"])]
     public class RespMessageQueueDeadLetter
     {
@@ -49,13 +50,15 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Enumeration (RespMessageQueueName): 1 Archive, 2 Case, 3 Activation watcher, 4 Notification, 5 Webhook, 6 Process, 7 Tag, 8 Asynchronous invocation, 9 Graph, 10 Hold leg.")]
+        [ColumnComment(
+            "Enumeration (RespMessageQueueName): 1 Archive, 2 Case, 3 Activation watcher, 4 Notification, 5 Webhook, 6 Process, 7 Tag, 8 Asynchronous invocation, 9 Graph, 10 Hold leg.")]
         public short? QueueId { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Enumeration (RespMessageQueueDeadLetterReason): 1 Integrity violation, 2 Data rejected, 3 Undeserialisable, 4 Set aside by operator, 5 Model removed, 6 Archive row not found, 7 Destination rejected, 8 Processing failed.")]
+        [ColumnComment(
+            "Enumeration (RespMessageQueueDeadLetterReason): 1 Integrity violation, 2 Data rejected, 3 Undeserialisable, 4 Set aside by operator, 5 Model removed, 6 Archive row not found, 7 Destination rejected, 8 Processing failed.")]
         public short? ReasonId { get; set; }
 
         [Column(Order = 7)]
@@ -91,7 +94,8 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When a replay command dealt with this message, in UTC. Null while it is waiting; a row with a value is no longer replayed and is removed by the retention purge.")]
+        [ColumnComment(
+            "When a replay command dealt with this message, in UTC. Null while it is waiting; a row with a value is no longer replayed and is removed by the retention purge.")]
         public DateTime? ReplayedDate { get; set; }
     }
 }

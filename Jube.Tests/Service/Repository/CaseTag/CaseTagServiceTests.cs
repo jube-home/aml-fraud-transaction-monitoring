@@ -52,7 +52,8 @@ namespace Jube.Test.Service.Repository.CaseTag
         {
             await using var dbContext = fx.GetDbContext();
             await dbContext.GetTable<Data.Poco.CaseTag>().Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
-            await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
+            await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId))
+                .DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
 
@@ -92,7 +93,8 @@ namespace Jube.Test.Service.Repository.CaseTag
                 (await dbContext.GetTable<Data.Poco.CaseTag>().FirstAsync(w => w.CaseId == held))
                     .CreatedUser.Should().Be(Me);
                 (await service.MergeAsync(new CaseTagMergeRequestDto { CaseId = held, Tags = [] })).Should().BeEmpty();
-                (await dbContext.Case.FirstAsync(w => w.Id == held)).LockedUser.Should().Be(fx.Seed.UserWithoutPermission);
+                (await dbContext.Case.FirstAsync(w => w.Id == held)).LockedUser.Should()
+                    .Be(fx.Seed.UserWithoutPermission);
             }
             finally
             {
@@ -112,7 +114,8 @@ namespace Jube.Test.Service.Repository.CaseTag
             using var cancellation = new CancellationTokenSource();
             await cancellation.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetByCaseIdAsync(int.MaxValue, cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                service.GetByCaseIdAsync(int.MaxValue, cancellation.Token));
         }
 
         [Fact]

@@ -28,7 +28,8 @@ namespace Jube.Test.ResilientRespConnection
     {
         private static ConnectionMultiplexer Inert()
         {
-            return ConnectionMultiplexer.Connect("127.0.0.1:59999,abortConnect=false,connectTimeout=100,connectRetry=0");
+            return ConnectionMultiplexer.Connect(
+                "127.0.0.1:59999,abortConnect=false,connectTimeout=100,connectRetry=0");
         }
 
         [Fact]
@@ -125,7 +126,8 @@ namespace Jube.Test.ResilientRespConnection
             var previous = await Task.WhenAll(connections.Skip(1).Select(c => Task.Run(() => holder.SwapAsync(c))));
 
             connections.Should().Contain(holder.Current);
-            previous.Distinct().Should().HaveCount(previous.Length, "each swap hands back a different previous connection");
+            previous.Distinct().Should()
+                .HaveCount(previous.Length, "each swap hands back a different previous connection");
         }
 
         [Fact]

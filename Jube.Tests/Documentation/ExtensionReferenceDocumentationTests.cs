@@ -170,7 +170,8 @@ namespace Jube.Test.Documentation
 
                 var arity = Arity(match.Groups["parameters"].Value) - 1;
 
-                rows.Add(new ExtensionReferenceDocumentationRow(match.Groups["name"].Value, arity, Clean(cells[1]), parameters));
+                rows.Add(new ExtensionReferenceDocumentationRow(match.Groups["name"].Value, arity, Clean(cells[1]),
+                    parameters));
             }
 
             return rows;
@@ -311,7 +312,8 @@ namespace Jube.Test.Documentation
 
                 if (!fits)
                 {
-                    problems.Add($"{method.Name}/{parameters.Count}: no row carries \"{expected}\" with its parameters");
+                    problems.Add(
+                        $"{method.Name}/{parameters.Count}: no row carries \"{expected}\" with its parameters");
                 }
             }
 

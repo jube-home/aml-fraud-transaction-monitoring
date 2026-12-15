@@ -108,7 +108,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("PreservationPackageList");
         }
 
-        private static Task<IResult> CreateAsync([FromBody] PreservationPackageCreateDto model, HttpContext httpContext, ILog log,
+        private static Task<IResult> CreateAsync([FromBody] PreservationPackageCreateDto model, HttpContext httpContext,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
@@ -117,11 +118,13 @@ namespace Jube.App.Endpoints.Repository
                 httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, token);
         }
 
-        private static Task<IResult> AppendAsync(Guid guid, [FromBody] PreservationPackageChunkDto model, HttpContext httpContext, ILog log,
+        private static Task<IResult> AppendAsync(Guid guid, [FromBody] PreservationPackageChunkDto model,
+            HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return RunAsync("PUT Chunk", async service => TypedResults.Ok(await service.AppendAsync(guid, model, token)),
+            return RunAsync("PUT Chunk",
+                async service => TypedResults.Ok(await service.AppendAsync(guid, model, token)),
                 httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, token);
         }
 
@@ -145,7 +148,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return RunAsync("GET Chunk", async service => TypedResults.Ok(await service.GetChunkAsync(guid, sequence, token)),
+            return RunAsync("GET Chunk",
+                async service => TypedResults.Ok(await service.GetChunkAsync(guid, sequence, token)),
                 httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, token);
         }
 
@@ -154,11 +158,11 @@ namespace Jube.App.Endpoints.Repository
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return RunAsync("DELETE", async service =>
-            {
-                await service.DeleteAsync(guid, token);
+                {
+                    await service.DeleteAsync(guid, token);
 
-                return TypedResults.NoContent();
-            },
+                    return TypedResults.NoContent();
+                },
                 httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, token);
         }
 

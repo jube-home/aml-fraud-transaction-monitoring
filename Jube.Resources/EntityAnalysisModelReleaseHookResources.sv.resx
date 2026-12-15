@@ -111,19 +111,19 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Beskrivningen får vara högst {0} tecken.</value>
   </data>
-  <data name="NotificationTypeIdInvalid" xml:space="preserve">
+    <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>Aviseringskanalen måste vara e-post eller SMS.</value>
   </data>
-  <data name="NotificationDestinationInvalid" xml:space="preserve">
+    <data name="NotificationDestinationInvalid" xml:space="preserve">
     <value>Ange e-postadresser eller ett telefonnummer, eller en hel nyttolasttoken som [@Payload.Email@].</value>
   </data>
-  <data name="NotificationBodyRequired" xml:space="preserve">
+    <data name="NotificationBodyRequired" xml:space="preserve">
     <value>Ange ett meddelande för frisläppning, för avslag eller båda.</value>
   </data>
-  <data name="NotificationBodyTooLong" xml:space="preserve">
+    <data name="NotificationBodyTooLong" xml:space="preserve">
     <value>Meddelandetexten får vara högst 8000 tecken.</value>
   </data>
-  <data name="NotificationSubjectTooLong" xml:space="preserve">
+    <data name="NotificationSubjectTooLong" xml:space="preserve">
     <value>Ämnet får vara högst 256 tecken.</value>
   </data>
 </root>

@@ -56,11 +56,13 @@ namespace Jube.Test.Schema.Rendering
 
             foreach (var page in pages)
             {
-                page.Path.Should().MatchRegex(@"^docs/Schema(/[A-Za-z0-9_]+)*(/index|/[A-Za-z0-9_\-]+)?\.md$", page.Path);
+                page.Path.Should().MatchRegex(@"^docs/Schema(/[A-Za-z0-9_]+)*(/index|/[A-Za-z0-9_\-]+)?\.md$",
+                    page.Path);
                 page.Path.Should().NotContain("..").And.NotContain("\\").And.NotContain(" ");
             }
 
-            pages.Select(p => p.Path.ToLowerInvariant()).Should().OnlyHaveUniqueItems("case-insensitive file systems must not collide");
+            pages.Select(p => p.Path.ToLowerInvariant()).Should()
+                .OnlyHaveUniqueItems("case-insensitive file systems must not collide");
         }
 
         [Theory]
@@ -81,7 +83,8 @@ namespace Jube.Test.Schema.Rendering
         [Fact]
         public void TwoRelationsWhoseNamesDifferOnlyByCaseAreRefusedBecauseTheirPagesWouldCollide()
         {
-            var act = () => SyntheticPages.Pages("""CREATE TABLE "Thing" ("Id" integer)""", """CREATE TABLE "THING" ("Id" integer)""");
+            var act = () => SyntheticPages.Pages("""CREATE TABLE "Thing" ("Id" integer)""",
+                """CREATE TABLE "THING" ("Id" integer)""");
 
             act.Should().Throw<UnrenderableSchemaException>().WithMessage("*case*");
         }
@@ -93,7 +96,8 @@ namespace Jube.Test.Schema.Rendering
             var second = SchemaPageBuilder.Build(Joined());
 
             first.Length.Should().Be(second.Length).And.BeGreaterThan(380);
-            first.Zip(second).Should().OnlyContain(pair => pair.First.Path == pair.Second.Path && pair.First.Content == pair.Second.Content);
+            first.Zip(second).Should().OnlyContain(pair =>
+                pair.First.Path == pair.Second.Path && pair.First.Content == pair.Second.Content);
         }
 
         [Fact]
@@ -121,15 +125,18 @@ namespace Jube.Test.Schema.Rendering
         {
             var pages = SchemaPageBuilder.Build(Joined()).ToDictionary(p => p.Path);
 
-            pages["docs/Schema/Security/UserRegistry.md"].Content.Should().Contain("Dynamic SQL may not read the UserRegistry table.");
+            pages["docs/Schema/Security/UserRegistry.md"].Content.Should()
+                .Contain("Dynamic SQL may not read the UserRegistry table.");
             pages["docs/Schema/Cases/Case.md"].Content.Should().Contain("Dynamic SQL may read the Case table.");
 
             foreach (var joined in Joined().Relations.Where(SchemaPageBuilder.IsRendered))
             {
-                var page = pages.Values.Single(p => p.Path.EndsWith($"/{PagePath.FileName(joined.Relation.Name)}.md", StringComparison.Ordinal) &&
-                                                    !p.Path.EndsWith("/index.md", StringComparison.Ordinal));
+                var page = pages.Values.Single(p =>
+                    p.Path.EndsWith($"/{PagePath.FileName(joined.Relation.Name)}.md", StringComparison.Ordinal) &&
+                    !p.Path.EndsWith("/index.md", StringComparison.Ordinal));
 
-                page.Content.Contains($"Dynamic SQL may not read the {joined.Relation.Name} table.", StringComparison.Ordinal)
+                page.Content.Contains($"Dynamic SQL may not read the {joined.Relation.Name} table.",
+                        StringComparison.Ordinal)
                     .Should().Be(PostgresSqlValidator.IsDeniedRelation(joined.Relation.Name), joined.Relation.Name);
             }
         }
@@ -142,8 +149,9 @@ namespace Jube.Test.Schema.Rendering
             foreach (var joined in Joined().Relations.Where(SchemaPageBuilder.IsRendered))
             {
                 var name = joined.Relation.Name;
-                var page = pages.Single(p => p.Path.EndsWith($"/{PagePath.FileName(name)}.md", StringComparison.Ordinal) &&
-                                              !p.Path.EndsWith("/index.md", StringComparison.Ordinal));
+                var page = pages.Single(p =>
+                    p.Path.EndsWith($"/{PagePath.FileName(name)}.md", StringComparison.Ordinal) &&
+                    !p.Path.EndsWith("/index.md", StringComparison.Ordinal));
 
                 page.Content.Should().Contain($"\n# {name}\n", name);
 
@@ -159,7 +167,8 @@ namespace Jube.Test.Schema.Rendering
         {
             foreach (var page in SchemaPageBuilder.Build(Joined()))
             {
-                var match = Regex.Match(page.Content, @"\A---\n(?<yaml>.*?)\n---\n", RegexOptions.Singleline, TimeSpan.FromSeconds(5));
+                var match = Regex.Match(page.Content, @"\A---\n(?<yaml>.*?)\n---\n", RegexOptions.Singleline,
+                    TimeSpan.FromSeconds(5));
 
                 match.Success.Should().BeTrue(page.Path);
 
@@ -177,7 +186,8 @@ namespace Jube.Test.Schema.Rendering
                 }
                 else
                 {
-                    keys.Should().Contain(["parent", "grand_parent"]).And.NotContain("has_children").And.NotContain("nav_order");
+                    keys.Should().Contain(["parent", "grand_parent"]).And.NotContain("has_children").And
+                        .NotContain("nav_order");
                 }
             }
         }
@@ -186,13 +196,20 @@ namespace Jube.Test.Schema.Rendering
         public void TheParentOfEveryTablePageIsTheTitleOfItsAreaPageAndTheGrandParentIsTheOverview()
         {
             var pages = SchemaPageBuilder.Build(Joined());
-            var titles = pages.ToDictionary(p => p.Path, p => Regex.Match(p.Content, @"^title: (.*)$", RegexOptions.Multiline, TimeSpan.FromSeconds(5)).Groups[1].Value.Trim('"'));
+            var titles = pages.ToDictionary(p => p.Path,
+                p => Regex.Match(p.Content, @"^title: (.*)$", RegexOptions.Multiline, TimeSpan.FromSeconds(5)).Groups[1]
+                    .Value.Trim('"'));
 
-            foreach (var page in pages.Where(p => p.Path != "docs/Schema/index.md" && !p.Path.EndsWith("/index.md", StringComparison.Ordinal)))
+            foreach (var page in pages.Where(p =>
+                         p.Path != "docs/Schema/index.md" && !p.Path.EndsWith("/index.md", StringComparison.Ordinal)))
             {
                 var directory = Path.GetDirectoryName(page.Path)!.Replace('\\', '/');
-                var parent = Regex.Match(page.Content, @"^parent: (.*)$", RegexOptions.Multiline, TimeSpan.FromSeconds(5)).Groups[1].Value.Trim('"');
-                var grand = Regex.Match(page.Content, @"^grand_parent: (.*)$", RegexOptions.Multiline, TimeSpan.FromSeconds(5)).Groups[1].Value.Trim('"');
+                var parent = Regex
+                    .Match(page.Content, @"^parent: (.*)$", RegexOptions.Multiline, TimeSpan.FromSeconds(5)).Groups[1]
+                    .Value.Trim('"');
+                var grand = Regex
+                    .Match(page.Content, @"^grand_parent: (.*)$", RegexOptions.Multiline, TimeSpan.FromSeconds(5))
+                    .Groups[1].Value.Trim('"');
 
                 parent.Should().Be(titles[$"{directory}/index.md"], page.Path);
                 grand.Should().Be(titles["docs/Schema/index.md"], page.Path);
@@ -207,9 +224,11 @@ namespace Jube.Test.Schema.Rendering
 
             foreach (var page in pages)
             {
-                foreach (Match link in Regex.Matches(page.Content, @"\]\((?<target>[^)#]+\.md)\)", RegexOptions.None, TimeSpan.FromSeconds(5)))
+                foreach (Match link in Regex.Matches(page.Content, @"\]\((?<target>[^)#]+\.md)\)", RegexOptions.None,
+                             TimeSpan.FromSeconds(5)))
                 {
-                    var resolved = Path.GetFullPath(Path.Combine("/" + Path.GetDirectoryName(page.Path), link.Groups["target"].Value))
+                    var resolved = Path.GetFullPath(Path.Combine("/" + Path.GetDirectoryName(page.Path),
+                            link.Groups["target"].Value))
                         .TrimStart('/');
 
                     paths.Should().Contain(resolved, $"{page.Path} links to {link.Groups["target"].Value}");
@@ -220,7 +239,8 @@ namespace Jube.Test.Schema.Rendering
         [Fact]
         public void NoPageMentionsASequenceBecauseTheSchemaDoesNotModelThem()
         {
-            SchemaPageBuilder.Build(Joined()).Where(p => Regex.IsMatch(p.Content, @"nextval|_seq\b|CREATE SEQUENCE", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(5)))
+            SchemaPageBuilder.Build(Joined()).Where(p => Regex.IsMatch(p.Content, @"nextval|_seq\b|CREATE SEQUENCE",
+                    RegexOptions.IgnoreCase, TimeSpan.FromSeconds(5)))
                 .Select(p => p.Path).Should().BeEmpty();
         }
 
@@ -230,7 +250,8 @@ namespace Jube.Test.Schema.Rendering
             var pages = SchemaPageBuilder.Build(Joined());
 
             pages.Select(p => p.Path).Should().NotContain(p => p.EndsWith("/VersionInfo.md", StringComparison.Ordinal));
-            pages.Single(p => p.Path.EndsWith("/CacheSetHash.md", StringComparison.Ordinal)).Content.Should().Contain("PARTITION OF \"CacheSetHash\"");
+            pages.Single(p => p.Path.EndsWith("/CacheSetHash.md", StringComparison.Ordinal)).Content.Should()
+                .Contain("PARTITION OF \"CacheSetHash\"");
         }
 
         [Fact]
@@ -246,7 +267,8 @@ namespace Jube.Test.Schema.Rendering
             }
 
             pages.Where(p => p.Path.EndsWith("/index.md", StringComparison.Ordinal) && p.Path != "docs/Schema/index.md")
-                .Sum(p => Regex.Count(p.Content, @"^- \[", RegexOptions.Multiline, TimeSpan.FromSeconds(5))).Should().Be(rendered.Count);
+                .Sum(p => Regex.Count(p.Content, @"^- \[", RegexOptions.Multiline, TimeSpan.FromSeconds(5))).Should()
+                .Be(rendered.Count);
         }
     }
 }

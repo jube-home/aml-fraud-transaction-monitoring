@@ -20,10 +20,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row per field flagged Archive Key, recording whether the keys of that field have been written for the whole of its history in ArchiveKey and the counts of the last walk of Archive that wrote them. Flagging a field only writes its keys for transactions processed from then on, so a walk of Archive reads the archived JSON of every earlier transaction and upserts the key. The row is the status of the field and the record of the walk in one.")]
+    [TableComment(
+        "One row per field flagged Archive Key, recording whether the keys of that field have been written for the whole of its history in ArchiveKey and the counts of the last walk of Archive that wrote them. Flagging a field only writes its keys for transactions processed from then on, so a walk of Archive reads the archived JSON of every earlier transaction and upserts the key. The row is the status of the field and the record of the walk in one.")]
     [PrimaryKeyConstraint("PK_ArchiveKeyReindex")]
     [TableIndex("IX_ArchiveKeyReindex_Guid", ["Guid"], Unique = true)]
-    [TableIndex("IX_ArchiveKeyReindex_Model_Kind_Source", ["EntityAnalysisModelId", "SourceKindId", "SourceGuid"], Unique = true, Predicate = "\"Deleted\" = 0")]
+    [TableIndex("IX_ArchiveKeyReindex_Model_Kind_Source", ["EntityAnalysisModelId", "SourceKindId", "SourceGuid"],
+        Unique = true, Predicate = "\"Deleted\" = 0")]
     [TableIndex("IX_ArchiveKeyReindex_StatusId", ["StatusId"], Predicate = "\"Deleted\" = 0")]
     [TableIndex("IX_ArchiveKeyReindex_TenantRegistryId", ["TenantRegistryId"])]
     public class ArchiveKeyReindex
@@ -55,77 +57,88 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("The model the field belongs to. Field names repeat across models, so every walk is scoped to the model through Archive.")]
+        [ColumnComment(
+            "The model the field belongs to. Field names repeat across models, so every walk is scoped to the model through Archive.")]
         [Key(3)]
         public int EntityAnalysisModelId { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (ArchiveKeySourceKind): 6 Request XPath, 7 Inline script property, 8 Inline function, 11 Abstraction rule, 12 Abstraction calculation, 13 TTL counter, 14 HTTP adaptation, 16 Activation rule.")]
+        [ColumnComment(
+            "Enumeration (ArchiveKeySourceKind): 6 Request XPath, 7 Inline script property, 8 Inline function, 11 Abstraction rule, 12 Abstraction calculation, 13 TTL counter, 14 HTTP adaptation, 16 Activation rule.")]
         [Key(4)]
         public short SourceKindId { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("uuid")]
         [NotNull]
-        [ColumnComment("The Guid of the field the keys are for: the entity Guid, or for an inline script property the Guid derived from the inline script registration and the property name.")]
+        [ColumnComment(
+            "The Guid of the field the keys are for: the entity Guid, or for an inline script property the Guid derived from the inline script registration and the property name.")]
         [Key(5)]
         public Guid SourceGuid { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("text")]
         [NotNull]
-        [ColumnComment("The ArchiveKey key: the field name, with spaces replaced by underscores exactly as the engine writes it.")]
+        [ColumnComment(
+            "The ArchiveKey key: the field name, with spaces replaced by underscores exactly as the engine writes it.")]
         [Key(6)]
         public string Key { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (ArchiveKeyProcessingType), the ArchiveKey.ProcessingTypeId the keys are written under: 1 Payload, 3 Inline function, 5 Abstraction rule, 6 Abstraction calculation, 9 HTTP adaptation, 11 Activation rule, 13 TTL counter.")]
+        [ColumnComment(
+            "Enumeration (ArchiveKeyProcessingType), the ArchiveKey.ProcessingTypeId the keys are written under: 1 Payload, 3 Inline function, 5 Abstraction rule, 6 Abstraction calculation, 9 HTTP adaptation, 11 Activation rule, 13 TTL counter.")]
         [Key(7)]
         public short ProcessingTypeId { get; set; }
 
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("The typed ArchiveKey column the value is written to: 1 KeyValueString, 2 KeyValueInteger, 3 KeyValueFloat, 4 KeyValueBoolean, 5 KeyValueDate, 6 KeyValueLong.")]
+        [ColumnComment(
+            "The typed ArchiveKey column the value is written to: 1 KeyValueString, 2 KeyValueInteger, 3 KeyValueFloat, 4 KeyValueBoolean, 5 KeyValueDate, 6 KeyValueLong.")]
         [Key(8)]
         public short ValueColumnId { get; set; }
 
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("The data type of the field: 1 String, 2 Integer, 3 Float, 4 Date, 5 Boolean, 6 Latitude, 7 Longitude, 8 IP.")]
+        [ColumnComment(
+            "The data type of the field: 1 String, 2 Integer, 3 Float, 4 Date, 5 Boolean, 6 Latitude, 7 Longitude, 8 IP.")]
         [Key(9)]
         public short DataTypeId { get; set; }
 
         [Column(Order = 11)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (ArchiveKeyExtraction): 1 Value, the key carries the archived value; 2 Presence, the key is written as true when the path exists in the archived JSON, as for an activation rule.")]
+        [ColumnComment(
+            "Enumeration (ArchiveKeyExtraction): 1 Value, the key carries the archived value; 2 Presence, the key is written as true when the path exists in the archived JSON, as for an activation rule.")]
         [Key(10)]
         public short ExtractionId { get; set; }
 
         [Column(Order = 12)]
         [ColumnType("text[]")]
         [NotNull]
-        [ColumnComment("The path of the value in Archive.Json as the segments of a Postgres text array, for example payload then the field name.")]
+        [ColumnComment(
+            "The path of the value in Archive.Json as the segments of a Postgres text array, for example payload then the field name.")]
         [Key(11)]
         public string[] JsonPath { get; set; }
 
         [Column(Order = 13)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (ArchiveKeyReindexStatus): 1 Awaiting synchronisation, 2 Pending, 3 Running, 4 Indexed, 5 Failed, 6 Retired.")]
+        [ColumnComment(
+            "Enumeration (ArchiveKeyReindexStatus): 1 Awaiting synchronisation, 2 Pending, 3 Running, 4 Indexed, 5 Failed, 6 Retired.")]
         [Key(12)]
         public short StatusId { get; set; }
 
         [Column(Order = 14)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (ArchiveKeyReindexRequestKind): 1 Flag approved, 2 Manual, 3 Definition changed, 4 Upgrade, the walk made by the migration that introduced Archive Key history.")]
+        [ColumnComment(
+            "Enumeration (ArchiveKeyReindexRequestKind): 1 Flag approved, 2 Manual, 3 Definition changed, 4 Upgrade, the walk made by the migration that introduced Archive Key history.")]
         [Key(13)]
         public short RequestKindId { get; set; }
 
@@ -146,7 +159,8 @@ namespace Jube.Data.Poco
         [Column(Order = 17)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("UTC. The earliest time the walk may start, so that transactions still in the archiver buffer when the field was approved are written first. Null when it may start at once.")]
+        [ColumnComment(
+            "UTC. The earliest time the walk may start, so that transactions still in the archiver buffer when the field was approved are written first. Null when it may start at once.")]
         [Key(16)]
         public DateTime? EligibleDate { get; set; }
 
@@ -167,7 +181,8 @@ namespace Jube.Data.Poco
         [Column(Order = 20)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("UTC. The last time the walk committed a batch; a running row whose heartbeat is old was abandoned.")]
+        [ColumnComment(
+            "UTC. The last time the walk committed a batch; a running row whose heartbeat is old was abandoned.")]
         [Key(19)]
         public DateTime? HeartbeatDate { get; set; }
 
@@ -197,7 +212,8 @@ namespace Jube.Data.Poco
         [ColumnType("bigint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("The newest Archive identity the walk covers. Later transactions are keyed by the engine as they are archived.")]
+        [ColumnComment(
+            "The newest Archive identity the walk covers. Later transactions are keyed by the engine as they are archived.")]
         [Key(23)]
         public long HighWaterMarkId { get; set; }
 
@@ -205,7 +221,8 @@ namespace Jube.Data.Poco
         [ColumnType("bigint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("The Archive identity the last committed batch finished at; an interrupted walk resumes from here.")]
+        [ColumnComment(
+            "The Archive identity the last committed batch finished at; an interrupted walk resumes from here.")]
         [Key(24)]
         public long LastArchiveId { get; set; }
 
@@ -237,7 +254,8 @@ namespace Jube.Data.Poco
         [ColumnType("bigint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("How many existing ArchiveKey rows the last walk corrected because their value differed from the archived JSON. The earlier value is kept in ArchiveKeyVersion.")]
+        [ColumnComment(
+            "How many existing ArchiveKey rows the last walk corrected because their value differed from the archived JSON. The earlier value is kept in ArchiveKeyVersion.")]
         [Key(28)]
         public long Updated { get; set; }
 
@@ -245,7 +263,8 @@ namespace Jube.Data.Poco
         [ColumnType("bigint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("How many values could not be cast to the type of the field and so were counted and not keyed, as the engine would also have skipped them. WithValue less CastFailed is the number of live keys.")]
+        [ColumnComment(
+            "How many values could not be cast to the type of the field and so were counted and not keyed, as the engine would also have skipped them. WithValue less CastFailed is the number of live keys.")]
         [Key(29)]
         public long CastFailed { get; set; }
 
@@ -253,7 +272,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("How many randomly sampled Archive rows had their archived value compared with the ArchiveKey row after the walk.")]
+        [ColumnComment(
+            "How many randomly sampled Archive rows had their archived value compared with the ArchiveKey row after the walk.")]
         [Key(30)]
         public int SampleCompared { get; set; }
 

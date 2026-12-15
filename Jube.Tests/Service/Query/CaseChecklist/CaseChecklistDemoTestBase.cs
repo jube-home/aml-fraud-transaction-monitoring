@@ -86,7 +86,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
         {
             return Environment.GetEnvironmentVariable("JubeTestConnectionString")
                    ?? Environment.GetEnvironmentVariable("ConnectionString")
-                   ?? "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;";
+                   ??
+                   "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;";
         }
 
         protected static string UniqueKey() => $"{DatabaseFixture.Prefix}Chk{Guid.NewGuid():N}"[..30];
@@ -166,7 +167,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
                 .Select(s => s.Id).FirstAsync();
         }
 
-        protected static Task<int> AuditCountAsync(DbContext dbContext, int caseId, Jube.Dto.Options.CaseChecklistAction action)
+        protected static Task<int> AuditCountAsync(DbContext dbContext, int caseId,
+            Jube.Dto.Options.CaseChecklistAction action)
         {
             return dbContext.CaseChecklistEvent.CountAsync(w => w.CaseId == caseId && w.ActionId == (byte)action);
         }

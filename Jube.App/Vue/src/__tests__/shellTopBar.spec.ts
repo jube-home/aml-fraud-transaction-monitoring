@@ -11,21 +11,21 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createPinia } from 'pinia'
-import { createMemoryHistory } from 'vue-router'
-import { VueQueryPlugin } from '@tanstack/vue-query'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {createPinia} from 'pinia'
+import {createMemoryHistory} from 'vue-router'
+import {VueQueryPlugin} from '@tanstack/vue-query'
 import App from '../App.vue'
-import { createAppRouter } from '../router'
-import { createI18nInstance, loadLocale } from '../i18n'
-import { createQueryClient } from '../api/queryClient'
-import { resetAntiforgeryToken, setApiHandlers } from '../api/useApi'
-import { activeCommands, clearCommands } from '../hotkeys/commands'
-import { helpRequests } from '../hotkeys/dispatcher'
-import { installDialogStubs } from '../cases/checklist/__tests__/support'
-import { mountVapor, type MountedVapor } from '../test-support/mountVapor'
+import {createAppRouter} from '../router'
+import {createI18nInstance, loadLocale} from '../i18n'
+import {createQueryClient} from '../api/queryClient'
+import {resetAntiforgeryToken, setApiHandlers} from '../api/useApi'
+import {activeCommands, clearCommands} from '../hotkeys/commands'
+import {helpRequests} from '../hotkeys/dispatcher'
+import {installDialogStubs} from '../cases/checklist/__tests__/support'
+import {mountVapor, type MountedVapor} from '../test-support/mountVapor'
 
-vi.setConfig({ testTimeout: 90_000 })
+vi.setConfig({testTimeout: 90_000})
 
 let mounted: MountedVapor | undefined
 let canChangePassword = true
@@ -41,11 +41,11 @@ async function mountApp() {
   await router.isReady()
 
   mounted = mountVapor(App, {
-    plugins: [createPinia(), router, i18n, [VueQueryPlugin, { queryClient: client }]],
+    plugins: [createPinia(), router, i18n, [VueQueryPlugin, {queryClient: client}]],
   })
   await vi.waitFor(
     () => expect(mounted!.root.querySelector('[data-testid="widget-launcher"]')).not.toBeNull(),
-    { timeout: 60_000 },
+    {timeout: 60_000},
   )
 
   return mounted.root
@@ -62,18 +62,18 @@ beforeEach(() => {
       Promise.resolve(
         String(input).startsWith('/api/Me')
           ? new Response(
-              JSON.stringify({
-                userName: 'alex',
-                landlord: false,
-                permissions: [1, 6, 29],
-                tenantRegistryId: 1,
-                canChangePassword,
-                askJoobyInference: true,
-                sessionExpiry: null,
-              }),
-              { status: 200 },
-            )
-          : new Response(null, { status: 204 }),
+            JSON.stringify({
+              userName: 'alex',
+              landlord: false,
+              permissions: [1, 6, 29],
+              tenantRegistryId: 1,
+              canChangePassword,
+              askJoobyInference: true,
+              sessionExpiry: null,
+            }),
+            {status: 200},
+          )
+          : new Response(null, {status: 204}),
       ),
     ),
   )

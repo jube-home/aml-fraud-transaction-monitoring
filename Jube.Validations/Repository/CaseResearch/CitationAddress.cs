@@ -22,11 +22,14 @@ namespace Jube.Validations.Repository.CaseResearch
         public static bool IsWeb(string? value)
         {
             return !string.IsNullOrWhiteSpace(value) && value.Length <= MaxLength
-                   && !value.Any(c => char.IsControl(c) || char.IsWhiteSpace(c) || c is '<' or '>' or '"' or '\'' or '`'
-                       or '\\')
-                   && Uri.TryCreate(value, UriKind.Absolute, out var uri)
-                   && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
-                   && string.IsNullOrEmpty(uri.UserInfo) && !string.IsNullOrEmpty(uri.Host);
+                                                     && !value.Any(c => char.IsControl(c) || char.IsWhiteSpace(c) ||
+                                                                        c is '<' or '>' or '"' or '\'' or '`'
+                                                                            or '\\')
+                                                     && Uri.TryCreate(value, UriKind.Absolute, out var uri)
+                                                     && (uri.Scheme == Uri.UriSchemeHttp ||
+                                                         uri.Scheme == Uri.UriSchemeHttps)
+                                                     && string.IsNullOrEmpty(uri.UserInfo) &&
+                                                     !string.IsNullOrEmpty(uri.Host);
         }
     }
 }

@@ -53,7 +53,7 @@ namespace Jube.Service.Repository.CaseWorkflowMacro
             };
 
         public static List<CaseWorkflowMacroDto> ToDto(IEnumerable<RulePoco> source) =>
-            [..source.Select(rulePoco => ToDto(rulePoco))];
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(CaseWorkflowMacroDto dto) => new()
         {

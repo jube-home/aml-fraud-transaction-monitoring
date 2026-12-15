@@ -21,7 +21,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A named graph configuration of a tenant: which kinds of edge are derived from the archived report keys, and how the graph is shown by default. It is a standalone tool, listed in the Graph directory, and a Case Workflow may reference one so that the case page shows the network around the case key. Mirrors VisualisationRegistry.")]
+    [TableComment(
+        "A named graph configuration of a tenant: which kinds of edge are derived from the archived report keys, and how the graph is shown by default. It is a standalone tool, listed in the Graph directory, and a Case Workflow may reference one so that the case page shows the network around the case key. Mirrors VisualisationRegistry.")]
     [PrimaryKeyConstraint("PK_GraphRegistry")]
     [TableIndex("IX_GraphRegistry_Guid", ["Guid"])]
     [TableIndex("IX_GraphRegistry_TenantRegistryId_Deleted", ["TenantRegistryId", "Deleted"])]
@@ -96,7 +97,8 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Calculated by the application from DefaultWindowInterval and DefaultWindowValue on every write; kept for queries. The time window in days the canvas opens with.")]
+        [ColumnComment(
+            "Calculated by the application from DefaultWindowInterval and DefaultWindowValue on every write; kept for queries. The time window in days the canvas opens with.")]
         [Key(9)]
         public int? DefaultWindowDays { get; set; }
 
@@ -171,7 +173,8 @@ namespace Jube.Data.Poco
         [Column(Order = 22)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(21)]
         public int? ImportId { get; set; }
 
@@ -190,21 +193,24 @@ namespace Jube.Data.Poco
         [Column(Order = 23)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Graph Registry is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Graph Registry is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(25)]
         public string Description { get; set; }
 
         [Column(Order = 24)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Unit of the time window the canvas opens with: d days, m months of 30 days, y years of 365 days. Read with DefaultWindowValue.")]
+        [ColumnComment(
+            "Unit of the time window the canvas opens with: d days, m months of 30 days, y years of 365 days. Read with DefaultWindowValue.")]
         [Key(26)]
         public string DefaultWindowInterval { get; set; }
 
         [Column(Order = 25)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("How many DefaultWindowInterval units the time window the canvas opens with lasts. Null means 30 days.")]
+        [ColumnComment(
+            "How many DefaultWindowInterval units the time window the canvas opens with lasts. Null means 30 days.")]
         [Key(27)]
         public int? DefaultWindowValue { get; set; }
     }

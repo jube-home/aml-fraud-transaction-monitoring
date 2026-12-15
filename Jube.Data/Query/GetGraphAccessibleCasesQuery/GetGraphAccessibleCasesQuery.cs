@@ -23,22 +23,22 @@ namespace Jube.Data.Query.GetGraphAccessibleCasesQuery
     public class GetGraphAccessibleCasesQuery(DbContext dbContext)
     {
         public const string Sql = """
-            SELECT c."Id"
-            FROM "Case" c
-            JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid" AND COALESCE(w."Deleted", 0) = 0
-            JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId" AND m."TenantRegistryId" = @tenant
-            WHERE c."Id" = ANY(@ids::integer[])
-              AND COALESCE(w."Deleted", 0) = 0 AND COALESCE(m."Deleted", 0) = 0
-              AND EXISTS (SELECT 1 FROM "CaseWorkflowRole" r
-                          JOIN "RoleRegistry" rr ON rr."Guid" = r."RoleRegistryGuid" AND COALESCE(rr."Deleted", 0) = 0
-                          JOIN "UserRegistry" u ON u."RoleRegistryGuid" = rr."Guid"
-                          WHERE r."CaseWorkflowGuid" = w."Guid" AND COALESCE(r."Deleted", 0) = 0 AND u."Name" = @user)
-              AND EXISTS (SELECT 1 FROM "CaseWorkflowStatusRole" r
-                          JOIN "RoleRegistry" rr ON rr."Guid" = r."RoleRegistryGuid" AND COALESCE(rr."Deleted", 0) = 0
-                          JOIN "UserRegistry" u ON u."RoleRegistryGuid" = rr."Guid"
-                          WHERE r."CaseWorkflowStatusGuid" = c."CaseWorkflowStatusGuid" AND COALESCE(r."Deleted", 0) = 0
-                            AND u."Name" = @user)
-            """;
+                                  SELECT c."Id"
+                                  FROM "Case" c
+                                  JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid" AND COALESCE(w."Deleted", 0) = 0
+                                  JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId" AND m."TenantRegistryId" = @tenant
+                                  WHERE c."Id" = ANY(@ids::integer[])
+                                    AND COALESCE(w."Deleted", 0) = 0 AND COALESCE(m."Deleted", 0) = 0
+                                    AND EXISTS (SELECT 1 FROM "CaseWorkflowRole" r
+                                                JOIN "RoleRegistry" rr ON rr."Guid" = r."RoleRegistryGuid" AND COALESCE(rr."Deleted", 0) = 0
+                                                JOIN "UserRegistry" u ON u."RoleRegistryGuid" = rr."Guid"
+                                                WHERE r."CaseWorkflowGuid" = w."Guid" AND COALESCE(r."Deleted", 0) = 0 AND u."Name" = @user)
+                                    AND EXISTS (SELECT 1 FROM "CaseWorkflowStatusRole" r
+                                                JOIN "RoleRegistry" rr ON rr."Guid" = r."RoleRegistryGuid" AND COALESCE(rr."Deleted", 0) = 0
+                                                JOIN "UserRegistry" u ON u."RoleRegistryGuid" = rr."Guid"
+                                                WHERE r."CaseWorkflowStatusGuid" = c."CaseWorkflowStatusGuid" AND COALESCE(r."Deleted", 0) = 0
+                                                  AND u."Name" = @user)
+                                  """;
 
         public Task<List<int>> ExecuteAsync(int tenantRegistryId, string userName, int[] caseIds,
             CancellationToken token = default)

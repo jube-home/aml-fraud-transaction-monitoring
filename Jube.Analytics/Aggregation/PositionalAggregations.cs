@@ -19,7 +19,8 @@ namespace Jube.Analytics.Aggregation
     public static class PositionalAggregations
     {
         [Aggregation(32, OrderSensitive = true)]
-        [Description("The value at a given position in iteration order. Zero when there are fewer values than the position asks for.")]
+        [Description(
+            "The value at a given position in iteration order. Zero when there are fewer values than the position asks for.")]
         public static double NthValue(double[] values,
             [Range(1, int.MaxValue)] [Description("One-based position in iteration order. 1 is the first value.")]
             int position = 1)
@@ -28,14 +29,16 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(33, OrderSensitive = true)]
-        [Description("The last value minus the first value in iteration order: the net movement across the matched records.")]
+        [Description(
+            "The last value minus the first value in iteration order: the net movement across the matched records.")]
         public static double FirstToLastChange(double[] values)
         {
             return values.Length == 0 ? double.NaN : values[^1] - values[0];
         }
 
         [Aggregation(34, OrderSensitive = true)]
-        [Description("The largest absolute difference between two consecutive values in iteration order: the biggest single jump from one record to the next.")]
+        [Description(
+            "The largest absolute difference between two consecutive values in iteration order: the biggest single jump from one record to the next.")]
         public static double LargestStep(double[] values)
         {
             if (values.Length < 2)

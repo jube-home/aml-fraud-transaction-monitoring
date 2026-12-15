@@ -23,9 +23,7 @@ namespace Jube.Dto.Authentication
     [MessagePackObject]
     public class ChangePasswordRequestDto(string? password, string? newPassword)
     {
-        [Key(0)]
-        public string? Password { get; } = password;
-        [Key(1)]
-        public string? NewPassword { get; } = newPassword;
+        [Key(0)] public string? Password { get; } = password;
+        [Key(1)] public string? NewPassword { get; } = newPassword;
     }
 }

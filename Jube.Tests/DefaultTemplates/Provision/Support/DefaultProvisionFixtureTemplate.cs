@@ -15,6 +15,10 @@ using System;
 
 namespace Jube.Test.DefaultTemplates.Provision.Support
 {
-    internal sealed record DefaultProvisionFixtureTemplate(int Id, Guid Guid, string Key, string Name,
+    internal sealed record DefaultProvisionFixtureTemplate(
+        int Id,
+        Guid Guid,
+        string Key,
+        string Name,
         string Description);
 }

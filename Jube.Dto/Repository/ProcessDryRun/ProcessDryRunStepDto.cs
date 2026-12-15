@@ -23,16 +23,22 @@ namespace Jube.Dto.Repository.ProcessDryRun
 {
     [MessagePackObject]
     public sealed record ProcessDryRunStepDto(
-        [property: Key(0)] [property: Description("Position of the step on the path, from 1.")]
+        [property: Key(0)]
+        [property: Description("Position of the step on the path, from 1.")]
         int Sequence,
-        [property: Key(1)] [property: Description("Identifier of the element in the drawing.")]
+        [property: Key(1)]
+        [property: Description("Identifier of the element in the drawing.")]
         string ElementId,
-        [property: Key(2)] [property: Description("Label of the element.")]
+        [property: Key(2)]
+        [property: Description("Label of the element.")]
         string Name,
-        [property: Key(3)] [property: Description("The BPMN element type, such as userTask or exclusiveGateway.")]
+        [property: Key(3)]
+        [property: Description("The BPMN element type, such as userTask or exclusiveGateway.")]
         string Kind,
-        [property: Key(4)] [property: Description("What happened at the step, in a sentence.")]
+        [property: Key(4)]
+        [property: Description("What happened at the step, in a sentence.")]
         string Sentence,
-        [property: Key(5)] [property: Description("Identifier of the arrow taken to arrive at the step. Null for the first step.")]
+        [property: Key(5)]
+        [property: Description("Identifier of the arrow taken to arrive at the step. Null for the first step.")]
         string? FlowId);
 }

@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Cached sanction match results keyed by the multipart string and the distance threshold they were matched at, so a repeated name does not pay for the Levenshtein search twice.")]
+    [TableComment(
+        "Cached sanction match results keyed by the multipart string and the distance threshold they were matched at, so a repeated name does not pay for the Levenshtein search twice.")]
     [PrimaryKeyConstraint("PK_CacheSanction")]
-    [TableIndex("IX_CacheSanction_EntityAnalysisModelId_MultiPartString_Distance", ["EntityAnalysisModelId", "MultiPartString", "DistanceThreshold", "CreatedDate DESC"], Include = ["Value"])]
+    [TableIndex("IX_CacheSanction_EntityAnalysisModelId_MultiPartString_Distance",
+        ["EntityAnalysisModelId", "MultiPartString", "DistanceThreshold", "CreatedDate DESC"], Include = ["Value"])]
     public class CacheSanction
     {
         [Column(Order = 1)]

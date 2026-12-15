@@ -19,7 +19,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("The length of the array at a path, otherwise -1.")]
         public static int JsonArrayLengthAt(this string? @this,
-            [Description("The path to the array, for example $.items.")] string? path)
+            [Description("The path to the array, for example $.items.")]
+            string? path)
         {
             var node = StructuredDataSupport.Navigate(StructuredDataSupport.Parse(@this), path);
 

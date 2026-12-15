@@ -20,10 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A named, typed series a dashboard tile's query is expected to return, which is what the chart binds to.")]
+    [TableComment(
+        "A named, typed series a dashboard tile's query is expected to return, which is what the chart binds to.")]
     [PrimaryKeyConstraint("PK_VisualisationRegistryDatasourceSeries")]
-    [ForeignKeyConstraint("FK_VisualisationRegistryDatasourceSeries_VisualisationRegistryD", ["VisualisationRegistryDatasourceId"], "VisualisationRegistryDatasource", ["Id"])]
-    [TableIndex("IX_VisualisationRegistryDatasourceSeries_VisualisationRegistryD", ["VisualisationRegistryDatasourceId"])]
+    [ForeignKeyConstraint("FK_VisualisationRegistryDatasourceSeries_VisualisationRegistryD",
+        ["VisualisationRegistryDatasourceId"], "VisualisationRegistryDatasource", ["Id"])]
+    [TableIndex("IX_VisualisationRegistryDatasourceSeries_VisualisationRegistryD",
+        ["VisualisationRegistryDatasourceId"])]
     public class VisualisationRegistryDatasourceSeries
     {
         [Column(Order = 1)]
@@ -62,21 +65,24 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Position of the column in the SELECT list of the Datasource Command, counting from 1. Charts take their series from the columns in this order. Rebuilt every time the Datasource is saved. Rows written before this column existed were numbered by Id.")]
+        [ColumnComment(
+            "Position of the column in the SELECT list of the Datasource Command, counting from 1. Charts take their series from the columns in this order. Rebuilt every time the Datasource is saved. Rows written before this column existed were numbered by Id.")]
         [Key(5)]
         public int Ordinal { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The chart role this column has been explicitly assigned to, an enumeration id from DatasourceChartRole: 1=Category, 2=Value, 3=Series, 4=X, 5=Y, 6=Size, 7=Open, 8=High, 9=Low, 10=Close, 11=Minimum, 12=FirstQuartile, 13=Median, 14=ThirdQuartile, 15=Maximum, 16=Latitude, 17=Longitude, 18=Country, 19=Label, 20=Parent, 21=Start, 22=End, 23=Target, 24=Row, 25=Column, 26=Line, 27=SecondaryLine. NULL means the column has no explicit role: when the chart is drawn it is assigned a role by position, so most columns of most Datasources are NULL. A column holds at most one role.")]
+        [ColumnComment(
+            "The chart role this column has been explicitly assigned to, an enumeration id from DatasourceChartRole: 1=Category, 2=Value, 3=Series, 4=X, 5=Y, 6=Size, 7=Open, 8=High, 9=Low, 10=Close, 11=Minimum, 12=FirstQuartile, 13=Median, 14=ThirdQuartile, 15=Maximum, 16=Latitude, 17=Longitude, 18=Country, 19=Label, 20=Parent, 21=Start, 22=End, 23=Target, 24=Row, 25=Column, 26=Line, 27=SecondaryLine. NULL means the column has no explicit role: when the chart is drawn it is assigned a role by position, so most columns of most Datasources are NULL. A column holds at most one role.")]
         [Key(6)]
         public int? RoleId { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Order among the columns assigned to the same RoleId, counting from 1, for roles that take several columns such as Value, where each column is drawn as its own series. NULL when RoleId is NULL.")]
+        [ColumnComment(
+            "Order among the columns assigned to the same RoleId, counting from 1, for roles that take several columns such as Value, where each column is drawn as its own series. NULL when RoleId is NULL.")]
         [Key(7)]
         public int? RoleOrder { get; set; }
 
@@ -84,7 +90,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(8)]
         public byte Deleted { get; set; }
 
@@ -105,7 +112,8 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this column is left out of the grid of the Datasource: NULL or 0 shown, 1 hidden. Set per column by the In grid switch of the Datasource builder and rebuilt with the other series rows every time the Datasource is saved. A hidden column is still returned by the Command and still drawn by the chart; it is only left out of the grid, on the server, so its values never reach the browser in the grid. The grid shows its columns in the order of the SELECT list, never in an order of its own. Has no effect when IncludeGrid on VisualisationRegistryDatasource is off.")]
+        [ColumnComment(
+            "Whether this column is left out of the grid of the Datasource: NULL or 0 shown, 1 hidden. Set per column by the In grid switch of the Datasource builder and rebuilt with the other series rows every time the Datasource is saved. A hidden column is still returned by the Command and still drawn by the chart; it is only left out of the grid, on the server, so its values never reach the browser in the grid. The grid shows its columns in the order of the SELECT list, never in an order of its own. Has no effect when IncludeGrid on VisualisationRegistryDatasource is off.")]
         [Key(11)]
         public byte? GridHidden { get; set; }
     }

@@ -15,12 +15,17 @@ namespace Jube.Dictionary.Extensions
 {
     public static partial class Extensions
     {
-        [Description("Checks if two coordinates are within a given distance of each other, in kilometers, a geofence check.")]
+        [Description(
+            "Checks if two coordinates are within a given distance of each other, in kilometers, a geofence check.")]
         public static bool IsWithinRadiusKm(this double latitude1,
-            [Description("Longitude of the first point.")] double longitude1,
-            [Description("Latitude of the second point.")] double latitude2,
-            [Description("Longitude of the second point.")] double longitude2,
-            [Description("The radius to test against.")] double radiusKm)
+            [Description("Longitude of the first point.")]
+            double longitude1,
+            [Description("Latitude of the second point.")]
+            double latitude2,
+            [Description("Longitude of the second point.")]
+            double longitude2,
+            [Description("The radius to test against.")]
+            double radiusKm)
         {
             return latitude1.HaversineDistanceKilometers(longitude1, latitude2, longitude2) <= radiusKm;
         }

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import {afterEach, describe, expect, it, vi} from 'vitest'
 import {
   mountWith,
   stubApi,
@@ -20,23 +20,23 @@ import {
 } from '../../cases/checklist/__tests__/support'
 import ModelProcessPanels from '../ModelProcessPanels.vue'
 import ProcessMapPage from '../ProcessMapPage.vue'
-import type { ProcessMap } from '../mapApi'
+import type {ProcessMap} from '../mapApi'
 
 const me = vi.fn()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: { queryKey: ['me-map-test'], queryFn: () => me() },
+  meQueryOptions: {queryKey: ['me-map-test'], queryFn: () => me()},
 }))
 
 vi.mock('../../components/DataGrid.vue', async () => {
-  const { defineComponent, h, onMounted, useTemplateRef } = await import('vue')
+  const {defineComponent, h, onMounted, useTemplateRef} = await import('vue')
 
   return {
     default: defineComponent({
       props: {
-        rows: { type: Array, default: () => [] },
-        columns: { type: Array, default: () => [] },
+        rows: {type: Array, default: () => []},
+        columns: {type: Array, default: () => []},
       },
       setup: (props) => {
         const body = useTemplateRef<HTMLDivElement>('body')
@@ -53,9 +53,9 @@ vi.mock('../../components/DataGrid.vue', async () => {
         return () =>
           h('div', [
             ...(props.rows as { id: number; hostName: string; process: string }[]).map((row) =>
-              h('p', { 'data-testid': `grid-row-${row.id}` }, `${row.hostName} ${row.process}`),
+              h('p', {'data-testid': `grid-row-${row.id}`}, `${row.hostName} ${row.process}`),
             ),
-            h('div', { ref: 'body' }),
+            h('div', {ref: 'body'}),
           ])
       },
     }),
@@ -75,7 +75,7 @@ afterEach(() => {
 
 const drawing = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"></svg>'
 
-const drawn: StubRoute = ['GET', /\/api\/ProcessMap.*\/Svg/, () => ({ status: 200, body: drawing })]
+const drawn: StubRoute = ['GET', /\/api\/ProcessMap.*\/Svg/, () => ({status: 200, body: drawing})]
 
 const map: ProcessMap = {
   nodes: [
@@ -126,11 +126,11 @@ const map: ProcessMap = {
     },
   ],
   edges: [
-    { from: 'model:m', to: 'workflow:1', label: null },
-    { from: 'workflow:1', to: 'status:s', label: null },
-    { from: 'status:s', to: 'process:review', label: 'Decides moving the status (off)' },
-    { from: 'status:s', to: 'process:missing', label: null },
-    { from: 'workflow:1', to: 'status:idle', label: null },
+    {from: 'model:m', to: 'workflow:1', label: null},
+    {from: 'workflow:1', to: 'status:s', label: null},
+    {from: 'status:s', to: 'process:review', label: 'Decides moving the status (off)'},
+    {from: 'status:s', to: 'process:missing', label: null},
+    {from: 'workflow:1', to: 'status:idle', label: null},
   ],
   hosts: [
     {
@@ -148,7 +148,7 @@ const map: ProcessMap = {
 
 describe('ProcessMapPage', () => {
   it('denies someone without permission 82 and loads nothing', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [1], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [1], landlord: false})
     api = stubApi([])
     harness = await mountWith(ProcessMapPage, {})
 
@@ -157,8 +157,8 @@ describe('ProcessMapPage', () => {
   })
 
   it('draws the diagram the server renders for the theme and lists the attachments in the shared grid', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
-    api = stubApi([drawn, ['GET', /\/api\/ProcessMap/, () => ({ status: 200, body: map })]])
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi([drawn, ['GET', /\/api\/ProcessMap/, () => ({status: 200, body: map})]])
     harness = await mountWith(ProcessMapPage, {})
 
     await harness.settle()
@@ -172,8 +172,8 @@ describe('ProcessMapPage', () => {
   })
 
   it('adds the items with nothing attached when the coverage view is chosen', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
-    api = stubApi([drawn, ['GET', /\/api\/ProcessMap/, () => ({ status: 200, body: map })]])
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi([drawn, ['GET', /\/api\/ProcessMap/, () => ({status: 200, body: map})]])
     harness = await mountWith(ProcessMapPage, {})
     await harness.settle()
 
@@ -188,11 +188,11 @@ describe('ProcessMapPage', () => {
   })
 
   it('links a process to its definition when the hub can resolve it', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
-    api = stubApi([drawn, ['GET', /\/api\/ProcessMap/, () => ({ status: 200, body: map })]])
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi([drawn, ['GET', /\/api\/ProcessMap/, () => ({status: 200, body: map})]])
     const open = vi.fn()
     harness = await mountWith(ProcessMapPage, {
-      link: (key: string) => (key === 'review' ? { href: '/x?path=definition:7', open } : null),
+      link: (key: string) => (key === 'review' ? {href: '/x?path=definition:7', open} : null),
     })
     await harness.settle()
 
@@ -204,10 +204,10 @@ describe('ProcessMapPage', () => {
   })
 
   it('says the diagram could not be loaded when the answer is not a drawing', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
     api = stubApi([
-      ['GET', /\/api\/ProcessMap.*\/Svg/, () => ({ status: 200, body: 'nope' })],
-      ['GET', /\/api\/ProcessMap/, () => ({ status: 200, body: map })],
+      ['GET', /\/api\/ProcessMap.*\/Svg/, () => ({status: 200, body: 'nope'})],
+      ['GET', /\/api\/ProcessMap/, () => ({status: 200, body: map})],
     ])
     harness = await mountWith(ProcessMapPage, {})
     await harness.settle()
@@ -217,12 +217,12 @@ describe('ProcessMapPage', () => {
   })
 
   it('says so when nothing is attached', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
     api = stubApi([
       [
         'GET',
         /\/api\/ProcessMap/,
-        () => ({ status: 200, body: { nodes: [], edges: [], hosts: [] } }),
+        () => ({status: 200, body: {nodes: [], edges: [], hosts: []}}),
       ],
     ])
     harness = await mountWith(ProcessMapPage, {})
@@ -233,9 +233,9 @@ describe('ProcessMapPage', () => {
 
 describe('ModelProcessPanels', () => {
   it('asks for the one model and shows its workflows', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82, 85], landlord: false })
-    api = stubApi([drawn, ['GET', /\/api\/ProcessMap/, () => ({ status: 200, body: map })]])
-    harness = await mountWith(ModelProcessPanels, { guid: '11111111-1111-1111-1111-111111111111' })
+    me.mockResolvedValue({userName: 'x', permissions: [82, 85], landlord: false})
+    api = stubApi([drawn, ['GET', /\/api\/ProcessMap/, () => ({status: 200, body: map})]])
+    harness = await mountWith(ModelProcessPanels, {guid: '11111111-1111-1111-1111-111111111111'})
 
     expect(api.calls.find((c) => c.path.includes('/api/ProcessMap'))?.path).toBe(
       '/api/ProcessMap/ByModelGuid/11111111-1111-1111-1111-111111111111',
@@ -244,9 +244,9 @@ describe('ModelProcessPanels', () => {
   })
 
   it('draws one zoomable diagram and a flat list of attachments, with nothing nested', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
-    api = stubApi([drawn, ['GET', /\/api\/ProcessMap/, () => ({ status: 200, body: map })]])
-    harness = await mountWith(ModelProcessPanels, { guid: '11111111-1111-1111-1111-111111111111' })
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi([drawn, ['GET', /\/api\/ProcessMap/, () => ({status: 200, body: map})]])
+    harness = await mountWith(ModelProcessPanels, {guid: '11111111-1111-1111-1111-111111111111'})
 
     expect(harness.byTestId('map-zoom-in')).not.toBeNull()
     expect(harness.byTestId('map-zoom-fit')).not.toBeNull()
@@ -257,15 +257,15 @@ describe('ModelProcessPanels', () => {
   })
 
   it('shows nothing of the workflows when the model has none', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
     api = stubApi([
       [
         'GET',
         /\/api\/ProcessMap/,
-        () => ({ status: 200, body: { nodes: [], edges: [], hosts: [] } }),
+        () => ({status: 200, body: {nodes: [], edges: [], hosts: []}}),
       ],
     ])
-    harness = await mountWith(ModelProcessPanels, { guid: '11111111-1111-1111-1111-111111111111' })
+    harness = await mountWith(ModelProcessPanels, {guid: '11111111-1111-1111-1111-111111111111'})
 
     expect(harness.byTestId('model-workflows')).toBeNull()
   })

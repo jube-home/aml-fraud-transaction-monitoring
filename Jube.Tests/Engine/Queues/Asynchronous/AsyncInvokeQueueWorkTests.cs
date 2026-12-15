@@ -45,7 +45,8 @@ namespace Jube.Test.Engine.Queues.Asynchronous
             };
         }
 
-        private static async Task<(RespMessageQueueBatch<AsyncInvokeMessage> Batch, RespMessageQueueOwner Owner)> QueuedAsync()
+        private static async Task<(RespMessageQueueBatch<AsyncInvokeMessage> Batch, RespMessageQueueOwner Owner)>
+            QueuedAsync()
         {
             var owner = QueueProbe.NewOwner();
             var queue = TestRespMessageQueues.Queue<AsyncInvokeMessage>(RespMessageQueueName.AsyncInvoke, owner);
@@ -83,7 +84,11 @@ namespace Jube.Test.Engine.Queues.Asynchronous
             {
                 JsonSerializationHelper = new JsonSerializationHelper(),
                 ConcurrentQueues = { PersistToDatabaseAsync = TestRespMessageQueues.Archive() },
-                Instance = { Name = "General", Id = 1, TenantRegistryId = owner.TenantRegistryId, Guid = owner.EntityAnalysisModelGuid!.Value },
+                Instance =
+                {
+                    Name = "General", Id = 1, TenantRegistryId = owner.TenantRegistryId,
+                    Guid = owner.EntityAnalysisModelGuid!.Value
+                },
                 Services =
                 {
                     CacheService = TestCacheService.Create(out _),

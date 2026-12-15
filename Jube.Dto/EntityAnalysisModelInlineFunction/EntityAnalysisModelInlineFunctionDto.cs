@@ -41,15 +41,17 @@ namespace Jube.Dto.EntityAnalysisModelInlineFunction
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Name of this field. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
-                     "every character other than a letter, a digit or _ becomes _, so Country code is stored as Country_code. " +
-                     "Unique within the Model (case-insensitive).")]
+        [Description(
+            "Name of this field. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+            "every character other than a letter, a digit or _ becomes _, so Country code is stored as Country_code. " +
+            "Unique within the Model (case-insensitive).")]
         [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Normalised_country_code", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Inline Function is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Inline Function is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(18)]
         public string? Description { get; set; }
@@ -59,7 +61,8 @@ namespace Jube.Dto.EntityAnalysisModelInlineFunction
                      "Boolean.")]
         [FormField(Group = "Function", Order = 10, Widget = "select")]
         [NewDefault(1)]
-        [Options(typeof(FieldDataType), FieldDataType.String, FieldDataType.Integer, FieldDataType.Float, FieldDataType.Date, FieldDataType.Boolean)]
+        [Options(typeof(FieldDataType), FieldDataType.String, FieldDataType.Integer, FieldDataType.Float,
+            FieldDataType.Date, FieldDataType.Boolean)]
         [Key(2)]
         public int ReturnDataTypeId { get; set; }
 

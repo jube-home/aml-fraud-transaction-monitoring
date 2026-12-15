@@ -274,8 +274,9 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
         private static bool SettingsChanged(AskJoobyRunMonitorRowDto before, AskJoobyRunMonitorRowDto after)
         {
             return before.SettingsStamp is not null && after.SettingsStamp is not null
-                   && (before.SettingsStamp != after.SettingsStamp
-                       || (before.PromptAdditionsHash ?? string.Empty) != (after.PromptAdditionsHash ?? string.Empty));
+                                                    && (before.SettingsStamp != after.SettingsStamp
+                                                        || (before.PromptAdditionsHash ?? string.Empty) !=
+                                                        (after.PromptAdditionsHash ?? string.Empty));
         }
 
         private async Task<DateTime> LiveSinceAsync(CancellationToken token)
@@ -294,8 +295,9 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
 
             var row = await RequireAsync(conversationId, token).ConfigureAwait(false);
             var conversation = await new AskJoobyConversationRepository(dbContext, tenantRegistryId, row.CreatedUser)
-                .GetByIdIncludingDeletedAsync(conversationId, token).ConfigureAwait(false)
-                ?? throw new NotFoundException(strings[AskJoobyConversationSearchResources.ConversationNotFound]);
+                                   .GetByIdIncludingDeletedAsync(conversationId, token).ConfigureAwait(false)
+                               ?? throw new NotFoundException(
+                                   strings[AskJoobyConversationSearchResources.ConversationNotFound]);
 
             var entries = await new AskJoobyMessageRepository(dbContext)
                 .ListEntriesByConversationAsync(conversationId, token).ConfigureAwait(false);
@@ -372,7 +374,9 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
                     Take = 1
                 }, token).ConfigureAwait(false);
 
-            return found.Count == 1 ? found[0] : throw new NotFoundException(strings[AskJoobyConversationSearchResources.ConversationNotFound]);
+            return found.Count == 1
+                ? found[0]
+                : throw new NotFoundException(strings[AskJoobyConversationSearchResources.ConversationNotFound]);
         }
 
         internal static AskJoobyConversationSearchRowDto Row(SearchAskJoobyConversationsQueryDto row,
@@ -437,8 +441,9 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
             }
 
             var turnFiltered = request.TurnStateId is not null || request.StopReasonId is not null
-                               || request.HealthFlagId is not null || agent.Length > 0
-                               || request.HealthLevelId is not null || request.HealthEffortId is not null;
+                                                               || request.HealthFlagId is not null || agent.Length > 0
+                                                               || request.HealthLevelId is not null ||
+                                                               request.HealthEffortId is not null;
 
             if (turnFiltered && !canTurns)
             {
@@ -605,7 +610,8 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
                 log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", readPermissions)}]");
             }
 
-            throw new ForbiddenException(strings[AskJoobyConversationSearchResources.PermissionDenied], readPermissions);
+            throw new ForbiddenException(strings[AskJoobyConversationSearchResources.PermissionDenied],
+                readPermissions);
         }
 
         private void EnsureTranscript(string op)

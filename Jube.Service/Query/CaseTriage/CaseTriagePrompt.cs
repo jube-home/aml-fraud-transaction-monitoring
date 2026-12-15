@@ -42,7 +42,8 @@ namespace Jube.Service.Query.CaseTriage
         public static string ForCase(string caseKey, string caseKeyValue, int caseId)
         {
             return Triage + " The case is identified by caseKey \"" + caseKey + "\", caseKeyValue \"" +
-                   caseKeyValue + "\" and caseId " + caseId.ToString(System.Globalization.CultureInfo.InvariantCulture) +
+                   caseKeyValue + "\" and caseId " +
+                   caseId.ToString(System.Globalization.CultureInfo.InvariantCulture) +
                    "; pass exactly these values on to the specialist.";
         }
 

@@ -21,8 +21,7 @@ namespace Jube.Sandbox.Examples.Enrichment
 {
     public class CustomerGroupCaseKeyExample : IInlineScript
     {
-        [ReportTable]
-        public string? CustomerGroupId { get; set; }
+        [ReportTable] public string? CustomerGroupId { get; set; }
 
         [PayloadEvent]
         public Task<bool> ExecuteAsync(Context context)

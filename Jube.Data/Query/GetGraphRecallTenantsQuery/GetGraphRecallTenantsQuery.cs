@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,11 +22,11 @@ namespace Jube.Data.Query.GetGraphRecallTenantsQuery
     public class GetGraphRecallTenantsQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT DISTINCT r."TenantRegistryId"
-            FROM "GraphRegistry" r
-            WHERE r."Active" = 1 AND COALESCE(r."Deleted", 0) = 0 AND r."TenantRegistryId" IS NOT NULL
-            ORDER BY r."TenantRegistryId"
-            """;
+                                   SELECT DISTINCT r."TenantRegistryId"
+                                   FROM "GraphRegistry" r
+                                   WHERE r."Active" = 1 AND COALESCE(r."Deleted", 0) = 0 AND r."TenantRegistryId" IS NOT NULL
+                                   ORDER BY r."TenantRegistryId"
+                                   """;
 
         public Task<List<GetGraphRecallTenantsQueryDto>> ExecuteAsync(CancellationToken token = default)
         {

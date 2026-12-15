@@ -28,7 +28,9 @@ namespace Jube.AskJooby.Planning
             if (recorder is not null && runId is not null)
             {
                 await recorder.RecordTurnEventAsync(runId,
-                    (int)(result.Outcome == PlanApplyOutcome.Created ? PlanEventKind.PlanWritten : PlanEventKind.PlanUpdated),
+                    (int)(result.Outcome == PlanApplyOutcome.Created
+                        ? PlanEventKind.PlanWritten
+                        : PlanEventKind.PlanUpdated),
                     json, token).ConfigureAwait(false);
             }
 

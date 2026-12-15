@@ -111,7 +111,7 @@
     <data name="UploadQueueFull" xml:space="preserve">
     <value>Ya hay demasiadas cargas a la espera de ser leídas. Espere a que termine una y cargue de nuevo.</value>
     </data>
-  <data name="RowsNotCarried" xml:space="preserve">
+    <data name="RowsNotCarried" xml:space="preserve">
     <value>Las filas de este conjunto de datos no se incluyeron cuando se creó el paquete, por lo que este conjunto de datos no tiene filas y no se puede entrenar una instancia con él hasta que se cargue de nuevo el archivo.</value>
   </data>
 </root>

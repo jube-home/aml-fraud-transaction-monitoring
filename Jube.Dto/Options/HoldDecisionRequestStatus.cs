@@ -18,19 +18,14 @@ namespace Jube.Dto.Options
     [Description("Where a request to release or refuse outside a case stands.")]
     public enum HoldDecisionRequestStatus
     {
-        [Description("Awaiting approval")]
-        AwaitingApproval = 1,
+        [Description("Awaiting approval")] AwaitingApproval = 1,
 
-        [Description("Rejected")]
-        Rejected = 2,
+        [Description("Rejected")] Rejected = 2,
 
-        [Description("Approved, not applied")]
-        ApprovedNotApplied = 3,
+        [Description("Approved, not applied")] ApprovedNotApplied = 3,
 
-        [Description("Applied")]
-        Applied = 4,
+        [Description("Applied")] Applied = 4,
 
-        [Description("Overtaken")]
-        Overtaken = 5
+        [Description("Overtaken")] Overtaken = 5
     }
 }

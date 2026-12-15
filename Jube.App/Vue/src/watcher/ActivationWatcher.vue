@@ -12,23 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { directionFor } from '../i18n'
-import { cssColourHex } from '../composables/themeColour'
-import { fromLocalInput, toLocalInput } from '../composables/localDateTime'
-import { useFormat } from '../composables/useFormat'
-import { useUiStore } from '../stores/ui'
-import { impossibleKilometres, impossibleKmh } from './geo'
-import type { WatcherView } from './pageState'
-import { latestPerEntity, locatedOnly, ruleList, trailsOf, withinWindow } from './state'
-import type { Activation, MapMode, MapText } from './types'
-import { activationWatcherSource, type WatcherSource } from './source'
-import { useWatcher } from './useWatcher'
+import {computed, onBeforeUnmount, ref, useTemplateRef, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {directionFor} from '../i18n'
+import {cssColourHex} from '../composables/themeColour'
+import {fromLocalInput, toLocalInput} from '../composables/localDateTime'
+import {useFormat} from '../composables/useFormat'
+import {useUiStore} from '../stores/ui'
+import {impossibleKilometres, impossibleKmh} from './geo'
+import type {WatcherView} from './pageState'
+import {latestPerEntity, locatedOnly, ruleList, trailsOf, withinWindow} from './state'
+import type {Activation, MapMode, MapText} from './types'
+import {activationWatcherSource, type WatcherSource} from './source'
+import {useWatcher} from './useWatcher'
 import ActivationMap from './ActivationMap.vue'
-import type { MapRing } from './rings'
+import type {MapRing} from './rings'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
 import PanelCard from '../components/PanelCard.vue'
 import ServerChart from '../components/ServerChart.vue'
 
@@ -85,8 +85,8 @@ const props = withDefaults(
 
 const emit = defineEmits<{ select: [activation: Activation | null]; view: [view: WatcherView] }>()
 
-const { t, locale } = useI18n()
-const { dateTime } = useFormat()
+const {t, locale} = useI18n()
+const {dateTime} = useFormat()
 const ui = useUiStore()
 const map = useTemplateRef<{ fit: () => void; flyTo: (id: string) => void }>('map')
 
@@ -102,7 +102,7 @@ const followed = ref<string | null>(null)
 const mapFailed = ref(false)
 const replayFrom = ref(props.replayFrom || toLocalInput(new Date(Date.now() - 60_000)))
 const replayTo = ref(props.replayTo || toLocalInput(new Date()))
-const replayed = ref({ from: props.replayFrom, to: props.replayTo })
+const replayed = ref({from: props.replayFrom, to: props.replayTo})
 const now = ref(Date.now())
 
 watch(
@@ -217,7 +217,7 @@ watch(
     choose(found.id)
     window.setTimeout(() => map.value?.flyTo(found.id), 400)
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 function locate(event: GridActionEvent): void {
@@ -237,7 +237,7 @@ function release(): void {
 }
 
 function replay(): void {
-  replayed.value = { from: replayFrom.value, to: replayTo.value }
+  replayed.value = {from: replayFrom.value, to: replayTo.value}
   void watcher.replay(
     fromLocalInput(replayFrom.value),
     fromLocalInput(replayTo.value),
@@ -334,56 +334,56 @@ function summarise(row: object): Element {
 }
 
 const columns = computed<GridColumn[]>(() => [
-  { field: 'backColor', title: '', hiddenTitle: t('watcher.col.colour'), width: 44, draw: swatch },
-  { field: 'entity', title: t('watcher.col.entity'), minWidth: 140, draw: summarise },
+  {field: 'backColor', title: '', hiddenTitle: t('watcher.col.colour'), width: 44, draw: swatch},
+  {field: 'entity', title: t('watcher.col.entity'), minWidth: 140, draw: summarise},
   {
     field: 'locate',
     title: '',
     hiddenTitle: t('watcher.col.actions'),
     width: 90,
-    actions: () => [{ id: 'locate', label: t('watcher.locate') }],
+    actions: () => [{id: 'locate', label: t('watcher.locate')}],
   },
 ])
 
 const mapText = computed<MapText>(() => ({
   elevation: (value) =>
-    t('watcher.popup.elevation', { value }, { default: 'Response elevation {value}' }),
+    t('watcher.popup.elevation', {value}, {default: 'Response elevation {value}'}),
   travel: (kilometres, speed) =>
     speed < 0
       ? t(
-          'watcher.popup.travelInstant',
-          { kilometres },
-          { default: '{kilometres} km in an instant' },
-        )
+        'watcher.popup.travelInstant',
+        {kilometres},
+        {default: '{kilometres} km in an instant'},
+      )
       : t(
-          'watcher.popup.travel',
-          { kilometres, speed },
-          { default: '{kilometres} km at {speed} km/h' },
-        ),
-  impossible: t('watcher.popup.impossible', {}, { default: 'Impossible travel' }),
-  plausible: t('watcher.popup.plausible', {}, { default: 'Plausible travel' }),
+        'watcher.popup.travel',
+        {kilometres, speed},
+        {default: '{kilometres} km at {speed} km/h'},
+      ),
+  impossible: t('watcher.popup.impossible', {}, {default: 'Impossible travel'}),
+  plausible: t('watcher.popup.plausible', {}, {default: 'Plausible travel'}),
 }))
 
 const plotted = computed(() => points.value.length)
 const fades = computed(() => [
-  { value: 0, label: t('watcher.fade.off') },
-  { value: 1, label: t('watcher.fade.minute') },
-  { value: 5, label: t('watcher.fade.five') },
-  { value: 15, label: t('watcher.fade.fifteen') },
-  { value: 60, label: t('watcher.fade.hour') },
+  {value: 0, label: t('watcher.fade.off')},
+  {value: 1, label: t('watcher.fade.minute')},
+  {value: 5, label: t('watcher.fade.five')},
+  {value: 15, label: t('watcher.fade.fifteen')},
+  {value: 60, label: t('watcher.fade.hour')},
 ])
 const modes = computed(() => [
-  { value: 'latest' as MapMode, label: t('watcher.mode.latest') },
-  { value: 'all' as MapMode, label: t('watcher.mode.all') },
+  {value: 'latest' as MapMode, label: t('watcher.mode.latest')},
+  {value: 'all' as MapMode, label: t('watcher.mode.all')},
 ])
 const windows = computed(() => [
-  { value: 0, label: t('watcher.window.all') },
-  { value: 1, label: t('watcher.window.minute') },
-  { value: 5, label: t('watcher.window.five') },
-  { value: 15, label: t('watcher.window.fifteen') },
-  { value: 60, label: t('watcher.window.hour') },
+  {value: 0, label: t('watcher.window.all')},
+  {value: 1, label: t('watcher.window.minute')},
+  {value: 5, label: t('watcher.window.five')},
+  {value: 15, label: t('watcher.window.fifteen')},
+  {value: 60, label: t('watcher.window.hour')},
 ])
-defineExpose({ fit: () => map.value?.fit() })
+defineExpose({fit: () => map.value?.fit()})
 </script>
 
 <template>
@@ -593,7 +593,7 @@ defineExpose({ fit: () => map.value?.fit() })
             </span>
             <span class="flex items-center gap-1">
               <span class="status status-error" aria-hidden="true"></span
-              >{{ t('watcher.legend.impossible', { speed: travelLimitKmh }) }}
+              >{{ t('watcher.legend.impossible', {speed: travelLimitKmh}) }}
             </span>
             <span v-if="dimmed" key="dimmed" class="flex items-center gap-1">
               <span class="status opacity-40" aria-hidden="true"></span
@@ -608,19 +608,19 @@ defineExpose({ fit: () => map.value?.fit() })
           data-testid="watcher-counts"
         >
           <span class="font-mono tabular-nums">{{
-            t('watcher.counts', {
-              plotted,
-              unlocated,
-              pending: watcher.pendingCount.value,
-              received: watcher.received.value,
-            })
-          }}</span>
+              t('watcher.counts', {
+                plotted,
+                unlocated,
+                pending: watcher.pendingCount.value,
+                received: watcher.received.value,
+              })
+            }}</span>
           <span
             v-if="impossible.length > 0"
             key="impossible"
             class="badge badge-error badge-soft"
             data-testid="watcher-impossible"
-            >{{ t('watcher.impossibleCount', impossible.length) }}</span
+          >{{ t('watcher.impossibleCount', impossible.length) }}</span
           >
           <span
             v-if="followed"
@@ -628,7 +628,7 @@ defineExpose({ fit: () => map.value?.fit() })
             class="badge badge-sm"
             data-testid="watcher-followed"
           >
-            {{ t('watcher.following', { entity: followed }) }}
+            {{ t('watcher.following', {entity: followed}) }}
             <button
               type="button"
               class="btn btn-ghost btn-xs"
@@ -650,11 +650,11 @@ defineExpose({ fit: () => map.value?.fit() })
           <span class="font-semibold">{{ selected.entity }}</span>
           <span>{{ selected.ruleSummary || '-' }}</span>
           <span class="font-mono tabular-nums"
-            >{{ t('watcher.col.elevation') }} {{ selected.responseElevation }}</span
+          >{{ t('watcher.col.elevation') }} {{ selected.responseElevation }}</span
           >
           <span v-if="selected.responseElevationName" data-testid="watcher-selected-range">{{
-            selected.responseElevationName
-          }}</span>
+              selected.responseElevationName
+            }}</span>
           <span class="font-mono tabular-nums">{{ dateTime(new Date(selected.createdAt)) }}</span>
           <div class="ms-auto flex gap-2">
             <button type="button" class="btn btn-sm" data-testid="watcher-follow" @click="follow">

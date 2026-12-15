@@ -21,5 +21,8 @@ namespace Jube.Data.Query.GetProcessBacktestScopesQuery.Models
     using System;
 
     public sealed record ProcessBacktestScopeRow(
-        Guid WorkflowGuid, string WorkflowName, Guid StatusGuid, string StatusName);
+        Guid WorkflowGuid,
+        string WorkflowName,
+        Guid StatusGuid,
+        string StatusName);
 }

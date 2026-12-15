@@ -17,95 +17,150 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the value as a multiple of the previous value is between the bounds, both included. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchGrowthFactorFromInRange([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+            [Description(
+                "True when: the value as a multiple of the previous value is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchGrowthFactorFromInRange(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleGrowthFactorFromInRange(flow.Value, previous, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleGrowthFactorFromInRange(flow.Value, previous, lowerBound, upperBound));
             }
 
-            [Description("True when: the value as a multiple of the previous value is between the bounds, both included. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectGrowthFactorFromInRange([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+            [Description(
+                "True when: the value as a multiple of the previous value is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectGrowthFactorFromInRange(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleGrowthFactorFromInRange(flow.Value, previous, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleGrowthFactorFromInRange(flow.Value, previous, lowerBound, upperBound));
             }
 
-            [Description("True when: the value as a multiple of the previous value is between the bounds, both included. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakGrowthFactorFromInRange([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+            [Description(
+                "True when: the value as a multiple of the previous value is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakGrowthFactorFromInRange(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleGrowthFactorFromInRange(flow.Value, previous, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleGrowthFactorFromInRange(flow.Value, previous, lowerBound, upperBound));
             }
 
-            [Description("True when: the value as a multiple of the previous value is between the bounds, both included. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireGrowthFactorFromInRange([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+            [Description(
+                "True when: the value as a multiple of the previous value is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireGrowthFactorFromInRange(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleGrowthFactorFromInRange(flow.Value, previous, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleGrowthFactorFromInRange(flow.Value, previous, lowerBound, upperBound));
             }
 
-            [Description("True when: the value as a multiple of the previous value is between the bounds, both included. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureGrowthFactorFromInRange([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+            [Description(
+                "True when: the value as a multiple of the previous value is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureGrowthFactorFromInRange(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleGrowthFactorFromInRange(flow.Value, previous, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleGrowthFactorFromInRange(flow.Value, previous, lowerBound, upperBound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value as a multiple of the previous value is between the bounds, both included. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchGrowthFactorFromInRange([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a multiple of the previous value is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchGrowthFactorFromInRange(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().MatchGrowthFactorFromInRange(previous, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value as a multiple of the previous value is between the bounds, both included. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectGrowthFactorFromInRange([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a multiple of the previous value is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectGrowthFactorFromInRange(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RejectGrowthFactorFromInRange(previous, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value as a multiple of the previous value is between the bounds, both included. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakGrowthFactorFromInRange([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a multiple of the previous value is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakGrowthFactorFromInRange(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().BreakGrowthFactorFromInRange(previous, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value as a multiple of the previous value is between the bounds, both included. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireGrowthFactorFromInRange([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a multiple of the previous value is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireGrowthFactorFromInRange(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RequireGrowthFactorFromInRange(previous, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value as a multiple of the previous value is between the bounds, both included. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureGrowthFactorFromInRange([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a multiple of the previous value is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureGrowthFactorFromInRange(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().EnsureGrowthFactorFromInRange(previous, lowerBound, upperBound);
             }

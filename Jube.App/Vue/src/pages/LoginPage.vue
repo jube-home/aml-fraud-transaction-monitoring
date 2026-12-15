@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useI18n } from 'vue-i18n'
-import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { safeReturnAddress } from '../auth/returnAddress'
-import { legalNotice } from '../layout/legalNotice'
+import {computed, watch} from 'vue'
+import {useRoute, useRouter} from 'vue-router'
+import {useI18n} from 'vue-i18n'
+import {useQuery, useQueryClient} from '@tanstack/vue-query'
+import {safeReturnAddress} from '../auth/returnAddress'
+import {legalNotice} from '../layout/legalNotice'
 import SignInWizard from '../auth/SignInWizard.vue'
 import ApiAlert from '../components/ApiAlert.vue'
-import { platformHoldApi, platformHoldStatusKey } from '../platformHold/platformHoldApi'
-import { notePlatformHold } from '../platformHold/platformHoldState'
+import {platformHoldApi, platformHoldStatusKey} from '../platformHold/platformHoldApi'
+import {notePlatformHold} from '../platformHold/platformHoldState'
 import ThemeSwitcher from '../components/ThemeSwitcher.vue'
 import LocaleSwitcher from '../components/LocaleSwitcher.vue'
 
-const { t } = useI18n()
+const {t} = useI18n()
 const route = useRoute()
 const router = useRouter()
 const client = useQueryClient()
@@ -45,7 +45,7 @@ watch(
   (held) => {
     if (held !== undefined) notePlatformHold(held)
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 function onSignedIn(): void {
@@ -63,8 +63,8 @@ function onSignedIn(): void {
       {{ t('app.skipToContent') }}
     </a>
     <header class="flex flex-wrap items-center justify-end gap-4 px-4 py-3">
-      <ThemeSwitcher />
-      <LocaleSwitcher />
+      <ThemeSwitcher/>
+      <LocaleSwitcher/>
     </header>
     <main id="main" class="flex flex-1 flex-col items-center justify-center gap-8 px-4 pb-16">
       <span
@@ -85,7 +85,7 @@ function onSignedIn(): void {
         class="card w-full max-w-md border border-base-300 border-t-2 border-t-accent bg-base-100"
       >
         <div class="card-body">
-          <SignInWizard :return-address="returnAddress" @signed-in="onSignedIn" />
+          <SignInWizard :return-address="returnAddress" @signed-in="onSignedIn"/>
         </div>
       </div>
       <p

@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: both present and different. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: both present and different. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchNotEqual([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().MatchNotEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: both present and different. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: both present and different. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectNotEqual([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().RejectNotEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: both present and different. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: both present and different. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakNotEqual([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().BreakNotEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: both present and different. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: both present and different. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireNotEqual([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().RequireNotEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: both present and different. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: both present and different. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureNotEqual([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().EnsureNotEqual(other);

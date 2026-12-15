@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Periodic samples of a local cache's least recently used accounting: what was requested, added, removed, evicted and updated, in both bytes and count.")]
+    [TableComment(
+        "Periodic samples of a local cache's least recently used accounting: what was requested, added, removed, evicted and updated, in both bytes and count.")]
     [PrimaryKeyConstraint("PK_LocalCacheInstanceLru")]
-    [ForeignKeyConstraint("FK_LocalCacheInstanceLru_LocalCacheInstanceId_LocalCacheInstanc", ["LocalCacheInstanceId"], "LocalCacheInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_LocalCacheInstanceLru_LocalCacheInstanceId_LocalCacheInstanc", ["LocalCacheInstanceId"],
+        "LocalCacheInstance", ["Id"])]
     [TableIndex("IX_LocalCacheInstanceLru_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_LocalCacheInstanceLru_LocalCacheInstanceId", ["LocalCacheInstanceId"])]
     public class LocalCacheInstanceLru

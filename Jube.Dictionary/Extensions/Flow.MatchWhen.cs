@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Decides matched when the condition, any Boolean expression, is true; otherwise continues.")]
         public static Flow<T> MatchWhen<T>(this Flow<T> flow,
-            [Description("Any Boolean expression; the step fires when it is true.")] bool condition)
+            [Description("Any Boolean expression; the step fires when it is true.")]
+            bool condition)
         {
             return flow.Apply(FlowKind.Match, condition);
         }

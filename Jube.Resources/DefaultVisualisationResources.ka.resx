@@ -69,7 +69,8 @@
     <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Name" xml:space="preserve">
         <value>ალერტები, საქმეები და ცრუ დადებითი მაჩვენებელი თვეების მიხედვით</value>
     </data>
-    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description" xml:space="preserve">
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description"
+          xml:space="preserve">
         <value>გამოწვეული ალერტები, გახსნილი საქმეები და დახურული საქმეების წილი, რომლებიც ცრუ დადებითი აღმოჩნდა, თვეების მიხედვით.</value>
     </data>
     <data name="Executive.BoardComplianceOverview.BacklogByMonth.Name" xml:space="preserve">
@@ -186,34 +187,41 @@
     <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Description" xml:space="preserve">
         <value>აღმოჩენის ძირითადი მაჩვენებლები პერიოდისთვის, თითოეული წითელი, ყვითელი ან მწვანე შეფასებით.</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name"
+          xml:space="preserve">
         <value>ამოქმედების მაჩვენებელი დადასტურების მაჩვენებელთან შედარებით წესების მიხედვით</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description"
+          xml:space="preserve">
         <value>თითოეული წესისთვის: რამდენად ხშირად მუშაობს იგი იმასთან შედარებით, რამდენად ხშირად დასტურდება მისი ალერტები.</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Name" xml:space="preserve">
         <value>ალერტების მოცულობა წესისა და თვის მიხედვით</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description"
+          xml:space="preserve">
         <value>ალერტები, რომლებიც თითოეულმა წესმა გამოიწვია ყოველ თვეში.</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name"
+          xml:space="preserve">
         <value>დადასტურებული თანხა ტიპოლოგიისა და თვის მიხედვით</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description"
+          xml:space="preserve">
         <value>დადასტურებული საქმეების თანხა ტიპოლოგიის მიხედვით, თვეების განაწილებით.</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Name" xml:space="preserve">
         <value>ალერტების რეაგირების ამაღლება</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description"
+          xml:space="preserve">
         <value>რეაგირების ამაღლების განაწილება ალერტებზე ჰისტოგრამის სახით.</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
         <value>ჩრდილოვანი წესები მოქმედ წესებთან შედარებით</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description"
+          xml:space="preserve">
         <value>რამდენად ემთხვევა ჩრდილოვანი წესები მოქმედ წესებს და რას დაამატებდნენ.</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Name" xml:space="preserve">
@@ -222,10 +230,12 @@
     <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Description" xml:space="preserve">
         <value>თითოეული წესი თავისი ალერტებით, საქმეებითა და დადასტურებებით და დასკვნით, სჭირდება თუ არა გადახედვა.</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name"
+          xml:space="preserve">
         <value>ცრუ დადებითი მაჩვენებელი წესების მიხედვით 30, 90 და 365 დღეზე</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description"
+          xml:space="preserve">
         <value>თითოეული წესის ცრუ დადებითი მაჩვენებელი სამ ფანჯარაში, რათა ჩანდეს, უმჯობესდება თუ არა.</value>
     </data>
     <data name="Executive.RuleAndModelGovernance.Name" xml:space="preserve">
@@ -597,7 +607,8 @@
     <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Name" xml:space="preserve">
         <value>თითოეული წესის იმ ალერტების წილი, რომლებიც სხვა წესმაც დააფიქსირა</value>
     </data>
-    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description" xml:space="preserve">
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description"
+          xml:space="preserve">
         <value>თითოეული წესისთვის: მისი ალერტების წილი, რომელიც სხვა წესმაც გამოიწვია.</value>
     </data>
     <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Name" xml:space="preserve">

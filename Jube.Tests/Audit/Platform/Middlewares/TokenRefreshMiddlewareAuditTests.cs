@@ -112,13 +112,15 @@ namespace Jube.Test.Audit.Platform.Middlewares
             var setCookie = context.Response.Headers.SetCookie.ToString();
             setCookie.Should().StartWith("authentication-jwt=");
 
-            var token = new JwtSecurityTokenHandler().ReadJwtToken(setCookie.Split(';')[0]["authentication-jwt=".Length..]);
+            var token = new JwtSecurityTokenHandler().ReadJwtToken(
+                setCookie.Split(';')[0]["authentication-jwt=".Length..]);
 
             token.Claims.First(c => c.Type == "jube_iat_ms").Value.Should()
                 .Be(new DateTimeOffset(sessionStart).ToUnixTimeMilliseconds().ToString());
             token.ValidTo.Should().BeAfter(before.AddMinutes(14)).And.BeBefore(before.AddMinutes(16));
 
-            DateTime.Parse(context.Response.Headers["X-Session-Expiry"].ToString(), System.Globalization.CultureInfo.InvariantCulture,
+            DateTime.Parse(context.Response.Headers["X-Session-Expiry"].ToString(),
+                System.Globalization.CultureInfo.InvariantCulture,
                 System.Globalization.DateTimeStyles.RoundtripKind).Should().BeCloseTo(token.ValidTo,
                 TimeSpan.FromSeconds(2));
         }
@@ -143,7 +145,8 @@ namespace Jube.Test.Audit.Platform.Middlewares
             await RunAsync(context);
 
             var setCookie = context.Response.Headers.SetCookie.ToString();
-            var token = new JwtSecurityTokenHandler().ReadJwtToken(setCookie.Split(';')[0]["authentication-jwt=".Length..]);
+            var token = new JwtSecurityTokenHandler().ReadJwtToken(
+                setCookie.Split(';')[0]["authentication-jwt=".Length..]);
 
             token.ValidTo.Should().BeCloseTo(sessionStart.AddMinutes(720), TimeSpan.FromSeconds(2));
         }

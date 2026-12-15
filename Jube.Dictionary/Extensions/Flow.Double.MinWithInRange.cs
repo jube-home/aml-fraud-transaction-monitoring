@@ -17,94 +17,139 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the smallest of the value and the others is between the bounds, both included. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchMinWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the smallest of the value and the others is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchMinWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleMinWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleMinWithInRange(flow.Value, lowerBound, upperBound, others));
             }
 
-            [Description("True when: the smallest of the value and the others is between the bounds, both included. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectMinWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the smallest of the value and the others is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectMinWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleMinWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleMinWithInRange(flow.Value, lowerBound, upperBound, others));
             }
 
-            [Description("True when: the smallest of the value and the others is between the bounds, both included. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakMinWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the smallest of the value and the others is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakMinWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleMinWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleMinWithInRange(flow.Value, lowerBound, upperBound, others));
             }
 
-            [Description("True when: the smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireMinWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireMinWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleMinWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleMinWithInRange(flow.Value, lowerBound, upperBound, others));
             }
 
-            [Description("True when: the smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureMinWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureMinWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleMinWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleMinWithInRange(flow.Value, lowerBound, upperBound, others));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the smallest of the value and the others is between the bounds, both included. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchMinWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the smallest of the value and the others is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchMinWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().MatchMinWithInRange(lowerBound, upperBound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the smallest of the value and the others is between the bounds, both included. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectMinWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the smallest of the value and the others is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectMinWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().RejectMinWithInRange(lowerBound, upperBound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the smallest of the value and the others is between the bounds, both included. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakMinWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the smallest of the value and the others is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakMinWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().BreakMinWithInRange(lowerBound, upperBound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireMinWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireMinWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().RequireMinWithInRange(lowerBound, upperBound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureMinWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the smallest of the value and the others is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureMinWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().EnsureMinWithInRange(lowerBound, upperBound, others);

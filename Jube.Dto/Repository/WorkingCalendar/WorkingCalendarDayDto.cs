@@ -32,7 +32,8 @@ namespace Jube.Dto.Repository.WorkingCalendar
         [Key(1)]
         public string Start { get; set; } = string.Empty;
 
-        [Description("When the working period ends, as local time HH:mm in the calendar's time zone, such as 17:00. 24:00 is the end of the day.")]
+        [Description(
+            "When the working period ends, as local time HH:mm in the calendar's time zone, such as 17:00. 24:00 is the end of the day.")]
         [Key(2)]
         public string End { get; set; } = string.Empty;
     }

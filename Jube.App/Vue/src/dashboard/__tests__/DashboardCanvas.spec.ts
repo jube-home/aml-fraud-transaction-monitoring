@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import { ApiError } from '../../api/useApi'
-import type { TileDefinition, VisualisationRegistry } from '../types'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import {ApiError} from '../../api/useApi'
+import type {TileDefinition, VisualisationRegistry} from '../types'
 
 const saveLayout = vi.hoisted(() => vi.fn())
 const deleteTile = vi.hoisted(() => vi.fn())
@@ -48,17 +48,17 @@ const registry: VisualisationRegistry = {
 }
 
 function tile(id: number, patch: Partial<TileDefinition> = {}): TileDefinition {
-  return { id, name: `T${id}`, columnSpan: 4, rowSpan: 2, priority: id, version: 3, ...patch }
+  return {id, name: `T${id}`, columnSpan: 4, rowSpan: 2, priority: id, version: 3, ...patch}
 }
 
-const tiles = [tile(1), tile(2), tile(3, { locked: true })]
+const tiles = [tile(1), tile(2), tile(3, {locked: true})]
 
-const props = { registry, tiles, parameters: [], generation: 0 }
+const props = {registry, tiles, parameters: [], generation: 0}
 
 async function press(testId: string, key: string, init: KeyboardEventInit = {}): Promise<void> {
   const element = harness!.byTestId(testId)!
 
-  element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init }))
+  element.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, ...init}))
   await harness!.settle()
 }
 
@@ -108,25 +108,25 @@ describe('DashboardCanvas', () => {
     expect((harness.byTestId('dashboard-canvas-save') as HTMLButtonElement).disabled).toBe(false)
     expect(harness.byTestId('dashboard-canvas-announce')?.textContent).toContain('row 2')
 
-    await press('canvas-tile-1', 'ArrowRight', { shiftKey: true })
+    await press('canvas-tile-1', 'ArrowRight', {shiftKey: true})
 
     expect(harness.byTestId('canvas-tile-1')!.style.gridColumn).toBe('1 / span 5')
     expect(harness.byTestId('dashboard-canvas-announce')?.textContent).toContain('5 columns')
   })
 
   it('asks for the card again at the new size once a tile is resized', async () => {
-    card.mockResolvedValue({ stateId: 1 })
+    card.mockResolvedValue({stateId: 1})
 
     harness = await mountWith(DashboardCanvas, props)
 
     const before = card.mock.calls.filter((call) => call[0] === 1).length
 
-    await press('canvas-tile-1', 'ArrowRight', { shiftKey: true })
+    await press('canvas-tile-1', 'ArrowRight', {shiftKey: true})
 
     const after = card.mock.calls.filter((call) => call[0] === 1)
 
     expect(after.length).toBe(before + 1)
-    expect(after.at(-1)![2]).toEqual({ width: 600, height: 160 })
+    expect(after.at(-1)![2]).toEqual({width: 600, height: 160})
   })
 
   it('discards changes back to the saved arrangement', async () => {
@@ -144,8 +144,8 @@ describe('DashboardCanvas', () => {
     saveLayout.mockResolvedValue({
       visualisationRegistryId: 9,
       tiles: [
-        { id: 1, version: 4 },
-        { id: 2, version: 4 },
+        {id: 1, version: 4},
+        {id: 2, version: 4},
       ],
     })
 
@@ -161,14 +161,14 @@ describe('DashboardCanvas', () => {
 
     expect(sent.visualisationRegistryId).toBe(9)
     expect(sent.tiles.map((t: { id: number }) => t.id)).toEqual([1, 2])
-    expect(sent.tiles[0]).toMatchObject({ id: 1, version: 3, columnStart: 1, rowStart: 2 })
-    expect(sent.tiles[1]).toMatchObject({ id: 2, version: 3, columnStart: 5, rowStart: 1 })
+    expect(sent.tiles[0]).toMatchObject({id: 1, version: 3, columnStart: 1, rowStart: 2})
+    expect(sent.tiles[1]).toMatchObject({id: 2, version: 3, columnStart: 5, rowStart: 1})
     expect(harness.byTestId('dashboard-canvas-saved')).not.toBeNull()
     expect((harness.byTestId('dashboard-canvas-save') as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('offers to reload when someone else changed the dashboard', async () => {
-    saveLayout.mockRejectedValue(new ApiError(409, { code: 'VersionConflict' }))
+    saveLayout.mockRejectedValue(new ApiError(409, {code: 'VersionConflict'}))
 
     harness = await mountWith(DashboardCanvas, props)
 
@@ -255,7 +255,7 @@ describe('DashboardCanvas', () => {
     await harness.settle()
 
     expect(createTile).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 0, visualisationRegistryId: 9, columnStart: 0, rowStart: 0 }),
+      expect.objectContaining({id: 0, visualisationRegistryId: 9, columnStart: 0, rowStart: 0}),
     )
     expect(createTile).toHaveBeenCalledTimes(1)
     expect(harness.byTestId('canvas-tile-40')).not.toBeNull()
@@ -263,7 +263,7 @@ describe('DashboardCanvas', () => {
   })
 
   it('duplicates a tile with no server owned fields', async () => {
-    readTile.mockResolvedValue({ id: 1, guid: 'g1', version: 3, name: 'T1', command: 'select 1' })
+    readTile.mockResolvedValue({id: 1, guid: 'g1', version: 3, name: 'T1', command: 'select 1'})
     createTile.mockResolvedValue({
       id: 41,
       guid: 'g41',
@@ -280,7 +280,7 @@ describe('DashboardCanvas', () => {
 
     const body = createTile.mock.calls[0]![0] as Record<string, unknown>
 
-    expect(body).toMatchObject({ id: 0, command: 'select 1', name: 'T1 (copy)' })
+    expect(body).toMatchObject({id: 0, command: 'select 1', name: 'T1 (copy)'})
     expect(body).not.toHaveProperty('guid')
     expect(harness.byTestId('canvas-tile-41')).not.toBeNull()
   })
@@ -302,7 +302,7 @@ describe('DashboardCanvas', () => {
     expect(harness.byTestId('dashboard-canvas-undo')!.hasAttribute('disabled')).toBe(true)
 
     await press('canvas-tile-1', 'ArrowDown')
-    await press('canvas-tile-1', 'ArrowRight', { shiftKey: true })
+    await press('canvas-tile-1', 'ArrowRight', {shiftKey: true})
 
     harness.byTestId('dashboard-canvas-undo')!.click()
     await harness.settle()
@@ -324,7 +324,7 @@ describe('DashboardCanvas', () => {
     harness = await mountWith(DashboardCanvas, props)
 
     await press('canvas-tile-1', 'ArrowDown')
-    await press('canvas-tile-1', 'z', { ctrlKey: true })
+    await press('canvas-tile-1', 'z', {ctrlKey: true})
     expect(harness.byTestId('canvas-tile-1')!.style.gridRow).toBe('1 / span 2')
 
     await press('canvas-tile-1', 'ArrowRight')

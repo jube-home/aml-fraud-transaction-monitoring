@@ -20,13 +20,17 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("An Advanced Analytics configuration attached to one entity analysis model: the unit a trained model and its training runs hang from, named and switched on or off independently of the model itself.")]
+    [TableComment(
+        "An Advanced Analytics configuration attached to one entity analysis model: the unit a trained model and its training runs hang from, named and switched on or off independently of the model itself.")]
     [PrimaryKeyConstraint("PK_AskJoobyAnalyticsInstance")]
     [UniqueConstraint("UQ_AskJoobyAnalyticsInstance_Guid", ["Guid"])]
-    [ForeignKeyConstraint("FK_AskJoobyAnalyticsInstance_EntityAnalysisModel", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
-    [ForeignKeyConstraint("FK_AskJoobyAnalyticsInstance_TenantRegistry", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyAnalyticsInstance_EntityAnalysisModel", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyAnalyticsInstance_TenantRegistry", ["TenantRegistryId"], "TenantRegistry",
+        ["Id"])]
     [TableIndex("IX_AskJoobyAnalyticsInstance_Tenant_Model", ["TenantRegistryId", "EntityAnalysisModelId"])]
-    [TableIndex("UX_AskJoobyAnalyticsInstance_Tenant_Name", ["TenantRegistryId", "(lower(\"Name\"))"], Unique = true, Predicate = "\"Deleted\" = 0")]
+    [TableIndex("UX_AskJoobyAnalyticsInstance_Tenant_Name", ["TenantRegistryId", "(lower(\"Name\"))"], Unique = true,
+        Predicate = "\"Deleted\" = 0")]
     public class AskJoobyAnalyticsInstance
     {
         [Column(Order = 1)]
@@ -66,7 +70,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(5)]
         public byte Active { get; set; }
 
@@ -74,7 +79,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
+        [ColumnComment(
+            "Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
         [Key(6)]
         public byte ResponsePayload { get; set; }
 
@@ -82,7 +88,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
+        [ColumnComment(
+            "Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
         [Key(7)]
         public byte ReportTable { get; set; }
 
@@ -115,7 +122,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(12)]
         public byte Deleted { get; set; }
 
@@ -134,14 +142,16 @@ namespace Jube.Data.Poco
         [Column(Order = 16)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Ask Jooby Analytics Instance is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Ask Jooby Analytics Instance is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(15)]
         public string Description { get; set; }
 
         [Column(Order = 17)]
         [ColumnType("double precision")]
         [Nullable]
-        [ColumnComment("The score at or above which this instance's score counts as a breach in monitoring and in ThresholdBreach. Null means 0.5. A change is a new version and applies once approved. Applies to every trained model of the instance.")]
+        [ColumnComment(
+            "The score at or above which this instance's score counts as a breach in monitoring and in ThresholdBreach. Null means 0.5. A change is a new version and applies once approved. Applies to every trained model of the instance.")]
         [Key(16)]
         public double? MonitoringThreshold { get; set; }
     }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.ComponentModel;
 using Jube.Dto.Forms;
 using Jube.Dto.Options;
@@ -45,19 +44,23 @@ namespace Jube.Dto.Repository.AskJoobyModelProfile
         [Key(1)]
         public Guid Guid { get; set; }
 
-        [Description("Name of the model profile, unique across the installation without regard to case. Up to 200 characters.")]
+        [Description(
+            "Name of the model profile, unique across the installation without regard to case. Up to 200 characters.")]
         [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Qwen 14B on a 16 GB card")]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(2)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this candidate model and endpoint are for. Returned to Ask Jooby tools. Up to 2000 characters.")]
+        [Description(
+            "Optional free-text description of what this candidate model and endpoint are for. Returned to Ask Jooby tools. Up to 2000 characters.")]
         [FormField(Group = "Identity", Order = 20, Widget = "textarea")]
         [Key(3)]
         public string? Description { get; set; }
 
-        [Description("Base address of the OpenAI compatible endpoint, ending at the version segment, for example https://openrouter.ai/api/v1 or http://127.0.0.1:11434/v1. It must be an absolute http or https address with no embedded credentials and no query, and must not end in a route such as /chat/completions. Up to 500 characters.")]
-        [FormField(Group = "Endpoint", Order = 10, Placeholder = "https://host/v1", Help = "Ends at the version segment. The route is added by the client.")]
+        [Description(
+            "Base address of the OpenAI compatible endpoint, ending at the version segment, for example https://openrouter.ai/api/v1 or http://127.0.0.1:11434/v1. It must be an absolute http or https address with no embedded credentials and no query, and must not end in a route such as /chat/completions. Up to 500 characters.")]
+        [FormField(Group = "Endpoint", Order = 10, Placeholder = "https://host/v1",
+            Help = "Ends at the version segment. The route is added by the client.")]
         [Key(4)]
         public string? Endpoint { get; set; }
 
@@ -67,20 +70,25 @@ namespace Jube.Dto.Repository.AskJoobyModelProfile
         [Key(5)]
         public string? Model { get; set; }
 
-        [Description("True when a key is stored for this profile. Server-assigned. The key itself is never returned and is set through its own operation.")]
+        [Description(
+            "True when a key is stored for this profile. Server-assigned. The key itself is never returned and is set through its own operation.")]
         [FormField(Group = "Endpoint", Order = 30, ReadOnly = true, Widget = "switch")]
         [ListColumn(Order = 60, Title = "Key set")]
         [Key(6)]
         public bool ApiKeySet { get; set; }
 
-        [Description("True when prompts sent to the endpoint leave the organisation. Drives the wording of the confirmation shown before a run.")]
-        [FormField(Group = "Endpoint", Order = 40, Widget = "switch", Help = "Switch off only for a server inside the organisation.")]
+        [Description(
+            "True when prompts sent to the endpoint leave the organisation. Drives the wording of the confirmation shown before a run.")]
+        [FormField(Group = "Endpoint", Order = 40, Widget = "switch",
+            Help = "Switch off only for a server inside the organisation.")]
         [NewDefault(true)]
         [Key(7)]
         public bool ThirdParty { get; set; }
 
-        [Description("How reasoning is switched on and off in a request to this endpoint: 1 DeepSeek, 2 None, 3 ReasoningEffort, 4 OpenRouterReasoning, 5 EnableThinkingFlag, 6 ChatTemplateKwargs.")]
-        [FormField(Group = "Reasoning", Order = 10, Widget = "select", Help = "The compatibility check names the dialect that works when the one chosen is refused.")]
+        [Description(
+            "How reasoning is switched on and off in a request to this endpoint: 1 DeepSeek, 2 None, 3 ReasoningEffort, 4 OpenRouterReasoning, 5 EnableThinkingFlag, 6 ChatTemplateKwargs.")]
+        [FormField(Group = "Reasoning", Order = 10, Widget = "select",
+            Help = "The compatibility check names the dialect that works when the one chosen is refused.")]
         [Options(typeof(AskJoobyModelThinkingDialect))]
         [NewDefault(1)]
         [ListColumn(Order = 70, Title = "Dialect")]
@@ -93,7 +101,8 @@ namespace Jube.Dto.Repository.AskJoobyModelProfile
         [Key(9)]
         public bool EnableThinking { get; set; }
 
-        [Description("How much reasoning is asked for when thinking is on, from 0 to 3. For most endpoints 0 is low, 1 is medium, 2 is high and 3 is high; for DeepSeek 0 is low, 1 is high, 2 is xhigh and 3 is max.")]
+        [Description(
+            "How much reasoning is asked for when thinking is on, from 0 to 3. For most endpoints 0 is low, 1 is medium, 2 is high and 3 is high; for DeepSeek 0 is low, 1 is high, 2 is xhigh and 3 is max.")]
         [FormField(Group = "Reasoning", Order = 30)]
         [NewDefault(1)]
         [Key(10)]
@@ -104,17 +113,21 @@ namespace Jube.Dto.Repository.AskJoobyModelProfile
         [Key(11)]
         public double? Temperature { get; set; }
 
-        [Description("The most tokens the model may write in one reply, from 256 to 200000. Empty uses the platform setting.")]
+        [Description(
+            "The most tokens the model may write in one reply, from 256 to 200000. Empty uses the platform setting.")]
         [FormField(Group = "Capacity", Order = 10)]
         [Key(12)]
         public int? MaxOutputTokens { get; set; }
 
-        [Description("The context window the model server is configured for, in tokens (num_ctx or ctx-size on a local server). The compatibility check measures the platform prompt against it.")]
-        [FormField(Group = "Capacity", Order = 20, Help = "What the server was started with, not the model card maximum.")]
+        [Description(
+            "The context window the model server is configured for, in tokens (num_ctx or ctx-size on a local server). The compatibility check measures the platform prompt against it.")]
+        [FormField(Group = "Capacity", Order = 20,
+            Help = "What the server was started with, not the model card maximum.")]
         [Key(13)]
         public int? ContextWindowTokens { get; set; }
 
-        [Description("The memory the model needs when run locally: 1 CPU only, 2 8 GB, 3 16 GB, 4 24 GB, 5 larger, 6 hosted.")]
+        [Description(
+            "The memory the model needs when run locally: 1 CPU only, 2 8 GB, 3 16 GB, 4 24 GB, 5 larger, 6 hosted.")]
         [FormField(Group = "Capacity", Order = 30, Widget = "select")]
         [Options(typeof(AskJoobyModelMemoryTier))]
         [NewDefault(6)]
@@ -127,12 +140,14 @@ namespace Jube.Dto.Repository.AskJoobyModelProfile
         [Key(15)]
         public double? ParameterBillions { get; set; }
 
-        [Description("Price of one million input tokens, in the currency of the reader. Empty when the model is not charged for.")]
+        [Description(
+            "Price of one million input tokens, in the currency of the reader. Empty when the model is not charged for.")]
         [FormField(Group = "Pricing", Order = 10)]
         [Key(16)]
         public double? InputPricePerMillion { get; set; }
 
-        [Description("Price of one million output tokens, in the currency of the reader. Empty when the model is not charged for.")]
+        [Description(
+            "Price of one million output tokens, in the currency of the reader. Empty when the model is not charged for.")]
         [FormField(Group = "Pricing", Order = 20)]
         [Key(17)]
         public double? OutputPricePerMillion { get; set; }
@@ -181,7 +196,8 @@ namespace Jube.Dto.Repository.AskJoobyModelProfile
         [Key(24)]
         public string? UpdatedUser { get; set; }
 
-        [Description("True when only the first model call of a run, the one that writes the plan, is asked to reason, at the effort above. It has no effect when reasoning is on for every call.")]
+        [Description(
+            "True when only the first model call of a run, the one that writes the plan, is asked to reason, at the effort above. It has no effect when reasoning is on for every call.")]
         [FormField(Group = "Reasoning", Order = 25, Widget = "switch")]
         [NewDefault(false)]
         [ListColumn(Hidden = true)]

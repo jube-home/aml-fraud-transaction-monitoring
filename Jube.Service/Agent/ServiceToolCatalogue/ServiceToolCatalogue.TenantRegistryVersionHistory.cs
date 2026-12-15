@@ -24,7 +24,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "TenantRegistryListVersions", OperationKind.Read, true, false,
                     "Lists the saved versions of one Tenant, newest first and capped at the newest 200.",
-                    TenantRegistryVersionHistoryService.RequiredPermissions, TenantRegistryVersionHistoryService.RequiresLandlord));
+                    TenantRegistryVersionHistoryService.RequiredPermissions,
+                    TenantRegistryVersionHistoryService.RequiresLandlord));
         }
     }
 }

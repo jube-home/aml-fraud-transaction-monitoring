@@ -20,13 +20,17 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The append only history of every change made to an Ask Jooby setting: one row per set, reset and revert, with who made it, when, and the optional note they gave. A revert writes a new row that points at the version it restored, so the history shows both the change and the reason for undoing it. The (tenant, key, version) triple is unique, which is what stops two administrators saving over each other silently.")]
+    [TableComment(
+        "The append only history of every change made to an Ask Jooby setting: one row per set, reset and revert, with who made it, when, and the optional note they gave. A revert writes a new row that points at the version it restored, so the history shows both the change and the reason for undoing it. The (tenant, key, version) triple is unique, which is what stops two administrators saving over each other silently.")]
     [PrimaryKeyConstraint("PK_AskJoobySettingVersion")]
-    [ForeignKeyConstraint("FK_AskJoobySettingVersion_AskJoobySettingId_AskJoobySetting_Id", ["AskJoobySettingId"], "AskJoobySetting", ["Id"])]
-    [ForeignKeyConstraint("FK_AskJoobySettingVersion_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobySettingVersion_AskJoobySettingId_AskJoobySetting_Id", ["AskJoobySettingId"],
+        "AskJoobySetting", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobySettingVersion_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
     [TableIndex("IX_AskJoobySettingVersion_AskJoobySettingId_Version", ["AskJoobySettingId", "Version DESC"])]
     [TableIndex("IX_AskJoobySettingVersion_TenantRegistryId", ["TenantRegistryId"])]
-    [TableIndex("UX_AskJoobySettingVersion_Tenant_Key_Version", ["(COALESCE(\"TenantRegistryId\", 0))", "Key", "Version"], Unique = true, Predicate = "\"Deleted\" = 0")]
+    [TableIndex("UX_AskJoobySettingVersion_Tenant_Key_Version",
+        ["(COALESCE(\"TenantRegistryId\", 0))", "Key", "Version"], Unique = true, Predicate = "\"Deleted\" = 0")]
     public class AskJoobySettingVersion
     {
         [Column(Order = 1)]
@@ -41,7 +45,8 @@ namespace Jube.Data.Poco
         [Column(Order = 2)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The override row this change was made to. After a reset and a later new override these differ for the same key.")]
+        [ColumnComment(
+            "The override row this change was made to. After a reset and a later new override these differ for the same key.")]
         [Key(1)]
         public int? AskJoobySettingId { get; set; }
 
@@ -55,7 +60,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("character varying(100)")]
         [NotNull]
-        [ColumnComment("The name of the setting, the same as its environment variable, such as AskJoobyRootWallClockSeconds. A key the catalogue does not know is ignored.")]
+        [ColumnComment(
+            "The name of the setting, the same as its environment variable, such as AskJoobyRootWallClockSeconds. A key the catalogue does not know is ignored.")]
         [Key(3)]
         public string Key { get; set; }
 
@@ -69,7 +75,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("The number of the latest change made to this key for this tenant or globally, counting every set, reset and revert. It continues to increase after a reset, so the history of a key never repeats a number.")]
+        [ColumnComment(
+            "The number of the latest change made to this key for this tenant or globally, counting every set, reset and revert. It continues to increase after a reset, so the history of a key never repeats a number.")]
         [Key(5)]
         public int Version { get; set; }
 
@@ -110,7 +117,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 always for a history row. The column exists for conformity with the rest of the schema; history is never deleted.")]
+        [ColumnComment(
+            "0 always for a history row. The column exists for conformity with the rest of the schema; history is never deleted.")]
         [Key(11)]
         public byte Deleted { get; set; }
 

@@ -21,11 +21,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The whole of one model's synchronised configuration as the engine holds it, written per instance, which is how what a running engine actually believes can be compared with what the database says.")]
+    [TableComment(
+        "The whole of one model's synchronised configuration as the engine holds it, written per instance, which is how what a running engine actually believes can be compared with what the database says.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelEngineSnapshot")]
     [TableIndex("IX_EntityAnalysisModelEngineSnapshot_CreatedDate", ["CreatedDate"])]
-    [TableIndex("IX_EntityAnalysisModelEngineSnapshot_Instance_EntityAnalysisMod", ["Instance", "EntityAnalysisModelId"], Unique = true)]
-    [TableIndex("IX_EntityAnalysisModelEngineSnapshot_TenantRegistryId_EntityAna", ["TenantRegistryId", "EntityAnalysisModelId"])]
+    [TableIndex("IX_EntityAnalysisModelEngineSnapshot_Instance_EntityAnalysisMod",
+        ["Instance", "EntityAnalysisModelId"], Unique = true)]
+    [TableIndex("IX_EntityAnalysisModelEngineSnapshot_TenantRegistryId_EntityAna",
+        ["TenantRegistryId", "EntityAnalysisModelId"])]
     public class EntityAnalysisModelEngineSnapshot
     {
         [Column(Order = 1)]
@@ -72,7 +75,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(6)]
         public byte Deleted { get; set; }
 

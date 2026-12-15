@@ -38,7 +38,8 @@ namespace Jube.Test.Audit.Workers.QueueWork
     public sealed class TagQueueWorkAuditTests(DatabaseFixture fx)
     {
         private TagQueueWork Work(RespMessageQueue<TagMessage> queue) => new(
-            TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString }),
+            TestDynamicEnvironment.Create(new Dictionary<string, string>
+                { ["ConnectionString"] = fx.ConnectionString }),
             queue, QueueProbe.DeadLetters(fx.ConnectionString), QueueProbe.DrainedArchive(), TestLog.NoOp,
             retryInterval: TimeSpan.FromMilliseconds(50));
 

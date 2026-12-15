@@ -39,9 +39,11 @@ namespace Jube.Test.Service.Repository.GraphRegistryEdge
     public sealed class GraphRegistryEdgeServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
         private const int AuthorPermission = 50;
+
         private static readonly IStringLocalizerFactory localizers =
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
+
         private readonly List<int> createdEdgeIds = [];
         private readonly List<int> createdModelIds = [];
         private readonly List<int> createdRegistryIds = [];
@@ -73,12 +75,17 @@ namespace Jube.Test.Service.Repository.GraphRegistryEdge
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            await dbContext.GraphRegistryEdgeVersion.Where(w => createdEdgeIds.Contains(w.GraphRegistryEdgeId)).DeleteAsync();
-            await dbContext.GraphRegistryEdge.Where(w => w.GraphRegistryId != null && createdRegistryIds.Contains(w.GraphRegistryId.Value)).DeleteAsync();
-            await dbContext.GraphRegistryVersion.Where(w => createdRegistryIds.Contains(w.GraphRegistryId)).DeleteAsync();
+            await dbContext.GraphRegistryEdgeVersion.Where(w => createdEdgeIds.Contains(w.GraphRegistryEdgeId))
+                .DeleteAsync();
+            await dbContext.GraphRegistryEdge
+                .Where(w => w.GraphRegistryId != null && createdRegistryIds.Contains(w.GraphRegistryId.Value))
+                .DeleteAsync();
+            await dbContext.GraphRegistryVersion.Where(w => createdRegistryIds.Contains(w.GraphRegistryId))
+                .DeleteAsync();
             await dbContext.GraphRegistry.Where(w => createdRegistryIds.Contains(w.Id)).DeleteAsync();
             await dbContext.GetTable<Data.Poco.EntityAnalysisModelRequestXpathVersion>()
-                .Where(w => w.EntityAnalysisModelRequestXpathId != null && createdXpathIds.Contains(w.EntityAnalysisModelRequestXpathId.Value)).DeleteAsync();
+                .Where(w => w.EntityAnalysisModelRequestXpathId != null &&
+                            createdXpathIds.Contains(w.EntityAnalysisModelRequestXpathId.Value)).DeleteAsync();
             await dbContext.EntityAnalysisModelRequestXpath.Where(w => createdXpathIds.Contains(w.Id)).DeleteAsync();
             await dbContext.EntityAnalysisModel.Where(w => createdModelIds.Contains(w.Id)).DeleteAsync();
             await CleanupActorsAsync(dbContext);
@@ -97,7 +104,8 @@ namespace Jube.Test.Service.Repository.GraphRegistryEdge
             created.KindPrior = 0.7;
             var updated = await service.UpdateAsync(created);
             updated.Version.Should().Be(2);
-            (await dbContext.GraphRegistryEdgeVersion.CountAsync(v => v.GraphRegistryEdgeId == created.Id)).Should().Be(1);
+            (await dbContext.GraphRegistryEdgeVersion.CountAsync(v => v.GraphRegistryEdgeId == created.Id)).Should()
+                .Be(1);
             (await service.GetByGraphRegistryIdAsync(registryId)).Should().ContainSingle(e => e.Id == created.Id);
 
             await service.DeleteAsync(created.Id);
@@ -144,7 +152,8 @@ namespace Jube.Test.Service.Repository.GraphRegistryEdge
 
             updated.IconName.Should().Be("wifi");
             updated.ToNodeIcon.Should().Be("router");
-            var version = await dbContext.GraphRegistryEdgeVersion.SingleAsync(v => v.GraphRegistryEdgeId == created.Id);
+            var version =
+                await dbContext.GraphRegistryEdgeVersion.SingleAsync(v => v.GraphRegistryEdgeId == created.Id);
             version.IconName.Should().Be("smartphone");
             version.ToNodeIcon.Should().BeNull();
         }
@@ -159,7 +168,10 @@ namespace Jube.Test.Service.Repository.GraphRegistryEdge
             var service = await BuildServiceAsync(dbContext, authorA);
 
             foreach (var (field, code) in new[]
-                         { ("IconName", "IconInvalid"), ("FromNodeIcon", "FromNodeIconInvalid"), ("ToNodeIcon", "ToNodeIconInvalid") })
+                     {
+                         ("IconName", "IconInvalid"), ("FromNodeIcon", "FromNodeIconInvalid"),
+                         ("ToNodeIcon", "ToNodeIconInvalid")
+                     })
             {
                 var dto = ValidDto("Bad icon", 1, "AccountId", "FingerprintHash", null);
 
@@ -190,12 +202,14 @@ namespace Jube.Test.Service.Repository.GraphRegistryEdge
 
             foreach (var (name, report) in new[] { (flagged, (byte)1), (unflagged, (byte)0) })
             {
-                createdXpathIds.Add(await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelRequestXpath
-                {
-                    EntityAnalysisModelId = model.Id, Name = name, XPath = "$." + name, DataTypeId = 1, Active = 1,
-                    Deleted = 0, ReportTable = report, Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = authorA,
-                    Guid = Guid.NewGuid()
-                }));
+                createdXpathIds.Add(await dbContext.InsertWithInt32IdentityAsync(
+                    new Data.Poco.EntityAnalysisModelRequestXpath
+                    {
+                        EntityAnalysisModelId = model.Id, Name = name, XPath = "$." + name, DataTypeId = 1, Active = 1,
+                        Deleted = 0, ReportTable = report, Version = 1, CreatedDate = DateTime.UtcNow,
+                        CreatedUser = authorA,
+                        Guid = Guid.NewGuid()
+                    }));
             }
 
             var service = await BuildServiceAsync(dbContext, authorA);
@@ -306,12 +320,14 @@ namespace Jube.Test.Service.Repository.GraphRegistryEdge
 
             foreach (var name in fields)
             {
-                createdXpathIds.Add(await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelRequestXpath
-                {
-                    EntityAnalysisModelId = model.Id, Name = name, XPath = "$." + name, DataTypeId = 1, Active = 1,
-                    Deleted = 0, ReportTable = 1, Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = userName,
-                    Guid = Guid.NewGuid()
-                }));
+                createdXpathIds.Add(await dbContext.InsertWithInt32IdentityAsync(
+                    new Data.Poco.EntityAnalysisModelRequestXpath
+                    {
+                        EntityAnalysisModelId = model.Id, Name = name, XPath = "$." + name, DataTypeId = 1, Active = 1,
+                        Deleted = 0, ReportTable = 1, Version = 1, CreatedDate = DateTime.UtcNow,
+                        CreatedUser = userName,
+                        Guid = Guid.NewGuid()
+                    }));
             }
 
             return model.Guid;
@@ -389,7 +405,8 @@ namespace Jube.Test.Service.Repository.GraphRegistryEdge
                 CreatedDate = DateTime.UtcNow,
                 CreatedUser = DatabaseFixture.Prefix
             });
-            await dbContext.InsertAsync(new Data.Poco.UserInTenant { User = userName, TenantRegistryId = tenantRegistryId });
+            await dbContext.InsertAsync(new Data.Poco.UserInTenant
+                { User = userName, TenantRegistryId = tenantRegistryId });
             createdUserNames.Add(userName);
 
             return userName;
@@ -422,8 +439,10 @@ namespace Jube.Test.Service.Repository.GraphRegistryEdge
             await using var dbContext = fx.GetDbContext();
 
             await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, null));
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UnknownUser));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UnknownUser));
         }
     }
 }

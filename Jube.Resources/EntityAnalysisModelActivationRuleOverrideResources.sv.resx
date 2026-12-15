@@ -87,7 +87,7 @@
     <data name="ActivationRuleOverrideKeyMismatch" xml:space="preserve">
     <value>Aktiveringsregeln är bunden till en annan åsidosättningsnyckel.</value>
   </data>
-  <data name="RemovalAwaitingApproval" xml:space="preserve">
+    <data name="RemovalAwaitingApproval" xml:space="preserve">
     <value>Den här åsidosättningen håller på att tas bort och borttagningen väntar på godkännande, så den gäller fortfarande. Låt borttagningen godkännas, eller avvisas och dras tillbaka, innan du lägger till den igen.</value>
   </data>
 </root>

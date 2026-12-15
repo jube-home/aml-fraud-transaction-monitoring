@@ -66,9 +66,9 @@ namespace Jube.Test.Audit.Platform.Migrations
                     : $"\"EntityAnalysisModelId\" = {fixture.ModelId}";
 
                 live[table] = await fixture.Database.ScalarAsync<int>($"""
-                    select count(*)::int from "{table}"
-                    where {owner} and coalesce("Deleted", 0) = 0 and coalesce("Active", 0) = 1
-                    """);
+                                                                       select count(*)::int from "{table}"
+                                                                       where {owner} and coalesce("Deleted", 0) = 0 and coalesce("Active", 0) = 1
+                                                                       """);
             }
 
             using var scope = new AssertionScope();
@@ -77,7 +77,8 @@ namespace Jube.Test.Audit.Platform.Migrations
             snapshot.ModelActivationRules.Should().OnlyContain(o => o.ActivationRuleCompileDelegate != null,
                 "every activation rule compiled");
             snapshot.ModelAbstractionRules.Should().HaveCount(live["EntityAnalysisModelAbstractionRule"]);
-            snapshot.EntityAnalysisModelAbstractionCalculations.Should().HaveCount(live["EntityAnalysisModelAbstractionCalculation"]);
+            snapshot.EntityAnalysisModelAbstractionCalculations.Should()
+                .HaveCount(live["EntityAnalysisModelAbstractionCalculation"]);
             snapshot.ModelTtlCounters.Should().HaveCount(live["EntityAnalysisModelTtlCounter"]);
             snapshot.ModelGatewayRules.Should().HaveCount(live["EntityAnalysisModelGatewayRule"]);
             snapshot.EntityAnalysisModelAdaptations.Should().HaveCount(live["EntityAnalysisModelHttpAdaptation"]);
@@ -87,7 +88,8 @@ namespace Jube.Test.Audit.Platform.Migrations
             snapshot.EntityAnalysisModelTags.Should().HaveCount(live["EntityAnalysisModelTag"]);
             snapshot.EntityAnalysisModelLists.Should().HaveCount(live["EntityAnalysisModelList"]);
             snapshot.KvpDictionaries.Should().HaveCount(live["EntityAnalysisModelDictionary"]);
-            snapshot.EntityAnalysisModelOverrides.Should().NotBeEmpty("the former suppressions are loaded as overrides");
+            snapshot.EntityAnalysisModelOverrides.Should()
+                .NotBeEmpty("the former suppressions are loaded as overrides");
         }
     }
 }

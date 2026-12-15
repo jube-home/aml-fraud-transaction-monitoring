@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.Data.Query.GetModelDriftSignificantDatesQuery
 {
     using System.Collections.Generic;
@@ -21,18 +22,18 @@ namespace Jube.Data.Query.GetModelDriftSignificantDatesQuery
     public class GetModelDriftSignificantDatesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            WITH s AS (
-                SELECT o."EntityAnalysisModelId", o."ModelGuid", o."ObservedDate"
-                FROM "ModelDriftObservation" o
-                WHERE o."TenantRegistryId" = @tenant AND (o."StatusId" = 3 OR o."FixedStatusId" = 3))
-            SELECT m."Guid" AS "ModelGuid", max(s."ObservedDate") AS "ObservedDate"
-            FROM s JOIN "EntityAnalysisModel" m ON m."Id" = s."EntityAnalysisModelId"
-            GROUP BY m."Guid"
-            UNION
-            SELECT s."ModelGuid", max(s."ObservedDate")
-            FROM s WHERE s."ModelGuid" IS NOT NULL
-            GROUP BY s."ModelGuid"
-            """;
+                                   WITH s AS (
+                                       SELECT o."EntityAnalysisModelId", o."ModelGuid", o."ObservedDate"
+                                       FROM "ModelDriftObservation" o
+                                       WHERE o."TenantRegistryId" = @tenant AND (o."StatusId" = 3 OR o."FixedStatusId" = 3))
+                                   SELECT m."Guid" AS "ModelGuid", max(s."ObservedDate") AS "ObservedDate"
+                                   FROM s JOIN "EntityAnalysisModel" m ON m."Id" = s."EntityAnalysisModelId"
+                                   GROUP BY m."Guid"
+                                   UNION
+                                   SELECT s."ModelGuid", max(s."ObservedDate")
+                                   FROM s WHERE s."ModelGuid" IS NOT NULL
+                                   GROUP BY s."ModelGuid"
+                                   """;
 
         public Task<List<GetModelDriftSignificantDatesQueryDto>> ExecuteAsync(int tenantRegistryId,
             CancellationToken token = default)

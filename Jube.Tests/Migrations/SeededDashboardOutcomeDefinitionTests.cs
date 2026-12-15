@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.IO;
 using System.Linq;
@@ -35,7 +36,8 @@ namespace Jube.Test.Migrations
             var files = Directory.GetFiles(
                 Path.Combine(directory!.FullName, "Jube.Migrations", "Branches", "VueVapor", "Seeds"), "*.sql");
             var remaining = files
-                .Where(file => Regex.IsMatch(File.ReadAllText(file), "ClosedReasonId\" IN \\([0-9, ]+\\) OR st\\.\"OutcomeId\""))
+                .Where(file => Regex.IsMatch(File.ReadAllText(file),
+                    "ClosedReasonId\" IN \\([0-9, ]+\\) OR st\\.\"OutcomeId\""))
                 .Select(Path.GetFileName).ToList();
 
             files.Should().NotBeEmpty();

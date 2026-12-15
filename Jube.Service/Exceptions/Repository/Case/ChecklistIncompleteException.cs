@@ -15,7 +15,9 @@ using Jube.Service.Query.CaseChecklist.Models;
 
 namespace Jube.Service.Exceptions.Repository.Case
 {
-    public sealed class ChecklistIncompleteException(string message, IReadOnlyList<string> openItems,
+    public sealed class ChecklistIncompleteException(
+        string message,
+        IReadOnlyList<string> openItems,
         IReadOnlyList<OpenProcessStep>? openSteps = null) : ServiceException(message)
     {
         public override string Code => "ChecklistIncomplete";

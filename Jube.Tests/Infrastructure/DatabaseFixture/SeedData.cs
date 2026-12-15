@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Test.Infrastructure.DatabaseFixture
 {
     public sealed record SeedData(

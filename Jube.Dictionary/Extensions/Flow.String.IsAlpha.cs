@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: non-empty, letters only. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: non-empty, letters only. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchIsAlpha()
             {
                 return value.Start().MatchIsAlpha();
             }
 
-            [Description("Begins a pipeline from the value. True when: non-empty, letters only. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: non-empty, letters only. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectIsAlpha()
             {
                 return value.Start().RejectIsAlpha();
             }
 
-            [Description("Begins a pipeline from the value. True when: non-empty, letters only. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: non-empty, letters only. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakIsAlpha()
             {
                 return value.Start().BreakIsAlpha();
             }
 
-            [Description("Begins a pipeline from the value. True when: non-empty, letters only. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: non-empty, letters only. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireIsAlpha()
             {
                 return value.Start().RequireIsAlpha();
             }
 
-            [Description("Begins a pipeline from the value. True when: non-empty, letters only. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: non-empty, letters only. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureIsAlpha()
             {
                 return value.Start().EnsureIsAlpha();

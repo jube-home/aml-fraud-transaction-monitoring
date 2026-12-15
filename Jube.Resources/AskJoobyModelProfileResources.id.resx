@@ -39,88 +39,88 @@
     <data name="NotAuthenticated" xml:space="preserve">
     <value>Anda belum diautentikasi.</value>
   </data>
-<data name="PermissionDenied" xml:space="preserve">
+    <data name="PermissionDenied" xml:space="preserve">
     <value>Hanya landlord yang dapat mengelola profil model.</value>
   </data>
-<data name="ProfileNotFound" xml:space="preserve">
+    <data name="ProfileNotFound" xml:space="preserve">
     <value>Profil model tidak ditemukan.</value>
   </data>
-<data name="ProfileHasActiveRun" xml:space="preserve">
+    <data name="ProfileHasActiveRun" xml:space="preserve">
     <value>Profil model memiliki pemeriksaan atau proses tolok ukur yang menunggu atau sedang berjalan, sehingga tidak dapat dihapus.</value>
   </data>
-<data name="NameRequired" xml:space="preserve">
+    <data name="NameRequired" xml:space="preserve">
     <value>Nama wajib diisi.</value>
   </data>
-<data name="NameTooLong" xml:space="preserve">
+    <data name="NameTooLong" xml:space="preserve">
     <value>Nama maksimal 200 karakter.</value>
   </data>
-<data name="NameNotUnique" xml:space="preserve">
+    <data name="NameNotUnique" xml:space="preserve">
     <value>Profil model lain sudah memakai nama ini.</value>
   </data>
-<data name="DescriptionTooLong" xml:space="preserve">
+    <data name="DescriptionTooLong" xml:space="preserve">
     <value>Deskripsi maksimal 2000 karakter.</value>
   </data>
-<data name="EndpointRequired" xml:space="preserve">
+    <data name="EndpointRequired" xml:space="preserve">
     <value>Titik akhir wajib diisi.</value>
   </data>
-<data name="EndpointTooLong" xml:space="preserve">
+    <data name="EndpointTooLong" xml:space="preserve">
     <value>Titik akhir maksimal 500 karakter.</value>
   </data>
-<data name="EndpointNotAbsolute" xml:space="preserve">
+    <data name="EndpointNotAbsolute" xml:space="preserve">
     <value>Titik akhir harus berupa alamat absolut.</value>
   </data>
-<data name="EndpointScheme" xml:space="preserve">
+    <data name="EndpointScheme" xml:space="preserve">
     <value>Titik akhir harus diawali http:// atau https://.</value>
   </data>
-<data name="EndpointUserInfo" xml:space="preserve">
+    <data name="EndpointUserInfo" xml:space="preserve">
     <value>Titik akhir tidak boleh berisi nama pengguna atau kata sandi. Kunci diatur terpisah.</value>
   </data>
-<data name="EndpointQuery" xml:space="preserve">
+    <data name="EndpointQuery" xml:space="preserve">
     <value>Titik akhir tidak boleh berisi query atau fragmen.</value>
   </data>
-<data name="EndpointRoute" xml:space="preserve">
+    <data name="EndpointRoute" xml:space="preserve">
     <value>Titik akhir harus berakhir pada segmen versi, misalnya /v1, bukan pada rute seperti /chat/completions atau /embeddings.</value>
   </data>
-<data name="ModelRequired" xml:space="preserve">
+    <data name="ModelRequired" xml:space="preserve">
     <value>Nama model wajib diisi.</value>
   </data>
-<data name="ModelTooLong" xml:space="preserve">
+    <data name="ModelTooLong" xml:space="preserve">
     <value>Nama model maksimal 200 karakter.</value>
   </data>
-<data name="DialectOutOfRange" xml:space="preserve">
+    <data name="DialectOutOfRange" xml:space="preserve">
     <value>Dialek berpikir harus berupa angka dari 1 sampai 6.</value>
   </data>
-<data name="TierOutOfRange" xml:space="preserve">
+    <data name="TierOutOfRange" xml:space="preserve">
     <value>Tingkat memori harus berupa angka dari 1 sampai 6.</value>
   </data>
-<data name="EffortOutOfRange" xml:space="preserve">
+    <data name="EffortOutOfRange" xml:space="preserve">
     <value>Upaya berpikir harus berupa angka dari 0 sampai 3.</value>
   </data>
-<data name="TemperatureOutOfRange" xml:space="preserve">
+    <data name="TemperatureOutOfRange" xml:space="preserve">
     <value>Suhu harus dari 0 sampai 2.</value>
   </data>
-<data name="MaxOutputTokensOutOfRange" xml:space="preserve">
+    <data name="MaxOutputTokensOutOfRange" xml:space="preserve">
     <value>Token keluaran maksimum harus dari 256 sampai 200000.</value>
   </data>
-<data name="ContextWindowOutOfRange" xml:space="preserve">
+    <data name="ContextWindowOutOfRange" xml:space="preserve">
     <value>Jendela konteks harus dari 1024 sampai 2000000 token.</value>
   </data>
-<data name="PriceNegative" xml:space="preserve">
+    <data name="PriceNegative" xml:space="preserve">
     <value>Harga tidak boleh negatif.</value>
   </data>
-<data name="ParametersNegative" xml:space="preserve">
+    <data name="ParametersNegative" xml:space="preserve">
     <value>Jumlah parameter tidak boleh negatif.</value>
   </data>
-<data name="BaselineAlreadySet" xml:space="preserve">
+    <data name="BaselineAlreadySet" xml:space="preserve">
     <value>Profil model lain sudah menjadi garis dasar. Hapus dulu di sana.</value>
   </data>
-<data name="KeyRequired" xml:space="preserve">
+    <data name="KeyRequired" xml:space="preserve">
     <value>Kunci wajib diisi.</value>
   </data>
-<data name="KeyTooLong" xml:space="preserve">
+    <data name="KeyTooLong" xml:space="preserve">
     <value>Kunci maksimal 500 karakter.</value>
   </data>
-<data name="KeyWhitespace" xml:space="preserve">
+    <data name="KeyWhitespace" xml:space="preserve">
     <value>Kunci tidak boleh berisi spasi.</value>
   </data>
 </root>

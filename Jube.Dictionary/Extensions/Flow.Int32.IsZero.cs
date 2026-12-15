@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: zero. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: zero. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchIsZero()
             {
                 return value.Start().MatchIsZero();
             }
 
-            [Description("Begins a pipeline from the value. True when: zero. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: zero. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectIsZero()
             {
                 return value.Start().RejectIsZero();
             }
 
-            [Description("Begins a pipeline from the value. True when: zero. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: zero. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakIsZero()
             {
                 return value.Start().BreakIsZero();
             }
 
-            [Description("Begins a pipeline from the value. True when: zero. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: zero. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireIsZero()
             {
                 return value.Start().RequireIsZero();
             }
 
-            [Description("Begins a pipeline from the value. True when: zero. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: zero. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureIsZero()
             {
                 return value.Start().EnsureIsZero();

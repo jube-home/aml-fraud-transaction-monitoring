@@ -24,7 +24,8 @@ namespace Jube.Dto.AskJoobyConversation
     [MessagePackObject]
     public class AskJoobyTurnHealthMeasureDto
     {
-        [Description("EffortRagSearches, EffortToolCalls, EffortDelegations, EffortWastedCalls, EffortCallsAfterEvidence, EffortTokensPerEvidence or EffortSpawnsOverPlan.")]
+        [Description(
+            "EffortRagSearches, EffortToolCalls, EffortDelegations, EffortWastedCalls, EffortCallsAfterEvidence, EffortTokensPerEvidence or EffortSpawnsOverPlan.")]
         [Key(0)]
         public string Code { get; set; } = string.Empty;
 

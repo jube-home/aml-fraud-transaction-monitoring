@@ -20,14 +20,19 @@ namespace Jube.Dictionary.Extensions
         extension(string? @this)
         {
             [Description("How many entries pass.")]
-            public int FuzzyMatchCount([Description("The List token whose entries are compared.")] IEnumerable<string>? list)
+            public int FuzzyMatchCount(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string>? list)
             {
                 return FuzzyListMatcher.Evaluate(@this, list, FuzzyOptions.Default).Count;
             }
 
             [Description("How many entries pass.")]
-            public int FuzzyMatchCount([Description("The List token whose entries are compared.")] IEnumerable<string>? list,
-                [Description("The fuzzy options string, for example jw 0.9 nocase; null for the default profile.")] string? options)
+            public int FuzzyMatchCount(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string>? list,
+                [Description("The fuzzy options string, for example jw 0.9 nocase; null for the default profile.")]
+                string? options)
             {
                 return FuzzyListMatcher.Evaluate(@this, list, FuzzyOptions.Parse(options)).Count;
             }

@@ -29,7 +29,8 @@ namespace Jube.Data.Repository
 
     public class LocalCacheInstanceLruRepository(DbContext dbContext)
     {
-        public async Task<LocalCacheInstanceLru> InsertAsync(LocalCacheInstanceLru model, CancellationToken token = default)
+        public async Task<LocalCacheInstanceLru> InsertAsync(LocalCacheInstanceLru model,
+            CancellationToken token = default)
         {
             model.CreatedDate = DateTime.UtcNow;
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
@@ -181,5 +182,4 @@ namespace Jube.Data.Repository
             };
         }
     }
-
 }

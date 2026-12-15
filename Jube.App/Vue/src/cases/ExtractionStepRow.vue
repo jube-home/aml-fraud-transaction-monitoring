@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { ArrowDown, ArrowRight, ArrowUp, X } from 'lucide-vue-next'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {ArrowDown, ArrowRight, ArrowUp, X} from 'lucide-vue-next'
 import ExtractionFieldSelect from './ExtractionFieldSelect.vue'
 import {
   newStep,
@@ -24,7 +24,7 @@ import {
   type CompositionStep,
   type ValueType,
 } from './extractionComposition'
-import type { SourceField } from './extractionSourceApi'
+import type {SourceField} from './extractionSourceApi'
 
 const props = defineProps<{
   step: CompositionStep
@@ -38,7 +38,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ change: [step: CompositionStep]; move: [by: number]; remove: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const options = computed(() => stepsFor(props.type))
 
@@ -75,17 +75,17 @@ function choose(event: Event): void {
 }
 
 function setValue(event: Event): void {
-  emit('change', { operator: props.step.operator, value: typed(text(event)) })
+  emit('change', {operator: props.step.operator, value: typed(text(event))})
 }
 
 function setField(field: string): void {
-  emit('change', field ? { operator: props.step.operator, field } : newStep(definition.value!))
+  emit('change', field ? {operator: props.step.operator, field} : newStep(definition.value!))
 }
 
 function setPair(index: number, event: Event): void {
   const value = [...pair.value]
   value[index] = definition.value?.operand === 'range' ? typed(text(event)) : text(event)
-  emit('change', { operator: props.step.operator, value })
+  emit('change', {operator: props.step.operator, value})
 }
 </script>
 
@@ -209,7 +209,7 @@ function setPair(index: number, event: Event): void {
       v-if="definition && definition.output !== definition.input"
       class="flex items-center gap-1 text-xs text-secondary"
     >
-      <ArrowRight aria-hidden="true" class="size-3 rtl:rotate-180" />
+      <ArrowRight aria-hidden="true" class="size-3 rtl:rotate-180"/>
       {{ t(`extractionSource.valueTypes.${definition.output}`) }}
     </span>
 
@@ -223,7 +223,7 @@ function setPair(index: number, event: Event): void {
         data-testid="extraction-step-up"
         @click="emit('move', -1)"
       >
-        <ArrowUp aria-hidden="true" class="size-4" />
+        <ArrowUp aria-hidden="true" class="size-4"/>
       </button>
       <button
         type="button"
@@ -234,7 +234,7 @@ function setPair(index: number, event: Event): void {
         data-testid="extraction-step-down"
         @click="emit('move', 1)"
       >
-        <ArrowDown aria-hidden="true" class="size-4" />
+        <ArrowDown aria-hidden="true" class="size-4"/>
       </button>
       <button
         type="button"
@@ -244,7 +244,7 @@ function setPair(index: number, event: Event): void {
         :title="t('extractionSource.composition.remove')"
         @click="emit('remove')"
       >
-        <X aria-hidden="true" class="size-4" />
+        <X aria-hidden="true" class="size-4"/>
       </button>
     </span>
   </li>

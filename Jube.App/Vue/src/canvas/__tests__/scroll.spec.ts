@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { scrollToSection } from '../scroll'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {scrollToSection} from '../scroll'
 
 let target: HTMLElement
 let scrollIntoView: ReturnType<typeof vi.fn>
@@ -20,7 +20,7 @@ let scrollIntoView: ReturnType<typeof vi.fn>
 function reduceMotion(reduced: boolean): void {
   vi.stubGlobal(
     'matchMedia',
-    vi.fn(() => ({ matches: reduced })),
+    vi.fn(() => ({matches: reduced})),
   )
 }
 
@@ -45,7 +45,7 @@ describe('scrollToSection', () => {
     scrollToSection('target')
 
     expect(scrollIntoView).toHaveBeenCalledTimes(1)
-    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
+    expect(scrollIntoView).toHaveBeenCalledWith({behavior: 'smooth', block: 'start'})
   })
 
   it('jumps instead of animating when the viewer prefers reduced motion', () => {
@@ -53,7 +53,7 @@ describe('scrollToSection', () => {
 
     scrollToSection('target')
 
-    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' })
+    expect(scrollIntoView).toHaveBeenCalledWith({behavior: 'auto', block: 'start'})
   })
 
   it('realigns three more times as the page settles', () => {
@@ -61,7 +61,7 @@ describe('scrollToSection', () => {
     vi.advanceTimersByTime(2000)
 
     expect(scrollIntoView).toHaveBeenCalledTimes(4)
-    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'auto', block: 'start' })
+    expect(scrollIntoView).toHaveBeenLastCalledWith({behavior: 'auto', block: 'start'})
   })
 
   it.each(['wheel', 'touchstart', 'keydown', 'pointerdown'])(

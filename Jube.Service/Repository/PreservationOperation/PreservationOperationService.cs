@@ -87,7 +87,8 @@ namespace Jube.Service.Repository.PreservationOperation
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<PreservationOperationService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        internal static async Task<PreservationOperationService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
@@ -111,11 +112,13 @@ namespace Jube.Service.Repository.PreservationOperation
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName!, log, token)
                 .ConfigureAwait(false);
 
-            return new PreservationOperationService(dbContext, userName!, tenant.Value, permissionValidation, log, auditLog,
+            return new PreservationOperationService(dbContext, userName!, tenant.Value, permissionValidation, log,
+                auditLog,
                 serviceChangeBus, strings);
         }
 
-        public async Task<PreservationOperationDto> StartAsync(PreservationOperationRequestDto model, CancellationToken token = default)
+        public async Task<PreservationOperationDto> StartAsync(PreservationOperationRequestDto model,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("PreservationOperation", "Start", userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);
@@ -142,7 +145,8 @@ namespace Jube.Service.Repository.PreservationOperation
                 }
 
                 var export = model.PreservationOperationKindId == PreservationOperationKind.Export;
-                var package = export ? null : await UploadedPackageAsync(model.PackageGuid, token).ConfigureAwait(false);
+                var package =
+                    export ? null : await UploadedPackageAsync(model.PackageGuid, token).ConfigureAwait(false);
 
                 var options = export
                     ? await ExportOptionsAsync(model, token).ConfigureAwait(false)
@@ -374,7 +378,7 @@ namespace Jube.Service.Repository.PreservationOperation
             PreservationOperationOptions options, CancellationToken token)
         {
             var first = await new PreservationPackageChunkRepository(dbContext)
-                .GetByPreservationPackageIdAndSequenceAsync(package.Id, 0, token).ConfigureAwait(false)
+                            .GetByPreservationPackageIdAndSequenceAsync(package.Id, 0, token).ConfigureAwait(false)
                         ?? throw new NotFoundException(strings[PreservationResources.PackageNotFound]);
 
             if (!JempAesEncryption.IsCurrentFormat(first.Content))

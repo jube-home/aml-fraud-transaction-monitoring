@@ -40,12 +40,8 @@ namespace Jube.Dto.Query.Graph
         [Key(3)]
         public string? Hash { get; set; }
 
-        [Description("Nodes drawn.")]
-        [Key(4)]
-        public int Nodes { get; set; }
+        [Description("Nodes drawn.")] [Key(4)] public int Nodes { get; set; }
 
-        [Description("Edges drawn.")]
-        [Key(5)]
-        public int Edges { get; set; }
+        [Description("Edges drawn.")] [Key(5)] public int Edges { get; set; }
     }
 }

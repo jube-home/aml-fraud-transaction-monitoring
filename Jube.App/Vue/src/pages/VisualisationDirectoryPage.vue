@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
+import {useI18n} from 'vue-i18n'
 import VisualisationStory from '../dashboard/VisualisationStory.vue'
-import { useJoobyPageContext } from '../composables/useJoobyPageContext'
+import {useJoobyPageContext} from '../composables/useJoobyPageContext'
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 useJoobyPageContext(() => ({
   pageName: 'VisualisationDirectory',
@@ -28,6 +28,6 @@ useJoobyPageContext(() => ({
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="visualisation-page">
     <h1 class="sr-only">{{ t('nav.visualisation') }}</h1>
-    <VisualisationStory />
+    <VisualisationStory/>
   </section>
 </template>

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using FluentAssertions;
 using Jube.Service.AskJoobyConversation;
@@ -88,7 +87,8 @@ namespace Jube.Test.AskJooby.RoutingAndContext
         [Fact]
         public void HeadingsWrittenWithNumbersAndColonsAreStillRecognised()
         {
-            var summary = CompactionSummary.Finish("### 1. Current goal:\nFind it.\n### 3) Established facts\nFact.", Ask, true);
+            var summary = CompactionSummary.Finish("### 1. Current goal:\nFind it.\n### 3) Established facts\nFact.",
+                Ask, true);
 
             summary.Should().Contain("## Current goal\nFind it.").And.Contain("## Established facts\nFact.");
         }

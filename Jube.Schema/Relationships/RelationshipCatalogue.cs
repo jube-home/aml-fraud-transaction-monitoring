@@ -64,10 +64,12 @@ namespace Jube.Schema.Relationships
 
             foreach (var mapped in joined.MappedRelationships)
             {
-                var forward = new SchemaRelationship(mapped.FromTable, mapped.FromColumns, mapped.ToTable, mapped.ToColumns,
+                var forward = new SchemaRelationship(mapped.FromTable, mapped.FromColumns, mapped.ToTable,
+                    mapped.ToColumns,
                     RelationshipOrigin.MappedInCode);
 
-                var reverse = new SchemaRelationship(mapped.ToTable, mapped.ToColumns, mapped.FromTable, mapped.FromColumns,
+                var reverse = new SchemaRelationship(mapped.ToTable, mapped.ToColumns, mapped.FromTable,
+                    mapped.FromColumns,
                     RelationshipOrigin.MappedInCode);
 
                 if (declared.Contains(forward.Key) || declared.Contains(reverse.Key))
@@ -111,10 +113,12 @@ namespace Jube.Schema.Relationships
             }
 
             return new RelationshipAnalysis(
-                [.. strongest.Values.OrderBy(r => r.ChildTable, StringComparer.Ordinal)
-                    .ThenBy(r => r.ParentTable, StringComparer.Ordinal)
-                    .ThenBy(r => string.Join(",", r.ChildColumns), StringComparer.Ordinal)
-                    .ThenBy(r => r.Origin)],
+                [
+                    .. strongest.Values.OrderBy(r => r.ChildTable, StringComparer.Ordinal)
+                        .ThenBy(r => r.ParentTable, StringComparer.Ordinal)
+                        .ThenBy(r => string.Join(",", r.ChildColumns), StringComparer.Ordinal)
+                        .ThenBy(r => r.Origin)
+                ],
                 inference.Report);
         }
 

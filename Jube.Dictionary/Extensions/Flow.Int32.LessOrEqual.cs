@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: less than or equal to the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: less than or equal to the argument. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchLessOrEqual([Description("The other integer.")] int other)
             {
                 return value.Start().MatchLessOrEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: less than or equal to the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: less than or equal to the argument. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectLessOrEqual([Description("The other integer.")] int other)
             {
                 return value.Start().RejectLessOrEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: less than or equal to the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: less than or equal to the argument. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakLessOrEqual([Description("The other integer.")] int other)
             {
                 return value.Start().BreakLessOrEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: less than or equal to the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: less than or equal to the argument. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireLessOrEqual([Description("The other integer.")] int other)
             {
                 return value.Start().RequireLessOrEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: less than or equal to the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: less than or equal to the argument. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureLessOrEqual([Description("The other integer.")] int other)
             {
                 return value.Start().EnsureLessOrEqual(other);

@@ -29,7 +29,8 @@ namespace Jube.Data.Repository
             return dbContext.GraphPatternNode.Where(m => graphPatternIds.Contains(m.GraphPatternId)).ToListAsync(token);
         }
 
-        public Task<List<GraphPatternNode>> GetByGraphPatternIdAsync(long graphPatternId, CancellationToken token = default)
+        public Task<List<GraphPatternNode>> GetByGraphPatternIdAsync(long graphPatternId,
+            CancellationToken token = default)
         {
             return dbContext.GraphPatternNode.Where(m => m.GraphPatternId == graphPatternId).ToListAsync(token);
         }

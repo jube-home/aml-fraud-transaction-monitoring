@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { DriftObservation, InventoryRow, SignalAnalysis, SignalRow } from './governanceApi'
+import type {DriftObservation, InventoryRow, SignalAnalysis, SignalRow} from './governanceApi'
 
 export const allTransactionsSource = 0
 export const activationRuleSource = 5
@@ -29,6 +29,7 @@ export function periodOf(value: unknown): number {
 
 export interface SignalGridRow {
   [field: string]: unknown
+
   key: string
   sourceId: number
   name: string

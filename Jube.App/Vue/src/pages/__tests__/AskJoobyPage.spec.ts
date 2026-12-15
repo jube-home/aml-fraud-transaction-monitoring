@@ -11,24 +11,24 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {createMemoryHistory, createRouter} from 'vue-router'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
 import AskJoobyPage from '../AskJoobyPage.vue'
 
-const state = vi.hoisted(() => ({ conversationId: null as number | null, empty: false }))
+const state = vi.hoisted(() => ({conversationId: null as number | null, empty: false}))
 
-vi.mock('../../askjooby/JoobyChat.vue', () => ({ default: { render: () => null } }))
+vi.mock('../../askjooby/JoobyChat.vue', () => ({default: {render: () => null}}))
 
 vi.mock('../../askjooby/useJooby', async (original) => {
-  const { reactive } = await import('vue')
+  const {reactive} = await import('vue')
 
   return {
     ...(await original<typeof import('../../askjooby/useJooby')>()),
     useJooby: () => ({
       guard: (action: () => Promise<unknown>) => action(),
       controller: {
-        state: reactive({ ...state }),
+        state: reactive({...state}),
         openConversation: vi.fn(),
         newConversation: vi.fn(),
         removeConversation: vi.fn(),
@@ -60,7 +60,7 @@ async function mountPage(conversationId: number | null): Promise<Harness> {
       () => ({
         status: 200,
         body: {
-          rows: [{ id: 3, title: 'Velocity', createdDate: '2026-11-19T10:00:00Z' }],
+          rows: [{id: 3, title: 'Velocity', createdDate: '2026-11-19T10:00:00Z'}],
           hasMore: false,
           nextCursor: null,
         },
@@ -71,16 +71,16 @@ async function mountPage(conversationId: number | null): Promise<Harness> {
       /\/api\/AskJoobyConversation\/3\/Summary$/,
       () => ({
         status: 200,
-        body: { id: 3, origin: 'User', messages: 4, turns: 2, caseId: 77, processInstanceId: null },
+        body: {id: 3, origin: 'User', messages: 4, turns: 2, caseId: 77, processInstanceId: null},
       }),
     ],
-    ['GET', /\/api\/AskJoobyConversation\/StartupStats$/, () => ({ status: 200, body: {} })],
+    ['GET', /\/api\/AskJoobyConversation\/StartupStats$/, () => ({status: 200, body: {}})],
   ])
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', component: {} },
-      { path: '/cases/:caseId', name: 'caseDetail', component: {} },
+      {path: '/', component: {}},
+      {path: '/cases/:caseId', name: 'caseDetail', component: {}},
     ],
   })
   await router.push('/')

@@ -15,6 +15,8 @@ using Jube.Data.Poco;
 
 namespace Jube.Service.Query.Graph.Models
 {
-    internal sealed record GraphResolvedRegistry(GraphRegistry Registry, List<GraphRegistryEdge> Definitions,
+    internal sealed record GraphResolvedRegistry(
+        GraphRegistry Registry,
+        List<GraphRegistryEdge> Definitions,
         bool Granted);
 }

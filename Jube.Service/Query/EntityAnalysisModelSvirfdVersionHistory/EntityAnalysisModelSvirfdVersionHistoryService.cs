@@ -32,8 +32,10 @@ namespace Jube.Service.Query.EntityAnalysisModelSvirfdVersionHistory
         EntityAnalysisModelSvirfdVersionHistoryService, EntityAnalysisModelSvirfdVersion>
     {
         private static readonly int[] permissions = [15];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelSvirfdDto), typeof(EntityAnalysisModelSvirfdVersion));
+            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelSvirfdDto),
+                typeof(EntityAnalysisModelSvirfdVersion));
 
         private readonly GetEntityVersionHistoryQuery<EntityAnalysisModelSvirfdVersion> query;
         private readonly EntityAnalysisModelSvirfdRepository parentRepository;
@@ -169,8 +171,9 @@ namespace Jube.Service.Query.EntityAnalysisModelSvirfdVersionHistory
                      + "show, such as stored secrets, are left out.")]
         [ServiceOperation("EntityAnalysisModelSvirfdListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Svirfd entry whose versions are wanted, the Svirfd entry itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Svirfd entry whose versions are wanted, the Svirfd entry itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

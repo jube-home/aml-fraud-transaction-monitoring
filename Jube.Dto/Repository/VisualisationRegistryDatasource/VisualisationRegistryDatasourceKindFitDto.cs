@@ -28,7 +28,8 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasource
         [Key(0)]
         public int KindId { get; set; }
 
-        [Description("True when the chart can be drawn from these columns by position alone. False means columns have to be assigned to its roles before it can be drawn.")]
+        [Description(
+            "True when the chart can be drawn from these columns by position alone. False means columns have to be assigned to its roles before it can be drawn.")]
         [Key(1)]
         public bool FitsByPosition { get; set; }
 

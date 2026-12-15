@@ -56,7 +56,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelReleaseHook
             await using var dbContext = fx.GetDbContext();
 
             await dbContext.EntityAnalysisModelReleaseHookVersion
-                .Where(w => w.EntityAnalysisModelReleaseHookId != null && hookIds.Contains(w.EntityAnalysisModelReleaseHookId.Value))
+                .Where(w => w.EntityAnalysisModelReleaseHookId != null &&
+                            hookIds.Contains(w.EntityAnalysisModelReleaseHookId.Value))
                 .DeleteAsync();
             await dbContext.EntityAnalysisModelReleaseHook.Where(w => hookIds.Contains(w.Id)).DeleteAsync();
             await dbContext.GetTable<Data.Poco.EntityAnalysisModelVersion>()
@@ -64,7 +65,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelReleaseHook
             await dbContext.EntityAnalysisModel.Where(w => modelIds.Contains(w.Id)).DeleteAsync();
         }
 
-        private static Task<EntityAnalysisModelReleaseHookService> BuildServiceAsync(DbContext dbContext, string? userName)
+        private static Task<EntityAnalysisModelReleaseHookService> BuildServiceAsync(DbContext dbContext,
+            string? userName)
         {
             return EntityAnalysisModelReleaseHookService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
                 new NullServiceChangeBus(), TestLog.NoOp, TestDynamicEnvironment.Create());
@@ -158,7 +160,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelReleaseHook
             updated.UpdatedUser.Should().Be(fx.Seed.UserWithPermission);
 
             await using var read = fx.GetDbContext();
-            var versions = await read.EntityAnalysisModelReleaseHookVersion.Where(v => v.EntityAnalysisModelReleaseHookId == saved.Id)
+            var versions = await read.EntityAnalysisModelReleaseHookVersion
+                .Where(v => v.EntityAnalysisModelReleaseHookId == saved.Id)
                 .ToListAsync();
             versions.Should().ContainSingle().Which.ReleaseUrl.Should().Contain("payments.example.com/release");
 

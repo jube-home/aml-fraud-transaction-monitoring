@@ -130,28 +130,28 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Opis może mieć co najwyżej {0} znaków.</value>
   </data>
-  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
     <value>Format danych musi być JSON lub XML.</value>
   </data>
-  <data name="XPathInvalid" xml:space="preserve">
+    <data name="XPathInvalid" xml:space="preserve">
     <value>Ścieżka nie jest prawidłowym wyrażeniem XPath.</value>
   </data>
-  <data name="JsonPathInvalid" xml:space="preserve">
+    <data name="JsonPathInvalid" xml:space="preserve">
     <value>Ścieżka nie jest prawidłowym wyrażeniem JSONPath.</value>
   </data>
-  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
     <value>Nie można zmienić formatu danych, dopóki {0} aktywnych ścieżek żądania jest nieprawidłowych dla nowego formatu: {1}. Najpierw je dezaktywuj lub przepisz.</value>
   </data>
-  <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
+    <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
     <value>Rodzaj rekordu {0} nie podlega zatwierdzaniu.</value>
   </data>
-  <data name="ApprovalRequirementRange" xml:space="preserve">
+    <data name="ApprovalRequirementRange" xml:space="preserve">
     <value>Liczba zatwierdzeń musi mieścić się w zakresie od {0} do {1}.</value>
   </data>
-  <data name="ApprovalRequirementDuplicate" xml:space="preserve">
+    <data name="ApprovalRequirementDuplicate" xml:space="preserve">
     <value>Każdy rodzaj rekordu może otrzymać liczbę zatwierdzeń tylko raz.</value>
   </data>
-  <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
+    <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
     <value>Liczby zatwierdzeń dla {0} nie można obniżyć, dopóki {1} zmian(y) tego rodzaju oczekują na zatwierdzenie w tym modelu. Najpierw je zatwierdź lub odrzuć.</value>
   </data>
 </root>

@@ -17,45 +17,61 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the value divided by the denominator is below the threshold. A zero denominator is false. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the value divided by the denominator is below the threshold. A zero denominator is false. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchRatioBelow([Description("The number the value is divided by.")] double denominator,
-                [Description("The threshold the value is tested against.")] double threshold)
+                [Description("The threshold the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Match, FlowPredicates.DoubleRatioBelow(flow.Value, denominator, threshold));
             }
 
-            [Description("True when: the value divided by the denominator is below the threshold. A zero denominator is false. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectRatioBelow([Description("The number the value is divided by.")] double denominator,
-                [Description("The threshold the value is tested against.")] double threshold)
+            [Description(
+                "True when: the value divided by the denominator is below the threshold. A zero denominator is false. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectRatioBelow(
+                [Description("The number the value is divided by.")]
+                double denominator,
+                [Description("The threshold the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleRatioBelow(flow.Value, denominator, threshold));
             }
 
-            [Description("True when: the value divided by the denominator is below the threshold. A zero denominator is false. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the value divided by the denominator is below the threshold. A zero denominator is false. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakRatioBelow([Description("The number the value is divided by.")] double denominator,
-                [Description("The threshold the value is tested against.")] double threshold)
+                [Description("The threshold the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Break, FlowPredicates.DoubleRatioBelow(flow.Value, denominator, threshold));
             }
 
-            [Description("True when: the value divided by the denominator is below the threshold. A zero denominator is false. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireRatioBelow([Description("The number the value is divided by.")] double denominator,
-                [Description("The threshold the value is tested against.")] double threshold)
+            [Description(
+                "True when: the value divided by the denominator is below the threshold. A zero denominator is false. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireRatioBelow(
+                [Description("The number the value is divided by.")]
+                double denominator,
+                [Description("The threshold the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.DoubleRatioBelow(flow.Value, denominator, threshold));
             }
 
-            [Description("True when: the value divided by the denominator is below the threshold. A zero denominator is false. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureRatioBelow([Description("The number the value is divided by.")] double denominator,
-                [Description("The threshold the value is tested against.")] double threshold)
+            [Description(
+                "True when: the value divided by the denominator is below the threshold. A zero denominator is false. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureRatioBelow(
+                [Description("The number the value is divided by.")]
+                double denominator,
+                [Description("The threshold the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
@@ -65,37 +81,53 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value divided by the denominator is below the threshold. A zero denominator is false. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value divided by the denominator is below the threshold. A zero denominator is false. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchRatioBelow([Description("The number the value is divided by.")] double denominator,
-                [Description("The threshold the value is tested against.")] double threshold)
+                [Description("The threshold the value is tested against.")]
+                double threshold)
             {
                 return value.Start().MatchRatioBelow(denominator, threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value divided by the denominator is below the threshold. A zero denominator is false. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectRatioBelow([Description("The number the value is divided by.")] double denominator,
-                [Description("The threshold the value is tested against.")] double threshold)
+            [Description(
+                "Begins a pipeline from the value. True when: the value divided by the denominator is below the threshold. A zero denominator is false. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectRatioBelow(
+                [Description("The number the value is divided by.")]
+                double denominator,
+                [Description("The threshold the value is tested against.")]
+                double threshold)
             {
                 return value.Start().RejectRatioBelow(denominator, threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value divided by the denominator is below the threshold. A zero denominator is false. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value divided by the denominator is below the threshold. A zero denominator is false. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakRatioBelow([Description("The number the value is divided by.")] double denominator,
-                [Description("The threshold the value is tested against.")] double threshold)
+                [Description("The threshold the value is tested against.")]
+                double threshold)
             {
                 return value.Start().BreakRatioBelow(denominator, threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value divided by the denominator is below the threshold. A zero denominator is false. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireRatioBelow([Description("The number the value is divided by.")] double denominator,
-                [Description("The threshold the value is tested against.")] double threshold)
+            [Description(
+                "Begins a pipeline from the value. True when: the value divided by the denominator is below the threshold. A zero denominator is false. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireRatioBelow(
+                [Description("The number the value is divided by.")]
+                double denominator,
+                [Description("The threshold the value is tested against.")]
+                double threshold)
             {
                 return value.Start().RequireRatioBelow(denominator, threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value divided by the denominator is below the threshold. A zero denominator is false. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureRatioBelow([Description("The number the value is divided by.")] double denominator,
-                [Description("The threshold the value is tested against.")] double threshold)
+            [Description(
+                "Begins a pipeline from the value. True when: the value divided by the denominator is below the threshold. A zero denominator is false. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureRatioBelow(
+                [Description("The number the value is divided by.")]
+                double denominator,
+                [Description("The threshold the value is tested against.")]
+                double threshold)
             {
                 return value.Start().EnsureRatioBelow(denominator, threshold);
             }

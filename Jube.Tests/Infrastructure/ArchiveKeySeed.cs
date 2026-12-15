@@ -120,7 +120,8 @@ namespace Jube.Test.Infrastructure
                         key.KeyValueDate = date.UtcDateTime;
                         break;
                     case 5:
-                        key.KeyValueBoolean = (byte)(text.Equals("true", StringComparison.OrdinalIgnoreCase) || text == "1" ? 1 : 0);
+                        key.KeyValueBoolean =
+                            (byte)(text.Equals("true", StringComparison.OrdinalIgnoreCase) || text == "1" ? 1 : 0);
                         break;
                     default:
                         key.KeyValueString = text;

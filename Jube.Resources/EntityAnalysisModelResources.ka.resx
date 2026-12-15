@@ -130,28 +130,28 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
   </data>
-  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
     <value>მონაცემთა ფორმატი უნდა იყოს JSON ან XML.</value>
   </data>
-  <data name="XPathInvalid" xml:space="preserve">
+    <data name="XPathInvalid" xml:space="preserve">
     <value>გზა არ არის სწორი XPath გამოსახულება.</value>
   </data>
-  <data name="JsonPathInvalid" xml:space="preserve">
+    <data name="JsonPathInvalid" xml:space="preserve">
     <value>გზა არ არის სწორი JSONPath გამოსახულება.</value>
   </data>
-  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
     <value>მონაცემთა ფორმატის შეცვლა შეუძლებელია, სანამ {0} აქტიური მოთხოვნის გზა არასწორია ახალი ფორმატისთვის: {1}. ჯერ გათიშეთ ან გადაწერეთ ისინი.</value>
   </data>
-  <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
+    <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
     <value>ჩანაწერის სახეობა {0} დამტკიცებას არ ექვემდებარება.</value>
   </data>
-  <data name="ApprovalRequirementRange" xml:space="preserve">
+    <data name="ApprovalRequirementRange" xml:space="preserve">
     <value>დამტკიცებების რაოდენობა უნდა იყოს {0}-დან {1}-მდე.</value>
   </data>
-  <data name="ApprovalRequirementDuplicate" xml:space="preserve">
+    <data name="ApprovalRequirementDuplicate" xml:space="preserve">
     <value>ჩანაწერის თითოეულ სახეობას დამტკიცებების რაოდენობა მხოლოდ ერთხელ შეიძლება მიენიჭოს.</value>
   </data>
-  <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
+    <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
     <value>{0}-ისთვის დამტკიცებების რაოდენობის შემცირება შეუძლებელია, სანამ ამ მოდელზე ამ სახეობის {1} ცვლილება დამტკიცებას ელოდება. ჯერ დაამტკიცეთ ან უარყავით ისინი.</value>
   </data>
 </root>

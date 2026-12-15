@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { Banknote } from 'lucide-vue-next'
-import { useFormat } from '../../composables/useFormat'
-import { caseSubtitle } from './caseSubtitle'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {Banknote} from 'lucide-vue-next'
+import {useFormat} from '../../composables/useFormat'
+import {caseSubtitle} from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
 import HoldActions from './HoldActions.vue'
 import HoldLegs from './HoldLegs.vue'
-import { dueBy, isPast, rangeText, stateClass, stateText } from './holdText'
-import { holdState, operationsApi, type HoldView } from './operationsApi'
-import type { CaseDetail } from './types'
+import {dueBy, isPast, rangeText, stateClass, stateText} from './holdText'
+import {holdState, operationsApi, type HoldView} from './operationsApi'
+import type {CaseDetail} from './types'
 
 const props = withDefaults(defineProps<{ open: boolean; detail: CaseDetail; focus?: string }>(), {
   focus: '',
@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<{ open: boolean; detail: CaseDetail; focu
 
 const emit = defineEmits<{ close: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const format = useFormat()
 
 const holds = useQuery({
@@ -49,7 +49,7 @@ const ordered = computed(() =>
   [...(holds.data.value ?? [])].sort(
     (a, b) =>
       Number(b.entityAnalysisModelInstanceEntryGuid === props.focus) -
-        Number(a.entityAnalysisModelInstanceEntryGuid === props.focus) ||
+      Number(a.entityAnalysisModelInstanceEntryGuid === props.focus) ||
       Number(b.stateId === holdState.held) - Number(a.stateId === holdState.held) ||
       Number(overdueByPeriod(b)) - Number(overdueByPeriod(a)) ||
       Date.parse(b.stampedDate) - Date.parse(a.stampedDate),
@@ -79,7 +79,7 @@ function due(hold: HoldView): { label: string; date: string; late: boolean } | n
       ? t(late ? 'caseDetail.hold.overduePeriod' : 'caseDetail.hold.duePeriod')
       : t(late ? 'caseDetail.hold.overdue' : 'caseDetail.hold.deadline')
 
-  return { label, date: next.date, late }
+  return {label, date: next.date, late}
 }
 </script>
 
@@ -113,20 +113,20 @@ function due(hold: HoldView): { label: string; date: string; late: boolean } | n
             class="badge badge-sm"
             :class="stateClass(hold.stateId)"
             :data-testid="`case-hold-state-${hold.entityAnalysisModelInstanceEntryGuid}`"
-            >{{ stateText(t, hold.stateId) }}</span
+          >{{ stateText(t, hold.stateId) }}</span
           >
           <h4 class="min-w-0 text-sm heading-title">
             {{ hold.rangeName }}
             <span class="font-mono text-xs font-normal text-base-content/70">{{
-              t('caseDetail.hold.elevation', {
-                n: hold.elevation,
-                range: rangeText(hold.rangeMinimum, hold.rangeMaximum),
-              })
-            }}</span>
+                t('caseDetail.hold.elevation', {
+                  n: hold.elevation,
+                  range: rangeText(hold.rangeMinimum, hold.rangeMaximum),
+                })
+              }}</span>
           </h4>
           <span v-if="hold.entryKeyValue" class="ms-auto font-mono text-xs">{{
-            hold.entryKeyValue
-          }}</span>
+              hold.entryKeyValue
+            }}</span>
         </header>
         <dl class="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-sm">
           <dt class="text-xs text-base-content/70">{{ t('caseDetail.hold.heldSince') }}</dt>
@@ -153,8 +153,8 @@ function due(hold: HoldView): { label: string; date: string; late: boolean } | n
             })
           }}
           <span class="block text-xs text-base-content/70">{{
-            t('caseDetail.hold.decisionReason', { reason: hold.decision.reason ?? '' })
-          }}</span>
+              t('caseDetail.hold.decisionReason', {reason: hold.decision.reason ?? ''})
+            }}</span>
         </p>
         <HoldLegs
           :legs="hold.legs"

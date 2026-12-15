@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import { hubStoryKey, type HubStory } from '../../composables/hubStoryKey'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import {hubStoryKey, type HubStory} from '../../composables/hubStoryKey'
 import Host from './StorySpineLeadHost.vue'
 
 let harness: Harness | undefined
@@ -23,20 +23,20 @@ afterEach(() => harness?.unmount())
 const hubReopened = vi.fn()
 
 const story: HubStory = {
-  lead: () => [{ id: 'entry', title: 'Platform', facts: [] }],
+  lead: () => [{id: 'entry', title: 'Platform', facts: []}],
   reopen: (index) => hubReopened(index),
   inner: () => undefined,
   write: () => undefined,
 }
 
 const beats = [
-  { id: 'root', title: 'Tenants', facts: [] },
-  { id: 'record', title: 'Tenant', name: 'Acme', facts: [] },
+  {id: 'root', title: 'Tenants', facts: []},
+  {id: 'record', title: 'Tenant', name: 'Acme', facts: []},
 ]
 
 describe('StorySpine inside a hub', () => {
   it('draws the hub beat ahead of its own, and only the last as the working beat', async () => {
-    harness = await mountWith(Host, { story, beats }, ['reopen'])
+    harness = await mountWith(Host, {story, beats}, ['reopen'])
 
     expect(harness.byTestId('receipt-entry')?.textContent).toContain('Platform')
     expect(harness.byTestId('receipt-root')?.textContent).toContain('Tenants')
@@ -46,7 +46,7 @@ describe('StorySpine inside a hub', () => {
 
   it('sends a click on the hub beat to the hub and any other to its own owner, from its own zero', async () => {
     hubReopened.mockClear()
-    harness = await mountWith(Host, { story, beats }, ['reopen'])
+    harness = await mountWith(Host, {story, beats}, ['reopen'])
 
     harness.byTestId('receipt-entry')!.click()
     harness.byTestId('receipt-root')!.click()

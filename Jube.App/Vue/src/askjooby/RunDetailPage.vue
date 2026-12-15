@@ -14,12 +14,12 @@
 <script setup vapor lang="ts">
 import DataGrid from '../components/DataGrid.vue'
 import GridSection from '../components/GridSection.vue'
-import { directionFor } from '../i18n'
+import {directionFor} from '../i18n'
 import * as grids from './runDetailGrid'
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {RouterLink} from 'vue-router'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
 import {
   Activity,
   Bot,
@@ -30,17 +30,17 @@ import {
   SlidersHorizontal,
   Square,
 } from 'lucide-vue-next'
-import { hasPermission, meQueryOptions } from '../auth/me'
+import {hasPermission, meQueryOptions} from '../auth/me'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
 import StatCard from '../components/StatCard.vue'
-import { useToasts } from '../stores/toasts'
-import { useBeatBack } from '../story/beatBack'
-import { useDirtyGuard } from '../composables/useDirtyGuard'
-import { useDiscardAsk } from '../composables/useDiscardAsk'
+import {useToasts} from '../stores/toasts'
+import {useBeatBack} from '../story/beatBack'
+import {useDirtyGuard} from '../composables/useDirtyGuard'
+import {useDiscardAsk} from '../composables/useDiscardAsk'
 import RunPathView from './RunPathView.vue'
 import TurnHealthPanel from './TurnHealthPanel.vue'
-import { levelClass } from './turnHealth'
+import {levelClass} from './turnHealth'
 import {
   buildTree,
   callStatusKeys,
@@ -60,13 +60,13 @@ import {
   type RunToolCall,
 } from './askJoobyRunMonitorApi'
 import ApiAlert from '../components/ApiAlert.vue'
-import { reliabilityText, timeSplit } from './turnGrid'
+import {reliabilityText, timeSplit} from './turnGrid'
 
 const props = defineProps<{ rootRunId: number }>()
 
 const emit = defineEmits<{ back: [] }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 
 useBeatBack(() => ({
   label: t('askJoobyConversations.record.title'),
@@ -118,7 +118,7 @@ const models = computed(() =>
 const fetchFull = useMutation({
   mutationFn: (id: number) => runMonitorApi.toolCall(rootRunId.value, id),
   onSuccess: (call) => {
-    full.value = { ...full.value, [call.id]: call }
+    full.value = {...full.value, [call.id]: call}
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -140,7 +140,7 @@ async function goBack(): Promise<void> {
 }
 
 function refresh(): void {
-  void queryClient.invalidateQueries({ queryKey: runKey(rootRunId.value) })
+  void queryClient.invalidateQueries({queryKey: runKey(rootRunId.value)})
 }
 
 const stopTurn = useMutation({
@@ -204,12 +204,12 @@ function eventNote(event: RunEvent): string {
       })
 
       return detail.unaddressedSteps?.length
-        ? `${verdict} ${t('askJoobyRuns.events.unaddressedNote', { steps: detail.unaddressedSteps.join(', ') })}`
+        ? `${verdict} ${t('askJoobyRuns.events.unaddressedNote', {steps: detail.unaddressedSteps.join(', ')})}`
         : verdict
     }
 
     if (event.kindId === runEventKind.userFlag) {
-      return t('askJoobyRuns.events.flagNote', { messageId: detail.messageId ?? '' })
+      return t('askJoobyRuns.events.flagNote', {messageId: detail.messageId ?? ''})
     }
 
     if (event.kindId === runEventKind.resume) {
@@ -223,8 +223,8 @@ function eventNote(event: RunEvent): string {
     if (event.kindId === runEventKind.softSteer) {
       return detail.reason
         ? t('askJoobyRuns.events.softSteerNote', {
-            reason: t(`askJoobyRuns.stopReasons.${detail.reason}`).toLowerCase(),
-          })
+          reason: t(`askJoobyRuns.stopReasons.${detail.reason}`).toLowerCase(),
+        })
         : ''
     }
 
@@ -255,12 +255,12 @@ function eventNote(event: RunEvent): string {
 
     return event.kindId === runEventKind.compacted
       ? t('askJoobyRuns.events.compactedNote', {
-          messages: detail.messages ?? 0,
-          kept: detail.kept ?? 0,
-        })
+        messages: detail.messages ?? 0,
+        kept: detail.kept ?? 0,
+      })
       : t(`askJoobyRuns.events.failureReasons.${detail.reason ?? 'Error'}`, {
-          seconds: detail.timeoutSeconds ?? 0,
-        })
+        seconds: detail.timeoutSeconds ?? 0,
+      })
   } catch {
     return ''
   }
@@ -273,20 +273,21 @@ function when(value: string | null): string {
 
   return Number.isNaN(date.getTime())
     ? value
-    : new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'medium' }).format(
-        date,
-      )
+    : new Intl.DateTimeFormat(locale.value, {dateStyle: 'medium', timeStyle: 'medium'}).format(
+      date,
+    )
 }
 
 const direction = computed(() => directionFor(locale.value))
 const treeRows = computed(() =>
-  nodes.value.map((node) => ({ ...node, pressed: selected.value === node.runId })),
+  nodes.value.map((node) => ({...node, pressed: selected.value === node.runId})),
 )
 const treeColumns = computed(() => grids.treeColumns(t, select))
 const treeMark = computed(() => ({
   field: 'runId',
   values: selected.value === null ? [] : [selected.value],
 }))
+
 function treeTestId(row: object): string {
   return `run-tree-row-${(row as { runId: number }).runId}`
 }
@@ -310,7 +311,7 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
       class="alert alert-error"
       data-testid="run-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
+      <ShieldAlert class="size-5" aria-hidden="true"/>
       <span>{{ t('askJoobyRuns.denied') }}</span>
     </div>
 
@@ -334,8 +335,8 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
       <div class="grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <StatCard :title="t('askJoobyRuns.col.state')" small>
           <span class="badge whitespace-nowrap" :class="stateClass(detail.summary.stateId)">{{
-            t(`askJoobyRuns.states.${runStateNames[detail.summary.stateId]}`)
-          }}</span>
+              t(`askJoobyRuns.states.${runStateNames[detail.summary.stateId]}`)
+            }}</span>
           <template #more>
             <div
               v-if="detail.summary.stopReason && detail.summary.stateId !== runStateIds.Completed"
@@ -392,8 +393,8 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
         </StatCard>
         <StatCard :title="t('askJoobyRuns.col.turnHealth')" small>
           <span class="badge whitespace-nowrap" :class="levelClass(detail.turnHealth.level)">{{
-            t(`turnHealth.levels.${detail.turnHealth.level}`)
-          }}</span>
+              t(`turnHealth.levels.${detail.turnHealth.level}`)
+            }}</span>
           <template #more>
             <div class="stat-desc">{{ t(`turnHealth.efforts.${detail.turnHealth.effort}`) }}</div>
           </template>
@@ -414,7 +415,7 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
 
       <PanelCard :title="t('askJoobyRuns.col.ask')" :level="2" data-testid="run-summary">
         <template #icon>
-          <MessageSquareText class="size-4" />
+          <MessageSquareText class="size-4"/>
         </template>
         <p class="text-sm" dir="auto">{{ detail.summary.ask }}</p>
         <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
@@ -443,7 +444,7 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
                   params: { id: detail.summary.processInstanceId },
                 }"
               >
-                {{ t('askJoobyRuns.detail.fromProcess', { id: detail.summary.processInstanceId }) }}
+                {{ t('askJoobyRuns.detail.fromProcess', {id: detail.summary.processInstanceId}) }}
               </RouterLink>
             </dd>
           </template>
@@ -465,19 +466,19 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
       <div class="grid min-w-0 gap-4 lg:grid-cols-2">
         <PanelCard :title="t('turnHealth.title')" :level="2" compact data-testid="run-turn-health">
           <template #icon>
-            <HeartPulse class="size-4" />
+            <HeartPulse class="size-4"/>
           </template>
-          <TurnHealthPanel :health="detail.turnHealth" />
+          <TurnHealthPanel :health="detail.turnHealth"/>
         </PanelCard>
 
         <PanelCard :title="t('askJoobyRuns.col.health')" :level="2" compact>
           <template #icon>
-            <Activity class="size-4" />
+            <Activity class="size-4"/>
           </template>
           <template #actions>
             <span class="badge badge-sm font-mono tabular-nums">{{
-              detail.summary.health.length
-            }}</span>
+                detail.summary.health.length
+              }}</span>
           </template>
           <ul
             v-if="detail.summary.health.length > 0"
@@ -491,11 +492,11 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
               class="flex flex-wrap items-center gap-2 text-sm"
             >
               <span class="badge badge-sm" :class="healthClass(flag)">{{
-                t(`askJoobyRuns.health.${flag}`)
-              }}</span>
+                  t(`askJoobyRuns.health.${flag}`)
+                }}</span>
               <span class="text-base-content/80">{{
-                t(`askJoobyRuns.healthExplain.${flag}`)
-              }}</span>
+                  t(`askJoobyRuns.healthExplain.${flag}`)
+                }}</span>
             </li>
           </ul>
           <p v-else key="healthy" class="text-sm text-base-content/70" data-testid="run-healthy">
@@ -512,12 +513,12 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
         data-testid="run-controls"
       >
         <template #icon>
-          <SlidersHorizontal class="size-4" />
+          <SlidersHorizontal class="size-4"/>
         </template>
         <template #actions>
           <span v-if="stopping" class="badge badge-sm badge-warning" data-testid="run-stopping">{{
-            t('askJoobyRuns.control.stopping')
-          }}</span>
+              t('askJoobyRuns.control.stopping')
+            }}</span>
         </template>
         <div class="flex flex-wrap items-center gap-2">
           <button
@@ -529,15 +530,15 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
             :disabled="stopTurn.isPending.value"
             @click="confirming = true"
           >
-            <Square class="size-4" aria-hidden="true" />
+            <Square class="size-4" aria-hidden="true"/>
             {{ stopping ? t('askJoobyRuns.control.forceStop') : t('askJoobyRuns.control.stop') }}
           </button>
           <div v-else key="confirm" class="flex flex-wrap items-center gap-2">
             <span class="text-sm" data-testid="run-stop-confirm-text">{{
-              stopping
-                ? t('askJoobyRuns.control.forceConfirm')
-                : t('askJoobyRuns.control.stopConfirm')
-            }}</span>
+                stopping
+                  ? t('askJoobyRuns.control.forceConfirm')
+                  : t('askJoobyRuns.control.stopConfirm')
+              }}</span>
             <button
               type="button"
               class="btn btn-sm btn-warning"
@@ -559,8 +560,8 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
         </div>
         <form class="flex flex-col gap-1" @submit.prevent="sendSteer">
           <label class="label text-xs" for="run-steer-text">{{
-            t('askJoobyRuns.control.steerLabel')
-          }}</label>
+              t('askJoobyRuns.control.steerLabel')
+            }}</label>
           <div class="flex flex-wrap items-start gap-2">
             <textarea
               id="run-steer-text"
@@ -577,7 +578,7 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
               data-testid="run-steer-send"
               :disabled="steerText.trim() === '' || steerTurn.isPending.value"
             >
-              <Send class="size-4" aria-hidden="true" />
+              <Send class="size-4" aria-hidden="true"/>
               {{ t('askJoobyRuns.control.steer') }}
             </button>
           </div>
@@ -623,7 +624,7 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
               </button>
             </div>
 
-            <RunPathView v-if="tab === 'path'" key="path" :path="detail.path" @select="select" />
+            <RunPathView v-if="tab === 'path'" key="path" :path="detail.path" @select="select"/>
 
             <div
               v-else-if="tab === 'tools'"
@@ -643,8 +644,8 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-mono font-medium">{{ call.tool }}</span>
                   <span class="badge badge-sm badge-outline">{{
-                    t(callStatusKeys[call.statusId] ?? callStatusKeys[1]!)
-                  }}</span>
+                      t(callStatusKeys[call.statusId] ?? callStatusKeys[1]!)
+                    }}</span>
                   <span class="text-xs text-base-content/70">{{ duration(call.durationMs) }}</span>
                   <span class="text-xs text-base-content/70">{{ when(call.createdDate) }}</span>
                   <button
@@ -660,12 +661,12 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
                 <pre
                   class="max-h-40 overflow-auto rounded-field bg-base-200 p-2 font-mono text-xs whitespace-pre-wrap"
                   :data-testid="`run-tool-args-${call.id}`"
-                  >{{ shown(call).arguments }}</pre>
+                >{{ shown(call).arguments }}</pre>
                 <pre
                   class="max-h-40 overflow-auto rounded-field bg-base-200 p-2 font-mono text-xs whitespace-pre-wrap"
-                  >{{ shown(call).result }}</pre>
+                >{{ shown(call).result }}</pre>
                 <p v-if="shown(call).truncated" class="text-xs text-base-content/60">
-                  {{ t('askJoobyRuns.detail.cut', { limit: detail.payloadLimit }) }}
+                  {{ t('askJoobyRuns.detail.cut', {limit: detail.payloadLimit}) }}
                 </p>
               </article>
             </div>
@@ -697,15 +698,15 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
                 :data-testid="`run-event-${event.id}`"
               >
                 <span class="badge badge-sm badge-outline me-2">{{
-                  t(`askJoobyRuns.events.${runEventKindNames[event.kindId]}`)
-                }}</span>
+                    t(`askJoobyRuns.events.${runEventKindNames[event.kindId]}`)
+                  }}</span>
                 <span>{{ event.createdUser }}</span>
                 <span class="ms-2 text-base-content/70">{{ when(event.createdDate) }}</span>
                 <span
                   v-if="eventNote(event)"
                   class="ms-2"
                   :data-testid="`run-event-note-${event.id}`"
-                  >{{ eventNote(event) }}</span
+                >{{ eventNote(event) }}</span
                 >
               </p>
             </div>
@@ -721,12 +722,12 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
               </p>
               <p v-for="(finding, index) in detail.findings" :key="index">
                 <span class="badge badge-sm me-2" :class="healthClass(finding.flag)">{{
-                  t(`askJoobyRuns.health.${finding.flag}`)
-                }}</span>
+                    t(`askJoobyRuns.health.${finding.flag}`)
+                  }}</span>
                 <span class="font-medium">{{ finding.subject }}</span>
                 <span v-if="finding.runId !== null" class="ms-2 text-base-content/70">{{
-                  t('askJoobyRuns.detail.runNumber', { id: finding.runId })
-                }}</span>
+                    t('askJoobyRuns.detail.runNumber', {id: finding.runId})
+                  }}</span>
                 <span v-if="finding.count > 1" class="ms-2">{{ `x${finding.count}` }}</span>
               </p>
               <h3 v-if="detail.guardRejections.length > 0" class="mt-2 heading-title">
@@ -745,7 +746,7 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
             data-testid="run-task"
           >
             <template #icon>
-              <Bot class="size-4" />
+              <Bot class="size-4"/>
             </template>
             <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 text-sm">
               <dt class="text-secondary">{{ t('askJoobyRuns.detail.task') }}</dt>

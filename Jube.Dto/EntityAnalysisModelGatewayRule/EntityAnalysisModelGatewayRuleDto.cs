@@ -26,7 +26,8 @@ namespace Jube.Dto.EntityAnalysisModelGatewayRule
 {
     [FormEndpoint("EntityAnalysisModelGatewayRule")]
     [FormApproval]
-    [RuleEditor(RuleParseType.GatewayRule, ScriptType = nameof(RuleScriptTypeId), Builder = nameof(BuilderRuleScript), BuilderJson = nameof(Json), Coder = nameof(CoderRuleScript))]
+    [RuleEditor(RuleParseType.GatewayRule, ScriptType = nameof(RuleScriptTypeId), Builder = nameof(BuilderRuleScript),
+        BuilderJson = nameof(Json), Coder = nameof(CoderRuleScript))]
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityAnalysisModelId), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
@@ -48,8 +49,10 @@ namespace Jube.Dto.EntityAnalysisModelGatewayRule
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Gateway Rule is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
-        [FormField(Group = "Identity", Order = 20, Widget = "textarea", Placeholder = "e.g. Only evaluate card-present transactions.")]
+        [Description(
+            "Optional free-text description of what this Gateway Rule is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 20, Widget = "textarea",
+            Placeholder = "e.g. Only evaluate card-present transactions.")]
         [Key(2)]
         public string? Description { get; set; }
 

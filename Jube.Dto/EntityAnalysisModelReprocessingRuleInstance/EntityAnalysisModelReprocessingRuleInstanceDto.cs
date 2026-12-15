@@ -24,7 +24,8 @@ using MessagePack;
 
 namespace Jube.Dto.EntityAnalysisModelReprocessingRuleInstance
 {
-    [FormEndpoint("EntityAnalysisModelReprocessingRuleInstance", Operations = FormOperations.List | FormOperations.Read | FormOperations.Create | FormOperations.Delete)]
+    [FormEndpoint("EntityAnalysisModelReprocessingRuleInstance",
+        Operations = FormOperations.List | FormOperations.Read | FormOperations.Create | FormOperations.Delete)]
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityAnalysisModelReprocessingRuleId))]
     [FormGroup("Status", Order = 10)]
     [FormGroup("Run record", Order = 15)]
@@ -87,8 +88,9 @@ namespace Jube.Dto.EntityAnalysisModelReprocessingRuleInstance
         [Key(7)]
         public DateTimeOffset? CompletedDate { get; set; }
 
-        [Description("Count of Archive records that could not be read, replayed or written and were left as they were. " +
-                     "Server-assigned.")]
+        [Description(
+            "Count of Archive records that could not be read, replayed or written and were left as they were. " +
+            "Server-assigned.")]
         [FormField(Group = "Counts", Order = 50, ReadOnly = true)]
         [ListColumn(Order = 110, Title = "Error Count")]
         [Key(8)]
@@ -170,8 +172,9 @@ namespace Jube.Dto.EntityAnalysisModelReprocessingRuleInstance
         [Key(21)]
         public int? RuleScriptTypeId { get; set; }
 
-        [Description("The rule text the run tested each record against. Server-assigned; a copy taken when the engine " +
-                     "claimed the run.")]
+        [Description(
+            "The rule text the run tested each record against. Server-assigned; a copy taken when the engine " +
+            "claimed the run.")]
         [FormField(Group = "Run record", Order = 50, ReadOnly = true)]
         [Key(22)]
         public string? RuleScript { get; set; }
@@ -204,9 +207,10 @@ namespace Jube.Dto.EntityAnalysisModelReprocessingRuleInstance
         [Key(27)]
         public long PartialHistoryCount { get; set; }
 
-        [Description("Why a failed run failed: 1 = Unexpected error, 2 = Rule not loaded, 3 = Rule empty or unparsed, " +
-                     "4 = Rule not compiled, 5 = No Match function, 6 = Interval not valid. Null unless the run " +
-                     "failed. Server-assigned.")]
+        [Description(
+            "Why a failed run failed: 1 = Unexpected error, 2 = Rule not loaded, 3 = Rule empty or unparsed, " +
+            "4 = Rule not compiled, 5 = No Match function, 6 = Interval not valid. Null unless the run " +
+            "failed. Server-assigned.")]
         [FormField(Group = "Status", Order = 50, ReadOnly = true, Widget = "select")]
         [Options(typeof(ReprocessingFailureCategory))]
         [Key(28)]

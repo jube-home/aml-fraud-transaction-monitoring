@@ -24,13 +24,17 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
 
         public static void AddIndexesToExistingTables(Migration migration)
         {
-            migration.Execute.Sql("""CREATE INDEX ON "CacheSetHash_0" ("Key", "Field") INCLUDE ("ByteValue", "IntValue", "FloatValue", "Deleted")""");
+            migration.Execute.Sql(
+                """CREATE INDEX ON "CacheSetHash_0" ("Key", "Field") INCLUDE ("ByteValue", "IntValue", "FloatValue", "Deleted")""");
 
-            migration.Execute.Sql("""CREATE INDEX ON "CacheSetHash_1" ("Key", "Field") INCLUDE ("ByteValue", "IntValue", "FloatValue", "Deleted")""");
+            migration.Execute.Sql(
+                """CREATE INDEX ON "CacheSetHash_1" ("Key", "Field") INCLUDE ("ByteValue", "IntValue", "FloatValue", "Deleted")""");
 
-            migration.Execute.Sql("""CREATE INDEX ON "CacheSetHash_2" ("Key", "Field") INCLUDE ("ByteValue", "IntValue", "FloatValue", "Deleted")""");
+            migration.Execute.Sql(
+                """CREATE INDEX ON "CacheSetHash_2" ("Key", "Field") INCLUDE ("ByteValue", "IntValue", "FloatValue", "Deleted")""");
 
-            migration.Execute.Sql("""CREATE INDEX ON "CacheSetHash_3" ("Key", "Field") INCLUDE ("ByteValue", "IntValue", "FloatValue", "Deleted")""");
+            migration.Execute.Sql(
+                """CREATE INDEX ON "CacheSetHash_3" ("Key", "Field") INCLUDE ("ByteValue", "IntValue", "FloatValue", "Deleted")""");
         }
 
         private static void AlterCacheSetHash(Migration migration)
@@ -38,9 +42,11 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
             migration.Alter.Table("CacheSetHash")
                 .AddColumn("Deleted").AsInt16().NotNullable().WithDefaultValue(0);
 
-            migration.Execute.Sql("""CREATE INDEX "IX_CacheSetHash_Deleted" ON "CacheSetHash" ("Key", "Field") WHERE "Deleted" = 1""");
+            migration.Execute.Sql(
+                """CREATE INDEX "IX_CacheSetHash_Deleted" ON "CacheSetHash" ("Key", "Field") WHERE "Deleted" = 1""");
 
-            SchemaComment.OnColumn(migration, "CacheSetHash", "Deleted", "0 while the field is in use, 1 once it has been logically deleted, which empties its values. The application database role has no DELETE grant, so a hash field is never removed physically by the application: setting the field again revives the row, and every read filters on Deleted = 0. The retention purge removes the rows with Deleted = 1 physically under the purge role, using the partial index IX_CacheSetHash_Deleted to find them.");
+            SchemaComment.OnColumn(migration, "CacheSetHash", "Deleted",
+                "0 while the field is in use, 1 once it has been logically deleted, which empties its values. The application database role has no DELETE grant, so a hash field is never removed physically by the application: setting the field again revives the row, and every read filters on Deleted = 0. The retention purge removes the rows with Deleted = 1 physically under the purge role, using the partial index IX_CacheSetHash_Deleted to find them.");
         }
     }
 }

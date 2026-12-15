@@ -429,7 +429,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
                 .Set(s => s.Active, (byte)1).UpdateAsync();
 
             (await Assert.ThrowsAsync<ConflictException>(() =>
-                service.PromoteVersionAsync(one.TrainedModelId!.Value, one.TrainedModelVersionId!.Value)))
+                    service.PromoteVersionAsync(one.TrainedModelId!.Value, one.TrainedModelVersionId!.Value)))
                 .Reason.Should().Be("InstanceIsLive");
 
             (await Assert.ThrowsAsync<ConflictException>(() => service.RollbackAsync(one.TrainedModelId!.Value)))

@@ -66,17 +66,19 @@ namespace Jube.Test.Service.Query.Graph
         {
             TenantRegistryId = await dbContext.UserInTenant.Where(w => w.User == Me).Select(w => w.TenantRegistryId)
                 .FirstAsync();
-            var model = await new EntityAnalysisModelRepository(dbContext, Me).InsertAsync(new Data.Poco.EntityAnalysisModel
-            {
-                Name = $"{DatabaseFixture.Prefix}GraphModel{suffix}", Guid = Guid.NewGuid(), Active = 1, Locked = 0,
-                Deleted = 0
-            });
+            var model = await new EntityAnalysisModelRepository(dbContext, Me).InsertAsync(
+                new Data.Poco.EntityAnalysisModel
+                {
+                    Name = $"{DatabaseFixture.Prefix}GraphModel{suffix}", Guid = Guid.NewGuid(), Active = 1, Locked = 0,
+                    Deleted = 0
+                });
             ModelId = model.Id;
             models.Add(model.Id);
             Workflow = Guid.NewGuid();
             var workflowId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflow
             {
-                Name = $"{DatabaseFixture.Prefix}GraphWorkflow{suffix}", Guid = Workflow, EntityAnalysisModelId = model.Id,
+                Name = $"{DatabaseFixture.Prefix}GraphWorkflow{suffix}", Guid = Workflow,
+                EntityAnalysisModelId = model.Id,
                 Active = 1, Locked = 0, Deleted = 0, EnableVisualisation = 0, Version = 1, CreatedUser = Me,
                 CreatedDate = DateTime.UtcNow
             });
@@ -105,7 +107,8 @@ namespace Jube.Test.Service.Query.Graph
             {
                 await dbContext.InsertAsync(new Data.Poco.CaseWorkflowStatusRole
                 {
-                    CaseWorkflowStatusGuid = status, Guid = Guid.NewGuid(), RoleRegistryGuid = roleGuid, CreatedUser = Me,
+                    CaseWorkflowStatusGuid = status, Guid = Guid.NewGuid(), RoleRegistryGuid = roleGuid,
+                    CreatedUser = Me,
                     CreatedDate = DateTime.UtcNow, Deleted = 0, Version = 1
                 });
             }
@@ -131,7 +134,8 @@ namespace Jube.Test.Service.Query.Graph
             PaysDefinition = pays.Guid;
             var device = await edges.InsertAsync(new Data.Poco.GraphRegistryEdge
             {
-                GraphRegistryId = registry.Id, Name = "Shares device", KindId = 1, FromKey = AccountKey, ToKey = DeviceKey,
+                GraphRegistryId = registry.Id, Name = "Shares device", KindId = 1, FromKey = AccountKey,
+                ToKey = DeviceKey,
                 HalfLifeDays = 180, KindPrior = 0.4, MinimumAmount = 0, Hard = 0,
                 Restricted = (byte)(restrictDevice ? 1 : 0), HubThreshold = deviceHubThreshold, Active = 1, Locked = 0,
                 Deleted = 0
@@ -175,22 +179,38 @@ namespace Jube.Test.Service.Query.Graph
             });
             var keys = new List<Data.Poco.ArchiveKey>
             {
-                new() { ProcessingTypeId = 1, Key = AccountKey, KeyValueString = account, EntityAnalysisModelInstanceEntryGuid = guid, Version = 1 }
+                new()
+                {
+                    ProcessingTypeId = 1, Key = AccountKey, KeyValueString = account,
+                    EntityAnalysisModelInstanceEntryGuid = guid, Version = 1
+                }
             };
 
             if (beneficiary != null)
             {
-                keys.Add(new Data.Poco.ArchiveKey { ProcessingTypeId = 1, Key = BeneficiaryKey, KeyValueString = beneficiary, EntityAnalysisModelInstanceEntryGuid = guid, Version = 1 });
+                keys.Add(new Data.Poco.ArchiveKey
+                {
+                    ProcessingTypeId = 1, Key = BeneficiaryKey, KeyValueString = beneficiary,
+                    EntityAnalysisModelInstanceEntryGuid = guid, Version = 1
+                });
             }
 
             if (amount.HasValue)
             {
-                keys.Add(new Data.Poco.ArchiveKey { ProcessingTypeId = 1, Key = AmountKey, KeyValueFloat = amount.Value, EntityAnalysisModelInstanceEntryGuid = guid, Version = 1 });
+                keys.Add(new Data.Poco.ArchiveKey
+                {
+                    ProcessingTypeId = 1, Key = AmountKey, KeyValueFloat = amount.Value,
+                    EntityAnalysisModelInstanceEntryGuid = guid, Version = 1
+                });
             }
 
             if (device != null)
             {
-                keys.Add(new Data.Poco.ArchiveKey { ProcessingTypeId = 1, Key = DeviceKey, KeyValueString = device, EntityAnalysisModelInstanceEntryGuid = guid, Version = 1 });
+                keys.Add(new Data.Poco.ArchiveKey
+                {
+                    ProcessingTypeId = 1, Key = DeviceKey, KeyValueString = device,
+                    EntityAnalysisModelInstanceEntryGuid = guid, Version = 1
+                });
             }
 
             foreach (var key in keys)
@@ -256,28 +276,37 @@ namespace Jube.Test.Service.Query.Graph
         public async Task CleanupAsync(DbContext dbContext)
         {
             var caseValues = cases.Select(c => c.ToString()).ToList();
-            var nodeIds = dbContext.GraphNode.Where(n => n.Key == AccountKey || n.Key == DeviceKey || n.Key == BeneficiaryKey
-                                                         || (n.Key == "Case" && caseValues.Contains(n.Value)))
+            var nodeIds = dbContext.GraphNode.Where(n =>
+                    n.Key == AccountKey || n.Key == DeviceKey || n.Key == BeneficiaryKey
+                    || (n.Key == "Case" && caseValues.Contains(n.Value)))
                 .Select(n => n.Id);
             await dbContext.GraphNodeTag.Where(t => nodeIds.Contains(t.GraphNodeId)).DeleteAsync();
             await dbContext.CaseTag.Where(t => cases.Contains(t.CaseId)).DeleteAsync();
-            await dbContext.ArchiveTag.Where(t => archives.Contains(t.EntityAnalysisModelInstanceEntryGuid)).DeleteAsync();
+            await dbContext.ArchiveTag.Where(t => archives.Contains(t.EntityAnalysisModelInstanceEntryGuid))
+                .DeleteAsync();
             await dbContext.EntityAnalysisModelTag.Where(t => modelTags.Contains(t.Id)).DeleteAsync();
             var edgeIds = dbContext.GraphEdge.Where(e => nodeIds.Contains(e.FromNodeId) || nodeIds.Contains(e.ToNodeId))
                 .Select(e => e.Id);
             await dbContext.GraphEdgeEvent.Where(e => edgeIds.Contains(e.GraphEdgeId)).DeleteAsync();
-            await dbContext.GraphEdge.Where(e => nodeIds.Contains(e.FromNodeId) || nodeIds.Contains(e.ToNodeId)).DeleteAsync();
-            await dbContext.GraphNode.Where(n => n.Key == AccountKey || n.Key == DeviceKey || n.Key == BeneficiaryKey).DeleteAsync();
-            var definitionGuids = dbContext.GraphRegistryEdge.Where(e => e.GraphRegistryId != null && registries.Contains(e.GraphRegistryId.Value)).Select(e => e.Guid);
+            await dbContext.GraphEdge.Where(e => nodeIds.Contains(e.FromNodeId) || nodeIds.Contains(e.ToNodeId))
+                .DeleteAsync();
+            await dbContext.GraphNode.Where(n => n.Key == AccountKey || n.Key == DeviceKey || n.Key == BeneficiaryKey)
+                .DeleteAsync();
+            var definitionGuids = dbContext.GraphRegistryEdge
+                .Where(e => e.GraphRegistryId != null && registries.Contains(e.GraphRegistryId.Value))
+                .Select(e => e.Guid);
             await dbContext.GraphBuildState.Where(s => definitionGuids.Contains(s.GraphRegistryEdgeGuid)).DeleteAsync();
-            await dbContext.GraphRegistryEdge.Where(e => e.GraphRegistryId != null && registries.Contains(e.GraphRegistryId.Value)).DeleteAsync();
+            await dbContext.GraphRegistryEdge
+                .Where(e => e.GraphRegistryId != null && registries.Contains(e.GraphRegistryId.Value)).DeleteAsync();
             var registryGuids = dbContext.GraphRegistry.Where(r => registries.Contains(r.Id)).Select(r => r.Guid);
             await dbContext.GraphRegistryRole.Where(r => registryGuids.Contains(r.GraphRegistryGuid)).DeleteAsync();
             await dbContext.GraphRegistry.Where(r => registries.Contains(r.Id)).DeleteAsync();
-            await dbContext.ArchiveKey.Where(k => archives.Contains(k.EntityAnalysisModelInstanceEntryGuid)).DeleteAsync();
+            await dbContext.ArchiveKey.Where(k => archives.Contains(k.EntityAnalysisModelInstanceEntryGuid))
+                .DeleteAsync();
             await dbContext.Archive.Where(a => archives.Contains(a.EntityAnalysisModelInstanceEntryGuid)).DeleteAsync();
             await dbContext.Case.Where(c => cases.Contains(c.Id)).DeleteAsync();
-            await dbContext.CaseWorkflowStatusRole.Where(r => r.CaseWorkflowStatusGuid == OpenStatus || r.CaseWorkflowStatusGuid == ConfirmedStatus).DeleteAsync();
+            await dbContext.CaseWorkflowStatusRole.Where(r =>
+                r.CaseWorkflowStatusGuid == OpenStatus || r.CaseWorkflowStatusGuid == ConfirmedStatus).DeleteAsync();
             await dbContext.CaseWorkflowRole.Where(r => r.CaseWorkflowGuid == Workflow).DeleteAsync();
             await dbContext.CaseWorkflowStatus.Where(s => statuses.Contains(s.Id)).DeleteAsync();
             await dbContext.CaseWorkflow.Where(w => workflows.Contains(w.Id)).DeleteAsync();

@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  -->
 <script setup vapor lang="ts">
-import type { Component } from 'vue'
-import type { CaseRow } from '../../types'
+import type {Component} from 'vue'
+import type {CaseRow} from '../../types'
 import CaseActionHost from '../CaseActionHost.vue'
-import type { CasePermissions } from '../caseActionTypes'
-import type { CaseDetail } from '../types'
-import { useCaseActions } from '../useCaseActions'
+import type {CasePermissions} from '../caseActionTypes'
+import type {CaseDetail} from '../types'
+import {useCaseActions} from '../useCaseActions'
 
 const props = defineProps<{
   detail: CaseDetail
@@ -41,6 +41,6 @@ useCaseActions({
 </script>
 
 <template>
-  <component :is="target" v-bind="targetProps" />
-  <CaseActionHost />
+  <component :is="target" v-bind="targetProps"/>
+  <CaseActionHost/>
 </template>

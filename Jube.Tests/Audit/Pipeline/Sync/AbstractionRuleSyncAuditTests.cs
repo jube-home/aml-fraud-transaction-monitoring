@@ -23,10 +23,12 @@ namespace Jube.Test.Audit.Pipeline.Sync
 {
     [Trait("Category", "Service")]
     [Collection("Database")]
-    public sealed class AbstractionRuleSyncAuditTests(ModelScaffoldFixture fixture) : IClassFixture<ModelScaffoldFixture>
+    public sealed class AbstractionRuleSyncAuditTests(ModelScaffoldFixture fixture)
+        : IClassFixture<ModelScaffoldFixture>
     {
         [Fact]
-        public async Task ActiveAbstractionRulesCountAndSumTheAccountsHistoryAndInactiveDeletedAndBrokenRulesAreAbsentAsync()
+        public async Task
+            ActiveAbstractionRulesCountAndSumTheAccountsHistoryAndInactiveDeletedAndBrokenRulesAreAbsentAsync()
         {
             await using var scaffold = await fixture.CreateIsolatedAsync(null, async s =>
             {

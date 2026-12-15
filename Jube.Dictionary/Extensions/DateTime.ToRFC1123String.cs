@@ -18,13 +18,17 @@ namespace Jube.Dictionary.Extensions
             }
 
             [Description("Returns the date formatted as RFC 1123 using the culture.")]
-            public string ToRfc1123String([Description("The culture whose month and day names are used.")] string culture)
+            public string ToRfc1123String(
+                [Description("The culture whose month and day names are used.")]
+                string culture)
             {
                 return @this.ToString("r", new CultureInfo(culture));
             }
 
             [Description("Returns the date formatted as RFC 1123 using the culture.")]
-            public string ToRfc1123String([Description("The culture whose month and day names are used.")] CultureInfo culture)
+            public string ToRfc1123String(
+                [Description("The culture whose month and day names are used.")]
+                CultureInfo culture)
             {
                 return @this.ToString("r", culture);
             }

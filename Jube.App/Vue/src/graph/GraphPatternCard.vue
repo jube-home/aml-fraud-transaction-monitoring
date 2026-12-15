@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
-import { Gavel, Search } from 'lucide-vue-next'
-import { useFormat } from '../composables/useFormat'
-import { patternKind, unknownPatternIcon } from './patternKinds'
-import { patternStateKey, patternStates } from './state'
-import type { GraphPattern } from './types'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {RouterLink} from 'vue-router'
+import {Gavel, Search} from 'lucide-vue-next'
+import {useFormat} from '../composables/useFormat'
+import {patternKind, unknownPatternIcon} from './patternKinds'
+import {patternStateKey, patternStates} from './state'
+import type {GraphPattern} from './types'
 
 const props = withDefaults(
   defineProps<{ pattern: GraphPattern; canResolve?: boolean; busy?: boolean }>(),
-  { canResolve: false, busy: false },
+  {canResolve: false, busy: false},
 )
 
 const emit = defineEmits<{
@@ -31,8 +31,8 @@ const emit = defineEmits<{
   decide: [pattern: GraphPattern]
 }>()
 
-const { t } = useI18n()
-const { fixed, number, dateTime } = useFormat()
+const {t} = useI18n()
+const {fixed, number, dateTime} = useFormat()
 
 const kind = computed(() => patternKind(props.pattern.kindId))
 const name = computed(() => (kind.value ? t(kind.value.nameKey) : (props.pattern.kind ?? '')))
@@ -67,15 +67,15 @@ const stateLabels = computed<Record<'new' | 'seen' | 'dismissed' | 'cased', stri
           class="grid size-8 shrink-0 place-items-center rounded-field bg-base-200"
           aria-hidden="true"
         >
-          <component :is="kind?.icon ?? unknownPatternIcon" class="size-4" />
+          <component :is="kind?.icon ?? unknownPatternIcon" class="size-4"/>
         </span>
         <div class="flex min-w-0 flex-1 flex-col">
           <h3 class="heading-title text-sm" data-testid="graph-pattern-name">{{ name }}</h3>
           <p v-if="pattern.anchor" key="anchor" class="flex flex-wrap gap-x-2 text-xs">
             <span class="text-base-content/70">{{ pattern.anchor.key }}</span>
             <span dir="ltr" class="font-mono font-semibold break-all">{{
-              pattern.anchor.value
-            }}</span>
+                pattern.anchor.value
+              }}</span>
           </p>
         </div>
         <span
@@ -127,7 +127,7 @@ const stateLabels = computed<Record<'new' | 'seen' | 'dismissed' | 'cased', stri
           :data-testid="`graph-pattern-investigate-${pattern.id}`"
           @click="emit('investigate', pattern)"
         >
-          <Search class="size-4" aria-hidden="true" />
+          <Search class="size-4" aria-hidden="true"/>
           {{ t('graph.findings.pattern.investigate') }}
         </button>
         <button
@@ -139,7 +139,7 @@ const stateLabels = computed<Record<'new' | 'seen' | 'dismissed' | 'cased', stri
           :data-testid="`graph-pattern-decide-${pattern.id}`"
           @click="emit('decide', pattern)"
         >
-          <Gavel class="size-4" aria-hidden="true" />
+          <Gavel class="size-4" aria-hidden="true"/>
           {{ t('graph.findings.pattern.decide') }}
         </button>
         <RouterLink
@@ -149,7 +149,7 @@ const stateLabels = computed<Record<'new' | 'seen' | 'dismissed' | 'cased', stri
           class="link ms-auto text-xs"
           :data-testid="`graph-pattern-case-link-${pattern.id}`"
         >
-          {{ t('graph.findings.pattern.inCase', { id: pattern.caseId }) }}
+          {{ t('graph.findings.pattern.inCase', {id: pattern.caseId}) }}
         </RouterLink>
       </div>
     </div>

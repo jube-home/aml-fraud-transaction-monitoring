@@ -10,12 +10,15 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Collections.Generic;
 
 namespace Jube.Svirfd.Models
 {
     public sealed record SvirfdNarrativeGroup(string Id, string Title, IReadOnlyList<string> Paragraphs);
 
-    public sealed record SvirfdNarrativeSummary(string Headline, IReadOnlyList<SvirfdNarrativeGroup> Groups,
+    public sealed record SvirfdNarrativeSummary(
+        string Headline,
+        IReadOnlyList<SvirfdNarrativeGroup> Groups,
         int Version);
 }

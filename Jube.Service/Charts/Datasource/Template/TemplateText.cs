@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Charts.Datasource.Exceptions;
 using System.Net;
 using Jube.Data.Reporting;

@@ -29,7 +29,8 @@ namespace Jube.Data.Repository
 
     public class CacheTtlCounterEntryRemovalBatchRepository(DbContext dbContext)
     {
-        public async Task<CacheTtlCounterEntryRemovalBatch> InsertAsync(CacheTtlCounterEntryRemovalBatch model, CancellationToken token = default)
+        public async Task<CacheTtlCounterEntryRemovalBatch> InsertAsync(CacheTtlCounterEntryRemovalBatch model,
+            CancellationToken token = default)
         {
             model.CreatedDate = DateTime.UtcNow;
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
@@ -45,7 +46,8 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public async Task<IEnumerable<CacheTtlCounterEntryRemovalBatchRow>> GetLastAsync(int take, DateTime? from, DateTime? to,
+        public async Task<IEnumerable<CacheTtlCounterEntryRemovalBatchRow>> GetLastAsync(int take, DateTime? from,
+            DateTime? to,
             string search, double? samplePercentage, string sortField, string sortDirection,
             CancellationToken token = default)
         {
@@ -73,7 +75,8 @@ namespace Jube.Data.Repository
 
             var expiredHashSetCount = entries.Select(s => (double)s.ExpiredHashSetCount.GetValueOrDefault()).ToArray();
 
-            var durationMilliseconds = entries.Where(s => s.DurationMilliseconds.HasValue).Select(s => (double)s.DurationMilliseconds!.Value).ToArray();
+            var durationMilliseconds = entries.Where(s => s.DurationMilliseconds.HasValue)
+                .Select(s => (double)s.DurationMilliseconds!.Value).ToArray();
 
             return SummaryStatistics.Build(new Dictionary<string, double[]>
             {
@@ -82,12 +85,14 @@ namespace Jube.Data.Repository
             });
         }
 
-        private IQueryable<CacheTtlCounterEntryRemovalBatchRow> BuildFilteredQuery(DateTime? from, DateTime? to, string search,
+        private IQueryable<CacheTtlCounterEntryRemovalBatchRow> BuildFilteredQuery(DateTime? from, DateTime? to,
+            string search,
             double? samplePercentage)
         {
             var query =
                 from b in dbContext.CacheTtlCounterEntryRemovalBatch
-                join c in dbContext.EntityAnalysisModelTtlCounter on b.EntityAnalysisModelTtlCounterGuid equals c.Guid into counters
+                join c in dbContext.EntityAnalysisModelTtlCounter on b.EntityAnalysisModelTtlCounterGuid equals c.Guid
+                    into counters
                 from c in counters.Where(c => c.Deleted == 0 || c.Deleted == null).DefaultIfEmpty()
                 join m in dbContext.EntityAnalysisModel on c.EntityAnalysisModelId equals m.Id into models
                 from m in models.DefaultIfEmpty()
@@ -122,7 +127,9 @@ namespace Jube.Data.Repository
             {
                 var term = search.ToLowerInvariant();
 
-                query = query.Where(w => w.CounterName.ToLower().Contains(term) || w.ModelName.ToLower().Contains(term) || w.EntityAnalysisModelTtlCounterGuid.ToString().ToLower().Contains(term));
+                query = query.Where(w =>
+                    w.CounterName.ToLower().Contains(term) || w.ModelName.ToLower().Contains(term) ||
+                    w.EntityAnalysisModelTtlCounterGuid.ToString().ToLower().Contains(term));
             }
 
             if (samplePercentage.HasValue)
@@ -133,7 +140,8 @@ namespace Jube.Data.Repository
             return query;
         }
 
-        private static IOrderedQueryable<CacheTtlCounterEntryRemovalBatchRow> ApplySort(IQueryable<CacheTtlCounterEntryRemovalBatchRow> query,
+        private static IOrderedQueryable<CacheTtlCounterEntryRemovalBatchRow> ApplySort(
+            IQueryable<CacheTtlCounterEntryRemovalBatchRow> query,
             string sortField, string sortDirection)
         {
             var descending = DynamicOrdering.IsDescending(sortDirection);
@@ -145,8 +153,10 @@ namespace Jube.Data.Repository
                 "modelName" => query.OrderByField(o => o.ModelName, descending),
                 "referenceDate" => query.OrderByField(o => o.ReferenceDate, descending),
                 "expiredHashSetCount" => query.OrderByField(o => o.ExpiredHashSetCount, descending),
-                "firstExpiredHashSetReferenceDate" => query.OrderByField(o => o.FirstExpiredHashSetReferenceDate, descending),
-                "lastExpiredHashSetReferenceDate" => query.OrderByField(o => o.LastExpiredHashSetReferenceDate, descending),
+                "firstExpiredHashSetReferenceDate" => query.OrderByField(o => o.FirstExpiredHashSetReferenceDate,
+                    descending),
+                "lastExpiredHashSetReferenceDate" => query.OrderByField(o => o.LastExpiredHashSetReferenceDate,
+                    descending),
                 "finishedDate" => query.OrderByField(o => o.FinishedDate, descending),
                 "durationMilliseconds" => query.OrderByField(o => o.DurationMilliseconds, descending),
                 null or "" => query.OrderByField(o => o.Id, true),
@@ -154,5 +164,4 @@ namespace Jube.Data.Repository
             };
         }
     }
-
 }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Data.Poco;
 using Jube.Dto.EntityAnalysisModel;
 using Jube.Dto.EntityAnalysisModelAbstractionCalculation;
@@ -205,7 +204,8 @@ namespace Jube.App.Endpoints.VersionHistory
             endpoints
                 .MapVersionHistoryGroup<EntityAnalysisModelResponseElevationRangeVersionHistoryService,
                     EntityAnalysisModelResponseElevationRangeVersion,
-                    EntityAnalysisModelResponseElevationRangeDto>("EntityAnalysisModelResponseElevationRangeVersionHistory");
+                    EntityAnalysisModelResponseElevationRangeDto>(
+                    "EntityAnalysisModelResponseElevationRangeVersionHistory");
             endpoints
                 .MapVersionHistoryGroup<EntityAnalysisModelTagVersionHistoryService, EntityAnalysisModelTagVersion,
                     EntityAnalysisModelTagDto>("EntityAnalysisModelTagVersionHistory");

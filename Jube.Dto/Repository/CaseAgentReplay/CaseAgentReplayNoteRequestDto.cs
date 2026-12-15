@@ -25,8 +25,12 @@ namespace Jube.Dto.Repository.CaseAgentReplay
     [MessagePackObject]
     public class CaseAgentReplayNoteRequestDto
     {
-        [Description("The result the note is about. Required.")] [Key(0)] public long ResultId { get; set; }
+        [Description("The result the note is about. Required.")]
+        [Key(0)]
+        public long ResultId { get; set; }
 
-        [Description("The note, 1 to 2000 characters. Required.")] [Key(1)] public string? Note { get; set; }
+        [Description("The note, 1 to 2000 characters. Required.")]
+        [Key(1)]
+        public string? Note { get; set; }
     }
 }

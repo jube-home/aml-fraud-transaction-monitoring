@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Linq;
 using FluentAssertions;
@@ -25,7 +24,8 @@ namespace Jube.Test.Schema.Diagrams
     {
         private static readonly string[] hostile =
         [
-            "Case", "case", "CASE", "My Table", "my_table", "select", "PK", "erDiagram", "class", "Graph", "a\"b", "a'b",
+            "Case", "case", "CASE", "My Table", "my_table", "select", "PK", "erDiagram", "class", "Graph", "a\"b",
+            "a'b",
             "1stTable", "", "élève", "table-with-dash", "a b", "a_b", "HAProxy", "HaProxy", "haproxy",
             "Foo_2", "Foo", "foo", new('x', 200), new string('x', 200) + "y", new('x', 63)
         ];

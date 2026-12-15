@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import type { ProcessTool, ToolParameter } from '../toolApi'
-import type { NameValue } from './moddleAccess'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import type {ProcessTool, ToolParameter} from '../toolApi'
+import type {NameValue} from './moddleAccess'
 import {
   bindingsFrom,
   inputsFor,
@@ -37,7 +37,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ inputs: [rows: NameValue[]]; output: [name: string] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const bindings = ref<Record<string, ParameterBinding>>(bindingsFrom(props.tool, props.inputs))
 const result = ref(props.output)
@@ -64,7 +64,7 @@ watch(
 const sources: ParameterSource[] = ['value', 'variable', 'case', 'choice']
 
 function binding(parameter: ToolParameter): ParameterBinding {
-  return bindings.value[parameter.name] ?? { source: 'value', value: '' }
+  return bindings.value[parameter.name] ?? {source: 'value', value: ''}
 }
 
 function commit(): void {
@@ -74,14 +74,14 @@ function commit(): void {
 function setSource(parameter: ToolParameter, event: Event): void {
   const source = (event.target as HTMLSelectElement).value as ParameterSource
 
-  bindings.value = { ...bindings.value, [parameter.name]: { source, value: '' } }
+  bindings.value = {...bindings.value, [parameter.name]: {source, value: ''}}
   commit()
 }
 
 function setValue(parameter: ToolParameter, value: string): void {
   bindings.value = {
     ...bindings.value,
-    [parameter.name]: { source: binding(parameter).source, value },
+    [parameter.name]: {source: binding(parameter).source, value},
   }
   commit()
 }
@@ -142,13 +142,13 @@ const booleanChoices = ['true', 'false']
       <span class="flex flex-wrap items-center gap-1 text-sm font-semibold">
         {{ parameter.name }}
         <span v-if="parameter.required" class="badge badge-xs badge-neutral">{{
-          t('editor.tools.required')
-        }}</span>
+            t('editor.tools.required')
+          }}</span>
         <span class="text-base-content/60 text-xs font-normal">{{ typeText(parameter) }}</span>
       </span>
       <span v-if="parameter.description !== ''" class="text-base-content/70 text-xs">{{
-        parameter.description
-      }}</span>
+          parameter.description
+        }}</span>
 
       <div class="flex flex-wrap items-center gap-1">
         <select
@@ -248,13 +248,13 @@ const booleanChoices = ['true', 'false']
         </select>
 
         <span v-else class="text-base-content/70 text-xs">{{
-          t('editor.tools.caseExplained')
-        }}</span>
+            t('editor.tools.caseExplained')
+          }}</span>
       </div>
 
       <span v-if="variableInvalid(parameter)" role="alert" class="text-error text-xs">{{
-        t('editor.tools.variableInvalid')
-      }}</span>
+          t('editor.tools.variableInvalid')
+        }}</span>
       <span
         v-if="missing(parameter)"
         role="status"
@@ -278,11 +278,11 @@ const booleanChoices = ['true', 'false']
         @change="commitOutput"
       />
       <span class="text-base-content/70 text-xs">{{
-        t('editor.tools.saveResultHint', { name: defaultName })
-      }}</span>
+          t('editor.tools.saveResultHint', {name: defaultName})
+        }}</span>
       <span v-if="resultInvalid" role="alert" class="text-error text-xs">{{
-        t('editor.tools.variableInvalid')
-      }}</span>
+          t('editor.tools.variableInvalid')
+        }}</span>
     </label>
     <p class="text-base-content/70 text-xs" data-testid="editor-tool-output-note">
       {{ tool.output }}

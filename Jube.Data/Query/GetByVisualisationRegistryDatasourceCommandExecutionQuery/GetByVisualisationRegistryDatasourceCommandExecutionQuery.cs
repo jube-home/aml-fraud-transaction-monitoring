@@ -124,7 +124,7 @@ namespace Jube.Data.Query.GetByVisualisationRegistryDatasourceCommandExecutionQu
             }
 
             return await postgres.ExecuteWithTableTokenSwitchByNamedParametersAsync(
-                visualisationRegistryDatasource.Command, parametersByName, allowedTables, token)
+                    visualisationRegistryDatasource.Command, parametersByName, allowedTables, token)
                 .ConfigureAwait(false);
         }
     }

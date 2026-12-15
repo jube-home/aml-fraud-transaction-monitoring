@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
-import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
-import { hasPermission, meQueryOptions } from '../auth/me'
+import {computed, ref, watch} from 'vue'
+import {useQuery} from '@tanstack/vue-query'
+import {useI18n} from 'vue-i18n'
+import {useRoute, useRouter} from 'vue-router'
+import {hasPermission, meQueryOptions} from '../auth/me'
 import ActivationWatcher from '../watcher/ActivationWatcher.vue'
 import {
   parsePageState,
@@ -25,13 +25,13 @@ import {
   type WatcherPageState,
   type WatcherView,
 } from '../watcher/pageState'
-import { useJoobyPageContext } from '../composables/useJoobyPageContext'
+import {useJoobyPageContext} from '../composables/useJoobyPageContext'
 import ApiAlert from '../components/ApiAlert.vue'
 import LoadingBlock from '../components/LoadingBlock.vue'
 
 const watcherPermission = 30
 
-const { t } = useI18n()
+const {t} = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
@@ -51,14 +51,14 @@ const filterLabel = computed(() =>
 function write(next: WatcherPageState, push: boolean): void {
   state.value = next
 
-  const location = { query: serialisePageState(next) }
+  const location = {query: serialisePageState(next)}
 
   if (push) void router.push(location)
   else void router.replace(location)
 }
 
 function view(next: WatcherView): void {
-  const merged = { ...state.value, ...next }
+  const merged = {...state.value, ...next}
 
   if (!sameState(merged, state.value)) write(merged, false)
 }
@@ -98,7 +98,7 @@ watch(
   },
 )
 
-useJoobyPageContext(() => ({ pageName: 'Watcher', state: 'readonly', record: undefined }))
+useJoobyPageContext(() => ({pageName: 'Watcher', state: 'readonly', record: undefined}))
 </script>
 
 <template>
@@ -184,7 +184,7 @@ useJoobyPageContext(() => ({ pageName: 'Watcher', state: 'readonly', record: und
                 key="badge"
                 class="badge badge-soft font-mono"
                 data-testid="watcher-page-filtered"
-                >{{ filterLabel }}</span
+              >{{ filterLabel }}</span
               >
             </div>
           </form>

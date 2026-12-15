@@ -52,7 +52,8 @@ namespace Jube.Test.Service.CaseDispatch
             EmailTarget.Recipients("not an address").Should().BeNull();
             EmailTarget.Recipients("Name <a@b.io>").Should().BeNull();
             EmailTarget.Recipients("a@b.io\r\nBcc: x@y.io").Should().BeNull();
-            EmailTarget.Recipients(string.Join(",", Enumerable.Range(0, 11).Select(i => $"u{i}@b.io"))).Should().BeNull();
+            EmailTarget.Recipients(string.Join(",", Enumerable.Range(0, 11).Select(i => $"u{i}@b.io"))).Should()
+                .BeNull();
         }
 
         [Fact]
@@ -74,7 +75,8 @@ namespace Jube.Test.Service.CaseDispatch
         [Fact]
         public void FillsOnlyThePathAndQueryOfAFixedHost()
         {
-            var (url, refusal) = HttpTarget.Resolve("https://hooks.example.com/case/[@ rows[0].id @]?n=[@ rows[0].name @]", roots);
+            var (url, refusal) =
+                HttpTarget.Resolve("https://hooks.example.com/case/[@ rows[0].id @]?n=[@ rows[0].name @]", roots);
 
             refusal.Should().BeNull();
             url.Should().Be("https://hooks.example.com/case/x%20y%2Fz?n=A%20%3Cb%3E%26%3C%2Fb%3E%20B");
@@ -83,9 +85,12 @@ namespace Jube.Test.Service.CaseDispatch
         [Fact]
         public void RefusesATokenInTheHostOrSchemeOfTheEndpoint()
         {
-            HttpTarget.Resolve("https://[@ rows[0].id @].example.com/x", roots).Refusal.Should().Be(HttpTarget.AuthorityNotLiteral);
-            HttpTarget.Resolve("[@ rows[0].id @]://example.com/x", roots).Refusal.Should().Be(HttpTarget.AuthorityNotLiteral);
-            HttpTarget.Resolve("https://example.com[@ rows[0].id @]", roots).Refusal.Should().Be(HttpTarget.AuthorityNotLiteral);
+            HttpTarget.Resolve("https://[@ rows[0].id @].example.com/x", roots).Refusal.Should()
+                .Be(HttpTarget.AuthorityNotLiteral);
+            HttpTarget.Resolve("[@ rows[0].id @]://example.com/x", roots).Refusal.Should()
+                .Be(HttpTarget.AuthorityNotLiteral);
+            HttpTarget.Resolve("https://example.com[@ rows[0].id @]", roots).Refusal.Should()
+                .Be(HttpTarget.AuthorityNotLiteral);
         }
 
         [Fact]

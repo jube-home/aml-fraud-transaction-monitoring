@@ -120,7 +120,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/ByEntityGuid/{entityGuid}", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("GET", $"{Base}/ByEntityGuid/{entityGuid}", context, log, environment,
+                stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ListByEntityGuidAsync(entityGuid, token)), token);
         }
 
@@ -128,7 +129,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/DecisionsByEntityGuid/{entityGuid}", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("GET", $"{Base}/DecisionsByEntityGuid/{entityGuid}", context, log, environment,
+                stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.DecisionsForAsync(entityGuid, token)), token);
         }
 
@@ -144,7 +146,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/ProcessesByEntityGuid/{entityGuid}", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("GET", $"{Base}/ProcessesByEntityGuid/{entityGuid}", context, log, environment,
+                stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ProcessesByEntityGuidAsync(entityGuid, token)), token);
         }
 
@@ -161,7 +164,8 @@ namespace Jube.App.Endpoints.Repository
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
             return ExecuteAsync("POST", Base, context, log, environment, stringLocalizerFactory, bus,
-                async service => TypedResults.Ok(await service.SaveAsync(request, createOnly: true, token: token)), token);
+                async service => TypedResults.Ok(await service.SaveAsync(request, createOnly: true, token: token)),
+                token);
         }
 
         private static Task<IResult> UpdateAsync([FromBody] ProcessBindingDto request, HttpContext context, ILog log,

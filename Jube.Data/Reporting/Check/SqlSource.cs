@@ -17,7 +17,11 @@ using Jube.Data.Reporting.Check.Models;
 
 namespace Jube.Data.Reporting.Check
 {
-    internal sealed class SqlSource(string alias, IReadOnlyList<SqlColumnInfo> columns, bool open, bool partial,
+    internal sealed class SqlSource(
+        string alias,
+        IReadOnlyList<SqlColumnInfo> columns,
+        bool open,
+        bool partial,
         SqlRelationInfo relation)
     {
         public string Alias { get; } = alias;

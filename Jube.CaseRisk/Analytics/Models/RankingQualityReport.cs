@@ -19,7 +19,12 @@ namespace Jube.CaseRisk.Analytics.Models
     public sealed record GainsPoint([property: Key(0)] double Worked, [property: Key(1)] double Found);
 
     [MessagePackObject]
-    public sealed record CalibrationBin([property: Key(0)] double From, [property: Key(1)] double To, [property: Key(2)] int Cases, [property: Key(3)] double Predicted, [property: Key(4)] double Observed);
+    public sealed record CalibrationBin(
+        [property: Key(0)] double From,
+        [property: Key(1)] double To,
+        [property: Key(2)] int Cases,
+        [property: Key(3)] double Predicted,
+        [property: Key(4)] double Observed);
 
     [MessagePackObject]
     public sealed record RankingQualityReport(

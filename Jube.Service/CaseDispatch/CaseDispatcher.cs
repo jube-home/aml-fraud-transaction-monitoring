@@ -12,7 +12,6 @@
  */
 
 using Jube.Case;
-
 using Jube.Case.Outbound;
 using Jube.Data.Context;
 using Jube.Data.Poco;
@@ -153,7 +152,7 @@ namespace Jube.Service.CaseDispatch
             catch (DatasourceChartException e)
             {
                 await RecordAsync(source, target, channel, CaseDispatchMode.Sql, source.Destination, source.Subject,
-                    source.Body, CaseDispatchOutcome.Refused, e.Message, null, Guid.Empty, rows, token)
+                        source.Body, CaseDispatchOutcome.Refused, e.Message, null, Guid.Empty, rows, token)
                     .ConfigureAwait(false);
 
                 return null;
@@ -165,14 +164,15 @@ namespace Jube.Service.CaseDispatch
             if (recipients == null && number == null)
             {
                 await RecordAsync(source, target, channel, CaseDispatchMode.Sql, destination, subject, body,
-                    CaseDispatchOutcome.Refused, "The rendered destination is not " + (sms ? "a telephone number." : "a list of email addresses."),
+                    CaseDispatchOutcome.Refused,
+                    "The rendered destination is not " + (sms ? "a telephone number." : "a list of email addresses."),
                     null, Guid.Empty, rows, token).ConfigureAwait(false);
 
                 return null;
             }
 
             var result = await new Notification(log, dynamicEnvironment).TrySendAsync(source.NotificationTypeId,
-                recipients != null ? string.Join(",", recipients) : number!, subject, body, false, token)
+                    recipients != null ? string.Join(",", recipients) : number!, subject, body, false, token)
                 .ConfigureAwait(false);
 
             await RecordAsync(source, target, channel, CaseDispatchMode.Sql, recipients != null
@@ -253,9 +253,11 @@ namespace Jube.Service.CaseDispatch
 
             await RecordAsync(source, target, post ? CaseDispatchChannel.HttpPost : CaseDispatchChannel.HttpGet,
                 CaseDispatchMode.Payload, endpoint, null, body,
-                result.Ok ? CaseDispatchOutcome.Sent : result.Refusal != null
-                    ? CaseDispatchOutcome.Refused
-                    : CaseDispatchOutcome.Failed, result.Error, result.Status,
+                result.Ok
+                    ? CaseDispatchOutcome.Sent
+                    : result.Refusal != null
+                        ? CaseDispatchOutcome.Refused
+                        : CaseDispatchOutcome.Failed, result.Error, result.Status,
                 result.CorrelationId, null, token).ConfigureAwait(false);
 
             return endpoint;

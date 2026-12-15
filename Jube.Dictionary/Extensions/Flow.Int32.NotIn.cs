@@ -26,7 +26,9 @@ namespace Jube.Dictionary.Extensions
             }
 
             [Description("True when: none of the listed integers. Decides rejected if so; otherwise continues.")]
-            public Flow<int> RejectNotIn([Description("The value list to compare with the object.")] params int[] values)
+            public Flow<int> RejectNotIn(
+                [Description("The value list to compare with the object.")]
+                params int[] values)
             {
                 return flow.IsDecided
                     ? flow
@@ -42,7 +44,9 @@ namespace Jube.Dictionary.Extensions
             }
 
             [Description("True when: none of the listed integers. Continues if so; otherwise decides rejected.")]
-            public Flow<int> RequireNotIn([Description("The value list to compare with the object.")] params int[] values)
+            public Flow<int> RequireNotIn(
+                [Description("The value list to compare with the object.")]
+                params int[] values)
             {
                 return flow.IsDecided
                     ? flow
@@ -50,7 +54,9 @@ namespace Jube.Dictionary.Extensions
             }
 
             [Description("True when: none of the listed integers. Continues if so; otherwise decides broken.")]
-            public Flow<int> EnsureNotIn([Description("The value list to compare with the object.")] params int[] values)
+            public Flow<int> EnsureNotIn(
+                [Description("The value list to compare with the object.")]
+                params int[] values)
             {
                 return flow.IsDecided
                     ? flow
@@ -60,32 +66,43 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: none of the listed integers. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: none of the listed integers. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchNotIn([Description("The value list to compare with the object.")] params int[] values)
             {
                 return value.Start().MatchNotIn(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: none of the listed integers. Decides rejected if so; otherwise continues.")]
-            public Flow<int> RejectNotIn([Description("The value list to compare with the object.")] params int[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: none of the listed integers. Decides rejected if so; otherwise continues.")]
+            public Flow<int> RejectNotIn(
+                [Description("The value list to compare with the object.")]
+                params int[] values)
             {
                 return value.Start().RejectNotIn(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: none of the listed integers. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: none of the listed integers. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakNotIn([Description("The value list to compare with the object.")] params int[] values)
             {
                 return value.Start().BreakNotIn(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: none of the listed integers. Continues if so; otherwise decides rejected.")]
-            public Flow<int> RequireNotIn([Description("The value list to compare with the object.")] params int[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: none of the listed integers. Continues if so; otherwise decides rejected.")]
+            public Flow<int> RequireNotIn(
+                [Description("The value list to compare with the object.")]
+                params int[] values)
             {
                 return value.Start().RequireNotIn(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: none of the listed integers. Continues if so; otherwise decides broken.")]
-            public Flow<int> EnsureNotIn([Description("The value list to compare with the object.")] params int[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: none of the listed integers. Continues if so; otherwise decides broken.")]
+            public Flow<int> EnsureNotIn(
+                [Description("The value list to compare with the object.")]
+                params int[] values)
             {
                 return value.Start().EnsureNotIn(values);
             }

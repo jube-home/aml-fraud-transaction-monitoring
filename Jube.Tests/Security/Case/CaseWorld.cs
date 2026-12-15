@@ -529,12 +529,17 @@ public sealed class CaseWorld
             "DELETE FROM \"CaseWorkflowFormEntry\" WHERE \"CaseId\" IN " + cases,
             "DELETE FROM \"CaseEvent\" WHERE \"CaseId\" IN " + cases,
             "DELETE FROM \"CaseFile\" WHERE \"CaseId\" IN " + cases,
-            "DELETE FROM \"CaseResearchCitation\" WHERE \"CaseResearchId\" IN (SELECT \"Id\" FROM \"CaseResearch\" WHERE \"CaseId\" IN " + cases + ")",
+            "DELETE FROM \"CaseResearchCitation\" WHERE \"CaseResearchId\" IN (SELECT \"Id\" FROM \"CaseResearch\" WHERE \"CaseId\" IN " +
+            cases + ")",
             "DELETE FROM \"CaseResearch\" WHERE \"CaseId\" IN " + cases,
-            "DELETE FROM \"CaseSuppressionApproval\" WHERE \"CaseSuppressionId\" IN (SELECT \"Id\" FROM \"CaseSuppression\" WHERE \"CaseId\" IN " + cases + ")",
-            "DELETE FROM \"CaseSuppressionTransaction\" WHERE \"CaseSuppressionId\" IN (SELECT \"Id\" FROM \"CaseSuppression\" WHERE \"CaseId\" IN " + cases + ")",
-            "DELETE FROM \"CaseSuppressionTarget\" WHERE \"CaseSuppressionId\" IN (SELECT \"Id\" FROM \"CaseSuppression\" WHERE \"CaseId\" IN " + cases + ")",
-            "DELETE FROM \"CaseSuppressionVersion\" WHERE \"CaseSuppressionId\" IN (SELECT \"Id\" FROM \"CaseSuppression\" WHERE \"CaseId\" IN " + cases + ")",
+            "DELETE FROM \"CaseSuppressionApproval\" WHERE \"CaseSuppressionId\" IN (SELECT \"Id\" FROM \"CaseSuppression\" WHERE \"CaseId\" IN " +
+            cases + ")",
+            "DELETE FROM \"CaseSuppressionTransaction\" WHERE \"CaseSuppressionId\" IN (SELECT \"Id\" FROM \"CaseSuppression\" WHERE \"CaseId\" IN " +
+            cases + ")",
+            "DELETE FROM \"CaseSuppressionTarget\" WHERE \"CaseSuppressionId\" IN (SELECT \"Id\" FROM \"CaseSuppression\" WHERE \"CaseId\" IN " +
+            cases + ")",
+            "DELETE FROM \"CaseSuppressionVersion\" WHERE \"CaseSuppressionId\" IN (SELECT \"Id\" FROM \"CaseSuppression\" WHERE \"CaseId\" IN " +
+            cases + ")",
             "DELETE FROM \"CaseSuppression\" WHERE \"CaseId\" IN " + cases,
             "DELETE FROM \"CaseNote\" WHERE \"CaseId\" IN " + cases,
             "DELETE FROM \"Case\" WHERE \"CaseWorkflowGuid\" IN " + wfg,

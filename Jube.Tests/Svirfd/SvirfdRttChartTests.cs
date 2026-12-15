@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Service.Query.Svirfd;
@@ -38,16 +39,16 @@ namespace Jube.Test.Svirfd
             var json = JObject.Parse(SvirfdJson.Serialize(warsaw));
 
             json["location"]!["measured"] = JObject.Parse("""
-                {
-                  "prefix": "37.30.56.0/24", "rttMs": 9, "probes": 3, "targetAnswered": true, "edgeOnly": false,
-                  "depth": 1, "method": "traceroute", "estimate": null,
-                  "probesByRtt": [
-                    { "city": "Berlin", "country": "DE", "rtt": 9.0, "reached": true, "depth": 1, "lat": 52.52, "lon": 13.4 },
-                    { "city": "London", "country": "GB", "rtt": 24.0, "reached": false, "depth": 0, "lat": 51.5, "lon": -0.12 },
-                    { "city": "Nowhere", "country": null, "rtt": 5.0, "reached": true, "depth": 1, "lat": null, "lon": null }
-                  ]
-                }
-                """);
+                                                          {
+                                                            "prefix": "37.30.56.0/24", "rttMs": 9, "probes": 3, "targetAnswered": true, "edgeOnly": false,
+                                                            "depth": 1, "method": "traceroute", "estimate": null,
+                                                            "probesByRtt": [
+                                                              { "city": "Berlin", "country": "DE", "rtt": 9.0, "reached": true, "depth": 1, "lat": 52.52, "lon": 13.4 },
+                                                              { "city": "London", "country": "GB", "rtt": 24.0, "reached": false, "depth": 0, "lat": 51.5, "lon": -0.12 },
+                                                              { "city": "Nowhere", "country": null, "rtt": 5.0, "reached": true, "depth": 1, "lat": null, "lon": null }
+                                                            ]
+                                                          }
+                                                          """);
 
             var svg = SvirfdRttChart.Render(SvirfdJson.Deserialize(json.ToString())!);
 

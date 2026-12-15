@@ -23,14 +23,14 @@ namespace Jube.Data.Query.GetGraphHubThresholdsQuery
     public class GetGraphHubThresholdsQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT c."Def" AS "Definition", percentile_cont(@percentile) WITHIN GROUP (ORDER BY c."Degree") AS "Percentile"
-            FROM (
-                SELECT e."GraphRegistryEdgeGuid" AS "Def", e."ToNodeId", COUNT(DISTINCT e."FromNodeId") AS "Degree"
-                FROM "GraphEdge" e
-                WHERE e."TenantRegistryId" = @tenant AND e."Restricted" = 0
-                GROUP BY e."GraphRegistryEdgeGuid", e."ToNodeId") c
-            GROUP BY c."Def"
-            """;
+                                   SELECT c."Def" AS "Definition", percentile_cont(@percentile) WITHIN GROUP (ORDER BY c."Degree") AS "Percentile"
+                                   FROM (
+                                       SELECT e."GraphRegistryEdgeGuid" AS "Def", e."ToNodeId", COUNT(DISTINCT e."FromNodeId") AS "Degree"
+                                       FROM "GraphEdge" e
+                                       WHERE e."TenantRegistryId" = @tenant AND e."Restricted" = 0
+                                       GROUP BY e."GraphRegistryEdgeGuid", e."ToNodeId") c
+                                   GROUP BY c."Def"
+                                   """;
 
         public Task<List<GetGraphHubThresholdsQueryDto>> ExecuteAsync(int tenantRegistryId, double percentile,
             CancellationToken token = default)

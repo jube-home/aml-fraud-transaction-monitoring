@@ -146,7 +146,7 @@ namespace Jube.Test.CaseRisk
             stored.Locked.Should().Be(0);
             stored.LockedUser.Should().BeNull();
             (await dbContext.CaseEvent.CountAsync(w => w.CaseId == caseId && w.CaseEventTypeId == 16
-                                                       && w.CreatedUser == Me)).Should().Be(1);
+                                                                          && w.CreatedUser == Me)).Should().Be(1);
             (await new CaseViewRepository(dbContext, Me).GetByCaseIdAsync(caseId)).Should().NotBeNull();
         }
 
@@ -314,7 +314,8 @@ namespace Jube.Test.CaseRisk
             using var cancellation = new CancellationTokenSource();
             await cancellation.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(int.MaxValue, token: cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                service.GetAsync(int.MaxValue, token: cancellation.Token));
         }
     }
 }

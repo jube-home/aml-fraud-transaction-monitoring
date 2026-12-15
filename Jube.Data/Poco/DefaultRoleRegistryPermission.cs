@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using Jube.Data.Schema;
 using LinqToDB.Mapping;
@@ -21,11 +20,15 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One permission granted by a template role, copied into RoleRegistryPermission with the role. Global, written only when the database is migrated. The template that holds every permission has no rows here.")]
+    [TableComment(
+        "One permission granted by a template role, copied into RoleRegistryPermission with the role. Global, written only when the database is migrated. The template that holds every permission has no rows here.")]
     [PrimaryKeyConstraint("PK_DefaultRoleRegistryPermission")]
-    [ForeignKeyConstraint("FK_DefaultRoleRegistryPermission_DefaultRoleRegistryId", ["DefaultRoleRegistryId"], "DefaultRoleRegistry", ["Id"])]
-    [ForeignKeyConstraint("FK_DefaultRoleRegistryPermission_PermissionSpecificationId", ["PermissionSpecificationId"], "PermissionSpecification", ["Id"])]
-    [TableIndex("UX_DefaultRoleRegistryPermission_Role_Permission", ["DefaultRoleRegistryId", "PermissionSpecificationId"], Unique = true)]
+    [ForeignKeyConstraint("FK_DefaultRoleRegistryPermission_DefaultRoleRegistryId", ["DefaultRoleRegistryId"],
+        "DefaultRoleRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_DefaultRoleRegistryPermission_PermissionSpecificationId", ["PermissionSpecificationId"],
+        "PermissionSpecification", ["Id"])]
+    [TableIndex("UX_DefaultRoleRegistryPermission_Role_Permission",
+        ["DefaultRoleRegistryId", "PermissionSpecificationId"], Unique = true)]
     public class DefaultRoleRegistryPermission
     {
         [Column(Order = 1)]
@@ -47,7 +50,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("The permission granted, the number of a PermissionSpecification. Never one of the deleted permissions 27, 41, 42 and 43, which have no effect.")]
+        [ColumnComment(
+            "The permission granted, the number of a PermissionSpecification. Never one of the deleted permissions 27, 41, 42 and 43, which have no effect.")]
         [Key(2)]
         public int PermissionSpecificationId { get; set; }
 

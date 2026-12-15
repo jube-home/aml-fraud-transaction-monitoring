@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { describe, expect, it } from 'vitest'
+import {describe, expect, it} from 'vitest'
 import {
   attributeAllowed,
   formAttributeAllowed,
@@ -83,7 +83,7 @@ describe('restrictClass', () => {
   }
 
   it('rewrites the class attribute to the ordinary classes', () => {
-    const element = div({ class: 'fixed p-2' })
+    const element = div({class: 'fixed p-2'})
 
     restrictClass(element)
 
@@ -91,7 +91,7 @@ describe('restrictClass', () => {
   })
 
   it('removes the class attribute when nothing ordinary remains', () => {
-    const element = div({ class: 'fixed z-10' })
+    const element = div({class: 'fixed z-10'})
 
     restrictClass(element)
 
@@ -99,7 +99,7 @@ describe('restrictClass', () => {
   })
 
   it('leaves an element with no class alone', () => {
-    const element = div({ title: 'x' })
+    const element = div({title: 'x'})
 
     restrictClass(element)
 

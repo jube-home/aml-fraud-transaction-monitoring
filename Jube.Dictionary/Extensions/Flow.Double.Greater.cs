@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the value is greater than the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the value is greater than the argument. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchGreater([Description("The other number.")] double other)
             {
                 return flow.IsDecided
@@ -25,7 +26,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.DoubleGreater(flow.Value, other));
             }
 
-            [Description("True when: the value is greater than the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the value is greater than the argument. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectGreater([Description("The other number.")] double other)
             {
                 return flow.IsDecided
@@ -33,7 +35,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleGreater(flow.Value, other));
             }
 
-            [Description("True when: the value is greater than the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the value is greater than the argument. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakGreater([Description("The other number.")] double other)
             {
                 return flow.IsDecided
@@ -41,7 +44,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.DoubleGreater(flow.Value, other));
             }
 
-            [Description("True when: the value is greater than the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the value is greater than the argument. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireGreater([Description("The other number.")] double other)
             {
                 return flow.IsDecided
@@ -49,7 +53,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.DoubleGreater(flow.Value, other));
             }
 
-            [Description("True when: the value is greater than the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the value is greater than the argument. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureGreater([Description("The other number.")] double other)
             {
                 return flow.IsDecided
@@ -60,31 +65,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value is greater than the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is greater than the argument. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchGreater([Description("The other number.")] double other)
             {
                 return value.Start().MatchGreater(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is greater than the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is greater than the argument. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectGreater([Description("The other number.")] double other)
             {
                 return value.Start().RejectGreater(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is greater than the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is greater than the argument. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakGreater([Description("The other number.")] double other)
             {
                 return value.Start().BreakGreater(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is greater than the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is greater than the argument. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireGreater([Description("The other number.")] double other)
             {
                 return value.Start().RequireGreater(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is greater than the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is greater than the argument. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureGreater([Description("The other number.")] double other)
             {
                 return value.Start().EnsureGreater(other);

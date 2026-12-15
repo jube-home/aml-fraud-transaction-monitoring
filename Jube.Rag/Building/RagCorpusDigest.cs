@@ -32,10 +32,8 @@ namespace Jube.Rag.Building
             {
                 var contents = new byte[batch.Length][];
 
-                Parallel.For(0, batch.Length, i =>
-                {
-                    contents[i] = File.ReadAllBytes(Path.Combine(corpusDirectory, batch[i]));
-                });
+                Parallel.For(0, batch.Length,
+                    i => { contents[i] = File.ReadAllBytes(Path.Combine(corpusDirectory, batch[i])); });
 
                 for (var i = 0; i < batch.Length; i++)
                 {

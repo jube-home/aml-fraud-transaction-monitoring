@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { useApi } from '../api/useApi'
+import {useApi} from '../api/useApi'
 import {
   isDatasetUpload,
   kindOfFile,
@@ -36,7 +36,7 @@ export const datasetApi = {
 
     const queued = await useApi<DatasetUpload | undefined>(
       `${endpoints[kindOfFile(file.name)]}/Upload`,
-      { method: 'POST', formData },
+      {method: 'POST', formData},
     )
 
     return isDatasetUpload(queued) ? queued : undefined
@@ -44,7 +44,7 @@ export const datasetApi = {
   getUpload: (guid: string) =>
     useApi<DatasetUpload>(`/api/ExhaustiveInstanceDatasetUpload/ByGuid/${guid}`),
   confirm: (kind: DatasetKind, mapping: DatasetMapping) =>
-    useApi<Dataset>(`${endpoints[kind]}/Confirm`, { method: 'PUT', body: mapping }),
+    useApi<Dataset>(`${endpoints[kind]}/Confirm`, {method: 'PUT', body: mapping}),
   remove: (kind: DatasetKind, id: number) =>
-    useApi(`${endpoints[kind]}/${id}`, { method: 'DELETE' }),
+    useApi(`${endpoints[kind]}/${id}`, {method: 'DELETE'}),
 }

@@ -17,95 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the absolute z-score is above the threshold, in either direction. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the absolute z-score is above the threshold, in either direction. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchZScoreOutside([Description("The mean the value is measured from.")] double mean,
-                [Description("The standard deviation the distance is measured in.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation the distance is measured in.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleZScoreOutside(flow.Value, mean, standardDeviation, threshold));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleZScoreOutside(flow.Value, mean, standardDeviation, threshold));
             }
 
-            [Description("True when: the absolute z-score is above the threshold, in either direction. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the absolute z-score is above the threshold, in either direction. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectZScoreOutside([Description("The mean the value is measured from.")] double mean,
-                [Description("The standard deviation the distance is measured in.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation the distance is measured in.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleZScoreOutside(flow.Value, mean, standardDeviation, threshold));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleZScoreOutside(flow.Value, mean, standardDeviation, threshold));
             }
 
-            [Description("True when: the absolute z-score is above the threshold, in either direction. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the absolute z-score is above the threshold, in either direction. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakZScoreOutside([Description("The mean the value is measured from.")] double mean,
-                [Description("The standard deviation the distance is measured in.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation the distance is measured in.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleZScoreOutside(flow.Value, mean, standardDeviation, threshold));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleZScoreOutside(flow.Value, mean, standardDeviation, threshold));
             }
 
-            [Description("True when: the absolute z-score is above the threshold, in either direction. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the absolute z-score is above the threshold, in either direction. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireZScoreOutside([Description("The mean the value is measured from.")] double mean,
-                [Description("The standard deviation the distance is measured in.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation the distance is measured in.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleZScoreOutside(flow.Value, mean, standardDeviation, threshold));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleZScoreOutside(flow.Value, mean, standardDeviation, threshold));
             }
 
-            [Description("True when: the absolute z-score is above the threshold, in either direction. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the absolute z-score is above the threshold, in either direction. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureZScoreOutside([Description("The mean the value is measured from.")] double mean,
-                [Description("The standard deviation the distance is measured in.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation the distance is measured in.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleZScoreOutside(flow.Value, mean, standardDeviation, threshold));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleZScoreOutside(flow.Value, mean, standardDeviation, threshold));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the absolute z-score is above the threshold, in either direction. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the absolute z-score is above the threshold, in either direction. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchZScoreOutside([Description("The mean the value is measured from.")] double mean,
-                [Description("The standard deviation the distance is measured in.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation the distance is measured in.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return value.Start().MatchZScoreOutside(mean, standardDeviation, threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: the absolute z-score is above the threshold, in either direction. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the absolute z-score is above the threshold, in either direction. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectZScoreOutside([Description("The mean the value is measured from.")] double mean,
-                [Description("The standard deviation the distance is measured in.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation the distance is measured in.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return value.Start().RejectZScoreOutside(mean, standardDeviation, threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: the absolute z-score is above the threshold, in either direction. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the absolute z-score is above the threshold, in either direction. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakZScoreOutside([Description("The mean the value is measured from.")] double mean,
-                [Description("The standard deviation the distance is measured in.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation the distance is measured in.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return value.Start().BreakZScoreOutside(mean, standardDeviation, threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: the absolute z-score is above the threshold, in either direction. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the absolute z-score is above the threshold, in either direction. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireZScoreOutside([Description("The mean the value is measured from.")] double mean,
-                [Description("The standard deviation the distance is measured in.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation the distance is measured in.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return value.Start().RequireZScoreOutside(mean, standardDeviation, threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: the absolute z-score is above the threshold, in either direction. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the absolute z-score is above the threshold, in either direction. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureZScoreOutside([Description("The mean the value is measured from.")] double mean,
-                [Description("The standard deviation the distance is measured in.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation the distance is measured in.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return value.Start().EnsureZScoreOutside(mean, standardDeviation, threshold);
             }

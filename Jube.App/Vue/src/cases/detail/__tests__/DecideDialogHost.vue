@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import { NotebookPen } from 'lucide-vue-next'
+import {NotebookPen} from 'lucide-vue-next'
 import DecideDialog from '../DecideDialog.vue'
 
 withDefaults(
@@ -69,7 +69,7 @@ const cancel = 'Cancel'
     @close="emit('close')"
   >
     <textarea data-testid="other"></textarea>
-    <input data-testid="field" />
+    <input data-testid="field"/>
     <template #footer>
       <button type="button" class="btn btn-sm" data-testid="cancel" @click="emit('close')">
         {{ cancel }}
@@ -96,6 +96,6 @@ const cancel = 'Cancel'
     :return-to="returnTo"
     @close="emit('close')"
   >
-    <input data-testid="field" />
+    <input data-testid="field"/>
   </DecideDialog>
 </template>

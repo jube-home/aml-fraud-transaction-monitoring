@@ -72,8 +72,9 @@ namespace Jube.Dto.Query.Graph
         [Key(11)]
         public bool NoDefinitions { get; set; }
 
-        [Description("True when the nodes were ranked by interest propagated from the seed and the cap kept the most relevant, " +
-                     "false when it kept the nearest.")]
+        [Description(
+            "True when the nodes were ranked by interest propagated from the seed and the cap kept the most relevant, " +
+            "false when it kept the nearest.")]
         [Key(12)]
         public bool Relevance { get; set; }
     }

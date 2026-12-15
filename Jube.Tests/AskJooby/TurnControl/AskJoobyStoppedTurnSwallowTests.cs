@@ -36,7 +36,8 @@ namespace Jube.Test.AskJooby.TurnControl
 
             var start = source.IndexOf("Task<GovernedMove> MoveNextGovernedAsync(", StringComparison.Ordinal);
             start.Should().BeGreaterThan(-1);
-            var end = source.IndexOf("private async Task CloseRootRunBestEffortAsync(", start, StringComparison.Ordinal);
+            var end = source.IndexOf("private async Task CloseRootRunBestEffortAsync(", start,
+                StringComparison.Ordinal);
 
             return source[start..end];
         }

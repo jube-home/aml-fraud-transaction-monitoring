@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import {afterEach, beforeEach, describe, expect, it} from 'vitest'
 import {
   installDialogStubs,
   mountWith,
   stubApi,
   type Harness,
 } from '../../cases/checklist/__tests__/support'
-import { createQueryClient } from '../../api/queryClient'
-import type { FormModel } from '../../formModel/types'
+import {createQueryClient} from '../../api/queryClient'
+import type {FormModel} from '../../formModel/types'
 import CrudPanelToolbarHost from './CrudPanelToolbarHost.vue'
 
 let harness: Harness | undefined
@@ -29,7 +29,7 @@ const thing = {
   area: 'Thing',
   endpoint: '/api/Thing',
   operations: ['list', 'read', 'create', 'update'],
-  keys: { id: 'id', naturalKey: 'name', parent: null },
+  keys: {id: 'id', naturalKey: 'name', parent: null},
   approval: null,
   roles: null,
   values: null,
@@ -86,9 +86,9 @@ const me = {
 beforeEach(() => {
   installDialogStubs()
   stub = stubApi([
-    ['GET', /^\/api\/FormModel$/, () => ({ status: 200, body: [thing] })],
-    ['GET', /^\/api\/Me/, () => ({ status: 200, body: me })],
-    ['GET', /^\/api\/Thing$/, () => ({ status: 200, body: [] })],
+    ['GET', /^\/api\/FormModel$/, () => ({status: 200, body: [thing]})],
+    ['GET', /^\/api\/Me/, () => ({status: 200, body: me})],
+    ['GET', /^\/api\/Thing$/, () => ({status: 200, body: []})],
   ])
 })
 
@@ -101,7 +101,7 @@ afterEach(() => {
 async function mountList(withToolbar: boolean): Promise<Harness> {
   harness = await mountWith(
     CrudPanelToolbarHost,
-    { area: 'Thing', withToolbar },
+    {area: 'Thing', withToolbar},
     [],
     [],
     createQueryClient(),

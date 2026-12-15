@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { KeyRound } from 'lucide-vue-next'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {KeyRound} from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent } from '../components/dataGridTypes'
+import type {GridActionEvent} from '../components/dataGridTypes'
 import EmptyState from '../components/EmptyState.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
-import { useFormat } from '../composables/useFormat'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { directionFor } from '../i18n'
+import {useFormat} from '../composables/useFormat'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {directionFor} from '../i18n'
 import {
   archiveKeysApi,
   archiveKeysListKey,
@@ -36,13 +36,13 @@ import {
   statusLabelKey,
   type ArchiveKeyReindex,
 } from './archiveKeysApi'
-import { fieldColumns } from './archiveKeysGrid'
+import {fieldColumns} from './archiveKeysGrid'
 
 const props = defineProps<{ modelGuid: string }>()
 
 const emit = defineEmits<{ open: [guid: string] }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const format = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
@@ -77,14 +77,14 @@ function onAction(event: GridActionEvent): void {
 <template>
   <PanelCard :title="t('archiveKeys.fields.title')" :level="2" :flush="rows.length > 0">
     <template #icon>
-      <KeyRound class="size-4" />
+      <KeyRound class="size-4"/>
     </template>
     <template #actions>
-      <FieldHelp :label="t('archiveKeys.fields.title')" :text="t('archiveKeys.fields.hint')" />
+      <FieldHelp :label="t('archiveKeys.fields.title')" :text="t('archiveKeys.fields.hint')"/>
       <span
         class="badge badge-primary badge-sm font-mono tabular-nums"
         data-testid="archive-keys-count"
-        >{{ rows.length }}</span
+      >{{ rows.length }}</span
       >
       <label class="flex items-center gap-2 text-sm">
         <span>{{ t('archiveKeys.columns.status') }}</span>
@@ -118,7 +118,7 @@ function onAction(event: GridActionEvent): void {
         class="px-4 pt-3 text-sm text-base-content/70"
         data-testid="archive-keys-capped"
       >
-        {{ t('archiveKeys.fields.capped', { count: format.number(listLimit) }) }}
+        {{ t('archiveKeys.fields.capped', {count: format.number(listLimit)}) }}
       </p>
       <DataGrid
         :columns="columns"

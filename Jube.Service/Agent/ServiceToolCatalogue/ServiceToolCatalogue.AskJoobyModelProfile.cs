@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Agent.Models;
 using Jube.Service.Repository.AskJoobyModelProfile;
 

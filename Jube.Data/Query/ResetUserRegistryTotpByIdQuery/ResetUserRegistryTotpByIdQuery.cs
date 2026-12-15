@@ -22,11 +22,11 @@ namespace Jube.Data.Query.ResetUserRegistryTotpByIdQuery
     public class ResetUserRegistryTotpByIdQuery(DbContext dbContext)
     {
         private const string Sql = """
-            UPDATE "UserRegistry"
-            SET "TotpSecret" = NULL, "TotpEnrolledDate" = NULL, "TotpLastAcceptedStep" = NULL,
-                "TotpEnrolmentCodeHash" = @codeHash, "TotpEnrolmentCodeIssuedDate" = @issued
-            WHERE "Id" = @id AND ("Deleted" IS NULL OR "Deleted" = 0)
-            """;
+                                   UPDATE "UserRegistry"
+                                   SET "TotpSecret" = NULL, "TotpEnrolledDate" = NULL, "TotpLastAcceptedStep" = NULL,
+                                       "TotpEnrolmentCodeHash" = @codeHash, "TotpEnrolmentCodeIssuedDate" = @issued
+                                   WHERE "Id" = @id AND ("Deleted" IS NULL OR "Deleted" = 0)
+                                   """;
 
         public Task<int> ExecuteAsync(int id, string codeHash, DateTime issued, CancellationToken token = default)
         {

@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { describe, expect, it, vi } from 'vitest'
-import { createApp, defineComponent, h, inject } from 'vue'
+import {describe, expect, it, vi} from 'vitest'
+import {createApp, defineComponent, h, inject} from 'vue'
 import {
   editorSettleKey,
   editorValidityKey,
@@ -33,7 +33,7 @@ describe('editor validity keys', () => {
       },
     })
 
-    createApp(defineComponent({ render: () => h(child) }))
+    createApp(defineComponent({render: () => h(child)}))
       .provide(editorValidityKey, report)
       .provide(editorSettleKey, settle)
       .mount(document.createElement('div'))

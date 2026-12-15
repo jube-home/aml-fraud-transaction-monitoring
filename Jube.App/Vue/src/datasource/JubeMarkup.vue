@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import { onMounted, useTemplateRef, watch } from 'vue'
-import { attributeAllowed, restrictClass, templateTags } from './templateVocabulary'
+import {onMounted, useTemplateRef, watch} from 'vue'
+import {attributeAllowed, restrictClass, templateTags} from './templateVocabulary'
 
 const props = defineProps<{ html: string; label: string }>()
 

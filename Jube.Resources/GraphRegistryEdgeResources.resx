@@ -94,19 +94,19 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>The description must be {0} characters or fewer.</value>
   </data>
-  <data name="ModelRequired" xml:space="preserve">
+    <data name="ModelRequired" xml:space="preserve">
     <value>The model is required.</value>
   </data>
-  <data name="ModelNotFound" xml:space="preserve">
+    <data name="ModelNotFound" xml:space="preserve">
     <value>The model was not found.</value>
   </data>
-  <data name="FieldNotOnModel" xml:space="preserve">
+    <data name="FieldNotOnModel" xml:space="preserve">
     <value>The field is not a field of the chosen model.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>Choose one of the units offered.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>Enter a whole number from {0} to {1}.</value>
   </data>
 </root>

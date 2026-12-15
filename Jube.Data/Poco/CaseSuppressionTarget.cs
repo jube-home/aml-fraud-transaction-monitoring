@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("What a request asks to suppress or force: a whole model (RuleName null) or one activation rule on a model. Once applied, AppliedOverrideId points at the row created in EntityAnalysisModelOverride (no RuleName) or EntityAnalysisModelActivationRuleOverride (RuleName set).")]
+    [TableComment(
+        "What a request asks to suppress or force: a whole model (RuleName null) or one activation rule on a model. Once applied, AppliedOverrideId points at the row created in EntityAnalysisModelOverride (no RuleName) or EntityAnalysisModelActivationRuleOverride (RuleName set).")]
     [PrimaryKeyConstraint("PK_CaseSuppressionTarget")]
-    [ForeignKeyConstraint("FK_CaseSuppressionTarget_CaseSuppressionId_CaseSuppression_Id", ["CaseSuppressionId"], "CaseSuppression", ["Id"])]
+    [ForeignKeyConstraint("FK_CaseSuppressionTarget_CaseSuppressionId_CaseSuppression_Id", ["CaseSuppressionId"],
+        "CaseSuppression", ["Id"])]
     [TableIndex("IX_CaseSuppressionTarget_AppliedOverrideId", ["AppliedOverrideId"])]
     [TableIndex("IX_CaseSuppressionTarget_CaseSuppressionId", ["CaseSuppressionId"])]
     public class CaseSuppressionTarget
@@ -68,14 +70,16 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("How the override acts. 0 Suppress, 1 Force (permission 62), the same values as the override tables.")]
+        [ColumnComment(
+            "How the override acts. 0 Suppress, 1 Force (permission 62), the same values as the override tables.")]
         [Key(5)]
         public int OverrideKindId { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Id of the override row created or found already in force when the request was approved; null until applied.")]
+        [ColumnComment(
+            "Id of the override row created or found already in force when the request was approved; null until applied.")]
         [Key(6)]
         public int? AppliedOverrideId { get; set; }
 

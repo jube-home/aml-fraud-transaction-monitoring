@@ -66,7 +66,7 @@
     <data name="BlockerPrivilege" xml:space="preserve">
         <value>Paket atau peran tenant saat ini membawa izin yang tidak Anda miliki, sehingga impor akan ditolak. Hanya pengguna yang memiliki semua izin tersebut, atau landlord, yang dapat mengimpor.</value>
     </data>
-  <data name="BeforeImportSnapshotFailed" xml:space="preserve">
+    <data name="BeforeImportSnapshotFailed" xml:space="preserve">
     <value>Snapshot pengaman yang diambil sebelum impor tidak dapat dibuat, sehingga tidak ada yang diimpor.</value>
   </data>
     <data name="DiffNeedsSnapshot" xml:space="preserve">
@@ -78,121 +78,121 @@
     <data name="PackageTooLarge" xml:space="preserve">
     <value>Paket lebih besar daripada yang diterima server ini.</value>
   </data>
-  <data name="WarningRunAsUserMissing" xml:space="preserve">
+    <data name="WarningRunAsUserMissing" xml:space="preserve">
     <value>{0} versi proses yang disetujui berjalan sebagai pengguna yang tidak ada di tenant ini ({1}). Versi tersebut tetap diimpor dan diterapkan, tetapi instansnya gagal pada tugas layanan pertama sampai pengguna itu ada.</value>
   </data>
-  <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
+    <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
     <value>Definisi proses {0} gagal validasi ({1}) dan akan dilewati. Tidak ada bagian darinya yang diimpor.</value>
   </data>
-  <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
+    <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
     <value>Definisi proses {0} gagal validasi ({1}), sehingga impor akan ditolak. Perbaiki di sumbernya, atau pilih untuk melewati definisi yang gagal validasi.</value>
   </data>
-  <data name="ProcessDefinitionRefused" xml:space="preserve">
+    <data name="ProcessDefinitionRefused" xml:space="preserve">
     <value>Paket ditolak karena definisi proses {0} gagal validasi ({1}). Tidak ada yang diubah. Perbaiki atau hapus definisi itu, atau pilih untuk melewati definisi yang gagal validasi, lalu impor lagi.</value>
   </data>
-  <data name="ExportTooLarge" xml:space="preserve">
+    <data name="ExportTooLarge" xml:space="preserve">
     <value>Paket akan berukuran sekitar {0} MB, melebihi batas ekspor {1} MB yang ditetapkan untuk instalasi ini. Matikan "{2}" lalu ekspor lagi, atau minta administrator menaikkan PreservationExportMaxBytes.</value>
   </data>
-  <data name="ExportTooLargeNoOption" xml:space="preserve">
+    <data name="ExportTooLargeNoOption" xml:space="preserve">
     <value>Paket akan berukuran sekitar {0} MB, melebihi batas ekspor {1} MB yang ditetapkan untuk instalasi ini. Minta administrator menaikkan PreservationExportMaxBytes.</value>
   </data>
-  <data name="ExportOptionExhaustiveTrainingDetail" xml:space="preserve">
+    <data name="ExportOptionExhaustiveTrainingDetail" xml:space="preserve">
     <value>Rincian pelatihan Exhaustive</value>
   </data>
-  <data name="ExportOptionDatasetUploadContent" xml:space="preserve">
+    <data name="ExportOptionDatasetUploadContent" xml:space="preserve">
     <value>Isi unggahan dataset</value>
   </data>
-  <data name="ExportOptionExhaustive" xml:space="preserve">
+    <data name="ExportOptionExhaustive" xml:space="preserve">
     <value>Exhaustive</value>
   </data>
-  <data name="ExportOptionAdvancedAnalytics" xml:space="preserve">
+    <data name="ExportOptionAdvancedAnalytics" xml:space="preserve">
     <value>Analitik Lanjutan</value>
   </data>
-  <data name="ExportOptionVisualisations" xml:space="preserve">
+    <data name="ExportOptionVisualisations" xml:space="preserve">
     <value>Visualisasi</value>
   </data>
-  <data name="ExportOptionLists" xml:space="preserve">
+    <data name="ExportOptionLists" xml:space="preserve">
     <value>Daftar</value>
   </data>
-  <data name="ExportOptionDictionaries" xml:space="preserve">
+    <data name="ExportOptionDictionaries" xml:space="preserve">
     <value>Kamus</value>
   </data>
-  <data name="ExportOptionRoles" xml:space="preserve">
+    <data name="ExportOptionRoles" xml:space="preserve">
     <value>Peran</value>
   </data>
-  <data name="WarningInstancesNotFinished" xml:space="preserve">
+    <data name="WarningInstancesNotFinished" xml:space="preserve">
     <value>Instance Exhaustive yang antre atau masih berlatih: {0}. Paket menyimpannya apa adanya sekarang: instance yang antre mulai berlatih di lingkungan yang mengimpornya, dan instance yang berhenti di tengah pelatihan dipulihkan di tengah dan tidak berlanjut dengan sendirinya.</value>
   </data>
-  <data name="WarningInstancesQueued" xml:space="preserve">
+    <data name="WarningInstancesQueued" xml:space="preserve">
     <value>Instance Exhaustive yang antre saat paket dibuat: {0}. Instance ini dipulihkan dalam antrean dan akan mulai berlatih di lingkungan ini.</value>
   </data>
-  <data name="WarningInstancesInterrupted" xml:space="preserve">
+    <data name="WarningInstancesInterrupted" xml:space="preserve">
     <value>Instance Exhaustive yang masih berlatih atau sedang dihentikan saat paket dibuat: {0}. Instance ini dipulihkan sebagaimana adanya di paket dan tidak akan berlanjut dengan sendirinya; hentikan dan latih ulang jika hasilnya diperlukan.</value>
   </data>
-  <data name="ExportOptionExhaustiveDatasetRows" xml:space="preserve">
+    <data name="ExportOptionExhaustiveDatasetRows" xml:space="preserve">
     <value>Baris dataset Exhaustive</value>
   </data>
-  <data name="BeforeImportSnapshotTooLarge" xml:space="preserve">
+    <data name="BeforeImportSnapshotTooLarge" xml:space="preserve">
     <value>Cuplikan pengaman atas konfigurasi saat ini akan berukuran sekitar {0} MB, melebihi batas cuplikan {1} MB yang ditetapkan untuk instalasi ini, sehingga tidak ada yang diubah. Minta administrator menaikkan PreservationSnapshotMaxBytes.</value>
   </data>
-  <data name="ExportUnpackedTooLarge" xml:space="preserve">
+    <data name="ExportUnpackedTooLarge" xml:space="preserve">
     <value>Setelah diurai, paket akan berukuran sekitar {0} MB, melebihi {1} MB yang diterima impor pada instalasi ini. Matikan "{2}" lalu ekspor lagi, atau minta administrator menaikkan PreservationImportMaxDecompressedBytes.</value>
   </data>
-  <data name="ExportUnpackedTooLargeNoOption" xml:space="preserve">
+    <data name="ExportUnpackedTooLargeNoOption" xml:space="preserve">
     <value>Setelah diurai, paket akan berukuran sekitar {0} MB, melebihi {1} MB yang diterima impor pada instalasi ini. Minta administrator menaikkan PreservationImportMaxDecompressedBytes.</value>
   </data>
-  <data name="LargeSectionsNotCompared" xml:space="preserve">
+    <data name="LargeSectionsNotCompared" xml:space="preserve">
     <value>Rincian pelatihan Exhaustive, baris dataset, dan isi unggahan dataset terlalu besar untuk dibandingkan baris demi baris, sehingga tidak disertakan dalam perbandingan ini di kedua sisi. Selebihnya dibandingkan.</value>
   </data>
-  <data name="OperationFailed" xml:space="preserve">
+    <data name="OperationFailed" xml:space="preserve">
     <value>Operasi tidak dapat diselesaikan.</value>
   </data>
-  <data name="OperationStale" xml:space="preserve">
+    <data name="OperationStale" xml:space="preserve">
     <value>Server yang menjalankan operasi berhenti sebelum selesai. Periksa apakah perubahan sudah diterapkan sebelum memulainya lagi.</value>
   </data>
-  <data name="OperationStartAgain" xml:space="preserve">
+    <data name="OperationStartAgain" xml:space="preserve">
     <value>Operasi tidak dapat dijalankan lagi. Mulai lagi dan masukkan kata sandi.</value>
   </data>
-  <data name="OperationQueueFull" xml:space="preserve">
+    <data name="OperationQueueFull" xml:space="preserve">
     <value>Terlalu banyak operasi Preservasi yang sudah menunggu atau berjalan. Tunggu salah satu selesai atau batalkan satu.</value>
   </data>
-  <data name="OperationFinished" xml:space="preserve">
+    <data name="OperationFinished" xml:space="preserve">
     <value>Operasi sudah selesai.</value>
   </data>
-  <data name="OperationKeyUnavailable" xml:space="preserve">
+    <data name="OperationKeyUnavailable" xml:space="preserve">
     <value>Instalasi ini tidak memiliki rahasia server untuk melindungi kunci paket, sehingga operasi tidak dapat dimulai.</value>
   </data>
-  <data name="PackageQuotaFull" xml:space="preserve">
+    <data name="PackageQuotaFull" xml:space="preserve">
     <value>Terlalu banyak paket yang sudah disimpan untuk penyewa ini. Hapus satu atau tunggu sampai ada yang kedaluwarsa.</value>
   </data>
-  <data name="PackageNotFound" xml:space="preserve">
+    <data name="PackageNotFound" xml:space="preserve">
     <value>Paket tidak ditemukan. Mungkin sudah dikosongkan.</value>
   </data>
-  <data name="PackageSequence" xml:space="preserve">
+    <data name="PackageSequence" xml:space="preserve">
     <value>Potongan ini bukan yang diharapkan berikutnya.</value>
   </data>
-  <data name="PackageChunkSize" xml:space="preserve">
+    <data name="PackageChunkSize" xml:space="preserve">
     <value>Ukuran potongan tidak sesuai yang diharapkan paket.</value>
   </data>
-  <data name="PackageChunkHash" xml:space="preserve">
+    <data name="PackageChunkHash" xml:space="preserve">
     <value>Potongan tidak tiba dengan utuh. Kirim lagi.</value>
   </data>
-  <data name="PackageWrongState" xml:space="preserve">
+    <data name="PackageWrongState" xml:space="preserve">
     <value>Keadaan paket tidak memungkinkan tindakan ini.</value>
   </data>
-  <data name="PackageInUse" xml:space="preserve">
+    <data name="PackageInUse" xml:space="preserve">
     <value>Paket sedang dipakai operasi yang menunggu atau berjalan.</value>
   </data>
-  <data name="PackageRejectedByScanner" xml:space="preserve">
+    <data name="PackageRejectedByScanner" xml:space="preserve">
     <value>Sebuah file di dalam paket ditolak oleh pemindaian malware. Tidak ada yang diimpor.</value>
   </data>
-  <data name="PackageScanUnavailable" xml:space="preserve">
+    <data name="PackageScanUnavailable" xml:space="preserve">
     <value>Paket tidak dapat dipindai, sehingga tidak ada yang diimpor.</value>
   </data>
-  <data name="BlockerProcessDefinitionEarlierForm" xml:space="preserve">
+    <data name="BlockerProcessDefinitionEarlierForm" xml:space="preserve">
     <value>Definisi proses {0} memakai bentuk ekspresi lama ({1}), yang tidak diterima oleh build ini, sehingga impor akan ditolak. Simpan lagi definisi tersebut dengan kondisi yang ditulis dengan kata, atau pilih untuk melewati definisi yang gagal validasi.</value>
   </data>
-  <data name="ProcessDefinitionEarlierForm" xml:space="preserve">
+    <data name="ProcessDefinitionEarlierForm" xml:space="preserve">
     <value>Paket ditolak karena definisi proses {0} memakai bentuk ekspresi lama ({1}), yang tidak diterima oleh build ini. Tidak ada yang diubah. Simpan lagi definisi tersebut dengan kondisi yang ditulis dengan kata, atau pilih untuk melewati definisi yang gagal validasi, lalu impor lagi.</value>
   </data>
 </root>

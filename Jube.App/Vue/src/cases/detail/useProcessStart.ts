@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { useI18n } from 'vue-i18n'
-import { ApiError } from '../../api/useApi'
-import { queryKeys } from '../../api/queryKeys'
-import { instanceApi, instanceKey } from '../../process/instanceApi'
-import { offerKey } from '../../process/offerApi'
-import { searchKey } from '../../process/searchApi'
-import { taskListKey } from '../../process/taskApi'
-import { useToasts } from '../../stores/toasts'
+import {useMutation, useQueryClient} from '@tanstack/vue-query'
+import {useI18n} from 'vue-i18n'
+import {ApiError} from '../../api/useApi'
+import {queryKeys} from '../../api/queryKeys'
+import {instanceApi, instanceKey} from '../../process/instanceApi'
+import {offerKey} from '../../process/offerApi'
+import {searchKey} from '../../process/searchApi'
+import {taskListKey} from '../../process/taskApi'
+import {useToasts} from '../../stores/toasts'
 
 export function useProcessStart(options: {
   caseId: () => number
@@ -28,14 +28,14 @@ export function useProcessStart(options: {
   onRefused?: (error: unknown) => void
   onStarting?: () => void
 }) {
-  const { t } = useI18n()
+  const {t} = useI18n()
   const toasts = useToasts()
   const client = useQueryClient()
   let held: { definitionKey: string; requestId: string } | null = null
 
   function requestIdFor(definitionKey: string): string {
     if (held?.definitionKey !== definitionKey)
-      held = { definitionKey, requestId: crypto.randomUUID() }
+      held = {definitionKey, requestId: crypto.randomUUID()}
 
     return held.requestId
   }
@@ -46,9 +46,9 @@ export function useProcessStart(options: {
 
   const start = useMutation({
     mutationFn: ({
-      definitionKey,
-      entry = null,
-    }: {
+                   definitionKey,
+                   entry = null,
+                 }: {
       definitionKey: string
       entry?: Parameters<typeof instanceApi.start>[3]
     }) =>
@@ -64,10 +64,10 @@ export function useProcessStart(options: {
     onSuccess: () => {
       renew()
       toasts.success(t('processInstances.startedToast'))
-      void client.invalidateQueries({ queryKey: instanceKey })
-      void client.invalidateQueries({ queryKey: searchKey })
-      void client.invalidateQueries({ queryKey: taskListKey })
-      void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+      void client.invalidateQueries({queryKey: instanceKey})
+      void client.invalidateQueries({queryKey: searchKey})
+      void client.invalidateQueries({queryKey: taskListKey})
+      void client.invalidateQueries({queryKey: queryKeys.service('Case')})
       options.onStarted?.()
     },
     onError: (error) => {
@@ -80,9 +80,9 @@ export function useProcessStart(options: {
       if (options.onRefused) options.onRefused(error)
       else toasts.apiError(error)
 
-      void client.invalidateQueries({ queryKey: offerKey })
+      void client.invalidateQueries({queryKey: offerKey})
     },
   })
 
-  return { start, renew }
+  return {start, renew}
 }

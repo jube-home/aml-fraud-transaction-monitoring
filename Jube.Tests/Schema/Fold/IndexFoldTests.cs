@@ -26,7 +26,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void APlainIndexKeepsItsNameMethodAndColumnsInOrder()
         {
-            var index = FoldSql.Fold(Create, """CREATE INDEX "IX_T" ON public."T" ("b", "a")""").Relation("T").Indexes.Single();
+            var index = FoldSql.Fold(Create, """CREATE INDEX "IX_T" ON public."T" ("b", "a")""").Relation("T").Indexes
+                .Single();
 
             index.Name.Should().Be("IX_T");
             index.Unique.Should().BeFalse();
@@ -45,7 +46,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void APartialIndexKeepsItsPredicateAndAnExpressionIndexItsExpression()
         {
-            var relation = FoldSql.Fold(Create, """CREATE UNIQUE INDEX "UX_Live" ON "T" ("a", lower("b")) WHERE "Deleted" = 0""")
+            var relation = FoldSql.Fold(Create,
+                    """CREATE UNIQUE INDEX "UX_Live" ON "T" ("a", lower("b")) WHERE "Deleted" = 0""")
                 .Relation("T");
 
             var index = relation.Indexes.Single();
@@ -61,7 +63,8 @@ namespace Jube.Test.Schema.Fold
         public void TheAccessMethodOperatorClassAndIncludedColumnsAreKept()
         {
             var relation = FoldSql.Fold(Create, """CREATE INDEX "IX_G" ON "T" USING gin ("c" jsonb_path_ops)""",
-                """CREATE INDEX "IX_T" ON "T" ("a") INCLUDE ("b")""", """CREATE INDEX "IX_B" ON "T" USING brin ("a")""")
+                    """CREATE INDEX "IX_T" ON "T" ("a") INCLUDE ("b")""",
+                    """CREATE INDEX "IX_B" ON "T" USING brin ("a")""")
                 .Relation("T");
 
             relation.Indexes.Single(i => i.Name == "IX_G").Method.Should().Be("gin");
@@ -74,7 +77,7 @@ namespace Jube.Test.Schema.Fold
         public void DescendingAndNullsOrderingAreRecordedWithPostgresDefaults()
         {
             var keys = FoldSql.Fold(Create,
-                """CREATE INDEX "IX" ON "T" ("a" DESC, "b" ASC, "Deleted" NULLS FIRST, "c" DESC NULLS LAST)""")
+                    """CREATE INDEX "IX" ON "T" ("a" DESC, "b" ASC, "Deleted" NULLS FIRST, "c" DESC NULLS LAST)""")
                 .Relation("T").Indexes.Single().Keys;
 
             keys.Select(k => (k.Descending, k.NullsFirst)).Should().Equal((true, true), (false, false), (false, true),
@@ -95,9 +98,11 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void AnIndexCreatedThenDroppedIsAbsentAndOneRecreatedKeepsTheNewDefinition()
         {
-            var dropped = FoldSql.Fold(Create, """CREATE INDEX "IX" ON "T" ("a")""", """DROP INDEX "IX" """).Relation("T");
+            var dropped = FoldSql.Fold(Create, """CREATE INDEX "IX" ON "T" ("a")""", """DROP INDEX "IX" """)
+                .Relation("T");
 
-            var recreated = FoldSql.Fold(Create, """CREATE INDEX "IX" ON "T" ("a")""", """DROP INDEX IF EXISTS public."IX" """,
+            var recreated = FoldSql.Fold(Create, """CREATE INDEX "IX" ON "T" ("a")""",
+                """DROP INDEX IF EXISTS public."IX" """,
                 """CREATE UNIQUE INDEX "IX" ON "T" ("b")""").Relation("T");
 
             dropped.Indexes.Should().BeEmpty();
@@ -116,7 +121,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void DroppingSeveralIndexesInOneStatementDropsThemAll()
         {
-            var relation = FoldSql.Fold(Create, """CREATE INDEX "I1" ON "T" ("a")""", """CREATE INDEX "I2" ON "T" ("b")""",
+            var relation = FoldSql.Fold(Create, """CREATE INDEX "I1" ON "T" ("a")""",
+                """CREATE INDEX "I2" ON "T" ("b")""",
                 """DROP INDEX "I1", "I2" """).Relation("T");
 
             relation.Indexes.Should().BeEmpty();
@@ -125,7 +131,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void AnIndexWithoutANameGetsThePostgresChosenName()
         {
-            var relation = FoldSql.Fold(Create, """CREATE INDEX ON "T" ("a", "b")""", """CREATE INDEX ON "T" ("a", "b")""",
+            var relation = FoldSql.Fold(Create, """CREATE INDEX ON "T" ("a", "b")""",
+                """CREATE INDEX ON "T" ("a", "b")""",
                 """CREATE INDEX ON "T" (lower("b"))""").Relation("T");
 
             relation.Indexes.Select(i => i.Name).Should().BeEquivalentTo("T_a_b_idx", "T_a_b_idx1", "T_lower_idx");

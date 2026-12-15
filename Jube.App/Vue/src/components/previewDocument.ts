@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { clean, decorate } from '../datasource/templateForm'
+import {clean, decorate} from '../datasource/templateForm'
 
 export interface PreviewLook {
   theme: string | null

@@ -17,7 +17,8 @@ namespace Jube.Data.Repository
 
     internal static class EntityAnalysisModelAbstractionCalculationVersionMapper
     {
-        public static EntityAnalysisModelAbstractionCalculationVersion ToVersion(EntityAnalysisModelAbstractionCalculation source)
+        public static EntityAnalysisModelAbstractionCalculationVersion ToVersion(
+            EntityAnalysisModelAbstractionCalculation source)
         {
             return new EntityAnalysisModelAbstractionCalculationVersion
             {
@@ -43,7 +44,8 @@ namespace Jube.Data.Repository
             };
         }
 
-        public static EntityAnalysisModelAbstractionCalculation ToEntity(EntityAnalysisModelAbstractionCalculationVersion version)
+        public static EntityAnalysisModelAbstractionCalculation ToEntity(
+            EntityAnalysisModelAbstractionCalculationVersion version)
         {
             return new EntityAnalysisModelAbstractionCalculation
             {

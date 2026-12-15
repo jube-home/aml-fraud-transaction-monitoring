@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import type { FormChild, FormModel } from '../../formModel/types'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import type {FormChild, FormModel} from '../../formModel/types'
 
 const records = vi.hoisted(() => vi.fn())
 
-vi.mock('../../formModel/api', () => ({ formModelApi: { records } }))
+vi.mock('../../formModel/api', () => ({formModelApi: {records}}))
 
 import ChildHubsHost from './ChildHubsHost.vue'
 
@@ -38,7 +38,7 @@ function model(area: string, patch: Partial<FormModel> = {}): FormModel {
     area,
     endpoint: `/api/${area}`,
     operations: ['list', 'create'],
-    keys: { id: 'id', naturalKey: 'name', parent: 'parentId' },
+    keys: {id: 'id', naturalKey: 'name', parent: 'parentId'},
     approval: null,
     roles: null,
     values: null,
@@ -52,7 +52,7 @@ function model(area: string, patch: Partial<FormModel> = {}): FormModel {
   } as unknown as FormModel
 }
 
-const record = { id: 7, guid: 'g-7', name: 'Parent', values: { id: 7 } }
+const record = {id: 7, guid: 'g-7', name: 'Parent', values: {id: 7}}
 
 beforeEach(() => {
   records.mockReset()
@@ -65,13 +65,13 @@ const order = (id: string) => (harness!.byTestId(`hub-${id}`) as HTMLElement).st
 
 describe('ChildHubs', () => {
   it('draws nothing when the model has no children and no slots', async () => {
-    harness = await mountWith(ChildHubsHost, { model: model('Parent'), record, models: [] })
+    harness = await mountWith(ChildHubsHost, {model: model('Parent'), record, models: []})
 
     expect(harness.byTestId('child-hubs')).toBeNull()
   })
 
   it('draws a card for each child, in child order', async () => {
-    const parent = model('Parent', { children: [child('Beta', 2), child('Alpha', 1)] })
+    const parent = model('Parent', {children: [child('Beta', 2), child('Alpha', 1)]})
 
     harness = await mountWith(ChildHubsHost, {
       model: parent,
@@ -85,8 +85,8 @@ describe('ChildHubs', () => {
   })
 
   it('draws the referenced areas in their own card, titled by their group', async () => {
-    const tag = { ...child('Tag', 2), hub: 'References' }
-    const parent = model('Parent', { children: [child('Alpha', 1), tag] })
+    const tag = {...child('Tag', 2), hub: 'References'}
+    const parent = model('Parent', {children: [child('Alpha', 1), tag]})
 
     harness = await mountWith(ChildHubsHost, {
       model: parent,
@@ -102,7 +102,7 @@ describe('ChildHubs', () => {
   })
 
   it('leaves out the hidden areas', async () => {
-    const parent = model('Parent', { children: [child('Alpha', 1), child('Beta', 2)] })
+    const parent = model('Parent', {children: [child('Alpha', 1), child('Beta', 2)]})
 
     harness = await mountWith(ChildHubsHost, {
       model: parent,
@@ -116,19 +116,19 @@ describe('ChildHubs', () => {
   })
 
   it('asks for each child list with the parent id, or the parent guid for a guid child', async () => {
-    const parent = model('Parent', { children: [child('Alpha', 1), child('Beta', 2, 'guid')] })
+    const parent = model('Parent', {children: [child('Alpha', 1), child('Beta', 2, 'guid')]})
     const alpha = model('Alpha')
     const beta = model('Beta')
 
-    harness = await mountWith(ChildHubsHost, { model: parent, record, models: [alpha, beta] })
+    harness = await mountWith(ChildHubsHost, {model: parent, record, models: [alpha, beta]})
 
     expect(records).toHaveBeenCalledWith(alpha, 7, '')
     expect(records).toHaveBeenCalledWith(beta, 'g-7', '')
   })
 
   it('shows how many are awaiting approval from the child model approval kind', async () => {
-    const parent = model('Parent', { children: [child('Alpha', 1)] })
-    const alpha = model('Alpha', { approval: { kind: 5 } } as unknown as Partial<FormModel>)
+    const parent = model('Parent', {children: [child('Alpha', 1)]})
+    const alpha = model('Alpha', {approval: {kind: 5}} as unknown as Partial<FormModel>)
 
     harness = await mountWith(ChildHubsHost, {
       model: parent,
@@ -142,9 +142,9 @@ describe('ChildHubs', () => {
 
   it('emits the child that is opened or added', async () => {
     const alpha = child('Alpha', 1)
-    const parent = model('Parent', { children: [alpha] })
+    const parent = model('Parent', {children: [alpha]})
 
-    harness = await mountWith(ChildHubsHost, { model: parent, record, models: [model('Alpha')] }, [
+    harness = await mountWith(ChildHubsHost, {model: parent, record, models: [model('Alpha')]}, [
       'open',
       'add',
     ])

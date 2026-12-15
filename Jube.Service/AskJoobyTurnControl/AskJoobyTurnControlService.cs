@@ -70,7 +70,8 @@ namespace Jube.Service.AskJoobyTurnControl
         }
 
         public static async Task<AskJoobyTurnControlService> CreateAsync(DbContext dbContext, string? userName,
-            ILog log, IStringLocalizerFactory stringLocalizerFactory, ILiveTurnRegistry? registry = null, IServiceChangeBus? bus = null, TimeProvider? time = null,
+            ILog log, IStringLocalizerFactory stringLocalizerFactory, ILiveTurnRegistry? registry = null,
+            IServiceChangeBus? bus = null, TimeProvider? time = null,
             ILog? audit = null, CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(AskJoobyTurnControlResources));
@@ -101,7 +102,8 @@ namespace Jube.Service.AskJoobyTurnControl
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new AskJoobyTurnControlService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+            return new AskJoobyTurnControlService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation,
                 log, audit ?? LogManager.GetLogger("Jube.Audit"), registry, bus, time, strings);
         }
 
@@ -146,7 +148,8 @@ namespace Jube.Service.AskJoobyTurnControl
 
             if (trimmed.Length is 0 or > MaximumSteerCharacters)
             {
-                throw Invalid("AskJoobyTurnControl.Steer", nameof(text), AskJoobyTurnControlResources.TextLength, "TextLength",
+                throw Invalid("AskJoobyTurnControl.Steer", nameof(text), AskJoobyTurnControlResources.TextLength,
+                    "TextLength",
                     MaximumSteerCharacters);
             }
 
@@ -171,7 +174,8 @@ namespace Jube.Service.AskJoobyTurnControl
                     log.Warn($"AskJoobyTurnControl: steer refused by the guard user={userName} run={run.Id}");
                 }
 
-                throw Invalid("AskJoobyTurnControl.Steer", nameof(text), AskJoobyTurnControlResources.TextRefusedByGuard,
+                throw Invalid("AskJoobyTurnControl.Steer", nameof(text),
+                    AskJoobyTurnControlResources.TextRefusedByGuard,
                     "TextRefusedByGuard");
             }
 
@@ -208,18 +212,23 @@ namespace Jube.Service.AskJoobyTurnControl
         {
             if (!permissionValidation.ActiveUser || !permissionValidation.Validate([AskJoobyPermissions.Access]))
             {
-                throw Refused("AskJoobyTurnControl.StopConversation", AskJoobyTurnControlResources.AccessPermissionDenied,
+                throw Refused("AskJoobyTurnControl.StopConversation",
+                    AskJoobyTurnControlResources.AccessPermissionDenied,
                     [AskJoobyPermissions.Access]);
             }
 
             var conversation = await new AskJoobyConversationRepository(dbContext, tenantRegistryId, userName, true)
-                .GetByIdAsync(conversationId, token).ConfigureAwait(false)
-                ?? throw new NotFoundException(strings[AskJoobyTurnControlResources.ConversationNotFound]);
+                                   .GetByIdAsync(conversationId, token).ConfigureAwait(false)
+                               ?? throw new NotFoundException(
+                                   strings[AskJoobyTurnControlResources.ConversationNotFound]);
 
             var run = await new AskJoobyRunRepository(dbContext)
-                .GetLastRootByAskJoobyConversationIdAsync(conversation.Id, tenantRegistryId, token).ConfigureAwait(false);
+                .GetLastRootByAskJoobyConversationIdAsync(conversation.Id, tenantRegistryId, token)
+                .ConfigureAwait(false);
 
-            var state = run is null ? AskJoobyRunMonitorState.Completed : await StateAsync(run, token).ConfigureAwait(false);
+            var state = run is null
+                ? AskJoobyRunMonitorState.Completed
+                : await StateAsync(run, token).ConfigureAwait(false);
 
             if (run is not null && state == AskJoobyRunMonitorState.Live)
             {
@@ -227,8 +236,8 @@ namespace Jube.Service.AskJoobyTurnControl
             }
 
             var held = conversation.TurnClaimToken is not null
-                         && conversation.TurnClaimDate >= (await NowAsync(token).ConfigureAwait(false))
-                         .AddSeconds(-TurnLiveness.StaleSeconds);
+                       && conversation.TurnClaimDate >= (await NowAsync(token).ConfigureAwait(false))
+                       .AddSeconds(-TurnLiveness.StaleSeconds);
 
             if (!held)
             {
@@ -261,7 +270,8 @@ namespace Jube.Service.AskJoobyTurnControl
         {
             if (!permissionValidation.ActiveUser)
             {
-                throw Refused("AskJoobyTurnControl.Control", AskJoobyTurnControlResources.ControlPermissionDenied, controlPermissions);
+                throw Refused("AskJoobyTurnControl.Control", AskJoobyTurnControlResources.ControlPermissionDenied,
+                    controlPermissions);
             }
 
             var run = await new AskJoobyRunRepository(dbContext).GetRootByIdAsync(rootRunId, tenantRegistryId, token)
@@ -285,7 +295,8 @@ namespace Jube.Service.AskJoobyTurnControl
                 return;
             }
 
-            throw Refused("AskJoobyTurnControl.Control", AskJoobyTurnControlResources.ControlPermissionDenied, controlPermissions);
+            throw Refused("AskJoobyTurnControl.Control", AskJoobyTurnControlResources.ControlPermissionDenied,
+                controlPermissions);
         }
 
         private async Task<DateTime> NowAsync(CancellationToken token)

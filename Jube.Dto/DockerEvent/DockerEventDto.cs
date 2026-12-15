@@ -26,37 +26,46 @@ namespace Jube.Dto.DockerEvent
     [GridSearch(Label = "Type, action or actor contains")]
     [MessagePackObject]
     public sealed record DockerEventDto(
-        [property: Key(0)] [property: Description("Server-assigned identifier of the row, most recent first when listed.")]
+        [property: Key(0)]
+        [property: Description("Server-assigned identifier of the row, most recent first when listed.")]
         [property: ListColumn(Hidden = true)]
         int Id,
-        [property: Key(1)] [property: Description("UTC timestamp Docker itself recorded this event at.")]
+        [property: Key(1)]
+        [property: Description("UTC timestamp Docker itself recorded this event at.")]
         [property: ListColumn(Order = 10)]
         [property: GridTimeRange]
         DateTime OccurredDate,
-        [property: Key(2)] [property:
+        [property: Key(2)]
+        [property:
             Description(
                 "Docker's own event category: container, network, volume, image, or (in Swarm scope) service/node/secret/config.")]
         [property: ListColumn(Order = 20, Title = "Type")]
         string EventType,
-        [property: Key(3)] [property:
+        [property: Key(3)]
+        [property:
             Description(
                 "Docker's own action string, e.g. start/stop/die/kill/oom/health_status/exec_create/exec_start/exec_die. exec_create/exec_start carry the exact \"docker exec\" command line verbatim as part of this text -- a genuine audit signal, but also means a command line containing a secret as a bare argument would be visible here too (an existing property of the Docker Engine API itself).")]
         [property: ListColumn(Order = 30)]
         string Action,
-        [property: Key(4)] [property:
+        [property: Key(4)]
+        [property:
             Description("Docker's own id for the actor this event happened to (container/network/volume/image id).")]
         [property: ListColumn(Order = 50)]
         string ActorId,
-        [property: Key(5)] [property: Description("The actor's name, when Docker reports one (usually present for containers).")]
+        [property: Key(5)]
+        [property: Description("The actor's name, when Docker reports one (usually present for containers).")]
         [property: ListColumn(Order = 40, Title = "Actor")]
         string? ActorName,
-        [property: Key(6)] [property: Description("\"local\" or \"swarm\".")]
+        [property: Key(6)]
+        [property: Description("\"local\" or \"swarm\".")]
         [property: ListColumn(Order = 60)]
         string Scope,
-        [property: Key(7)] [property: Description("UTC timestamp this row was flushed to the database.")]
+        [property: Key(7)]
+        [property: Description("UTC timestamp this row was flushed to the database.")]
         [property: ListColumn(Order = 80, Title = "Flushed Date")]
         DateTime CreatedDate,
-        [property: Key(8)] [property: Description("Hostname of the Jube.Monitoring sidecar instance that captured this row.")]
+        [property: Key(8)]
+        [property: Description("Hostname of the Jube.Monitoring sidecar instance that captured this row.")]
         [property: ListColumn(Order = 70, Title = "Host Instance")]
         string Instance);
 }

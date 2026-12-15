@@ -58,13 +58,14 @@ namespace Jube.App.Endpoints
             {
                 UserName = userName,
                 Landlord = permissions.Landlord,
-                Permissions = [..permissions.Permissions.Distinct().Order()],
+                Permissions = [.. permissions.Permissions.Distinct().Order()],
                 TenantRegistryId = permissions.TenantRegistryId,
                 CanChangePassword = !externalAuthentication,
                 AskJoobyInference = IsEnabled(dynamicEnvironment, "EnableAskJooby"),
                 SessionExpiry = SessionExpiry.Resolve(httpContext),
                 Svirfd = httpContext.RequestServices.GetService<Svirfd.Interfaces.ISvirfdLookup>()?.Enabled ?? false,
-                ProcessEngine = httpContext.RequestServices.GetService<Process.Abstractions.Interfaces.IProcessEngine>() is not null
+                ProcessEngine =
+                    httpContext.RequestServices.GetService<Process.Abstractions.Interfaces.IProcessEngine>() is not null
             });
         }
 

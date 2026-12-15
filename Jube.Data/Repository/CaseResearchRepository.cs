@@ -55,11 +55,13 @@ namespace Jube.Data.Repository
         public Task<CaseResearch> GetByIdAsync(int id, CancellationToken token = default)
         {
             return dbContext.CaseResearch.FirstOrDefaultAsync(w => tenantRegistryId.HasValue
-                                                          && w.Case.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
-                                                          tenantRegistryId && w.Id == id, token);
+                                                                   && w.Case.CaseWorkflow.EntityAnalysisModel
+                                                                       .TenantRegistryId ==
+                                                                   tenantRegistryId && w.Id == id, token);
         }
 
-        public async Task<CaseResearch> InsertAsync(CaseResearch model, IReadOnlyCollection<CaseResearchCitation> citations,
+        public async Task<CaseResearch> InsertAsync(CaseResearch model,
+            IReadOnlyCollection<CaseResearchCitation> citations,
             CancellationToken token = default)
         {
             await using var transaction = await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
@@ -73,7 +75,8 @@ namespace Jube.Data.Repository
                 citation.CaseResearchId = model.Id;
                 citation.CreatedUser = userName;
                 citation.CreatedDate = model.CreatedDate;
-                citation.Id = await dbContext.InsertWithInt32IdentityAsync(citation, token: token).ConfigureAwait(false);
+                citation.Id = await dbContext.InsertWithInt32IdentityAsync(citation, token: token)
+                    .ConfigureAwait(false);
             }
 
             await transaction.CommitAsync(token).ConfigureAwait(false);

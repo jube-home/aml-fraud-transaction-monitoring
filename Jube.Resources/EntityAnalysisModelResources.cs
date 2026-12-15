@@ -39,6 +39,7 @@ namespace Jube.Resources
         public const string ApprovalRequirementRange = nameof(ApprovalRequirementRange);
         public const string ApprovalRequirementDuplicate = nameof(ApprovalRequirementDuplicate);
         public const string ApprovalRequirementLoweredWhilePending = nameof(ApprovalRequirementLoweredWhilePending);
+
         public const string ReferenceDatePayloadLocationTypeIdInvalid =
             nameof(ReferenceDatePayloadLocationTypeIdInvalid);
 

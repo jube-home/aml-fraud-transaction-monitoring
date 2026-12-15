@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: shorter than the length. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: shorter than the length. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchLengthLess([Description("The length in characters.")] int length)
             {
                 return value.Start().MatchLengthLess(length);
             }
 
-            [Description("Begins a pipeline from the value. True when: shorter than the length. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: shorter than the length. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectLengthLess([Description("The length in characters.")] int length)
             {
                 return value.Start().RejectLengthLess(length);
             }
 
-            [Description("Begins a pipeline from the value. True when: shorter than the length. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: shorter than the length. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakLengthLess([Description("The length in characters.")] int length)
             {
                 return value.Start().BreakLengthLess(length);
             }
 
-            [Description("Begins a pipeline from the value. True when: shorter than the length. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: shorter than the length. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireLengthLess([Description("The length in characters.")] int length)
             {
                 return value.Start().RequireLengthLess(length);
             }
 
-            [Description("Begins a pipeline from the value. True when: shorter than the length. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: shorter than the length. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureLengthLess([Description("The length in characters.")] int length)
             {
                 return value.Start().EnsureLengthLess(length);

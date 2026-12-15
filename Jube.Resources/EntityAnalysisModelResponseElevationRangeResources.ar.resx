@@ -120,7 +120,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
   </data>
-  <data name="HoldPeriodHoursRange" xml:space="preserve">
+    <data name="HoldPeriodHoursRange" xml:space="preserve">
     <value>يجب أن تكون مدة الاحتجاز بين 1 و{0} ساعة أو فارغة.</value>
   </data>
 </root>

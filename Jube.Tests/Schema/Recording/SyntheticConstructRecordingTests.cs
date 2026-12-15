@@ -82,7 +82,8 @@ namespace Jube.Test.Schema.Recording
             recorded.Statements.Select(s => s.Origin).Should().Equal(StatementOrigin.FluentExpression,
                 StatementOrigin.FluentExpression, StatementOrigin.ExecuteSql, StatementOrigin.ExecuteSql);
 
-            fx.ParsedFor<SyntheticIndexes>().Select(s => s.Kind).Should().OnlyContain(k => k == StatementKind.CreateIndex);
+            fx.ParsedFor<SyntheticIndexes>().Select(s => s.Kind).Should()
+                .OnlyContain(k => k == StatementKind.CreateIndex);
         }
 
         [Fact]
@@ -280,7 +281,8 @@ namespace Jube.Test.Schema.Recording
         [Fact]
         public void ATextThatDoesNotParseIsReportedByMigrationAndNeverDropped()
         {
-            var failure = fx.Parsed.Failures.Where(f => f.MigrationName == nameof(SyntheticUnparseable)).Should().ContainSingle().Subject;
+            var failure = fx.Parsed.Failures.Where(f => f.MigrationName == nameof(SyntheticUnparseable)).Should()
+                .ContainSingle().Subject;
 
             failure.MigrationName.Should().Be(nameof(SyntheticUnparseable));
             failure.RecordedOrdinal.Should().Be(1);

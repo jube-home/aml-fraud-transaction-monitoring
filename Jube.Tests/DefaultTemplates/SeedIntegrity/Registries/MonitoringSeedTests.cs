@@ -16,13 +16,13 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Registries;
 
 [Trait("Category", "Unit")]
 public sealed class MonitoringSeedTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
-
 
     [Fact]
     public void TheEntityIsTheEntryKeyValueAndTheSurvivingTileListIsPinned()
@@ -36,10 +36,13 @@ public sealed class MonitoringSeedTests
             "Transactions by day", "Transactions by weekday and hour", "Response elevation by day",
             "Highest response elevations", "Tags applied by day");
 
-        foreach (var name in new[] { "Entities with the most alerts", "Transactions for one entity", "Alerts for one entity by month", "Entities first seen by day" })
+        foreach (var name in new[]
+                 {
+                     "Entities with the most alerts", "Transactions for one entity", "Alerts for one entity by month",
+                     "Entities first seen by day"
+                 })
         {
             library.Datasource("Monitoring: Entities", name).Command.Should().Contain("\"EntryKeyValue\"");
         }
     }
-
 }

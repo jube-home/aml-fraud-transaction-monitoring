@@ -85,17 +85,18 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         {
             var received = new Dictionary<string, object?>();
 
-            var calculation = NewCalculation("FromRule", (data, ttl, abstraction, _, calculations, sanctions, kvp, _, _) =>
-            {
-                received["Data"] = data;
-                received["TTLCounter"] = ttl;
-                received["Abstraction"] = abstraction;
-                received["Calculation"] = calculations;
-                received["Sanctions"] = sanctions;
-                received["KVP"] = kvp;
+            var calculation = NewCalculation("FromRule",
+                (data, ttl, abstraction, _, calculations, sanctions, kvp, _, _) =>
+                {
+                    received["Data"] = data;
+                    received["TTLCounter"] = ttl;
+                    received["Abstraction"] = abstraction;
+                    received["Calculation"] = calculations;
+                    received["Sanctions"] = sanctions;
+                    received["KVP"] = kvp;
 
-                return 1;
-            });
+                    return 1;
+                });
 
             var context = NewContext(calculation);
             var payload = context.EntityAnalysisModelInstanceEntryPayload;

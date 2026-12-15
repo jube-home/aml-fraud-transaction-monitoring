@@ -131,7 +131,8 @@ namespace Jube.Test.Schema.PocoSchema.Support
                 named.Add("NotValid = true");
             }
 
-            if (constraint.Kind is ConstraintKind.PrimaryKey or ConstraintKind.Unique && backing is { Include.Length: > 0 })
+            if (constraint.Kind is ConstraintKind.PrimaryKey or ConstraintKind.Unique &&
+                backing is { Include.Length: > 0 })
             {
                 named.Add($"Include = {Literals(backing.Include)}");
             }
@@ -141,7 +142,8 @@ namespace Jube.Test.Schema.PocoSchema.Support
             return constraint.Kind switch
             {
                 ConstraintKind.PrimaryKey => $"[PrimaryKeyConstraint({Literal(constraint.Name)}{tail})]",
-                ConstraintKind.Unique => $"[UniqueConstraint({Literal(constraint.Name)}, {Literals(constraint.Columns)}{tail})]",
+                ConstraintKind.Unique =>
+                    $"[UniqueConstraint({Literal(constraint.Name)}, {Literals(constraint.Columns)}{tail})]",
                 ConstraintKind.ForeignKey =>
                     $"[ForeignKeyConstraint({Literal(constraint.Name)}, {Literals(constraint.Columns)}, {Literal(constraint.ReferencedTable!)}, {Literals(constraint.ReferencedColumns)}{tail})]",
                 _ => $"[CheckConstraint({Literal(constraint.Name)}, {Literal(constraint.Expression!)}{tail})]"
@@ -216,7 +218,9 @@ namespace Jube.Test.Schema.PocoSchema.Support
             var key = relation.Constraints.FirstOrDefault(c => c.Kind == ConstraintKind.PrimaryKey)?.Columns
                 .IndexOf(column.Name) ?? -1;
 
-            var composite = (relation.Constraints.FirstOrDefault(c => c.Kind == ConstraintKind.PrimaryKey)?.Columns.Length ?? 0) > 1;
+            var composite =
+                (relation.Constraints.FirstOrDefault(c => c.Kind == ConstraintKind.PrimaryKey)?.Columns.Length ?? 0) >
+                1;
 
             yield return $"[Column(Order = {order})]";
             yield return ColumnType(column);
@@ -261,7 +265,8 @@ namespace Jube.Test.Schema.PocoSchema.Support
 
         public static string ColumnIdentity(ColumnDescription column)
         {
-            return $"[ColumnIdentity(IdentityGeneration.{(column.Identity == IdentityKind.Always ? nameof(IdentityGeneration.Always) : nameof(IdentityGeneration.ByDefault))})]";
+            return
+                $"[ColumnIdentity(IdentityGeneration.{(column.Identity == IdentityKind.Always ? nameof(IdentityGeneration.Always) : nameof(IdentityGeneration.ByDefault))})]";
         }
 
         public static string ColumnDefault(ColumnDescription column)

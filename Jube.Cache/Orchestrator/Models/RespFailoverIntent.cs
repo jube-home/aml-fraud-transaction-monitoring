@@ -23,37 +23,26 @@ namespace Jube.Cache.Orchestrator.Models
 {
     public sealed record RespFailoverIntent
     {
-        [JsonProperty("kindId")]
-        public RespPlannedActionKind KindId { get; init; }
+        [JsonProperty("kindId")] public RespPlannedActionKind KindId { get; init; }
 
-        [JsonProperty("byInstance")]
-        public string ByInstance { get; init; }
+        [JsonProperty("byInstance")] public string ByInstance { get; init; }
 
-        [JsonProperty("term")]
-        public long? Term { get; init; }
+        [JsonProperty("term")] public long? Term { get; init; }
 
-        [JsonProperty("targetNodeKey")]
-        public string TargetNodeKey { get; init; }
+        [JsonProperty("targetNodeKey")] public string TargetNodeKey { get; init; }
 
-        [JsonProperty("targetEndpoint")]
-        public string TargetEndpoint { get; init; }
+        [JsonProperty("targetEndpoint")] public string TargetEndpoint { get; init; }
 
-        [JsonProperty("fromPrimaryNodeKey")]
-        public string FromPrimaryNodeKey { get; init; }
+        [JsonProperty("fromPrimaryNodeKey")] public string FromPrimaryNodeKey { get; init; }
 
-        [JsonProperty("candidateOffset")]
-        public long? CandidateOffset { get; init; }
+        [JsonProperty("candidateOffset")] public long? CandidateOffset { get; init; }
 
-        [JsonProperty("lastPrimaryOffset")]
-        public long? LastPrimaryOffset { get; init; }
+        [JsonProperty("lastPrimaryOffset")] public long? LastPrimaryOffset { get; init; }
 
-        [JsonProperty("evidenceId")]
-        public RespOrchestratorEvidence? EvidenceId { get; init; }
+        [JsonProperty("evidenceId")] public RespOrchestratorEvidence? EvidenceId { get; init; }
 
-        [JsonProperty("degradedQuorum")]
-        public bool DegradedQuorum { get; init; }
+        [JsonProperty("degradedQuorum")] public bool DegradedQuorum { get; init; }
 
-        [JsonProperty("issuedUtc")]
-        public DateTime IssuedUtc { get; init; }
+        [JsonProperty("issuedUtc")] public DateTime IssuedUtc { get; init; }
     }
 }

@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { operationPermitted } from '../../permissions/areaOperations'
-import { modelArea } from '../../story/path'
-import type { Me } from '../../auth/me'
+import {describe, expect, it} from 'vitest'
+import {operationPermitted} from '../../permissions/areaOperations'
+import {modelArea} from '../../story/path'
+import type {Me} from '../../auth/me'
 import en from '../../locales/en.json'
 import {
   entriesKey,
@@ -24,7 +24,7 @@ import {
   requirementsOf,
 } from '../approvalRequirements'
 
-const me = (permissions: number[]) => ({ permissions }) as Me
+const me = (permissions: number[]) => ({permissions}) as Me
 
 describe('approval requirements', () => {
   it('lists the twenty five kinds of record, each with a name', () => {
@@ -52,13 +52,13 @@ describe('approval requirements', () => {
   it('reads the entries of a model and leaves out a kind it does not know', () => {
     const entries = entriesOf({
       approvalRequirements: [
-        { entityApprovalKindId: 16, requiredApprovals: 2 },
-        { entityApprovalKindId: 99, requiredApprovals: 2 },
+        {entityApprovalKindId: 16, requiredApprovals: 2},
+        {entityApprovalKindId: 99, requiredApprovals: 2},
       ],
     })
 
     expect([...entries]).toEqual([[16, '2']])
-    expect(entriesOf({ approvalRequirements: null }).size).toBe(0)
+    expect(entriesOf({approvalRequirements: null}).size).toBe(0)
     expect(entriesOf(undefined).size).toBe(0)
   })
 
@@ -69,8 +69,8 @@ describe('approval requirements', () => {
     ])
 
     expect(requirementsOf(entries)).toEqual([
-      { entityApprovalKindId: 1, requiredApprovals: 0 },
-      { entityApprovalKindId: 16, requiredApprovals: 2 },
+      {entityApprovalKindId: 1, requiredApprovals: 0},
+      {entityApprovalKindId: 16, requiredApprovals: 2},
     ])
     expect(requirementsOf(new Map())).toEqual([])
     expect(entriesKey(entries)).toBe('1:0,16:2')

@@ -22,9 +22,9 @@ namespace Jube.Data.Query.GetGraphCommunityLabelsQuery
     public class GetGraphCommunityLabelsQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT n."Key", COUNT(*)::integer AS "Count" FROM "GraphNode" n WHERE n."Id" = ANY(@ids::bigint[])
-            GROUP BY n."Key" ORDER BY COUNT(*) DESC, n."Key" LIMIT @limit
-            """;
+                                   SELECT n."Key", COUNT(*)::integer AS "Count" FROM "GraphNode" n WHERE n."Id" = ANY(@ids::bigint[])
+                                   GROUP BY n."Key" ORDER BY COUNT(*) DESC, n."Key" LIMIT @limit
+                                   """;
 
         public Task<List<GetGraphCommunityLabelsQueryDto>> ExecuteAsync(long[] nodeIds, int limit,
             CancellationToken token = default)

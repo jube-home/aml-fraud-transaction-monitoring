@@ -391,9 +391,15 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
         static partial void AddCaseWorkflowStatusVersionHistory(List<ServiceToolDescriptor> tools);
         static partial void AddCaseWorkflowVersionHistory(List<ServiceToolDescriptor> tools);
         static partial void AddCaseWorkflowXPathVersionHistory(List<ServiceToolDescriptor> tools);
-        static partial void AddEntityAnalysisModelAbstractionCalculationVersionHistory(List<ServiceToolDescriptor> tools);
+
+        static partial void AddEntityAnalysisModelAbstractionCalculationVersionHistory(
+            List<ServiceToolDescriptor> tools);
+
         static partial void AddEntityAnalysisModelAbstractionRuleVersionHistory(List<ServiceToolDescriptor> tools);
-        static partial void AddEntityAnalysisModelActivationRuleOverrideVersionHistory(List<ServiceToolDescriptor> tools);
+
+        static partial void AddEntityAnalysisModelActivationRuleOverrideVersionHistory(
+            List<ServiceToolDescriptor> tools);
+
         static partial void AddEntityAnalysisModelActivationRuleVersionHistory(List<ServiceToolDescriptor> tools);
         static partial void AddEntityAnalysisModelDictionaryKvpVersionHistory(List<ServiceToolDescriptor> tools);
         static partial void AddEntityAnalysisModelDictionaryVersionHistory(List<ServiceToolDescriptor> tools);
@@ -408,7 +414,10 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
         static partial void AddEntityAnalysisModelOverrideVersionHistory(List<ServiceToolDescriptor> tools);
         static partial void AddEntityAnalysisModelRequestXpathVersionHistory(List<ServiceToolDescriptor> tools);
         static partial void AddEntityAnalysisModelSanctionVersionHistory(List<ServiceToolDescriptor> tools);
-        static partial void AddEntityAnalysisModelResponseElevationRangeVersionHistory(List<ServiceToolDescriptor> tools);
+
+        static partial void AddEntityAnalysisModelResponseElevationRangeVersionHistory(
+            List<ServiceToolDescriptor> tools);
+
         static partial void AddEntityAnalysisModelTagVersionHistory(List<ServiceToolDescriptor> tools);
         static partial void AddEntityAnalysisModelTtlCounterVersionHistory(List<ServiceToolDescriptor> tools);
         static partial void AddEntityAnalysisModelVersionHistory(List<ServiceToolDescriptor> tools);

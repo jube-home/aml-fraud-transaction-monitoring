@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The working calendar of one tenant, one row per tenant: the time zone in which working hours are read. A process step that declares its due time in working hours (the jube.dueBusiness property) counts only the time inside the working days and holidays recorded against this calendar. A tenant with no row uses Monday to Friday 09:00 to 17:00 UTC with no holidays.")]
+    [TableComment(
+        "The working calendar of one tenant, one row per tenant: the time zone in which working hours are read. A process step that declares its due time in working hours (the jube.dueBusiness property) counts only the time inside the working days and holidays recorded against this calendar. A tenant with no row uses Monday to Friday 09:00 to 17:00 UTC with no holidays.")]
     [PrimaryKeyConstraint("PK_WorkingCalendar")]
     [TableIndex("UX_WorkingCalendar_Tenant", ["TenantRegistryId"], Unique = true, Predicate = "\"Deleted\" = 0")]
     public class WorkingCalendar
@@ -51,7 +52,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("character varying(100)")]
         [NotNull]
-        [ColumnComment("The IANA time zone name, such as Europe/London, in which the working day start and end times and the holidays are read. Daylight saving changes follow the zone.")]
+        [ColumnComment(
+            "The IANA time zone name, such as Europe/London, in which the working day start and end times and the holidays are read. Daylight saving changes follow the zone.")]
         [Key(3)]
         public string TimeZoneId { get; set; }
 
@@ -87,7 +89,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(8)]
         public byte Deleted { get; set; }
 
@@ -101,21 +104,24 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("The user who logically deleted the row, or the user who ran the Preservation import that cleared it.")]
+        [ColumnComment(
+            "The user who logically deleted the row, or the user who ran the Preservation import that cleared it.")]
         [Key(10)]
         public string DeletedUser { get; set; }
 
         [Column(Order = 12)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that logically deleted the row as the first step of replacing the tenant's process configuration, or that created it, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that logically deleted the row as the first step of replacing the tenant's process configuration, or that created it, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(11)]
         public int? ImportId { get; set; }
 
         [Column(Order = 13)]
         [ColumnType("uuid")]
         [Nullable]
-        [ColumnComment("The Guid of the DefaultWorkingCalendar template this calendar was provisioned from, or adopted as. Non-null means the working hours of the calendar are the platform default until a person changes them; NULL means a person created the calendar and the default was never applied to it. Never changed by editing the calendar and never shown in the form.")]
+        [ColumnComment(
+            "The Guid of the DefaultWorkingCalendar template this calendar was provisioned from, or adopted as. Non-null means the working hours of the calendar are the platform default until a person changes them; NULL means a person created the calendar and the default was never applied to it. Never changed by editing the calendar and never shown in the form.")]
         [Key(12)]
         public Guid? DefaultTemplateGuid { get; set; }
     }

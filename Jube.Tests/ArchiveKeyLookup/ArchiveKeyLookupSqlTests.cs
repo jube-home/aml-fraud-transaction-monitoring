@@ -33,7 +33,8 @@ namespace Jube.Test.ArchiveKeyLookup
         [InlineData(7, ArchiveKeyValueColumn.Float)]
         [InlineData(8, ArchiveKeyValueColumn.String)]
         [InlineData(null, ArchiveKeyValueColumn.String)]
-        public void TheTypedColumnFollowsTheFieldDataTypeAsTheEngineWritesIt(int? dataTypeId, ArchiveKeyValueColumn expected)
+        public void TheTypedColumnFollowsTheFieldDataTypeAsTheEngineWritesIt(int? dataTypeId,
+            ArchiveKeyValueColumn expected)
         {
             ArchiveKeyPredicate.ColumnOf(dataTypeId).Should().Be(expected);
         }
@@ -47,7 +48,8 @@ namespace Jube.Test.ArchiveKeyLookup
             var scope = ArchiveKeyLookupSql.Scope(predicate, tokens);
 
             scope.Should().Contain("from \"ArchiveKey\" k ")
-                .And.Contain("inner join \"Archive\" a on a.\"EntityAnalysisModelInstanceEntryGuid\" = k.\"EntityAnalysisModelInstanceEntryGuid\"")
+                .And.Contain(
+                    "inner join \"Archive\" a on a.\"EntityAnalysisModelInstanceEntryGuid\" = k.\"EntityAnalysisModelInstanceEntryGuid\"")
                 .And.Contain("k.\"ProcessingTypeId\" = (@3) and k.\"Key\" = (@4) and k.\"KeyValueString\" = (@5)")
                 .And.Contain("a.\"EntityAnalysisModelId\" = (@1)")
                 .And.Contain("u.\"User\" = (@2)");
@@ -102,15 +104,18 @@ namespace Jube.Test.ArchiveKeyLookup
             var predicate = ArchiveKeyPredicate.RequestXPath("Ip", ArchiveKeyValueColumn.String, "10.0.0.1");
 
             ArchiveKeyLookupSql.Exists(predicate, "a", ArchiveKeyLookupSql.Ordered([]))
-                .Should().StartWith("exists (select 1 from \"ArchiveKey\" k where k.\"EntityAnalysisModelInstanceEntryGuid\" = a.\"EntityAnalysisModelInstanceEntryGuid\" and k.\"Deleted\" = 0 and k.\"ProcessingTypeId\" = (@1)");
+                .Should().StartWith(
+                    "exists (select 1 from \"ArchiveKey\" k where k.\"EntityAnalysisModelInstanceEntryGuid\" = a.\"EntityAnalysisModelInstanceEntryGuid\" and k.\"Deleted\" = 0 and k.\"ProcessingTypeId\" = (@1)");
         }
 
         [Theory]
         [InlineData(ArchiveKeyValueColumn.String, "o.\"KeyValueString\"")]
         [InlineData(ArchiveKeyValueColumn.Integer, "o.\"KeyValueInteger\"::text")]
-        [InlineData(ArchiveKeyValueColumn.Boolean, "case o.\"KeyValueBoolean\" when 1 then 'true' when 0 then 'false' end")]
+        [InlineData(ArchiveKeyValueColumn.Boolean,
+            "case o.\"KeyValueBoolean\" when 1 then 'true' when 0 then 'false' end")]
         [InlineData(ArchiveKeyValueColumn.Date, "to_char(o.\"KeyValueDate\", 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')")]
-        public void TheValueTextOfATypedColumnRoundTripsThroughTheResolver(ArchiveKeyValueColumn column, string expected)
+        public void TheValueTextOfATypedColumnRoundTripsThroughTheResolver(ArchiveKeyValueColumn column,
+            string expected)
         {
             ArchiveKeyLookupSql.ValueText("o", column).Should().Be(expected);
         }

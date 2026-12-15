@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Exact whole minor units for a currency exponent (0 to 6), halves away from zero.")]
         public static double ToMinorUnits(this double @this,
-            [Description("The number of decimal places of the currency, for example 2 for cents.")] int exponent)
+            [Description("The number of decimal places of the currency, for example 2 for cents.")]
+            int exponent)
         {
             if (exponent is < 0 or > 6 || !double.IsFinite(@this) || Math.Abs(@this) >= 1e20)
             {

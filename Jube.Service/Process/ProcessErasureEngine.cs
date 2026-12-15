@@ -16,7 +16,8 @@ using Jube.Process.Abstractions.Interfaces;
 
 namespace Jube.Service.Process
 {
-    public sealed class ProcessErasureEngine(IProcessEngine engine, IProcessTenantMapper tenants) : IProcessErasureEngine
+    public sealed class ProcessErasureEngine(IProcessEngine engine, IProcessTenantMapper tenants)
+        : IProcessErasureEngine
     {
         public Task<int> EraseAsync(int tenantRegistryId, IReadOnlyCollection<string> engineInstanceIds,
             CancellationToken token = default)

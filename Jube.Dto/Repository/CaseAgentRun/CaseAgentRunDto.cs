@@ -21,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.CaseAgentRun
 {
-    [Description("A recommendation the case triage agent made about an open case. It only recommends; nothing here closes a case.")]
+    [Description(
+        "A recommendation the case triage agent made about an open case. It only recommends; nothing here closes a case.")]
     [MessagePackObject]
     public class CaseAgentRunDto
     {

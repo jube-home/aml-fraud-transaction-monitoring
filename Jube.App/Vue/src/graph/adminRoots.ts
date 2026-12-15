@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { Me } from '../auth/me'
+import type {Me} from '../auth/me'
 
 export type AdminGraphRootId = 'adminGraphs' | 'resolution'
 
@@ -24,8 +24,8 @@ interface Rule {
 export const graphAuthorPermission = 50
 
 const rules: Rule[] = [
-  { id: 'adminGraphs', permissions: [graphAuthorPermission], area: 'GraphRegistry' },
-  { id: 'resolution', permissions: [49, 51] },
+  {id: 'adminGraphs', permissions: [graphAuthorPermission], area: 'GraphRegistry'},
+  {id: 'resolution', permissions: [49, 51]},
 ]
 
 export function adminGraphRoots(me: Me | undefined): { id: AdminGraphRootId; area?: string }[] {
@@ -33,5 +33,5 @@ export function adminGraphRoots(me: Me | undefined): { id: AdminGraphRootId; are
 
   return rules
     .filter((rule) => rule.permissions.some((permission) => me.permissions.includes(permission)))
-    .map((rule) => ({ id: rule.id, area: rule.area }))
+    .map((rule) => ({id: rule.id, area: rule.area}))
 }

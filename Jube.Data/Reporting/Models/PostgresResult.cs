@@ -20,6 +20,8 @@ using System.Collections.Generic;
 
 namespace Jube.Data.Reporting.Models
 {
-    public sealed record PostgresResult(IReadOnlyList<PostgresColumn> Columns, IReadOnlyList<object[]> Rows,
+    public sealed record PostgresResult(
+        IReadOnlyList<PostgresColumn> Columns,
+        IReadOnlyList<object[]> Rows,
         bool Truncated);
 }

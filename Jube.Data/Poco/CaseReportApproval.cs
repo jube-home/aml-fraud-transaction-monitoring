@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The second person's decision on a report version: approved, or rejected with a note. Never the author.")]
+    [TableComment(
+        "The second person's decision on a report version: approved, or rejected with a note. Never the author.")]
     [PrimaryKeyConstraint("PK_CaseReportApproval")]
     [ForeignKeyConstraint("FK_CaseReportApproval_CaseReportId_CaseReport_Id", ["CaseReportId"], "CaseReport", ["Id"])]
     [TableIndex("IX_CaseReportApproval_CaseReportId", ["CaseReportId"])]

@@ -17,8 +17,13 @@ namespace Jube.Dto.Options
 
     public enum SanctionMatchAlgorithm
     {
-        [Description("Levenshtein edit distance per name part")] Levenshtein = 1,
-        [Description("Jaro-Winkler similarity per name part")] JaroWinkler = 2,
-        [Description("Whole name, ignoring the order of its parts")] TokenSet = 3
+        [Description("Levenshtein edit distance per name part")]
+        Levenshtein = 1,
+
+        [Description("Jaro-Winkler similarity per name part")]
+        JaroWinkler = 2,
+
+        [Description("Whole name, ignoring the order of its parts")]
+        TokenSet = 3
     }
 }

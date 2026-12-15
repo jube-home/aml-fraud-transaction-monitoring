@@ -23,16 +23,23 @@ namespace Jube.Dto.Payload
 {
     [MessagePackObject]
     public sealed record StatisticsChartRequest(
-        [property: Key(0)] [property: Description("Title drawn above the chart.")]
+        [property: Key(0)]
+        [property: Description("Title drawn above the chart.")]
         string Title,
-        [property: Key(1)] [property: Description("Unit of the values, for the axis. None when omitted.")]
+        [property: Key(1)]
+        [property: Description("Unit of the values, for the axis. None when omitted.")]
         string? Unit,
-        [property: Key(2)] [property: Description("True to draw for a dark theme.")]
+        [property: Key(2)]
+        [property: Description("True to draw for a dark theme.")]
         bool Dark,
-        [property: Key(3)] [property: Description("Colour of the bars or box as a CSS colour. The default colour when omitted.")]
+        [property: Key(3)]
+        [property: Description("Colour of the bars or box as a CSS colour. The default colour when omitted.")]
         string? Colour,
-        [property: Key(4)] [property: Description("The column statistics to draw.")]
+        [property: Key(4)]
+        [property: Description("The column statistics to draw.")]
         ColumnStatistics Statistics,
-        [property: Key(5)] [property: Description("The grid area the statistics were read from; the caller must be allowed to read that grid.")]
+        [property: Key(5)]
+        [property:
+            Description("The grid area the statistics were read from; the caller must be allowed to read that grid.")]
         string Area);
 }

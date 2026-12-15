@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useId, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { FilePenLine, Save, Trash2, X } from 'lucide-vue-next'
-import { queryKeys } from '../api/queryKeys'
-import { validationReasons } from '../api/problems'
-import { ApiError } from '../api/useApi'
+import {computed, ref, useId, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {FilePenLine, Save, Trash2, X} from 'lucide-vue-next'
+import {queryKeys} from '../api/queryKeys'
+import {validationReasons} from '../api/problems'
+import {ApiError} from '../api/useApi'
 import ApiAlert from '../components/ApiAlert.vue'
-import { useFormat } from '../composables/useFormat'
-import { useConfirmStore } from '../stores/confirm'
-import { useToasts } from '../stores/toasts'
-import { formatWhen, type VersionRow } from './askJoobySettingsApi'
+import {useFormat} from '../composables/useFormat'
+import {useConfirmStore} from '../stores/confirm'
+import {useToasts} from '../stores/toasts'
+import {formatWhen, type VersionRow} from './askJoobySettingsApi'
 import AskJoobyVersionHistory from './AskJoobyVersionHistory.vue'
-import { actionLabel, additionVersionColumns, scopeLabel } from './promptAdditionsGrid'
+import {actionLabel, additionVersionColumns, scopeLabel} from './promptAdditionsGrid'
 import {
   draftIssue,
   draftOf,
@@ -42,8 +42,8 @@ const props = defineProps<{ addition?: PromptAddition; list: PromptAdditionList 
 
 const emit = defineEmits<{ dirty: [value: boolean]; done: []; close: [] }>()
 
-const { t } = useI18n()
-const { dateTime } = useFormat()
+const {t} = useI18n()
+const {dateTime} = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
 const confirm = useConfirmStore()
@@ -67,7 +67,7 @@ const heading = computed(() =>
   props.addition ? t('promptAdditions.edit') : t('promptAdditions.add'),
 )
 
-watch(dirty, (value) => emit('dirty', value), { immediate: true })
+watch(dirty, (value) => emit('dirty', value), {immediate: true})
 
 const history = useQuery({
   queryKey: promptAdditionVersionsKey(props.addition?.guid ?? ''),
@@ -86,7 +86,7 @@ const versionRows = computed<VersionRow[]>(() =>
       actionText:
         version.revertedFromVersion === null
           ? action
-          : `${action} (${t('askJoobySettings.revertedFrom', { version: version.revertedFromVersion })})`,
+          : `${action} (${t('askJoobySettings.revertedFrom', {version: version.revertedFromVersion})})`,
       valueText: version.body ?? '',
       scopeText: scopeLabel(t, version.scope),
       createdUser: version.createdUser ?? '',
@@ -102,7 +102,7 @@ const versionRows = computed<VersionRow[]>(() =>
   }),
 )
 
-const versionColumns = computed(() => additionVersionColumns({ t }))
+const versionColumns = computed(() => additionVersionColumns({t}))
 
 function failure(error: unknown): void {
   if (error instanceof ApiError && (error.kind === 'validation' || error.kind === 'conflict')) {
@@ -125,7 +125,7 @@ function failure(error: unknown): void {
 
 function succeeded(message: string): void {
   toasts.success(message)
-  void client.invalidateQueries({ queryKey: queryKeys.service('AskJoobyPromptAddition') })
+  void client.invalidateQueries({queryKey: queryKeys.service('AskJoobyPromptAddition')})
   emit('done')
 }
 
@@ -195,11 +195,11 @@ async function drop(): Promise<void> {
     <header
       class="flex flex-wrap items-center gap-3 rounded-t-box border-b-2 border-b-accent bg-primary px-5 py-3 text-primary-content"
     >
-      <FilePenLine aria-hidden="true" class="size-5" />
+      <FilePenLine aria-hidden="true" class="size-5"/>
       <h3 class="text-base font-semibold">{{ heading }}</h3>
       <span v-if="addition" key="version" class="badge badge-sm font-mono">{{
-        `v${addition.version}`
-      }}</span>
+          `v${addition.version}`
+        }}</span>
     </header>
 
     <div class="isolate flex flex-col gap-4 p-5">
@@ -243,17 +243,17 @@ async function drop(): Promise<void> {
         ></textarea>
         <p class="label justify-between">
           <span data-testid="prompt-additions-used">{{
-            t('promptAdditions.used', {
-              used: list.activeCharacters,
-              total: list.maximumTotalCharacters,
-            })
-          }}</span>
+              t('promptAdditions.used', {
+                used: list.activeCharacters,
+                total: list.maximumTotalCharacters,
+              })
+            }}</span>
           <span class="font-mono tabular-nums" data-testid="prompt-additions-count">{{
-            t('caseDetail.checklist.override.counter', {
-              n: draft.body.trim().length,
-              max: list.maximumBodyCharacters,
-            })
-          }}</span>
+              t('caseDetail.checklist.override.counter', {
+                n: draft.body.trim().length,
+                max: list.maximumBodyCharacters,
+              })
+            }}</span>
         </p>
       </fieldset>
 
@@ -308,10 +308,10 @@ async function drop(): Promise<void> {
           issue === 'noBody'
             ? t('promptAdditions.issueNoBody')
             : issue === 'longBody'
-              ? t('promptAdditions.issueLongBody', { max: list.maximumBodyCharacters })
+              ? t('promptAdditions.issueLongBody', {max: list.maximumBodyCharacters})
               : t('promptAdditions.issueLongDescription', {
-                  max: list.maximumDescriptionCharacters,
-                })
+                max: list.maximumDescriptionCharacters,
+              })
         }}
       </p>
 
@@ -350,7 +350,7 @@ async function drop(): Promise<void> {
           data-testid="prompt-additions-delete"
           @click="drop"
         >
-          <Trash2 aria-hidden="true" class="size-4" />
+          <Trash2 aria-hidden="true" class="size-4"/>
           {{ t('promptAdditions.delete') }}
         </button>
         <button
@@ -359,7 +359,7 @@ async function drop(): Promise<void> {
           data-testid="prompt-additions-close"
           @click="emit('close')"
         >
-          <X aria-hidden="true" class="size-4" />
+          <X aria-hidden="true" class="size-4"/>
           {{ t('crud.close') }}
         </button>
         <button
@@ -371,7 +371,7 @@ async function drop(): Promise<void> {
           data-testid="prompt-additions-save"
           @click="submit"
         >
-          <Save aria-hidden="true" class="size-4" />
+          <Save aria-hidden="true" class="size-4"/>
           {{ t('askJoobySettings.save') }}
         </button>
       </div>

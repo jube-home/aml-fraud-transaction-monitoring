@@ -37,16 +37,18 @@ namespace Jube.Dto.EntityAnalysisModelTag
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Name of this Tag. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
-                     "every character other than a letter, a digit or _ becomes _, so Reviewed by compliance is stored as Reviewed_by_compliance. " +
-                     "Unique within the Model (case-insensitive). Merged into the " +
-                     "Tags section of the Archive payload for the matching EntityAnalysisModelEntityInstanceGuid.")]
+        [Description(
+            "Name of this Tag. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+            "every character other than a letter, a digit or _ becomes _, so Reviewed by compliance is stored as Reviewed_by_compliance. " +
+            "Unique within the Model (case-insensitive). Merged into the " +
+            "Tags section of the Archive payload for the matching EntityAnalysisModelEntityInstanceGuid.")]
         [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Reviewed_by_compliance", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Tag is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Tag is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(13)]
         public string? Description { get; set; }

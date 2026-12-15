@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { Search, SlidersHorizontal } from 'lucide-vue-next'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {Search, SlidersHorizontal} from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent } from '../components/dataGridTypes'
+import type {GridActionEvent} from '../components/dataGridTypes'
 import EmptyState from '../components/EmptyState.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { directionFor } from '../i18n'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {directionFor} from '../i18n'
 import {
   environmentInstancesKey,
   environmentSettingApi,
@@ -33,8 +33,8 @@ import {
   settingsRefreshInterval,
   type EnvironmentSetting,
 } from './environmentSettingsApi'
-import { settingColumns } from './environmentSettingsGrid'
-import { viewStateFor } from '../story/viewState'
+import {settingColumns} from './environmentSettingsGrid'
+import {viewStateFor} from '../story/viewState'
 
 const props = defineProps<{ chosen: string }>()
 
@@ -44,7 +44,7 @@ const emit = defineEmits<{
   shown: [count: number]
 }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
 
@@ -80,14 +80,14 @@ const settings = useQuery({
 
 const rows = computed(() => settings.data.value ?? [])
 const direction = computed(() => directionFor(locale.value))
-const columns = computed(() => settingColumns({ t }))
+const columns = computed(() => settingColumns({t}))
 
 watch(
   () => (settings.data.value ? rows.value.length : undefined),
   (count) => {
     if (count !== undefined) emit('shown', count)
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 function onAction(event: GridActionEvent): void {
@@ -95,17 +95,17 @@ function onAction(event: GridActionEvent): void {
 
   const row = event.row as EnvironmentSetting
 
-  emit('open', { instance: row.instance, key: row.key })
+  emit('open', {instance: row.instance, key: row.key})
 }
 </script>
 
 <template>
   <PanelCard :level="2" flush>
     <template #icon>
-      <SlidersHorizontal class="size-4" />
+      <SlidersHorizontal class="size-4"/>
     </template>
     <template #actions>
-      <FieldHelp :label="t('environmentSettings.title')" :text="t('environmentSettings.hint')" />
+      <FieldHelp :label="t('environmentSettings.title')" :text="t('environmentSettings.hint')"/>
       <span class="badge badge-primary badge-sm font-mono tabular-nums">{{ rows.length }}</span>
       <label
         v-if="instance !== ''"
@@ -125,7 +125,7 @@ function onAction(event: GridActionEvent): void {
         </select>
       </label>
       <label v-if="instance !== ''" key="filter" class="input input-sm w-64">
-        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70" />
+        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70"/>
         <input
           v-model="filterText"
           type="search"

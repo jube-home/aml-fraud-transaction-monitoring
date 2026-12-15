@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
-import type { ValueConfig } from '../../valueGrid/model'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import type {ValueConfig} from '../../valueGrid/model'
 import ValueGrid from '../ValueGrid.vue'
 
 vi.mock('../DataGrid.vue', async () => ({
@@ -27,7 +27,7 @@ const config: ValueConfig = {
   readParameter: 'entityAnalysisModelListId',
   parentField: 'entityAnalysisModelListId',
   parentKind: 12,
-  valueFields: [{ field: 'listValue', title: 'Value', type: 'string' }],
+  valueFields: [{field: 'listValue', title: 'Value', type: 'string'}],
 }
 
 let harness: Harness | undefined
@@ -61,7 +61,7 @@ async function mount(pending: boolean): Promise<Harness> {
       /\/api\/EntityAnalysisModelListValue/,
       () => ({
         status: 200,
-        body: [{ id: 5, listValue: 'abc', deleteExpiryDate: null, deletedUser: null }],
+        body: [{id: 5, listValue: 'abc', deleteExpiryDate: null, deletedUser: null}],
       }),
     ],
     [
@@ -89,7 +89,7 @@ async function mount(pending: boolean): Promise<Harness> {
     ],
   ])
 
-  return mountWith(ValueGrid, { config, parentId: 3 })
+  return mountWith(ValueGrid, {config, parentId: 3})
 }
 
 function press(testId: string): void {
@@ -156,7 +156,7 @@ describe('ValueGrid CSV upload', () => {
   })
 
   it('offers the file upload and the template link when the config names a CSV route', async () => {
-    stub = stubApi([['GET', /\/api\//, () => ({ status: 200, body: [] })]])
+    stub = stubApi([['GET', /\/api\//, () => ({status: 200, body: []})]])
     harness = await mountWith(ValueGrid, {
       config: {
         ...config,

@@ -23,12 +23,12 @@ namespace Jube.Data.Query.PurgeDeletedCacheSetHashQuery
         public async Task<long> ExecuteAsync(int chunkSize, CancellationToken token = default)
         {
             var sql = $"""
-                DELETE FROM "CacheSetHash" t
-                WHERE t."Deleted" = 1
-                  AND (t."Key", t."Field") IN (
-                      SELECT d."Key", d."Field" FROM "CacheSetHash" d WHERE d."Deleted" = 1 LIMIT {chunkSize})
-                RETURNING 1
-                """;
+                       DELETE FROM "CacheSetHash" t
+                       WHERE t."Deleted" = 1
+                         AND (t."Key", t."Field") IN (
+                             SELECT d."Key", d."Field" FROM "CacheSetHash" d WHERE d."Deleted" = 1 LIMIT {chunkSize})
+                       RETURNING 1
+                       """;
 
             var deleted = await dbContext.QueryToListAsync<int>(sql, token).ConfigureAwait(false);
 

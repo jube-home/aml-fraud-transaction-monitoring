@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import CaseRiskSummaryCard from '../CaseRiskSummaryCard.vue'
-import { learningGapKey, type CaseRiskSummary } from '../caseRiskApi'
+import {learningGapKey, type CaseRiskSummary} from '../caseRiskApi'
 
-const summaryOf = vi.hoisted(() => ({ value: undefined as unknown }))
+const summaryOf = vi.hoisted(() => ({value: undefined as unknown}))
 
-vi.mock('../../api/useApi', () => ({ useApi: () => Promise.resolve(summaryOf.value) }))
+vi.mock('../../api/useApi', () => ({useApi: () => Promise.resolve(summaryOf.value)}))
 
 let harness: Harness | undefined
 
@@ -32,8 +32,8 @@ function summary(learningGapId: number): CaseRiskSummary {
     caseWorkflowGuid: 'w',
     learningGapId,
     settings: [
-      { settingId: 1, value: '0.7', environmentDefault: true },
-      { settingId: 3, value: '40', environmentDefault: false },
+      {settingId: 1, value: '0.7', environmentDefault: true},
+      {settingId: 3, value: '40', environmentDefault: false},
     ],
   }
 }
@@ -41,7 +41,7 @@ function summary(learningGapId: number): CaseRiskSummary {
 describe('CaseRiskSummaryCard', () => {
   it('warns when no status records a not confirmed outcome', async () => {
     summaryOf.value = summary(3)
-    harness = await mountWith(CaseRiskSummaryCard, { workflow: 'w' })
+    harness = await mountWith(CaseRiskSummaryCard, {workflow: 'w'})
     await harness.settle()
 
     expect(harness.byTestId('case-risk-gap')?.textContent).toContain('not confirmed outcome')
@@ -49,7 +49,7 @@ describe('CaseRiskSummaryCard', () => {
 
   it('does not warn when both outcomes are recorded', async () => {
     summaryOf.value = summary(0)
-    harness = await mountWith(CaseRiskSummaryCard, { workflow: 'w' })
+    harness = await mountWith(CaseRiskSummaryCard, {workflow: 'w'})
     await harness.settle()
 
     expect(harness.byTestId('case-risk-gap')).toBeNull()
@@ -57,7 +57,7 @@ describe('CaseRiskSummaryCard', () => {
 
   it('shows the value in force and where it comes from', async () => {
     summaryOf.value = summary(0)
-    harness = await mountWith(CaseRiskSummaryCard, { workflow: 'w' })
+    harness = await mountWith(CaseRiskSummaryCard, {workflow: 'w'})
     await harness.settle()
 
     expect(harness.byTestId('case-risk-setting-1')?.textContent).toContain('environment default')
@@ -67,7 +67,7 @@ describe('CaseRiskSummaryCard', () => {
 
   it('shows only the warning on the Quality tab', async () => {
     summaryOf.value = summary(2)
-    harness = await mountWith(CaseRiskSummaryCard, { workflow: 'w', warningOnly: true })
+    harness = await mountWith(CaseRiskSummaryCard, {workflow: 'w', warningOnly: true})
     await harness.settle()
 
     expect(harness.byTestId('case-risk-gap')).not.toBeNull()

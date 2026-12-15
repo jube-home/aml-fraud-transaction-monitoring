@@ -27,7 +27,8 @@ namespace Jube.Schema.Diagrams
         {
             var inside = members.ToHashSet(StringComparer.Ordinal);
 
-            var touching = graph.Relationships.Where(r => inside.Contains(r.ChildTable) || inside.Contains(r.ParentTable))
+            var touching = graph.Relationships
+                .Where(r => inside.Contains(r.ChildTable) || inside.Contains(r.ParentTable))
                 .ToList();
 
             var within = touching.Where(r => inside.Contains(r.ChildTable) && inside.Contains(r.ParentTable)).ToList();
@@ -49,8 +50,9 @@ namespace Jube.Schema.Diagrams
 
             var body = new StringBuilder();
 
-            body.Append($"The diagram of the {area.Title} area shows its {MarkdownText.Plural(members.Count, "table")}, " +
-                        $"the {MarkdownText.Plural(within.Count, "join")} between them and ");
+            body.Append(
+                $"The diagram of the {area.Title} area shows its {MarkdownText.Plural(members.Count, "table")}, " +
+                $"the {MarkdownText.Plural(within.Count, "join")} between them and ");
 
             body.Append(leaving.Count == 0
                 ? "no join that leaves the area. "
@@ -61,7 +63,8 @@ namespace Jube.Schema.Diagrams
                       "foreign key first and then in name order, each ending at a table of another area. ");
 
             body.Append("A table that is not in the table list above belongs to another area. ");
-            body.Append(DiagramNotes.LineStyles.Replace(" Each line is labelled with the columns joined and where the join comes from.",
+            body.Append(DiagramNotes.LineStyles.Replace(
+                " Each line is labelled with the columns joined and where the join comes from.",
                 " Each line is labelled with where the join comes from, and the columns are in the list of joins above.",
                 StringComparison.Ordinal)).Append("\n\n");
 
@@ -70,8 +73,9 @@ namespace Jube.Schema.Diagrams
 
             if (leaving.Count > leavingCap)
             {
-                body.Append($"The diagram does not draw the other {MarkdownText.Plural(leaving.Count - drawnLeaving.Count, "join")} " +
-                            $"that leave the {area.Title} area. Every one of them is in the list of joins above.\n\n");
+                body.Append(
+                    $"The diagram does not draw the other {MarkdownText.Plural(leaving.Count - drawnLeaving.Count, "join")} " +
+                    $"that leave the {area.Title} area. Every one of them is in the list of joins above.\n\n");
             }
 
             body.Append(DiagramNotes.For(members.Concat(outside), graph));

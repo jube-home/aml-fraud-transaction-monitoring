@@ -223,7 +223,8 @@ namespace Jube.App.Endpoints
             }
         }
 
-        private static async Task<IResult> ApproveOverridesAsync(HttpContext httpContext, EntityApprovalOverrideScopeDto body,
+        private static async Task<IResult> ApproveOverridesAsync(HttpContext httpContext,
+            EntityApprovalOverrideScopeDto body,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
@@ -381,7 +382,8 @@ namespace Jube.App.Endpoints
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return DecideAsync(httpContext, body, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, approve: true, token: token);
+            return DecideAsync(httpContext, body, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
+                approve: true, token: token);
         }
 
         private static Task<IResult> RejectAsync(HttpContext httpContext, EntityApprovalDecisionDto body,
@@ -389,7 +391,8 @@ namespace Jube.App.Endpoints
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return DecideAsync(httpContext, body, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, approve: false, token: token);
+            return DecideAsync(httpContext, body, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
+                approve: false, token: token);
         }
 
         private static async Task<IResult> DecideAsync(HttpContext httpContext, EntityApprovalDecisionDto body,
@@ -550,7 +553,8 @@ namespace Jube.App.Endpoints
         }
 
         private static async Task<IResult> ChangesAsync(HttpContext httpContext, int kind, int entityId, int version,
-            int? against, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
+            int? against, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name ?? string.Empty;

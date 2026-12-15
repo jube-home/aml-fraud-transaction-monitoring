@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { useRoute, useRouter } from 'vue-router'
-import { hasPermission, meQueryOptions } from '../auth/me'
-import { queryKeys } from '../api/queryKeys'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {useRoute, useRouter} from 'vue-router'
+import {hasPermission, meQueryOptions} from '../auth/me'
+import {queryKeys} from '../api/queryKeys'
 import SvirfdSearch from '../svirfd/SvirfdSearch.vue'
-import { svirfdApi } from '../svirfd/api'
-import { remoteBlocked, tenantRemoteOff } from '../svirfd/status'
-import { svirfdState } from '../svirfd/labels'
-import { locationFromParams, locationKey, paramsFromLocation } from '../svirfd/location'
-import { useJoobyPageContext } from '../composables/useJoobyPageContext'
+import {svirfdApi} from '../svirfd/api'
+import {remoteBlocked, tenantRemoteOff} from '../svirfd/status'
+import {svirfdState} from '../svirfd/labels'
+import {locationFromParams, locationKey, paramsFromLocation} from '../svirfd/location'
+import {useJoobyPageContext} from '../composables/useJoobyPageContext'
 import ApiAlert from '../components/ApiAlert.vue'
 import LoadingBlock from '../components/LoadingBlock.vue'
 
 const svirfdPermission = 72
 
-const { t } = useI18n()
+const {t} = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
@@ -67,18 +67,18 @@ const stateNotice = computed(() => {
     : null
   const hours = Math.max(1, Math.round((value.stalenessSeconds ?? 0) / 3600))
 
-  const when = minutes === null ? t('svirfd.state.soon') : t('svirfd.state.in', { n: minutes })
-  const age = t('svirfd.state.hours', { n: hours })
+  const when = minutes === null ? t('svirfd.state.soon') : t('svirfd.state.in', {n: minutes})
+  const age = t('svirfd.state.hours', {n: hours})
 
   switch (value.stateId) {
     case svirfdState.starting:
       return t('svirfd.state.Starting')
     case svirfdState.fellBackToRemote:
-      return t('svirfd.state.FellBackToRemote', { when })
+      return t('svirfd.state.FellBackToRemote', {when})
     case svirfdState.stale:
-      return t('svirfd.state.Stale', { age })
+      return t('svirfd.state.Stale', {age})
     default:
-      return t('svirfd.state.Failed', { error: value.lastError })
+      return t('svirfd.state.Failed', {error: value.lastError})
   }
 })
 
@@ -86,8 +86,8 @@ const generation = ref(0)
 let written = locationKey(params.value)
 
 function remember(ip: string): void {
-  written = locationKey({ ip })
-  void router.push({ query: locationFromParams({ ip }) })
+  written = locationKey({ip})
+  void router.push({query: locationFromParams({ip})})
 }
 
 watch(
@@ -100,7 +100,7 @@ watch(
   },
 )
 
-useJoobyPageContext(() => ({ pageName: 'Svirfd', state: 'search', record: undefined }))
+useJoobyPageContext(() => ({pageName: 'Svirfd', state: 'search', record: undefined}))
 </script>
 
 <template>
@@ -125,8 +125,9 @@ useJoobyPageContext(() => ({ pageName: 'Svirfd', state: 'search', record: undefi
 
     <template v-else>
       <ApiAlert v-if="stateNotice" key="state" kind="info" data-testid="svirfd-state">{{
-        stateNotice
-      }}</ApiAlert>
+          stateNotice
+        }}
+      </ApiAlert>
       <ApiAlert
         v-if="tenantOff"
         key="tenant-remote-off"

@@ -27,9 +27,9 @@ namespace Jube.Service.Query.FirstResponder.Sources
             [
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("WafAttack", "CreatedDate", ["\"Instance\""],
-                        [
-                            new FirstResponderMeasure("attacks", FirstResponderMeasureKind.Count)
-                        ]),
+                    [
+                        new FirstResponderMeasure("attacks", FirstResponderMeasureKind.Count)
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Security.WafAttacks", FirstResponderFamily.Security,
@@ -40,9 +40,9 @@ namespace Jube.Service.Query.FirstResponder.Sources
                     ]),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("UserLogin", "CreatedDate", [],
-                        [
-                            new FirstResponderMeasure("failed", FirstResponderMeasureKind.CountWhere, "\"Failed\" = 1")
-                        ]),
+                    [
+                        new FirstResponderMeasure("failed", FirstResponderMeasureKind.CountWhere, "\"Failed\" = 1")
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Security.FailedLogins", FirstResponderFamily.Security,
@@ -53,14 +53,14 @@ namespace Jube.Service.Query.FirstResponder.Sources
                     ]),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("UploadScanEvent", "CreatedDate", ["\"Instance\""],
-                        [
-                            new FirstResponderMeasure("unreachable", FirstResponderMeasureKind.CountWhere,
-                                "\"SourceId\" = 11"),
-                            new FirstResponderMeasure("unscanned", FirstResponderMeasureKind.CountWhere,
-                                "\"SourceId\" <> 11 AND \"OutcomeId\" IN (4, 5, 6, 7)"),
-                            new FirstResponderMeasure("infected", FirstResponderMeasureKind.CountWhere,
-                                "\"SourceId\" <> 11 AND \"OutcomeId\" IN (2, 3)")
-                        ]),
+                    [
+                        new FirstResponderMeasure("unreachable", FirstResponderMeasureKind.CountWhere,
+                            "\"SourceId\" = 11"),
+                        new FirstResponderMeasure("unscanned", FirstResponderMeasureKind.CountWhere,
+                            "\"SourceId\" <> 11 AND \"OutcomeId\" IN (4, 5, 6, 7)"),
+                        new FirstResponderMeasure("infected", FirstResponderMeasureKind.CountWhere,
+                            "\"SourceId\" <> 11 AND \"OutcomeId\" IN (2, 3)")
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Security.UploadScannerUnreachable", FirstResponderFamily.Security,

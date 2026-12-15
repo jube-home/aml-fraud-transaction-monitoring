@@ -89,7 +89,7 @@ namespace Jube.Rag.Scanning
 
             return
             [
-                ..found
+                .. found
                     .OrderBy(f => f.RelativePath, StringComparer.Ordinal)
                     .Select(f => f.FullPath)
             ];

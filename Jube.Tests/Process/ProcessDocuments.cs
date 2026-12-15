@@ -29,11 +29,12 @@ namespace Jube.Test.Process
 
         public const string BpmnFooter = "</bpmn:definitions>";
 
-        public static string Process(string content, string id = "demo", string attributes = "camunda:historyTimeToLive=\"7\"")
+        public static string Process(string content, string id = "demo",
+            string attributes = "camunda:historyTimeToLive=\"7\"")
         {
             return BpmnHeader + $"<bpmn:process id=\"{id}\" isExecutable=\"true\" {attributes}>"
-                   + "<bpmn:documentation>Purpose: A test process.</bpmn:documentation>" + content
-                   + "</bpmn:process>" + BpmnFooter;
+                              + "<bpmn:documentation>Purpose: A test process.</bpmn:documentation>" + content
+                              + "</bpmn:process>" + BpmnFooter;
         }
 
         public static string Plain(string topic = "jube.step.demo", string id = "demo")
@@ -68,12 +69,14 @@ namespace Jube.Test.Process
 
         public static ProcessDefinitionSubmission Bpmn(string xml, string name = "Demo", int tenant = 1)
         {
-            return new ProcessDefinitionSubmission(tenant, ProcessDefinitionKind.Bpmn, name, Encoding.UTF8.GetBytes(xml));
+            return new ProcessDefinitionSubmission(tenant, ProcessDefinitionKind.Bpmn, name,
+                Encoding.UTF8.GetBytes(xml));
         }
 
         public static ProcessDefinitionSubmission DmnSubmission(string xml, string name = "Risk", int tenant = 1)
         {
-            return new ProcessDefinitionSubmission(tenant, ProcessDefinitionKind.Dmn, name, Encoding.UTF8.GetBytes(xml));
+            return new ProcessDefinitionSubmission(tenant, ProcessDefinitionKind.Dmn, name,
+                Encoding.UTF8.GetBytes(xml));
         }
     }
 }

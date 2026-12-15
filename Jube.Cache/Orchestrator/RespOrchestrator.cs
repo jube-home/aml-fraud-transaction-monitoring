@@ -190,7 +190,7 @@ namespace Jube.Cache.Orchestrator
             {
                 var settings = settingsProvider();
                 var window = 2L * settings.ProbeIntervalMilliseconds + settings.ProbeTimeoutMilliseconds
-                                                                      + settings.CommandTimeoutMilliseconds;
+                                                                     + settings.CommandTimeoutMilliseconds;
                 var now = clock.MonotonicMilliseconds;
                 var iterated = Interlocked.Read(ref lastIteration);
                 var dirty = Interlocked.Read(ref dirtySince);

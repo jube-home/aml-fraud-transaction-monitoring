@@ -78,55 +78,55 @@
     <data name="AnswerFlagged" xml:space="preserve">
     <value>Tack. Svaret har markerats som inte det du frågade om, så att det kan granskas.</value>
   </data>
-  <data name="FileNameRequired" xml:space="preserve">
+    <data name="FileNameRequired" xml:space="preserve">
     <value>Ett filnamn krävs.</value>
   </data>
-  <data name="FileNameMaxLength" xml:space="preserve">
+    <data name="FileNameMaxLength" xml:space="preserve">
     <value>Filnamnet får vara högst {0} tecken.</value>
   </data>
-  <data name="FileEmpty" xml:space="preserve">
+    <data name="FileEmpty" xml:space="preserve">
     <value>Filen är tom.</value>
   </data>
-  <data name="FileContentMismatch" xml:space="preserve">
+    <data name="FileContentMismatch" xml:space="preserve">
     <value>Filens innehåll stämmer inte med namnet, eller så är filtypen inte tillåten.</value>
   </data>
-  <data name="TooManyFiles" xml:space="preserve">
+    <data name="TooManyFiles" xml:space="preserve">
     <value>Ett meddelande kan ha högst {0} filer.</value>
   </data>
-  <data name="ConversationFileBudgetReached" xml:space="preserve">
+    <data name="ConversationFileBudgetReached" xml:space="preserve">
     <value>Konversationen har redan så många bilagor den kan: {0} MB.</value>
   </data>
-  <data name="ImageUnreadable" xml:space="preserve">
+    <data name="ImageUnreadable" xml:space="preserve">
     <value>Bilden kunde inte läsas.</value>
   </data>
-  <data name="ImageTooLarge" xml:space="preserve">
+    <data name="ImageTooLarge" xml:space="preserve">
     <value>Bilden är för stor: högst {0} miljoner bildpunkter.</value>
   </data>
-  <data name="ImagesSwitchedOff" xml:space="preserve">
+    <data name="ImagesSwitchedOff" xml:space="preserve">
     <value>Bildbilagor är avstängda.</value>
   </data>
-  <data name="FileScanUnavailable" xml:space="preserve">
+    <data name="FileScanUnavailable" xml:space="preserve">
     <value>Filen kunde inte kontrolleras mot skadlig kod. Försök igen senare.</value>
   </data>
-  <data name="FileRejectedByScanner" xml:space="preserve">
+    <data name="FileRejectedByScanner" xml:space="preserve">
     <value>Filen avvisades av skannern för skadlig kod.</value>
   </data>
-  <data name="PdfEncrypted" xml:space="preserve">
+    <data name="PdfEncrypted" xml:space="preserve">
     <value>PDF-filen är lösenordsskyddad.</value>
   </data>
-  <data name="PdfTooManyPages" xml:space="preserve">
+    <data name="PdfTooManyPages" xml:space="preserve">
     <value>PDF-filen har för många sidor: högst {0}.</value>
   </data>
-  <data name="PdfUnreadable" xml:space="preserve">
+    <data name="PdfUnreadable" xml:space="preserve">
     <value>PDF-filen kunde inte läsas.</value>
   </data>
-  <data name="PdfEmpty" xml:space="preserve">
+    <data name="PdfEmpty" xml:space="preserve">
     <value>PDF-filen har ingen läsbar text eller några bilder.</value>
   </data>
-  <data name="PdfTimedOut" xml:space="preserve">
+    <data name="PdfTimedOut" xml:space="preserve">
     <value>Det tog för lång tid att läsa PDF-filen.</value>
   </data>
-  <data name="PdfBusy" xml:space="preserve">
+    <data name="PdfBusy" xml:space="preserve">
     <value>För många filer läses just nu. Försök igen.</value>
   </data>
 </root>

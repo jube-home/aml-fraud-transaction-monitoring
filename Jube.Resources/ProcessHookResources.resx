@@ -90,25 +90,25 @@
     <data name="HookNotFound" xml:space="preserve">
     <value>There is no case event {0}.</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>The process {0} is of a type that cannot be used here.</value>
   </data>
-  <data name="CaseWorkflowRequired" xml:space="preserve">
+    <data name="CaseWorkflowRequired" xml:space="preserve">
     <value>A case event belongs to a case workflow: create it on the case workflow.</value>
   </data>
-  <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <data name="CaseWorkflowNotFound" xml:space="preserve">
     <value>The case workflow does not exist.</value>
   </data>
-  <data name="EventSetOnActivationRule" xml:space="preserve">
+    <data name="EventSetOnActivationRule" xml:space="preserve">
     <value>Activation rule matched is set on the activation rule, not as a case event.</value>
   </data>
-  <data name="EventKindFixed" xml:space="preserve">
+    <data name="EventKindFixed" xml:space="preserve">
     <value>The event of a case event cannot be changed. Make a new case event.</value>
   </data>
-  <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
+    <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
     <value>Every case workflow</value>
   </data>
-  <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
+    <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
     <value>This case workflow</value>
   </data>
 </root>

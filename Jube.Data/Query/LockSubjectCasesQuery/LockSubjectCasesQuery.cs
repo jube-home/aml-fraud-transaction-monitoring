@@ -22,13 +22,13 @@ namespace Jube.Data.Query.LockSubjectCasesQuery
     public class LockSubjectCasesQuery(DbContext dbContext)
     {
         private const string Sql = $"""
-            WITH subject AS ({ErasureSubjectSql.SubjectEntries})
-            SELECT c."Id" FROM "Case" c
-            WHERE c."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
-               OR (c."CaseKey" = @key AND c."CaseKeyValue" = @value
-                   AND c."CaseWorkflowGuid" IN (SELECT "Guid" FROM "CaseWorkflow" WHERE "TenantRegistryId" = @tenant))
-            FOR SHARE OF c
-            """;
+                                    WITH subject AS ({ErasureSubjectSql.SubjectEntries})
+                                    SELECT c."Id" FROM "Case" c
+                                    WHERE c."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
+                                       OR (c."CaseKey" = @key AND c."CaseKeyValue" = @value
+                                           AND c."CaseWorkflowGuid" IN (SELECT "Guid" FROM "CaseWorkflow" WHERE "TenantRegistryId" = @tenant))
+                                    FOR SHARE OF c
+                                    """;
 
         public Task ExecuteAsync(int tenantRegistryId, string keyName, string keyValue,
             CancellationToken token = default)

@@ -36,7 +36,8 @@ namespace Jube.Dto.Repository.AskJoobyPromptAddition
         [Key(2)]
         public bool Landlord { get; set; }
 
-        [Description("The short fingerprint of the active additions, the same value recorded on every run that started under them. Null when none is active.")]
+        [Description(
+            "The short fingerprint of the active additions, the same value recorded on every run that started under them. Null when none is active.")]
         [Key(3)]
         public string? Hash { get; set; }
 

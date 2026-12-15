@@ -20,7 +20,8 @@ namespace Jube.Validations.Repository.CaseWorkflowXPath
 
     public static class CompositionFailure
     {
-        public static ValidationFailure Of(string property, ExtractionCompositionError error, IStringLocalizer localiser)
+        public static ValidationFailure Of(string property, ExtractionCompositionError error,
+            IStringLocalizer localiser)
         {
             var (resource, code) = error.Failure switch
             {

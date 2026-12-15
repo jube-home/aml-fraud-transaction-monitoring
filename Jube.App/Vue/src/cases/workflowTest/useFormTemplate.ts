@@ -10,11 +10,11 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { computed, type Ref } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../../api/queryKeys'
-import { useApi } from '../../api/useApi'
-import { casesApi } from '../api'
+import {computed, type Ref} from 'vue'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../../api/queryKeys'
+import {useApi} from '../../api/useApi'
+import {casesApi} from '../api'
 
 interface TemplateOwner {
   guid: string
@@ -54,7 +54,7 @@ export function useFormTemplate(formGuid: Ref<string>) {
   )
   const names = computed(() => templateFieldNames(form.value?.html ?? ''))
 
-  return { form, names }
+  return {form, names}
 }
 
 export function useCaseKeys(caseWorkflowId: Ref<number>) {

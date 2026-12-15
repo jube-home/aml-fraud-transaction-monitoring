@@ -21,9 +21,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A motif instance found by the pattern detectors over the money-flow events (fan-in, fan-out, gather-scatter, scatter-gather, temporal cycle, pass-through, smurfing, structuring window, dense block), with its members, parameters, score and the archive ids that are its evidence.")]
+    [TableComment(
+        "A motif instance found by the pattern detectors over the money-flow events (fan-in, fan-out, gather-scatter, scatter-gather, temporal cycle, pass-through, smurfing, structuring window, dense block), with its members, parameters, score and the archive ids that are its evidence.")]
     [PrimaryKeyConstraint("GraphPattern_pkey")]
-    [TableIndex("IX_GraphPattern_Identity", ["TenantRegistryId", "KindId", "AnchorNodeId", "WindowFrom"], Unique = true)]
+    [TableIndex("IX_GraphPattern_Identity", ["TenantRegistryId", "KindId", "AnchorNodeId", "WindowFrom"],
+        Unique = true)]
     [TableIndex("IX_GraphPattern_Tenant_State", ["TenantRegistryId", "StateId", "LastDetectedDate DESC"])]
     public class GraphPattern
     {
@@ -45,7 +47,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("As GraphPatternKind: 1 FanOut, 2 FanIn, 3 GatherScatter, 4 ScatterGather, 5 TemporalCycle, 6 PassThrough, 7 SmurfTypeOne, 8 SmurfTypeTwo, 9 StructuringWindow, 10 DenseBlock.")]
+        [ColumnComment(
+            "As GraphPatternKind: 1 FanOut, 2 FanIn, 3 GatherScatter, 4 ScatterGather, 5 TemporalCycle, 6 PassThrough, 7 SmurfTypeOne, 8 SmurfTypeTwo, 9 StructuringWindow, 10 DenseBlock.")]
         [Key(2)]
         public byte KindId { get; set; }
 

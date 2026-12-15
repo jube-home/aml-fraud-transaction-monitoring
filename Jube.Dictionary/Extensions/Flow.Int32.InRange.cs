@@ -65,35 +65,40 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: between the bounds, both included. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: between the bounds, both included. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().MatchInRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: between the bounds, both included. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().RejectInRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: between the bounds, both included. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: between the bounds, both included. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().BreakInRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: between the bounds, both included. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().RequireInRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: between the bounds, both included. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: between the bounds, both included. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {

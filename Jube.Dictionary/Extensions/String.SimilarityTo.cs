@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Returns a 0-1 similarity score derived from the normalized Levenshtein distance.")]
         public static double SimilarityTo(this string? @this,
-            [Description("The string to compare with.")] string? other)
+            [Description("The string to compare with.")]
+            string? other)
         {
             var source = @this ?? "";
             var target = other ?? "";

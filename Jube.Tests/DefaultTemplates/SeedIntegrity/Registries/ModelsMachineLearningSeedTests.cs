@@ -15,13 +15,13 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Registries;
 
 [Trait("Category", "Unit")]
 public sealed class ModelsMachineLearningSeedTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
-
 
     [Fact]
     public void NoUnusedWindowIsDeclaredAndPredictedAgainstActualIsOrderedAndBounded()
@@ -35,5 +35,4 @@ public sealed class ModelsMachineLearningSeedTests
         outer.HasOrderBy.Should().BeTrue();
         outer.HasLimit.Should().BeTrue();
     }
-
 }

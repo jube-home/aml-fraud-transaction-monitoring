@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.Data.Context;
 using Jube.Data.Query.ReleaseAdvisoryLockQuery;
 using Jube.Data.Query.TryAcquireAdvisoryLockQuery;
@@ -66,7 +67,9 @@ namespace Jube.Service.Query.CaseNarrative
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"CaseNarrativeAdvisoryLock: releasing the advisory lock for key {key} failed, the connection is being discarded from the pool so the lock does not outlive it.", ex);
+                    log.Warn(
+                        $"CaseNarrativeAdvisoryLock: releasing the advisory lock for key {key} failed, the connection is being discarded from the pool so the lock does not outlive it.",
+                        ex);
                 }
 
                 if (dbContext.TryGetDbConnection() is NpgsqlConnection connection)

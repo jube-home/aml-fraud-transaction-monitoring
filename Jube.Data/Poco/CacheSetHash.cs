@@ -19,22 +19,59 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Postgres backed hash and set storage standing in for Redis, partitioned across the CacheSetHash_0 to CacheSetHash_3 tables by key. Values are held in whichever of the typed columns matches, and the meaning of a key belongs to whatever wrote it rather than to this table.")]
+    [TableComment(
+        "Postgres backed hash and set storage standing in for Redis, partitioned across the CacheSetHash_0 to CacheSetHash_3 tables by key. Values are held in whichever of the typed columns matches, and the meaning of a key belongs to whatever wrote it rather than to this table.")]
     [TablePartitionedBy("HASH (\"Key\")")]
-    [TablePartition("CacheSetHash_0", "FOR VALUES WITH (MODULUS 4, REMAINDER 0)", Comment = "One partition of CacheSetHash, selected by a hash of the key. See CacheSetHash.", Storage = ["fillfactor=70", "autovacuum_vacuum_scale_factor=0.005", "autovacuum_vacuum_threshold=50", "autovacuum_vacuum_cost_delay=0", "autovacuum_vacuum_cost_limit=400", "autovacuum_analyze_scale_factor=0.005", "parallel_workers=4"])]
-    [TablePartition("CacheSetHash_1", "FOR VALUES WITH (MODULUS 4, REMAINDER 1)", Comment = "One partition of CacheSetHash, selected by a hash of the key. See CacheSetHash.", Storage = ["fillfactor=70", "autovacuum_vacuum_scale_factor=0.005", "autovacuum_vacuum_threshold=50", "autovacuum_vacuum_cost_delay=0", "autovacuum_vacuum_cost_limit=400", "autovacuum_analyze_scale_factor=0.005", "parallel_workers=4"])]
-    [TablePartition("CacheSetHash_2", "FOR VALUES WITH (MODULUS 4, REMAINDER 2)", Comment = "One partition of CacheSetHash, selected by a hash of the key. See CacheSetHash.", Storage = ["fillfactor=70", "autovacuum_vacuum_scale_factor=0.005", "autovacuum_vacuum_threshold=50", "autovacuum_vacuum_cost_delay=0", "autovacuum_vacuum_cost_limit=400", "autovacuum_analyze_scale_factor=0.005", "parallel_workers=4"])]
-    [TablePartition("CacheSetHash_3", "FOR VALUES WITH (MODULUS 4, REMAINDER 3)", Comment = "One partition of CacheSetHash, selected by a hash of the key. See CacheSetHash.", Storage = ["fillfactor=70", "autovacuum_vacuum_scale_factor=0.005", "autovacuum_vacuum_threshold=50", "autovacuum_vacuum_cost_delay=0", "autovacuum_vacuum_cost_limit=400", "autovacuum_analyze_scale_factor=0.005", "parallel_workers=4"])]
+    [TablePartition("CacheSetHash_0", "FOR VALUES WITH (MODULUS 4, REMAINDER 0)",
+        Comment = "One partition of CacheSetHash, selected by a hash of the key. See CacheSetHash.",
+        Storage =
+        [
+            "fillfactor=70", "autovacuum_vacuum_scale_factor=0.005", "autovacuum_vacuum_threshold=50",
+            "autovacuum_vacuum_cost_delay=0", "autovacuum_vacuum_cost_limit=400",
+            "autovacuum_analyze_scale_factor=0.005", "parallel_workers=4"
+        ])]
+    [TablePartition("CacheSetHash_1", "FOR VALUES WITH (MODULUS 4, REMAINDER 1)",
+        Comment = "One partition of CacheSetHash, selected by a hash of the key. See CacheSetHash.",
+        Storage =
+        [
+            "fillfactor=70", "autovacuum_vacuum_scale_factor=0.005", "autovacuum_vacuum_threshold=50",
+            "autovacuum_vacuum_cost_delay=0", "autovacuum_vacuum_cost_limit=400",
+            "autovacuum_analyze_scale_factor=0.005", "parallel_workers=4"
+        ])]
+    [TablePartition("CacheSetHash_2", "FOR VALUES WITH (MODULUS 4, REMAINDER 2)",
+        Comment = "One partition of CacheSetHash, selected by a hash of the key. See CacheSetHash.",
+        Storage =
+        [
+            "fillfactor=70", "autovacuum_vacuum_scale_factor=0.005", "autovacuum_vacuum_threshold=50",
+            "autovacuum_vacuum_cost_delay=0", "autovacuum_vacuum_cost_limit=400",
+            "autovacuum_analyze_scale_factor=0.005", "parallel_workers=4"
+        ])]
+    [TablePartition("CacheSetHash_3", "FOR VALUES WITH (MODULUS 4, REMAINDER 3)",
+        Comment = "One partition of CacheSetHash, selected by a hash of the key. See CacheSetHash.",
+        Storage =
+        [
+            "fillfactor=70", "autovacuum_vacuum_scale_factor=0.005", "autovacuum_vacuum_threshold=50",
+            "autovacuum_vacuum_cost_delay=0", "autovacuum_vacuum_cost_limit=400",
+            "autovacuum_analyze_scale_factor=0.005", "parallel_workers=4"
+        ])]
     [PrimaryKeyConstraint("PK_CacheSetHash")]
     [TableIndex("IX_CacheSetHash_Deleted", ["Key", "Field"], Predicate = "\"Deleted\" = 1")]
-    [TableIndex("CacheSetHash_0_Key_Field_idx", ["Key", "Field"], Include = ["ByteValue", "IntValue", "FloatValue"], Partition = "CacheSetHash_0")]
-    [TableIndex("CacheSetHash_0_Key_Field_idx1", ["Key", "Field"], Include = ["ByteValue", "IntValue", "FloatValue", "Deleted"], Partition = "CacheSetHash_0")]
-    [TableIndex("CacheSetHash_1_Key_Field_idx", ["Key", "Field"], Include = ["ByteValue", "IntValue", "FloatValue"], Partition = "CacheSetHash_1")]
-    [TableIndex("CacheSetHash_1_Key_Field_idx1", ["Key", "Field"], Include = ["ByteValue", "IntValue", "FloatValue", "Deleted"], Partition = "CacheSetHash_1")]
-    [TableIndex("CacheSetHash_2_Key_Field_idx", ["Key", "Field"], Include = ["ByteValue", "IntValue", "FloatValue"], Partition = "CacheSetHash_2")]
-    [TableIndex("CacheSetHash_2_Key_Field_idx1", ["Key", "Field"], Include = ["ByteValue", "IntValue", "FloatValue", "Deleted"], Partition = "CacheSetHash_2")]
-    [TableIndex("CacheSetHash_3_Key_Field_idx", ["Key", "Field"], Include = ["ByteValue", "IntValue", "FloatValue"], Partition = "CacheSetHash_3")]
-    [TableIndex("CacheSetHash_3_Key_Field_idx1", ["Key", "Field"], Include = ["ByteValue", "IntValue", "FloatValue", "Deleted"], Partition = "CacheSetHash_3")]
+    [TableIndex("CacheSetHash_0_Key_Field_idx", ["Key", "Field"], Include = ["ByteValue", "IntValue", "FloatValue"],
+        Partition = "CacheSetHash_0")]
+    [TableIndex("CacheSetHash_0_Key_Field_idx1", ["Key", "Field"],
+        Include = ["ByteValue", "IntValue", "FloatValue", "Deleted"], Partition = "CacheSetHash_0")]
+    [TableIndex("CacheSetHash_1_Key_Field_idx", ["Key", "Field"], Include = ["ByteValue", "IntValue", "FloatValue"],
+        Partition = "CacheSetHash_1")]
+    [TableIndex("CacheSetHash_1_Key_Field_idx1", ["Key", "Field"],
+        Include = ["ByteValue", "IntValue", "FloatValue", "Deleted"], Partition = "CacheSetHash_1")]
+    [TableIndex("CacheSetHash_2_Key_Field_idx", ["Key", "Field"], Include = ["ByteValue", "IntValue", "FloatValue"],
+        Partition = "CacheSetHash_2")]
+    [TableIndex("CacheSetHash_2_Key_Field_idx1", ["Key", "Field"],
+        Include = ["ByteValue", "IntValue", "FloatValue", "Deleted"], Partition = "CacheSetHash_2")]
+    [TableIndex("CacheSetHash_3_Key_Field_idx", ["Key", "Field"], Include = ["ByteValue", "IntValue", "FloatValue"],
+        Partition = "CacheSetHash_3")]
+    [TableIndex("CacheSetHash_3_Key_Field_idx1", ["Key", "Field"],
+        Include = ["ByteValue", "IntValue", "FloatValue", "Deleted"], Partition = "CacheSetHash_3")]
     public class CacheSetHash
     {
         [Column(Order = 1)]
@@ -73,7 +110,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the field is in use, 1 once it has been logically deleted, which empties its values. The application database role has no DELETE grant, so a hash field is never removed physically by the application: setting the field again revives the row, and every read filters on Deleted = 0. The retention purge removes the rows with Deleted = 1 physically under the purge role, using the partial index IX_CacheSetHash_Deleted to find them.")]
+        [ColumnComment(
+            "0 while the field is in use, 1 once it has been logically deleted, which empties its values. The application database role has no DELETE grant, so a hash field is never removed physically by the application: setting the field again revives the row, and every read filters on Deleted = 0. The retention purge removes the rows with Deleted = 1 physically under the purge role, using the partial index IX_CacheSetHash_Deleted to find them.")]
         [Key(5)]
         public short Deleted { get; set; }
     }

@@ -58,7 +58,8 @@ namespace Jube.Data.Repository
         {
             return dbContext.PreservationPackage
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.CreatedUser == createdUser
-                            && w.StatusId != Emptied && (w.Deleted == 0 || w.Deleted == null))
+                                                                   && w.StatusId != Emptied &&
+                                                                   (w.Deleted == 0 || w.Deleted == null))
                 .OrderByDescending(o => o.Id).ToListAsync(token);
         }
 
@@ -66,7 +67,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.PreservationPackage.CountAsync(
                 w => w.TenantRegistryId == tenantRegistryId && w.StatusId != Emptied
-                     && (w.Deleted == 0 || w.Deleted == null), token);
+                                                            && (w.Deleted == 0 || w.Deleted == null), token);
         }
 
         public Task<List<int>> GetExpiredIdsAsync(DateTime now, IReadOnlyCollection<int> exceptIds, int take,
@@ -74,7 +75,7 @@ namespace Jube.Data.Repository
         {
             var query = dbContext.PreservationPackage
                 .Where(w => (w.StatusId == Receiving || w.StatusId == Complete) && w.ExpiryDate < now
-                            && (w.Deleted == 0 || w.Deleted == null));
+                    && (w.Deleted == 0 || w.Deleted == null));
 
             if (exceptIds.Count > 0)
             {

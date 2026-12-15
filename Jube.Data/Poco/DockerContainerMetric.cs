@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A sample of one container's state and resource use at a point in time, for the infrastructure observability pages.")]
+    [TableComment(
+        "A sample of one container's state and resource use at a point in time, for the infrastructure observability pages.")]
     [PrimaryKeyConstraint("PK_DockerContainerMetric")]
     [TableIndex("IX_DockerContainerMetric_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_DockerContainerMetric_Image_Trgm", ["(lower(\"Image\")) gin_trgm_ops"], Method = "gin")]

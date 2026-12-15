@@ -34,7 +34,8 @@ namespace Jube.Service.Repository.EnvironmentSetting
             };
         }
 
-        internal static EnvironmentSettingInstanceDto ToDto(Data.Repository.Models.EnvironmentSettingInstanceSummary model)
+        internal static EnvironmentSettingInstanceDto ToDto(
+            Data.Repository.Models.EnvironmentSettingInstanceSummary model)
         {
             return new EnvironmentSettingInstanceDto
             {

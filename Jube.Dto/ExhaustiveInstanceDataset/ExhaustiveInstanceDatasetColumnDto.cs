@@ -36,28 +36,17 @@ namespace Jube.Dto.ExhaustiveInstanceDataset
         [Key(2)]
         public string? Kind { get; set; }
 
-        [Key(3)]
-        public long NumericCount { get; set; }
-        [Key(4)]
-        public long TextCount { get; set; }
-        [Key(5)]
-        public long MissingCount { get; set; }
-        [Key(6)]
-        public double? Min { get; set; }
-        [Key(7)]
-        public double? Max { get; set; }
-        [Key(8)]
-        public double? Mean { get; set; }
-        [Key(9)]
-        public long ZeroCount { get; set; }
-        [Key(10)]
-        public long OneCount { get; set; }
-        [Key(11)]
-        public bool IsBinary { get; set; }
-        [Key(12)]
-        public bool IsConstant { get; set; }
-        [Key(13)]
-        public long FormulaLikeCount { get; set; }
+        [Key(3)] public long NumericCount { get; set; }
+        [Key(4)] public long TextCount { get; set; }
+        [Key(5)] public long MissingCount { get; set; }
+        [Key(6)] public double? Min { get; set; }
+        [Key(7)] public double? Max { get; set; }
+        [Key(8)] public double? Mean { get; set; }
+        [Key(9)] public long ZeroCount { get; set; }
+        [Key(10)] public long OneCount { get; set; }
+        [Key(11)] public bool IsBinary { get; set; }
+        [Key(12)] public bool IsConstant { get; set; }
+        [Key(13)] public long FormulaLikeCount { get; set; }
 
         [Description("Whether the column is used as a training variable.")]
         [Key(14)]

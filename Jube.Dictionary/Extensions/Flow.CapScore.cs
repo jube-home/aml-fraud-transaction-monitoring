@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Limits the pipeline's score to the maximum.")]
         public static Flow<T> CapScore<T>(this Flow<T> flow,
-            [Description("The most the score may reach.")] double maximum)
+            [Description("The most the score may reach.")]
+            double maximum)
         {
             return flow.IsDecided || flow.Score <= maximum ? flow : flow.WithScore(maximum);
         }

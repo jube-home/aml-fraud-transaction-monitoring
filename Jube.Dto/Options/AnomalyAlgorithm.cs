@@ -17,17 +17,28 @@ namespace Jube.Dto.Options
 
     public enum AnomalyAlgorithm
     {
-        [Description("One class support vector machine (default)")] OneClassSupportVectorMachine = 0,
+        [Description("One class support vector machine (default)")]
+        OneClassSupportVectorMachine = 0,
         [Description("Isolation forest")] IsolationForest = 1,
-        [Description("Histogram based outlier score")] HistogramBasedOutlierScore = 2,
+
+        [Description("Histogram based outlier score")]
+        HistogramBasedOutlierScore = 2,
         [Description("Mahalanobis distance")] MahalanobisDistance = 3,
-        [Description("Robust Mahalanobis distance")] RobustMahalanobisDistance = 4,
-        [Description("Principal component analysis")] PrincipalComponentAnalysis = 5,
+
+        [Description("Robust Mahalanobis distance")]
+        RobustMahalanobisDistance = 4,
+
+        [Description("Principal component analysis")]
+        PrincipalComponentAnalysis = 5,
         [Description("Gaussian mixture")] GaussianMixture = 6,
-        [Description("k nearest neighbour distance")] KNearestNeighbourDistance = 7,
+
+        [Description("k nearest neighbour distance")]
+        KNearestNeighbourDistance = 7,
         [Description("Local outlier factor")] LocalOutlierFactor = 8,
         [Description("Marginal likelihood")] MarginalLikelihood = 9,
-        [Description("Feature bagging ensemble")] FeatureBaggingEnsemble = 10,
+
+        [Description("Feature bagging ensemble")]
+        FeatureBaggingEnsemble = 10,
         [Description("Consensus ensemble")] ConsensusEnsemble = 11,
         [Description("Automatic")] Automatic = 100
     }

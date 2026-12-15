@@ -24,12 +24,12 @@ namespace Jube.Data.Query.GetModelDriftScoreNamesQuery
     public class GetModelDriftScoreNamesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT DISTINCT jsonb_object_keys(r."Json" -> @facet)
-            FROM (SELECT a."Json" FROM "Archive" a
-                  WHERE a."EntityAnalysisModelId" = @model AND a."ReferenceDate" >= @since
-                    AND jsonb_typeof(a."Json" -> @facet) = 'object'
-                  ORDER BY a."Id" DESC LIMIT 2000) r
-            """;
+                                   SELECT DISTINCT jsonb_object_keys(r."Json" -> @facet)
+                                   FROM (SELECT a."Json" FROM "Archive" a
+                                         WHERE a."EntityAnalysisModelId" = @model AND a."ReferenceDate" >= @since
+                                           AND jsonb_typeof(a."Json" -> @facet) = 'object'
+                                         ORDER BY a."Id" DESC LIMIT 2000) r
+                                   """;
 
         public Task<List<string>> ExecuteAsync(int entityAnalysisModelId, short sourceId, DateTime since,
             CancellationToken token = default)

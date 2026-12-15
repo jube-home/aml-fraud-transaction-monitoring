@@ -39,11 +39,13 @@ namespace Jube.Data.Query.GetCaseWorkflowPreviewModelByCaseWorkflowIdQuery
                                   g.EntityAnalysisModelGuid == m.Guid && (g.Deleted == 0 || g.Deleted == null))
                               || dbContext.EntityAnalysisModelRole.Any(g =>
                                   g.EntityAnalysisModelGuid == m.Guid && (g.Deleted == 0 || g.Deleted == null)
-                                  && dbContext.RoleRegistry.Any(r =>
-                                      r.Guid == g.RoleRegistryGuid && r.TenantRegistryId == tenantRegistryId
-                                      && (r.Deleted == 0 || r.Deleted == null)
-                                      && dbContext.UserRegistry.Any(u =>
-                                          u.RoleRegistryGuid == r.Guid && u.Name == userName))))
+                                                                      && dbContext.RoleRegistry.Any(r =>
+                                                                          r.Guid == g.RoleRegistryGuid &&
+                                                                          r.TenantRegistryId == tenantRegistryId
+                                                                          && (r.Deleted == 0 || r.Deleted == null)
+                                                                          && dbContext.UserRegistry.Any(u =>
+                                                                              u.RoleRegistryGuid == r.Guid &&
+                                                                              u.Name == userName))))
                     select (int?)m.Id)
                 .FirstOrDefaultAsync(token).ConfigureAwait(false);
 
@@ -54,7 +56,7 @@ namespace Jube.Data.Query.GetCaseWorkflowPreviewModelByCaseWorkflowIdQuery
 
             var encrypted = await dbContext.EntityAnalysisModelInlineFunction
                 .Where(f => f.EntityAnalysisModelId == modelId && f.EncryptionId > 0
-                                                              && (f.Deleted == 0 || f.Deleted == null))
+                                                               && (f.Deleted == 0 || f.Deleted == null))
                 .Select(f => f.Guid)
                 .ToListAsync(token).ConfigureAwait(false);
 

@@ -69,7 +69,8 @@
     <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Name" xml:space="preserve">
         <value>Alerts, cases and false-positive rate by month</value>
     </data>
-    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description" xml:space="preserve">
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description"
+          xml:space="preserve">
         <value>Alerts raised, cases opened and the share of closed cases that were false positives, by month.</value>
     </data>
     <data name="Executive.BoardComplianceOverview.BacklogByMonth.Name" xml:space="preserve">
@@ -186,34 +187,41 @@
     <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Description" xml:space="preserve">
         <value>Headline measures of detection for the period, each with a red, amber or green rating.</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name"
+          xml:space="preserve">
         <value>Hit rate against confirmed rate by rule</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description"
+          xml:space="preserve">
         <value>For each rule, how often it fires against how often its alerts are confirmed.</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Name" xml:space="preserve">
         <value>Alert volume by rule and month</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description"
+          xml:space="preserve">
         <value>Alerts raised by each rule in each month.</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name"
+          xml:space="preserve">
         <value>Confirmed value by typology and month</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description"
+          xml:space="preserve">
         <value>The value of confirmed cases by typology, by month.</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Name" xml:space="preserve">
         <value>Response elevation of alerts</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description"
+          xml:space="preserve">
         <value>The spread of response elevation across alerts, as a histogram.</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
         <value>Shadow rules against live rules</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description"
+          xml:space="preserve">
         <value>How much the shadow rules overlap with live rules and what they would add.</value>
     </data>
     <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Name" xml:space="preserve">
@@ -222,10 +230,12 @@
     <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Description" xml:space="preserve">
         <value>Each rule with its alerts, cases and confirmations, and a finding on whether it needs review.</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name"
+          xml:space="preserve">
         <value>False-positive rate by rule over 30, 90 and 365 days</value>
     </data>
-    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description" xml:space="preserve">
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description"
+          xml:space="preserve">
         <value>The false-positive rate of each rule over three windows, to show whether it is improving.</value>
     </data>
     <data name="Executive.RuleAndModelGovernance.Name" xml:space="preserve">
@@ -597,7 +607,8 @@
     <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Name" xml:space="preserve">
         <value>Share of each rule's alerts also caught by another rule</value>
     </data>
-    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description" xml:space="preserve">
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description"
+          xml:space="preserve">
         <value>For each rule, the share of its alerts that another rule also raised.</value>
     </data>
     <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Name" xml:space="preserve">

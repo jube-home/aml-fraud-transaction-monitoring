@@ -12,27 +12,27 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { useFormat } from '../composables/useFormat'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { directionFor } from '../i18n'
-import { exhaustiveApi } from './api'
-import { modelTypeLabel } from './model'
-import type { Trial } from './types'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {useFormat} from '../composables/useFormat'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {directionFor} from '../i18n'
+import {exhaustiveApi} from './api'
+import {modelTypeLabel} from './model'
+import type {Trial} from './types'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
 import EvidenceTree from '../components/EvidenceTree.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 import ServerChart from '../components/ServerChart.vue'
 
 const props = defineProps<{ instanceId: number; version: string }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const pagerLabels = usePagerLabels()
-const { dateTime, fixed } = useFormat()
+const {dateTime, fixed} = useFormat()
 
 const direction = computed(() => directionFor(locale.value))
 const selected = ref<Trial | null>(null)
@@ -86,15 +86,15 @@ const columns = computed<GridColumn[]>(() => [
     width: 120,
     badge: (value) =>
       value
-        ? { label: t('exhaustive.trials.yes'), tone: 'success' }
-        : { label: t('exhaustive.trials.no'), tone: 'neutral' },
+        ? {label: t('exhaustive.trials.yes'), tone: 'success'}
+        : {label: t('exhaustive.trials.no'), tone: 'neutral'},
   },
   {
     field: 'evidence',
     title: '',
     hiddenTitle: t('exhaustive.trials.evidence'),
     width: 150,
-    actions: () => [{ id: 'show', label: t('exhaustive.trials.show') }],
+    actions: () => [{id: 'show', label: t('exhaustive.trials.show')}],
   },
 ])
 </script>

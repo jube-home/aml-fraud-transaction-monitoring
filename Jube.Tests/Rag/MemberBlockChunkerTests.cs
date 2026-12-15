@@ -32,7 +32,7 @@ namespace Jube.Test.Rag
             return walker.Chunks;
         }
 
-                private static string MethodWithStatements(int statements, string name = "Work")
+        private static string MethodWithStatements(int statements, string name = "Work")
         {
             var body = string.Join("\n", Enumerable.Range(1, statements).Select(i =>
                 $"        // step {i} of the calculation\n" +
@@ -260,7 +260,8 @@ namespace Jube.Test.Rag
         public void TwoIdenticalBlocksInOneMemberDoNotCollideOnTheSameHash()
         {
             var statement = $"        // do the thing\n        Do(\"{new string('x', 800)}\");";
-            var source = $"public class Foo\n{{\n    public void Work()\n    {{\n{statement}\n\n{statement}\n    }}\n}}";
+            var source =
+                $"public class Foo\n{{\n    public void Work()\n    {{\n{statement}\n\n{statement}\n    }}\n}}";
 
             var blocks = Walk(source).Where(c => c.MemberKind == "MemberBlock").ToList();
 

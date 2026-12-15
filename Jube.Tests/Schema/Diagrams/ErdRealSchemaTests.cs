@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -86,7 +85,8 @@ namespace Jube.Test.Schema.Diagrams
 
                     problems.AddRange(MermaidStrictCheck.Problems(block).Select(p => $"{page.Path}: {p}"));
 
-                    problems.AddRange(Regex.Matches(block, "(?m)^    ([A-Za-z_][A-Za-z0-9_]*)(?:\\[|\\s|$)", RegexOptions.None,
+                    problems.AddRange(Regex.Matches(block, "(?m)^    ([A-Za-z_][A-Za-z0-9_]*)(?:\\[|\\s|$)",
+                            RegexOptions.None,
                             TimeSpan.FromSeconds(5))
                         .Select(m => m.Groups[1].Value).Where(id => !allowed.Contains(id))
                         .Select(id => $"{page.Path}: entity {id} stands for no table or area"));
@@ -171,7 +171,8 @@ namespace Jube.Test.Schema.Diagrams
 
             foreach (var relationship in model.Graph.Relationships)
             {
-                var denied = new[] { relationship.ChildTable, relationship.ParentTable }.Where(model.Graph.Denied.Contains)
+                var denied = new[] { relationship.ChildTable, relationship.ParentTable }
+                    .Where(model.Graph.Denied.Contains)
                     .ToList();
 
                 if (denied.Count == 0)
@@ -231,21 +232,25 @@ namespace Jube.Test.Schema.Diagrams
         [Fact]
         public void EveryAreaDiagramDrawsTheJoinsWithinTheAreaAndTheLeavingJoinsUpToItsCapWhileItsListHoldsAll()
         {
-            foreach (var area in SchemaAreas.WithOther.Where(a => model.Graph.Tables.Keys.Any(t => SchemaAreas.For(t) == a)))
+            foreach (var area in SchemaAreas.WithOther.Where(a =>
+                         model.Graph.Tables.Keys.Any(t => SchemaAreas.For(t) == a)))
             {
                 var members = model.Graph.Tables.Keys.Where(t => SchemaAreas.For(t) == area).ToHashSet();
 
-                var touching = model.Graph.Relationships.Where(r => members.Contains(r.ChildTable) || members.Contains(r.ParentTable))
+                var touching = model.Graph.Relationships
+                    .Where(r => members.Contains(r.ChildTable) || members.Contains(r.ParentTable))
                     .ToList();
 
                 var leaving = touching.Count(r => !members.Contains(r.ChildTable) || !members.Contains(r.ParentTable));
                 var page = model.AreaPage(area);
                 var diagram = MermaidStrictCheck.Blocks(page).Single();
 
-                var links = diagram.Split('\n').Count(l => Regex.IsMatch(l, "^    \\w+ \\S+ \\w+ : \"", RegexOptions.None,
+                var links = diagram.Split('\n').Count(l => Regex.IsMatch(l, "^    \\w+ \\S+ \\w+ : \"",
+                    RegexOptions.None,
                     TimeSpan.FromSeconds(1)));
 
-                links.Should().Be(touching.Count - leaving + Math.Min(leaving, AreaDiagramRenderer.LeavingCap), area.Title);
+                links.Should().Be(touching.Count - leaving + Math.Min(leaving, AreaDiagramRenderer.LeavingCap),
+                    area.Title);
 
                 touching.Select(r => JoinLines.Render(r, model.Graph.Denied))
                     .Where(line => !page.Contains(line, StringComparison.Ordinal)).Should().BeEmpty(area.Title);

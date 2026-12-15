@@ -55,7 +55,8 @@ namespace Jube.Service.Repository.ProcessDefinition
         }
 
         private static JObject ServiceTemplate(
-            string id, string name, string description, string choiceLabel, IEnumerable<(string Value, string Name)> choices)
+            string id, string name, string description, string choiceLabel,
+            IEnumerable<(string Value, string Name)> choices)
         {
             return new JObject
             {

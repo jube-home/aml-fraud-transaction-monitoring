@@ -20,13 +20,17 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The record of a conversation being compacted: what the compacted span said before and after, how many messages and characters it covered, how long it took, and the embedding that makes the original text searchable afterwards. This is what lets compaction be aggressive, because nothing summarised away is actually lost.")]
+    [TableComment(
+        "The record of a conversation being compacted: what the compacted span said before and after, how many messages and characters it covered, how long it took, and the embedding that makes the original text searchable afterwards. This is what lets compaction be aggressive, because nothing summarised away is actually lost.")]
     [PrimaryKeyConstraint("PK_AskJoobyCompaction")]
-    [ForeignKeyConstraint("FK_AskJoobyCompaction_AskJoobyConversationId_AskJoobyConversati", ["AskJoobyConversationId"], "AskJoobyConversation", ["Id"])]
-    [ForeignKeyConstraint("FK_AskJoobyCompaction_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyCompaction_AskJoobyConversationId_AskJoobyConversati", ["AskJoobyConversationId"],
+        "AskJoobyConversation", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyCompaction_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
     [TableIndex("IX_AskJoobyCompaction_AskJoobyConversationId", ["AskJoobyConversationId"])]
     [TableIndex("IX_AskJoobyCompaction_Before_Tsv", ["(to_tsvector('english', \"Before\"))"], Method = "gin")]
-    [TableIndex("IX_AskJoobyCompaction_Embedding_Hnsw", ["Embedding vector_cosine_ops"], Method = "hnsw", Predicate = "\"Embedding\" IS NOT NULL")]
+    [TableIndex("IX_AskJoobyCompaction_Embedding_Hnsw", ["Embedding vector_cosine_ops"], Method = "hnsw",
+        Predicate = "\"Embedding\" IS NOT NULL")]
     [TableIndex("IX_AskJoobyCompaction_Guid", ["Guid"], Unique = true)]
     [TableIndex("IX_AskJoobyCompaction_TenantRegistryId", ["TenantRegistryId"])]
     public class AskJoobyCompaction

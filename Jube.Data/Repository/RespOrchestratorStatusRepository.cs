@@ -27,7 +27,8 @@ namespace Jube.Data.Repository
 {
     public class RespOrchestratorStatusRepository(DbContext dbContext)
     {
-        public async Task<RespOrchestratorStatus> InsertAsync(RespOrchestratorStatus model, CancellationToken token = default)
+        public async Task<RespOrchestratorStatus> InsertAsync(RespOrchestratorStatus model,
+            CancellationToken token = default)
         {
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token).ConfigureAwait(false);
 
@@ -51,7 +52,8 @@ namespace Jube.Data.Repository
             return BuildFilteredQuery(from, to, roleId, search, samplePercentage).CountAsync(token);
         }
 
-        public async Task<PayloadStatistics> GetStatisticsAsync(DateTime? from, DateTime? to, int? roleId, string search,
+        public async Task<PayloadStatistics> GetStatisticsAsync(DateTime? from, DateTime? to, int? roleId,
+            string search,
             double? samplePercentage, int statisticsCap, CancellationToken token = default)
         {
             var rows = await BuildFilteredQuery(from, to, roleId, search, samplePercentage)
@@ -69,7 +71,8 @@ namespace Jube.Data.Repository
             });
         }
 
-        private IQueryable<RespOrchestratorStatus> BuildFilteredQuery(DateTime? from, DateTime? to, int? roleId, string search,
+        private IQueryable<RespOrchestratorStatus> BuildFilteredQuery(DateTime? from, DateTime? to, int? roleId,
+            string search,
             double? samplePercentage)
         {
             var query = dbContext.RespOrchestratorStatus.AsQueryable();

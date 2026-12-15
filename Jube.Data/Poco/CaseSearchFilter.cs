@@ -21,13 +21,16 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A search saved by one user for the Cases page: the query-builder selection and filter they composed against one Case Workflow. It is private to its owner unless shared with a role, is never versioned or put through maker-checker (unlike a Case Workflow Filter, which an administrator defines for everyone), and holds only the builder JSON: the SQL is compiled again from it on every run, so it can never reach more cases than the user and the Case Workflow roles already allow.")]
+    [TableComment(
+        "A search saved by one user for the Cases page: the query-builder selection and filter they composed against one Case Workflow. It is private to its owner unless shared with a role, is never versioned or put through maker-checker (unlike a Case Workflow Filter, which an administrator defines for everyone), and holds only the builder JSON: the SQL is compiled again from it on every run, so it can never reach more cases than the user and the Case Workflow roles already allow.")]
     [PrimaryKeyConstraint("PK_CaseSearchFilter")]
-    [ForeignKeyConstraint("FK_CaseSearchFilter_CaseWorkflowId_CaseWorkflow_Id", ["CaseWorkflowId"], "CaseWorkflow", ["Id"], OnDelete = ReferentialAction.Cascade)]
+    [ForeignKeyConstraint("FK_CaseSearchFilter_CaseWorkflowId_CaseWorkflow_Id", ["CaseWorkflowId"], "CaseWorkflow",
+        ["Id"], OnDelete = ReferentialAction.Cascade)]
     [TableIndex("IX_CaseSearchFilter_CaseWorkflowId", ["CaseWorkflowId"])]
     [TableIndex("IX_CaseSearchFilter_CreatedUser", ["CreatedUser"])]
     [TableIndex("IX_CaseSearchFilter_Guid", ["Guid"], Unique = true)]
-    [TableIndex("IX_CaseSearchFilter_Owner_Workflow_Name", ["CreatedUser", "CaseWorkflowId", "(lower(\"Name\"::text))"], Unique = true, Predicate = "\"Deleted\" = 0")]
+    [TableIndex("IX_CaseSearchFilter_Owner_Workflow_Name", ["CreatedUser", "CaseWorkflowId", "(lower(\"Name\"::text))"],
+        Unique = true, Predicate = "\"Deleted\" = 0")]
     public class CaseSearchFilter
     {
         [Column(Order = 1)]
@@ -57,14 +60,16 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("character varying(256)")]
         [NotNull]
-        [ColumnComment("The owner's name for the search, unique for that owner within the Case Workflow ignoring case.")]
+        [ColumnComment(
+            "The owner's name for the search, unique for that owner within the Case Workflow ignoring case.")]
         [Key(3)]
         public string Name { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("jsonb")]
         [Nullable]
-        [ColumnComment("The query-builder condition tree, as the Case Filter Builder emits it. The SQL is compiled from this on every run and is never stored.")]
+        [ColumnComment(
+            "The query-builder condition tree, as the Case Filter Builder emits it. The SQL is compiled from this on every run and is never stored.")]
         [DataType(DataType.BinaryJson)]
         [Key(4)]
         public string FilterJson { get; set; }
@@ -72,7 +77,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("jsonb")]
         [Nullable]
-        [ColumnComment("The query-builder column selection and ordering, as the Case Filter Builder emits it. This is what lets a saved search work as a report.")]
+        [ColumnComment(
+            "The query-builder column selection and ordering, as the Case Filter Builder emits it. This is what lets a saved search work as a report.")]
         [DataType(DataType.BinaryJson)]
         [Key(5)]
         public string SelectJson { get; set; }
@@ -80,7 +86,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("uuid")]
         [Nullable]
-        [ColumnComment("When set, every user holding that role can also run the search; only the owner can change or delete it. Null means private to the owner.")]
+        [ColumnComment(
+            "When set, every user holding that role can also run the search; only the owner can change or delete it. Null means private to the owner.")]
         [Key(6)]
         public Guid? SharedRoleRegistryGuid { get; set; }
 
@@ -128,7 +135,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(13)]
         public byte Deleted { get; set; }
 

@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One compatibility probe of a check run: what it observed against the candidate model and whether it passed, warned or failed. The hint shown for the outcome is held in resources, not in this table.")]
+    [TableComment(
+        "One compatibility probe of a check run: what it observed against the candidate model and whether it passed, warned or failed. The hint shown for the outcome is held in resources, not in this table.")]
     [PrimaryKeyConstraint("PK_AskJoobyBenchmarkProbeResult")]
-    [ForeignKeyConstraint("FK_AskJoobyBenchmarkProbeResult_AskJoobyBenchmarkInstance", ["AskJoobyBenchmarkInstanceId"], "AskJoobyBenchmarkInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyBenchmarkProbeResult_AskJoobyBenchmarkInstance", ["AskJoobyBenchmarkInstanceId"],
+        "AskJoobyBenchmarkInstance", ["Id"])]
     [TableIndex("IX_AskJoobyBenchmarkProbeResult_InstanceId_ProbeId", ["AskJoobyBenchmarkInstanceId", "ProbeId"])]
     public class AskJoobyBenchmarkProbeResult
     {
@@ -45,7 +47,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (AskJoobyCompatibilityProbe): 1 EndpointReachable, 2 Streaming, 3 ToolCallValidJson, 4 ToolCallStreaming, 5 MultipleToolCalls, 6 ToolResultRoundTrip, 7 DataPointerEcho, 8 ThinkingOff, 9 ThinkingOn, 10 ReasoningLocation, 11 ToolMarkupLeak, 12 JsonMode, 13 ValidatorFormat, 14 TopicBoundaryFormat, 15 UtilityFormats, 16 ContextWindow, 17 TemperatureZero, 18 MaxOutputTokens, 19 ChatPresentation.")]
+        [ColumnComment(
+            "Enumeration (AskJoobyCompatibilityProbe): 1 EndpointReachable, 2 Streaming, 3 ToolCallValidJson, 4 ToolCallStreaming, 5 MultipleToolCalls, 6 ToolResultRoundTrip, 7 DataPointerEcho, 8 ThinkingOff, 9 ThinkingOn, 10 ReasoningLocation, 11 ToolMarkupLeak, 12 JsonMode, 13 ValidatorFormat, 14 TopicBoundaryFormat, 15 UtilityFormats, 16 ContextWindow, 17 TemperatureZero, 18 MaxOutputTokens, 19 ChatPresentation.")]
         [Key(2)]
         public short ProbeId { get; set; }
 
@@ -67,7 +70,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("A probe specific enumeration value that was observed, such as the dialect that silenced reasoning, the field reasoning arrived in or the markup form that leaked.")]
+        [ColumnComment(
+            "A probe specific enumeration value that was observed, such as the dialect that silenced reasoning, the field reasoning arrived in or the markup form that leaked.")]
         [Key(5)]
         public short? ObservedId { get; set; }
 
@@ -88,7 +92,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The model output, bounded to 8,000 characters, kept only for the presentation and format probes.")]
+        [ColumnComment(
+            "The model output, bounded to 8,000 characters, kept only for the presentation and format probes.")]
         [Key(8)]
         public string Sample { get; set; }
 

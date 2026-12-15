@@ -24,7 +24,8 @@ namespace Jube.Dto.Repository.CaseDecisionRequest
     [MessagePackObject]
     public class CaseDecisionRequestSearchDto
     {
-        [Description("Numeric identifier of the case whose requests are listed; every case the caller may see when omitted.")]
+        [Description(
+            "Numeric identifier of the case whose requests are listed; every case the caller may see when omitted.")]
         [Key(0)]
         public int? CaseId { get; set; }
 

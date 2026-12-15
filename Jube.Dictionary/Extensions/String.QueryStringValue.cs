@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("The decoded value of a named parameter in a URL or query string, otherwise empty.")]
         public static string QueryStringValue(this string? @this,
-            [Description("The name of the query string parameter.")] string? key)
+            [Description("The name of the query string parameter.")]
+            string? key)
         {
             var value = @this ?? "";
             var questionMark = value.IndexOf('?');

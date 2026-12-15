@@ -44,7 +44,8 @@ namespace Jube.Test.Audit.Workers.Helpers
         [InlineData("False", false)]
         [InlineData("", true)]
         [InlineData("yes", false)]
-        public void ErasureExecutionRunsUnlessItsFlagIsSpelledOtherwiseAndAnEmptyValueTakesTheDefaultOfTrue(string value, bool expected)
+        public void ErasureExecutionRunsUnlessItsFlagIsSpelledOtherwiseAndAnEmptyValueTakesTheDefaultOfTrue(
+            string value, bool expected)
         {
             var environment = TestDynamicEnvironment.Create(new Dictionary<string, string>
             {

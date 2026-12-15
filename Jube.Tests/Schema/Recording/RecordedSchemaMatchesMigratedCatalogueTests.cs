@@ -54,7 +54,8 @@ namespace Jube.Test.Schema.Recording
         {
             return Environment.GetEnvironmentVariable("JubeTestConnectionString")
                    ?? Environment.GetEnvironmentVariable("ConnectionString")
-                   ?? "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;";
+                   ??
+                   "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;";
         }
 
         private static async Task<Dictionary<string, List<(string Name, string Type, int? Length, bool NotNull)>>>
@@ -93,12 +94,14 @@ namespace Jube.Test.Schema.Recording
         }
 
         [Fact]
-        public async Task EverySimpleTableTheRecordedSqlCreatesHasTheColumnsOrderNullabilityAndTypesTheMigratedDatabaseHasAsync()
+        public async Task
+            EverySimpleTableTheRecordedSqlCreatesHasTheColumnsOrderNullabilityAndTypesTheMigratedDatabaseHasAsync()
         {
             var sample = SampleTableFold.Fold(fx.First);
             var live = await ReadCatalogueAsync();
 
-            var simple = sample.Columns.Where(c => !sample.Complex.Contains(c.Key)).OrderBy(c => c.Key, StringComparer.Ordinal)
+            var simple = sample.Columns.Where(c => !sample.Complex.Contains(c.Key))
+                .OrderBy(c => c.Key, StringComparer.Ordinal)
                 .ToList();
 
             simple.Count.Should().BeGreaterThan(50, "the guard must cover a real sample of the schema");
@@ -116,7 +119,8 @@ namespace Jube.Test.Schema.Recording
 
                 if (!recorded.Select(c => c.Name).SequenceEqual(actual.Select(c => c.Name)))
                 {
-                    differences.Add($"{table}: columns {string.Join(",", recorded.Select(c => c.Name))} but the database has {string.Join(",", actual.Select(c => c.Name))}");
+                    differences.Add(
+                        $"{table}: columns {string.Join(",", recorded.Select(c => c.Name))} but the database has {string.Join(",", actual.Select(c => c.Name))}");
 
                     continue;
                 }
@@ -127,17 +131,20 @@ namespace Jube.Test.Schema.Recording
 
                     if (expectedType != actual[i].Type)
                     {
-                        differences.Add($"{table}.{recorded[i].Name}: type {expectedType} but the database has {actual[i].Type}");
+                        differences.Add(
+                            $"{table}.{recorded[i].Name}: type {expectedType} but the database has {actual[i].Type}");
                     }
 
                     if (recorded[i].Length != actual[i].Length)
                     {
-                        differences.Add($"{table}.{recorded[i].Name}: length {recorded[i].Length} but the database has {actual[i].Length}");
+                        differences.Add(
+                            $"{table}.{recorded[i].Name}: length {recorded[i].Length} but the database has {actual[i].Length}");
                     }
 
                     if (recorded[i].NotNull != actual[i].NotNull)
                     {
-                        differences.Add($"{table}.{recorded[i].Name}: not null {recorded[i].NotNull} but the database has {actual[i].NotNull}");
+                        differences.Add(
+                            $"{table}.{recorded[i].Name}: not null {recorded[i].NotNull} but the database has {actual[i].NotNull}");
                     }
                 }
             }

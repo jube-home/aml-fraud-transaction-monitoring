@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -25,8 +26,9 @@ namespace Jube.Data.Query.GetOpenCasesByCaseKeyQuery
         {
             return dbContext.Case
                 .Where(c => c.CaseKey == keyName && c.CaseKeyValue == keyValue
-                            && (c.ClosedStatusId == 0 || c.ClosedStatusId == 1)
-                            && c.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId)
+                                                 && (c.ClosedStatusId == 0 || c.ClosedStatusId == 1)
+                                                 && c.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
+                                                 tenantRegistryId)
                 .OrderByDescending(c => c.Id)
                 .Select(c => c.Id)
                 .Take(50)

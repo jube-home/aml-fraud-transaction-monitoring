@@ -23,7 +23,6 @@ namespace Jube.Dto.Authentication
     [MessagePackObject]
     public class PasswordSchemeDto
     {
-        [Key(0)]
-        public bool WirePasswordHash { get; set; }
+        [Key(0)] public bool WirePasswordHash { get; set; }
     }
 }

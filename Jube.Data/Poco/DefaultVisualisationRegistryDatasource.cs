@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One tile of a template dashboard: the SQL it runs, how its result is drawn and where it sits in the grid, copied into VisualisationRegistryDatasource with the dashboard. Global, written only when the database is migrated.")]
+    [TableComment(
+        "One tile of a template dashboard: the SQL it runs, how its result is drawn and where it sits in the grid, copied into VisualisationRegistryDatasource with the dashboard. Global, written only when the database is migrated.")]
     [PrimaryKeyConstraint("PK_DefaultVisualisationRegistryDatasource")]
-    [ForeignKeyConstraint("FK_DefaultVisualisationRegistryDatasource_DefaultVisualisationR", ["DefaultVisualisationRegistryId"], "DefaultVisualisationRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_DefaultVisualisationRegistryDatasource_DefaultVisualisationR",
+        ["DefaultVisualisationRegistryId"], "DefaultVisualisationRegistry", ["Id"])]
     [TableIndex("IX_DefaultVisualisationRegistryDatasource_RegistryId", ["DefaultVisualisationRegistryId"])]
     [TableIndex("UX_DefaultVisualisationRegistryDatasource_Guid", ["Guid"], Unique = true)]
     [TableIndex("UX_DefaultVisualisationRegistryDatasource_Key", ["Key"], Unique = true)]
@@ -54,14 +56,16 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("character varying(200)")]
         [NotNull]
-        [ColumnComment("A readable dotted path that begins with the Key of the template dashboard, such as Cases.Registers.OpenCasesByStatus.")]
+        [ColumnComment(
+            "A readable dotted path that begins with the Key of the template dashboard, such as Cases.Registers.OpenCasesByStatus.")]
         [Key(3)]
         public string Key { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("text")]
         [NotNull]
-        [ColumnComment("The English name of the tile the copy takes when no localised name applies. Unique within its dashboard.")]
+        [ColumnComment(
+            "The English name of the tile the copy takes when no localised name applies. Unique within its dashboard.")]
         [Key(4)]
         public string Name { get; set; }
 
@@ -75,7 +79,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("text")]
         [NotNull]
-        [ColumnComment("The SQL the tile runs. It reads only fixed platform tables and the engine written sections of the archived transaction, never the payload fields or configuration of a model.")]
+        [ColumnComment(
+            "The SQL the tile runs. It reads only fixed platform tables and the engine written sections of the archived transaction, never the payload fields or configuration of a model.")]
         [Key(6)]
         public string Command { get; set; }
 
@@ -83,7 +88,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("The order of the tile on the dashboard when it has not been placed. See VisualisationRegistryDatasource.Priority.")]
+        [ColumnComment(
+            "The order of the tile on the dashboard when it has not been placed. See VisualisationRegistryDatasource.Priority.")]
         [Key(7)]
         public int Priority { get; set; }
 
@@ -135,7 +141,8 @@ namespace Jube.Data.Poco
         [Column(Order = 15)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The template the tile is drawn from when DisplayKindId is 29. Text inside it is English and is not localised.")]
+        [ColumnComment(
+            "The template the tile is drawn from when DisplayKindId is 29. Text inside it is English and is not localised.")]
         [Key(14)]
         public string TemplateText { get; set; }
 

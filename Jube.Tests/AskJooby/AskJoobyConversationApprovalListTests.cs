@@ -91,7 +91,8 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
-        public async Task AReopenedConversationListsTheChangeStillWaitingForApprovalAndApprovingItLetsTheCallThroughAsync()
+        public async Task
+            AReopenedConversationListsTheChangeStillWaitingForApprovalAndApprovingItLetsTheCallThroughAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (tenantId, userName) = await SeedPermittedUserAsync(dbContext);
@@ -136,7 +137,8 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
-        public async Task AfterARestartTheChangeStillWaitingIsListedFromTheRecordedCallAndApprovingItLetsTheRepeatedCallThroughAsync()
+        public async Task
+            AfterARestartTheChangeStillWaitingIsListedFromTheRecordedCallAndApprovingItLetsTheRepeatedCallThroughAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (tenantId, userName) = await SeedPermittedUserAsync(dbContext);
@@ -266,7 +268,8 @@ namespace Jube.Test.AskJooby
             var runId = await SeedRunAsync(dbContext, conversationId, tenantId, userName);
             await SeedCallAsync(dbContext, runId, MemoryTool.RememberToolName,
                 "{\"content\":\"Prefers short answers\"}",
-                ToolApprovalMessages.RememberAwaitingPrefix + " a note that follows this user into later conversations is recalled.",
+                ToolApprovalMessages.RememberAwaitingPrefix +
+                " a note that follows this user into later conversations is recalled.",
                 DateTime.UtcNow.AddMinutes(-1));
 
             var service = await CreateAsync(dbContext, userName);

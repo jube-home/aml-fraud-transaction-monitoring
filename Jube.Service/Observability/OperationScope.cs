@@ -102,8 +102,8 @@ namespace Jube.Service.Observability
             if (outcome == "ok" && entityId is { } id && kind is { } k)
             {
                 ObservedChangePublish.FireAndForget(serviceChangeBus, new ServiceChangeEvent(
-                    area, tenantId ?? 0, k, id, version, actor, DateTimeOffset.UtcNow,
-                    activity?.TraceId.ToString() ?? "-", subjectId), log, $"{area}.{operation}");
+                        area, tenantId ?? 0, k, id, version, actor, DateTimeOffset.UtcNow,
+                        activity?.TraceId.ToString() ?? "-", subjectId), log, $"{area}.{operation}");
             }
 
             activity?.Dispose();

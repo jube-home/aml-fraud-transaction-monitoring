@@ -11,19 +11,19 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import StoryBeatHost from './StoryBeatHost.vue'
 
 let harness: Harness | undefined
 
 afterEach(() => harness?.unmount())
 
-const base = { id: 'models', title: 'Models', run: () => undefined }
+const base = {id: 'models', title: 'Models', run: () => undefined}
 
 describe('StoryBeat', () => {
   it('shows a working beat as the current step with its title, name and body', async () => {
-    harness = await mountWith(StoryBeatHost, { ...base, working: true, name: 'Fraud v2' })
+    harness = await mountWith(StoryBeatHost, {...base, working: true, name: 'Fraud v2'})
 
     const beat = harness.byTestId('beat-models')!
 
@@ -36,7 +36,7 @@ describe('StoryBeat', () => {
   })
 
   it('shows a finished beat as a receipt button that hides the body', async () => {
-    harness = await mountWith(StoryBeatHost, { ...base, working: false, name: 'Fraud v2' })
+    harness = await mountWith(StoryBeatHost, {...base, working: false, name: 'Fraud v2'})
 
     const beat = harness.byTestId('beat-models')!
 
@@ -48,7 +48,7 @@ describe('StoryBeat', () => {
   })
 
   it('emits reopen when the receipt is clicked', async () => {
-    harness = await mountWith(StoryBeatHost, { ...base, working: false }, ['reopen'])
+    harness = await mountWith(StoryBeatHost, {...base, working: false}, ['reopen'])
 
     harness.byTestId('receipt-models')!.click()
 
@@ -59,7 +59,7 @@ describe('StoryBeat', () => {
     harness = await mountWith(StoryBeatHost, {
       ...base,
       working: true,
-      facts: [{ text: '3 rules', tone: 'success' }, { text: 'draft' }],
+      facts: [{text: '3 rules', tone: 'success'}, {text: 'draft'}],
     })
 
     const badges = [...harness.byTestId('beat-models')!.querySelectorAll('header .badge')]
@@ -73,7 +73,7 @@ describe('StoryBeat', () => {
     harness = await mountWith(StoryBeatHost, {
       ...base,
       working: false,
-      facts: [{ text: '3 rules', tone: 'warning' }],
+      facts: [{text: '3 rules', tone: 'warning'}],
     })
 
     expect(harness.byTestId('receipt-models')?.querySelector('.badge-warning')?.textContent).toBe(
@@ -82,27 +82,27 @@ describe('StoryBeat', () => {
   })
 
   it('says it has changed on both the working beat and the receipt', async () => {
-    harness = await mountWith(StoryBeatHost, { ...base, working: true, changed: true })
+    harness = await mountWith(StoryBeatHost, {...base, working: true, changed: true})
     expect(harness.byTestId('beat-models')?.textContent).toContain('Changed')
     harness.unmount()
 
-    harness = await mountWith(StoryBeatHost, { ...base, working: false, changed: true })
+    harness = await mountWith(StoryBeatHost, {...base, working: false, changed: true})
     expect(harness.byTestId('receipt-models')?.textContent).toContain('Changed')
   })
 
   it('flags unsaved work on the working beat only when there is some', async () => {
-    harness = await mountWith(StoryBeatHost, { ...base, working: true })
+    harness = await mountWith(StoryBeatHost, {...base, working: true})
     expect(harness.byTestId('unsaved-models')).toBeNull()
     harness.unmount()
 
-    harness = await mountWith(StoryBeatHost, { ...base, working: true, unsaved: true })
+    harness = await mountWith(StoryBeatHost, {...base, working: true, unsaved: true})
     expect(harness.byTestId('unsaved-models')?.textContent).toContain('Unsaved')
   })
 
   it('shows a back button registered by the beat body and runs it when clicked', async () => {
     const run = vi.fn()
 
-    harness = await mountWith(StoryBeatHost, { ...base, working: true, run })
+    harness = await mountWith(StoryBeatHost, {...base, working: true, run})
 
     const back = harness.byTestId('back-models')!
 

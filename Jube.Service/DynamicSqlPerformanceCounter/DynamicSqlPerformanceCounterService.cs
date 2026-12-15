@@ -57,7 +57,8 @@ namespace Jube.Service.DynamicSqlPerformanceCounter
         public static IReadOnlyList<int> RequiredPermissions => permissions;
         public static bool RequiresLandlord => true;
 
-        public static Task<DynamicSqlPerformanceCounterService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        public static Task<DynamicSqlPerformanceCounterService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
         {
@@ -65,7 +66,8 @@ namespace Jube.Service.DynamicSqlPerformanceCounter
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<DynamicSqlPerformanceCounterService> CreateAsync(DbContext dbContext, string? userName,
+        internal static async Task<DynamicSqlPerformanceCounterService> CreateAsync(DbContext dbContext,
+            string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             ILog auditLog, CancellationToken token = default)
         {
@@ -88,7 +90,8 @@ namespace Jube.Service.DynamicSqlPerformanceCounter
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"DynamicSqlPerformanceCounter.Create: user '{userName}' resolves to no tenant; refusing.");
+                    log.Warn(
+                        $"DynamicSqlPerformanceCounter.Create: user '{userName}' resolves to no tenant; refusing.");
                 }
 
                 throw new NotAuthenticatedException(strings[DynamicSqlPerformanceCounterResources.NotAuthenticated]);
@@ -101,15 +104,16 @@ namespace Jube.Service.DynamicSqlPerformanceCounter
                 permissionValidation, log, auditLog, serviceChangeBus, strings);
         }
 
-        [Description("Lists per-minute dynamic SQL performance rows -- one row per consumer per node per minute, written only when the " +
-                     "consumer ran at least one statement through the guarded read only executor -- most recent first when no sort is " +
-                     "given, capped at 'take' rows (max 100000, default 100000). Each row carries Executions, Failures, Timeouts " +
-                     "(SQLSTATE 57014 or client timeout), Cancellations, RowLimitHits (results truncated or rejected by a row cap), " +
-                     "Rows and Total/MaximumMilliseconds for that minute. It never holds SQL text or parameter values. Answers which " +
-                     "caller (Ask Jooby, dashboards, case forms and checklists, seeded case queries and so on) is slow, failing or " +
-                     "timing out. Each of from/to defaults independently to the last hour when omitted. Not scoped to any Model or " +
-                     "tenant. Optionally restrict to a date range (by CreatedDate), a case-insensitive search matching the consumer or the instance. The response also carries the true Total row count (ignoring 'take') and summary Statistics " +
-                     "for this DTO's continuous measured columns over the full filtered set.")]
+        [Description(
+            "Lists per-minute dynamic SQL performance rows -- one row per consumer per node per minute, written only when the " +
+            "consumer ran at least one statement through the guarded read only executor -- most recent first when no sort is " +
+            "given, capped at 'take' rows (max 100000, default 100000). Each row carries Executions, Failures, Timeouts " +
+            "(SQLSTATE 57014 or client timeout), Cancellations, RowLimitHits (results truncated or rejected by a row cap), " +
+            "Rows and Total/MaximumMilliseconds for that minute. It never holds SQL text or parameter values. Answers which " +
+            "caller (Ask Jooby, dashboards, case forms and checklists, seeded case queries and so on) is slow, failing or " +
+            "timing out. Each of from/to defaults independently to the last hour when omitted. Not scoped to any Model or " +
+            "tenant. Optionally restrict to a date range (by CreatedDate), a case-insensitive search matching the consumer or the instance. The response also carries the true Total row count (ignoring 'take') and summary Statistics " +
+            "for this DTO's continuous measured columns over the full filtered set.")]
         [ServiceOperation("DynamicSqlPerformanceCounterList", OperationKind.Read, Idempotent = true)]
         public async Task<PayloadResult<DynamicSqlPerformanceCounterDto>> ListAsync(
             [Description(
@@ -121,7 +125,8 @@ namespace Jube.Service.DynamicSqlPerformanceCounter
             [Description(
                 "Only include rows with CreatedDate on or before this UTC timestamp; defaults to the current time when omitted.")]
             DateTime? to = null,
-            [Description("Case-insensitive contains match against the consumer name or the hostname of the node that wrote the row; null or empty matches every row.")]
+            [Description(
+                "Case-insensitive contains match against the consumer name or the hostname of the node that wrote the row; null or empty matches every row.")]
             string? search = null,
             [Description(
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row. Omit for the normal most-recent-first behaviour.")]
@@ -129,11 +134,13 @@ namespace Jube.Service.DynamicSqlPerformanceCounter
             [Description(
                 "Column to sort by (e.g. 'createdDate', 'executions', 'consumer'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("DynamicSqlPerformanceCounter", "List", userName, tenantRegistryId, auditLog,
+            using var op = OperationScope.Start("DynamicSqlPerformanceCounter", "List", userName, tenantRegistryId,
+                auditLog,
                 log, serviceChangeBus);
 
             var clampedTake = Math.Clamp(take, 1, MaxListTake);
@@ -157,7 +164,11 @@ namespace Jube.Service.DynamicSqlPerformanceCounter
                 var rows = await repository.GetLastAsync(clampedTake, from, to, search,
                     clampedSamplePercentage, sortField, sortDirection, token).ConfigureAwait(false);
 
-                var dtos = rows.Select(r => new DynamicSqlPerformanceCounterDto(r.Id, r.CreatedDate.GetValueOrDefault(), r.Consumer, r.Instance, r.Executions.GetValueOrDefault(), r.Failures.GetValueOrDefault(), r.Timeouts.GetValueOrDefault(), r.Cancellations.GetValueOrDefault(), r.RowLimitHits.GetValueOrDefault(), r.Rows.GetValueOrDefault(), r.TotalMilliseconds.GetValueOrDefault(), r.MaximumMilliseconds.GetValueOrDefault())).ToList();
+                var dtos = rows.Select(r => new DynamicSqlPerformanceCounterDto(r.Id, r.CreatedDate.GetValueOrDefault(),
+                    r.Consumer, r.Instance, r.Executions.GetValueOrDefault(), r.Failures.GetValueOrDefault(),
+                    r.Timeouts.GetValueOrDefault(), r.Cancellations.GetValueOrDefault(),
+                    r.RowLimitHits.GetValueOrDefault(), r.Rows.GetValueOrDefault(),
+                    r.TotalMilliseconds.GetValueOrDefault(), r.MaximumMilliseconds.GetValueOrDefault())).ToList();
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);

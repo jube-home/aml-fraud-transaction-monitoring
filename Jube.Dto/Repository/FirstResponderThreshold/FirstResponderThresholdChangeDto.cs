@@ -24,7 +24,8 @@ namespace Jube.Dto.Repository.FirstResponderThreshold
     [MessagePackObject]
     public class FirstResponderThresholdChangeDto
     {
-        [Description("The threshold to use in place of the default, in the unit of the check, at least 0 and at most 100 for a percent. Leave null to keep the default threshold, for example when only switching the check off.")]
+        [Description(
+            "The threshold to use in place of the default, in the unit of the check, at least 0 and at most 100 for a percent. Leave null to keep the default threshold, for example when only switching the check off.")]
         [Key(0)]
         public double? OverrideValue { get; set; }
 
@@ -36,7 +37,8 @@ namespace Jube.Dto.Repository.FirstResponderThreshold
         [Key(2)]
         public string? ChangeNote { get; set; }
 
-        [Description("The latest version the editor saw. When another change has been made since, the save is refused so nothing is overwritten unseen. Optional.")]
+        [Description(
+            "The latest version the editor saw. When another change has been made since, the save is refused so nothing is overwritten unseen. Optional.")]
         [Key(3)]
         public int? ExpectedVersion { get; set; }
     }

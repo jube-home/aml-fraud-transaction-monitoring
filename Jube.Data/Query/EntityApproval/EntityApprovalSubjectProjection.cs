@@ -68,7 +68,9 @@ namespace Jube.Data.Query.EntityApproval
         private IQueryable<EntityAnalysisModel> ResolvableModels()
         {
             return dbContext.EntityAnalysisModel.Where(m => m.Deleted == 0 || m.Deleted == null
-                || !dbContext.EntityAnalysisModel.Any(x => x.Guid == m.Guid && (x.Deleted == 0 || x.Deleted == null)));
+                                                                           || !dbContext.EntityAnalysisModel.Any(x =>
+                                                                               x.Guid == m.Guid &&
+                                                                               (x.Deleted == 0 || x.Deleted == null)));
         }
 
         private IQueryable<EntityApprovalSubject> ListSubjects()

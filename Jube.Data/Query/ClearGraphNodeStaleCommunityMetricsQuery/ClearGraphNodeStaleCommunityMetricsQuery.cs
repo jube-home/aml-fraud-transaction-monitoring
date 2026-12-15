@@ -23,11 +23,11 @@ namespace Jube.Data.Query.ClearGraphNodeStaleCommunityMetricsQuery
     public class ClearGraphNodeStaleCommunityMetricsQuery(DbContext dbContext)
     {
         private const string Sql = """
-            UPDATE "GraphNode" SET "ComponentId" = NULL, "ComponentSize" = NULL, "CommunityId" = NULL, "CoreNumber" = NULL,
-                "PageRank" = NULL, "HubScore" = NULL, "AuthorityScore" = NULL, "ClusteringCoefficient" = NULL
-            WHERE "TenantRegistryId" = @tenant AND ("ComputedDate" IS NULL OR "ComputedDate" < @now)
-              AND ("CommunityId" IS NOT NULL OR "ComponentId" IS NOT NULL OR "PageRank" IS NOT NULL OR "CoreNumber" IS NOT NULL)
-            """;
+                                   UPDATE "GraphNode" SET "ComponentId" = NULL, "ComponentSize" = NULL, "CommunityId" = NULL, "CoreNumber" = NULL,
+                                       "PageRank" = NULL, "HubScore" = NULL, "AuthorityScore" = NULL, "ClusteringCoefficient" = NULL
+                                   WHERE "TenantRegistryId" = @tenant AND ("ComputedDate" IS NULL OR "ComputedDate" < @now)
+                                     AND ("CommunityId" IS NOT NULL OR "ComponentId" IS NOT NULL OR "PageRank" IS NOT NULL OR "CoreNumber" IS NOT NULL)
+                                   """;
 
         public Task<int> ExecuteAsync(int tenantRegistryId, DateTime computedBefore,
             CancellationToken token = default)

@@ -39,7 +39,7 @@ namespace Jube.Cryptography
         private const int NonceOffset = SaltOffset + SaltLength;
         public const int HeaderLength = NonceOffset + NonceLength;
 
-        private static readonly byte[] magic = [.."JEMP"u8];
+        private static readonly byte[] magic = [.. "JEMP"u8];
 
         public static bool IsAcceptablePassword(string? candidate)
         {

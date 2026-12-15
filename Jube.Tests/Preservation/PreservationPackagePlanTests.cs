@@ -53,7 +53,8 @@ namespace Jube.Test.Preservation
         public void OnlyTheNextPieceOrAnIdenticalRepeatOfTheLastIsAccepted(int sequence, string hash, string? stored,
             int expected)
         {
-            PreservationPackagePlan.Accept(sequence, 2, hash, stored).Should().Be((PreservationChunkAcceptance)expected);
+            PreservationPackagePlan.Accept(sequence, 2, hash, stored).Should()
+                .Be((PreservationChunkAcceptance)expected);
         }
 
         [Fact]

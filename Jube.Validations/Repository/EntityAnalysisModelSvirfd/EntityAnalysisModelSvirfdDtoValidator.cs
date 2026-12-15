@@ -31,7 +31,8 @@ namespace Jube.Validations.Repository.EntityAnalysisModelSvirfd
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
                 .WithMessage(_ =>
-                    string.Format(localiser[EntityAnalysisModelSvirfdResources.DescriptionMaxLength], MaxDescriptionLength))
+                    string.Format(localiser[EntityAnalysisModelSvirfdResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.EntityAnalysisModelId)
@@ -46,11 +47,13 @@ namespace Jube.Validations.Repository.EntityAnalysisModelSvirfd
                 .WithMessage(_ => localiser[EntityAnalysisModelSvirfdResources.NameRequired])
                 .WithErrorCode("NameNotEmpty")
                 .MaximumLength(MaxNameLength)
-                .WithMessage(_ => string.Format(localiser[EntityAnalysisModelSvirfdResources.NameMaxLength], MaxNameLength))
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelSvirfdResources.NameMaxLength], MaxNameLength))
                 .WithErrorCode("NameMaximumLength")
                 .MustAsync(async (dto, name, cancellation) =>
                 {
-                    var existing = await repository.GetByNameEntityAnalysisModelIdAsync(name!, dto.EntityAnalysisModelId,
+                    var existing = await repository.GetByNameEntityAnalysisModelIdAsync(name!,
+                        dto.EntityAnalysisModelId,
                         cancellation);
 
                     return existing == null || existing.Id == dto.Id;
@@ -64,7 +67,8 @@ namespace Jube.Validations.Repository.EntityAnalysisModelSvirfd
                 .WithMessage(_ => localiser[EntityAnalysisModelSvirfdResources.RequestXPathNameRequired])
                 .WithErrorCode("RequestXPathNameNotEmpty")
                 .MaximumLength(MaxKeyLength)
-                .WithMessage(_ => string.Format(localiser[EntityAnalysisModelSvirfdResources.KeyMaxLength], MaxKeyLength))
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelSvirfdResources.KeyMaxLength], MaxKeyLength))
                 .WithErrorCode("RequestXPathNameMaximumLength")
                 .MustAsync(async (dto, requestXPathName, cancellation) =>
                     await repository.IsIpRequestXPathAsync(requestXPathName!, dto.EntityAnalysisModelId, cancellation))

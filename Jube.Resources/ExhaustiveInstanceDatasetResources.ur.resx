@@ -111,7 +111,7 @@
     <data name="UploadQueueFull" xml:space="preserve">
         <value>بہت سے اپ لوڈ پہلے ہی پڑھے جانے کے منتظر ہیں۔ کسی ایک کے مکمل ہونے کا انتظار کریں اور دوبارہ اپ لوڈ کریں۔</value>
     </data>
-  <data name="RowsNotCarried" xml:space="preserve">
+    <data name="RowsNotCarried" xml:space="preserve">
     <value>پیکیج بناتے وقت اس ڈیٹا سیٹ کی قطاریں ساتھ نہیں لی گئیں، اس لیے اس ڈیٹا سیٹ میں کوئی قطار نہیں اور فائل دوبارہ اپ لوڈ ہونے تک اس پر انسٹنس کی تربیت نہیں ہو سکتی۔</value>
   </data>
 </root>

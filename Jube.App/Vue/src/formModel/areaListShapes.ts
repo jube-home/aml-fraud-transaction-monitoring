@@ -18,8 +18,8 @@ import {
   toEndIconName,
   toNodeName,
 } from '../graph/edgeEnds'
-import { iconElement } from '../graph/iconElement'
-import type { RecordValues } from './types'
+import {iconElement} from '../graph/iconElement'
+import type {RecordValues} from './types'
 
 export interface ListShape {
   groupBy: string

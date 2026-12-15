@@ -33,18 +33,23 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Description("The payload field the journal was drawn for, such as AccountId.")]
         [Key(1)]
         public string Key { get; set; } = string.Empty;
+
         [Description("The value of that field.")]
         [Key(2)]
         public string Value { get; set; } = string.Empty;
+
         [Description("Guid of the Case Workflow whose model and field visibility the journal follows.")]
         [Key(3)]
         public Guid CaseWorkflowGuid { get; set; }
+
         [Description("The column set returned: payload, rules, features, models or sanctions.")]
         [Key(4)]
         public string Lens { get; set; } = "payload";
+
         [Description("How many transactions were returned.")]
         [Key(5)]
         public int RowCount { get; set; }
+
         [Description("The most transactions that could be returned.")]
         [Key(6)]
         public int Limit { get; set; }
@@ -67,6 +72,7 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Description("Start of the window read (UTC).")]
         [Key(10)]
         public DateTimeOffset From { get; set; }
+
         [Description("End of the window read (UTC).")]
         [Key(11)]
         public DateTimeOffset To { get; set; }

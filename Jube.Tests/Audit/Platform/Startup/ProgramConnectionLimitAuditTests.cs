@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using FluentAssertions;
 using Xunit;
 
@@ -28,7 +27,8 @@ namespace Jube.Test.Audit.Platform.Startup
         [InlineData("500", 500L)]
         [InlineData("0", null)]
         [InlineData("-1", null)]
-        public void TheLimitFallsBackToTenThousandOnJunkAndMeansUnlimitedForZeroOrNegative(string? value, long? expected)
+        public void TheLimitFallsBackToTenThousandOnJunkAndMeansUnlimitedForZeroOrNegative(string? value,
+            long? expected)
         {
             Jube.App.Program.ParseConnectionLimit(value!).Should().Be(expected);
         }

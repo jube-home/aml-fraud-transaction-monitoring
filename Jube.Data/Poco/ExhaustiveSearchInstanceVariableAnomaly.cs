@@ -20,11 +20,15 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The population statistics of one variable restricted to the anomalous rows, for comparison against the whole population.")]
+    [TableComment(
+        "The population statistics of one variable restricted to the anomalous rows, for comparison against the whole population.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstanceVariableAnomaly")]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariableAnomaly_ExhaustiveSearchInst", ["ExhaustiveSearchInstanceVariableId"], "ExhaustiveSearchInstanceVariable", ["Id"])]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariableAnomaly_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
-    [TableIndex("IX_ExhaustiveSearchInstanceVariableAnomaly_ExhaustiveSearchInst", ["ExhaustiveSearchInstanceVariableId"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariableAnomaly_ExhaustiveSearchInst",
+        ["ExhaustiveSearchInstanceVariableId"], "ExhaustiveSearchInstanceVariable", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariableAnomaly_ImportId_Import_Id", ["ImportId"], "Import",
+        ["Id"])]
+    [TableIndex("IX_ExhaustiveSearchInstanceVariableAnomaly_ExhaustiveSearchInst",
+        ["ExhaustiveSearchInstanceVariableId"])]
     [TableIndex("IX_ExhaustiveSearchInstanceVariableAnomaly_ImportId", ["ImportId"])]
     public class ExhaustiveSearchInstanceVariableAnomaly
     {
@@ -112,7 +116,8 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(13)]
         public byte? Deleted { get; set; }
 

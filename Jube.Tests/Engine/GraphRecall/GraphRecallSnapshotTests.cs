@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Linq;
 using FluentAssertions;
@@ -66,7 +67,8 @@ namespace Jube.Test.Engine.GraphRecall
             builder.TryAddEdge(1, 3, registry, new GraphRecallEdge(1, 10, now, now, 2)).Should().BeFalse();
             builder.TryAddEdge(2, 1, otherRegistry, new GraphRecallEdge(1, 5, now, now, 1)).Should().BeTrue();
             builder.TryAddEdge(2, 1, registry, new GraphRecallEdge(1, 5, now, now, 1)).Should().BeFalse();
-            builder.TryAddEdge(1, 2, registry, new GraphRecallEdge(4, 40, now.AddDays(-3), now.AddDays(1), 1)).Should().BeTrue();
+            builder.TryAddEdge(1, 2, registry, new GraphRecallEdge(4, 40, now.AddDays(-3), now.AddDays(1), 1)).Should()
+                .BeTrue();
             builder.EdgeCount.Should().Be(2);
 
             var snapshot = builder.Build(TimeSpan.FromMilliseconds(5), 1000);
@@ -135,8 +137,13 @@ namespace Jube.Test.Engine.GraphRecall
         public void TheBuilderCollectsTheDistinctTagsOfItsNodes()
         {
             var builder = new GraphRecallSnapshotBuilder(1, false, 10, 10, 4);
-            builder.TryAddNode("AccountId", "A1", new GraphRecallNode { Id = 1, Tags = [new GraphRecallTag("Mule", 0, 1, 1, 1)] });
-            builder.TryAddNode("AccountId", "A2", new GraphRecallNode { Id = 2, Tags = [new GraphRecallTag("Mule", 1, 0, 1, 1), new GraphRecallTag("Bust", 2, 0, 0, 1)] });
+            builder.TryAddNode("AccountId", "A1",
+                new GraphRecallNode { Id = 1, Tags = [new GraphRecallTag("Mule", 0, 1, 1, 1)] });
+            builder.TryAddNode("AccountId", "A2",
+                new GraphRecallNode
+                {
+                    Id = 2, Tags = [new GraphRecallTag("Mule", 1, 0, 1, 1), new GraphRecallTag("Bust", 2, 0, 0, 1)]
+                });
 
             builder.Build(TimeSpan.Zero, 0).Tags.Should().Equal("Bust", "Mule");
         }

@@ -126,10 +126,10 @@
     <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
     <value>The resolution target must not be shorter than the first view or ownership target.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>Choose one of the units offered.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>Enter a whole number from {0} to {1}.</value>
   </data>
 </root>

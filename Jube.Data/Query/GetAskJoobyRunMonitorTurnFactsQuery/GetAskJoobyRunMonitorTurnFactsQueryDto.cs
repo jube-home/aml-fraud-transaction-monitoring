@@ -25,25 +25,18 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery
     [MessagePackObject]
     public sealed class GetAskJoobyRunMonitorTurnFactsQueryDto
     {
-        [Key(0)]
-        public List<GetAskJoobyRunMonitorTurnFactsQueryRunDto> Runs { get; set; } = [];
+        [Key(0)] public List<GetAskJoobyRunMonitorTurnFactsQueryRunDto> Runs { get; set; } = [];
 
-        [Key(1)]
-        public List<AskJoobyRunMonitorTurnToolCallDto> ToolCalls { get; set; } = [];
+        [Key(1)] public List<AskJoobyRunMonitorTurnToolCallDto> ToolCalls { get; set; } = [];
 
-        [Key(2)]
-        public List<GetAskJoobyRunMonitorTurnFactsQueryModelCallDto> ModelCalls { get; set; } = [];
+        [Key(2)] public List<GetAskJoobyRunMonitorTurnFactsQueryModelCallDto> ModelCalls { get; set; } = [];
 
-        [Key(3)]
-        public List<GetAskJoobyRunMonitorTurnFactsQueryCostDto> Costs { get; set; } = [];
+        [Key(3)] public List<GetAskJoobyRunMonitorTurnFactsQueryCostDto> Costs { get; set; } = [];
 
-        [Key(4)]
-        public List<GetAskJoobyRunMonitorTurnFactsQueryRoutingDto> Routings { get; set; } = [];
+        [Key(4)] public List<GetAskJoobyRunMonitorTurnFactsQueryRoutingDto> Routings { get; set; } = [];
 
-        [Key(5)]
-        public List<GetAskJoobyRunMonitorTurnFactsQueryGuardRejectionDto> GuardRejections { get; set; } = [];
+        [Key(5)] public List<GetAskJoobyRunMonitorTurnFactsQueryGuardRejectionDto> GuardRejections { get; set; } = [];
 
-        [Key(6)]
-        public List<GetAskJoobyRunMonitorTurnFactsQueryEventDto> Events { get; set; } = [];
+        [Key(6)] public List<GetAskJoobyRunMonitorTurnFactsQueryEventDto> Events { get; set; } = [];
     }
 }

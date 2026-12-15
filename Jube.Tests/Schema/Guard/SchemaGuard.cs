@@ -42,7 +42,8 @@ namespace Jube.Test.Schema.Guard
         {
             return Environment.GetEnvironmentVariable("JubeTestConnectionString")
                    ?? Environment.GetEnvironmentVariable("ConnectionString")
-                   ?? "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;";
+                   ??
+                   "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;";
         }
 
         public static bool RunsInContinuousIntegration()
@@ -78,8 +79,9 @@ namespace Jube.Test.Schema.Guard
 
             if (live.Unhandled.Length > 0)
             {
-                throw new InvalidOperationException("The catalogue is folded through the same fold, so every statement it synthesises must apply: " +
-                                                    string.Join("; ", live.Unhandled.Select(u => u.Detail)));
+                throw new InvalidOperationException(
+                    "The catalogue is folded through the same fold, so every statement it synthesises must apply: " +
+                    string.Join("; ", live.Unhandled.Select(u => u.Detail)));
             }
 
             var classifier = new DifferenceClassifier(folded, DoBlockExclusions.All, allowStale ? KnownStale : []);

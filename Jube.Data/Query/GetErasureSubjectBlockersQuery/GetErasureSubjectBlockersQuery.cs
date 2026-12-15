@@ -24,21 +24,21 @@ namespace Jube.Data.Query.GetErasureSubjectBlockersQuery
     public class GetErasureSubjectBlockersQuery(DbContext dbContext)
     {
         private const string Sql = $"""
-            WITH subject AS ({ErasureSubjectSql.SubjectEntries})
-            SELECT
-                (SELECT count(*) FROM subject) AS "ArchiveRows",
-                (SELECT count(*) FROM "Case" c WHERE c."LegalHold" = 1
-                    AND (c."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
-                         OR (c."CaseKey" = @key AND c."CaseKeyValue" = @value
-                             AND c."CaseWorkflowGuid" IN (SELECT "Guid" FROM "CaseWorkflow" WHERE "TenantRegistryId" = @tenant)))) AS "LegalHoldCases",
-                (SELECT count(*) FROM "Case" c WHERE c."LegalHold" IS DISTINCT FROM 1
-                    AND (c."ClosedStatusId" IS NULL OR c."ClosedStatusId" <> 3)
-                    AND (c."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
-                         OR (c."CaseKey" = @key AND c."CaseKeyValue" = @value
-                             AND c."CaseWorkflowGuid" IN (SELECT "Guid" FROM "CaseWorkflow" WHERE "TenantRegistryId" = @tenant)))) AS "OpenCases",
-                (SELECT count(*) FROM "Archive" a WHERE a."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
-                    AND a."ReferenceDate" > @retained) AS "WithinRetention"
-            """;
+                                    WITH subject AS ({ErasureSubjectSql.SubjectEntries})
+                                    SELECT
+                                        (SELECT count(*) FROM subject) AS "ArchiveRows",
+                                        (SELECT count(*) FROM "Case" c WHERE c."LegalHold" = 1
+                                            AND (c."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
+                                                 OR (c."CaseKey" = @key AND c."CaseKeyValue" = @value
+                                                     AND c."CaseWorkflowGuid" IN (SELECT "Guid" FROM "CaseWorkflow" WHERE "TenantRegistryId" = @tenant)))) AS "LegalHoldCases",
+                                        (SELECT count(*) FROM "Case" c WHERE c."LegalHold" IS DISTINCT FROM 1
+                                            AND (c."ClosedStatusId" IS NULL OR c."ClosedStatusId" <> 3)
+                                            AND (c."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
+                                                 OR (c."CaseKey" = @key AND c."CaseKeyValue" = @value
+                                                     AND c."CaseWorkflowGuid" IN (SELECT "Guid" FROM "CaseWorkflow" WHERE "TenantRegistryId" = @tenant)))) AS "OpenCases",
+                                        (SELECT count(*) FROM "Archive" a WHERE a."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
+                                            AND a."ReferenceDate" > @retained) AS "WithinRetention"
+                                    """;
 
         public async Task<GetErasureSubjectBlockersQueryDto> ExecuteAsync(int tenantRegistryId, string keyName,
             string keyValue, int retentionMinimumDays, DateTime now, CancellationToken token = default)

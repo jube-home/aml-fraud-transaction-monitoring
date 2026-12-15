@@ -89,7 +89,8 @@ namespace Jube.Test.Audit.Features.VersionHistory
             IEnumerable<dynamic> ownVersions = await own.GetByParentIdAsync((int)saved.Id);
             var versionId = (int)ownVersions.First().Id;
             var foreign = await ModelServiceHarness.BuildHistoryAsync(row, dbContext, fx.Seed.UserTenantB);
-            var unprivileged = await ModelServiceHarness.BuildHistoryAsync(row, dbContext, fx.Seed.UserWithoutPermission);
+            var unprivileged =
+                await ModelServiceHarness.BuildHistoryAsync(row, dbContext, fx.Seed.UserWithoutPermission);
 
             IEnumerable<dynamic> foreignList = await foreign.GetByParentIdAsync((int)saved.Id);
             object? foreignLatest = await foreign.GetLatestAsync((int)saved.Id);

@@ -100,7 +100,8 @@ namespace Jube.Test.Service.Repository.CaseResearch
 
             // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => service.CreateAsync(Draft(seed)))).Should().ThrowAsync<ForbiddenException>();
-            await ((Func<Task>)(() => service.GetByCaseKeyValueAsync("a", "b"))).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => service.GetByCaseKeyValueAsync("a", "b"))).Should()
+                .ThrowAsync<ForbiddenException>();
             (await dbContext.CaseResearch.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(0);
         }
 
@@ -115,7 +116,8 @@ namespace Jube.Test.Service.Repository.CaseResearch
                 new CaseResearchSourceDto { Title = " Registry ", Url = " https://registry.example.org/acme " },
                 new CaseResearchSourceDto
                 {
-                    Url = "http://example.com/a", RetrievedDate = new DateTimeOffset(2026, 11, 1, 0, 0, 0, TimeSpan.Zero)
+                    Url = "http://example.com/a",
+                    RetrievedDate = new DateTimeOffset(2026, 11, 1, 0, 0, 0, TimeSpan.Zero)
                 }));
 
             var stored = await dbContext.CaseResearch.FirstAsync(w => w.Id == saved.Id);
@@ -163,7 +165,8 @@ namespace Jube.Test.Service.Repository.CaseResearch
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
-            var draft = Draft(seed, new CaseResearchSourceDto { Title = "<img src=x onerror=alert(1)>", Url = "https://e.org/" });
+            var draft = Draft(seed,
+                new CaseResearchSourceDto { Title = "<img src=x onerror=alert(1)>", Url = "https://e.org/" });
             draft.Topic = "<script>alert(1)</script>topic";
             draft.Findings = "found <b>it</b><script>alert(2)</script>";
 
@@ -253,16 +256,20 @@ namespace Jube.Test.Service.Repository.CaseResearch
                 new CaseResearchSourceDto { Title = new string('t', 301), Url = "https://example.org/" }));
 
             // ReSharper disable once AccessToDisposedClosure
-            var many = () => service.CreateAsync(Draft(seed, [.. Enumerable.Range(0, 51)
-                .Select(i => new CaseResearchSourceDto { Url = $"https://example.org/{i}" })]));
+            var many = () => service.CreateAsync(Draft(seed, [
+                .. Enumerable.Range(0, 51)
+                    .Select(i => new CaseResearchSourceDto { Url = $"https://example.org/{i}" })
+            ]));
 
             await address.Should().ThrowAsync<DtoValidationException>();
             await title.Should().ThrowAsync<DtoValidationException>();
             await many.Should().ThrowAsync<DtoValidationException>();
             (await dbContext.CaseResearch.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(0);
 
-            var fifty = await service.CreateAsync(Draft(seed, [.. Enumerable.Range(0, 50)
-                .Select(i => new CaseResearchSourceDto { Url = $"https://example.org/{i}" })]));
+            var fifty = await service.CreateAsync(Draft(seed, [
+                .. Enumerable.Range(0, 50)
+                    .Select(i => new CaseResearchSourceDto { Url = $"https://example.org/{i}" })
+            ]));
 
             fifty.Sources.Should().HaveCount(50);
         }
@@ -315,7 +322,8 @@ namespace Jube.Test.Service.Repository.CaseResearch
                 await Task.Delay(Random.Shared.Next(1, 25));
 
                 // ReSharper disable once AccessToDisposedClosure
-                var saved = await service.CreateAsync(Draft(seed, new CaseResearchSourceDto { Url = "https://example.org/a" }));
+                var saved = await service.CreateAsync(Draft(seed,
+                    new CaseResearchSourceDto { Url = "https://example.org/a" }));
 
                 return (agent, (await dbContext.CaseResearch.FirstAsync(w => w.Id == saved.Id)).SourceId);
             }
@@ -357,7 +365,8 @@ namespace Jube.Test.Service.Repository.CaseResearch
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
             await service.CreateAsync(Draft(seed));
-            var second = await service.CreateAsync(Draft(seed, new CaseResearchSourceDto { Url = "https://example.org/a" }));
+            var second =
+                await service.CreateAsync(Draft(seed, new CaseResearchSourceDto { Url = "https://example.org/a" }));
 
             await dbContext.InsertAsync(new Data.Poco.CaseResearchCitation
             {

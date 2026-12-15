@@ -26,13 +26,13 @@ namespace Jube.Data.Query.GetEntityRiskRatingDueCountsQuery
         public Task<List<EntityRiskDueCount>> ExecuteAsync(DateTime now, CancellationToken token = default)
         {
             const string sql = """
-                SELECT c."TenantRegistryId", COUNT(*)::int AS "Due" FROM "EntityRiskRating" c
-                WHERE c."ReviewByDate" IS NOT NULL AND c."ReviewByDate" <= @now
-                  AND NOT EXISTS (SELECT 1 FROM "EntityRiskRating" n
-                                  WHERE n."TenantRegistryId" = c."TenantRegistryId" AND n."KeyName" = c."KeyName"
-                                    AND n."KeyValue" = c."KeyValue" AND n."Version" > c."Version")
-                GROUP BY c."TenantRegistryId"
-                """;
+                               SELECT c."TenantRegistryId", COUNT(*)::int AS "Due" FROM "EntityRiskRating" c
+                               WHERE c."ReviewByDate" IS NOT NULL AND c."ReviewByDate" <= @now
+                                 AND NOT EXISTS (SELECT 1 FROM "EntityRiskRating" n
+                                                 WHERE n."TenantRegistryId" = c."TenantRegistryId" AND n."KeyName" = c."KeyName"
+                                                   AND n."KeyValue" = c."KeyValue" AND n."Version" > c."Version")
+                               GROUP BY c."TenantRegistryId"
+                               """;
 
             return dbContext.QueryToListAsync<EntityRiskDueCount>(sql, token, new DataParameter("now", now));
         }

@@ -29,7 +29,8 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
                 .WithMessage(_ =>
-                    string.Format(localiser[AskJoobyAnalyticsInstanceResources.DescriptionMaxLength], MaxDescriptionLength))
+                    string.Format(localiser[AskJoobyAnalyticsInstanceResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.MonitoringThreshold)

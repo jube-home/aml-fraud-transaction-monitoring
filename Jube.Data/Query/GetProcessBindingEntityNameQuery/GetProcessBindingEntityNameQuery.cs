@@ -28,56 +28,56 @@ namespace Jube.Data.Query.GetProcessBindingEntityNameQuery
             return kind switch
             {
                 ProcessBindingEntityKind.Form => (from f in dbContext.CaseWorkflowForm
-                            join w in dbContext.CaseWorkflow on f.CaseWorkflowId equals w.Id
-                            from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
-                                .DefaultIfEmpty()
-                            where f.Guid == guid && (f.Deleted == 0 || f.Deleted == null)
-                                                 && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                            orderby f.Id descending
-                            select (w.Name ?? "") + " / " + (f.Name ?? "")).FirstOrDefaultAsync(token),
+                    join w in dbContext.CaseWorkflow on f.CaseWorkflowId equals w.Id
+                    from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
+                        .DefaultIfEmpty()
+                    where f.Guid == guid && (f.Deleted == 0 || f.Deleted == null)
+                                         && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
+                    orderby f.Id descending
+                    select (w.Name ?? "") + " / " + (f.Name ?? "")).FirstOrDefaultAsync(token),
                 ProcessBindingEntityKind.Macro => (from f in dbContext.CaseWorkflowMacro
-                            join w in dbContext.CaseWorkflow on f.CaseWorkflowId equals w.Id
-                            from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
-                                .DefaultIfEmpty()
-                            where f.Guid == guid && (f.Deleted == 0 || f.Deleted == null)
-                                                 && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                            orderby f.Id descending
-                            select (w.Name ?? "") + " / " + (f.Name ?? "")).FirstOrDefaultAsync(token),
+                    join w in dbContext.CaseWorkflow on f.CaseWorkflowId equals w.Id
+                    from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
+                        .DefaultIfEmpty()
+                    where f.Guid == guid && (f.Deleted == 0 || f.Deleted == null)
+                                         && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
+                    orderby f.Id descending
+                    select (w.Name ?? "") + " / " + (f.Name ?? "")).FirstOrDefaultAsync(token),
                 ProcessBindingEntityKind.Model => (from m in dbContext.EntityAnalysisModel
-                            where m.Guid == guid && (m.Deleted == 0 || m.Deleted == null)
-                                                 && m.TenantRegistryId == tenantRegistryId
-                            orderby m.Id descending
-                            select m.Name ?? "").FirstOrDefaultAsync(token),
+                    where m.Guid == guid && (m.Deleted == 0 || m.Deleted == null)
+                                         && m.TenantRegistryId == tenantRegistryId
+                    orderby m.Id descending
+                    select m.Name ?? "").FirstOrDefaultAsync(token),
                 ProcessBindingEntityKind.ReleaseHook => (from h in dbContext.EntityAnalysisModelReleaseHook
-                            join m in dbContext.EntityAnalysisModel on h.EntityAnalysisModelId equals m.Id
-                            where h.Guid == guid && (h.Deleted == 0 || h.Deleted == null)
-                                                 && (m.Deleted == 0 || m.Deleted == null)
-                                                 && m.TenantRegistryId == tenantRegistryId
-                            orderby h.Id descending
-                            select (m.Name ?? "") + " / " + (h.Name ?? "")).FirstOrDefaultAsync(token),
+                    join m in dbContext.EntityAnalysisModel on h.EntityAnalysisModelId equals m.Id
+                    where h.Guid == guid && (h.Deleted == 0 || h.Deleted == null)
+                                         && (m.Deleted == 0 || m.Deleted == null)
+                                         && m.TenantRegistryId == tenantRegistryId
+                    orderby h.Id descending
+                    select (m.Name ?? "") + " / " + (h.Name ?? "")).FirstOrDefaultAsync(token),
                 ProcessBindingEntityKind.Action => (from f in dbContext.CaseWorkflowAction
-                            join w in dbContext.CaseWorkflow on f.CaseWorkflowId equals w.Id
-                            from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
-                                .DefaultIfEmpty()
-                            where f.Guid == guid && (f.Deleted == 0 || f.Deleted == null)
-                                                 && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                            orderby f.Id descending
-                            select (w.Name ?? "") + " / " + (f.Name ?? "")).FirstOrDefaultAsync(token),
+                    join w in dbContext.CaseWorkflow on f.CaseWorkflowId equals w.Id
+                    from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
+                        .DefaultIfEmpty()
+                    where f.Guid == guid && (f.Deleted == 0 || f.Deleted == null)
+                                         && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
+                    orderby f.Id descending
+                    select (w.Name ?? "") + " / " + (f.Name ?? "")).FirstOrDefaultAsync(token),
                 ProcessBindingEntityKind.Workflow => (from w in dbContext.CaseWorkflow
-                            from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
-                                .DefaultIfEmpty()
-                            where w.Guid == guid && (w.Deleted == 0 || w.Deleted == null)
-                                                 && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                            orderby w.Id descending
-                            select w.Name ?? "").FirstOrDefaultAsync(token),
+                    from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
+                        .DefaultIfEmpty()
+                    where w.Guid == guid && (w.Deleted == 0 || w.Deleted == null)
+                                         && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
+                    orderby w.Id descending
+                    select w.Name ?? "").FirstOrDefaultAsync(token),
                 _ => (from f in dbContext.CaseWorkflowStatus
-                            join w in dbContext.CaseWorkflow on f.CaseWorkflowId equals w.Id
-                            from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
-                                .DefaultIfEmpty()
-                            where f.Guid == guid && (f.Deleted == 0 || f.Deleted == null)
-                                                 && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                            orderby f.Id descending
-                            select (w.Name ?? "") + " / " + (f.Name ?? "")).FirstOrDefaultAsync(token)
+                    join w in dbContext.CaseWorkflow on f.CaseWorkflowId equals w.Id
+                    from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
+                        .DefaultIfEmpty()
+                    where f.Guid == guid && (f.Deleted == 0 || f.Deleted == null)
+                                         && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
+                    orderby f.Id descending
+                    select (w.Name ?? "") + " / " + (f.Name ?? "")).FirstOrDefaultAsync(token)
             };
         }
     }

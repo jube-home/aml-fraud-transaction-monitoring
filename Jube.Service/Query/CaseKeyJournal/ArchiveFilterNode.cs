@@ -17,7 +17,12 @@ using Newtonsoft.Json.Linq;
 
 namespace Jube.Service.Query.CaseKeyJournal
 {
-    internal sealed record ArchiveFilterNode(string? Condition, List<ArchiveFilterNode> Children, string? Id, string? Operator, ArchiveFilterLeaf? Leaf)
+    internal sealed record ArchiveFilterNode(
+        string? Condition,
+        List<ArchiveFilterNode> Children,
+        string? Id,
+        string? Operator,
+        ArchiveFilterLeaf? Leaf)
     {
         public JToken ToToken()
         {
@@ -47,7 +52,9 @@ namespace Jube.Service.Query.CaseKeyJournal
             {
                 var parts = Children.Select(child => child.Sql(tokens)).ToList();
 
-                return parts.Count == 0 ? "1 = 1" : "(" + string.Join(Condition == "OR" ? " or " : " and ", parts) + ")";
+                return parts.Count == 0
+                    ? "1 = 1"
+                    : "(" + string.Join(Condition == "OR" ? " or " : " and ", parts) + ")";
             }
 
             tokens.Add(Leaf.Value);

@@ -242,7 +242,8 @@ namespace Jube.Test.Service.Query.CaseSimilarity
             await ((Func<Task>)(() => without.GetAsync(target))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => otherTenant.GetAsync(target))).Should().ThrowAsync<NotFoundException>();
             await ((Func<Task>)(() => mine.GetAsync(int.MaxValue))).Should().ThrowAsync<NotFoundException>();
-            await ((Func<Task>)(() => unauthenticated.WaitAsync(CancellationToken.None))).Should().ThrowAsync<NotAuthenticatedException>();
+            await ((Func<Task>)(() => unauthenticated.WaitAsync(CancellationToken.None))).Should()
+                .ThrowAsync<NotAuthenticatedException>();
         }
 
         [Fact]
@@ -253,7 +254,8 @@ namespace Jube.Test.Service.Query.CaseSimilarity
             using var cancellation = new CancellationTokenSource();
             await cancellation.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(int.MaxValue, cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                service.GetAsync(int.MaxValue, cancellation.Token));
         }
     }
 }

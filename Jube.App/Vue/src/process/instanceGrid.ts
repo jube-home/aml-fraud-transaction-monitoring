@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { Translate } from '../cases/duration'
-import type { GridBadge, GridColumn } from '../components/dataGridTypes'
-import { formatWhen } from './instanceApi'
-import { searchRowState, searchRowStateNames, type SearchRow } from './searchApi'
-import { duration } from './statusApi'
+import type {Translate} from '../cases/duration'
+import type {GridBadge, GridColumn} from '../components/dataGridTypes'
+import {formatWhen} from './instanceApi'
+import {searchRowState, searchRowStateNames, type SearchRow} from './searchApi'
+import {duration} from './statusApi'
 
 export interface InstanceGridContext {
   t: Translate
@@ -40,9 +40,9 @@ export interface InstanceGridCells {
 
 export function instanceAge(row: SearchRow, t: Translate): string {
   const end = row.endedDate === null ? Date.now() : new Date(row.endedDate).getTime()
-  const { unit, value } = duration(Math.max((end - new Date(row.createdDate).getTime()) / 1000, 0))
+  const {unit, value} = duration(Math.max((end - new Date(row.createdDate).getTime()) / 1000, 0))
 
-  return t(`processStatus.durations.${unit}`, { n: value })
+  return t(`processStatus.durations.${unit}`, {n: value})
 }
 
 export function instanceWaiting(row: SearchRow, t: Translate): string {
@@ -72,9 +72,9 @@ export function instanceRow(row: SearchRow, context: InstanceGridContext): Insta
 export function instanceStateBadge(value: unknown, t: Translate): GridBadge {
   const label = t(`processSearch.rowStates.${searchRowStateNames[Number(value)]}`)
 
-  if (value === searchRowState.running) return { label, tone: 'info' }
+  if (value === searchRowState.running) return {label, tone: 'info'}
 
-  return { label, tone: value === searchRowState.completed ? 'success' : 'warning' }
+  return {label, tone: value === searchRowState.completed ? 'success' : 'warning'}
 }
 
 export function attentionCell(row: InstanceGridRow, t: Translate): HTMLElement {
@@ -102,54 +102,54 @@ export function instanceColumns(
   context: InstanceGridContext,
   cells: InstanceGridCells = {},
 ): GridColumn[] {
-  const { t } = context
-  const { process, about } = cells
+  const {t} = context
+  const {process, about} = cells
 
   return [
     ...(process
       ? [
-          {
-            field: 'process',
-            title: t('processSearch.col.process'),
-            minWidth: 180,
-            draw: (row: object) => process(row as InstanceGridRow),
-          },
-        ]
+        {
+          field: 'process',
+          title: t('processSearch.col.process'),
+          minWidth: 180,
+          draw: (row: object) => process(row as InstanceGridRow),
+        },
+      ]
       : []),
     about
       ? {
-          field: 'about',
-          title: t('processSearch.col.case'),
-          minWidth: 180,
-          mono: true,
-          draw: (row: object) => about(row as InstanceGridRow),
-        }
-      : { field: 'about', title: t('processSearch.col.case'), minWidth: 180, mono: true },
+        field: 'about',
+        title: t('processSearch.col.case'),
+        minWidth: 180,
+        mono: true,
+        draw: (row: object) => about(row as InstanceGridRow),
+      }
+      : {field: 'about', title: t('processSearch.col.case'), minWidth: 180, mono: true},
     {
       field: 'stateId',
       title: t('processSearch.col.state'),
       width: 130,
       badge: (value) => instanceStateBadge(value, t),
     },
-    { field: 'step', title: t('processSearch.col.step'), minWidth: 200 },
-    { field: 'waiting', title: t('processSearch.col.waiting'), width: 220 },
-    { field: 'age', title: t('processSearch.col.age'), width: 110, mono: true },
-    { field: 'due', title: t('processSearch.col.due'), width: 190, mono: true },
+    {field: 'step', title: t('processSearch.col.step'), minWidth: 200},
+    {field: 'waiting', title: t('processSearch.col.waiting'), width: 220},
+    {field: 'age', title: t('processSearch.col.age'), width: 110, mono: true},
+    {field: 'due', title: t('processSearch.col.due'), width: 190, mono: true},
     {
       field: 'attention',
       title: t('processSearch.col.overdue'),
       width: 170,
       draw: (row) => attentionCell(row as InstanceGridRow, t),
     },
-    { field: 'startedUser', title: t('processSearch.col.startedBy'), width: 150 },
-    { field: 'result', title: t('processSearch.col.outcome'), width: 200 },
+    {field: 'startedUser', title: t('processSearch.col.startedBy'), width: 150},
+    {field: 'result', title: t('processSearch.col.outcome'), width: 200},
     {
       field: '',
       title: t('process.actions'),
       hiddenTitle: t('process.actions'),
       width: 110,
       pinned: true,
-      actions: () => [{ id: 'open', label: t('processSearch.open') }],
+      actions: () => [{id: 'open', label: t('processSearch.open')}],
     },
   ]
 }

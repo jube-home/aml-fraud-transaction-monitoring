@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import { ApiError } from '../../api/useApi'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {defineComponent, h} from 'vue'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import {ApiError} from '../../api/useApi'
 import GraphExplorer from '../GraphExplorer.vue'
 
 const graphApi = vi.hoisted(() => ({
@@ -34,19 +34,19 @@ const graphApi = vi.hoisted(() => ({
 
 const me = vi.hoisted(() => vi.fn<() => unknown>())
 
-vi.mock('../api', () => ({ graphApi }))
+vi.mock('../api', () => ({graphApi}))
 
 vi.mock('vue-router', () => ({
   RouterLink: defineComponent({
-    props: { to: { type: [Object, String], default: '' } },
+    props: {to: {type: [Object, String], default: ''}},
     setup:
-      (props, { slots }) =>
-      () =>
-        h('a', { 'data-to': JSON.stringify(props.to) }, slots.default?.()),
+      (props, {slots}) =>
+        () =>
+          h('a', {'data-to': JSON.stringify(props.to)}, slots.default?.()),
   }),
-  useRoute: () => ({ query: {} }),
+  useRoute: () => ({query: {}}),
   useRouter: () => ({
-    resolve: () => ({ href: '/graph' }),
+    resolve: () => ({href: '/graph'}),
     push: vi.fn<() => void>(),
     replace: vi.fn<() => void>(),
   }),
@@ -54,15 +54,15 @@ vi.mock('vue-router', () => ({
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: { queryKey: ['me-graph-explorer-test'], queryFn: () => me() },
+  meQueryOptions: {queryKey: ['me-graph-explorer-test'], queryFn: () => me()},
 }))
 
 let harness: Harness | undefined
 
 beforeEach(() => {
   Object.values(graphApi).forEach((mock) => mock.mockReset().mockResolvedValue({}))
-  graphApi.registry.mockResolvedValue({ defaultWindowDays: 30, renderCap: 500, defaultLayoutId: 1 })
-  me.mockResolvedValue({ userName: 'x', permissions: [50], landlord: false })
+  graphApi.registry.mockResolvedValue({defaultWindowDays: 30, renderCap: 500, defaultLayoutId: 1})
+  me.mockResolvedValue({userName: 'x', permissions: [50], landlord: false})
 })
 
 afterEach(() => {
@@ -85,7 +85,7 @@ describe('GraphExplorer', () => {
     graphApi.render.mockRejectedValue(
       new ApiError(400, {
         isValid: false,
-        errors: [{ propertyName: 'Query', errorMessage: message, errorCode: 'RenderTooLarge' }],
+        errors: [{propertyName: 'Query', errorMessage: message, errorCode: 'RenderTooLarge'}],
       }),
     )
     harness = await mountExplorer()
@@ -108,7 +108,7 @@ describe('GraphExplorer', () => {
   })
 
   it('offers a retry that asks the server again', async () => {
-    graphApi.render.mockRejectedValue(new ApiError(400, { errors: [] }))
+    graphApi.render.mockRejectedValue(new ApiError(400, {errors: []}))
     harness = await mountExplorer()
 
     const before = graphApi.render.mock.calls.length

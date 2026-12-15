@@ -20,11 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("An IP address field of a model that is looked up for IP intelligence (svirfd.com) at invocation: geolocation with its evidence and confidence, ASN and routing with RPKI, VPN, Tor and relay lists, cloud and connection type. The whole record is read as a typed object under Svirfd.{Name}.{Member} in every rule type, returned in the response when ResponsePayload is 1 and archived for the case journal when ReportTable is 1. The HTTP Adaptation twin for IP intelligence.")]
+    [TableComment(
+        "An IP address field of a model that is looked up for IP intelligence (svirfd.com) at invocation: geolocation with its evidence and confidence, ASN and routing with RPKI, VPN, Tor and relay lists, cloud and connection type. The whole record is read as a typed object under Svirfd.{Name}.{Member} in every rule type, returned in the response when ResponsePayload is 1 and archived for the case journal when ReportTable is 1. The HTTP Adaptation twin for IP intelligence.")]
     [PrimaryKeyConstraint("EntityAnalysisModelSvirfd_pkey")]
-    [ForeignKeyConstraint("EntityAnalysisModelSvirfd_EntityAnalysisModelId_fkey", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("EntityAnalysisModelSvirfd_EntityAnalysisModelId_fkey", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
     [TableIndex("IX_EntityAnalysisModelSvirfd_Model", ["EntityAnalysisModelId", "Deleted"])]
-    [TableIndex("IX_EntityAnalysisModelSvirfd_Name", ["EntityAnalysisModelId", "(lower(\"Name\"))"], Unique = true, Predicate = "COALESCE(\"Deleted\", 0) = 0")]
+    [TableIndex("IX_EntityAnalysisModelSvirfd_Name", ["EntityAnalysisModelId", "(lower(\"Name\"))"], Unique = true,
+        Predicate = "COALESCE(\"Deleted\", 0) = 0")]
     public class EntityAnalysisModelSvirfd
     {
         [Column(Order = 1)]
@@ -46,7 +49,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("text")]
         [NotNull]
-        [ColumnComment("The entry name used in rules as Svirfd.{Name}.{Member}; unique within the model, identifier-safe.")]
+        [ColumnComment(
+            "The entry name used in rules as Svirfd.{Name}.{Member}; unique within the model, identifier-safe.")]
         [Key(2)]
         public string Name { get; set; }
 
@@ -69,7 +73,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("1")]
-        [ColumnComment("When 1 the record is written into the archive JSON under svirfd, which reporting, training and the case journal drift comparison read.")]
+        [ColumnComment(
+            "When 1 the record is written into the archive JSON under svirfd, which reporting, training and the case journal drift comparison read.")]
         [Key(5)]
         public byte? ReportTable { get; set; }
 
@@ -145,7 +150,8 @@ namespace Jube.Data.Poco
         [Column(Order = 18)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(17)]
         public int? ImportId { get; set; }
 
@@ -153,7 +159,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("1")]
-        [ColumnComment("When 1 the plain-English narrative is rendered onto the record at invocation, so it is returned in the response and archived with it.")]
+        [ColumnComment(
+            "When 1 the plain-English narrative is rendered onto the record at invocation, so it is returned in the response and archived with it.")]
         [Key(18)]
         public byte? Narrative { get; set; }
 
@@ -164,7 +171,8 @@ namespace Jube.Data.Poco
         [Column(Order = 20)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Svirfd is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Svirfd is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(19)]
         public string Description { get; set; }
     }

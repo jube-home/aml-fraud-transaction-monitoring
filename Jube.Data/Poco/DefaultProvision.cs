@@ -20,11 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The latch that proves a tenant has been given the default content of one area: one live row per tenant and area, written in the same transaction as the copy of the templates, so a tenant is provisioned at most once and the provisioning button becomes a reset afterwards. Also the record of who provisioned, when, and how many times the defaults have been reset. Tenant owned; the templates themselves are global and hold no tenant. Nothing is ever removed physically.")]
+    [TableComment(
+        "The latch that proves a tenant has been given the default content of one area: one live row per tenant and area, written in the same transaction as the copy of the templates, so a tenant is provisioned at most once and the provisioning button becomes a reset afterwards. Also the record of who provisioned, when, and how many times the defaults have been reset. Tenant owned; the templates themselves are global and hold no tenant. Nothing is ever removed physically.")]
     [PrimaryKeyConstraint("PK_DefaultProvision")]
-    [ForeignKeyConstraint("FK_DefaultProvision_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_DefaultProvision_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
     [TableIndex("UX_DefaultProvision_Guid", ["Guid"], Unique = true)]
-    [TableIndex("UX_DefaultProvision_Tenant_Area", ["TenantRegistryId", "DefaultAreaId"], Unique = true, Predicate = "\"Deleted\" = 0")]
+    [TableIndex("UX_DefaultProvision_Tenant_Area", ["TenantRegistryId", "DefaultAreaId"], Unique = true,
+        Predicate = "\"Deleted\" = 0")]
     public class DefaultProvision
     {
         [Column(Order = 1)]
@@ -46,14 +49,16 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("The tenant that was provisioned. Always the tenant of the session that pressed the button, never a value the client supplied.")]
+        [ColumnComment(
+            "The tenant that was provisioned. Always the tenant of the session that pressed the button, never a value the client supplied.")]
         [Key(2)]
         public int TenantRegistryId { get; set; }
 
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (DefaultArea): 1 Visualisation, 2 Process, 3 Role, 4 WorkingCalendar. The family of default content the tenant was given.")]
+        [ColumnComment(
+            "Enumeration (DefaultArea): 1 Visualisation, 2 Process, 3 Role, 4 WorkingCalendar. The family of default content the tenant was given.")]
         [Key(3)]
         public short DefaultAreaId { get; set; }
 
@@ -89,7 +94,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("How many times the defaults of the area have been reset: 0 when only provisioned. Part of the Guid of every copied row, so a reset never reuses the Guid of a row it replaced.")]
+        [ColumnComment(
+            "How many times the defaults of the area have been reset: 0 when only provisioned. Part of the Guid of every copied row, so a reset never reuses the Guid of a row it replaced.")]
         [Key(8)]
         public int Generation { get; set; }
 
@@ -119,7 +125,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant.")]
         [Key(12)]
         public byte Deleted { get; set; }
 

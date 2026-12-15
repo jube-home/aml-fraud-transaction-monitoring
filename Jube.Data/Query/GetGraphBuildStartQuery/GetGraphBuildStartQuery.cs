@@ -24,13 +24,13 @@ namespace Jube.Data.Query.GetGraphBuildStartQuery
     public class GetGraphBuildStartQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT MIN(k."Id") AS "FirstArchiveKeyId"
-            FROM "ArchiveKey" k
-            WHERE k."Deleted" = 0 AND EXISTS (
-                SELECT 1 FROM "Archive" a
-                WHERE a."EntityAnalysisModelInstanceEntryGuid" = k."EntityAnalysisModelInstanceEntryGuid"
-                AND a."CreatedDate" >= @since)
-            """;
+                                   SELECT MIN(k."Id") AS "FirstArchiveKeyId"
+                                   FROM "ArchiveKey" k
+                                   WHERE k."Deleted" = 0 AND EXISTS (
+                                       SELECT 1 FROM "Archive" a
+                                       WHERE a."EntityAnalysisModelInstanceEntryGuid" = k."EntityAnalysisModelInstanceEntryGuid"
+                                       AND a."CreatedDate" >= @since)
+                                   """;
 
         public async Task<long> ExecuteAsync(DateTime since, CancellationToken token = default)
         {

@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { X } from 'lucide-vue-next'
-import { useDirtyGuard } from '../../composables/useDirtyGuard'
-import { useDiscardAsk } from '../../composables/useDiscardAsk'
-import { useToasts } from '../../stores/toasts'
-import { parsePermissionIds, processApi, processKey, type ProcessVersion } from '../processApi'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQueryClient} from '@tanstack/vue-query'
+import {X} from 'lucide-vue-next'
+import {useDirtyGuard} from '../../composables/useDirtyGuard'
+import {useDiscardAsk} from '../../composables/useDiscardAsk'
+import {useToasts} from '../../stores/toasts'
+import {parsePermissionIds, processApi, processKey, type ProcessVersion} from '../processApi'
 
 const props = defineProps<{ version: ProcessVersion }>()
 
 const emit = defineEmits<{ done: []; cancel: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -56,7 +56,7 @@ const submit = useMutation({
     }),
   onSuccess: () => {
     toasts.success(t('process.done.submit'))
-    void client.invalidateQueries({ queryKey: processKey })
+    void client.invalidateQueries({queryKey: processKey})
     runAs.value = ''
     permissionsText.value = ''
     emit('done')
@@ -71,7 +71,7 @@ const submit = useMutation({
     data-testid="process-submit-form"
   >
     <legend class="fieldset-legend">
-      {{ t('process.submitTitle', { version: version.versionNumber }) }}
+      {{ t('process.submitTitle', {version: version.versionNumber}) }}
     </legend>
     <label v-if="version.kind === 1" class="flex flex-col gap-1">
       <span class="label text-xs">{{ t('process.runAs') }}</span>
@@ -101,7 +101,7 @@ const submit = useMutation({
         data-testid="process-submit-cancel"
         @click="cancel"
       >
-        <X class="size-4" aria-hidden="true" />
+        <X class="size-4" aria-hidden="true"/>
         {{ t('process.cancel') }}
       </button>
       <button

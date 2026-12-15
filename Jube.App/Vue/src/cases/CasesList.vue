@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import { useDiscardAsk } from '../composables/useDiscardAsk'
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { Plus } from 'lucide-vue-next'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { hasPermission, meQueryOptions } from '../auth/me'
-import { mapApi, mapKey, mapPermission, type CaseState } from '../process/mapApi'
+import {useDiscardAsk} from '../composables/useDiscardAsk'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {Plus} from 'lucide-vue-next'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {hasPermission, meQueryOptions} from '../auth/me'
+import {mapApi, mapKey, mapPermission, type CaseState} from '../process/mapApi'
 import LoadMoreButton from '../components/LoadMoreButton.vue'
 import DataGrid from '../components/DataGrid.vue'
 import GridExportButtons from '../components/GridExportButtons.vue'
 import PanelCard from '../components/PanelCard.vue'
 import CasePeek from './CasePeek.vue'
-import type { GridActionEvent, GridColumn, GridExpandEvent } from '../components/dataGridTypes'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { useFormat } from '../composables/useFormat'
-import { useToasts } from '../stores/toasts'
-import { useEscapeLayer, useHotkey } from '../hotkeys/useHotkey'
-import { usePagerLabels } from '../composables/usePagerLabels'
+import type {GridActionEvent, GridColumn, GridExpandEvent} from '../components/dataGridTypes'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {useFormat} from '../composables/useFormat'
+import {useToasts} from '../stores/toasts'
+import {useEscapeLayer, useHotkey} from '../hotkeys/useHotkey'
+import {usePagerLabels} from '../composables/usePagerLabels'
 import {
   caseCell,
   dueCell,
@@ -39,17 +39,17 @@ import {
   whyCell,
   type CellContext,
 } from './cells'
-import { asFilterSort, sortKeys } from './labels'
-import { buildFilterColumns } from './filterColumns'
+import {asFilterSort, sortKeys} from './labels'
+import {buildFilterColumns} from './filterColumns'
 import CaseCreatePanel from './CaseCreatePanel.vue'
 import BulkCloseDialog from './BulkCloseDialog.vue'
 import BulkReassignDialog from './BulkReassignDialog.vue'
-import { bulkApi, bulkReassignPermission, skipSummary, type BulkResult } from './bulkApi'
-import { useCaseSelection } from './caseSelection'
-import { onInteractive, stepCursor } from './rowCursor'
-import { defaultSort } from './pageState'
-import type { CasePage, CaseRow } from './types'
-import { queryKeys } from '../api/queryKeys'
+import {bulkApi, bulkReassignPermission, skipSummary, type BulkResult} from './bulkApi'
+import {useCaseSelection} from './caseSelection'
+import {onInteractive, stepCursor} from './rowCursor'
+import {defaultSort} from './pageState'
+import type {CasePage, CaseRow} from './types'
+import {queryKeys} from '../api/queryKeys'
 
 const props = defineProps<{
   workflow: string
@@ -72,8 +72,8 @@ const emit = defineEmits<{
   more: []
 }>()
 
-const { t } = useI18n()
-const { dateTime, number, percent } = useFormat()
+const {t} = useI18n()
+const {dateTime, number, percent} = useFormat()
 const pagerLabels = usePagerLabels()
 const toasts = useToasts()
 const client = useQueryClient()
@@ -94,6 +94,7 @@ async function toggleCreate(): Promise<void> {
   createDirty.value = false
   creating.value = !creating.value
 }
+
 const panel = ref<'close' | 'reassign' | null>(null)
 const me = useQuery(meQueryOptions)
 const processFilter = ref<'all' | 'waitingOnMe' | 'waitingOnOthers' | 'running'>('all')
@@ -143,6 +144,7 @@ function processCell(row: CaseRow, known: ReadonlyMap<number, CaseState>): HTMLE
 
   return chip
 }
+
 const canReassign = computed(() => hasPermission(me.data.value, bulkReassignPermission))
 
 watch(
@@ -180,10 +182,10 @@ function clearSelection(): void {
 function report(result: BulkResult): void {
   panel.value = null
   clearSelection()
-  void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+  void client.invalidateQueries({queryKey: queryKeys.service('Case')})
 
   if (result.skipped === 0) {
-    toasts.success(t('cases.bulk.done', { done: number(result.done) }))
+    toasts.success(t('cases.bulk.done', {done: number(result.done)}))
 
     return
   }
@@ -281,22 +283,22 @@ const columns = computed<GridColumn[]>(() => {
     },
     ...(showsProcess.value
       ? [
-          {
-            field: 'process',
-            title: t('cases.column.process'),
-            width: 140,
-            draw: (row: unknown) => processCell(row as CaseRow, chips),
-          },
-        ]
+        {
+          field: 'process',
+          title: t('cases.column.process'),
+          width: 140,
+          draw: (row: unknown) => processCell(row as CaseRow, chips),
+        },
+      ]
       : []),
-    ...buildFilterColumns(props.page.columns, { t, number, dateTime }),
+    ...buildFilterColumns(props.page.columns, {t, number, dateTime}),
     {
       field: 'actions',
       title: t('cases.column.actions'),
       hiddenTitle: t('cases.column.actions'),
       width: 130,
       pinned: true,
-      actions: () => [{ id: 'open', label: t('cases.action.open') }],
+      actions: () => [{id: 'open', label: t('cases.action.open')}],
     },
   ]
 })
@@ -304,7 +306,7 @@ const columns = computed<GridColumn[]>(() => {
 const sorts = computed(() =>
   Object.entries(sortKeys)
     .filter(([value]) => Number(value) !== asFilterSort || props.page.filterSorted)
-    .map(([value, key]) => ({ value: Number(value), label: t(key) })),
+    .map(([value, key]) => ({value: Number(value), label: t(key)})),
 )
 
 const shownSort = computed(() =>
@@ -468,7 +470,7 @@ function pick(event: Event): void {
             data-testid="cases-create"
             @click="toggleCreate"
           >
-            <Plus class="size-4" aria-hidden="true" />
+            <Plus class="size-4" aria-hidden="true"/>
             {{ t('cases.create.button') }}
           </button>
         </div>
@@ -487,8 +489,8 @@ function pick(event: Event): void {
         <p class="font-mono text-xs tabular-nums text-base-content/70" data-testid="cases-total">
           {{
             page.total > page.rows.length
-              ? t('cases.list.firstOf', { n: number(page.rows.length), total: number(page.total) })
-              : t('cases.list.all', { total: number(page.total) })
+              ? t('cases.list.firstOf', {n: number(page.rows.length), total: number(page.total)})
+              : t('cases.list.all', {total: number(page.total)})
           }}
         </p>
         <div class="flex flex-wrap items-center gap-3">
@@ -528,8 +530,8 @@ function pick(event: Event): void {
         data-testid="cases-bulk-bar"
       >
         <span class="font-mono text-xs tabular-nums" data-testid="cases-bulk-count">{{
-          t('cases.bulk.selected', { count: number(selection.count.value) })
-        }}</span>
+            t('cases.bulk.selected', {count: number(selection.count.value)})
+          }}</span>
         <button
           type="button"
           class="btn btn-sm"
@@ -572,7 +574,7 @@ function pick(event: Event): void {
         @action="act"
       >
         <template #summary="{ id }">
-          <CasePeek :case-id="Number(id)" @open="(caseId) => emit('open', caseId)" />
+          <CasePeek :case-id="Number(id)" @open="(caseId) => emit('open', caseId)"/>
         </template>
       </DataGrid>
 

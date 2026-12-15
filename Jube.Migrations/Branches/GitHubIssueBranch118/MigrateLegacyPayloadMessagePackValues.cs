@@ -195,7 +195,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
 
                             if (batch.Count >= batchSize)
                             {
-                                cacheService.ResilientRespResilientRespDatabase.HashSet(key, [..batch]);
+                                cacheService.ResilientRespResilientRespDatabase.HashSet(key, [.. batch]);
                                 batch.Clear();
                             }
                         }
@@ -207,7 +207,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
 
                     if (batch.Count > 0)
                     {
-                        cacheService.ResilientRespResilientRespDatabase.HashSet(key, [..batch]);
+                        cacheService.ResilientRespResilientRespDatabase.HashSet(key, [.. batch]);
                     }
                 }
                 catch (Exception ex)

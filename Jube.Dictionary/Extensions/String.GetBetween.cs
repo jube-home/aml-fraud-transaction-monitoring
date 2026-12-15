@@ -7,8 +7,10 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Gets the substring between two specified values.")]
         public static string GetBetween(this string @this,
-            [Description("The string before to search.")] string before,
-            [Description("The string after to search.")] string after)
+            [Description("The string before to search.")]
+            string before,
+            [Description("The string after to search.")]
+            string after)
         {
             var beforeStartIndex = @this.IndexOf(before, StringComparison.Ordinal);
 

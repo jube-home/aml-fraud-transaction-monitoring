@@ -45,7 +45,7 @@ namespace Jube.CLI.RespMigration.Models
             {
                 lock (gate)
                 {
-                    return [..listed];
+                    return [.. listed];
                 }
             }
         }

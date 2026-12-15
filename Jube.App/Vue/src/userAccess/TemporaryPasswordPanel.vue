@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation } from '@tanstack/vue-query'
-import { Check, Copy, KeySquare } from 'lucide-vue-next'
+import {nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation} from '@tanstack/vue-query'
+import {Check, Copy, KeySquare} from 'lucide-vue-next'
 import PanelCard from '../components/PanelCard.vue'
-import { useFormat } from '../composables/useFormat'
-import { useEscapeLayer } from '../hotkeys/useHotkey'
-import { useToasts } from '../stores/toasts'
-import { userAccessApi } from './api'
-import { passwordRequest, type TemporaryPassword } from './model'
+import {useFormat} from '../composables/useFormat'
+import {useEscapeLayer} from '../hotkeys/useHotkey'
+import {useToasts} from '../stores/toasts'
+import {userAccessApi} from './api'
+import {passwordRequest, type TemporaryPassword} from './model'
 
 const props = defineProps<{
   returnTo: string
@@ -32,8 +32,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: []; issued: [] }>()
 
-const { t } = useI18n()
-const { dateTime } = useFormat()
+const {t} = useI18n()
+const {dateTime} = useFormat()
 const toasts = useToasts()
 
 const passwordInput = useTemplateRef<HTMLInputElement>('passwordInput')
@@ -115,10 +115,10 @@ function selectPassword(event: FocusEvent): void {
     data-testid="temporary-password-panel"
   >
     <template #icon>
-      <KeySquare class="size-4" />
+      <KeySquare class="size-4"/>
     </template>
     <div v-if="issued" key="reveal" class="flex flex-col gap-4">
-      <p class="text-sm">{{ t('security.access.revealBody', { name: userName }) }}</p>
+      <p class="text-sm">{{ t('security.access.revealBody', {name: userName}) }}</p>
       <div class="flex flex-col gap-1">
         <label class="label text-sm" for="temporary-password-value">
           {{ t('security.access.passwordLabel') }}
@@ -135,7 +135,7 @@ function selectPassword(event: FocusEvent): void {
           @focus="selectPassword"
         />
         <p v-if="issued.passwordExpiryDate" key="expires" class="text-xs text-secondary">
-          {{ t('security.access.expires', { when: dateTime(issued.passwordExpiryDate) }) }}
+          {{ t('security.access.expires', {when: dateTime(issued.passwordExpiryDate)}) }}
         </p>
       </div>
       <div class="flex flex-wrap justify-end gap-2">
@@ -145,8 +145,8 @@ function selectPassword(event: FocusEvent): void {
           data-testid="temporary-password-copy"
           @click="copyPassword"
         >
-          <Check v-if="copied" key="copied" aria-hidden="true" class="size-4" />
-          <Copy v-else key="copy" aria-hidden="true" class="size-4" />
+          <Check v-if="copied" key="copied" aria-hidden="true" class="size-4"/>
+          <Copy v-else key="copy" aria-hidden="true" class="size-4"/>
           {{ copied ? t('security.access.copied') : t('security.access.copy') }}
         </button>
         <button

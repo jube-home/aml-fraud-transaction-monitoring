@@ -20,10 +20,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Postgres backed store for abstraction values keyed by search key and value, used where Redis is not the cache. Equivalent to the Redis abstraction cache rather than an addition to it.")]
+    [TableComment(
+        "Postgres backed store for abstraction values keyed by search key and value, used where Redis is not the cache. Equivalent to the Redis abstraction cache rather than an addition to it.")]
     [PrimaryKeyConstraint("PK_CacheAbstraction")]
     [TableIndex("IX_CacheAbstraction_EntityAnalysisModelId_CreatedDate", ["EntityAnalysisModelId", "CreatedDate"])]
-    [TableIndex("IX_CacheAbstraction_EntityAnalysisModelId_SearchKey_SearchValue", ["EntityAnalysisModelId", "SearchKey", "SearchValue", "Name"], Include = ["Value", "Id"])]
+    [TableIndex("IX_CacheAbstraction_EntityAnalysisModelId_SearchKey_SearchValue",
+        ["EntityAnalysisModelId", "SearchKey", "SearchValue", "Name"], Include = ["Value", "Id"])]
     public class CacheAbstraction
     {
         [Column(Order = 1)]
@@ -44,7 +46,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Whether this field is a search key, meaning values are indexed and cached for lookup by that key. Nullable smallint, not a boolean: 1 is a search key, 0 or NULL is not.")]
+        [ColumnComment(
+            "Whether this field is a search key, meaning values are indexed and cached for lookup by that key. Nullable smallint, not a boolean: 1 is a search key, 0 or NULL is not.")]
         [Key(2)]
         public string SearchKey { get; set; }
 

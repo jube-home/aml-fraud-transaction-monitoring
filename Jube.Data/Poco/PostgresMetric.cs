@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A sample of the Postgres instance as a whole: connections, transaction and row throughput, cache hit ratio, deadlocks, temporary file use, replication lag and database size. This is the starting point for a database health question.")]
+    [TableComment(
+        "A sample of the Postgres instance as a whole: connections, transaction and row throughput, cache hit ratio, deadlocks, temporary file use, replication lag and database size. This is the starting point for a database health question.")]
     [PrimaryKeyConstraint("PK_PostgresMetric")]
     [TableIndex("IX_PostgresMetric_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_PostgresMetric_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"], Method = "gin")]

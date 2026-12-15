@@ -22,9 +22,12 @@ namespace Jube.Data.Poco
     [MessagePackObject]
     [TableComment("How sensitive one candidate topology is to one of its variables.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstanceTrialInstanceSensitivity")]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceTrialInstanceSensitivity_ExhaustiveS", ["ExhaustiveSearchInstanceTrialInstanceId"], "ExhaustiveSearchInstanceTrialInstance", ["Id"])]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceTrialInstanceSensitivity_ImportId_Im", ["ImportId"], "Import", ["Id"])]
-    [TableIndex("IX_ExhaustiveSearchInstanceTrialInstanceSensitivity_ExhaustiveS", ["ExhaustiveSearchInstanceTrialInstanceId"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceTrialInstanceSensitivity_ExhaustiveS",
+        ["ExhaustiveSearchInstanceTrialInstanceId"], "ExhaustiveSearchInstanceTrialInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceTrialInstanceSensitivity_ImportId_Im", ["ImportId"], "Import",
+        ["Id"])]
+    [TableIndex("IX_ExhaustiveSearchInstanceTrialInstanceSensitivity_ExhaustiveS",
+        ["ExhaustiveSearchInstanceTrialInstanceId"])]
     [TableIndex("IX_ExhaustiveSearchInstanceTrialInstanceSensitivity_ImportId", ["ImportId"])]
     public class ExhaustiveSearchInstanceTrialInstanceSensitivity
     {
@@ -64,7 +67,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(5)]
         public byte? Deleted { get; set; }
 

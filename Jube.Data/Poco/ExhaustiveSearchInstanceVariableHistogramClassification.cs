@@ -22,10 +22,13 @@ namespace Jube.Data.Poco
     [MessagePackObject]
     [TableComment("The binned distribution of one variable over the classified rows.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstanceVariableHistogramClassification")]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariableHistogramClassification_Exha", ["ExhaustiveSearchInstanceVariableClassificationId"], "ExhaustiveSearchInstanceVariableClassification", ["Id"])]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariableHistogramClassification_Impo", ["ImportId"], "Import", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariableHistogramClassification_Exha",
+        ["ExhaustiveSearchInstanceVariableClassificationId"], "ExhaustiveSearchInstanceVariableClassification", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariableHistogramClassification_Impo", ["ImportId"], "Import",
+        ["Id"])]
     [TableIndex("IX_ExhaustiveSearchInstanceVariableHistogramClassifica_e45a4582", ["ImportId"])]
-    [TableIndex("IX_ExhaustiveSearchInstanceVariableHistogramClassification_Exha", ["ExhaustiveSearchInstanceVariableClassificationId"])]
+    [TableIndex("IX_ExhaustiveSearchInstanceVariableHistogramClassification_Exha",
+        ["ExhaustiveSearchInstanceVariableClassificationId"])]
     public class ExhaustiveSearchInstanceVariableHistogramClassification
     {
         [Column(Order = 1)]
@@ -76,7 +79,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(7)]
         public byte? Deleted { get; set; }
 

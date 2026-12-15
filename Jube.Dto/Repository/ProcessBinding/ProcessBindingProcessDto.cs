@@ -32,7 +32,8 @@ namespace Jube.Dto.Repository.ProcessBinding
         [Key(1)]
         public string Name { get; set; } = string.Empty;
 
-        [Description("What the process is for: 1 case, 2 approval, 3 Ask Jooby, 4 transaction; null when it has no type.")]
+        [Description(
+            "What the process is for: 1 case, 2 approval, 3 Ask Jooby, 4 transaction; null when it has no type.")]
         [Key(2)]
         public int? ProcessTypeId { get; set; }
     }

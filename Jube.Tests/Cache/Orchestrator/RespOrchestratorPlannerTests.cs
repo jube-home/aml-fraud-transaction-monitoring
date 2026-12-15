@@ -262,7 +262,7 @@ namespace Jube.Test.Cache.Orchestrator
         public void ACompletedPromotionIsCompletedEvenWhenThePrimaryReturns()
         {
             Plan(Garnet(Primary(1), Primary(2, generation: 2), Replica(3)),
-                Snapshot(State() with { Intent = Intent() }), Seen(30000)).Kind.Should()
+                    Snapshot(State() with { Intent = Intent() }), Seen(30000)).Kind.Should()
                 .Be(RespPlannedActionKind.CompletePromotion);
         }
 

@@ -26,7 +26,8 @@ namespace Jube.Cache.Orchestrator.Models
 
         public long StateModRevision { get; init; }
 
-        public IReadOnlyDictionary<string, RespObserverReport> Observers { get; init; } = new Dictionary<string, RespObserverReport>();
+        public IReadOnlyDictionary<string, RespObserverReport> Observers { get; init; } =
+            new Dictionary<string, RespObserverReport>();
 
         public IReadOnlyList<string> Departed { get; init; } = [];
 

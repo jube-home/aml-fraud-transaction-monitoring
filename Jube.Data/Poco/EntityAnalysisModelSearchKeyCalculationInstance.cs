@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One background pass over a search key for a model, counting its distinct values and expiring stale cache, which is the work that keeps abstraction rules answerable without scanning the archive.")]
+    [TableComment(
+        "One background pass over a search key for a model, counting its distinct values and expiring stale cache, which is the work that keeps abstraction rules answerable without scanning the archive.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelSearchKeyCalculationInstance")]
     [TableIndex("IX_EntityAnalysisModelSearchKeyCalculationInstance_EntityAnalys", ["EntityAnalysisModelGuid"])]
     public class EntityAnalysisModelSearchKeyCalculationInstance
@@ -37,7 +38,8 @@ namespace Jube.Data.Poco
         [Column(Order = 2)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Whether this field is a search key, meaning values are indexed and cached for lookup by that key. Nullable smallint, not a boolean: 1 is a search key, 0 or NULL is not.")]
+        [ColumnComment(
+            "Whether this field is a search key, meaning values are indexed and cached for lookup by that key. Nullable smallint, not a boolean: 1 is a search key, 0 or NULL is not.")]
         [Key(1)]
         public string SearchKey { get; set; }
 

@@ -43,7 +43,8 @@ namespace Jube.Test.Audit.Pipeline.ContextExtensions
         [Fact]
         public void ADefaultOrUnparsableSettingOrNoEnvironmentGivesTheOneSecondBudget()
         {
-            ExhaustiveAdaptationsExtensions.ResolveBudgetTicks(new Context { Environment = TestDynamicEnvironment.Create() })
+            ExhaustiveAdaptationsExtensions
+                .ResolveBudgetTicks(new Context { Environment = TestDynamicEnvironment.Create() })
                 .Should().Be(Ticks(1000));
             ExhaustiveAdaptationsExtensions.ResolveBudgetTicks(WithSetting("abc")).Should().Be(Ticks(1000));
             ExhaustiveAdaptationsExtensions.ResolveBudgetTicks(new Context()).Should().Be(Ticks(1000));

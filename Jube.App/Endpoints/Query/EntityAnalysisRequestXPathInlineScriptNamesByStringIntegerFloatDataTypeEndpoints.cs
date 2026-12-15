@@ -43,7 +43,8 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("EntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataType");
 
             group.MapGet("{entityAnalysisModelId:int}", GetAsync)
-                .RequirePermission(EntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeService.RequiredPermissions)
+                .RequirePermission(EntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeService
+                    .RequiredPermissions)
                 .Produces<List<EntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeDto>>()
                 .WithName("EntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeGet");
         }

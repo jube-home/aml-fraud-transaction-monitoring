@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,14 +24,15 @@ namespace Jube.Data.Query.GetCaseEventActorsByCaseWorkflowGuidQuery
     public class GetCaseEventActorsByCaseWorkflowGuidQuery(DbContext dbContext)
     {
         public Task<List<GetCaseEventActorsByCaseWorkflowGuidQueryDto>> ExecuteAsync(Guid caseWorkflowGuid,
-            DateTime fromDate, DateTime toDate, IReadOnlyCollection<int> caseEventTypeIds, CancellationToken token = default)
+            DateTime fromDate, DateTime toDate, IReadOnlyCollection<int> caseEventTypeIds,
+            CancellationToken token = default)
         {
             var types = caseEventTypeIds.Select(s => (int?)s).ToList();
 
             return (from e in dbContext.CaseEvent
                     join c in dbContext.Case on e.CaseId equals c.Id
                     where c.CaseWorkflowGuid == caseWorkflowGuid && e.CreatedDate >= fromDate && e.CreatedDate <= toDate
-                                                                 && types.Contains(e.CaseEventTypeId)
+                          && types.Contains(e.CaseEventTypeId)
                     select new GetCaseEventActorsByCaseWorkflowGuidQueryDto
                     {
                         User = e.CreatedUser,

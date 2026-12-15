@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { as, expect, password, settled, signIn, stamp, test } from './stack'
+import {as, expect, password, settled, signIn, stamp, test} from './stack'
 
 test.describe('models', () => {
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({page}) => {
     await signIn(page, 'Administrator', password)
   })
 
   test.fixme('create, approved by a second person, go back and nothing is left waiting', async ({
-    page,
-    browser,
-  }) => {
+                                                                                                  page,
+                                                                                                  browser,
+                                                                                                }) => {
     const name = `E4 script ${stamp}`
     await page.goto('/models?path=EntityAnalysisModel:1')
     const pill = page.getByTestId('hub-pill-EntityAnalysisModelInlineScript')
@@ -35,7 +35,7 @@ test.describe('models', () => {
     await page.getByTestId('field-name').fill(name)
     await page
       .getByTestId('field-entityAnalysisInlineScriptId')
-      .selectOption({ label: 'Event example: Stage Timing' })
+      .selectOption({label: 'Event example: Stage Timing'})
     await page.getByTestId('field-active').check()
     await page.getByTestId('crud-save').click()
 
@@ -59,29 +59,29 @@ test.describe('models', () => {
     await unchanged()
 
     await page.getByTestId('hub-open-EntityAnalysisModelInlineScript').click()
-    const row = page.getByRole('row').filter({ hasText: name })
+    const row = page.getByRole('row').filter({hasText: name})
     await expect(row).toBeVisible()
     await expect(row).not.toContainText('Awaiting')
     await row.getByTestId('grid-action-open').click()
     await expect(page.getByTestId('approval-state')).toContainText('Approved')
     await page.getByTestId('crud-delete').click()
     await page.getByTestId('crud-confirm-yes').click()
-    await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(0)
+    await expect(page.getByRole('row').filter({hasText: name})).toHaveCount(0)
   })
 
   test('an Exhaustive Adaptation with a training data filter is submitted and reopens clean', async ({
-    page,
-  }) => {
+                                                                                                       page,
+                                                                                                     }) => {
     const name = `E4_exhaustive_${stamp}`
     await page.goto('/models?path=EntityAnalysisModel:1')
     await page.getByTestId('hub-add-ExhaustiveSearchInstance').click()
     await page.getByTestId('field-name').fill(name)
     await page.getByTestId('field-filter').check()
     const filter = page.getByTestId('group-Training Data Filter')
-    await filter.getByRole('combobox', { name: 'Field' }).selectOption('Payload.AmountEUR')
-    await filter.getByRole('combobox', { name: 'Operator' }).selectOption('greater')
-    await filter.getByRole('spinbutton', { name: 'Value' }).fill('0')
-    await filter.getByRole('spinbutton', { name: 'Value' }).blur()
+    await filter.getByRole('combobox', {name: 'Field'}).selectOption('Payload.AmountEUR')
+    await filter.getByRole('combobox', {name: 'Operator'}).selectOption('greater')
+    await filter.getByRole('spinbutton', {name: 'Value'}).fill('0')
+    await filter.getByRole('spinbutton', {name: 'Value'}).blur()
     await expect(filter.getByTestId('compile-status')).not.toContainText(/Errors|Incomplete/)
     await page.getByTestId('crud-save').click()
 
@@ -91,7 +91,7 @@ test.describe('models', () => {
     await page.reload()
     await expect(page.getByTestId('field-name')).toHaveValue(name)
     await expect(
-      page.getByTestId('group-Training Data Filter').getByRole('combobox', { name: 'Field' }),
+      page.getByTestId('group-Training Data Filter').getByRole('combobox', {name: 'Field'}),
     ).toHaveValue('Payload.AmountEUR')
     await expect(page.getByTestId('crud-save')).toBeDisabled()
     await page.getByTestId('receipt-model').click()
@@ -100,15 +100,15 @@ test.describe('models', () => {
     await page.goto(record)
     await page.getByTestId('crud-delete').click()
     await page.getByTestId('crud-confirm-yes').click()
-    await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(0)
+    await expect(page.getByRole('row').filter({hasText: name})).toHaveCount(0)
   })
 
   test('the seeded case workflow offers its visualisations and opens unchanged', async ({
-    page,
-  }) => {
+                                                                                          page,
+                                                                                        }) => {
     await page.goto('/models?path=EntityAnalysisModel:1,CaseWorkflow:1')
     const visualisation = page.getByTestId('field-visualisationRegistryGuid')
-    await expect(visualisation.locator('option', { hasText: 'ExampleVisualisation' })).toHaveCount(
+    await expect(visualisation.locator('option', {hasText: 'ExampleVisualisation'})).toHaveCount(
       1,
     )
     await expect(visualisation).not.toHaveValue('')

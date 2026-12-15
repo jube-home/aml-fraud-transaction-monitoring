@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(DateTime value)
         {
-            [Description("Begins a pipeline from the value. True when: on the current date. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: on the current date. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchIsToday()
             {
                 return value.Start().MatchIsToday();
             }
 
-            [Description("Begins a pipeline from the value. True when: on the current date. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: on the current date. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectIsToday()
             {
                 return value.Start().RejectIsToday();
             }
 
-            [Description("Begins a pipeline from the value. True when: on the current date. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: on the current date. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakIsToday()
             {
                 return value.Start().BreakIsToday();
             }
 
-            [Description("Begins a pipeline from the value. True when: on the current date. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: on the current date. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireIsToday()
             {
                 return value.Start().RequireIsToday();
             }
 
-            [Description("Begins a pipeline from the value. True when: on the current date. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: on the current date. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureIsToday()
             {
                 return value.Start().EnsureIsToday();

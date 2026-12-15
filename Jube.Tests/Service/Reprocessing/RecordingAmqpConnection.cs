@@ -38,7 +38,8 @@ namespace Jube.Test.Service.Reprocessing
             {
                 "get_IsOpen" => true,
                 "CreateModel" => RecordingAmqpChannel.Create(published),
-                _ => targetMethod == null || targetMethod.ReturnType == typeof(void) || !targetMethod.ReturnType.IsValueType
+                _ => targetMethod == null || targetMethod.ReturnType == typeof(void) ||
+                     !targetMethod.ReturnType.IsValueType
                     ? null
                     : Activator.CreateInstance(targetMethod.ReturnType)
             };

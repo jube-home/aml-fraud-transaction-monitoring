@@ -10,20 +10,20 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
-import { defineComponent, h } from 'vue'
-import { mountWith, stubApi, type Harness } from '../../../cases/checklist/__tests__/support'
-import type { RecordedGrid } from '../../../test-support/recordingGrid'
-import type { ProcessDefinition } from '../../processApi'
-import type { SearchResult, SearchRow } from '../../searchApi'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {createMemoryHistory, createRouter} from 'vue-router'
+import {defineComponent, h} from 'vue'
+import {mountWith, stubApi, type Harness} from '../../../cases/checklist/__tests__/support'
+import type {RecordedGrid} from '../../../test-support/recordingGrid'
+import type {ProcessDefinition} from '../../processApi'
+import type {SearchResult, SearchRow} from '../../searchApi'
 import ProcessInstancesBeat from '../ProcessInstancesBeat.vue'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
 
 vi.mock('../../../components/DataGrid.vue', async () => {
-  const { defineComponent: define, h: render } = await import('vue')
-  const { recordingGrid } = await import('../../../test-support/recordingGrid')
+  const {defineComponent: define, h: render} = await import('vue')
+  const {recordingGrid} = await import('../../../test-support/recordingGrid')
   const inner = recordingGrid(grids)
 
   return {
@@ -31,15 +31,15 @@ vi.mock('../../../components/DataGrid.vue', async () => {
       props: ['columns', 'rows', 'rowKey', 'emptyText', 'label'],
       emits: ['action'],
       setup:
-        (props, { emit }) =>
-        () =>
-          render('div', [
-            render(inner, props as never),
-            render('button', {
-              'data-testid': 'act-open',
-              onClick: () => emit('action', { id: 'open', row: props.rows[0] }),
-            }),
-          ]),
+        (props, {emit}) =>
+          () =>
+            render('div', [
+              render(inner, props as never),
+              render('button', {
+                'data-testid': 'act-open',
+                onClick: () => emit('action', {id: 'open', row: props.rows[0]}),
+              }),
+            ]),
     }),
   }
 })
@@ -92,9 +92,9 @@ function result(rows: SearchRow[], nextCursor: string | null = null): SearchResu
     total: rows.length,
     nextCursor,
     byState: [
-      { name: 'RUNNING', count: 4 },
-      { name: 'COMPLETED', count: 3 },
-      { name: 'CANCELLED', count: 1 },
+      {name: 'RUNNING', count: 4},
+      {name: 'COMPLETED', count: 3},
+      {name: 'CANCELLED', count: 1},
     ],
     byDefinition: [],
     byStep: [],
@@ -112,12 +112,12 @@ async function mount(reply: (body: Record<string, unknown>) => { status: number;
       {
         path: '/instances',
         name: 'adminProcessInstances',
-        component: defineComponent({ render: () => h('div') }),
+        component: defineComponent({render: () => h('div')}),
       },
     ],
   })
 
-  harness = await mountWith(ProcessInstancesBeat, { definition }, ['open', 'back'], [router])
+  harness = await mountWith(ProcessInstancesBeat, {definition}, ['open', 'back'], [router])
   await harness.settle()
 
   return harness
@@ -130,14 +130,14 @@ const bodies = () =>
 
 describe('ProcessInstancesBeat', () => {
   it('searches the running instances of the definition first', async () => {
-    await mount(() => ({ status: 200, body: result([row(1)]) }))
+    await mount(() => ({status: 200, body: result([row(1)])}))
 
-    expect(bodies()[0]).toMatchObject({ state: 'running', definitionKey: 'onboard' })
+    expect(bodies()[0]).toMatchObject({state: 'running', definitionKey: 'onboard'})
     expect(grids[0]!.rows.map((entry) => entry.instanceId)).toEqual([1])
   })
 
   it('counts running, completed and all instances from the facets, cancelled ones counting as completed', async () => {
-    await mount(() => ({ status: 200, body: result([row(1)]) }))
+    await mount(() => ({status: 200, body: result([row(1)])}))
 
     const text = (state: string) =>
       harness!
@@ -151,12 +151,12 @@ describe('ProcessInstancesBeat', () => {
   })
 
   it('searches again for the state the user picks, which is pressed', async () => {
-    await mount(() => ({ status: 200, body: result([row(1)]) }))
+    await mount(() => ({status: 200, body: result([row(1)])}))
 
     harness!.byTestId('process-instances-state-completed')!.click()
     await harness!.settle()
 
-    expect(bodies().at(-1)).toMatchObject({ state: 'completed', definitionKey: 'onboard' })
+    expect(bodies().at(-1)).toMatchObject({state: 'completed', definitionKey: 'onboard'})
     expect(
       harness!.byTestId('process-instances-state-completed')!.getAttribute('aria-pressed'),
     ).toBe('true')
@@ -166,7 +166,7 @@ describe('ProcessInstancesBeat', () => {
   })
 
   it('links to the full search for the same definition and state', async () => {
-    await mount(() => ({ status: 200, body: result([row(1)]) }))
+    await mount(() => ({status: 200, body: result([row(1)])}))
 
     const href = harness!.byTestId('process-instances-search')!.getAttribute('href')!
 
@@ -182,13 +182,13 @@ describe('ProcessInstancesBeat', () => {
     harness!.byTestId('process-instances-more')!.click()
     await harness!.settle()
 
-    expect(bodies().at(-1)).toMatchObject({ cursor: 'next' })
+    expect(bodies().at(-1)).toMatchObject({cursor: 'next'})
     expect(grids[0]!.rows.map((entry) => entry.instanceId)).toEqual([1, 2])
     expect(harness!.byTestId('process-instances-more')).toBeNull()
   })
 
   it('opens the instance whose row action is pressed', async () => {
-    await mount(() => ({ status: 200, body: result([row(7)]) }))
+    await mount(() => ({status: 200, body: result([row(7)])}))
 
     harness!.byTestId('act-open')!.click()
 
@@ -196,7 +196,7 @@ describe('ProcessInstancesBeat', () => {
   })
 
   it('says the processes could not be searched when the server refuses', async () => {
-    await mount(() => ({ status: 500 }))
+    await mount(() => ({status: 500}))
 
     expect(harness!.root.querySelector('[role="alert"]')!.textContent).toContain(
       'The processes could not be searched.',

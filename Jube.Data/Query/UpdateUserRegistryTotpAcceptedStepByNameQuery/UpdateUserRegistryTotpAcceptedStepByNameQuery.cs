@@ -21,12 +21,12 @@ namespace Jube.Data.Query.UpdateUserRegistryTotpAcceptedStepByNameQuery
     public class UpdateUserRegistryTotpAcceptedStepByNameQuery(DbContext dbContext)
     {
         private const string Sql = """
-            UPDATE "UserRegistry"
-            SET "TotpLastAcceptedStep" = @step
-            WHERE "Name" = @user AND "TotpSecret" IS NOT NULL AND "TotpEnrolledDate" IS NOT NULL
-              AND ("TotpLastAcceptedStep" IS NULL OR "TotpLastAcceptedStep" < @step)
-              AND ("Deleted" IS NULL OR "Deleted" = 0)
-            """;
+                                   UPDATE "UserRegistry"
+                                   SET "TotpLastAcceptedStep" = @step
+                                   WHERE "Name" = @user AND "TotpSecret" IS NOT NULL AND "TotpEnrolledDate" IS NOT NULL
+                                     AND ("TotpLastAcceptedStep" IS NULL OR "TotpLastAcceptedStep" < @step)
+                                     AND ("Deleted" IS NULL OR "Deleted" = 0)
+                                   """;
 
         public Task<int> ExecuteAsync(string userName, long step, CancellationToken token = default)
         {

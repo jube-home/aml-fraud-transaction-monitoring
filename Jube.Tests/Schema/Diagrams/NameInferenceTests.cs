@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using FluentAssertions;
 using Jube.Schema.Poco.Models;
@@ -31,7 +30,11 @@ namespace Jube.Test.Schema.Diagrams
 
         private static string[] Describe(System.Collections.Immutable.ImmutableArray<SchemaRelationship> relationships)
         {
-            return [.. relationships.Select(r => $"{r.JoinLine}|{r.Label}|{r.CardinalityText}|{r.DirectionKnown}|{r.ParentOptional}")];
+            return
+            [
+                .. relationships.Select(r =>
+                    $"{r.JoinLine}|{r.Label}|{r.CardinalityText}|{r.DirectionKnown}|{r.ParentOptional}")
+            ];
         }
 
         [Fact]
@@ -62,8 +65,10 @@ namespace Jube.Test.Schema.Diagrams
         [Fact]
         public void ADeclaredForeignKeyIsNotRepeatedAsAByNameJoin()
         {
-            var analysis = RelationshipCatalogue.Analyse(ErdHarness.Joined([Widget,
-                """CREATE TABLE "Part" ("Id" integer PRIMARY KEY, "WidgetId" integer NOT NULL REFERENCES "Widget" ("Id"))"""]));
+            var analysis = RelationshipCatalogue.Analyse(ErdHarness.Joined([
+                Widget,
+                """CREATE TABLE "Part" ("Id" integer PRIMARY KEY, "WidgetId" integer NOT NULL REFERENCES "Widget" ("Id"))"""
+            ]));
 
             var relationship = analysis.Relationships.Should().ContainSingle().Subject;
 
@@ -85,8 +90,10 @@ namespace Jube.Test.Schema.Diagrams
         [Fact]
         public void TwoTablesThatDifferOnlyByCaseMakeTheNameAmbiguousSoNothingIsInferredAndItIsCounted()
         {
-            var analysis = RelationshipCatalogue.Analyse(ErdHarness.Joined([Widget,
-                """CREATE TABLE "WIDGET" ("Id" integer PRIMARY KEY)""", Part]));
+            var analysis = RelationshipCatalogue.Analyse(ErdHarness.Joined([
+                Widget,
+                """CREATE TABLE "WIDGET" ("Id" integer PRIMARY KEY)""", Part
+            ]));
 
             analysis.Relationships.Should().BeEmpty();
             analysis.NameInference.AmbiguousCaseCollision.Should().Be(1);
@@ -106,8 +113,10 @@ namespace Jube.Test.Schema.Diagrams
         [Fact]
         public void ThePrimaryKeyOfATableNamedForAnotherTableIsLeftOutBecauseItMayBeItsOwnIdentity()
         {
-            var analysis = RelationshipCatalogue.Analyse(ErdHarness.Joined([Widget,
-                """CREATE TABLE "Extension" ("WidgetId" integer PRIMARY KEY)"""]));
+            var analysis = RelationshipCatalogue.Analyse(ErdHarness.Joined([
+                Widget,
+                """CREATE TABLE "Extension" ("WidgetId" integer PRIMARY KEY)"""
+            ]));
 
             analysis.Relationships.Should().BeEmpty();
             analysis.NameInference.AmbiguousOwnKey.Should().Be(1);
@@ -129,8 +138,10 @@ namespace Jube.Test.Schema.Diagrams
         [Fact]
         public void ATextColumnEndingInIdThatMatchesATableIsNotInferred()
         {
-            var analysis = RelationshipCatalogue.Analyse(ErdHarness.Joined([Widget,
-                """CREATE TABLE "Part" ("Id" integer PRIMARY KEY, "WidgetId" text)"""]));
+            var analysis = RelationshipCatalogue.Analyse(ErdHarness.Joined([
+                Widget,
+                """CREATE TABLE "Part" ("Id" integer PRIMARY KEY, "WidgetId" text)"""
+            ]));
 
             analysis.Relationships.Should().BeEmpty();
             analysis.NameInference.ParentKeyUnsuitable.Should().Be(1);
@@ -140,8 +151,10 @@ namespace Jube.Test.Schema.Diagrams
         public void AGuidColumnIsNeverInferred()
         {
             var analysis = RelationshipCatalogue.Analyse(ErdHarness.Joined(
-                ["""CREATE TABLE "Widget" ("Id" integer PRIMARY KEY, "Guid" uuid UNIQUE)""",
-                    """CREATE TABLE "Part" ("Id" integer PRIMARY KEY, "WidgetGuid" uuid)"""]));
+            [
+                """CREATE TABLE "Widget" ("Id" integer PRIMARY KEY, "Guid" uuid UNIQUE)""",
+                """CREATE TABLE "Part" ("Id" integer PRIMARY KEY, "WidgetGuid" uuid)"""
+            ]));
 
             analysis.Relationships.Should().BeEmpty();
         }
@@ -163,8 +176,10 @@ namespace Jube.Test.Schema.Diagrams
         public void ACompositeDeclaredKeyIsOneRelationshipWithBothColumnPairsInOneJoinLine()
         {
             var relationships = RelationshipCatalogue.Build(ErdHarness.Joined(
-                ["""CREATE TABLE "Parent" ("A" integer, "B" integer, PRIMARY KEY ("A", "B"))""",
-                    """CREATE TABLE "Child" ("Id" integer PRIMARY KEY, "A" integer NOT NULL, "B" integer NOT NULL, FOREIGN KEY ("A", "B") REFERENCES "Parent" ("A", "B"))"""]));
+            [
+                """CREATE TABLE "Parent" ("A" integer, "B" integer, PRIMARY KEY ("A", "B"))""",
+                """CREATE TABLE "Child" ("Id" integer PRIMARY KEY, "A" integer NOT NULL, "B" integer NOT NULL, FOREIGN KEY ("A", "B") REFERENCES "Parent" ("A", "B"))"""
+            ]));
 
             relationships.Should().ContainSingle().Which.JoinLine.Should()
                 .Be("\"Child\".\"A\" = \"Parent\".\"A\" AND \"Child\".\"B\" = \"Parent\".\"B\"");
@@ -173,8 +188,10 @@ namespace Jube.Test.Schema.Diagrams
         [Fact]
         public void ADeclaredKeyOnAUniqueColumnIsOneToOneWithTheDirectionKnown()
         {
-            var relationship = RelationshipCatalogue.Build(ErdHarness.Joined([Widget,
-                """CREATE TABLE "Part" ("Id" integer PRIMARY KEY, "WidgetId" integer NOT NULL UNIQUE REFERENCES "Widget" ("Id"))"""]))
+            var relationship = RelationshipCatalogue.Build(ErdHarness.Joined([
+                    Widget,
+                    """CREATE TABLE "Part" ("Id" integer PRIMARY KEY, "WidgetId" integer NOT NULL UNIQUE REFERENCES "Widget" ("Id"))"""
+                ]))
                 .Single();
 
             relationship.Cardinality.Should().Be(RelationshipCardinality.OneToOne);
@@ -234,8 +251,10 @@ namespace Jube.Test.Schema.Diagrams
         public void AMappedJoinWhereBothSidesAreUniqueIsOneToOneWithTheDirectionUnknown()
         {
             var relationship = RelationshipCatalogue.Build(ErdHarness.Joined(
-                ["""CREATE TABLE "Alpha" ("Id" integer PRIMARY KEY, "Key" uuid UNIQUE)""",
-                    """CREATE TABLE "Beta" ("Id" integer PRIMARY KEY, "Key" uuid UNIQUE)"""],
+                [
+                    """CREATE TABLE "Alpha" ("Id" integer PRIMARY KEY, "Key" uuid UNIQUE)""",
+                    """CREATE TABLE "Beta" ("Id" integer PRIMARY KEY, "Key" uuid UNIQUE)"""
+                ],
                 [ErdHarness.Mapped("Beta", ["Key"], "Alpha", ["Key"])])).Single();
 
             relationship.Cardinality.Should().Be(RelationshipCardinality.OneToOne);

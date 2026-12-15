@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: equals the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchEqual([Description("The other integer.")] int other)
             {
                 return value.Start().MatchEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equals the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectEqual([Description("The other integer.")] int other)
             {
                 return value.Start().RejectEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equals the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakEqual([Description("The other integer.")] int other)
             {
                 return value.Start().BreakEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equals the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireEqual([Description("The other integer.")] int other)
             {
                 return value.Start().RequireEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equals the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureEqual([Description("The other integer.")] int other)
             {
                 return value.Start().EnsureEqual(other);

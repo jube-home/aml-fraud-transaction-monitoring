@@ -16,7 +16,10 @@ using Polly;
 namespace Jube.Rag.Embedding
 {
     internal sealed class RagEmbeddingRetryState(
-        byte[] body, int textCount, int serverLimit, RagEmbeddingRun run)
+        byte[] body,
+        int textCount,
+        int serverLimit,
+        RagEmbeddingRun run)
     {
         public static readonly ResiliencePropertyKey<RagEmbeddingRetryState> Key = new("RagEmbeddingRetryState");
 

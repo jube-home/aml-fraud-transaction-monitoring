@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Svirfd;
@@ -45,7 +46,8 @@ namespace Jube.Test.Svirfd
             var drift = SvirfdDrift.Compare(record, changed);
 
             drift.Should().HaveCount(2);
-            drift.Should().ContainSingle(d => d.Path == "Asn.Name" && d.Stored == "T-Mobile Polska S.A." && d.Fresh == "Google Cloud");
+            drift.Should().ContainSingle(d =>
+                d.Path == "Asn.Name" && d.Stored == "T-Mobile Polska S.A." && d.Fresh == "Google Cloud");
             drift.Should().ContainSingle(d => d.Path == "Privacy.Vpn" && d.Stored == "false" && d.Fresh == "true");
         }
 

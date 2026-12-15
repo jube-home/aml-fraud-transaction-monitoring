@@ -17,7 +17,10 @@ namespace Jube.Dto.Options
 
     public enum DatasourceStyleMode
     {
-        [Description("The SVG relies on the chart stylesheet carried in the response")] External = 1,
-        [Description("The SVG carries its own styles")] Inline = 2
+        [Description("The SVG relies on the chart stylesheet carried in the response")]
+        External = 1,
+
+        [Description("The SVG carries its own styles")]
+        Inline = 2
     }
 }

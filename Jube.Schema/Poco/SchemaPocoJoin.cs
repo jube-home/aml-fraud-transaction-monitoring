@@ -20,7 +20,8 @@ namespace Jube.Schema.Poco
 {
     public static class SchemaPocoJoin
     {
-        private const string PartitionChildExplanation = "A partition of a partitioned table, which is mapped by its parent.";
+        private const string PartitionChildExplanation =
+            "A partition of a partitioned table, which is mapped by its parent.";
 
         public static JoinedSchema Join(SchemaDescription description, ImmutableArray<PocoTable> pocos)
         {
@@ -65,7 +66,8 @@ namespace Jube.Schema.Poco
                 {
                     if (association.TargetTable == null || !described.Contains(association.TargetTable))
                     {
-                        broken.Add($"{poco.TableName}.{association.Property}: the target {association.TargetType} has no described table");
+                        broken.Add(
+                            $"{poco.TableName}.{association.Property}: the target {association.TargetType} has no described table");
 
                         continue;
                     }
@@ -78,19 +80,23 @@ namespace Jube.Schema.Poco
                     if (missing.Count > 0 || association.ThisKeys.Length == 0 ||
                         association.ThisKeys.Length != association.OtherKeys.Length)
                     {
-                        broken.Add($"{poco.TableName}.{association.Property}: key columns {string.Join(", ", missing)} do not exist");
+                        broken.Add(
+                            $"{poco.TableName}.{association.Property}: key columns {string.Join(", ", missing)} do not exist");
 
                         continue;
                     }
 
                     mapped.Add(new MappedRelationship(poco.TableName, association.Property, association.ThisKeys,
-                        association.TargetTable, association.OtherKeys, association.Cardinality, association.CanBeNull));
+                        association.TargetTable, association.OtherKeys, association.Cardinality,
+                        association.CanBeNull));
                 }
             }
 
             return new JoinedSchema(description, [.. joined],
-                [.. mapped.OrderBy(m => m.FromTable, StringComparer.Ordinal)
-                    .ThenBy(m => m.Property, StringComparer.Ordinal)],
+                [
+                    .. mapped.OrderBy(m => m.FromTable, StringComparer.Ordinal)
+                        .ThenBy(m => m.Property, StringComparer.Ordinal)
+                ],
                 [.. unexplained], [.. broken.OrderBy(b => b, StringComparer.Ordinal)]);
         }
     }

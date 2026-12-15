@@ -23,8 +23,10 @@ namespace Jube.Dto.Payload
 {
     [MessagePackObject]
     public sealed record BacktestChartRequest(
-        [property: Key(0)] [property: Description("True to draw for a dark theme.")]
+        [property: Key(0)]
+        [property: Description("True to draw for a dark theme.")]
         bool Dark,
-        [property: Key(1)] [property: Description("The submitted backtest whose stored result is drawn.")]
+        [property: Key(1)]
+        [property: Description("The submitted backtest whose stored result is drawn.")]
         int EntityAnalysisModelBacktestInstanceId);
 }

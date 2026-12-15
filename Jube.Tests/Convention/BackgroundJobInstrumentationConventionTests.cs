@@ -54,19 +54,24 @@ namespace Jube.Test.Convention
                 ["Jube.App/Code/ClientAssetCompressor.cs"] =
                     (2, "Awaited CPU offload of two compressions inside one method; the caller observes the result."),
                 ["Jube.App/Code/ShutdownSequence.cs"] =
-                    (3, "The phases of shutdown, each awaited against a budget; whatever does not finish is logged by name before the process exits."),
+                    (3,
+                        "The phases of shutdown, each awaited against a budget; whatever does not finish is logged by name before the process exits."),
                 ["Jube.App/Code/RespConnectionStringChangeReaction.cs"] =
-                    (1, "A one-off reaction to a settings change: the task is kept in Pending, every failure and the final give-up are logged, and the loop ends on its own after a bounded number of attempts."),
+                    (1,
+                        "A one-off reaction to a settings change: the task is kept in Pending, every failure and the final give-up are logged, and the loop ends on its own after a bounded number of attempts."),
                 ["Jube.App/Middlewares/HybridAuthorisationHandler.cs"] =
                     (1, "Awaited CPU offload inside a request; the caller observes the result."),
                 ["Jube.Cache/CacheService.cs"] =
-                    (1, "Awaited offload of the blocking connect inside ReconnectAsync; the caller observes the result."),
+                    (1,
+                        "Awaited offload of the blocking connect inside ReconnectAsync; the caller observes the result."),
                 ["Jube.App/Startup.cs"] =
                     (1, "Instrumented: job Startup:WireSchemaWarmup, one shot."),
                 ["Jube.Cache/Resp/CachePayloadRepository.cs"] =
-                    (2, "Instrumented: the local cache timer (new Timer, then Task.Run) records job LocalCacheInstanceTimer."),
+                    (2,
+                        "Instrumented: the local cache timer (new Timer, then Task.Run) records job LocalCacheInstanceTimer."),
                 ["Jube.Engine/AdvancedAnalytics/Training/AdvancedAnalyticsDedicatedThread.cs"] =
-                    (1, "A dedicated thread for one training computation; it returns a Task that the training run awaits."),
+                    (1,
+                        "A dedicated thread for one training computation; it returns a Task that the training run awaits."),
                 ["Jube.Engine/AdvancedAnalytics/Training/AdvancedAnalyticsTrainingWorker.cs"] =
                     (1, "Instrumented: job AdvancedAnalyticsTrainingRun, one run per launched training run."),
                 ["Jube.Engine/BackgroundTasks/TaskStarters/AmqpTaskStarter.cs"] =
@@ -76,9 +81,11 @@ namespace Jube.Test.Convention
                 ["Jube.Engine/BackgroundTasks/TaskStarters/ProcessesViaAmqpStarter.cs"] =
                     (1, "Instrumented: job ProcessesViaAmqpTask, one run per message."),
                 ["Jube.Engine/EntityAnalysisModelInvoke/Simulation/InlineScriptRunner.cs"] =
-                    (1, "Awaited, with a timeout, to run a user script off the caller; the caller observes the result."),
+                    (1,
+                        "Awaited, with a timeout, to run a user script off the caller; the caller observes the result."),
                 ["Jube.Engine/EntityAnalysisModelInvoke/Response/ResponseScriptRunner.cs"] =
-                    (1, "Awaited, with a timeout, to run a user script off the caller; the caller observes the result."),
+                    (1,
+                        "Awaited, with a timeout, to run a user script off the caller; the caller observes the result."),
                 ["Jube.Engine/EntityAnalysisModelManager/BackgroundTasks/TaskStarters/BacktestHeartbeat.cs"] =
                     (1, "Instrumented: job EntityBacktestHeartbeat, one run per heartbeat."),
                 ["Jube.Engine/Exhaustive/Stages/AnomalyDetectionStage.cs"] =
@@ -86,29 +93,38 @@ namespace Jube.Test.Convention
                 ["Jube.Engine/InboundQueue/AmqpInboundConsumer.cs"] =
                     (1, "Instrumented: job AmqpTask, one run per message handled."),
                 ["Jube.Monitoring/Program.cs"] =
-                    (1, "Separate process with no way to flush job counters; the sampling loop logs each failed cycle to the error stream."),
+                    (1,
+                        "Separate process with no way to flush job counters; the sampling loop logs each failed cycle to the error stream."),
                 ["Jube.Parser/Compiler/RuleSandbox.cs"] =
                     (1, "Awaited, with a timeout, to run a rule off the caller; the caller observes the result."),
                 ["Jube.Service/Agent/AdvancedAnalyticsTools/DistributionsAndHistograms/FitScoring.cs"] =
                     (1, "Awaited CPU offload with a timeout; the caller observes the result."),
                 ["Jube.Service/AskJoobyConversation/AskJoobyConversationService.cs"] =
-                    (2, "One is instrumented (job AskJoobyCompaction, one shot); the other is a stream pump that is awaited and reports errors through its channel."),
+                    (2,
+                        "One is instrumented (job AskJoobyCompaction, one shot); the other is a stream pump that is awaited and reports errors through its channel."),
                 ["Jube.Service/AskJoobyConversation/Pdf/AskJoobyPdfExtractionGate.cs"] =
-                    (1, "Awaited CPU offload of one extraction under a deadline; the caller observes the result and an abandoned extraction releases its slot when it ends."),
+                    (1,
+                        "Awaited CPU offload of one extraction under a deadline; the caller observes the result and an abandoned extraction releases its slot when it ends."),
                 ["Jube.Svirfd/Library/SvirfdClient.cs"] =
-                    (6, "Vendored library: the start, follow and stream loops of the IP intelligence index log their failures and report state, staleness and next retry through the IP lookup status."),
+                    (6,
+                        "Vendored library: the start, follow and stream loops of the IP intelligence index log their failures and report state, staleness and next retry through the IP lookup status."),
                 ["Jube.Service/AskJoobyTurnControl/AskJoobyTurnSupervisor.cs"] =
                     (1, "Instrumented: job AskJoobyTurnSupervisor, one worker per live turn."),
                 ["Jube.Service/Query/RagCorpusSync/RagCorpusSyncJob.cs"] =
-                    (3, "Awaited CPU offload of the corpus digest, the corpus read and the chunk file read of a batch inside the instrumented job RagCorpusSyncJobs:Sync; the caller observes every result."),
+                    (3,
+                        "Awaited CPU offload of the corpus digest, the corpus read and the chunk file read of a batch inside the instrumented job RagCorpusSyncJobs:Sync; the caller observes every result."),
                 ["Jube.RespMessageQueue/RespMessageQueueConnection.cs"] =
-                    (1, "The heartbeat and orphan sweep timer of a plain library that references no background job registry; it logs each failure and runs again at the next interval."),
+                    (1,
+                        "The heartbeat and orphan sweep timer of a plain library that references no background job registry; it logs each failure and runs again at the next interval."),
                 ["Jube.Rag/Embedding/RagEmbeddingDelayTimeProvider.cs"] =
-                    (1, "The timer a test hands the embedding client so that its Polly waits run on an injected delay; a production client never creates one, and the wait it stands for is awaited by the retry."),
+                    (1,
+                        "The timer a test hands the embedding client so that its Polly waits run on an injected delay; a production client never creates one, and the wait it stands for is awaited by the retry."),
                 ["Jube.Service/Query/RagCorpusSync/RagCorpusSyncRun.cs"] =
-                    (1, "The progress ticker of one run of the instrumented job RagCorpusSyncJobs:Sync; it ends with the run, is awaited when the run ends and logs its own failure."),
+                    (1,
+                        "The progress ticker of one run of the instrumented job RagCorpusSyncJobs:Sync; it ends with the run, is awaited when the run ends and logs its own failure."),
                 ["Jube.Rag/Embedding/RagEmbeddingClient.cs"] =
-                    (1, "Awaited inside the embedding request loop run by the corpus embedding of the build (-p:RagEmbed=true), a separate process with no background job registry; the caller observes the result."),
+                    (1,
+                        "Awaited inside the embedding request loop run by the corpus embedding of the build (-p:RagEmbed=true), a separate process with no background job registry; the caller observes the result."),
                 ["Jube.Service/Process/ProcessStepWorker.cs"] =
                     (1, "Instrumented: job ProcessWorker:LockExtender, one run per lock extension."),
                 ["Jube.TaskCancellation/TaskCoordinator.cs"] =
@@ -196,7 +212,8 @@ namespace Jube.Test.Convention
             plain.Should().NotBeEmpty("the product has plain background jobs and the scan must find them");
 
             startAllOnceStarted.IsMatch(startup)
-                .Should().BeTrue("every job not needed before the server listens starts once the application has started");
+                .Should().BeTrue(
+                    "every job not needed before the server listens starts once the application has started");
 
             entries.Where(w => w.Token == "drained").Select(s => s.Name).Should().Equal(
                 ["DynamicEnvironmentRefreshService:Refresh", "PlatformHoldMonitor:Poll", "WafAttackFlush:Flush"],
@@ -343,15 +360,19 @@ namespace Jube.Test.Convention
 
         private static readonly Regex registerCall = new(@"[bB]ackgroundJobs\.Register\(");
 
-        private static readonly Regex startListEntry = new("""BackgroundJob\(taskCoordinator, dynamicEnvironment, log, (?<enable>"\w+"|null),\s*(?<name>JobWakeNames\.\w+|"[^"]+"),\s*services\.GetRequiredService<(?<type>\w+)>\(\)\.(?<method>Start\w*Async),\s*(?<token>stopping|drained)(,\s*services\.GetRequiredService<\k<type>>\(\)\.Prepare)?\)""");
+        private static readonly Regex startListEntry = new(
+            """BackgroundJob\(taskCoordinator, dynamicEnvironment, log, (?<enable>"\w+"|null),\s*(?<name>JobWakeNames\.\w+|"[^"]+"),\s*services\.GetRequiredService<(?<type>\w+)>\(\)\.(?<method>Start\w*Async),\s*(?<token>stopping|drained)(,\s*services\.GetRequiredService<\k<type>>\(\)\.Prepare)?\)""");
 
-        private static readonly Regex loopRegistration = new("""backgroundJobs\.Register\((?<name>JobWakeNames\.\w+|"[^"]+")""");
+        private static readonly Regex loopRegistration =
+            new("""backgroundJobs\.Register\((?<name>JobWakeNames\.\w+|"[^"]+")""");
 
         private static readonly Regex oneShotRegistration = new(@"backgroundJobs\.Register\([^;]*,\s*true\);");
 
-        private static readonly Regex fireAndForget = new(@"Task\.Run\(|Task\.Factory\.StartNew\(|new Thread\(|new Timer\(");
+        private static readonly Regex fireAndForget =
+            new(@"Task\.Run\(|Task\.Factory\.StartNew\(|new Thread\(|new Timer\(");
 
-        private static readonly Regex startAllOnceStarted = new(@"ApplicationStarted\s*\.Register\(\(\) => StartAll\(jobsStartedOnceListening\)\)");
+        private static readonly Regex startAllOnceStarted =
+            new(@"ApplicationStarted\s*\.Register\(\(\) => StartAll\(jobsStartedOnceListening\)\)");
 
         private static readonly Regex startListShape = new(@"BackgroundJob\(taskCoordinator, dynamicEnvironment, log,");
 

@@ -23,13 +23,13 @@ namespace Jube.Data.Query.GetGraphReprocessedEntriesQuery
     public class GetGraphReprocessedEntriesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT DISTINCT e."EntityAnalysisModelInstanceEntryGuid"
-            FROM "GraphEdgeEvent" e
-            JOIN "ArchiveKey" k ON k."EntityAnalysisModelInstanceEntryGuid" = e."EntityAnalysisModelInstanceEntryGuid"
-            WHERE e."TenantRegistryId" = @tenant AND e."Retracted" = 0
-              AND k."Deleted" = 0 AND k."Version" > COALESCE(e."ArchiveKeyVersion", 1)
-            LIMIT @limit
-            """;
+                                   SELECT DISTINCT e."EntityAnalysisModelInstanceEntryGuid"
+                                   FROM "GraphEdgeEvent" e
+                                   JOIN "ArchiveKey" k ON k."EntityAnalysisModelInstanceEntryGuid" = e."EntityAnalysisModelInstanceEntryGuid"
+                                   WHERE e."TenantRegistryId" = @tenant AND e."Retracted" = 0
+                                     AND k."Deleted" = 0 AND k."Version" > COALESCE(e."ArchiveKeyVersion", 1)
+                                   LIMIT @limit
+                                   """;
 
         public Task<List<GetGraphReprocessedEntriesQueryDto>> ExecuteAsync(int tenantRegistryId, int limit,
             CancellationToken token = default)

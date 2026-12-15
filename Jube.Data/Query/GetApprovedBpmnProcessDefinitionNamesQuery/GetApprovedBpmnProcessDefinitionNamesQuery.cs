@@ -31,11 +31,11 @@ namespace Jube.Data.Query.GetApprovedBpmnProcessDefinitionNamesQuery
             const byte bpmn = (byte)ProcessDefinitionKind.Bpmn;
 
             var rows = await (from d in dbContext.ProcessDefinition
-                              where d.TenantRegistryId == tenantRegistryId && d.Deleted == 0 && d.KindId == bpmn
-                                    && dbContext.ProcessDefinitionVersion.Any(v =>
-                                        v.ProcessDefinitionId == d.Id && v.Deleted == 0 && v.StatusId == approved)
-                              orderby d.Name, d.DefinitionKey
-                              select new { d.DefinitionKey, d.Name, d.ProcessTypeId }).ToListAsync(token);
+                where d.TenantRegistryId == tenantRegistryId && d.Deleted == 0 && d.KindId == bpmn
+                      && dbContext.ProcessDefinitionVersion.Any(v =>
+                          v.ProcessDefinitionId == d.Id && v.Deleted == 0 && v.StatusId == approved)
+                orderby d.Name, d.DefinitionKey
+                select new { d.DefinitionKey, d.Name, d.ProcessTypeId }).ToListAsync(token);
 
             return [.. rows.Select(r => new ProcessDefinitionName(r.DefinitionKey, r.Name, r.ProcessTypeId))];
         }

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { noSignInMethods, oauthAddress, readSignInMethods } from '../methods'
-import { setApiHandlers } from '../../api/useApi'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {noSignInMethods, oauthAddress, readSignInMethods} from '../methods'
+import {setApiHandlers} from '../../api/useApi'
 
 describe('readSignInMethods', () => {
   afterEach(() => {
@@ -25,7 +25,7 @@ describe('readSignInMethods', () => {
       'fetch',
       vi.fn(
         async () =>
-          new Response(JSON.stringify({ negotiate: true, oauth: 'yes' }), { status: 200 }),
+          new Response(JSON.stringify({negotiate: true, oauth: 'yes'}), {status: 200}),
       ),
     )
     setApiHandlers({})
@@ -42,7 +42,7 @@ describe('readSignInMethods', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(
-        async () => new Response(JSON.stringify({ passwordPublicKey: 'a2V5' }), { status: 200 }),
+        async () => new Response(JSON.stringify({passwordPublicKey: 'a2V5'}), {status: 200}),
       ),
     )
     setApiHandlers({})
@@ -53,7 +53,7 @@ describe('readSignInMethods', () => {
   it('falls back to no single sign-on when the server cannot be read', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response('', { status: 500 })),
+      vi.fn(async () => new Response('', {status: 500})),
     )
     setApiHandlers({})
 

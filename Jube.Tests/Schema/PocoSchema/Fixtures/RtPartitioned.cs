@@ -20,16 +20,26 @@ namespace Jube.Test.Schema.PocoSchema.Fixtures
 {
     [Table]
     [TablePartitionedBy("HASH (\"Key\")")]
-    [TablePartition("RtPartitioned_0", "FOR VALUES WITH (MODULUS 2, REMAINDER 0)", Comment = "The first half.", Storage = ["fillfactor=70"])]
+    [TablePartition("RtPartitioned_0", "FOR VALUES WITH (MODULUS 2, REMAINDER 0)", Comment = "The first half.",
+        Storage = ["fillfactor=70"])]
     [TablePartition("RtPartitioned_1", "FOR VALUES WITH (MODULUS 2, REMAINDER 1)")]
     [TableIndex("RtPartitioned_0_Key_idx", ["Key"], Include = ["Value"], Partition = "RtPartitioned_0")]
     [PrimaryKeyConstraint("PK_RtPartitioned")]
     public class RtPartitioned
     {
-        [Column(Order = 1)] [ColumnType("text")] [PrimaryKey(1)] public string Key { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("text")]
+        [PrimaryKey(1)]
+        public string Key { get; set; }
 
-        [Column(Order = 2)] [ColumnType("text")] [PrimaryKey(2)] public string Field { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [PrimaryKey(2)]
+        public string Field { get; set; }
 
-        [Column(Order = 3)] [ColumnType("text")] [Nullable] public string Value { get; set; }
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        public string Value { get; set; }
     }
 }

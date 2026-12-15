@@ -235,10 +235,11 @@ namespace Jube.Test.App.Code
         {
             PlatformHoldBoot.Disabled(TestDynamicEnvironment.Create()).Should().BeTrue();
 
-            PlatformHoldBoot.Disabled(TestDynamicEnvironment.Create(new System.Collections.Generic.Dictionary<string, string>
-            {
-                ["PlatformHoldPollMilliseconds"] = "2000"
-            })).Should().BeFalse();
+            PlatformHoldBoot.Disabled(TestDynamicEnvironment.Create(
+                new System.Collections.Generic.Dictionary<string, string>
+                {
+                    ["PlatformHoldPollMilliseconds"] = "2000"
+                })).Should().BeFalse();
         }
     }
 }

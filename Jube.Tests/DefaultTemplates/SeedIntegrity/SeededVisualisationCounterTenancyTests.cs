@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -133,10 +134,12 @@ public sealed class SeededVisualisationCounterTenancyTests
         set.Add(to);
     }
 
-    private static readonly Regex counterTable = new("(?<!Ttl)Counter(?!Version)|Warning$|ExecutionLog$|QueueBalance$|NodeStatusEntry$|SynchronisationSchedule$|" +
-                    "ReprocessingRuleInstance$|^Export$|^Import$|^PreservationSnapshot$|^PreservationDiff$");
+    private static readonly Regex counterTable = new(
+        "(?<!Ttl)Counter(?!Version)|Warning$|ExecutionLog$|QueueBalance$|NodeStatusEntry$|SynchronisationSchedule$|" +
+        "ReprocessingRuleInstance$|^Export$|^Import$|^PreservationSnapshot$|^PreservationDiff$");
 
-    private static readonly Regex tableReference = new("""(?:FROM|JOIN)\s+"(\w+)"\s+(?:AS\s+)?(\w+)""", RegexOptions.IgnoreCase);
+    private static readonly Regex tableReference =
+        new("""(?:FROM|JOIN)\s+"(\w+)"\s+(?:AS\s+)?(\w+)""", RegexOptions.IgnoreCase);
 
     private static readonly Regex equality = new(
         """

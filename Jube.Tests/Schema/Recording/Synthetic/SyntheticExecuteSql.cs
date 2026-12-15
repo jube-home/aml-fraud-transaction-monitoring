@@ -20,7 +20,8 @@ namespace Jube.Test.Schema.Recording.Synthetic
     {
         public override void Up()
         {
-            Execute.Sql("ALTER TABLE \"SyntheticParent\" ADD COLUMN \"Literal\" text; UPDATE \"SyntheticParent\" SET \"Literal\" = 'x';");
+            Execute.Sql(
+                "ALTER TABLE \"SyntheticParent\" ADD COLUMN \"Literal\" text; UPDATE \"SyntheticParent\" SET \"Literal\" = 'x';");
         }
 
         public override void Down()

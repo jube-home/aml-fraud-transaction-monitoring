@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: below the minimum or above the maximum. NaN is false. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: below the minimum or above the maximum. NaN is false. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchOutsideRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -26,7 +27,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.DoubleOutsideRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: below the minimum or above the maximum. NaN is false. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: below the minimum or above the maximum. NaN is false. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectOutsideRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -35,7 +37,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleOutsideRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: below the minimum or above the maximum. NaN is false. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: below the minimum or above the maximum. NaN is false. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakOutsideRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -44,7 +47,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.DoubleOutsideRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: below the minimum or above the maximum. NaN is false. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: below the minimum or above the maximum. NaN is false. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireOutsideRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -53,7 +57,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.DoubleOutsideRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: below the minimum or above the maximum. NaN is false. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: below the minimum or above the maximum. NaN is false. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureOutsideRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -65,35 +70,40 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: below the minimum or above the maximum. NaN is false. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: below the minimum or above the maximum. NaN is false. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchOutsideRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
                 return value.Start().MatchOutsideRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: below the minimum or above the maximum. NaN is false. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: below the minimum or above the maximum. NaN is false. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectOutsideRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
                 return value.Start().RejectOutsideRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: below the minimum or above the maximum. NaN is false. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: below the minimum or above the maximum. NaN is false. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakOutsideRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
                 return value.Start().BreakOutsideRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: below the minimum or above the maximum. NaN is false. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: below the minimum or above the maximum. NaN is false. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireOutsideRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
                 return value.Start().RequireOutsideRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: below the minimum or above the maximum. NaN is false. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: below the minimum or above the maximum. NaN is false. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureOutsideRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {

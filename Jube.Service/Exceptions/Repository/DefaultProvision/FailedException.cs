@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Service.Exceptions.Repository.DefaultProvision
 {
     public sealed class FailedException(string message, Exception inner) : ServiceException(message, inner)

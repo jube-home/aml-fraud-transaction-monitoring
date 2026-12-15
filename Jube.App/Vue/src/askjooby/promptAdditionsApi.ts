@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
+import {useApi} from '../api/useApi'
 
-export const promptAdditionAction = { set: 1, delete: 2, revert: 3 } as const
+export const promptAdditionAction = {set: 1, delete: 2, revert: 3} as const
 
 export interface PromptAddition {
   guid: string
@@ -74,26 +74,26 @@ export const promptAdditionsApi = {
   list: () => useApi<PromptAdditionList>(`${base}`),
   versions: (guid: string) => useApi<PromptAdditionVersion[]>(`${base}/${guid}/Versions`),
   create: (draft: PromptAdditionDraft) =>
-    useApi<PromptAddition>(base, { method: 'POST', body: { ...draft } }),
+    useApi<PromptAddition>(base, {method: 'POST', body: {...draft}}),
   update: (guid: string, draft: PromptAdditionDraft, expectedVersion: number) =>
     useApi<PromptAddition>(`${base}/${guid}`, {
       method: 'PUT',
-      body: { ...draft, expectedVersion },
+      body: {...draft, expectedVersion},
     }),
   remove: (guid: string, changeNote: string, expectedVersion: number) =>
     useApi<undefined>(`${base}/${guid}/Delete`, {
       method: 'POST',
-      body: { changeNote, expectedVersion },
+      body: {changeNote, expectedVersion},
     }),
   revert: (guid: string, version: number, changeNote: string, expectedVersion: number) =>
     useApi<PromptAddition>(`${base}/${guid}/Revert`, {
       method: 'POST',
-      body: { version, changeNote, expectedVersion },
+      body: {version, changeNote, expectedVersion},
     }),
 }
 
 export function emptyDraft(): PromptAdditionDraft {
-  return { scope: 'All', body: '', description: '', active: true, changeNote: '' }
+  return {scope: 'All', body: '', description: '', active: true, changeNote: ''}
 }
 
 export function draftOf(addition: PromptAddition): PromptAdditionDraft {
@@ -134,13 +134,13 @@ export function encodePromptAdditionAddress(address: PromptAdditionAddress): str
 export function decodePromptAdditionAddress(text: string | undefined): PromptAdditionAddress {
   const [kind, guid] = (text ?? '').split(':')
 
-  if (kind === 'new' && guid === undefined) return { kind: 'new' }
+  if (kind === 'new' && guid === undefined) return {kind: 'new'}
 
-  if (kind !== 'addition' || !guid) return { kind: 'list' }
+  if (kind !== 'addition' || !guid) return {kind: 'list'}
 
   try {
-    return { kind: 'addition', guid: decodeURIComponent(guid) }
+    return {kind: 'addition', guid: decodeURIComponent(guid)}
   } catch {
-    return { kind: 'list' }
+    return {kind: 'list'}
   }
 }

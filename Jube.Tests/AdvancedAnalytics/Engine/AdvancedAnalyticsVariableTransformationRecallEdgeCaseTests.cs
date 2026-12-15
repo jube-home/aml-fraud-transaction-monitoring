@@ -171,7 +171,8 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         }
 
         [Fact]
-        public async Task AMalformedTransformationParametersJsonOnOneVariableDoesNotStopTheOtherVariablesOfTheSameModelAsync()
+        public async Task
+            AMalformedTransformationParametersJsonOnOneVariableDoesNotStopTheOtherVariablesOfTheSameModelAsync()
         {
             double[]? captured = null;
 

@@ -108,7 +108,8 @@ namespace Jube.Rag.Embedding
         private static RagEmbeddingParseResult Fail(
             RagEmbeddingParseKind kind, float[]?[] vectors, RagEmbeddingWarningCode?[] failures)
         {
-            return new RagEmbeddingParseResult(kind, new float[vectors.Length][], new RagEmbeddingWarningCode?[failures.Length]);
+            return new RagEmbeddingParseResult(kind, new float[vectors.Length][],
+                new RagEmbeddingWarningCode?[failures.Length]);
         }
     }
 }

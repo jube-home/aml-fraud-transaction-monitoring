@@ -54,8 +54,9 @@ namespace Jube.Test.App.Wire
             Unpack<IDictionary<Guid, string>>(Pack<IDictionary<Guid, string>>(
                 new Dictionary<Guid, string> { [id] = "x" })).Should().Equal(
                 new Dictionary<Guid, string> { [id] = "x" });
-            Unpack<IReadOnlyDictionary<long, IReadOnlyList<string>>>(Pack<IReadOnlyDictionary<long, IReadOnlyList<string>>>(
-                    new Dictionary<long, IReadOnlyList<string>> { [5_000_000_000] = ["a", "b"] }))
+            Unpack<IReadOnlyDictionary<long, IReadOnlyList<string>>>(
+                    Pack<IReadOnlyDictionary<long, IReadOnlyList<string>>>(
+                        new Dictionary<long, IReadOnlyList<string>> { [5_000_000_000] = ["a", "b"] }))
                 [5_000_000_000].Should().Equal("a", "b");
         }
 

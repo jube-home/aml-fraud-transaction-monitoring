@@ -111,19 +111,19 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>La descripción debe tener {0} caracteres como máximo.</value>
   </data>
-  <data name="NotificationTypeIdInvalid" xml:space="preserve">
+    <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>El canal de notificación debe ser correo electrónico o SMS.</value>
   </data>
-  <data name="NotificationDestinationInvalid" xml:space="preserve">
+    <data name="NotificationDestinationInvalid" xml:space="preserve">
     <value>Indique direcciones de correo electrónico o un número de teléfono, o bien un token completo de la carga útil como [@Payload.Email@].</value>
   </data>
-  <data name="NotificationBodyRequired" xml:space="preserve">
+    <data name="NotificationBodyRequired" xml:space="preserve">
     <value>Indique un mensaje de liberación, un mensaje de denegación o ambos.</value>
   </data>
-  <data name="NotificationBodyTooLong" xml:space="preserve">
+    <data name="NotificationBodyTooLong" xml:space="preserve">
     <value>El cuerpo del mensaje debe tener 8000 caracteres como máximo.</value>
   </data>
-  <data name="NotificationSubjectTooLong" xml:space="preserve">
+    <data name="NotificationSubjectTooLong" xml:space="preserve">
     <value>El asunto debe tener 256 caracteres como máximo.</value>
   </data>
 </root>

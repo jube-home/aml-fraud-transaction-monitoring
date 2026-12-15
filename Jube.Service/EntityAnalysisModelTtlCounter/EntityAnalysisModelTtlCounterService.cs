@@ -199,7 +199,8 @@ namespace Jube.Service.EntityAnalysisModelTtlCounter
                 EnsurePermitted(readByModelPermissions, "EntityAnalysisModelTtlCounter.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelTtlCounterMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false));
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 if (log.IsDebugEnabled)

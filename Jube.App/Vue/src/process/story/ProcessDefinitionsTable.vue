@@ -12,23 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { hasTemplateDelimiter } from '../editor/delimiters'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { CircleAlert, Download, Plus, Search, Upload, X } from 'lucide-vue-next'
-import { hasPermission, meQueryOptions } from '../../auth/me'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {hasTemplateDelimiter} from '../editor/delimiters'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {CircleAlert, Download, Plus, Search, Upload, X} from 'lucide-vue-next'
+import {hasPermission, meQueryOptions} from '../../auth/me'
 import ApiAlert from '../../components/ApiAlert.vue'
 import DataGrid from '../../components/DataGrid.vue'
 import FieldHelp from '../../components/FieldHelp.vue'
 import LoadingBlock from '../../components/LoadingBlock.vue'
-import type { GridActionEvent, GridBadge, GridColumn } from '../../components/dataGridTypes'
-import { useDirtyGuard } from '../../composables/useDirtyGuard'
-import { useGridExpandLabels } from '../../composables/useGridExpandLabels'
-import { usePagerLabels } from '../../composables/usePagerLabels'
-import { directionFor } from '../../i18n'
-import { useToasts } from '../../stores/toasts'
-import { definitionLabel } from '../definitionName'
+import type {GridActionEvent, GridBadge, GridColumn} from '../../components/dataGridTypes'
+import {useDirtyGuard} from '../../composables/useDirtyGuard'
+import {useGridExpandLabels} from '../../composables/useGridExpandLabels'
+import {usePagerLabels} from '../../composables/usePagerLabels'
+import {directionFor} from '../../i18n'
+import {useToasts} from '../../stores/toasts'
+import {definitionLabel} from '../definitionName'
 import {
   authorPermission,
   processApi,
@@ -39,9 +39,9 @@ import {
   type ProcessDefinition,
 } from '../processApi'
 import ProcessDefinitionSummary from './ProcessDefinitionSummary.vue'
-import { statusTone } from './statusTone'
-import { processTypes } from '../editor/processType'
-import { viewStateFor } from '../../story/viewState'
+import {statusTone} from './statusTone'
+import {processTypes} from '../editor/processType'
+import {viewStateFor} from '../../story/viewState'
 
 const emit = defineEmits<{
   open: [definitionId: number]
@@ -49,7 +49,7 @@ const emit = defineEmits<{
   create: []
 }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
 const toasts = useToasts()
@@ -92,11 +92,11 @@ const rows = computed(() =>
 )
 
 function statusBadge(value: unknown): GridBadge {
-  return { label: t(`process.statuses.${value}`), tone: statusTone(Number(value)) }
+  return {label: t(`process.statuses.${value}`), tone: statusTone(Number(value))}
 }
 
 function versionText(value: unknown): string {
-  return typeof value === 'number' ? t('process.versionLabel', { version: value }) : ''
+  return typeof value === 'number' ? t('process.versionLabel', {version: value}) : ''
 }
 
 function nameCell(row: object): HTMLElement {
@@ -119,7 +119,7 @@ function nameCell(row: object): HTMLElement {
 }
 
 const columns = computed<GridColumn[]>(() => [
-  { field: 'label', title: t('process.name'), minWidth: 260, draw: nameCell },
+  {field: 'label', title: t('process.name'), minWidth: 260, draw: nameCell},
   {
     field: 'kind',
     title: t('process.kind'),
@@ -140,7 +140,7 @@ const columns = computed<GridColumn[]>(() => [
     type: 'number',
     format: versionText,
   },
-  { field: 'latestStatus', title: t('process.status'), width: 170, badge: statusBadge },
+  {field: 'latestStatus', title: t('process.status'), width: 170, badge: statusBadge},
   {
     field: 'approvedVersionNumber',
     title: t('process.approved'),
@@ -149,14 +149,14 @@ const columns = computed<GridColumn[]>(() => [
     type: 'number',
     format: versionText,
   },
-  { field: 'createdUser', title: t('process.uploadedBy'), width: 150 },
+  {field: 'createdUser', title: t('process.uploadedBy'), width: 150},
   {
     field: '',
     title: t('process.actions'),
     hiddenTitle: t('process.actions'),
     width: 110,
     pinned: true,
-    actions: () => [{ id: 'open', label: t('process.open') }],
+    actions: () => [{id: 'open', label: t('process.open')}],
   },
 ])
 
@@ -207,7 +207,7 @@ const upload = useMutation({
     content.value = ''
     name.value = ''
     uploading.value = false
-    void client.invalidateQueries({ queryKey: processKey })
+    void client.invalidateQueries({queryKey: processKey})
 
     if (result.version) emit('uploaded', result.version.processDefinitionId, result.version.id)
   },
@@ -219,7 +219,7 @@ const upload = useMutation({
   <div class="flex min-w-0 flex-col gap-3" data-testid="process-list">
     <div class="flex flex-wrap items-center gap-3">
       <label class="input input-sm w-full max-w-xs">
-        <Search class="size-4 opacity-60" aria-hidden="true" />
+        <Search class="size-4 opacity-60" aria-hidden="true"/>
         <input
           v-model="search"
           type="search"
@@ -231,16 +231,16 @@ const upload = useMutation({
       <span
         class="badge badge-sm badge-neutral font-mono tabular-nums"
         data-testid="process-count"
-        >{{ visible ?? list.length }}</span
+      >{{ visible ?? list.length }}</span
       >
-      <FieldHelp :label="t('process.title')" :text="t('process.hint')" />
+      <FieldHelp :label="t('process.title')" :text="t('process.hint')"/>
       <span
         v-if="pendingCount > 0"
         key="pending"
         class="badge badge-warning badge-sm"
         role="status"
         data-testid="process-pending"
-        >{{ t('process.pending', { count: pendingCount }) }}</span
+      >{{ t('process.pending', {count: pendingCount}) }}</span
       >
       <button
         v-if="mayAuthor"
@@ -251,7 +251,7 @@ const upload = useMutation({
         data-testid="process-upload-toggle"
         @click="uploading = !uploading"
       >
-        <Upload class="size-4" aria-hidden="true" />
+        <Upload class="size-4" aria-hidden="true"/>
         {{ t('process.upload') }}
       </button>
       <button
@@ -262,7 +262,7 @@ const upload = useMutation({
         data-testid="process-new"
         @click="emit('create')"
       >
-        <Plus class="size-4" aria-hidden="true" />
+        <Plus class="size-4" aria-hidden="true"/>
         {{ t('editor.newProcess') }}
       </button>
     </div>
@@ -317,7 +317,7 @@ const upload = useMutation({
           download="jube-element-templates.json"
           data-testid="process-templates"
         >
-          <Download class="size-4" aria-hidden="true" />
+          <Download class="size-4" aria-hidden="true"/>
           {{ t('process.templates') }}
         </a>
       </div>
@@ -339,7 +339,7 @@ const upload = useMutation({
         class="alert alert-error items-start"
         data-testid="process-findings"
       >
-        <CircleAlert class="size-5 shrink-0" aria-hidden="true" />
+        <CircleAlert class="size-5 shrink-0" aria-hidden="true"/>
         <div class="flex flex-col gap-1">
           <p class="font-semibold">{{ t('process.refused') }}</p>
           <ul class="flex flex-col gap-0.5 text-sm">
@@ -358,7 +358,7 @@ const upload = useMutation({
           data-testid="process-upload-close"
           @click="uploading = false"
         >
-          <X class="size-4" aria-hidden="true" />
+          <X class="size-4" aria-hidden="true"/>
           {{ t('crud.close') }}
         </button>
         <button
@@ -369,7 +369,7 @@ const upload = useMutation({
           data-testid="process-upload-submit"
           @click="upload.mutate()"
         >
-          <Upload class="size-4" aria-hidden="true" />
+          <Upload class="size-4" aria-hidden="true"/>
           {{ t('process.uploadAction') }}
         </button>
       </div>
@@ -378,7 +378,7 @@ const upload = useMutation({
     <ApiAlert v-if="definitions.isError.value" key="failed" data-testid="process-failed">
       {{ t('process.failed') }}
     </ApiAlert>
-    <LoadingBlock v-else-if="definitions.isPending.value" key="loading" :blocks="['h-64']" />
+    <LoadingBlock v-else-if="definitions.isPending.value" key="loading" :blocks="['h-64']"/>
     <div v-else key="grid" data-testid="process-table">
       <DataGrid
         :columns="columns"
@@ -397,7 +397,7 @@ const upload = useMutation({
         @visible-rows="(count) => (visible = count)"
       >
         <template #summary="{ row }">
-          <ProcessDefinitionSummary v-if="row" :definition="row as ProcessDefinition" />
+          <ProcessDefinitionSummary v-if="row" :definition="row as ProcessDefinition"/>
         </template>
       </DataGrid>
     </div>

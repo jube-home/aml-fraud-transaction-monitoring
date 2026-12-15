@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Net;
 using System.Net.Http;
@@ -144,7 +143,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         [Fact]
         public async Task UnsuccessfulStatusThrowsInsteadOfReturningTheErrorPageAsync()
         {
-            var (listener, url, _) = await ServeAsync(s => WriteAsync(s, "500 Internal Server Error", "", "<html>stack</html>"));
+            var (listener, url, _) =
+                await ServeAsync(s => WriteAsync(s, "500 Internal Server Error", "", "<html>stack</html>"));
 
             try
             {

@@ -13,6 +13,10 @@
 
 namespace Jube.Test.Service.RoleGrantAccess
 {
-    public sealed record VisualisationSight(bool ByGuid, bool Directory, int[] TileList, int[] TileById,
+    public sealed record VisualisationSight(
+        bool ByGuid,
+        bool Directory,
+        int[] TileList,
+        int[] TileById,
         int[] ParameterList);
 }

@@ -43,17 +43,19 @@ namespace Jube.Test.CommandLine.MessageQueue
             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                 fixture.Engine.Environment.AppSettings("ConnectionString"), fixture.Engine.Log, 0);
 
-            await new RespMessageQueueDeadLetterRepository(dbContext).BulkCopyAsync([.. bodies.Select(body =>
-                new RespMessageQueueDeadLetter
-                {
-                    DeadLetterGuid = Guid.NewGuid(),
-                    TenantRegistryId = owner.TenantRegistryId,
-                    EntityAnalysisModelGuid = owner.EntityAnalysisModelGuid,
-                    QueueId = (short)queue,
-                    ReasonId = (short)reason,
-                    Body = body,
-                    CreatedDate = DateTime.UtcNow
-                })]);
+            await new RespMessageQueueDeadLetterRepository(dbContext).BulkCopyAsync([
+                .. bodies.Select(body =>
+                    new RespMessageQueueDeadLetter
+                    {
+                        DeadLetterGuid = Guid.NewGuid(),
+                        TenantRegistryId = owner.TenantRegistryId,
+                        EntityAnalysisModelGuid = owner.EntityAnalysisModelGuid,
+                        QueueId = (short)queue,
+                        ReasonId = (short)reason,
+                        Body = body,
+                        CreatedDate = DateTime.UtcNow
+                    })
+            ]);
         }
 
         public static async Task<List<short>> ReasonsAsync(ModelScaffoldFixture fixture, RespMessageQueueName queue,

@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
-import { useConfirmStore } from '../../stores/confirm'
-import { useToastStore } from '../../stores/toasts'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import {useConfirmStore} from '../../stores/confirm'
+import {useToastStore} from '../../stores/toasts'
 import DefaultProvisionButton from '../DefaultProvisionButton.vue'
 
 let harness: Harness | undefined
@@ -76,17 +76,17 @@ async function mountButton(setup: Setup = {}): Promise<Harness> {
     [
       'GET',
       /\/api\/Me$/,
-      setup.me ?? (() => ({ status: 200, body: { permissions: setup.permissions ?? [93] } })),
+      setup.me ?? (() => ({status: 200, body: {permissions: setup.permissions ?? [93]}})),
     ],
     [
       'GET',
       /\/api\/DefaultProvision\/\d$/,
-      setup.state ?? (() => ({ status: 200, body: notProvisioned })),
+      setup.state ?? (() => ({status: 200, body: notProvisioned})),
     ],
-    ['POST', /\/Provision$/, setup.provision ?? (() => ({ status: 200, body: result }))],
-    ['POST', /\/Reset$/, setup.reset ?? (() => ({ status: 200, body: result }))],
+    ['POST', /\/Provision$/, setup.provision ?? (() => ({status: 200, body: result}))],
+    ['POST', /\/Reset$/, setup.reset ?? (() => ({status: 200, body: result}))],
   ])
-  harness = await mountWith(DefaultProvisionButton, { areaId: setup.areaId ?? 1 })
+  harness = await mountWith(DefaultProvisionButton, {areaId: setup.areaId ?? 1})
 
   return harness
 }
@@ -110,14 +110,14 @@ async function answer(value: boolean): Promise<void> {
 
 describe('DefaultProvisionButton', () => {
   it('renders nothing and asks for nothing without the permission', async () => {
-    const page = await mountButton({ permissions: [28, 31] })
+    const page = await mountButton({permissions: [28, 31]})
 
     expect(page.root.querySelector('button')).toBeNull()
     expect(defaultCalls()).toHaveLength(0)
   })
 
   it('renders nothing while the user is still loading', async () => {
-    const page = await mountButton({ me: () => ({ status: 500 }) })
+    const page = await mountButton({me: () => ({status: 500})})
 
     expect(page.root.querySelector('button')).toBeNull()
     expect(defaultCalls()).toHaveLength(0)
@@ -134,7 +134,7 @@ describe('DefaultProvisionButton', () => {
   })
 
   it('becomes Reset once the tenant is provisioned', async () => {
-    const page = await mountButton({ state: () => ({ status: 200, body: provisioned }) })
+    const page = await mountButton({state: () => ({status: 200, body: provisioned})})
 
     expect(page.root.querySelectorAll('button')).toHaveLength(1)
     expect(page.byTestId('default-reset-1')!.textContent!.trim()).toBe('Reset default reports')
@@ -142,14 +142,14 @@ describe('DefaultProvisionButton', () => {
   })
 
   it('renders nothing when the state fails and says so once', async () => {
-    const page = await mountButton({ state: () => ({ status: 500 }) })
+    const page = await mountButton({state: () => ({status: 500})})
 
     expect(page.root.querySelector('button')).toBeNull()
     expect(toasts()).toHaveLength(1)
   })
 
   it('renders nothing while the state is loading', async () => {
-    api = stubApi([['GET', /\/api\/Me$/, () => ({ status: 200, body: { permissions: [93] } })]])
+    api = stubApi([['GET', /\/api\/Me$/, () => ({status: 200, body: {permissions: [93]}})]])
 
     const pending = new Promise<Response>(() => undefined)
     const original = globalThis.fetch
@@ -158,7 +158,7 @@ describe('DefaultProvisionButton', () => {
       String(input).includes('/api/DefaultProvision')
         ? pending
         : original(input, init)) as typeof fetch
-    harness = await mountWith(DefaultProvisionButton, { areaId: 1 })
+    harness = await mountWith(DefaultProvisionButton, {areaId: 1})
 
     expect(harness.root.querySelector('button')).toBeNull()
 
@@ -185,8 +185,8 @@ describe('DefaultProvisionButton', () => {
     const gate = new Promise<void>((resolve) => (release = resolve))
 
     api = stubApi([
-      ['GET', /\/api\/Me$/, () => ({ status: 200, body: { permissions: [93] } })],
-      ['GET', /\/api\/DefaultProvision\/1$/, () => ({ status: 200, body: notProvisioned })],
+      ['GET', /\/api\/Me$/, () => ({status: 200, body: {permissions: [93]}})],
+      ['GET', /\/api\/DefaultProvision\/1$/, () => ({status: 200, body: notProvisioned})],
     ])
 
     const stubbed = globalThis.fetch
@@ -197,12 +197,12 @@ describe('DefaultProvisionButton', () => {
         posts += 1
         await gate
 
-        return new Response(JSON.stringify(result), { status: 200 })
+        return new Response(JSON.stringify(result), {status: 200})
       }
 
       return stubbed(input, init)
     }) as typeof fetch
-    harness = await mountWith(DefaultProvisionButton, { areaId: 1 })
+    harness = await mountWith(DefaultProvisionButton, {areaId: 1})
 
     const button = harness.byTestId('default-provision-1') as HTMLButtonElement
 
@@ -229,15 +229,15 @@ describe('DefaultProvisionButton', () => {
     await click('default-provision-1')
 
     expect(toasts().map((toast) => toast.text)).toContain('Defaults provisioned: 23.')
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['defaultProvision', 1] })
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['visualisation'] })
+    expect(invalidate).toHaveBeenCalledWith({queryKey: ['defaultProvision', 1]})
+    expect(invalidate).toHaveBeenCalledWith({queryKey: ['visualisation']})
   })
 
   it('names the defaults that took another name', async () => {
     await mountButton({
       provision: () => ({
         status: 200,
-        body: { ...result, renamed: 1, renamedNames: ['Cases: Registers (default)'] },
+        body: {...result, renamed: 1, renamedNames: ['Cases: Registers (default)']},
       }),
     })
     await click('default-provision-1')
@@ -250,8 +250,8 @@ describe('DefaultProvisionButton', () => {
   it('shows the conflict and turns into Reset when someone else provisioned first', async () => {
     let calls = 0
     const page = await mountButton({
-      state: () => ({ status: 200, body: calls++ === 0 ? notProvisioned : provisioned }),
-      provision: () => ({ status: 409, body: 'Already provisioned.' }),
+      state: () => ({status: 200, body: calls++ === 0 ? notProvisioned : provisioned}),
+      provision: () => ({status: 409, body: 'Already provisioned.'}),
     })
 
     await click('default-provision-1')
@@ -262,7 +262,7 @@ describe('DefaultProvisionButton', () => {
   })
 
   it('shows the forbidden toast and keeps the button when permission was revoked', async () => {
-    const page = await mountButton({ provision: () => ({ status: 403 }) })
+    const page = await mountButton({provision: () => ({status: 403})})
 
     await click('default-provision-1')
 
@@ -272,7 +272,7 @@ describe('DefaultProvisionButton', () => {
   })
 
   it('refetches the state and asks for confirmation before a reset, with nothing posted yet', async () => {
-    const page = await mountButton({ state: () => ({ status: 200, body: provisioned }) })
+    const page = await mountButton({state: () => ({status: 200, body: provisioned})})
     const reads = () => defaultCalls('GET').length
 
     const before = reads()
@@ -292,7 +292,7 @@ describe('DefaultProvisionButton', () => {
   })
 
   it('tells the truth in the dialog: the three counts and that edited defaults are kept', async () => {
-    const page = await mountButton({ state: () => ({ status: 200, body: provisioned }) })
+    const page = await mountButton({state: () => ({status: 200, body: provisioned})})
 
     await click('default-reset-1')
 
@@ -308,7 +308,7 @@ describe('DefaultProvisionButton', () => {
   })
 
   it('posts nothing and says nothing when the dialog is cancelled', async () => {
-    const page = await mountButton({ state: () => ({ status: 200, body: provisioned }) })
+    const page = await mountButton({state: () => ({status: 200, body: provisioned})})
 
     await click('default-reset-1')
     await answer(false)
@@ -320,7 +320,7 @@ describe('DefaultProvisionButton', () => {
 
   it('resets once on confirmation and reports replaced and kept', async () => {
     const page = await mountButton({
-      state: () => ({ status: 200, body: provisioned }),
+      state: () => ({status: 200, body: provisioned}),
       reset: () => ({
         status: 200,
         body: {
@@ -346,14 +346,14 @@ describe('DefaultProvisionButton', () => {
 
     expect(texts).toContain('Reset complete: 20 replaced, 2 kept as your own.')
     expect(texts.some((text) => text.includes('A (kept 2026-12-07 10:00)'))).toBe(true)
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['defaultProvision', 1] })
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['visualisation'] })
+    expect(invalidate).toHaveBeenCalledWith({queryKey: ['defaultProvision', 1]})
+    expect(invalidate).toHaveBeenCalledWith({queryKey: ['visualisation']})
   })
 
   it('shows the conflict and refetches the state when the reset is refused as stale', async () => {
     const page = await mountButton({
-      state: () => ({ status: 200, body: provisioned }),
-      reset: () => ({ status: 409, body: 'Not provisioned.' }),
+      state: () => ({status: 200, body: provisioned}),
+      reset: () => ({status: 409, body: 'Not provisioned.'}),
     })
     const before = defaultCalls('GET').length
 
@@ -389,7 +389,7 @@ describe('DefaultProvisionButton', () => {
   ])(
     'serves area %i from the table: permission %i, label %s',
     async (areaId, permission, label, family) => {
-      const page = await mountButton({ areaId, permissions: [permission] })
+      const page = await mountButton({areaId, permissions: [permission]})
       const invalidate = vi.spyOn(page.client, 'invalidateQueries')
 
       expect(page.byTestId(`default-provision-${areaId}`)!.textContent!.trim()).toBe(label)
@@ -397,12 +397,12 @@ describe('DefaultProvisionButton', () => {
       await click(`default-provision-${areaId}`)
 
       expect(defaultCalls('POST')[0]!.path).toBe(`/api/DefaultProvision/${areaId}/Provision`)
-      expect(invalidate).toHaveBeenCalledWith({ queryKey: family })
+      expect(invalidate).toHaveBeenCalledWith({queryKey: family})
     },
   )
 
   it('shows nothing for an area that is not in the table', async () => {
-    const page = await mountButton({ areaId: 9 })
+    const page = await mountButton({areaId: 9})
 
     expect(page.root.querySelector('button')).toBeNull()
     expect(defaultCalls()).toHaveLength(0)

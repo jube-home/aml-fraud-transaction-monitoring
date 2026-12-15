@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { handleKeydown, layerCount, pending, pushLayer } from '../dispatcher'
-import { clearHotkeys, findHotkey, registerHotkey, type HotkeyOptions } from '../registry'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {handleKeydown, layerCount, pending, pushLayer} from '../dispatcher'
+import {clearHotkeys, findHotkey, registerHotkey, type HotkeyOptions} from '../registry'
 
 function register(
   spec: string,
@@ -35,9 +35,9 @@ function press(
   init: KeyboardEventInit = {},
   target: HTMLElement = document.body,
 ): KeyboardEvent {
-  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
+  const event = new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true, ...init})
 
-  Object.defineProperty(event, 'target', { value: target })
+  Object.defineProperty(event, 'target', {value: target})
   handleKeydown(event)
 
   return event
@@ -71,12 +71,12 @@ describe('a single key', () => {
     const typed = vi.fn()
 
     register('w', plain)
-    register('mod+k', typed, { whileTyping: true })
+    register('mod+k', typed, {whileTyping: true})
 
     const field = document.createElement('input')
 
     press('w', {}, field)
-    press('k', { ctrlKey: true, code: 'KeyK' }, field)
+    press('k', {ctrlKey: true, code: 'KeyK'}, field)
 
     expect(plain).not.toHaveBeenCalled()
     expect(typed).toHaveBeenCalledOnce()
@@ -87,7 +87,7 @@ describe('a single key', () => {
     const modal = vi.fn()
 
     register('w', plain)
-    register('x', modal, { whileModal: true })
+    register('x', modal, {whileModal: true})
 
     const dialog = document.createElement('dialog')
 
@@ -105,7 +105,7 @@ describe('a single key', () => {
     const run = vi.fn()
     let on = false
 
-    register('w', run, { enabled: () => on })
+    register('w', run, {enabled: () => on})
     press('w')
     on = true
     press('w')
@@ -116,9 +116,9 @@ describe('a single key', () => {
   it('lets the last registration win and releases only its own', () => {
     const first = vi.fn()
     const second = vi.fn()
-    const options = { labelKey: 'hotkeys.help', groupKey: 'hotkeys.group.global' }
-    const releaseFirst = registerHotkey({ id: 'same', spec: 'w', handler: first, ...options })
-    const releaseSecond = registerHotkey({ id: 'same', spec: 'w', handler: second, ...options })
+    const options = {labelKey: 'hotkeys.help', groupKey: 'hotkeys.group.global'}
+    const releaseFirst = registerHotkey({id: 'same', spec: 'w', handler: first, ...options})
+    const releaseSecond = registerHotkey({id: 'same', spec: 'w', handler: second, ...options})
 
     press('w')
     releaseFirst()

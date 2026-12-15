@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row per case search executed against the database, with the command, how long it took, how many rows came back and the error if it failed. This is where a slow case filter shows up.")]
+    [TableComment(
+        "One row per case search executed against the database, with the command, how long it took, how many rows came back and the error if it failed. This is where a slow case filter shows up.")]
     [PrimaryKeyConstraint("PK_CaseExecutionLog")]
-    [ForeignKeyConstraint("FK_CaseExecutionLog_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_CaseExecutionLog_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
     public class CaseExecutionLog
     {
         [Column(Order = 1)]

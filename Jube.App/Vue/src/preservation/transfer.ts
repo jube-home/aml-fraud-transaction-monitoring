@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { ApiError, type ApiDownload } from '../api/useApi'
-import { preservationApi } from './api'
-import { operationKind, operationStatus, type Operation, type StoredPackage } from './types'
+import {ApiError, type ApiDownload} from '../api/useApi'
+import {preservationApi} from './api'
+import {operationKind, operationStatus, type Operation, type StoredPackage} from './types'
 
 export const pieceAttempts = 4
 export const followWaitSeconds = 20
@@ -147,7 +147,7 @@ export async function downloadPackage(
   }
 
   return {
-    blob: new Blob(parts, { type: 'application/octet-stream' }),
+    blob: new Blob(parts, {type: 'application/octet-stream'}),
     disposition: `attachment; filename="${stored.fileName ?? 'export.jemp'}"`,
   }
 }

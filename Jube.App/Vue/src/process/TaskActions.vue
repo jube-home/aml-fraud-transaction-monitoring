@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useId, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { ApiError } from '../api/useApi'
-import { operationsApi } from '../cases/detail/operationsApi'
-import { refusalText } from '../cases/detail/refusalText'
-import { useDebounced } from '../composables/useDebounced'
-import { useDirtyGuard } from '../composables/useDirtyGuard'
-import { useDiscardAsk } from '../composables/useDiscardAsk'
+import {computed, ref, useId, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {ApiError} from '../api/useApi'
+import {operationsApi} from '../cases/detail/operationsApi'
+import {refusalText} from '../cases/detail/refusalText'
+import {useDebounced} from '../composables/useDebounced'
+import {useDirtyGuard} from '../composables/useDirtyGuard'
+import {useDiscardAsk} from '../composables/useDiscardAsk'
 import TemplateForm from '../datasource/TemplateForm.vue'
-import { clean, collect, merge, type FieldValues } from '../datasource/templateForm'
-import { useToasts } from '../stores/toasts'
-import { instanceKey } from './instanceApi'
+import {clean, collect, merge, type FieldValues} from '../datasource/templateForm'
+import {useToasts} from '../stores/toasts'
+import {instanceKey} from './instanceApi'
 import TaskOutcomeChoice from './TaskOutcomeChoice.vue'
 import {
   heldByOther,
@@ -34,7 +34,7 @@ import {
   taskKey,
   type ProcessTask,
 } from './taskApi'
-import { queryKeys } from '../api/queryKeys'
+import {queryKeys} from '../api/queryKeys'
 
 const props = defineProps<{
   task: ProcessTask
@@ -43,7 +43,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ done: []; cancel: []; refused: [text: string] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -78,7 +78,7 @@ const dirty = computed(
     reasonText.value.trim() !== '' ||
     outcomeKey.value !== '' ||
     (touched.value &&
-      Object.keys({ ...defaults.value, ...values.value }).some(
+      Object.keys({...defaults.value, ...values.value}).some(
         (name) => entered(values.value[name]) !== entered(defaults.value[name]),
       )),
 )
@@ -106,7 +106,7 @@ const rendered = useQuery({
         settled.value,
       ] as const,
   ),
-  queryFn: ({ signal }) =>
+  queryFn: ({signal}) =>
     operationsApi.renderForm(
       props.task.caseId as number,
       props.task.caseWorkflowFormId as number,
@@ -128,7 +128,7 @@ watch(
     clean(parsed.body)
     defaults.value = collect(parsed.body)
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 const outcomes = computed(() => props.task.outcomes ?? [])
@@ -160,9 +160,9 @@ const complete = useMutation({
     touched.value = false
     reasonText.value = ''
     outcomeKey.value = ''
-    void client.invalidateQueries({ queryKey: taskKey })
-    void client.invalidateQueries({ queryKey: instanceKey })
-    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+    void client.invalidateQueries({queryKey: taskKey})
+    void client.invalidateQueries({queryKey: instanceKey})
+    void client.invalidateQueries({queryKey: queryKeys.service('Case')})
     emit('done')
   },
   onError: (error) => {
@@ -194,7 +194,7 @@ const complete = useMutation({
 
 const blockedReason = computed(() => {
   if (heldByOther(props.task)) {
-    return t('processTasks.heldByOther', { name: props.task.assignee ?? '' })
+    return t('processTasks.heldByOther', {name: props.task.assignee ?? ''})
   }
 
   return undefined
@@ -279,7 +279,7 @@ function update(next: FieldValues): void {
     data-testid="task-choice"
     @submit.prevent="complete.mutate(outcomeKey)"
   >
-    <TaskOutcomeChoice v-model="outcomeKey" v-model:reason="reasonText" :outcomes="outcomes" />
+    <TaskOutcomeChoice v-model="outcomeKey" v-model:reason="reasonText" :outcomes="outcomes"/>
     <Teleport :to="actionsTo ?? 'body'" :disabled="!actionsTo">
       <div class="flex gap-2">
         <button
@@ -324,7 +324,7 @@ function update(next: FieldValues): void {
       }}
     </p>
     <p v-else class="text-sm" data-testid="task-approval-subject">
-      {{ t('processTasks.approvalFor', { subject: task.subject ?? task.businessKey }) }}
+      {{ t('processTasks.approvalFor', {subject: task.subject ?? task.businessKey}) }}
     </p>
     <input
       v-model="reasonText"

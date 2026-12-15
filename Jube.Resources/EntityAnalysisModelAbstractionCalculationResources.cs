@@ -22,8 +22,6 @@ namespace Jube.Resources
         public const string NameMaxLength = nameof(NameMaxLength);
         public const string NameAlreadyExists = nameof(NameAlreadyExists);
 
-
-
         public const string FunctionScriptRequired = nameof(FunctionScriptRequired);
         public const string FunctionScriptMaxLength = nameof(FunctionScriptMaxLength);
         public const string DescriptionMaxLength = nameof(DescriptionMaxLength);

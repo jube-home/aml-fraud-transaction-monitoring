@@ -35,7 +35,8 @@ namespace Jube.Rag.Building
                 return directories;
             }
 
-            var rootLength = corpusDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Length;
+            var rootLength = corpusDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                .Length;
 
             var entries = new FileSystemEnumerable<(string Directory, string Name)>(
                 corpusDirectory,
@@ -89,7 +90,8 @@ namespace Jube.Rag.Building
         public static void PruneEmptyDirectories(string corpusDirectory, string directory)
         {
             var root = Path.GetFullPath(corpusDirectory).TrimEnd(Path.DirectorySeparatorChar);
-            var current = Path.GetFullPath(Path.Combine(corpusDirectory, directory)).TrimEnd(Path.DirectorySeparatorChar);
+            var current = Path.GetFullPath(Path.Combine(corpusDirectory, directory))
+                .TrimEnd(Path.DirectorySeparatorChar);
 
             while (current.Length > root.Length && current.StartsWith(root, StringComparison.Ordinal)
                                                 && Directory.Exists(current)

@@ -12,35 +12,35 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useEscapeLayer } from '../hotkeys/useHotkey'
-import { useI18n } from 'vue-i18n'
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useRouter } from 'vue-router'
-import { casesApi } from './api'
+import {computed, onBeforeUnmount, ref, watch} from 'vue'
+import {useEscapeLayer} from '../hotkeys/useHotkey'
+import {useI18n} from 'vue-i18n'
+import {keepPreviousData, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {useRouter} from 'vue-router'
+import {casesApi} from './api'
 import CaseSearchEditor from './CaseSearchEditor.vue'
 import CasesFindBox from './CasesFindBox.vue'
 import CasePeek from './CasePeek.vue'
 import CasesPulse from './CasesPulse.vue'
 import CasesList from './CasesList.vue'
 import CasesRail from './CasesRail.vue'
-import { defaultView, requestFor, sortOnChoosing, sourceKey, type CaseSource } from './pageState'
-import { exportCap } from './exportRows'
-import { canonicalise } from './findText'
-import { useFindFields } from './useFindFields'
-import { useCasesExport } from './useCasesExport'
-import { useCasesState } from './useCasesState'
-import { caseCountKind, type CasePage, type CaseRow } from './types'
-import { queryKeys } from '../api/queryKeys'
-import { ApiError } from '../api/useApi'
-import { isFirewallRefusal } from '../stores/toasts'
+import {defaultView, requestFor, sortOnChoosing, sourceKey, type CaseSource} from './pageState'
+import {exportCap} from './exportRows'
+import {canonicalise} from './findText'
+import {useFindFields} from './useFindFields'
+import {useCasesExport} from './useCasesExport'
+import {useCasesState} from './useCasesState'
+import {caseCountKind, type CasePage, type CaseRow} from './types'
+import {queryKeys} from '../api/queryKeys'
+import {ApiError} from '../api/useApi'
+import {isFirewallRefusal} from '../stores/toasts'
 
 const props = defineProps<{ workflow: string }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const client = useQueryClient()
 const router = useRouter()
-const { state, go } = useCasesState()
+const {state, go} = useCasesState()
 const exporter = useCasesExport()
 
 const editing = ref<{ guid: string | null } | null>(null)
@@ -112,7 +112,7 @@ watch(
 
 const shown = computed<CasePage | undefined>(() =>
   page.data.value
-    ? { ...page.data.value, rows: [...page.data.value.rows, ...more.value] }
+    ? {...page.data.value, rows: [...page.data.value.rows, ...more.value]}
     : undefined,
 )
 
@@ -140,50 +140,50 @@ async function loadMore(): Promise<void> {
 }
 
 function chooseSource(source: CaseSource): void {
-  go({ ...state.value, source, caseId: null, sort: sortOnChoosing(state.value.sort, source) })
+  go({...state.value, source, caseId: null, sort: sortOnChoosing(state.value.sort, source)})
 }
 
 function chooseSort(sort: number): void {
-  go({ ...state.value, sort }, true)
+  go({...state.value, sort}, true)
 }
 
 const ownSource = computed(() => {
-  const { source } = state.value
+  const {source} = state.value
 
   return source.kind === 'own' &&
-    counts.data.value?.some(
-      (count) => count.kindId === caseCountKind.own && count.key === source.guid && count.mine,
-    )
+  counts.data.value?.some(
+    (count) => count.kindId === caseCountKind.own && count.key === source.guid && count.mine,
+  )
     ? source.guid
     : null
 })
 
 function startNew(): void {
-  editing.value = { guid: null }
+  editing.value = {guid: null}
 }
 
 function startEdit(): void {
-  if (ownSource.value) editing.value = { guid: ownSource.value }
+  if (ownSource.value) editing.value = {guid: ownSource.value}
 }
 
 function saved(guid: string): void {
   editing.value = null
-  void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
-  chooseSource({ kind: 'own', guid })
+  void client.invalidateQueries({queryKey: queryKeys.service('Case')})
+  chooseSource({kind: 'own', guid})
 }
 
 function deleted(): void {
   editing.value = null
-  void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
-  chooseSource({ kind: 'view', view: defaultView })
+  void client.invalidateQueries({queryKey: queryKeys.service('Case')})
+  chooseSource({kind: 'view', view: defaultView})
 }
 
 function peek(caseId: number): void {
-  go({ ...state.value, caseId }, true)
+  go({...state.value, caseId}, true)
 }
 
 function closePeek(): void {
-  go({ ...state.value, caseId: null }, true)
+  go({...state.value, caseId: null}, true)
 }
 
 function unpeek(caseId: number): void {
@@ -191,7 +191,7 @@ function unpeek(caseId: number): void {
 }
 
 const peekedElsewhere = computed(() => {
-  const { caseId } = state.value
+  const {caseId} = state.value
 
   if (caseId === null || page.isPending.value) return null
 
@@ -199,7 +199,7 @@ const peekedElsewhere = computed(() => {
 })
 
 function open(caseId: number): void {
-  void router.push({ name: 'caseDetail', params: { caseId } })
+  void router.push({name: 'caseDetail', params: {caseId}})
 }
 
 useEscapeLayer(closePeek, () => peekedElsewhere.value !== null)
@@ -219,9 +219,9 @@ onBeforeUnmount(() => clearTimeout(findTimer))
     />
 
     <div class="flex min-w-0 grow flex-col gap-3">
-      <CasesPulse v-if="analytics.data.value" key="headline" :summary="analytics.data.value" />
+      <CasesPulse v-if="analytics.data.value" key="headline" :summary="analytics.data.value"/>
 
-      <CasesFindBox v-model="findDraft" :workflow="workflow" @search="applyFind" />
+      <CasesFindBox v-model="findDraft" :workflow="workflow" @search="applyFind"/>
 
       <CasePeek
         v-if="peekedElsewhere !== null"
@@ -282,7 +282,7 @@ onBeforeUnmount(() => clearTimeout(findTimer))
         role="status"
         data-testid="cases-export-capped"
       >
-        {{ t('cases.export.capped', { n: exportCap }) }}
+        {{ t('cases.export.capped', {n: exportCap}) }}
       </p>
       <p
         v-if="exporter.failed.value"

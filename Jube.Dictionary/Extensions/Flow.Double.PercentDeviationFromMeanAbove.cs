@@ -17,85 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the percentage the value sits above or below the mean is above the bound. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchPercentDeviationFromMeanAbove([Description("The mean the value is measured from.")] double mean,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the percentage the value sits above or below the mean is above the bound. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchPercentDeviationFromMeanAbove(
+                [Description("The mean the value is measured from.")]
+                double mean,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoublePercentDeviationFromMeanAbove(flow.Value, mean, bound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoublePercentDeviationFromMeanAbove(flow.Value, mean, bound));
             }
 
-            [Description("True when: the percentage the value sits above or below the mean is above the bound. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectPercentDeviationFromMeanAbove([Description("The mean the value is measured from.")] double mean,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the percentage the value sits above or below the mean is above the bound. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectPercentDeviationFromMeanAbove(
+                [Description("The mean the value is measured from.")]
+                double mean,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoublePercentDeviationFromMeanAbove(flow.Value, mean, bound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoublePercentDeviationFromMeanAbove(flow.Value, mean, bound));
             }
 
-            [Description("True when: the percentage the value sits above or below the mean is above the bound. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakPercentDeviationFromMeanAbove([Description("The mean the value is measured from.")] double mean,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the percentage the value sits above or below the mean is above the bound. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakPercentDeviationFromMeanAbove(
+                [Description("The mean the value is measured from.")]
+                double mean,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoublePercentDeviationFromMeanAbove(flow.Value, mean, bound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoublePercentDeviationFromMeanAbove(flow.Value, mean, bound));
             }
 
-            [Description("True when: the percentage the value sits above or below the mean is above the bound. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequirePercentDeviationFromMeanAbove([Description("The mean the value is measured from.")] double mean,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the percentage the value sits above or below the mean is above the bound. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequirePercentDeviationFromMeanAbove(
+                [Description("The mean the value is measured from.")]
+                double mean,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoublePercentDeviationFromMeanAbove(flow.Value, mean, bound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoublePercentDeviationFromMeanAbove(flow.Value, mean, bound));
             }
 
-            [Description("True when: the percentage the value sits above or below the mean is above the bound. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsurePercentDeviationFromMeanAbove([Description("The mean the value is measured from.")] double mean,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the percentage the value sits above or below the mean is above the bound. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsurePercentDeviationFromMeanAbove(
+                [Description("The mean the value is measured from.")]
+                double mean,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoublePercentDeviationFromMeanAbove(flow.Value, mean, bound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoublePercentDeviationFromMeanAbove(flow.Value, mean, bound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the percentage the value sits above or below the mean is above the bound. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchPercentDeviationFromMeanAbove([Description("The mean the value is measured from.")] double mean,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the percentage the value sits above or below the mean is above the bound. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchPercentDeviationFromMeanAbove(
+                [Description("The mean the value is measured from.")]
+                double mean,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().MatchPercentDeviationFromMeanAbove(mean, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the percentage the value sits above or below the mean is above the bound. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectPercentDeviationFromMeanAbove([Description("The mean the value is measured from.")] double mean,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the percentage the value sits above or below the mean is above the bound. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectPercentDeviationFromMeanAbove(
+                [Description("The mean the value is measured from.")]
+                double mean,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RejectPercentDeviationFromMeanAbove(mean, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the percentage the value sits above or below the mean is above the bound. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakPercentDeviationFromMeanAbove([Description("The mean the value is measured from.")] double mean,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the percentage the value sits above or below the mean is above the bound. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakPercentDeviationFromMeanAbove(
+                [Description("The mean the value is measured from.")]
+                double mean,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().BreakPercentDeviationFromMeanAbove(mean, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the percentage the value sits above or below the mean is above the bound. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequirePercentDeviationFromMeanAbove([Description("The mean the value is measured from.")] double mean,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the percentage the value sits above or below the mean is above the bound. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequirePercentDeviationFromMeanAbove(
+                [Description("The mean the value is measured from.")]
+                double mean,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RequirePercentDeviationFromMeanAbove(mean, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the percentage the value sits above or below the mean is above the bound. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsurePercentDeviationFromMeanAbove([Description("The mean the value is measured from.")] double mean,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the percentage the value sits above or below the mean is above the bound. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsurePercentDeviationFromMeanAbove(
+                [Description("The mean the value is measured from.")]
+                double mean,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().EnsurePercentDeviationFromMeanAbove(mean, bound);
             }

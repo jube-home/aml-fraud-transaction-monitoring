@@ -32,6 +32,7 @@ namespace Jube.Service.Query.EntityAnalysisModelVersionHistory
         EntityAnalysisModelVersionHistoryService, EntityAnalysisModelVersion>
     {
         private static readonly int[] permissions = [6];
+
         private static readonly IReadOnlySet<string> exposedFields =
             VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelDto), typeof(EntityAnalysisModelVersion));
 

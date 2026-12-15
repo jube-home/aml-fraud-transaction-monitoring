@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watchEffect } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { GitBranch, ShieldAlert } from 'lucide-vue-next'
-import { hasPermission, meQueryOptions } from '../auth/me'
+import {computed, ref, watchEffect} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {RouterLink, useRoute, useRouter} from 'vue-router'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {GitBranch, ShieldAlert} from 'lucide-vue-next'
+import {hasPermission, meQueryOptions} from '../auth/me'
 import PanelCard from '../components/PanelCard.vue'
-import { useDirtyGuard } from '../composables/useDirtyGuard'
-import { useBeatBack } from '../story/beatBack'
-import { useToasts } from '../stores/toasts'
+import {useDirtyGuard} from '../composables/useDirtyGuard'
+import {useBeatBack} from '../story/beatBack'
+import {useToasts} from '../stores/toasts'
 import BpmnPreview from './BpmnPreview.vue'
 import CaseDecisionLog from '../cases/detail/CaseDecisionLog.vue'
-import { definitionLabel } from './definitionName'
-import { processApi, processListKey } from './processApi'
-import { encodeProcessAddress } from './story/processStoryPath'
-import { useDiagramDetails } from './useDiagramDetails'
-import { searchApi, searchKey, type SearchRow } from './searchApi'
-import { completePermission, taskApi, taskListKey } from './taskApi'
+import {definitionLabel} from './definitionName'
+import {processApi, processListKey} from './processApi'
+import {encodeProcessAddress} from './story/processStoryPath'
+import {useDiagramDetails} from './useDiagramDetails'
+import {searchApi, searchKey, type SearchRow} from './searchApi'
+import {completePermission, taskApi, taskListKey} from './taskApi'
 import {
   formatWhen,
   historyMarkers,
@@ -43,8 +43,8 @@ import {
 import ApiAlert from '../components/ApiAlert.vue'
 import BackLink from '../components/BackLink.vue'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent } from '../components/dataGridTypes'
-import { directionFor } from '../i18n'
+import type {GridActionEvent} from '../components/dataGridTypes'
+import {directionFor} from '../i18n'
 import {
   activityColumns,
   activityRows,
@@ -61,17 +61,17 @@ const props = defineProps<{ instanceId?: number; hosted?: boolean }>()
 
 const emit = defineEmits<{ back: [] }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const route = useRoute()
 const router = useRouter()
 
 useBeatBack(() =>
   props.hosted
     ? {
-        label: t('nav.adminProcessInstances'),
-        testid: 'instance-story-back',
-        run: () => emit('back'),
-      }
+      label: t('nav.adminProcessInstances'),
+      testid: 'instance-story-back',
+      run: () => emit('back'),
+    }
     : undefined,
 )
 const toasts = useToasts()
@@ -92,7 +92,7 @@ const detail = useQuery({
 const markers = computed(() =>
   detail.data.value
     ? historyMarkers(detail.data.value)
-    : { completed: [], active: [], incident: [] },
+    : {completed: [], active: [], incident: []},
 )
 
 const definitions = useQuery({
@@ -163,8 +163,8 @@ const details = useDiagramDetails(
   () => (Array.isArray(tasks.data.value) ? tasks.data.value : undefined),
   () =>
     (Array.isArray(waitingRows.data.value?.rows)
-      ? (waitingRows.data.value.rows as SearchRow[])
-      : []
+        ? (waitingRows.data.value.rows as SearchRow[])
+        : []
     ).find((row) => row.instanceId === id.value) ?? null,
 )
 
@@ -181,7 +181,7 @@ const cancel = useMutation({
   onSuccess: () => {
     toasts.success(t('processInstances.cancelled'))
     cancelReason.value = ''
-    void client.invalidateQueries({ queryKey: instanceKey })
+    void client.invalidateQueries({queryKey: instanceKey})
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -190,13 +190,13 @@ const retry = useMutation({
   mutationFn: (incidentId: string) => instanceApi.retry(id.value, incidentId),
   onSuccess: () => {
     toasts.success(t('processInstances.retried'))
-    void client.invalidateQueries({ queryKey: instanceKey })
+    void client.invalidateQueries({queryKey: instanceKey})
   },
   onError: (error) => toasts.apiError(error),
 })
 
 const direction = computed(() => directionFor(locale.value))
-const gridContext = computed(() => ({ t, locale: locale.value }))
+const gridContext = computed(() => ({t, locale: locale.value}))
 
 const incidentGridRows = computed(() =>
   incidentRows(detail.data.value?.incidents ?? [], gridContext.value),
@@ -226,14 +226,15 @@ function onIncidentAction(event: GridActionEvent): void {
     data-testid="adminProcessInstance-page"
   >
     <h1 v-if="!hosted" class="flex items-center gap-2 text-lg heading-title">
-      <GitBranch class="size-4" aria-hidden="true" />
+      <GitBranch class="size-4" aria-hidden="true"/>
       {{ t('processInstances.detailTitle') }}
     </h1>
 
     <div v-if="!hosted">
       <BackLink :to="{ name: 'adminProcessInstances' }" data-testid="instance-back">{{
-        t('processInstances.back')
-      }}</BackLink>
+          t('processInstances.back')
+        }}
+      </BackLink>
     </div>
 
     <div
@@ -243,7 +244,7 @@ function onIncidentAction(event: GridActionEvent): void {
       class="alert alert-error"
       data-testid="instance-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
+      <ShieldAlert class="size-5" aria-hidden="true"/>
       <span>{{ t('processInstances.denied') }}</span>
     </div>
 
@@ -266,14 +267,14 @@ function onIncidentAction(event: GridActionEvent): void {
     <template v-else-if="detail.data.value">
       <PanelCard :title="t('processInstances.detailTitle')" compact :level="2">
         <template #icon>
-          <GitBranch class="size-4" />
+          <GitBranch class="size-4"/>
         </template>
         <template #actions>
           <span
             class="badge badge-sm"
             :class="stateClass(detail.data.value.instance.state)"
             data-testid="instance-state"
-            >{{ t(`processInstances.states.${detail.data.value.instance.state}`) }}</span
+          >{{ t(`processInstances.states.${detail.data.value.instance.state}`) }}</span
           >
         </template>
         <dl
@@ -288,7 +289,7 @@ function onIncidentAction(event: GridActionEvent): void {
                 detail.data.value.instance.definitionKey,
               )
             }}
-            {{ t('process.versionLabel', { version: detail.data.value.versionNumber }) }}
+            {{ t('process.versionLabel', {version: detail.data.value.versionNumber}) }}
           </dd>
           <dt class="text-secondary">{{ t('processInstances.businessKey') }}</dt>
           <dd>{{ detail.data.value.instance.businessKey }}</dd>
@@ -321,19 +322,19 @@ function onIncidentAction(event: GridActionEvent): void {
       >
         <p class="text-base-content/70 flex gap-3 text-xs">
           <span class="inline-flex items-center gap-1"
-            ><span class="bg-success inline-block size-2 rounded-full" aria-hidden="true"></span
-            >{{ t('processInstances.legendCompleted') }}</span
+          ><span class="bg-success inline-block size-2 rounded-full" aria-hidden="true"></span
+          >{{ t('processInstances.legendCompleted') }}</span
           >
           <span class="inline-flex items-center gap-1"
-            ><span class="bg-info inline-block size-2 rounded-full" aria-hidden="true"></span
-            >{{ t('processInstances.legendActive') }}</span
+          ><span class="bg-info inline-block size-2 rounded-full" aria-hidden="true"></span
+          >{{ t('processInstances.legendActive') }}</span
           >
           <span class="inline-flex items-center gap-1"
-            ><span class="bg-error inline-block size-2 rounded-full" aria-hidden="true"></span
-            >{{ t('processInstances.legendIncident') }}</span
+          ><span class="bg-error inline-block size-2 rounded-full" aria-hidden="true"></span
+          >{{ t('processInstances.legendIncident') }}</span
           >
         </p>
-        <BpmnPreview :xml="detail.data.value.diagramXml" :markers="markers" :details="details" />
+        <BpmnPreview :xml="detail.data.value.diagramXml" :markers="markers" :details="details"/>
       </PanelCard>
 
       <PanelCard
@@ -374,8 +375,9 @@ function onIncidentAction(event: GridActionEvent): void {
         data-testid="instance-incidents"
       >
         <EmptyState v-if="detail.data.value.incidents.length === 0">{{
-          t('processInstances.noIncidents')
-        }}</EmptyState>
+            t('processInstances.noIncidents')
+          }}
+        </EmptyState>
         <div v-else class="min-w-0">
           <DataGrid
             :columns="incidentGridColumns"
@@ -412,8 +414,9 @@ function onIncidentAction(event: GridActionEvent): void {
         data-testid="instance-steps"
       >
         <EmptyState v-if="detail.data.value.steps.length === 0">{{
-          t('processInstances.noSteps')
-        }}</EmptyState>
+            t('processInstances.noSteps')
+          }}
+        </EmptyState>
         <div v-else class="min-w-0">
           <DataGrid
             :columns="stepGridColumns"
@@ -441,8 +444,9 @@ function onIncidentAction(event: GridActionEvent): void {
           {{ t('processInstances.askJoobyRun') }}
         </RouterLink>
         <EmptyState v-if="detail.data.value.variables.length === 0">{{
-          t('processInstances.noVariables')
-        }}</EmptyState>
+            t('processInstances.noVariables')
+          }}
+        </EmptyState>
         <div v-else class="min-w-0">
           <DataGrid
             :columns="variableGridColumns"

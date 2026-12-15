@@ -20,7 +20,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("True when: every word sounds like the same word of an entry, in order.")]
         public static bool IsSoundexInList(this string? @this,
-            [Description("The List token whose entries are compared.")] IEnumerable<string>? list)
+            [Description("The List token whose entries are compared.")]
+            IEnumerable<string>? list)
         {
             return FuzzyListMatcher.Any(@this, list, FuzzyOptions.For(FuzzyAlgorithm.Soundex, 1));
         }

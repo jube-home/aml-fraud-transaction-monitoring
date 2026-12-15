@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
+import {useApi} from '../api/useApi'
 import type {
   CaseAnalyticsSummary,
   CaseCount,
@@ -36,32 +36,32 @@ export const casesApi = {
       `/api/GetEntityAnalysisPotentialMultiPartStringNames/${entityAnalysisModelGuid}`,
     ),
   create: (request: CreateCaseRequest) =>
-    useApi<{ id: number }>('/api/Case/CreateFromCaseKeyValue', { method: 'POST', body: request }),
+    useApi<{ id: number }>('/api/Case/CreateFromCaseKeyValue', {method: 'POST', body: request}),
   counts: (caseWorkflowGuid: string) =>
     useApi<CaseCount[]>(`/api/CaseSearch/Counts/${caseWorkflowGuid}`),
   page: (request: CaseSearchRequest) =>
-    useApi<CasePage>('/api/CaseSearch/Run', { method: 'POST', body: request }),
+    useApi<CasePage>('/api/CaseSearch/Run', {method: 'POST', body: request}),
   matrix: (request: CaseSearchRequest) =>
-    useApi<CaseMatrix>('/api/CaseSearch/RiskMatrix', { method: 'POST', body: request }),
+    useApi<CaseMatrix>('/api/CaseSearch/RiskMatrix', {method: 'POST', body: request}),
   skim: (request: CaseSearchRequest) =>
-    useApi<CaseSkim>('/api/CaseSearch/Skim', { method: 'POST', body: request }),
+    useApi<CaseSkim>('/api/CaseSearch/Skim', {method: 'POST', body: request}),
   summary: (caseId: number, refresh = false) =>
     useApi<CaseSummary>(`/api/CaseSummary/${caseId}`, {
-      query: { refresh: refresh || undefined },
+      query: {refresh: refresh || undefined},
     }),
   qaSample: (caseWorkflowGuid: string, from: string) =>
     useApi<{ qaSample: CaseQaSample }>('/api/CaseAnalytics/Summary', {
       method: 'POST',
-      body: { caseWorkflowGuid, from },
+      body: {caseWorkflowGuid, from},
     }),
   analyticsSince: (caseWorkflowGuid: string, from: string) =>
     useApi<CaseAnalyticsSummary>('/api/CaseAnalytics/Summary', {
       method: 'POST',
-      body: { caseWorkflowGuid, from },
+      body: {caseWorkflowGuid, from},
     }),
   analytics: (caseWorkflowGuid: string) =>
     useApi<CaseAnalyticsSummary>('/api/CaseAnalytics/Summary', {
       method: 'POST',
-      body: { caseWorkflowGuid },
+      body: {caseWorkflowGuid},
     }),
 }

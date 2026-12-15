@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
-import type { Router } from 'vue-router'
-import { activeCommands } from '../../../hotkeys/commands'
-import { handleKeydown } from '../../../hotkeys/dispatcher'
-import { useToastStore } from '../../../stores/toasts'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {defineComponent, h} from 'vue'
+import type {Router} from 'vue-router'
+import {activeCommands} from '../../../hotkeys/commands'
+import {handleKeydown} from '../../../hotkeys/dispatcher'
+import {useToastStore} from '../../../stores/toasts'
 import {
   installDialogStubs,
   settle,
@@ -24,12 +24,12 @@ import {
   type StubRoute,
   type stubApi,
 } from '../../checklist/__tests__/support'
-import { mountActions } from './caseActionsSupport'
+import {mountActions} from './caseActionsSupport'
 
 vi.mock('../../../datasource/TemplateForm.vue', () => ({
   default: defineComponent({
-    props: { html: { type: String, default: '' } },
-    setup: (props) => () => h('div', { 'data-testid': 'template-form' }, props.html),
+    props: {html: {type: String, default: ''}},
+    setup: (props) => () => h('div', {'data-testid': 'template-form'}, props.html),
   }),
 }))
 
@@ -39,7 +39,7 @@ let offered: object[] = []
 let macroRefusal: { status: number; body: unknown } | null = null
 let startRefusal: { status: number; body: unknown } | null = null
 
-const plain = { definitionKey: 'plain', definitionName: 'Plain' }
+const plain = {definitionKey: 'plain', definitionName: 'Plain'}
 const withForm = {
   definitionKey: 'with-form',
   definitionName: 'With form',
@@ -49,26 +49,26 @@ const withForm = {
 }
 
 const routes: StubRoute[] = [
-  ['GET', /CaseWorkflowForm\//, () => ({ status: 200, body: forms })],
-  ['GET', /CaseWorkflowMacro\//, () => ({ status: 200, body: macros })],
-  ['GET', /^\/api\/ProcessOffer\/ForCase\/9041$/, () => ({ status: 200, body: offered })],
-  ['GET', /^\/api\/ProcessTask$/, () => ({ status: 200, body: [] })],
+  ['GET', /CaseWorkflowForm\//, () => ({status: 200, body: forms})],
+  ['GET', /CaseWorkflowMacro\//, () => ({status: 200, body: macros})],
+  ['GET', /^\/api\/ProcessOffer\/ForCase\/9041$/, () => ({status: 200, body: offered})],
+  ['GET', /^\/api\/ProcessTask$/, () => ({status: 200, body: []})],
   [
     'POST',
     /\/api\/CaseWorkflowDisplayExecution\/Form$/,
-    () => ({ status: 200, body: { html: '<input name="to">', visibleFields: ['to'] } }),
+    () => ({status: 200, body: {html: '<input name="to">', visibleFields: ['to']}}),
   ],
-  ['POST', /^\/api\/CaseWorkflowFormEntry$/, () => ({ status: 200, body: { id: 1 } })],
-  ['POST', /^\/api\/CaseWorkflowMacroExecution$/, () => macroRefusal ?? { status: 200, body: {} }],
+  ['POST', /^\/api\/CaseWorkflowFormEntry$/, () => ({status: 200, body: {id: 1}})],
+  ['POST', /^\/api\/CaseWorkflowMacroExecution$/, () => macroRefusal ?? {status: 200, body: {}}],
   [
     'POST',
     /\/api\/ProcessInstance\/Start$/,
-    () => startRefusal ?? { status: 200, body: { instanceId: 9, alreadyStarted: false } },
+    () => startRefusal ?? {status: 200, body: {instanceId: 9, alreadyStarted: false}},
   ],
   [
     'POST',
     /^\/api\/CaseSupervision\/TakeOver$/,
-    () => ({ status: 200, body: { previousHolder: 'sam' } }),
+    () => ({status: 200, body: {previousHolder: 'sam'}}),
   ],
 ]
 
@@ -79,12 +79,12 @@ let router: Router | undefined
 beforeEach(() => {
   installDialogStubs()
   forms = [
-    { id: 4, name: 'Customer contact' },
-    { id: 5, name: 'Escalation' },
+    {id: 4, name: 'Customer contact'},
+    {id: 5, name: 'Escalation'},
   ]
   macros = [
-    { id: 7, name: 'Escalate', description: 'Escalates the case.' },
-    { id: 8, name: 'Archive' },
+    {id: 7, name: 'Escalate', description: 'Escalates the case.'},
+    {id: 8, name: 'Archive'},
   ]
   offered = [plain, withForm]
   macroRefusal = null
@@ -132,12 +132,12 @@ async function choose(testid: string, value: string): Promise<void> {
   const select = control<HTMLSelectElement>(testid)
 
   select.value = value
-  select.dispatchEvent(new Event('change', { bubbles: true }))
+  select.dispatchEvent(new Event('change', {bubbles: true}))
   await settle()
 }
 
 function press(key: string): void {
-  handleKeydown(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+  handleKeydown(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}))
 }
 
 function firstField(dialog: string): Element | null {
@@ -147,7 +147,7 @@ function firstField(dialog: string): Element | null {
 }
 
 const toasts = () =>
-  useToastStore(harness!.pinia).items.map((toast) => ({ kind: toast.kind, text: toast.text }))
+  useToastStore(harness!.pinia).items.map((toast) => ({kind: toast.kind, text: toast.text}))
 
 async function runMacro(id: string): Promise<void> {
   await click('case-decide-tab-macro')
@@ -191,7 +191,7 @@ describe('Start tiles', () => {
   })
 
   it('draws no process tile without permission 82 and does not ask what is offered', async () => {
-    await mount({ permissions: [1] })
+    await mount({permissions: [1]})
 
     expect(harness!.byTestId('case-decide-tab-process')).toBeNull()
     expect(harness!.byTestId('case-decide-tab-form')).not.toBeNull()
@@ -199,7 +199,7 @@ describe('Start tiles', () => {
   })
 
   it('disables the three tiles with the held sentence without permission 18 when someone else holds the case', async () => {
-    await mount({ detail: { lockedUser: 'sam' } })
+    await mount({detail: {lockedUser: 'sam'}})
 
     for (const id of ['form', 'process', 'macro']) {
       const tile = control<HTMLButtonElement>(`case-decide-tab-${id}`)
@@ -210,7 +210,7 @@ describe('Start tiles', () => {
   })
 
   it('asks to take over first and then opens the lightbox that was asked for', async () => {
-    await mount({ permissions: [1, 18, 82], detail: { lockedUser: 'sam' } })
+    await mount({permissions: [1, 18, 82], detail: {lockedUser: 'sam'}})
     await click('case-decide-tab-macro')
 
     expect(isOpen('case-takeover-dialog')).toBe(true)
@@ -219,7 +219,7 @@ describe('Start tiles', () => {
     const reason = control<HTMLTextAreaElement>('case-takeover-reason')
 
     reason.value = 'Taking it on'
-    reason.dispatchEvent(new Event('input', { bubbles: true }))
+    reason.dispatchEvent(new Event('input', {bubbles: true}))
     await settle()
     await click('case-takeover-confirm')
 
@@ -246,7 +246,7 @@ describe('Form tile', () => {
     await choose('case-form-choice', '4')
 
     expect(harness!.byTestId('template-form')).not.toBeNull()
-    expect(posts('/Form')[0]!.body).toMatchObject({ caseId: 9041, caseWorkflowFormId: 4 })
+    expect(posts('/Form')[0]!.body).toMatchObject({caseId: 9041, caseWorkflowFormId: 4})
 
     await click('case-form-submit')
 
@@ -258,7 +258,7 @@ describe('Form tile', () => {
   })
 
   it('opens with the form already chosen from its palette command', async () => {
-    await mount({ props: { showDecide: false } })
+    await mount({props: {showDecide: false}})
 
     activeCommands()
       .find((command) => command.id === 'decide.form.5')!
@@ -267,11 +267,11 @@ describe('Form tile', () => {
 
     expect(isOpen('case-forms-dialog')).toBe(true)
     expect(control<HTMLSelectElement>('case-form-choice').value).toBe('5')
-    expect(posts('/Form')[0]!.body).toMatchObject({ caseWorkflowFormId: 5 })
+    expect(posts('/Form')[0]!.body).toMatchObject({caseWorkflowFormId: 5})
   })
 
   it('opens from the address with the form chosen and strips the parameters', async () => {
-    await mount({ url: '/?action=form&ref=4' })
+    await mount({url: '/?action=form&ref=4'})
 
     expect(isOpen('case-forms-dialog')).toBe(true)
     expect(control<HTMLSelectElement>('case-form-choice').value).toBe('4')
@@ -279,14 +279,14 @@ describe('Form tile', () => {
   })
 
   it('opens from an address with no reference on the choice', async () => {
-    await mount({ url: '/?action=form' })
+    await mount({url: '/?action=form'})
 
     expect(isOpen('case-forms-dialog')).toBe(true)
     expect(control<HTMLSelectElement>('case-form-choice').value).toBe('0')
   })
 
   it('chooses the only form by itself and still shows the choice', async () => {
-    forms = [{ id: 4, name: 'Customer contact' }]
+    forms = [{id: 4, name: 'Customer contact'}]
     await mount()
     await click('case-decide-tab-form')
 
@@ -297,7 +297,7 @@ describe('Form tile', () => {
     await mount()
     await click('case-decide-tab-form')
     await choose('case-form-choice', '5')
-    await harness!.client.invalidateQueries({ queryKey: ['service', 'Case'] })
+    await harness!.client.invalidateQueries({queryKey: ['service', 'Case']})
     await settle()
 
     expect(isOpen('case-forms-dialog')).toBe(true)
@@ -308,7 +308,7 @@ describe('Form tile', () => {
     routes.unshift([
       'POST',
       /^\/api\/CaseWorkflowFormEntry$/,
-      () => ({ status: 409, body: { message: 'The form is withdrawn.' } }),
+      () => ({status: 409, body: {message: 'The form is withdrawn.'}}),
     ])
 
     try {
@@ -368,12 +368,12 @@ describe('Process tile', () => {
 
     expect(posts('/Start')[0]!.body).toMatchObject({
       definitionKey: 'with-form',
-      entry: { caseWorkflowFormId: 61, caseId: 9041 },
+      entry: {caseWorkflowFormId: 61, caseId: 9041},
     })
   })
 
   it('opens from the p key with the pane hidden', async () => {
-    await mount({ props: { showDecide: false } })
+    await mount({props: {showDecide: false}})
 
     press('p')
     await settle()
@@ -383,7 +383,7 @@ describe('Process tile', () => {
   })
 
   it('opens from the palette command of one process with that process chosen', async () => {
-    await mount({ props: { showDecide: false } })
+    await mount({props: {showDecide: false}})
 
     activeCommands()
       .find((command) => command.id === 'decide.process.plain')!
@@ -395,7 +395,7 @@ describe('Process tile', () => {
   })
 
   it('opens from the address, now also for a process that starts without a form', async () => {
-    await mount({ url: '/?action=process&ref=plain' })
+    await mount({url: '/?action=process&ref=plain'})
 
     expect(isOpen('case-process-start-dialog')).toBe(true)
     expect(control<HTMLSelectElement>('case-process-choice').value).toBe('plain')
@@ -404,20 +404,20 @@ describe('Process tile', () => {
   })
 
   it('opens from an address with no reference on the choice, and ignores an unknown one', async () => {
-    await mount({ url: '/?action=process' })
+    await mount({url: '/?action=process'})
 
     expect(isOpen('case-process-start-dialog')).toBe(true)
     expect(control<HTMLSelectElement>('case-process-choice').value).toBe('')
 
     harness!.unmount()
     stub!.restore()
-    await mount({ url: '/?action=process&ref=nonsense' })
+    await mount({url: '/?action=process&ref=nonsense'})
 
     expect(isOpen('case-process-start-dialog')).toBe(false)
   })
 
   it('shows a refused start on the problem line, stays open and keeps the choice', async () => {
-    startRefusal = { status: 409, body: { message: 'Only these may be started from this status.' } }
+    startRefusal = {status: 409, body: {message: 'Only these may be started from this status.'}}
     await mount()
     await click('case-decide-tab-process')
     await choose('case-process-choice', 'plain')
@@ -472,7 +472,7 @@ describe('Macro tile', () => {
   })
 
   it('opens from the palette command of one macro with that macro chosen', async () => {
-    await mount({ props: { showDecide: false } })
+    await mount({props: {showDecide: false}})
 
     activeCommands()
       .find((command) => command.id === 'decide.macro.8')!
@@ -484,7 +484,7 @@ describe('Macro tile', () => {
   })
 
   it('shows a refusal on the problem line and stays open', async () => {
-    macroRefusal = { status: 409, body: { message: 'The macro is withdrawn.' } }
+    macroRefusal = {status: 409, body: {message: 'The macro is withdrawn.'}}
     await mount()
     await click('case-decide-tab-macro')
     await choose('case-macro-choice', '7')
@@ -499,32 +499,32 @@ describe('Macro tile', () => {
     await mount()
     await runMacro('7')
 
-    expect(toasts()).toEqual([{ kind: 'success', text: 'Macro ran' }])
+    expect(toasts()).toEqual([{kind: 'success', text: 'Macro ran'}])
   })
 
   it('toasts the success message of the macro in place of the standard notice', async () => {
-    macros = [{ id: 7, name: 'Escalate', successMessage: 'The branch has been told.' }]
+    macros = [{id: 7, name: 'Escalate', successMessage: 'The branch has been told.'}]
     await mount()
     await runMacro('7')
 
-    expect(toasts()).toEqual([{ kind: 'success', text: 'The branch has been told.' }])
+    expect(toasts()).toEqual([{kind: 'success', text: 'The branch has been told.'}])
     expect(isOpen('case-macro-dialog')).toBe(false)
   })
 
   it('treats a blank message as none', async () => {
-    macros = [{ id: 7, name: 'Escalate', successMessage: '   ', failureMessage: '' }]
+    macros = [{id: 7, name: 'Escalate', successMessage: '   ', failureMessage: ''}]
     await mount()
     await runMacro('7')
 
-    expect(toasts()).toEqual([{ kind: 'success', text: 'Macro ran' }])
+    expect(toasts()).toEqual([{kind: 'success', text: 'Macro ran'}])
   })
 
   it('toasts the standard refusal when the macro has no failure message', async () => {
-    macroRefusal = { status: 409, body: { message: 'The macro is withdrawn.' } }
+    macroRefusal = {status: 409, body: {message: 'The macro is withdrawn.'}}
     await mount()
     await runMacro('7')
 
-    expect(toasts()).toEqual([{ kind: 'error', text: 'The macro is withdrawn.' }])
+    expect(toasts()).toEqual([{kind: 'error', text: 'The macro is withdrawn.'}])
   })
 
   it('toasts the failure message of the macro when the run fails and keeps the refusal on the problem line', async () => {
@@ -536,11 +536,11 @@ describe('Macro tile', () => {
         failureMessage: 'The branch could not be told.',
       },
     ]
-    macroRefusal = { status: 409, body: { message: 'The macro is withdrawn.' } }
+    macroRefusal = {status: 409, body: {message: 'The macro is withdrawn.'}}
     await mount()
     await runMacro('7')
 
-    expect(toasts()).toEqual([{ kind: 'error', text: 'The branch could not be told.' }])
+    expect(toasts()).toEqual([{kind: 'error', text: 'The branch could not be told.'}])
     expect(harness!.byTestId('case-macro-dialog')!.textContent).toContain('The macro is withdrawn.')
     expect(isOpen('case-macro-dialog')).toBe(true)
   })
@@ -549,7 +549,7 @@ describe('Macro tile', () => {
     await mount()
     await click('case-decide-tab-macro')
     await choose('case-macro-choice', '8')
-    await harness!.client.invalidateQueries({ queryKey: ['service', 'Case'] })
+    await harness!.client.invalidateQueries({queryKey: ['service', 'Case']})
     await settle()
 
     expect(control<HTMLSelectElement>('case-macro-choice').value).toBe('8')

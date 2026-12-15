@@ -156,7 +156,8 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void AnOptionHelpAndPlaceholderAreTranslatedByTheirOwnKeys()
         {
-            var model = registry.Areas.Select(Model).First(candidate => candidate.Fields.Any(field => field.Options.Count > 0));
+            var model = registry.Areas.Select(Model)
+                .First(candidate => candidate.Fields.Any(field => field.Options.Count > 0));
             var field = model.Fields.First(candidate => candidate.Options.Count > 0);
             var option = field.Options[0];
             var strings = new DictionaryLocalizer(new Dictionary<string, string>

@@ -161,7 +161,6 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportDownload");
-
         }
 
         private static Task<IResult> ListAsync(int caseId, HttpContext httpContext, ILog log,
@@ -220,7 +219,8 @@ namespace Jube.App.Endpoints.Repository
                 async service => TypedResults.Ok(await service.RequestApprovalAsync(guid, token)), token);
         }
 
-        private static Task<IResult> ApproveAsync([FromBody] CaseReportDecisionDto model, HttpContext httpContext, ILog log,
+        private static Task<IResult> ApproveAsync([FromBody] CaseReportDecisionDto model, HttpContext httpContext,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus, CancellationToken token)
         {
@@ -228,7 +228,8 @@ namespace Jube.App.Endpoints.Repository
                 async service => TypedResults.Ok(await service.ApproveAsync(model, token)), token);
         }
 
-        private static Task<IResult> RejectAsync([FromBody] CaseReportDecisionDto model, HttpContext httpContext, ILog log,
+        private static Task<IResult> RejectAsync([FromBody] CaseReportDecisionDto model, HttpContext httpContext,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus, CancellationToken token)
         {
@@ -252,7 +253,8 @@ namespace Jube.App.Endpoints.Repository
                 async service => TypedResults.Ok(await service.NewVersionAsync(guid, token)), token);
         }
 
-        private static Task<IResult> RecordSubmissionAsync([FromBody] CaseReportSubmissionDto model, HttpContext httpContext, ILog log,
+        private static Task<IResult> RecordSubmissionAsync([FromBody] CaseReportSubmissionDto model,
+            HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus, CancellationToken token)
         {
@@ -260,7 +262,8 @@ namespace Jube.App.Endpoints.Repository
                 async service => TypedResults.Ok(await service.RecordSubmissionAsync(model, token)), token);
         }
 
-        private static Task<IResult> RecordFeedbackAsync([FromBody] CaseReportFeedbackRequestDto model, HttpContext httpContext, ILog log,
+        private static Task<IResult> RecordFeedbackAsync([FromBody] CaseReportFeedbackRequestDto model,
+            HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus, CancellationToken token)
         {
@@ -280,7 +283,6 @@ namespace Jube.App.Endpoints.Repository
                 return TypedResults.File(bytes, "application/xml", name);
             }, token);
         }
-
 
         private static async Task<IResult> ExecuteAsync(HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,

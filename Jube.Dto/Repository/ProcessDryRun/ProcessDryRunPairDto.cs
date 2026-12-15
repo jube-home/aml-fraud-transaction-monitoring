@@ -23,8 +23,10 @@ namespace Jube.Dto.Repository.ProcessDryRun
 {
     [MessagePackObject]
     public sealed record ProcessDryRunPairDto(
-        [property: Key(0)] [property: Description("The name: a variable name, or the identifier of an element.")]
+        [property: Key(0)]
+        [property: Description("The name: a variable name, or the identifier of an element.")]
         string? Name,
-        [property: Key(1)] [property: Description("The value as text.")]
+        [property: Key(1)]
+        [property: Description("The value as text.")]
         string? Value);
 }

@@ -17,45 +17,55 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: how far the value is over the limit, zero when within it is below the bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: how far the value is over the limit, zero when within it is below the bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchExcessOverBelow([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Match, FlowPredicates.DoubleExcessOverBelow(flow.Value, limit, bound));
             }
 
-            [Description("True when: how far the value is over the limit, zero when within it is below the bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: how far the value is over the limit, zero when within it is below the bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectExcessOverBelow([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleExcessOverBelow(flow.Value, limit, bound));
             }
 
-            [Description("True when: how far the value is over the limit, zero when within it is below the bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: how far the value is over the limit, zero when within it is below the bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakExcessOverBelow([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Break, FlowPredicates.DoubleExcessOverBelow(flow.Value, limit, bound));
             }
 
-            [Description("True when: how far the value is over the limit, zero when within it is below the bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: how far the value is over the limit, zero when within it is below the bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireExcessOverBelow([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.DoubleExcessOverBelow(flow.Value, limit, bound));
             }
 
-            [Description("True when: how far the value is over the limit, zero when within it is below the bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: how far the value is over the limit, zero when within it is below the bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureExcessOverBelow([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
@@ -65,37 +75,47 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchExcessOverBelow([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().MatchExcessOverBelow(limit, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectExcessOverBelow([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RejectExcessOverBelow(limit, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakExcessOverBelow([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().BreakExcessOverBelow(limit, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireExcessOverBelow([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RequireExcessOverBelow(limit, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how far the value is over the limit, zero when within it is below the bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureExcessOverBelow([Description("The limit.")] double limit,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().EnsureExcessOverBelow(limit, bound);
             }

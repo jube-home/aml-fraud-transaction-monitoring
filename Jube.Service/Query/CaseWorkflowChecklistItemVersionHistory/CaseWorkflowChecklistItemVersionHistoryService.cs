@@ -32,8 +32,10 @@ namespace Jube.Service.Query.CaseWorkflowChecklistItemVersionHistory
         CaseWorkflowChecklistItemVersionHistoryService, CaseWorkflowChecklistItemVersion>
     {
         private static readonly int[] permissions = [19];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(CaseWorkflowChecklistItemDto), typeof(CaseWorkflowChecklistItemVersion));
+            VersionHistoryProjection.ExposedFields(typeof(CaseWorkflowChecklistItemDto),
+                typeof(CaseWorkflowChecklistItemVersion));
 
         private static readonly int[] sqlPermissions = [67];
         private readonly GetEntityVersionHistoryQuery<CaseWorkflowChecklistItemVersion> query;
@@ -59,7 +61,8 @@ namespace Jube.Service.Query.CaseWorkflowChecklistItemVersionHistory
             parentRepository = new CaseWorkflowChecklistItemRepository(dbContext, tenantRegistryId);
         }
 
-        public static Task<CaseWorkflowChecklistItemVersionHistoryService> CreateAsync(DbContext dbContext, string? userName,
+        public static Task<CaseWorkflowChecklistItemVersionHistoryService> CreateAsync(DbContext dbContext,
+            string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, CancellationToken token = default)
         {
             return CreateInternalAsync(dbContext, userName, log, stringLocalizerFactory, token);
@@ -124,7 +127,8 @@ namespace Jube.Service.Query.CaseWorkflowChecklistItemVersionHistory
             return [.. (await query.ByParentIdAsync(parentId, token).ConfigureAwait(false)).Select(v => Redact(v)!)];
         }
 
-        public async Task<List<CaseWorkflowChecklistItemVersion>> GetByDateRangeAsync(int parentId, DateTime from, DateTime to,
+        public async Task<List<CaseWorkflowChecklistItemVersion>> GetByDateRangeAsync(int parentId, DateTime from,
+            DateTime to,
             CancellationToken token = default)
         {
             EnsurePermitted("CaseWorkflowChecklistItemVersionHistory.GetByDateRange");
@@ -137,7 +141,7 @@ namespace Jube.Service.Query.CaseWorkflowChecklistItemVersionHistory
             return
             [
                 .. (await query.ByDateRangeAsync(parentId, from, to, token).ConfigureAwait(false))
-                    .Select(v => Redact(v)!)
+                .Select(v => Redact(v)!)
             ];
         }
 
@@ -176,16 +180,18 @@ namespace Jube.Service.Query.CaseWorkflowChecklistItemVersionHistory
             return version;
         }
 
-        [Description("Lists the saved versions of one Case Workflow Checklist Item in the caller's tenant, newest first and capped at "
-                     + "the newest 200, one row per version with the Case Workflow Checklist Item's settings as they stood when it was "
-                     + "saved, the version number, who saved it and when. Use it to see what a Case Workflow Checklist Item used to say "
-                     + "or who changed it; the current Case Workflow Checklist Item is read with its own Get. Returns an empty list when "
-                     + "the Case Workflow Checklist Item does not exist or is not in the caller's tenant. Fields the Case Workflow Checklist Item page does not "
-                     + "show, such as stored secrets, are left out.")]
+        [Description(
+            "Lists the saved versions of one Case Workflow Checklist Item in the caller's tenant, newest first and capped at "
+            + "the newest 200, one row per version with the Case Workflow Checklist Item's settings as they stood when it was "
+            + "saved, the version number, who saved it and when. Use it to see what a Case Workflow Checklist Item used to say "
+            + "or who changed it; the current Case Workflow Checklist Item is read with its own Get. Returns an empty list when "
+            + "the Case Workflow Checklist Item does not exist or is not in the caller's tenant. Fields the Case Workflow Checklist Item page does not "
+            + "show, such as stored secrets, are left out.")]
         [ServiceOperation("CaseWorkflowChecklistItemListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Case Workflow Checklist Item whose versions are wanted, the Case Workflow Checklist Item itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Case Workflow Checklist Item whose versions are wanted, the Case Workflow Checklist Item itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

@@ -146,8 +146,10 @@ namespace Jube.RespMessageQueue
                     return Empty(owner, processingKey);
                 }
 
-                var values = await database.StringGetAsync([.. ids
-                    .Select(id => (RedisKey)RespMessageQueueKeys.Body(listKey, id))]).ConfigureAwait(false);
+                var values = await database.StringGetAsync([
+                    .. ids
+                        .Select(id => (RedisKey)RespMessageQueueKeys.Body(listKey, id))
+                ]).ConfigureAwait(false);
 
                 var items = new List<T>(ids.Length);
                 var bodies = new List<byte[]>(ids.Length);
@@ -157,7 +159,8 @@ namespace Jube.RespMessageQueue
                 {
                     if (values[i].IsNull)
                     {
-                        connection.Log.Error($"RESP message queue: message {ids[i]} of {listKey} has no body and is left out.");
+                        connection.Log.Error(
+                            $"RESP message queue: message {ids[i]} of {listKey} has no body and is left out.");
 
                         continue;
                     }
@@ -172,7 +175,8 @@ namespace Jube.RespMessageQueue
                     }
                     catch (MessagePackSerializationException ex)
                     {
-                        connection.Log.Error($"RESP message queue: message {ids[i]} of {listKey} could not be read ({ex.GetType().Name}).");
+                        connection.Log.Error(
+                            $"RESP message queue: message {ids[i]} of {listKey} could not be read ({ex.GetType().Name}).");
                         unreadable.Add(body);
                     }
                 }
@@ -199,8 +203,10 @@ namespace Jube.RespMessageQueue
             var listKey = RespMessageQueueKeys.List(batch.Owner, Name);
             var database = connection.Database;
             var transaction = database.CreateTransaction();
-            var bodies = transaction.KeyDeleteAsync([.. batch.Ids
-                .Select(id => (RedisKey)RespMessageQueueKeys.Body(listKey, id))]);
+            var bodies = transaction.KeyDeleteAsync([
+                .. batch.Ids
+                    .Select(id => (RedisKey)RespMessageQueueKeys.Body(listKey, id))
+            ]);
             var processing = transaction.KeyDeleteAsync(batch.ProcessingKey);
 
             if (!await transaction.ExecuteAsync().ConfigureAwait(false))

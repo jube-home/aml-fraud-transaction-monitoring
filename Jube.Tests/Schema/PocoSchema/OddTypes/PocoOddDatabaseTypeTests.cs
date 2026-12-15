@@ -27,7 +27,9 @@ namespace Jube.Test.Schema.PocoSchema.OddTypes
     public sealed class PocoOddDatabaseTypeTests(DatabaseFixture fx)
     {
         private static readonly DateTime utcStamp = new(2026, 11, 28, 10, 30, 15, DateTimeKind.Utc);
-        private static readonly DateTime tickStamp = new DateTime(2026, 11, 28, 10, 30, 15, DateTimeKind.Utc).AddTicks(1234567);
+
+        private static readonly DateTime tickStamp =
+            new DateTime(2026, 11, 28, 10, 30, 15, DateTimeKind.Utc).AddTicks(1234567);
 
         public static IEnumerable<object[]> Cases()
         {
@@ -36,25 +38,41 @@ namespace Jube.Test.Schema.PocoSchema.OddTypes
 
         public static IEnumerable<OddTypeCase> All()
         {
-            yield return new OddTypeCase(typeof(CaseWorkflowXPath), nameof(CaseWorkflowXPath.BackRowColorScope), "text", (byte)3);
-            yield return new OddTypeCase(typeof(CaseWorkflowXPath), nameof(CaseWorkflowXPath.ForeRowColorScope), "text", (byte)3);
-            yield return new OddTypeCase(typeof(CaseWorkflowXPathVersion), nameof(CaseWorkflowXPathVersion.BackRowColorScope), "text", (byte)3);
-            yield return new OddTypeCase(typeof(CaseWorkflowXPathVersion), nameof(CaseWorkflowXPathVersion.ForeRowColorScope), "text", (byte)3);
+            yield return new OddTypeCase(typeof(CaseWorkflowXPath), nameof(CaseWorkflowXPath.BackRowColorScope), "text",
+                (byte)3);
+            yield return new OddTypeCase(typeof(CaseWorkflowXPath), nameof(CaseWorkflowXPath.ForeRowColorScope), "text",
+                (byte)3);
+            yield return new OddTypeCase(typeof(CaseWorkflowXPathVersion),
+                nameof(CaseWorkflowXPathVersion.BackRowColorScope), "text", (byte)3);
+            yield return new OddTypeCase(typeof(CaseWorkflowXPathVersion),
+                nameof(CaseWorkflowXPathVersion.ForeRowColorScope), "text", (byte)3);
             yield return new OddTypeCase(typeof(Country), nameof(Country.Latitude), "text", 51.5074d);
             yield return new OddTypeCase(typeof(Country), nameof(Country.Longitude), "text", 51.5074d);
-            yield return new OddTypeCase(typeof(EntityAnalysisModelActivationRule), nameof(EntityAnalysisModelActivationRule.RuleScriptTypeId), "text", (byte)2);
-            yield return new OddTypeCase(typeof(EntityAnalysisModelActivationRuleVersion), nameof(EntityAnalysisModelActivationRuleVersion.RuleScriptTypeId), "text", (byte)2);
-            yield return new OddTypeCase(typeof(EntityAnalysisModelProcessingCounter), nameof(EntityAnalysisModelProcessingCounter.ActivationWatcher), "integer", 2d);
-            yield return new OddTypeCase(typeof(EntityAnalysisModelRequestXpathVersion), nameof(EntityAnalysisModelRequestXpathVersion.SearchKeyTtlIntervalValue), "text", 15);
-            yield return new OddTypeCase(typeof(EntityAnalysisModelTtlCounter), nameof(EntityAnalysisModelTtlCounter.ReportTable), "text", (byte)1);
-            yield return new OddTypeCase(typeof(EntityAnalysisModelTtlCounterVersion), nameof(EntityAnalysisModelTtlCounterVersion.ReportTable), "text", (byte)1);
-            yield return new OddTypeCase(typeof(ExhaustiveSearchInstance), nameof(ExhaustiveSearchInstance.TopologyComplexity), "double precision", 5);
-            yield return new OddTypeCase(typeof(ExhaustiveSearchInstancePromotedTrialInstance), nameof(ExhaustiveSearchInstancePromotedTrialInstance.TopologyComplexity), "double precision", 5);
-            yield return new OddTypeCase(typeof(ExhaustiveSearchInstanceVersion), nameof(ExhaustiveSearchInstanceVersion.TopologyComplexity), "double precision", 5);
+            yield return new OddTypeCase(typeof(EntityAnalysisModelActivationRule),
+                nameof(EntityAnalysisModelActivationRule.RuleScriptTypeId), "text", (byte)2);
+            yield return new OddTypeCase(typeof(EntityAnalysisModelActivationRuleVersion),
+                nameof(EntityAnalysisModelActivationRuleVersion.RuleScriptTypeId), "text", (byte)2);
+            yield return new OddTypeCase(typeof(EntityAnalysisModelProcessingCounter),
+                nameof(EntityAnalysisModelProcessingCounter.ActivationWatcher), "integer", 2d);
+            yield return new OddTypeCase(typeof(EntityAnalysisModelRequestXpathVersion),
+                nameof(EntityAnalysisModelRequestXpathVersion.SearchKeyTtlIntervalValue), "text", 15);
+            yield return new OddTypeCase(typeof(EntityAnalysisModelTtlCounter),
+                nameof(EntityAnalysisModelTtlCounter.ReportTable), "text", (byte)1);
+            yield return new OddTypeCase(typeof(EntityAnalysisModelTtlCounterVersion),
+                nameof(EntityAnalysisModelTtlCounterVersion.ReportTable), "text", (byte)1);
+            yield return new OddTypeCase(typeof(ExhaustiveSearchInstance),
+                nameof(ExhaustiveSearchInstance.TopologyComplexity), "double precision", 5);
+            yield return new OddTypeCase(typeof(ExhaustiveSearchInstancePromotedTrialInstance),
+                nameof(ExhaustiveSearchInstancePromotedTrialInstance.TopologyComplexity), "double precision", 5);
+            yield return new OddTypeCase(typeof(ExhaustiveSearchInstanceVersion),
+                nameof(ExhaustiveSearchInstanceVersion.TopologyComplexity), "double precision", 5);
             yield return new OddTypeCase(typeof(RoleRegistry), nameof(RoleRegistry.DeletedDate), "text", utcStamp);
-            yield return new OddTypeCase(typeof(RoleRegistryVersion), nameof(RoleRegistryVersion.DeletedDate), "text", utcStamp);
-            yield return new OddTypeCase(typeof(VisualisationRegistryDatasource), nameof(VisualisationRegistryDatasource.Priority), "integer", 2d);
-            yield return new OddTypeCase(typeof(VisualisationRegistryDatasourceVersion), nameof(VisualisationRegistryDatasourceVersion.Priority), "integer", 2d);
+            yield return new OddTypeCase(typeof(RoleRegistryVersion), nameof(RoleRegistryVersion.DeletedDate), "text",
+                utcStamp);
+            yield return new OddTypeCase(typeof(VisualisationRegistryDatasource),
+                nameof(VisualisationRegistryDatasource.Priority), "integer", 2d);
+            yield return new OddTypeCase(typeof(VisualisationRegistryDatasourceVersion),
+                nameof(VisualisationRegistryDatasourceVersion.Priority), "integer", 2d);
         }
 
         public static IEnumerable<object[]> TextColumns()
@@ -64,7 +82,8 @@ namespace Jube.Test.Schema.PocoSchema.OddTypes
 
         public static IEnumerable<object[]> NumericTextColumns()
         {
-            return All().Where(w => w.DatabaseType == "text" && w.Type != typeof(RoleRegistry) && w.Type != typeof(RoleRegistryVersion))
+            return All().Where(w =>
+                    w.DatabaseType == "text" && w.Type != typeof(RoleRegistry) && w.Type != typeof(RoleRegistryVersion))
                 .Select(s => new object[] { s });
         }
 
@@ -92,11 +111,13 @@ namespace Jube.Test.Schema.PocoSchema.OddTypes
 
         [Theory]
         [MemberData(nameof(TextColumns))]
-        public async Task AFilterOnAColumnHeldAsTextCannotBeComparedWithTheNumberOrDateTheClassHoldsAsync(OddTypeCase oddCase)
+        public async Task AFilterOnAColumnHeldAsTextCannotBeComparedWithTheNumberOrDateTheClassHoldsAsync(
+            OddTypeCase oddCase)
         {
             var observation = await ObserveAsync(oddCase, oddCase.Probe);
 
-            observation.Predicate.Should().StartWith("THROWS PostgresException: 42883: operator does not exist: text =");
+            observation.Predicate.Should()
+                .StartWith("THROWS PostgresException: 42883: operator does not exist: text =");
         }
 
         [Theory]
@@ -116,7 +137,8 @@ namespace Jube.Test.Schema.PocoSchema.OddTypes
 
             observation.StoredText.Should().Be("2");
             observation.ReadBack.Should().Be("2");
-            observation.Predicate.Should().Be("works, 0 row(s)", "the value 2.5 was stored as 2, so a filter on 2.5 finds nothing");
+            observation.Predicate.Should().Be("works, 0 row(s)",
+                "the value 2.5 was stored as 2, so a filter on 2.5 finds nothing");
         }
 
         [Theory]
@@ -132,7 +154,10 @@ namespace Jube.Test.Schema.PocoSchema.OddTypes
         [Fact]
         public async Task ACommaDecimalStoredInTheLatitudeTextIsReadAsAThousandsSeparatorWithoutErrorAsync()
         {
-            var observation = await ObserveAsync(All().Single(s => s.Type == typeof(Country) && s.Property == nameof(Country.Latitude)), "51,5074", true);
+            var observation =
+                await ObserveAsync(
+                    All().Single(s => s.Type == typeof(Country) && s.Property == nameof(Country.Latitude)), "51,5074",
+                    true);
 
             observation.ReadBack.Should().Be("515074");
         }

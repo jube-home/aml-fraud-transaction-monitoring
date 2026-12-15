@@ -226,7 +226,8 @@ var samplingLoop = Task.Run(async () =>
         }
         catch (Exception exception)
         {
-            await Console.Error.WriteLineAsync($"Jube.Monitoring sampling cycle failed: {exception}").ConfigureAwait(false);
+            await Console.Error.WriteLineAsync($"Jube.Monitoring sampling cycle failed: {exception}")
+                .ConfigureAwait(false);
         }
 
         await Task.Delay(TimeSpan.FromSeconds(sampleIntervalSeconds)).ConfigureAwait(false);

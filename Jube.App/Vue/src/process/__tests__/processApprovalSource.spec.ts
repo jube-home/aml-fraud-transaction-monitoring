@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { stubApi } from '../../cases/checklist/__tests__/support'
-import { processApprovalSource } from '../processApprovalSource'
-import type { Caller, ProcessDefinition } from '../processApi'
+import {afterEach, describe, expect, it} from 'vitest'
+import {stubApi} from '../../cases/checklist/__tests__/support'
+import {processApprovalSource} from '../processApprovalSource'
+import type {Caller, ProcessDefinition} from '../processApi'
 
 let api: ReturnType<typeof stubApi> | undefined
 
@@ -56,7 +56,7 @@ function version(id: number, number: number, status: number, patch: Record<strin
 
 function sourceFor(caller: Caller, versions: object[], submitted: number[] = []) {
   api = stubApi([
-    ['GET', /\/api\/ProcessDefinition\/7\/Versions$/, () => ({ status: 200, body: versions })],
+    ['GET', /\/api\/ProcessDefinition\/7\/Versions$/, () => ({status: 200, body: versions})],
   ])
 
   return processApprovalSource({
@@ -68,12 +68,12 @@ function sourceFor(caller: Caller, versions: object[], submitted: number[] = [])
   })
 }
 
-const bob: Caller = { userName: 'bob', permissions: [44] }
-const alice: Caller = { userName: 'alice', permissions: [44, 81] }
+const bob: Caller = {userName: 'bob', permissions: [44]}
+const alice: Caller = {userName: 'alice', permissions: [44, 81]}
 
 describe('processApprovalSource', () => {
   it('reports the newest version as the one waiting, with the approved one as the running version', async () => {
-    const source = sourceFor(bob, [version(10, 1, 3, { decidedUser: 'carol' }), version(11, 2, 2)])
+    const source = sourceFor(bob, [version(10, 1, 3, {decidedUser: 'carol'}), version(11, 2, 2)])
     const status = await source.status()
 
     expect(status).toMatchObject({
@@ -97,7 +97,7 @@ describe('processApprovalSource', () => {
   })
 
   it('offers an approver approve and reject on the pending row only', async () => {
-    const source = sourceFor(bob, [version(10, 1, 3, { decidedUser: 'carol' }), version(11, 2, 2)])
+    const source = sourceFor(bob, [version(10, 1, 3, {decidedUser: 'carol'}), version(11, 2, 2)])
     const status = await source.status()
     const rows = source.rows!(status, [], await source.versions())
 
@@ -130,9 +130,9 @@ describe('processApprovalSource', () => {
     await source.status()
     api!.restore()
     api = stubApi([
-      ['POST', /\/Version\/11\/Approve$/, () => ({ status: 200, body: {} })],
-      ['POST', /\/Version\/11\/Reject$/, () => ({ status: 200, body: {} })],
-      ['POST', /\/Version\/11\/Retract$/, () => ({ status: 200, body: {} })],
+      ['POST', /\/Version\/11\/Approve$/, () => ({status: 200, body: {}})],
+      ['POST', /\/Version\/11\/Reject$/, () => ({status: 200, body: {}})],
+      ['POST', /\/Version\/11\/Retract$/, () => ({status: 200, body: {}})],
     ])
 
     await source.decide('Approve', 2, null)
@@ -144,7 +144,7 @@ describe('processApprovalSource', () => {
       ['POST', '11/Reject'],
       ['POST', '11/Retract'],
     ])
-    expect(api.calls[1]!.body).toEqual({ reason: 'Calls the wrong agent.' })
+    expect(api.calls[1]!.body).toEqual({reason: 'Calls the wrong agent.'})
     expect(source.noteRequired).toEqual(['Reject'])
   })
 })

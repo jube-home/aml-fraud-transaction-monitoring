@@ -38,15 +38,24 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             var builder = new ModelSnapshotBuilder(model.Snapshot)
             {
-                ExhaustiveModels = [.. thresholds.Where(t => t.SourceId == (short)ModelDriftSource.Exhaustive)
-                    .Select(t => new ExhaustiveSearchInstance { Name = t.Name, MonitoringThreshold = t.Threshold })],
-                AdvancedAnalyticsModels = [.. thresholds
-                    .Where(t => t.SourceId == (short)ModelDriftSource.AdvancedAnalytics)
-                    .Select(t => new AdvancedAnalyticsModel { Name = t.Name, MonitoringThreshold = t.Threshold })],
-                EntityAnalysisModelAdaptations = [.. thresholds
-                    .Where(t => t.SourceId == (short)ModelDriftSource.HttpAdaptation)
-                    .Select(t => new EntityAnalysisModelHttpAdaptation(1, true, 1000)
-                        { Name = t.Name, MonitoringThreshold = t.Threshold })]
+                ExhaustiveModels =
+                [
+                    .. thresholds.Where(t => t.SourceId == (short)ModelDriftSource.Exhaustive)
+                        .Select(t => new ExhaustiveSearchInstance { Name = t.Name, MonitoringThreshold = t.Threshold })
+                ],
+                AdvancedAnalyticsModels =
+                [
+                    .. thresholds
+                        .Where(t => t.SourceId == (short)ModelDriftSource.AdvancedAnalytics)
+                        .Select(t => new AdvancedAnalyticsModel { Name = t.Name, MonitoringThreshold = t.Threshold })
+                ],
+                EntityAnalysisModelAdaptations =
+                [
+                    .. thresholds
+                        .Where(t => t.SourceId == (short)ModelDriftSource.HttpAdaptation)
+                        .Select(t => new EntityAnalysisModelHttpAdaptation(1, true, 1000)
+                            { Name = t.Name, MonitoringThreshold = t.Threshold })
+                ]
             };
 
             model.PublishSnapshot(builder.Build());

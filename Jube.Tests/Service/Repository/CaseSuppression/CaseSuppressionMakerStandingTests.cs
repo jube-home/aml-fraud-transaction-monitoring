@@ -25,7 +25,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
     {
         private const int RequestTenant = 7;
 
-        private static CaseSuppressionMakerFacts Facts(bool isUser = true, bool isActive = true, int? tenant = RequestTenant,
+        private static CaseSuppressionMakerFacts Facts(bool isUser = true, bool isActive = true,
+            int? tenant = RequestTenant,
             bool holdsOverride = true, bool holdsForce = true) =>
             new(isUser, isActive, tenant, holdsOverride, holdsForce);
 

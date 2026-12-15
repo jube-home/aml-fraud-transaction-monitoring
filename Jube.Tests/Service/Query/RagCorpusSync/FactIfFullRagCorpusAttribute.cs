@@ -24,7 +24,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
         {
             if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(Variable)))
             {
-                Skip = $"The full corpus measurement is a long run: set {Variable} to a file path to run it and write its report there.";
+                Skip =
+                    $"The full corpus measurement is a long run: set {Variable} to a file path to run it and write its report there.";
             }
         }
     }

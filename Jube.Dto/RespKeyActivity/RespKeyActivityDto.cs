@@ -23,21 +23,26 @@ namespace Jube.Dto.RespKeyActivity
 {
     [MessagePackObject]
     public sealed record RespKeyActivityDto(
-        [property: Key(0)] [property: Description("The key name, as a small SCAN sample saw it -- not the whole keyspace, see " +
+        [property: Key(0)]
+        [property: Description("The key name, as a small SCAN sample saw it -- not the whole keyspace, see " +
                                "RespKeyActivityService's own cap.")]
         string Key,
-        [property: Key(1)] [property: Description("The key's RESP type (string, list, set, zset, hash, stream).")]
+        [property: Key(1)]
+        [property: Description("The key's RESP type (string, list, set, zset, hash, stream).")]
         string Type,
-        [property: Key(2)] [property: Description("Seconds since this key was last accessed (OBJECT IDLETIME) -- a large value " +
+        [property: Key(2)]
+        [property: Description("Seconds since this key was last accessed (OBJECT IDLETIME) -- a large value " +
                                "on a key you expected to be hot is the signature of a cache-key design " +
                                "problem (wrong key shape, a reader bypassing the cache, ...). Null when the " +
                                "server could not answer (key expired between SCAN and this read).")]
         long? IdleTimeSeconds,
-        [property: Key(3)] [property: Description("Approximate logarithmic access frequency counter (OBJECT FREQ) -- only " +
+        [property: Key(3)]
+        [property: Description("Approximate logarithmic access frequency counter (OBJECT FREQ) -- only " +
                                "meaningful when maxmemory-policy is one of the LFU policies (allkeys-lfu/" +
                                "volatile-lfu); null under any other policy, since RESP itself refuses the " +
                                "command rather than returning a meaningless number.")]
         long? Frequency,
-        [property: Key(4)] [property: Description("Seconds until this key expires, or null if it has no TTL set.")]
+        [property: Key(4)]
+        [property: Description("Seconds until this key expires, or null if it has no TTL set.")]
         long? TimeToLiveSeconds);
 }

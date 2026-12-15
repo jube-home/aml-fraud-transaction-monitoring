@@ -31,7 +31,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
-using EntityAnalysisModelGraphRecallService = Jube.Service.Repository.EntityAnalysisModelGraphRecall.EntityAnalysisModelGraphRecallService;
+using EntityAnalysisModelGraphRecallService =
+    Jube.Service.Repository.EntityAnalysisModelGraphRecall.EntityAnalysisModelGraphRecallService;
 using System.Threading;
 
 namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
@@ -41,9 +42,11 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
     public sealed class EntityAnalysisModelGraphRecallServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
         private const int AuthorPermission = 15;
+
         private static readonly IStringLocalizerFactory localizers =
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
+
         private readonly List<int> createdRecallIds = [];
         private readonly List<int> createdModelIds = [];
         private readonly List<int> createdRoleRegistryIds = [];
@@ -73,11 +76,19 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
         {
             await using var dbContext = fx.GetDbContext();
             await dbContext.EntityApproval.Where(w => w.EntityId != null && createdRecallIds.Contains(w.EntityId.Value)
-                                                      && w.EntityApprovalKindId == (int)EntityApprovalKind.EntityAnalysisModelGraphRecall).DeleteAsync();
-            await dbContext.EntityAnalysisModelGraphRecallVersion.Where(w => w.EntityAnalysisModelGraphRecallId != null && createdRecallIds.Contains(w.EntityAnalysisModelGraphRecallId.Value)).DeleteAsync();
-            await dbContext.EntityAnalysisModelGraphRecall.Where(w => w.EntityAnalysisModelId != null && createdModelIds.Contains(w.EntityAnalysisModelId.Value)).DeleteAsync();
+                                                                         && w.EntityApprovalKindId ==
+                                                                         (int)EntityApprovalKind
+                                                                             .EntityAnalysisModelGraphRecall)
+                .DeleteAsync();
+            await dbContext.EntityAnalysisModelGraphRecallVersion.Where(w =>
+                w.EntityAnalysisModelGraphRecallId != null &&
+                createdRecallIds.Contains(w.EntityAnalysisModelGraphRecallId.Value)).DeleteAsync();
+            await dbContext.EntityAnalysisModelGraphRecall.Where(w =>
+                    w.EntityAnalysisModelId != null && createdModelIds.Contains(w.EntityAnalysisModelId.Value))
+                .DeleteAsync();
             await dbContext.GetTable<Data.Poco.EntityAnalysisModelRequestXpathVersion>()
-                .Where(w => w.EntityAnalysisModelRequestXpathId != null && createdXpathIds.Contains(w.EntityAnalysisModelRequestXpathId.Value)).DeleteAsync();
+                .Where(w => w.EntityAnalysisModelRequestXpathId != null &&
+                            createdXpathIds.Contains(w.EntityAnalysisModelRequestXpathId.Value)).DeleteAsync();
             await dbContext.EntityAnalysisModelRequestXpath.Where(w => createdXpathIds.Contains(w.Id)).DeleteAsync();
             await dbContext.EntityAnalysisModel.Where(w => createdModelIds.Contains(w.Id)).DeleteAsync();
             await CleanupActorsAsync(dbContext);
@@ -98,7 +109,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
             var updated = await service.UpdateAsync(created);
             updated.Version.Should().Be(2);
             updated.ResponsePayload.Should().BeTrue();
-            (await dbContext.EntityAnalysisModelGraphRecallVersion.CountAsync(v => v.EntityAnalysisModelGraphRecallId == created.Id)).Should().Be(1);
+            (await dbContext.EntityAnalysisModelGraphRecallVersion.CountAsync(v =>
+                v.EntityAnalysisModelGraphRecallId == created.Id)).Should().Be(1);
             (await service.GetByEntityAnalysisModelIdAsync(modelId)).Should().ContainSingle(e => e.Id == created.Id);
             await service.DeleteAsync(created.Id);
             (await service.GetByIdAsync(created.Id))!.DeletedUser.Should().Be(authorA);
@@ -171,7 +183,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
                 .Contain(["RequestXPathNameNotEmpty", "CounterpartIsSelf", "ReportTableAndResponsePayloadExclusive"]);
             var orphan = ValidDto("Payer", "AccountId");
             orphan.CounterpartName = "NoSuchEntity";
-            (await service.ValidateAsync(orphan)).Errors.Select(e => e.ErrorCode).Should().Contain("CounterpartNotFound");
+            (await service.ValidateAsync(orphan)).Errors.Select(e => e.ErrorCode).Should()
+                .Contain("CounterpartNotFound");
             orphan.CounterpartName = payee.Name;
             (await service.ValidateAsync(orphan)).Errors.Should().BeEmpty();
             var duplicate = ValidDto("Payee", "AccountId");
@@ -189,12 +202,14 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
 
             foreach (var (name, report) in new[] { (flagged, (byte)1), (unflagged, (byte)0) })
             {
-                createdXpathIds.Add(await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelRequestXpath
-                {
-                    EntityAnalysisModelId = modelId, Name = name, XPath = "$." + name, DataTypeId = 1, Active = 1,
-                    Deleted = 0, ReportTable = report, Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = authorA,
-                    Guid = Guid.NewGuid()
-                }));
+                createdXpathIds.Add(await dbContext.InsertWithInt32IdentityAsync(
+                    new Data.Poco.EntityAnalysisModelRequestXpath
+                    {
+                        EntityAnalysisModelId = modelId, Name = name, XPath = "$." + name, DataTypeId = 1, Active = 1,
+                        Deleted = 0, ReportTable = report, Version = 1, CreatedDate = DateTime.UtcNow,
+                        CreatedUser = authorA,
+                        Guid = Guid.NewGuid()
+                    }));
             }
 
             var service = await BuildServiceAsync(dbContext, authorA);
@@ -217,7 +232,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
             var row = await dbContext.EntityAnalysisModelGraphRecall.FirstAsync(w => w.Id == created.Id);
             row.Deleted.Should().Be(1);
             row.Version.Should().Be(2);
-            (await dbContext.EntityAnalysisModelGraphRecallVersion.CountAsync(v => v.EntityAnalysisModelGraphRecallId == created.Id)).Should().Be(2);
+            (await dbContext.EntityAnalysisModelGraphRecallVersion.CountAsync(v =>
+                v.EntityAnalysisModelGraphRecallId == created.Id)).Should().Be(2);
             var again = () => service.DeleteAsync(created.Id);
             await again.Should().ThrowAsync<NotFoundException>();
         }
@@ -230,10 +246,14 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
             var created = await service.InsertAsync(ValidDto("Pending", "AccountId"));
             createdRecallIds.Add(created.Id);
             var repository = new EntityAnalysisModelGraphRecallRepository(dbContext, tenantAId);
-            (await repository.GetByEntityAnalysisModelIdOrderByIdAsync(modelId)).Should().Contain(e => e.Id == created.Id);
-            (await repository.GetApprovedByEntityAnalysisModelIdAsync(modelId)).Should().NotContain(e => e.Id == created.Id);
-            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, created.Id, 1, tenantAId);
-            (await repository.GetApprovedByEntityAnalysisModelIdAsync(modelId)).Should().ContainSingle(e => e.Id == created.Id);
+            (await repository.GetByEntityAnalysisModelIdOrderByIdAsync(modelId)).Should()
+                .Contain(e => e.Id == created.Id);
+            (await repository.GetApprovedByEntityAnalysisModelIdAsync(modelId)).Should()
+                .NotContain(e => e.Id == created.Id);
+            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall,
+                created.Id, 1, tenantAId);
+            (await repository.GetApprovedByEntityAnalysisModelIdAsync(modelId)).Should()
+                .ContainSingle(e => e.Id == created.Id);
         }
 
         [Fact]
@@ -243,11 +263,13 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
             var service = await BuildServiceAsync(dbContext, authorA);
             var created = await service.InsertAsync(ValidDto("Edited", "AccountId"));
             createdRecallIds.Add(created.Id);
-            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, created.Id, 1, tenantAId);
+            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall,
+                created.Id, 1, tenantAId);
             created.NodeKey = "ChangedKey";
             await service.UpdateAsync(created);
             var repository = new EntityAnalysisModelGraphRecallRepository(dbContext, tenantAId);
-            var approved = (await repository.GetApprovedByEntityAnalysisModelIdAsync(modelId)).Single(e => e.Id == created.Id);
+            var approved =
+                (await repository.GetApprovedByEntityAnalysisModelIdAsync(modelId)).Single(e => e.Id == created.Id);
             approved.Version.Should().Be(1);
             approved.NodeKey.Should().BeNull();
         }
@@ -270,11 +292,13 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
             var service = await BuildServiceAsync(dbContext, authorA);
             var saved = await service.InsertAsync(ValidDto("ResubmitRejected", "AccountId"));
             createdRecallIds.Add(saved.Id);
-            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, saved.Id, 1, tenantAId);
+            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, saved.Id,
+                1, tenantAId);
             var resubmitted = await service.ResubmitAsync(saved.Id);
             resubmitted.Version.Should().Be(2);
             resubmitted.Name.Should().Be(saved.Name);
-            (await dbContext.EntityAnalysisModelGraphRecallVersion.CountAsync(v => v.EntityAnalysisModelGraphRecallId == saved.Id)).Should().Be(1);
+            (await dbContext.EntityAnalysisModelGraphRecallVersion.CountAsync(v =>
+                v.EntityAnalysisModelGraphRecallId == saved.Id)).Should().Be(1);
         }
 
         [Fact]
@@ -285,10 +309,12 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
             var saved = await service.InsertAsync(ValidDto("ResubmitDelete", "AccountId"));
             createdRecallIds.Add(saved.Id);
             await service.DeleteAsync(saved.Id);
-            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, saved.Id, 2, tenantAId);
+            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, saved.Id,
+                2, tenantAId);
             var resubmitted = await service.ResubmitAsync(saved.Id);
             resubmitted.Version.Should().Be(3);
-            resubmitted.DeletedDate.Should().NotBeNull("resubmitting a rejected delete must re-open approval without un-deleting it");
+            resubmitted.DeletedDate.Should()
+                .NotBeNull("resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -308,7 +334,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
             var service = await BuildServiceAsync(dbContext, authorA);
             var saved = await service.InsertAsync(ValidDto("RetractNoBaseline", "AccountId"));
             createdRecallIds.Add(saved.Id);
-            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, saved.Id, 1, tenantAId);
+            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, saved.Id,
+                1, tenantAId);
             await Assert.ThrowsAsync<ApprovalRefusedException>(() => service.RetractAsync(saved.Id));
         }
 
@@ -319,13 +346,16 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
             var service = await BuildServiceAsync(dbContext, authorA);
             var saved = await service.InsertAsync(ValidDto("RetractEdit", "AccountId"));
             createdRecallIds.Add(saved.Id);
-            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, saved.Id, 1, tenantAId);
+            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall,
+                saved.Id, 1, tenantAId);
             saved.NodeKey = "ChangedKey";
             await service.UpdateAsync(saved);
-            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, saved.Id, 2, tenantAId);
+            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, saved.Id,
+                2, tenantAId);
             var retracted = await service.RetractAsync(saved.Id);
             retracted.Version.Should().Be(3);
-            retracted.NodeKey.Should().BeNull("retracting abandons the rejected edit and restores the last approved content");
+            retracted.NodeKey.Should()
+                .BeNull("retracting abandons the rejected edit and restores the last approved content");
             retracted.Name.Should().Be(saved.Name);
             var rejectionRow = await dbContext.EntityApproval.FirstAsync(w =>
                 w.EntityApprovalKindId == (int)EntityApprovalKind.EntityAnalysisModelGraphRecall
@@ -341,9 +371,11 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
             var service = await BuildServiceAsync(dbContext, authorA);
             var saved = await service.InsertAsync(ValidDto("RetractDelete", "AccountId"));
             createdRecallIds.Add(saved.Id);
-            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, saved.Id, 1, tenantAId);
+            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall,
+                saved.Id, 1, tenantAId);
             await service.DeleteAsync(saved.Id);
-            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, saved.Id, 2, tenantAId);
+            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, saved.Id,
+                2, tenantAId);
             var retracted = await service.RetractAsync(saved.Id);
             retracted.Version.Should().Be(3);
             retracted.DeletedDate.Should().BeNull("retracting a rejected delete undeletes the record");
@@ -364,7 +396,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
             await retract.Should().ThrowAsync<ForbiddenException>();
         }
 
-        private static Task<EntityAnalysisModelGraphRecallService> BuildServiceAsync(DbContext dbContext, string? userName)
+        private static Task<EntityAnalysisModelGraphRecallService> BuildServiceAsync(DbContext dbContext,
+            string? userName)
         {
             return EntityAnalysisModelGraphRecallService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
                 new NullServiceChangeBus(), TestLog.NoOp);
@@ -431,7 +464,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
                 CreatedDate = DateTime.UtcNow,
                 CreatedUser = DatabaseFixture.Prefix
             });
-            await dbContext.InsertAsync(new Data.Poco.UserInTenant { User = userName, TenantRegistryId = tenantRegistryId });
+            await dbContext.InsertAsync(new Data.Poco.UserInTenant
+                { User = userName, TenantRegistryId = tenantRegistryId });
             createdUserNames.Add(userName);
 
             return userName;
@@ -464,8 +498,10 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
             await using var dbContext = fx.GetDbContext();
 
             await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, null));
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UnknownUser));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UnknownUser));
         }
     }
 }

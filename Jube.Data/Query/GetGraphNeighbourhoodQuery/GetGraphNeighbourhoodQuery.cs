@@ -26,37 +26,37 @@ namespace Jube.Data.Query.GetGraphNeighbourhoodQuery
         public const int MaximumRows = 20000;
 
         private const string Sql = """
-            WITH RECURSIVE frontier("NodeId", "Depth", "Path", "EdgeId", "Via") AS (
-                SELECT s."Id", 0, ARRAY[s."Id"], NULL::bigint, NULL::bigint
-                FROM unnest(@seeds::bigint[]) AS s("Id")
-                UNION ALL
-                SELECT n."NodeId", f."Depth" + 1, f."Path" || n."NodeId", n."EdgeId", f."NodeId"
-                FROM frontier f
-                JOIN LATERAL (
-                    (SELECT e."ToNodeId" AS "NodeId", e."Id" AS "EdgeId", e."Weight"
-                       FROM "GraphEdge" e
-                      WHERE e."TenantRegistryId" = @tenant AND e."FromNodeId" = f."NodeId"
-                        AND e."GraphRegistryEdgeGuid" = ANY(@defs::uuid[])
-                        AND (e."ToHub" = 0 OR @hubs)
-                        AND (e."Restricted" = 0 OR @restricted)
-                        AND e."LastSeen" >= @from AND e."FirstSeen" <= @to
-                        AND (e."KindId" <> 2 OR e."AmountSum" >= @minimum)
-                      ORDER BY e."Weight" DESC LIMIT @fanout)
-                    UNION ALL
-                    (SELECT e."FromNodeId", e."Id", e."Weight"
-                       FROM "GraphEdge" e
-                      WHERE e."TenantRegistryId" = @tenant AND e."ToNodeId" = f."NodeId"
-                        AND e."GraphRegistryEdgeGuid" = ANY(@defs::uuid[])
-                        AND (e."FromHub" = 0 OR @hubs)
-                        AND (e."Restricted" = 0 OR @restricted)
-                        AND e."LastSeen" >= @from AND e."FirstSeen" <= @to
-                        AND (e."KindId" <> 2 OR e."AmountSum" >= @minimum)
-                      ORDER BY e."Weight" DESC LIMIT @fanout)
-                ) n ON NOT n."NodeId" = ANY(f."Path")
-                WHERE f."Depth" < @depth
-            )
-            SELECT "NodeId", "Depth", "Via" AS "ViaNodeId", "EdgeId" FROM frontier LIMIT @maxrows
-            """;
+                                   WITH RECURSIVE frontier("NodeId", "Depth", "Path", "EdgeId", "Via") AS (
+                                       SELECT s."Id", 0, ARRAY[s."Id"], NULL::bigint, NULL::bigint
+                                       FROM unnest(@seeds::bigint[]) AS s("Id")
+                                       UNION ALL
+                                       SELECT n."NodeId", f."Depth" + 1, f."Path" || n."NodeId", n."EdgeId", f."NodeId"
+                                       FROM frontier f
+                                       JOIN LATERAL (
+                                           (SELECT e."ToNodeId" AS "NodeId", e."Id" AS "EdgeId", e."Weight"
+                                              FROM "GraphEdge" e
+                                             WHERE e."TenantRegistryId" = @tenant AND e."FromNodeId" = f."NodeId"
+                                               AND e."GraphRegistryEdgeGuid" = ANY(@defs::uuid[])
+                                               AND (e."ToHub" = 0 OR @hubs)
+                                               AND (e."Restricted" = 0 OR @restricted)
+                                               AND e."LastSeen" >= @from AND e."FirstSeen" <= @to
+                                               AND (e."KindId" <> 2 OR e."AmountSum" >= @minimum)
+                                             ORDER BY e."Weight" DESC LIMIT @fanout)
+                                           UNION ALL
+                                           (SELECT e."FromNodeId", e."Id", e."Weight"
+                                              FROM "GraphEdge" e
+                                             WHERE e."TenantRegistryId" = @tenant AND e."ToNodeId" = f."NodeId"
+                                               AND e."GraphRegistryEdgeGuid" = ANY(@defs::uuid[])
+                                               AND (e."FromHub" = 0 OR @hubs)
+                                               AND (e."Restricted" = 0 OR @restricted)
+                                               AND e."LastSeen" >= @from AND e."FirstSeen" <= @to
+                                               AND (e."KindId" <> 2 OR e."AmountSum" >= @minimum)
+                                             ORDER BY e."Weight" DESC LIMIT @fanout)
+                                       ) n ON NOT n."NodeId" = ANY(f."Path")
+                                       WHERE f."Depth" < @depth
+                                   )
+                                   SELECT "NodeId", "Depth", "Via" AS "ViaNodeId", "EdgeId" FROM frontier LIMIT @maxrows
+                                   """;
 
         public Task<List<GetGraphNeighbourhoodQueryDto>> ExecuteAsync(int tenantRegistryId, long[] seeds,
             Guid[] definitions, bool includeHubs, bool includeRestricted, DateTime from, DateTime to,

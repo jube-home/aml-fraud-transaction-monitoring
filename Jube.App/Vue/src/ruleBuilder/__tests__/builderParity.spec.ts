@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { filtersFromCompletions } from '../filters'
-import { ruleText, validateRules } from '../ruleText'
-import type { BuilderGroup, BuilderOperator, Completion, FieldDataType } from '../types'
+import {describe, expect, it} from 'vitest'
+import {filtersFromCompletions} from '../filters'
+import {ruleText, validateRules} from '../ruleText'
+import type {BuilderGroup, BuilderOperator, Completion, FieldDataType} from '../types'
 import catalogue from './operatorCatalogue.snapshot.json'
 import fixture from './builderParityFixture.json'
 
@@ -63,10 +63,10 @@ describe('builder parity fixture', () => {
   })
 
   it('accepts two hundred rules and refuses two hundred and one', () => {
-    const rule = { id: 'Payload.Amount', operator: 'greater', value: '1' }
+    const rule = {id: 'Payload.Amount', operator: 'greater', value: '1'}
     const many = (count: number): BuilderGroup => ({
       condition: 'AND',
-      rules: Array.from({ length: count }, () => rule),
+      rules: Array.from({length: count}, () => rule),
     })
 
     expect(render(many(200))).not.toBeNull()

@@ -12,43 +12,43 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
-import { useI18n } from 'vue-i18n'
-import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Menu } from 'lucide-vue-next'
-import { meQueryOptions } from '../auth/me'
-import { useSessionActions } from '../auth/session'
-import { useSessionWarning } from '../auth/useSessionWarning'
-import { startAppEvents, stopAppEvents } from '../events/appEvents'
-import { notificationApi, notificationKeys } from '../notifications/api'
-import { fromServer } from '../notifications/fromServer'
-import { parseNotification, useNotificationStore } from '../notifications/notifications'
-import { visibleMenu } from '../layout/menu'
-import { platformHeld } from '../platformHold/platformHoldState'
-import { usePlatformHoldWatch } from '../platformHold/usePlatformHoldWatch'
-import { useJoobyContextStore } from '../stores/joobyContext'
-import { noteSessionExpiry, sessionExpiresAt } from '../auth/sessionExpiry'
+import {computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch} from 'vue'
+import {RouterLink, RouterView, useRoute, useRouter} from 'vue-router'
+import {useI18n} from 'vue-i18n'
+import {useQuery, useQueryClient} from '@tanstack/vue-query'
+import {Menu} from 'lucide-vue-next'
+import {meQueryOptions} from '../auth/me'
+import {useSessionActions} from '../auth/session'
+import {useSessionWarning} from '../auth/useSessionWarning'
+import {startAppEvents, stopAppEvents} from '../events/appEvents'
+import {notificationApi, notificationKeys} from '../notifications/api'
+import {fromServer} from '../notifications/fromServer'
+import {parseNotification, useNotificationStore} from '../notifications/notifications'
+import {visibleMenu} from '../layout/menu'
+import {platformHeld} from '../platformHold/platformHoldState'
+import {usePlatformHoldWatch} from '../platformHold/usePlatformHoldWatch'
+import {useJoobyContextStore} from '../stores/joobyContext'
+import {noteSessionExpiry, sessionExpiresAt} from '../auth/sessionExpiry'
 import AccountMenu from './AccountMenu.vue'
 import SideMenuItem from './SideMenuItem.vue'
 import NotificationBell from './NotificationBell.vue'
 import TenantSwitcher from './TenantSwitcher.vue'
 import CommandPalette from '../hotkeys/CommandPalette.vue'
-import { openHotkeyHelp } from '../hotkeys/dispatcher'
+import {openHotkeyHelp} from '../hotkeys/dispatcher'
 import HotkeyHost from '../hotkeys/HotkeyHost.vue'
-import { useCommands } from '../hotkeys/useHotkey'
-import { navigationTargets } from '../layout/navigationTargets'
-import { documentationAddress } from '../layout/documentation'
-import { legalHolder, legalRegistered } from '../layout/legalNotice'
+import {useCommands} from '../hotkeys/useHotkey'
+import {navigationTargets} from '../layout/navigationTargets'
+import {documentationAddress} from '../layout/documentation'
+import {legalHolder, legalRegistered} from '../layout/legalNotice'
 
 const loadLauncher = () => import('../askjooby/JoobyLauncher.vue')
 const loadWidget = () => import('../askjooby/JoobyWidget.vue')
-const JoobyLauncher = defineAsyncComponent({ loader: loadLauncher, onError: () => undefined })
-const JoobyWidget = defineAsyncComponent({ loader: loadWidget, onError: () => undefined })
+const JoobyLauncher = defineAsyncComponent({loader: loadLauncher, onError: () => undefined})
+const JoobyWidget = defineAsyncComponent({loader: loadWidget, onError: () => undefined})
 
-const { t } = useI18n()
-const { expire } = useSessionActions()
-const { data: me } = useQuery(meQueryOptions)
+const {t} = useI18n()
+const {expire} = useSessionActions()
+const {data: me} = useQuery(meQueryOptions)
 const route = useRoute()
 const router = useRouter()
 const client = useQueryClient()
@@ -85,7 +85,7 @@ watch(
     if (typeof requestIdleCallback === 'function') requestIdleCallback(preload)
     else setTimeout(preload, 0)
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 watch(
@@ -98,13 +98,13 @@ watch(
         routeName: String(route.name ?? 'default'),
         path: route.path,
         title: pageLabel.value || undefined,
-        params: Object.keys(route.params).length > 0 ? { ...route.params } : undefined,
-        query: Object.keys(route.query).length > 0 ? { ...route.query } : undefined,
+        params: Object.keys(route.params).length > 0 ? {...route.params} : undefined,
+        query: Object.keys(route.query).length > 0 ? {...route.query} : undefined,
       },
       previous === undefined || previous[1] !== name,
     )
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 watch(
@@ -112,7 +112,7 @@ watch(
   (label) => {
     document.title = label ? `${label} - ${t('app.name')}` : t('app.name')
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 const serverNotifications = useQuery({
@@ -128,7 +128,7 @@ watch(
   (list) => {
     if (list) notifications.replace(list.map((item) => fromServer(item, t)))
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 onMounted(() => {
@@ -165,7 +165,7 @@ useCommands(() => [
       name: target.labelKey ? t(target.labelKey) : (target.label ?? target.routeName),
     }),
     group: t('palette.group.navigate'),
-    run: () => void router.push({ name: target.routeName }),
+    run: () => void router.push({name: target.routeName}),
   })),
 ])
 
@@ -211,7 +211,7 @@ watch(
   (value) => {
     noteSessionExpiry(value?.sessionExpiry)
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 watch(
@@ -223,7 +223,7 @@ watch(
 
     timer = setTimeout(() => void expire(), Math.min(Math.max(at - Date.now(), 0), maxTimer))
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 onBeforeUnmount(() => {
@@ -263,7 +263,7 @@ onBeforeUnmount(() => {
             data-testid="sidebar-toggle"
             @click="toggleSidebar"
           >
-            <Menu aria-hidden="true" class="size-5" />
+            <Menu aria-hidden="true" class="size-5"/>
           </button>
           <RouterLink :to="{ name: 'askJooby' }" class="px-1 py-2">
             <span
@@ -280,36 +280,36 @@ onBeforeUnmount(() => {
             :title="legalRegistered"
             :aria-label="legalRegistered"
             data-testid="legal-mark"
-            >{{ registeredMark }}</span
+          >{{ registeredMark }}</span
           >
         </div>
         <span
           v-if="pageLabel"
           class="badge badge-soft badge-primary hidden font-mono md:inline-flex"
           data-testid="page-label"
-          >{{ pageLabel }}</span
+        >{{ pageLabel }}</span
         >
-        <JoobyLauncher v-if="showWidget" />
+        <JoobyLauncher v-if="showWidget"/>
         <div class="navbar-end flex-1 gap-0 sm:gap-1">
-          <CommandPalette v-if="!held" />
-          <NotificationBell v-if="!held" />
-          <AccountMenu v-if="me" :me="me" />
-          <TenantSwitcher v-if="me?.landlord" :current="me.tenantRegistryId" />
+          <CommandPalette v-if="!held"/>
+          <NotificationBell v-if="!held"/>
+          <AccountMenu v-if="me" :me="me"/>
+          <TenantSwitcher v-if="me?.landlord" :current="me.tenantRegistryId"/>
         </div>
       </header>
       <div class="relative flex min-h-0 min-w-0 flex-1">
         <main id="main" class="min-h-0 min-w-0 flex-1 overflow-y-auto p-4">
-          <RouterView />
+          <RouterView/>
         </main>
-        <JoobyWidget v-if="showWidget" />
+        <JoobyWidget v-if="showWidget"/>
       </div>
       <footer
         class="flex min-h-7 flex-none items-center justify-between gap-3 border-t border-base-300 bg-base-100 px-4 text-xs text-base-content/80"
         data-testid="shell-footer"
       >
         <span class="truncate" dir="ltr" translate="no" data-testid="legal-holder">{{
-          legalHolder
-        }}</span>
+            legalHolder
+          }}</span>
         <span
           v-if="sessionMinutes !== undefined"
           class="flex shrink-0 items-center gap-2"
@@ -321,10 +321,10 @@ onBeforeUnmount(() => {
             class="rounded px-1.5 py-0.5"
             :class="{ 'bg-warning': session.warning.value }"
             data-testid="session-countdown"
-            >{{
+          >{{
               sessionMinutes <= 1
                 ? t('shell.sessionRemainingUnderMinute')
-                : t('shell.sessionRemaining', { minutes: sessionMinutes })
+                : t('shell.sessionRemaining', {minutes: sessionMinutes})
             }}</span
           >
           <button
@@ -350,11 +350,11 @@ onBeforeUnmount(() => {
       <aside id="app-sidebar" class="min-h-full w-72 border-e border-base-300 bg-base-100">
         <nav :aria-label="t('nav.label')">
           <ul class="menu w-full p-2">
-            <SideMenuItem v-for="node in items" :key="node.key" :node="node" />
+            <SideMenuItem v-for="node in items" :key="node.key" :node="node"/>
           </ul>
         </nav>
       </aside>
     </div>
-    <HotkeyHost />
+    <HotkeyHost/>
   </div>
 </template>

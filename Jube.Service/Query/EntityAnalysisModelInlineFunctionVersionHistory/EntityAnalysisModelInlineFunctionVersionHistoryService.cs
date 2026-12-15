@@ -32,8 +32,10 @@ namespace Jube.Service.Query.EntityAnalysisModelInlineFunctionVersionHistory
         EntityAnalysisModelInlineFunctionVersionHistoryService, EntityAnalysisModelInlineFunctionVersion>
     {
         private static readonly int[] permissions = [8];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelInlineFunctionDto), typeof(EntityAnalysisModelInlineFunctionVersion));
+            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelInlineFunctionDto),
+                typeof(EntityAnalysisModelInlineFunctionVersion));
 
         private readonly GetEntityVersionHistoryQuery<EntityAnalysisModelInlineFunctionVersion> query;
         private readonly EntityAnalysisModelInlineFunctionRepository parentRepository;
@@ -161,16 +163,18 @@ namespace Jube.Service.Query.EntityAnalysisModelInlineFunctionVersionHistory
             return await query.LatestAsync(parentId, token).ConfigureAwait(false);
         }
 
-        [Description("Lists the saved versions of one Inline Function in the caller's tenant, newest first and capped at "
-                     + "the newest 200, one row per version with the Inline Function's settings as they stood when it was "
-                     + "saved, the version number, who saved it and when. Use it to see what a Inline Function used to say "
-                     + "or who changed it; the current Inline Function is read with its own Get. Returns an empty list when "
-                     + "the Inline Function does not exist or is not in the caller's tenant. Fields the Inline Function page does not "
-                     + "show, such as stored secrets, are left out.")]
+        [Description(
+            "Lists the saved versions of one Inline Function in the caller's tenant, newest first and capped at "
+            + "the newest 200, one row per version with the Inline Function's settings as they stood when it was "
+            + "saved, the version number, who saved it and when. Use it to see what a Inline Function used to say "
+            + "or who changed it; the current Inline Function is read with its own Get. Returns an empty list when "
+            + "the Inline Function does not exist or is not in the caller's tenant. Fields the Inline Function page does not "
+            + "show, such as stored secrets, are left out.")]
         [ServiceOperation("EntityAnalysisModelInlineFunctionListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Inline Function whose versions are wanted, the Inline Function itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Inline Function whose versions are wanted, the Inline Function itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

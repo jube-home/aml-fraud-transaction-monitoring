@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import { X } from 'lucide-vue-next'
-import { useI18n } from 'vue-i18n'
-import type { Pair } from './tryItApi'
+import {X} from 'lucide-vue-next'
+import {useI18n} from 'vue-i18n'
+import type {Pair} from './tryItApi'
 
 const props = defineProps<{ modelValue: Pair[]; testid: string; heading: string }>()
 const emit = defineEmits<{ 'update:modelValue': [rows: Pair[]] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 function change(index: number, field: 'name' | 'value', event: Event): void {
-  const next = props.modelValue.map((row) => ({ ...row }))
+  const next = props.modelValue.map((row) => ({...row}))
 
   next[index]![field] = (event.target as HTMLInputElement).value
   emit('update:modelValue', next)
 }
 
 function add(): void {
-  emit('update:modelValue', [...props.modelValue, { name: '', value: '' }])
+  emit('update:modelValue', [...props.modelValue, {name: '', value: ''}])
 }
 
 function remove(index: number): void {
@@ -76,7 +76,7 @@ function remove(index: number): void {
         :data-testid="`${testid}-remove-${index}`"
         @click="remove(index)"
       >
-        <X class="size-4" aria-hidden="true" />
+        <X class="size-4" aria-hidden="true"/>
       </button>
     </div>
     <div>

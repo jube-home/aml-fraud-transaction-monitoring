@@ -33,15 +33,18 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasource
         [Key(1)]
         public int? ContextId { get; set; }
 
-        [Description("Palette the SVG is drawn in, from DatasourceTheme: 1=auto (the stylesheet follows the page), 2=light, 3=dark. 0 means auto.")]
+        [Description(
+            "Palette the SVG is drawn in, from DatasourceTheme: 1=auto (the stylesheet follows the page), 2=light, 3=dark. 0 means auto.")]
         [Key(2)]
         public int ThemeId { get; set; }
 
-        [Description("From DatasourceStyleMode: 1=external (the SVG relies on the stylesheet in the response), 2=inline (self contained). 0 means external.")]
+        [Description(
+            "From DatasourceStyleMode: 1=external (the SVG relies on the stylesheet in the response), 2=inline (self contained). 0 means external.")]
         [Key(3)]
         public int StyleModeId { get; set; }
 
-        [Description("The stylesheet version the caller already holds. When it matches, the stylesheet is not sent again.")]
+        [Description(
+            "The stylesheet version the caller already holds. When it matches, the stylesheet is not sent again.")]
         [Key(4)]
         public string? KnownStylesheetVersion { get; set; }
 

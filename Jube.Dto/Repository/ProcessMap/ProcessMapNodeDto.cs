@@ -21,25 +21,31 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.ProcessMap
 {
-
     [MessagePackObject]
     public sealed record ProcessMapNodeDto(
-        [property: Key(0)] [property: Description("Identifier of the node within the map, made of its kind and its key.")]
+        [property: Key(0)]
+        [property: Description("Identifier of the node within the map, made of its kind and its key.")]
         string Id,
         [property: Key(1)]
-        [property: Description("What the node stands for as an integer: 1 Model, 2 Workflow, 3 Status, 4 Form, 5 Macro, 6 Action, " +
+        [property: Description(
+            "What the node stands for as an integer: 1 Model, 2 Workflow, 3 Status, 4 Form, 5 Macro, 6 Action, " +
             "7 Hook, 8 Process.")]
         int KindId,
-        [property: Key(2)] [property: Description("Name of the thing the node stands for.")]
+        [property: Key(2)]
+        [property: Description("Name of the thing the node stands for.")]
         string Name,
         [property: Key(3)]
-        [property: Description("A second line for display: the definition key of a process, the event of a hook. Null when there is " +
+        [property: Description(
+            "A second line for display: the definition key of a process, the event of a hook. Null when there is " +
             "none.")]
         string? Detail,
-        [property: Key(4)] [property: Description("False when the hook is switched off.")]
+        [property: Key(4)]
+        [property: Description("False when the hook is switched off.")]
         bool Enabled,
-        [property: Key(5)] [property: Description("For a process, how many instances are running now.")]
+        [property: Key(5)]
+        [property: Description("For a process, how many instances are running now.")]
         int Running,
-        [property: Key(6)] [property: Description("For a process, how many instances started in the last 24 hours.")]
+        [property: Key(6)]
+        [property: Description("For a process, how many instances started in the last 24 hours.")]
         int Runs24Hours);
 }

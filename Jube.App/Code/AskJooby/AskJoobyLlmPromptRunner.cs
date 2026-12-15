@@ -58,7 +58,8 @@ namespace Jube.App.Code.AskJooby
                 dynamicEnvironment.AppSettings("ConnectionString"), log);
 
             var budgetSettings = await AskJoobyAutomatedBudgetService.SnapshotAsync(
-                serviceProvider.GetService<IAskJoobySettings>(), dynamicEnvironment, request.TenantRegistryId, token)
+                    serviceProvider.GetService<IAskJoobySettings>(), dynamicEnvironment, request.TenantRegistryId,
+                    token)
                 .ConfigureAwait(false);
 
             var budget = await new AskJoobyAutomatedBudgetService(dbContext).CheckAsync(request.TenantRegistryId,
@@ -68,7 +69,8 @@ namespace Jube.App.Code.AskJooby
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"AskJoobyLlmPromptRunner: the daily budget for process steps is spent for tenant {request.TenantRegistryId} ({budget.Describe()}); the step {request.CorrelationId} did not run.");
+                    log.Warn(
+                        $"AskJoobyLlmPromptRunner: the daily budget for process steps is spent for tenant {request.TenantRegistryId} ({budget.Describe()}); the step {request.CorrelationId} did not run.");
                 }
 
                 return new LlmPromptResult(LlmPromptStatus.BudgetExhausted,

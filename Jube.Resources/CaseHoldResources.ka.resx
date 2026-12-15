@@ -81,13 +81,13 @@
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>გათავისუფლების ჰუკმა უპასუხა სტატუსით {0} 200-ის ნაცვლად.</value>
   </data>
-  <data name="NotificationDisabled" xml:space="preserve">
+    <data name="NotificationDisabled" xml:space="preserve">
     <value>შეტყობინებები ამ პლატფორმაზე გამორთულია, ამიტომ არაფერი გაიგზავნა.</value>
   </data>
-  <data name="NotificationNoDestination" xml:space="preserve">
+    <data name="NotificationNoDestination" xml:space="preserve">
     <value>დანიშნულებამ არ მოგვცა მისამართი ან ნომერი, ამიტომ არაფერი გაიგზავნა.</value>
   </data>
-  <data name="NotificationFailed" xml:space="preserve">
+    <data name="NotificationFailed" xml:space="preserve">
     <value>შეტყობინება ვერ გაიგზავნა. გადაწყვეტილება ძალაში რჩება.</value>
   </data>
 </root>

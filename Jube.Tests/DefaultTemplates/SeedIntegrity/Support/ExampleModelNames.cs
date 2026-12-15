@@ -36,14 +36,21 @@ internal static class ExampleModelNames
         {
             var text = SeedScript.Read("SeedExecutiveDemonstrationConfiguration");
 
-            return [.. Regex.Matches(text, @"^\s+\('([A-Za-z]+)', \d, \d, \d, \d, \d, \d+, \d, 'If", RegexOptions.Multiline)
-                .Select(m => m.Groups[1].Value)];
+            return
+            [
+                .. Regex.Matches(text, @"^\s+\('([A-Za-z]+)', \d, \d, \d, \d, \d, \d+, \d, 'If", RegexOptions.Multiline)
+                    .Select(m => m.Groups[1].Value)
+            ];
         }
     }
 
     private static List<string> Names(string table)
     {
-        return [.. entries.Value.Where(e => string.Equals(e.GetProperty("t").GetString(), table, StringComparison.OrdinalIgnoreCase))
-            .Select(e => e.GetProperty("c").GetProperty("Name").GetString()!)];
+        return
+        [
+            .. entries.Value.Where(e =>
+                    string.Equals(e.GetProperty("t").GetString(), table, StringComparison.OrdinalIgnoreCase))
+                .Select(e => e.GetProperty("c").GetProperty("Name").GetString()!)
+        ];
     }
 }

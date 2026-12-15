@@ -22,10 +22,13 @@ namespace Jube.Data.Poco
     [MessagePackObject]
     [TableComment("One activation function tried for a candidate topology.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstanceTrialInstanceActivationFunctionTrial")]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceTrialInstanceActivationFunctionTrial", ["ImportId"], "Import", ["Id"])]
-    [ForeignKeyConstraint("FK_Truncated_ESITIAFT_ESITI", ["ExhaustiveSearchInstanceTrialInstanceId"], "ExhaustiveSearchInstanceTrialInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceTrialInstanceActivationFunctionTrial", ["ImportId"], "Import",
+        ["Id"])]
+    [ForeignKeyConstraint("FK_Truncated_ESITIAFT_ESITI", ["ExhaustiveSearchInstanceTrialInstanceId"],
+        "ExhaustiveSearchInstanceTrialInstance", ["Id"])]
     [TableIndex("IX_ExhaustiveSearchInstanceTrialInstanceActivationFunc_0ad72a98", ["ImportId"])]
-    [TableIndex("IX_ExhaustiveSearchInstanceTrialInstanceActivationFunctionTrial", ["ExhaustiveSearchInstanceTrialInstanceId"])]
+    [TableIndex("IX_ExhaustiveSearchInstanceTrialInstanceActivationFunctionTrial",
+        ["ExhaustiveSearchInstanceTrialInstanceId"])]
     public class ExhaustiveSearchInstanceTrialInstanceActivationFunctionTrial
     {
         [Column(Order = 1)]
@@ -64,7 +67,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(5)]
         public byte? Deleted { get; set; }
 

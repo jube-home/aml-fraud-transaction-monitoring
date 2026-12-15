@@ -180,14 +180,14 @@ namespace Jube.Data.Repository
         public async Task<IEnumerable<Case>> GetByExpiredAsync(CancellationToken token = default)
         {
             return await dbContext.Case.Where(w
-                => ((tenantRegistryId.HasValue
-                     && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId) ||
-                    (userName == null && !tenantRegistryId.HasValue))
-                   && (w.ClosedStatusId == 1 ||
-                       w.ClosedStatusId == 2 ||
-                       w.ClosedStatusId == 4)
-                   && DateTime.UtcNow >= w.DiaryDate
-                   && w.Diary == 1)
+                    => ((tenantRegistryId.HasValue
+                         && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId) ||
+                        (userName == null && !tenantRegistryId.HasValue))
+                       && (w.ClosedStatusId == 1 ||
+                           w.ClosedStatusId == 2 ||
+                           w.ClosedStatusId == 4)
+                       && DateTime.UtcNow >= w.DiaryDate
+                       && w.Diary == 1)
                 .OrderBy(w => w.DiaryDate).Take(5000).ToListAsync(token).ConfigureAwait(false);
         }
 
@@ -284,7 +284,8 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task<int> UpdateRiskRecheckByCaseWorkflowGuidOpenOnlyAsync(Guid caseWorkflowGuid, CaseRiskTrigger trigger,
+        public Task<int> UpdateRiskRecheckByCaseWorkflowGuidOpenOnlyAsync(Guid caseWorkflowGuid,
+            CaseRiskTrigger trigger,
             CancellationToken token = default)
         {
             return dbContext.Case
@@ -407,7 +408,8 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
-        public Task<int> UpdateLockedUserAsync(int id, string expectedLockedUser, string lockedUser, DateTime lockedDate,
+        public Task<int> UpdateLockedUserAsync(int id, string expectedLockedUser, string lockedUser,
+            DateTime lockedDate,
             CancellationToken token = default)
         {
             return dbContext.Case

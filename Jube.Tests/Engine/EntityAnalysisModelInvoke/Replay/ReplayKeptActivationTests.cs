@@ -75,9 +75,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Replay
                     [ReplayKeptContribution.Rule, ReplayKeptContribution.None], [3, 9], [4]).Should()
                 .Be(4);
             ReplayKeptActivation.Elevation(6,
-                    [ReplayKeptContribution.Rule], [3], [4, 1]).Should().Be(4);
+                [ReplayKeptContribution.Rule], [3], [4, 1]).Should().Be(4);
             ReplayKeptActivation.Elevation(6,
-                    [ReplayKeptContribution.ArchivedFloor], [0], [2]).Should().Be(6);
+                [ReplayKeptContribution.ArchivedFloor], [0], [2]).Should().Be(6);
         }
 
         [Fact]

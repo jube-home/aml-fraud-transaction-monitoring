@@ -17,45 +17,55 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the value minus the other is above the bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the value minus the other is above the bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Match, FlowPredicates.DoubleDifferenceFromAbove(flow.Value, other, bound));
             }
 
-            [Description("True when: the value minus the other is above the bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the value minus the other is above the bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleDifferenceFromAbove(flow.Value, other, bound));
             }
 
-            [Description("True when: the value minus the other is above the bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the value minus the other is above the bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Break, FlowPredicates.DoubleDifferenceFromAbove(flow.Value, other, bound));
             }
 
-            [Description("True when: the value minus the other is above the bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the value minus the other is above the bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.DoubleDifferenceFromAbove(flow.Value, other, bound));
             }
 
-            [Description("True when: the value minus the other is above the bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the value minus the other is above the bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
@@ -65,37 +75,47 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value minus the other is above the bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value minus the other is above the bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().MatchDifferenceFromAbove(other, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value minus the other is above the bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value minus the other is above the bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RejectDifferenceFromAbove(other, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value minus the other is above the bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value minus the other is above the bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().BreakDifferenceFromAbove(other, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value minus the other is above the bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value minus the other is above the bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RequireDifferenceFromAbove(other, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value minus the other is above the bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value minus the other is above the bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureDifferenceFromAbove([Description("The other number.")] double other,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().EnsureDifferenceFromAbove(other, bound);
             }

@@ -21,13 +21,15 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.ProcessMap
 {
-
     [MessagePackObject]
     public sealed record ProcessMapCaseStateDto(
-        [property: Key(0)] [property: Description("Identifier of the case.")]
+        [property: Key(0)]
+        [property: Description("Identifier of the case.")]
         int CaseId,
-        [property: Key(1)] [property: Description("How many process instances are running for the case that the caller may see.")]
+        [property: Key(1)]
+        [property: Description("How many process instances are running for the case that the caller may see.")]
         int Running,
-        [property: Key(2)] [property: Description("True when one of them waits on a task the caller can take.")]
+        [property: Key(2)]
+        [property: Description("True when one of them waits on a task the caller can take.")]
         bool WaitingOnMe);
 }

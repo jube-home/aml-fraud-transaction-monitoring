@@ -93,13 +93,15 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery
 
             facts.Costs = await dbContext.AskJoobyTurnCost
                 .Where(w => w.AskJoobyRunId != null && runIds.Contains(w.AskJoobyRunId.Value))
-                .Select(s => new GetAskJoobyRunMonitorTurnFactsQueryCostDto { RunId = s.AskJoobyRunId.Value, TotalCost = s.TotalCost })
+                .Select(s => new GetAskJoobyRunMonitorTurnFactsQueryCostDto
+                    { RunId = s.AskJoobyRunId.Value, TotalCost = s.TotalCost })
                 .ToListAsync(token).ConfigureAwait(false);
 
             var routingIds = facts.Runs.Where(w => w.RoutingId != null).Select(s => s.RoutingId.Value).ToList();
 
             facts.Routings = await dbContext.AskJoobyRouting.Where(w => routingIds.Contains(w.Id))
-                .Select(s => new GetAskJoobyRunMonitorTurnFactsQueryRoutingDto { Id = s.Id, Stage = s.Stage, AgentType = s.AgentType })
+                .Select(s => new GetAskJoobyRunMonitorTurnFactsQueryRoutingDto
+                    { Id = s.Id, Stage = s.Stage, AgentType = s.AgentType })
                 .ToListAsync(token).ConfigureAwait(false);
 
             facts.GuardRejections = await GuardRejectionsAsync(facts.Runs, token).ConfigureAwait(false);
@@ -241,7 +243,7 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery
 
             var rows = await dbContext.AskJoobyAgentGuardRejection
                 .Where(w => w.AskJoobyConversationId != null && conversations.Contains(w.AskJoobyConversationId.Value)
-                                                              && w.CreatedDate >= earliest)
+                                                             && w.CreatedDate >= earliest)
                 .Select(s => new GetAskJoobyRunMonitorTurnFactsQueryGuardRejectionDto
                 {
                     ConversationId = s.AskJoobyConversationId.Value,

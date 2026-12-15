@@ -58,7 +58,8 @@ namespace Jube.Test.Cache.Resp
         [Theory]
         [MemberData(nameof(Repositories))]
         public async Task FirstClaimSucceedsAndSecondClaimForSameTransactionIsReportedAsDuplicateAsync(
-            string keyPrefix, Func<FakeHybridResilientRespDatabase, IdempotencyRepositoriesLogAdapter, CheckAndClaim> factory)
+            string keyPrefix,
+            Func<FakeHybridResilientRespDatabase, IdempotencyRepositoriesLogAdapter, CheckAndClaim> factory)
         {
             _ = keyPrefix;
             var fake = new FakeHybridResilientRespDatabase();
@@ -134,7 +135,8 @@ namespace Jube.Test.Cache.Resp
         [Theory]
         [MemberData(nameof(ActivationRepositories))]
         public async Task OnUnderlyingFailureAnActivationClaimFailsClosedAsync(
-            string keyPrefix, Func<FakeHybridResilientRespDatabase, IdempotencyRepositoriesLogAdapter, CheckAndClaim> factory)
+            string keyPrefix,
+            Func<FakeHybridResilientRespDatabase, IdempotencyRepositoriesLogAdapter, CheckAndClaim> factory)
         {
             _ = keyPrefix;
             var log = new TestLog();
@@ -148,7 +150,8 @@ namespace Jube.Test.Cache.Resp
 
             var result = await checkAndClaim(1, Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
-            result.Should().BeFalse("fail-closed: RESP availability is held by failover, not by acting without a claim");
+            result.Should()
+                .BeFalse("fail-closed: RESP availability is held by failover, not by acting without a claim");
             log.Entries.Should().Contain(e => e.Level == "ERROR");
         }
 

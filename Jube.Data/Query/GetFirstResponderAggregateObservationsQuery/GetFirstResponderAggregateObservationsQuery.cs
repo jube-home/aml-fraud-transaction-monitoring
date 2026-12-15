@@ -29,7 +29,9 @@ namespace Jube.Data.Query.GetFirstResponderAggregateObservationsQuery
         public static string BuildSql(FirstResponderAggregate aggregate)
         {
             var subjects = aggregate.Subjects.Select((_, i) => $"\"S{i}\"").ToList();
-            var partition = aggregate.Subjects.Count == 0 ? string.Empty : $"PARTITION BY {string.Join(", ", aggregate.Subjects)} ";
+            var partition = aggregate.Subjects.Count == 0
+                ? string.Empty
+                : $"PARTITION BY {string.Join(", ", aggregate.Subjects)} ";
             var needsLag = aggregate.Measures.Any(a => a.Kind == FirstResponderMeasureKind.Increase);
             var sql = new StringBuilder();
 

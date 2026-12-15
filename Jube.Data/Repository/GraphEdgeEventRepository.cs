@@ -30,7 +30,9 @@ namespace Jube.Data.Repository
         {
             return events.Count == 0
                 ? Task.CompletedTask
-                : dbContext.BulkCopyAsync(new BulkCopyOptions { KeepIdentity = false, BulkCopyType = BulkCopyType.ProviderSpecific }, events, token);
+                : dbContext.BulkCopyAsync(
+                    new BulkCopyOptions { KeepIdentity = false, BulkCopyType = BulkCopyType.ProviderSpecific }, events,
+                    token);
         }
 
         public Task<List<GraphEdgeEvent>> GetByEntryGuidsAsync(IReadOnlyCollection<Guid> entryGuids,
@@ -51,7 +53,8 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return dbContext.GraphEdgeEvent.Where(e => e.GraphEdgeId == edgeId && e.Retracted == 0
-                                                       && e.OccurredDate >= from && e.OccurredDate <= to)
+                                                                               && e.OccurredDate >= from &&
+                                                                               e.OccurredDate <= to)
                 .OrderByDescending(e => e.OccurredDate).Take(limit).ToListAsync(token);
         }
 

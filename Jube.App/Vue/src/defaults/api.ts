@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
+import {useApi} from '../api/useApi'
 
 export interface DefaultProvisionState {
   areaId: number
@@ -43,7 +43,7 @@ const base = '/api/DefaultProvision'
 export const defaultsApi = {
   state: (areaId: number) => useApi<DefaultProvisionState>(`${base}/${areaId}`),
   provision: (areaId: number) =>
-    useApi<DefaultProvisionResult>(`${base}/${areaId}/Provision`, { method: 'POST' }),
+    useApi<DefaultProvisionResult>(`${base}/${areaId}/Provision`, {method: 'POST'}),
   reset: (areaId: number) =>
-    useApi<DefaultProvisionResult>(`${base}/${areaId}/Reset`, { method: 'POST' }),
+    useApi<DefaultProvisionResult>(`${base}/${areaId}/Reset`, {method: 'POST'}),
 }

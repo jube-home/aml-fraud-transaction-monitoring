@@ -10,14 +10,14 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { bodyReasons } from '../api/problems'
+import {bodyReasons} from '../api/problems'
 
 export interface ApprovalKind {
   kind: number
   historyRoute: string
 }
 
-export const returnKind = { retracted: 1, resubmitted: 2 } as const
+export const returnKind = {retracted: 1, resubmitted: 2} as const
 
 export interface ApprovalStatus {
   kind: number
@@ -127,18 +127,18 @@ export function buildHistoryRows(
 
   const pending: HistoryRow[] = status.canApprove
     ? [
-        {
-          version: status.currentVersion,
-          change: changeOf(status.currentVersion, true),
-          decision: '',
-          by: status.makerUser ?? '',
-          when: '',
-          note: '',
-          returnNote: '',
-          pending: true,
-          currentRejected: false,
-        },
-      ]
+      {
+        version: status.currentVersion,
+        change: changeOf(status.currentVersion, true),
+        decision: '',
+        by: status.makerUser ?? '',
+        when: '',
+        note: '',
+        returnNote: '',
+        pending: true,
+        currentRejected: false,
+      },
+    ]
     : []
 
   return [
@@ -163,24 +163,24 @@ export function buildEntityHistoryRows(
   versions: VersionRow[],
 ): HistoryRow[] {
   const changeOf = changeKindOf(status, records, versions)
-  const recorded = buildHistoryRows({ ...status, canApprove: false }, records, versions)
+  const recorded = buildHistoryRows({...status, canApprove: false}, records, versions)
 
   const awaiting: HistoryRow[] =
     status.pending && !status.draft
       ? [
-          {
-            version: status.currentVersion,
-            change: changeOf(status.currentVersion, true),
-            decision: '',
-            by: status.makerUser ?? '',
-            when: '',
-            note: '',
-            returnNote: '',
-            pending: status.canApprove,
-            currentRejected: false,
-            awaiting: true,
-          },
-        ]
+        {
+          version: status.currentVersion,
+          change: changeOf(status.currentVersion, true),
+          decision: '',
+          by: status.makerUser ?? '',
+          when: '',
+          note: '',
+          returnNote: '',
+          pending: status.canApprove,
+          currentRejected: false,
+          awaiting: true,
+        },
+      ]
       : []
 
   const known = new Set([...awaiting, ...recorded].map((row) => row.version))
@@ -202,7 +202,7 @@ export function buildEntityHistoryRows(
 
   return [...awaiting, ...recorded, ...superseded]
     .sort((a, b) => b.version - a.version)
-    .map((row, index) => ({ ...row, rowId: `${row.version}-${index}` }))
+    .map((row, index) => ({...row, rowId: `${row.version}-${index}`}))
 }
 
 export interface VersionSummary {

@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Decides rejected when the accumulated score is below the threshold; otherwise continues.")]
         public static Flow<T> RejectIfScoreBelow<T>(this Flow<T> flow,
-            [Description("The score the pipeline must be below.")] double threshold)
+            [Description("The score the pipeline must be below.")]
+            double threshold)
         {
             return flow.Apply(FlowKind.Reject, flow.Score < threshold);
         }

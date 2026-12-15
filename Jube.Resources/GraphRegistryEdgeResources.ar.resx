@@ -94,19 +94,19 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
   </data>
-  <data name="ModelRequired" xml:space="preserve">
+    <data name="ModelRequired" xml:space="preserve">
     <value>النموذج مطلوب.</value>
   </data>
-  <data name="ModelNotFound" xml:space="preserve">
+    <data name="ModelNotFound" xml:space="preserve">
     <value>لم يتم العثور على النموذج.</value>
   </data>
-  <data name="FieldNotOnModel" xml:space="preserve">
+    <data name="FieldNotOnModel" xml:space="preserve">
     <value>الحقل ليس من حقول النموذج المختار.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>اختر إحدى الوحدات المعروضة.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>أدخل عددًا صحيحًا من {0} إلى {1}.</value>
   </data>
 </root>

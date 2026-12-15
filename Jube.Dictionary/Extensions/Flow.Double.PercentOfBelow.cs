@@ -17,45 +17,55 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the value as a percentage of the total is below the bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the value as a percentage of the total is below the bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchPercentOfBelow([Description("The total the value is a part of.")] double total,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Match, FlowPredicates.DoublePercentOfBelow(flow.Value, total, bound));
             }
 
-            [Description("True when: the value as a percentage of the total is below the bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the value as a percentage of the total is below the bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectPercentOfBelow([Description("The total the value is a part of.")] double total,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DoublePercentOfBelow(flow.Value, total, bound));
             }
 
-            [Description("True when: the value as a percentage of the total is below the bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the value as a percentage of the total is below the bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakPercentOfBelow([Description("The total the value is a part of.")] double total,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Break, FlowPredicates.DoublePercentOfBelow(flow.Value, total, bound));
             }
 
-            [Description("True when: the value as a percentage of the total is below the bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the value as a percentage of the total is below the bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequirePercentOfBelow([Description("The total the value is a part of.")] double total,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.DoublePercentOfBelow(flow.Value, total, bound));
             }
 
-            [Description("True when: the value as a percentage of the total is below the bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the value as a percentage of the total is below the bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsurePercentOfBelow([Description("The total the value is a part of.")] double total,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
@@ -65,37 +75,47 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value as a percentage of the total is below the bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a percentage of the total is below the bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchPercentOfBelow([Description("The total the value is a part of.")] double total,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().MatchPercentOfBelow(total, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value as a percentage of the total is below the bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a percentage of the total is below the bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectPercentOfBelow([Description("The total the value is a part of.")] double total,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RejectPercentOfBelow(total, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value as a percentage of the total is below the bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a percentage of the total is below the bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakPercentOfBelow([Description("The total the value is a part of.")] double total,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().BreakPercentOfBelow(total, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value as a percentage of the total is below the bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a percentage of the total is below the bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequirePercentOfBelow([Description("The total the value is a part of.")] double total,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RequirePercentOfBelow(total, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value as a percentage of the total is below the bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a percentage of the total is below the bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsurePercentOfBelow([Description("The total the value is a part of.")] double total,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().EnsurePercentOfBelow(total, bound);
             }

@@ -17,12 +17,21 @@ namespace Jube.Dto.Options
 
     public enum GridFormat
     {
-        [Description("Drawn as the type suggests")] Default = 0,
-        [Description("A whole number with thousands separators")] Integer = 1,
-        [Description("A number to two decimal places")] Decimal = 2,
-        [Description("A fraction shown as a percentage")] Percent = 3,
+        [Description("Drawn as the type suggests")]
+        Default = 0,
+
+        [Description("A whole number with thousands separators")]
+        Integer = 1,
+
+        [Description("A number to two decimal places")]
+        Decimal = 2,
+
+        [Description("A fraction shown as a percentage")]
+        Percent = 3,
         [Description("A UTC date and time")] DateTime = 4,
         [Description("A UTC date")] Date = 5,
-        [Description("A code or identifier in a fixed-width face")] Code = 6
+
+        [Description("A code or identifier in a fixed-width face")]
+        Code = 6
     }
 }

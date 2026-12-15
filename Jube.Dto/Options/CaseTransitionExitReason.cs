@@ -17,7 +17,8 @@ namespace Jube.Dto.Options
 
     public enum CaseTransitionExitReason
     {
-        [Description("Moved to another status")] StatusChanged = 1,
+        [Description("Moved to another status")]
+        StatusChanged = 1,
         [Description("Closed")] Closed = 2
     }
 }

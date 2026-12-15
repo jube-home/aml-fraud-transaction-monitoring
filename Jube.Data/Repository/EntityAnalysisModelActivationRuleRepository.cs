@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.Data.Query.GetApprovedEntityQuery;
 using Jube.Data.Repository.Models;
 using System;
@@ -71,7 +72,8 @@ namespace Jube.Data.Repository
                 token);
         }
 
-        public Task<bool> ExistsEntityAnalysisModelTtlCounterAsync(Guid entityAnalysisModelGuid, Guid entityAnalysisModelTtlCounterGuid,
+        public Task<bool> ExistsEntityAnalysisModelTtlCounterAsync(Guid entityAnalysisModelGuid,
+            Guid entityAnalysisModelTtlCounterGuid,
             CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModelTtlCounter.AnyAsync(w =>

@@ -66,7 +66,8 @@ namespace Jube.Test.DefaultTemplates.Process
         [Fact]
         public void NoTemplateContentContainsTheQuoteTheSeedWrapsItsDocumentsIn()
         {
-            DefaultProcessTemplateSource.Rows().Should().OnlyContain(o => !o.Content.Contains(DefaultProcessTemplateSql.Quote));
+            DefaultProcessTemplateSource.Rows().Should()
+                .OnlyContain(o => !o.Content.Contains(DefaultProcessTemplateSql.Quote));
         }
     }
 }

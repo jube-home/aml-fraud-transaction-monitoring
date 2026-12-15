@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import type { Me } from '../../auth/me'
-import { adminGraphRoots } from '../adminRoots'
+import {describe, expect, it} from 'vitest'
+import type {Me} from '../../auth/me'
+import {adminGraphRoots} from '../adminRoots'
 
-const me = (...permissions: number[]) => ({ permissions }) as unknown as Me
+const me = (...permissions: number[]) => ({permissions}) as unknown as Me
 
 describe('adminGraphRoots', () => {
   it.each([

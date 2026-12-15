@@ -10,12 +10,12 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
-import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
-import { eventStreamStatus } from '../../events/appEvents'
-import { runInApp, type HostedSetup } from '../../test-support/runInApp'
-import { safetyNetMilliseconds, useProcessRefresh } from '../liveRefresh'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {nextTick} from 'vue'
+import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
+import {eventStreamStatus} from '../../events/appEvents'
+import {runInApp, type HostedSetup} from '../../test-support/runInApp'
+import {safetyNetMilliseconds, useProcessRefresh} from '../liveRefresh'
 
 let hosted: HostedSetup<ReturnType<typeof useProcessRefresh>> | undefined
 
@@ -30,9 +30,9 @@ function mount(caseId?: () => number | null) {
   const client = new QueryClient()
   const invalidate = vi.spyOn(client, 'invalidateQueries').mockResolvedValue()
 
-  hosted = runInApp(() => useProcessRefresh(caseId), [[VueQueryPlugin, { queryClient: client }]])
+  hosted = runInApp(() => useProcessRefresh(caseId), [[VueQueryPlugin, {queryClient: client}]])
 
-  return { refresh: hosted.result.refresh, refreshing: hosted.result.refreshing, invalidate }
+  return {refresh: hosted.result.refresh, refreshing: hosted.result.refreshing, invalidate}
 }
 
 const keysOf = (invalidate: { mock: { calls: unknown[][] } }) =>
@@ -44,7 +44,7 @@ describe('useProcessRefresh', () => {
   })
 
   it('refreshes the task, instance and search lists and nothing for a case when none is shown', async () => {
-    const { refresh, invalidate } = mount()
+    const {refresh, invalidate} = mount()
 
     await refresh()
 
@@ -56,7 +56,7 @@ describe('useProcessRefresh', () => {
   })
 
   it('also refreshes the decision and the case when a case is shown', async () => {
-    const { refresh, invalidate } = mount(() => 9041)
+    const {refresh, invalidate} = mount(() => 9041)
 
     await refresh()
 
@@ -67,8 +67,9 @@ describe('useProcessRefresh', () => {
   })
 
   it('is refreshing while the refresh runs and ignores a second request meanwhile', async () => {
-    let release: () => void = () => {}
-    const { refresh, refreshing, invalidate } = mount()
+    let release: () => void = () => {
+    }
+    const {refresh, refreshing, invalidate} = mount()
 
     invalidate.mockReturnValue(new Promise<void>((resolve) => (release = resolve)))
 
@@ -87,7 +88,7 @@ describe('useProcessRefresh', () => {
   })
 
   it('refreshes quietly when the event stream opens, and not when it was already open', async () => {
-    const { invalidate } = mount()
+    const {invalidate} = mount()
 
     eventStreamStatus.value = 'open'
     await nextTick()
@@ -99,7 +100,7 @@ describe('useProcessRefresh', () => {
   })
 
   it('refreshes only the shown case record when the event stream reopens', async () => {
-    const { invalidate } = mount(() => 9041)
+    const {invalidate} = mount(() => 9041)
 
     eventStreamStatus.value = 'open'
     await nextTick()
@@ -112,7 +113,7 @@ describe('useProcessRefresh', () => {
   })
 
   it('does not refetch when the window gains focus or the tab becomes visible', () => {
-    const { invalidate } = mount()
+    const {invalidate} = mount()
 
     window.dispatchEvent(new Event('focus'))
     document.dispatchEvent(new Event('visibilitychange'))
@@ -121,7 +122,7 @@ describe('useProcessRefresh', () => {
   })
 
   it('stops watching the stream once its scope is disposed', async () => {
-    const { invalidate } = mount()
+    const {invalidate} = mount()
 
     hosted!.unmount()
     hosted = undefined

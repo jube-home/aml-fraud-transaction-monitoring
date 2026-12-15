@@ -11,8 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Test.AdvancedAnalytics.Service.Models
 {
-    internal sealed record AskJoobyAnalyticsModelServiceSetup(int InstanceId, int EntityAnalysisModelId, string ModelName);
+    internal sealed record AskJoobyAnalyticsModelServiceSetup(
+        int InstanceId,
+        int EntityAnalysisModelId,
+        string ModelName);
 }

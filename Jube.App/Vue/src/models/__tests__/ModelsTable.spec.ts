@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
-import { forgetViewStates } from '../../story/viewState'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import {forgetViewStates} from '../../story/viewState'
 import ModelsTable from '../ModelsTable.vue'
 
 vi.mock('../../components/DataGrid.vue', async () => ({
@@ -32,8 +32,8 @@ afterEach(() => {
 describe('ModelsTable', () => {
   it('claims no number of models while they are still loading', async () => {
     stub = stubApi([
-      ['GET', /\/api\/Me$/, () => ({ status: 200, body: { permissions: [] } })],
-      ['GET', /\/api\/FormModel/, () => ({ status: 503 })],
+      ['GET', /\/api\/Me$/, () => ({status: 200, body: {permissions: []}})],
+      ['GET', /\/api\/FormModel/, () => ({status: 503})],
     ])
     harness = await mountWith(ModelsTable, {})
     await harness.settle()
@@ -44,8 +44,8 @@ describe('ModelsTable', () => {
 
   it('keeps the search typed when the list is mounted again after a trip to a record', async () => {
     stub = stubApi([
-      ['GET', /\/api\/Me$/, () => ({ status: 200, body: { permissions: [] } })],
-      ['GET', /\/api\/FormModel/, () => ({ status: 503 })],
+      ['GET', /\/api\/Me$/, () => ({status: 200, body: {permissions: []}})],
+      ['GET', /\/api\/FormModel/, () => ({status: 503})],
     ])
     harness = await mountWith(ModelsTable, {})
     await harness.settle()

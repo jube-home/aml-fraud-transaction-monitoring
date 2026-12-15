@@ -59,7 +59,8 @@ namespace Jube.Test.Schema.Lookup
             var result = SchemaLookupRealSchema.Index.JoinPath("Case", "EntityAnalysisModel");
 
             Chain(result).Should().Be("Case>CaseWorkflow>EntityAnalysisModel");
-            result.Steps[1].Join.JoinLine.Should().Be("\"CaseWorkflow\".\"EntityAnalysisModelId\" = \"EntityAnalysisModel\".\"Id\"");
+            result.Steps[1].Join.JoinLine.Should()
+                .Be("\"CaseWorkflow\".\"EntityAnalysisModelId\" = \"EntityAnalysisModel\".\"Id\"");
         }
 
         [Fact]
@@ -75,7 +76,8 @@ namespace Jube.Test.Schema.Lookup
 
             var text = SchemaLookupRealSchema.Index.JoinPathText("CaseNote", "EntityAnalysisModel");
 
-            text.Should().Contain("3 steps").And.Contain("chain: \"CaseNote\" -> \"Case\" -> \"CaseWorkflow\" -> \"EntityAnalysisModel\"")
+            text.Should().Contain("3 steps").And
+                .Contain("chain: \"CaseNote\" -> \"Case\" -> \"CaseWorkflow\" -> \"EntityAnalysisModel\"")
                 .And.Contain("1. \"CaseNote\".\"CaseId\" = \"Case\".\"Id\" (declared")
                 .And.Contain("alternatives: 1 other chain of the same length exists");
         }
@@ -114,7 +116,9 @@ namespace Jube.Test.Schema.Lookup
         {
             var text = SchemaLookupRealSchema.Index.JoinPathText("Archive", "AskJoobyConversation");
 
-            text.Should().Contain("chain: \"Archive\" -> \"EntityAnalysisModel\" -> \"TenantRegistry\" -> \"AskJoobyConversation\"")
+            text.Should()
+                .Contain(
+                    "chain: \"Archive\" -> \"EntityAnalysisModel\" -> \"TenantRegistry\" -> \"AskJoobyConversation\"")
                 .And.Contain("\"TenantRegistry\" not readable by dynamic SQL")
                 .And.Contain("WARNING: the path passes through \"TenantRegistry\"");
         }
@@ -206,7 +210,8 @@ namespace Jube.Test.Schema.Lookup
             var text = SchemaLookupRealSchema.Index.JoinPathText("Case", "Cases");
 
             text.Should().StartWith("to: No such table: \"Cases\"").And.Contain("Nothing was guessed");
-            SchemaLookupRealSchema.Index.JoinPath("Case", "Cases").Outcome.Should().Be(SchemaJoinPathOutcome.UnknownTable);
+            SchemaLookupRealSchema.Index.JoinPath("Case", "Cases").Outcome.Should()
+                .Be(SchemaJoinPathOutcome.UnknownTable);
         }
 
         [Fact]

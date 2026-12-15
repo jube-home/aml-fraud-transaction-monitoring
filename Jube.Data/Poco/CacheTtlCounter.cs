@@ -20,10 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The current value of each time to live counter for a model, keyed by the counter definition and the data value it counts for.")]
+    [TableComment(
+        "The current value of each time to live counter for a model, keyed by the counter definition and the data value it counts for.")]
     [PrimaryKeyConstraint("PK_CacheTtlCounter")]
-    [TableIndex("IX_Truncated_CacheTtlCounter_Access_Processing_ReferenceDate", ["EntityAnalysisModelId", "EntityAnalysisModelTtlCounterId", "DataName", "ReferenceDate DESC"])]
-    [TableIndex("IX_Truncated_CacheTtlCounter_Access_Realtime", ["EntityAnalysisModelId", "EntityAnalysisModelTtlCounterId", "DataName", "DataValue"], Unique = true, Include = ["Value"])]
+    [TableIndex("IX_Truncated_CacheTtlCounter_Access_Processing_ReferenceDate",
+        ["EntityAnalysisModelId", "EntityAnalysisModelTtlCounterId", "DataName", "ReferenceDate DESC"])]
+    [TableIndex("IX_Truncated_CacheTtlCounter_Access_Realtime",
+        ["EntityAnalysisModelId", "EntityAnalysisModelTtlCounterId", "DataName", "DataValue"], Unique = true,
+        Include = ["Value"])]
     public class CacheTtlCounter
     {
         [Column(Order = 1)]

@@ -521,7 +521,8 @@ namespace Jube.Test.Engine.Sanctions
             matches.Should().NotBeEmpty();
             matches.Should().OnlyContain(m => m.SanctionEntry.SanctionEntryReference == "Q1",
                 "every entry that matches an alias of Ivan Petrov is Ivan Petrov");
-            matches.Should().Contain(m => m.SanctionEntry.SanctionElementValue.SequenceEqual(new[] { "vanya", "petrov" }));
+            matches.Should().Contain(m =>
+                m.SanctionEntry.SanctionElementValue.SequenceEqual(new[] { "vanya", "petrov" }));
         }
 
         [Fact]

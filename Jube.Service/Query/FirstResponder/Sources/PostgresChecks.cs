@@ -27,15 +27,19 @@ namespace Jube.Service.Query.FirstResponder.Sources
             [
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("PostgresMetric", "CreatedDate", ["\"Instance\""],
-                        [
-                            new FirstResponderMeasure("waiting", FirstResponderMeasureKind.Maximum, "\"WaitingBackends\""),
-                            new FirstResponderMeasure("longest", FirstResponderMeasureKind.Maximum, "\"LongestRunningQuerySeconds\""),
-                            new FirstResponderMeasure("deadlocks", FirstResponderMeasureKind.Increase, "\"Deadlocks\""),
-                            new FirstResponderMeasure("lag", FirstResponderMeasureKind.Maximum, "\"ReplicationLagSeconds\""),
-                            new FirstResponderMeasure("hit", FirstResponderMeasureKind.Minimum, "\"CacheHitRatioPercent\""),
-                            new FirstResponderMeasure("committed", FirstResponderMeasureKind.Increase, "\"TransactionsCommitted\""),
-                            new FirstResponderMeasure("rolledBack", FirstResponderMeasureKind.Increase, "\"TransactionsRolledBack\"")
-                        ]),
+                    [
+                        new FirstResponderMeasure("waiting", FirstResponderMeasureKind.Maximum, "\"WaitingBackends\""),
+                        new FirstResponderMeasure("longest", FirstResponderMeasureKind.Maximum,
+                            "\"LongestRunningQuerySeconds\""),
+                        new FirstResponderMeasure("deadlocks", FirstResponderMeasureKind.Increase, "\"Deadlocks\""),
+                        new FirstResponderMeasure("lag", FirstResponderMeasureKind.Maximum,
+                            "\"ReplicationLagSeconds\""),
+                        new FirstResponderMeasure("hit", FirstResponderMeasureKind.Minimum, "\"CacheHitRatioPercent\""),
+                        new FirstResponderMeasure("committed", FirstResponderMeasureKind.Increase,
+                            "\"TransactionsCommitted\""),
+                        new FirstResponderMeasure("rolledBack", FirstResponderMeasureKind.Increase,
+                            "\"TransactionsRolledBack\"")
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Postgres.WaitingBackendsMaximum", FirstResponderFamily.Postgres,
@@ -44,7 +48,8 @@ namespace Jube.Service.Query.FirstResponder.Sources
                                 "The most database sessions waiting for a lock at a sample in the window."),
                             m => m.Of("waiting")),
                         new FirstResponderCheckBinding(
-                            new FirstResponderCheck("Postgres.LongestRunningQuerySeconds", FirstResponderFamily.Postgres,
+                            new FirstResponderCheck("Postgres.LongestRunningQuerySeconds",
+                                FirstResponderFamily.Postgres,
                                 FirstResponderSeverity.Alert, FirstResponderComparison.Above, 60, "seconds",
                                 "A database query ran for a long time",
                                 "The longest a query had been running at a sample in the window."),
@@ -72,13 +77,14 @@ namespace Jube.Service.Query.FirstResponder.Sources
                                 FirstResponderSeverity.Alert, FirstResponderComparison.Above, 5, "percent",
                                 "Many database transactions rolled back",
                                 "The share of the transactions in the window that rolled back. Evaluated only where there were at least a hundred."),
-                            m => FirstResponderEvaluator.ShareOf(m.Of("rolledBack"), m.Of("committed") + m.Of("rolledBack"), 100))
+                            m => FirstResponderEvaluator.ShareOf(m.Of("rolledBack"),
+                                m.Of("committed") + m.Of("rolledBack"), 100))
                     ]),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("PostgresReplicationStatus", "CreatedDate", ["\"ApplicationName\""],
-                        [
-                            new FirstResponderMeasure("replay", FirstResponderMeasureKind.Maximum, "\"ReplayLagSeconds\"")
-                        ]),
+                    [
+                        new FirstResponderMeasure("replay", FirstResponderMeasureKind.Maximum, "\"ReplayLagSeconds\"")
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Postgres.ReplayLagSeconds", FirstResponderFamily.Postgres,
@@ -89,9 +95,10 @@ namespace Jube.Service.Query.FirstResponder.Sources
                     ]),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("PostgresLogEntry", "CreatedDate", [],
-                        [
-                            new FirstResponderMeasure("errors", FirstResponderMeasureKind.CountWhere, "\"Level\" IN ('ERROR', 'FATAL', 'PANIC')")
-                        ]),
+                    [
+                        new FirstResponderMeasure("errors", FirstResponderMeasureKind.CountWhere,
+                            "\"Level\" IN ('ERROR', 'FATAL', 'PANIC')")
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Postgres.ErrorLogLines", FirstResponderFamily.Postgres,

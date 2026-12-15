@@ -22,11 +22,11 @@ namespace Jube.Data.Query.UpdateGraphEdgeHubsQuery
     public class UpdateGraphEdgeHubsQuery(DbContext dbContext)
     {
         private const string Sql = """
-            UPDATE "GraphEdge" e SET "FromHub" = f."Hub", "ToHub" = t."Hub"
-            FROM "GraphNode" f, "GraphNode" t
-            WHERE e."TenantRegistryId" = @tenant AND f."Id" = e."FromNodeId" AND t."Id" = e."ToNodeId"
-              AND (e."FromHub" <> f."Hub" OR e."ToHub" <> t."Hub")
-            """;
+                                   UPDATE "GraphEdge" e SET "FromHub" = f."Hub", "ToHub" = t."Hub"
+                                   FROM "GraphNode" f, "GraphNode" t
+                                   WHERE e."TenantRegistryId" = @tenant AND f."Id" = e."FromNodeId" AND t."Id" = e."ToNodeId"
+                                     AND (e."FromHub" <> f."Hub" OR e."ToHub" <> t."Hub")
+                                   """;
 
         public Task<int> ExecuteAsync(int tenantRegistryId, CancellationToken token = default)
         {

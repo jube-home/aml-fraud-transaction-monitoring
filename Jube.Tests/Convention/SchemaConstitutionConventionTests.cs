@@ -27,7 +27,8 @@ namespace Jube.Test.Convention
 {
     [Trait("Category", "Convention")]
     [Collection("Database")]
-    public sealed class SchemaConstitutionConventionTests(SchemaRecordingFixture fx) : IClassFixture<SchemaRecordingFixture>
+    public sealed class SchemaConstitutionConventionTests(SchemaRecordingFixture fx)
+        : IClassFixture<SchemaRecordingFixture>
     {
         private static readonly DifferenceCause[] structural =
         [
@@ -41,8 +42,10 @@ namespace Jube.Test.Convention
                 CancellationToken.None);
 
             run.Classified.Where(c => c.Cause == DifferenceCause.Unexplained)
-                .Select(c => $"{c.Difference.Key} constituted={Short(c.Difference.Expected)} live={Short(c.Difference.Actual)}")
-                .Should().BeEmpty("a difference no cause explains is a bug in the fold or in a migration: fix that, never the guard");
+                .Select(c =>
+                    $"{c.Difference.Key} constituted={Short(c.Difference.Expected)} live={Short(c.Difference.Actual)}")
+                .Should().BeEmpty(
+                    "a difference no cause explains is a bug in the fold or in a migration: fix that, never the guard");
 
             run.Classified.Select(c => c.Cause).Distinct().Should().BeSubsetOf(
                 structural.Append(DifferenceCause.StaleDatabase),
@@ -59,7 +62,8 @@ namespace Jube.Test.Convention
             {
                 var local = await SchemaGuard.RunAsync(fx.Oracled, true, null, CancellationToken.None);
 
-                local.Classified.Count(c => c.Cause == DifferenceCause.StaleDatabase).Should().BeLessThanOrEqualTo(SchemaGuard.KnownStale.Length);
+                local.Classified.Count(c => c.Cause == DifferenceCause.StaleDatabase).Should()
+                    .BeLessThanOrEqualTo(SchemaGuard.KnownStale.Length);
 
                 return;
             }
@@ -79,7 +83,8 @@ namespace Jube.Test.Convention
                 Columns =
                 [
                     .. snapshot.Columns,
-                    new CatalogueColumnRow("public", "Case", 9999, "ScratchExtraColumn", "integer", false, null, '\0', '\0', null)
+                    new CatalogueColumnRow("public", "Case", 9999, "ScratchExtraColumn", "integer", false, null, '\0',
+                        '\0', null)
                 ]
             }, CancellationToken.None);
 
@@ -115,14 +120,18 @@ namespace Jube.Test.Convention
                 ],
                 Columns =
                 [
-                    .. snapshot.Columns.Select(c => c is { Table: "Case", Name: "Id" } ? c with { Comment = "Doctored." } : c)
+                    .. snapshot.Columns.Select(c =>
+                        c is { Table: "Case", Name: "Id" } ? c with { Comment = "Doctored." } : c)
                 ]
             }, CancellationToken.None);
 
-            var unexplained = run.Classified.Where(c => c.Cause == DifferenceCause.Unexplained).Select(c => c.Difference).ToList();
+            var unexplained = run.Classified.Where(c => c.Cause == DifferenceCause.Unexplained)
+                .Select(c => c.Difference).ToList();
 
-            unexplained.Should().Contain(d => d.Facet == DifferenceFacet.RelationComment && d.Relation == "public.Case");
-            unexplained.Should().Contain(d => d.Facet == DifferenceFacet.ColumnComment && d.Key.Contains("Case", StringComparison.Ordinal));
+            unexplained.Should()
+                .Contain(d => d.Facet == DifferenceFacet.RelationComment && d.Relation == "public.Case");
+            unexplained.Should().Contain(d =>
+                d.Facet == DifferenceFacet.ColumnComment && d.Key.Contains("Case", StringComparison.Ordinal));
         }
 
         [Fact]
@@ -130,8 +139,17 @@ namespace Jube.Test.Convention
         {
             var run = await SchemaGuard.RunAsync(fx.Oracled, true, snapshot => snapshot with
             {
-                Relations = [.. snapshot.Relations, new CatalogueRelationRow("public", "ScratchExtraTable", 'r', null, null, null, null, [], null)],
-                Columns = [.. snapshot.Columns, new CatalogueColumnRow("public", "ScratchExtraTable", 1, "Id", "integer", true, null, '\0', '\0', null)]
+                Relations =
+                [
+                    .. snapshot.Relations,
+                    new CatalogueRelationRow("public", "ScratchExtraTable", 'r', null, null, null, null, [], null)
+                ],
+                Columns =
+                [
+                    .. snapshot.Columns,
+                    new CatalogueColumnRow("public", "ScratchExtraTable", 1, "Id", "integer", true, null, '\0', '\0',
+                        null)
+                ]
             }, CancellationToken.None);
 
             run.Classified.Where(c => c.Cause == DifferenceCause.Unexplained).Select(c => c.Difference.Key)

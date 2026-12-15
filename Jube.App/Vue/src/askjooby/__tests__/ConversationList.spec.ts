@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import type { InfiniteData } from '@tanstack/vue-query'
-import type { ConversationPage, ConversationSummary } from '../types'
+import {afterEach, describe, expect, it} from 'vitest'
+import type {InfiniteData} from '@tanstack/vue-query'
+import type {ConversationPage, ConversationSummary} from '../types'
 import {
   mountWith,
   stubApi,
@@ -21,8 +21,8 @@ import {
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
 import ConversationList from '../ConversationList.vue'
-import { useConfirmStore } from '../../stores/confirm'
-import { conversationsKey, firstPageOnly } from '../useJooby'
+import {useConfirmStore} from '../../stores/confirm'
+import {conversationsKey, firstPageOnly} from '../useJooby'
 
 let harness: Harness | undefined
 let api: ReturnType<typeof stubApi> | undefined
@@ -35,7 +35,7 @@ afterEach(() => {
 })
 
 function conversation(id: number, title = `Conversation ${id}`): ConversationSummary {
-  return { id, title, createdDate: '2026-11-19T10:00:00+00:00', updatedDate: null }
+  return {id, title, createdDate: '2026-11-19T10:00:00+00:00', updatedDate: null}
 }
 
 function pages(byCursor: Record<string, ConversationPage>): StubRoute[] {
@@ -80,11 +80,11 @@ describe('ConversationList', () => {
   it('loads one page and asks for the next only when the older button is used', async () => {
     api = stubApi(
       pages({
-        '|': { rows: [conversation(3), conversation(2)], hasMore: true, nextCursor: 'abc' },
-        '|abc': { rows: [conversation(1)], hasMore: false, nextCursor: null },
+        '|': {rows: [conversation(3), conversation(2)], hasMore: true, nextCursor: 'abc'},
+        '|abc': {rows: [conversation(1)], hasMore: false, nextCursor: null},
       }),
     )
-    harness = await mountWith(ConversationList, { selectedId: null })
+    harness = await mountWith(ConversationList, {selectedId: null})
     await harness.settle()
 
     expect(titles()).toEqual(['Conversation 3', 'Conversation 2'])
@@ -103,7 +103,7 @@ describe('ConversationList', () => {
   it('sends what is typed to the server after a pause and says when nothing matches', async () => {
     api = stubApi(
       pages({
-        '|': { rows: [conversation(3)], hasMore: false, nextCursor: null },
+        '|': {rows: [conversation(3)], hasMore: false, nextCursor: null},
         'velocity|': {
           rows: [conversation(9, 'Velocity rules')],
           hasMore: false,
@@ -111,7 +111,7 @@ describe('ConversationList', () => {
         },
       }),
     )
-    harness = await mountWith(ConversationList, { selectedId: null })
+    harness = await mountWith(ConversationList, {selectedId: null})
     await harness.settle()
 
     const input = harness.root.querySelector('input[type="search"]') as HTMLInputElement
@@ -147,8 +147,8 @@ describe('ConversationList', () => {
   })
 
   it('has no create button and deletes only once the confirmation is answered', async () => {
-    api = stubApi(pages({ '|': { rows: [conversation(3)], hasMore: false, nextCursor: null } }))
-    harness = await mountWith(ConversationList, { selectedId: null }, ['remove'])
+    api = stubApi(pages({'|': {rows: [conversation(3)], hasMore: false, nextCursor: null}}))
+    harness = await mountWith(ConversationList, {selectedId: null}, ['remove'])
     await harness.settle()
     const confirm = useConfirmStore(harness.pinia)
     const trash = (): HTMLButtonElement =>
@@ -174,16 +174,16 @@ describe('ConversationList', () => {
   it('keeps only the first page when the conversations change', () => {
     const data: InfiniteData<ConversationPage, string> = {
       pages: [
-        { rows: [conversation(3)], hasMore: true, nextCursor: 'abc' },
-        { rows: [conversation(2)], hasMore: true, nextCursor: 'def' },
-        { rows: [conversation(1)], hasMore: false, nextCursor: null },
+        {rows: [conversation(3)], hasMore: true, nextCursor: 'abc'},
+        {rows: [conversation(2)], hasMore: true, nextCursor: 'def'},
+        {rows: [conversation(1)], hasMore: false, nextCursor: null},
       ],
       pageParams: ['', 'abc', 'def'],
     }
 
-    expect(firstPageOnly(data)).toEqual({ pages: [data.pages[0]], pageParams: [''] })
+    expect(firstPageOnly(data)).toEqual({pages: [data.pages[0]], pageParams: ['']})
     expect(firstPageOnly(undefined)).toBeUndefined()
-    expect(firstPageOnly({ pages: [data.pages[0]!], pageParams: [''] })?.pages).toHaveLength(1)
+    expect(firstPageOnly({pages: [data.pages[0]!], pageParams: ['']})?.pages).toHaveLength(1)
     expect(conversationsKey).toEqual(['askjooby', 'conversations'])
   })
 })

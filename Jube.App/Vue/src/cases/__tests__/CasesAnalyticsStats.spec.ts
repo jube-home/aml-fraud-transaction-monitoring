@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../checklist/__tests__/support'
 import CasesAnalyticsStats from '../CasesAnalyticsStats.vue'
-import type { CaseAnalyticsHeadline } from '../types'
+import type {CaseAnalyticsHeadline} from '../types'
 
 let harness: Harness | undefined
 
@@ -41,7 +41,7 @@ const cards = () => [...stats().querySelectorAll('.stats')]
 
 describe('CasesAnalyticsStats', () => {
   it('shows the queue figures on the queue canvas', async () => {
-    harness = await mountWith(CasesAnalyticsStats, { canvas: 'queue', headline })
+    harness = await mountWith(CasesAnalyticsStats, {canvas: 'queue', headline})
 
     expect(stats().getAttribute('aria-label')).toBe('Queue at a glance')
     expect(cards()).toHaveLength(4)
@@ -54,7 +54,7 @@ describe('CasesAnalyticsStats', () => {
   })
 
   it('shows the first look and the resolution time as durations', async () => {
-    harness = await mountWith(CasesAnalyticsStats, { canvas: 'queue', headline })
+    harness = await mountWith(CasesAnalyticsStats, {canvas: 'queue', headline})
 
     const first = cards()[2]!.querySelector('.stat-value')!.textContent!.trim()
     const resolution = cards()[3]!.querySelector('.stat-value')!.textContent!.trim()
@@ -66,7 +66,7 @@ describe('CasesAnalyticsStats', () => {
   it('says none yet and shrinks the value when there are no medians', async () => {
     harness = await mountWith(CasesAnalyticsStats, {
       canvas: 'queue',
-      headline: { ...headline, medianFirstViewMinutes: null, medianResolutionMinutes: null },
+      headline: {...headline, medianFirstViewMinutes: null, medianResolutionMinutes: null},
     })
 
     for (const index of [2, 3]) {
@@ -78,7 +78,7 @@ describe('CasesAnalyticsStats', () => {
   })
 
   it('shows the quality figures on the quality canvas', async () => {
-    harness = await mountWith(CasesAnalyticsStats, { canvas: 'quality', headline })
+    harness = await mountWith(CasesAnalyticsStats, {canvas: 'quality', headline})
 
     expect(cards()).toHaveLength(4)
     expect(stats().textContent).toContain('Confirmed rate')
@@ -95,7 +95,7 @@ describe('CasesAnalyticsStats', () => {
   it('says none yet when there is no confirmed rate', async () => {
     harness = await mountWith(CasesAnalyticsStats, {
       canvas: 'quality',
-      headline: { ...headline, confirmedRate: null },
+      headline: {...headline, confirmedRate: null},
     })
 
     expect(cards()[0]!.querySelector('.stat-value')?.textContent?.trim()).toBe('None yet')

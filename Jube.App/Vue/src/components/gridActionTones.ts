@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { GridActionTone } from './dataGridTypes'
+import type {GridActionTone} from './dataGridTypes'
 
 export const actionToneById: Record<string, GridActionTone> = {
   submit: 'primary',
@@ -44,7 +44,7 @@ export function actionButtonClass(id: string): string {
   return toneClass[actionTone(id)]
 }
 
-const rankByTone: Record<GridActionTone, number> = { neutral: 0, primary: 1, success: 1, error: 2 }
+const rankByTone: Record<GridActionTone, number> = {neutral: 0, primary: 1, success: 1, error: 2}
 
 export function actionRank(id: string): number {
   return rankByTone[actionTone(id)]

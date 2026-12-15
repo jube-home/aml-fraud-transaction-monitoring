@@ -20,11 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A function script evaluated during invocation, producing a named, typed value rules may predicate on, optionally encrypted at rest.")]
+    [TableComment(
+        "A function script evaluated during invocation, producing a named, typed value rules may predicate on, optionally encrypted at rest.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelInlineFunction")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelInlineFunction_EntityAnalysisModelId_Enti", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelInlineFunction_EntityAnalysisModelId_Enti", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
     [ForeignKeyConstraint("FK_EntityAnalysisModelInlineFunction_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
-    [TableIndex("IX_EntityAnalysisModelInlineFunction_EntityAnalysisModelId_Dele", ["EntityAnalysisModelId", "Deleted"])]
+    [TableIndex("IX_EntityAnalysisModelInlineFunction_EntityAnalysisModelId_Dele",
+        ["EntityAnalysisModelId", "Deleted"])]
     [TableIndex("IX_EntityAnalysisModelInlineFunction_Guid", ["Guid"])]
     [TableIndex("IX_EntityAnalysisModelInlineFunction_ImportId", ["ImportId"])]
     public class EntityAnalysisModelInlineFunction
@@ -65,14 +68,16 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(5)]
         public byte? Locked { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(6)]
         public byte? Active { get; set; }
 
@@ -91,7 +96,8 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(9)]
         public byte? Deleted { get; set; }
 
@@ -122,14 +128,16 @@ namespace Jube.Data.Poco
         [Column(Order = 15)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
+        [ColumnComment(
+            "Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
         [Key(14)]
         public byte? ResponsePayload { get; set; }
 
         [Column(Order = 16)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
+        [ColumnComment(
+            "Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
         [Key(15)]
         public byte? ReportTable { get; set; }
 
@@ -176,14 +184,16 @@ namespace Jube.Data.Poco
         [Column(Order = 23)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Field level encryption applied before the value is stored and archived. 0=None, 1=Deterministic (equal plaintexts encrypt alike, so the value stays searchable and groupable), 2=Random (not searchable). NULL behaves as 0.")]
+        [ColumnComment(
+            "Field level encryption applied before the value is stored and archived. 0=None, 1=Deterministic (equal plaintexts encrypt alike, so the value stays searchable and groupable), 2=Random (not searchable). NULL behaves as 0.")]
         [Key(23)]
         public byte? EncryptionId { get; set; }
 
         [Column(Order = 24)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Inline Function is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Inline Function is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(24)]
         public string Description { get; set; }
     }

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { nodeState, reasonReady, tallyNodes, type PlatformHoldNode } from '../platformHoldApi'
-import { nodeColumns } from '../platformHoldGrid'
+import {describe, expect, it} from 'vitest'
+import {nodeState, reasonReady, tallyNodes, type PlatformHoldNode} from '../platformHoldApi'
+import {nodeColumns} from '../platformHoldGrid'
 
 function node(instance: string, quiesced: boolean): PlatformHoldNode {
   return {
@@ -32,7 +32,7 @@ function node(instance: string, quiesced: boolean): PlatformHoldNode {
 
 describe('tallyNodes', () => {
   it('is safe only when held with at least one node and every node quiesced', () => {
-    expect(tallyNodes({ held: true, nodes: [node('a', true), node('b', true)] })).toEqual({
+    expect(tallyNodes({held: true, nodes: [node('a', true), node('b', true)]})).toEqual({
       total: 2,
       quiesced: 2,
       ignored: 0,
@@ -41,7 +41,7 @@ describe('tallyNodes', () => {
   })
 
   it('is not safe while any node is still working', () => {
-    expect(tallyNodes({ held: true, nodes: [node('a', true), node('b', false)] })).toEqual({
+    expect(tallyNodes({held: true, nodes: [node('a', true), node('b', false)]})).toEqual({
       total: 2,
       quiesced: 1,
       ignored: 0,
@@ -50,13 +50,13 @@ describe('tallyNodes', () => {
   })
 
   it('does not count a stopped node or a node that is not responding', () => {
-    const stopped = { ...node('c', false), stopped: true }
-    const silent = { ...node('d', false), notResponding: true }
+    const stopped = {...node('c', false), stopped: true}
+    const silent = {...node('d', false), notResponding: true}
 
     expect(
-      tallyNodes({ held: true, nodes: [node('a', true), node('b', true), stopped, silent] }),
-    ).toEqual({ total: 2, quiesced: 2, ignored: 2, safe: true })
-    expect(tallyNodes({ held: true, nodes: [node('a', false), stopped] })).toEqual({
+      tallyNodes({held: true, nodes: [node('a', true), node('b', true), stopped, silent]}),
+    ).toEqual({total: 2, quiesced: 2, ignored: 2, safe: true})
+    expect(tallyNodes({held: true, nodes: [node('a', false), stopped]})).toEqual({
       total: 1,
       quiesced: 0,
       ignored: 1,
@@ -65,7 +65,7 @@ describe('tallyNodes', () => {
   })
 
   it('is not safe when every node is ignored', () => {
-    expect(tallyNodes({ held: true, nodes: [{ ...node('a', true), stopped: true }] })).toEqual({
+    expect(tallyNodes({held: true, nodes: [{...node('a', true), stopped: true}]})).toEqual({
       total: 0,
       quiesced: 0,
       ignored: 1,
@@ -75,17 +75,17 @@ describe('tallyNodes', () => {
 
   it('names the state of a node, a stopped node taking precedence', () => {
     expect(nodeState(node('a', true))).toBe('live')
-    expect(nodeState({ stopped: false, notResponding: true })).toBe('notResponding')
-    expect(nodeState({ stopped: true, notResponding: true })).toBe('stopped')
+    expect(nodeState({stopped: false, notResponding: true})).toBe('notResponding')
+    expect(nodeState({stopped: true, notResponding: true})).toBe('stopped')
   })
 
   it('is not safe when the platform is released, even if every node is idle', () => {
-    expect(tallyNodes({ held: false, nodes: [node('a', true)] }).safe).toBe(false)
+    expect(tallyNodes({held: false, nodes: [node('a', true)]}).safe).toBe(false)
   })
 
   it('is not safe when no node has reported, and copes with nothing read yet', () => {
-    expect(tallyNodes({ held: true, nodes: [] }).safe).toBe(false)
-    expect(tallyNodes(undefined)).toEqual({ total: 0, quiesced: 0, ignored: 0, safe: false })
+    expect(tallyNodes({held: true, nodes: []}).safe).toBe(false)
+    expect(tallyNodes(undefined)).toEqual({total: 0, quiesced: 0, ignored: 0, safe: false})
   })
 })
 
@@ -122,15 +122,15 @@ describe('the node columns', () => {
   it('draws quiesced as a success badge and a working node as neutral', () => {
     const quiesced = columns.find((column) => column.field === 'quiesced')!
 
-    expect(quiesced.badge!(true)).toEqual({ label: 'platformHold.yes', tone: 'success' })
-    expect(quiesced.badge!(false)).toEqual({ label: 'platformHold.no', tone: 'neutral' })
+    expect(quiesced.badge!(true)).toEqual({label: 'platformHold.yes', tone: 'success'})
+    expect(quiesced.badge!(false)).toEqual({label: 'platformHold.no', tone: 'neutral'})
   })
 
   it('draws a live node as success, a stopped node as a warning and a silent node as an error', () => {
     const state = columns.find((column) => column.field === 'state')!
 
-    expect(state.badge!('live')).toEqual({ label: 'platformHold.stateLive', tone: 'success' })
-    expect(state.badge!('stopped')).toEqual({ label: 'platformHold.stateStopped', tone: 'warning' })
+    expect(state.badge!('live')).toEqual({label: 'platformHold.stateLive', tone: 'success'})
+    expect(state.badge!('stopped')).toEqual({label: 'platformHold.stateStopped', tone: 'warning'})
     expect(state.badge!('notResponding')).toEqual({
       label: 'platformHold.stateNotResponding',
       tone: 'error',

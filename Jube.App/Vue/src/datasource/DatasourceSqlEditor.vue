@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { EditorState } from '@codemirror/state'
-import { EditorView, placeholder as placeholderText } from '@codemirror/view'
-import { setDiagnostics, type Diagnostic } from '@codemirror/lint'
-import { StreamLanguage } from '@codemirror/language'
-import { pgSQL } from '@codemirror/legacy-modes/mode/sql'
-import { basicSetup } from 'codemirror'
-import { editorLook } from './editorTheme'
-import { useEditorLimit } from './useEditorLimit'
-import { readOnlyGate, replaceDocument } from './editorSync'
+import {onBeforeUnmount, onMounted, ref, watch} from 'vue'
+import {EditorState} from '@codemirror/state'
+import {EditorView, placeholder as placeholderText} from '@codemirror/view'
+import {setDiagnostics, type Diagnostic} from '@codemirror/lint'
+import {StreamLanguage} from '@codemirror/language'
+import {pgSQL} from '@codemirror/legacy-modes/mode/sql'
+import {basicSetup} from 'codemirror'
+import {editorLook} from './editorTheme'
+import {useEditorLimit} from './useEditorLimit'
+import {readOnlyGate, replaceDocument} from './editorSync'
 
 const props = defineProps<{
   modelValue: string
@@ -77,7 +77,7 @@ onMounted(() => {
         StreamLanguage.define(pgSQL),
         ...(props.placeholder ? [placeholderText(props.placeholder)] : []),
         gate.extension,
-        EditorView.contentAttributes.of({ 'aria-label': props.label }),
+        EditorView.contentAttributes.of({'aria-label': props.label}),
         ...editorLook(),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) emit('update:modelValue', update.state.doc.toString())

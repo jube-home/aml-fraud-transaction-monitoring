@@ -12,42 +12,42 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useRouter } from 'vue-router'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {useRouter} from 'vue-router'
 import HotkeyHint from '../hotkeys/HotkeyHint.vue'
-import { useHotkey } from '../hotkeys/useHotkey'
-import { FastForward } from 'lucide-vue-next'
-import { hasPermission, meQueryOptions } from '../auth/me'
+import {useHotkey} from '../hotkeys/useHotkey'
+import {FastForward} from 'lucide-vue-next'
+import {hasPermission, meQueryOptions} from '../auth/me'
 import ApiAlert from '../components/ApiAlert.vue'
 import LoadingBlock from '../components/LoadingBlock.vue'
-import { casesApi } from '../cases/api'
+import {casesApi} from '../cases/api'
 import CasesAnalyticsPanel from '../cases/CasesAnalyticsPanel.vue'
 import CasesApprovalsPanel from '../cases/CasesApprovalsPanel.vue'
 import CasesNeedsActionPanel from '../cases/CasesNeedsActionPanel.vue'
 import CasesQueuePanel from '../cases/CasesQueuePanel.vue'
 import CasesSupervisionPanel from '../cases/CasesSupervisionPanel.vue'
-import { requestFor, tabStep, tabs, type CasesTab } from '../cases/pageState'
-import { loadLastUsed, saveLastUsed } from '../cases/lastUsed'
-import { useCasesState } from '../cases/useCasesState'
-import { useJoobyPageContext } from '../composables/useJoobyPageContext'
-import { queryKeys } from '../api/queryKeys'
+import {requestFor, tabStep, tabs, type CasesTab} from '../cases/pageState'
+import {loadLastUsed, saveLastUsed} from '../cases/lastUsed'
+import {useCasesState} from '../cases/useCasesState'
+import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import {queryKeys} from '../api/queryKeys'
 
 const casesPermission = 1
 const supervisionPermission = 18
 const approveSuppressionPermission = 70
 
-const { t } = useI18n()
+const {t} = useI18n()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
 const router = useRouter()
-const { state, go } = useCasesState()
+const {state, go} = useCasesState()
 
 const allowed = computed(() => hasPermission(me.data.value, casesPermission))
 const lastUsedScope = computed(() =>
   me.data.value
-    ? { userName: me.data.value.userName, tenantRegistryId: me.data.value.tenantRegistryId }
+    ? {userName: me.data.value.userName, tenantRegistryId: me.data.value.tenantRegistryId}
     : undefined,
 )
 const supervisor = computed(() => hasPermission(me.data.value, supervisionPermission))
@@ -72,11 +72,11 @@ const activeTab = computed<CasesTab>(() =>
 const skim = useMutation({
   mutationFn: () => casesApi.skim(requestFor(state.value)),
   onSuccess: (result) => {
-    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+    void client.invalidateQueries({queryKey: queryKeys.service('Case')})
 
     if (result.case) {
       nothingToSkim.value = false
-      void router.push({ name: 'caseDetail', params: { caseId: result.case.caseId } })
+      void router.push({name: 'caseDetail', params: {caseId: result.case.caseId}})
     } else {
       nothingToSkim.value = true
     }
@@ -85,7 +85,7 @@ const skim = useMutation({
 
 function chooseWorkflow(guid: string): void {
   nothingToSkim.value = false
-  go({ ...state.value, workflow: guid, caseId: null })
+  go({...state.value, workflow: guid, caseId: null})
 }
 
 function tabLabel(tab: CasesTab): string {
@@ -97,7 +97,7 @@ function tabLabel(tab: CasesTab): string {
 }
 
 function chooseTab(tab: CasesTab): void {
-  go({ ...state.value, tab }, true)
+  go({...state.value, tab}, true)
 }
 
 function moveTab(event: KeyboardEvent, index: number): void {
@@ -125,14 +125,14 @@ watch(
     const last = current === '' ? loadLastUsed(lastUsedScope.value) : null
 
     if (last && choices.some((choice) => choice.guid === last.workflow)) {
-      go({ ...state.value, workflow: last.workflow, source: last.source, sort: last.sort }, true)
+      go({...state.value, workflow: last.workflow, source: last.source, sort: last.sort}, true)
 
       return
     }
 
-    go({ ...state.value, workflow: choices[0]!.guid }, true)
+    go({...state.value, workflow: choices[0]!.guid}, true)
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 watch(
@@ -141,7 +141,7 @@ watch(
     if (workflows.data.value?.some((choice) => choice.guid === current.workflow))
       saveLastUsed(current, scope)
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 useHotkey({
@@ -158,7 +158,7 @@ useHotkey({
 useJoobyPageContext(() => ({
   pageName: 'CaseSearch',
   state: 'search',
-  record: state.value.workflow === '' ? undefined : { workflow: state.value.workflow },
+  record: state.value.workflow === '' ? undefined : {workflow: state.value.workflow},
 }))
 </script>
 
@@ -230,9 +230,9 @@ useJoobyPageContext(() => ({
             data-testid="cases-skim"
             @click="skim.mutate()"
           >
-            <FastForward class="size-4" aria-hidden="true" />
+            <FastForward class="size-4" aria-hidden="true"/>
             {{ t('cases.skim.button') }}
-            <HotkeyHint id="cases.skim" />
+            <HotkeyHint id="cases.skim"/>
           </button>
         </div>
       </div>
@@ -264,9 +264,9 @@ useJoobyPageContext(() => ({
         :aria-labelledby="`cases-tab-${activeTab}`"
       >
         <div v-if="activeTab === 'queue'" key="queue" class="flex min-w-0 flex-col gap-4">
-          <CasesQueuePanel :workflow="state.workflow" />
-          <CasesNeedsActionPanel key="needs-action" />
-          <CasesApprovalsPanel v-if="approver" key="approvals" />
+          <CasesQueuePanel :workflow="state.workflow"/>
+          <CasesNeedsActionPanel key="needs-action"/>
+          <CasesApprovalsPanel v-if="approver" key="approvals"/>
         </div>
         <CasesAnalyticsPanel
           v-else-if="activeTab === 'health'"

@@ -76,7 +76,7 @@ namespace Jube.Test.Audit.Platform.Code
         public void ADisabledLifetimeNeverExpiresASession()
         {
             AbsoluteSessionLifetime.IsExpired(Environment("s", "0"), "1700000000000",
-                DateTimeOffset.FromUnixTimeMilliseconds(1_700_000_000_000 + 365L * 24 * 3600 * 1000))
+                    DateTimeOffset.FromUnixTimeMilliseconds(1_700_000_000_000 + 365L * 24 * 3600 * 1000))
                 .Should().BeFalse();
         }
     }

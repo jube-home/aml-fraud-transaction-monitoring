@@ -12,25 +12,25 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, inject, ref } from 'vue'
-import { CircleAlert } from 'lucide-vue-next'
-import { useI18n } from 'vue-i18n'
-import { changedFieldsKey } from '../formModel/changedKey'
-import { fieldControlsKey } from '../formModel/fieldControlsKey'
-import { fieldState } from '../formModel/conditions'
-import type { FormField, RecordValues } from '../formModel/types'
-import { fromInput, toInput } from '../formModel/values'
-import { parameterType } from '../dashboard/types'
+import {computed, inject, ref} from 'vue'
+import {CircleAlert} from 'lucide-vue-next'
+import {useI18n} from 'vue-i18n'
+import {changedFieldsKey} from '../formModel/changedKey'
+import {fieldControlsKey} from '../formModel/fieldControlsKey'
+import {fieldState} from '../formModel/conditions'
+import type {FormField, RecordValues} from '../formModel/types'
+import {fromInput, toInput} from '../formModel/values'
+import {parameterType} from '../dashboard/types'
 import {
   anomalyReductions,
   reductionOf,
   withReduction,
   type AnomalyReduction,
 } from '../formModel/anomalyReduction'
-import { intlTag, useFormat } from '../composables/useFormat'
+import {intlTag, useFormat} from '../composables/useFormat'
 import DatasourceSqlEditor from '../datasource/DatasourceSqlEditor.vue'
-import { sqlParameters } from '../formModel/sqlParameters'
-import { savedAs } from '../naming/tokenName'
+import {sqlParameters} from '../formModel/sqlParameters'
+import {savedAs} from '../naming/tokenName'
 import FieldHelp from './FieldHelp.vue'
 import LookupField from './LookupField.vue'
 import SqlFrame from './SqlFrame.vue'
@@ -46,13 +46,13 @@ const props = defineProps<{
 
 const emit = defineEmits<{ change: [name: string, value: unknown] }>()
 
-const { t, locale } = useI18n()
-const { dateTime } = useFormat()
+const {t, locale} = useI18n()
+const {dateTime} = useFormat()
 
 const state = computed(() => {
   const conditional = fieldState(props.field, props.values)
 
-  return { ...conditional, required: props.field.required || conditional.required }
+  return {...conditional, required: props.field.required || conditional.required}
 })
 const value = computed(() => props.values[props.field.name])
 const inputId = computed(() => props.field.name)
@@ -86,9 +86,9 @@ const sliderStep = computed(() => {
 const readout = computed(() =>
   props.field.widget === 'percent'
     ? new Intl.NumberFormat(intlTag(locale.value), {
-        style: 'percent',
-        maximumFractionDigits: 1,
-      }).format(sliderValue.value)
+      style: 'percent',
+      maximumFractionDigits: 1,
+    }).format(sliderValue.value)
     : new Intl.NumberFormat(intlTag(locale.value)).format(sliderValue.value),
 )
 const pattern = computed(() =>
@@ -205,12 +205,12 @@ function toggled(event: Event): void {
           <span class="flex min-w-0 flex-col">
             <span class="text-sm font-medium">{{ field.label }}</span>
             <span v-if="isChanged" class="badge badge-info badge-soft badge-xs">{{
-              t('crud.changed')
-            }}</span>
+                t('crud.changed')
+              }}</span>
             <span v-if="field.help" class="text-xs text-secondary">{{ field.help }}</span>
           </span>
         </label>
-        <FieldHelp :label="field.label" :text="field.description" />
+        <FieldHelp :label="field.label" :text="field.description"/>
       </div>
 
       <component
@@ -234,10 +234,10 @@ function toggled(event: Event): void {
             {{ t('crud.required') }}
           </span>
           <span v-if="isChanged" class="badge badge-info badge-soft badge-xs">{{
-            t('crud.changed')
-          }}</span>
+              t('crud.changed')
+            }}</span>
         </label>
-        <FieldHelp :label="field.label" :text="field.description" />
+        <FieldHelp :label="field.label" :text="field.description"/>
       </div>
 
       <output
@@ -246,7 +246,7 @@ function toggled(event: Event): void {
         class="min-h-8 rounded-field bg-base-200 px-3 py-1.5 text-sm font-medium text-base-content"
         :class="field.type === 'string' && field.widget !== 'date' ? '' : 'font-mono tabular-nums'"
         :data-testid="`field-${field.name}`"
-        >{{ shown }}
+      >{{ shown }}
       </output>
 
       <component
@@ -346,8 +346,8 @@ function toggled(event: Event): void {
 
       <div v-else-if="field.widget === 'anomalyReduction'" class="flex flex-col gap-2">
         <label class="label text-xs" :for="`${inputId}-reduction`">{{
-          t('crud.reduction.label')
-        }}</label>
+            t('crud.reduction.label')
+          }}</label>
         <select
           :id="`${inputId}-reduction`"
           class="select select-sm w-full"
@@ -386,8 +386,8 @@ function toggled(event: Event): void {
               {{ t('crud.required') }}
             </span>
             <span v-if="isChanged" class="badge badge-info badge-soft badge-xs">{{
-              t('crud.changed')
-            }}</span>
+                t('crud.changed')
+              }}</span>
           </template>
           <DatasourceSqlEditor
             :model-value="toInput(field, value)"
@@ -469,7 +469,7 @@ function toggled(event: Event): void {
           class="w-16 text-end font-mono text-sm tabular-nums"
           :for="inputId"
           :data-testid="`readout-${field.name}`"
-          >{{ readout }}
+        >{{ readout }}
         </output>
       </div>
 
@@ -510,13 +510,13 @@ function toggled(event: Event): void {
     </template>
 
     <p v-if="field.editor && !readOnly" class="text-sm" data-testid="editor-pending">
-      {{ t('crud.editorPending', { editor: field.editor }) }}
+      {{ t('crud.editorPending', {editor: field.editor}) }}
     </p>
     <p v-if="field.help && field.type !== 'boolean'" class="text-xs text-secondary">
       {{ field.help }}
     </p>
     <p v-if="stored" class="text-xs text-base-content/70" :data-testid="`saved-as-${field.name}`">
-      <bdi dir="ltr" class="font-mono">{{ t('crud.savedAs', { name: stored }) }}</bdi>
+      <bdi dir="ltr" class="font-mono">{{ t('crud.savedAs', {name: stored}) }}</bdi>
     </p>
     <p
       v-for="message in errors ?? []"
@@ -525,7 +525,7 @@ function toggled(event: Event): void {
       role="alert"
       :data-testid="`error-${field.name}`"
     >
-      <CircleAlert aria-hidden="true" class="size-4 shrink-0" />
+      <CircleAlert aria-hidden="true" class="size-4 shrink-0"/>
       {{ message }}
     </p>
   </div>

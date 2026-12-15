@@ -21,9 +21,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A whole day on which a working calendar does not work, whatever the weekday. The date is a local calendar date in the time zone of the calendar.")]
+    [TableComment(
+        "A whole day on which a working calendar does not work, whatever the weekday. The date is a local calendar date in the time zone of the calendar.")]
     [PrimaryKeyConstraint("PK_WorkingCalendarHoliday")]
-    [TableIndex("UX_WorkingCalendarHoliday_Calendar_Date", ["WorkingCalendarId", "HolidayDate"], Unique = true, Predicate = "\"Deleted\" = 0")]
+    [TableIndex("UX_WorkingCalendarHoliday_Calendar_Date", ["WorkingCalendarId", "HolidayDate"], Unique = true,
+        Predicate = "\"Deleted\" = 0")]
     public class WorkingCalendarHoliday
     {
         [Column(Order = 1)]
@@ -60,7 +62,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(4)]
         public byte Deleted { get; set; }
 
@@ -74,14 +77,16 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("The user who logically deleted the row, or the user who ran the Preservation import that cleared it.")]
+        [ColumnComment(
+            "The user who logically deleted the row, or the user who ran the Preservation import that cleared it.")]
         [Key(6)]
         public string DeletedUser { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that logically deleted the row as the first step of replacing the tenant's process configuration, or that created it, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that logically deleted the row as the first step of replacing the tenant's process configuration, or that created it, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(7)]
         public int? ImportId { get; set; }
     }

@@ -20,7 +20,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Whether two names sound alike word by word under Soundex.")]
         public static bool SoundsLike(this string? @this,
-            [Description("The text the value is compared with.")] string? other)
+            [Description("The text the value is compared with.")]
+            string? other)
         {
             return FuzzyScorers.Soundex(FuzzyNormaliser.Normalise(@this, FuzzyNormalisation.Default),
                 FuzzyNormaliser.Normalise(other, FuzzyNormalisation.Default)) >= 1d;

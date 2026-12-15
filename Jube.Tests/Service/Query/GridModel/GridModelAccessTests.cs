@@ -28,22 +28,26 @@ namespace Jube.Test.Service.Query.GridModel
         private static readonly string[] landlordOnlyAreas =
         [
             "ApplicationLogEntry", "ArchiverStagePerformanceCounter", "ArchiverWarning",
-            "BackgroundJobPerformanceCounter", "BackgroundQueuePerformanceCounter", "RespMessageQueuePerformanceCounter",
+            "BackgroundJobPerformanceCounter", "BackgroundQueuePerformanceCounter",
+            "RespMessageQueuePerformanceCounter",
             "CachePayloadLatestRemovalBatch",
             "CachePayloadRemovalBatch", "CacheTtlCounterEntryRemovalBatch", "CaptureQueueHealth",
             "CaseCreationStagePerformanceCounter", "CaseCreationWarning", "ContainerLogEntry", "DockerContainerMetric",
-            "DockerEvent", "DockerHostMetric", "DotNetRuntimeMetric", "DynamicSqlPerformanceCounter", "DynamicSqlQueryLog", "EntityAnalysisAsynchronousQueueBalance",
+            "DockerEvent", "DockerHostMetric", "DotNetRuntimeMetric", "DynamicSqlPerformanceCounter",
+            "DynamicSqlQueryLog", "EntityAnalysisAsynchronousQueueBalance",
             "EntityAnalysisModelAsynchronousQueueBalance", "EntityAnalysisModelProcessingCounter",
             "EntityAnalysisModelResponseTimePipelineCounter", "EntityAnalysisModelStagePerformanceCounter",
             "EntityAnalysisModelTaskPerformanceCounter", "EtcdClusterEvent", "EtcdMemberStatus",
-            "HashCacheAssemblyInstanceJournal", "HaProxyReachabilityProbe", "HaProxyServerStatus", "HttpProcessingCounter",
+            "HashCacheAssemblyInstanceJournal", "HaProxyReachabilityProbe", "HaProxyServerStatus",
+            "HttpProcessingCounter",
             "LocalCacheInstanceKey", "LocalCacheInstanceLru", "ModelInvokeWarning",
             "OpenTelemetryMetric", "OtlpDispatchCounter", "OverlayNetworkTaskDrift", "PatroniClusterEvent",
             "PatroniMemberStatus", "PostgresActivity", "PostgresIndexStatistics", "PostgresLogEntry",
             "PostgresMetric", "PostgresReplicationStatus", "PostgresStatementStatistics", "PostgresTableStatistics",
             "RespCallCounter", "RespConnectionEvent", "RespConnectionMultiplexerMetric", "RespMetric",
             "RespOrchestratorEvent", "RespOrchestratorQuorum", "RespOrchestratorStatus",
-            "RespSentinelEvent", "RespSentinelStatus", "RespSlowOperation", "VisualisationRegistryDatasourceExecutionLog",
+            "RespSentinelEvent", "RespSentinelStatus", "RespSlowOperation",
+            "VisualisationRegistryDatasourceExecutionLog",
             "WafAttack"
         ];
 
@@ -81,8 +85,8 @@ namespace Jube.Test.Service.Query.GridModel
             GridModelAccess.IsKnown(area).Should().BeTrue();
 
             typeof(GridModelAccess).Assembly.GetTypes().Count(t =>
-                string.Equals(t.Name, area + "Service", StringComparison.OrdinalIgnoreCase) &&
-                t.GetProperty("RequiredPermissions", BindingFlags.Public | BindingFlags.Static) != null)
+                    string.Equals(t.Name, area + "Service", StringComparison.OrdinalIgnoreCase) &&
+                    t.GetProperty("RequiredPermissions", BindingFlags.Public | BindingFlags.Static) != null)
                 .Should().Be(1);
         }
 

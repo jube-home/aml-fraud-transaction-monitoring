@@ -17,16 +17,12 @@ namespace Jube.Dto.Options
 {
     public enum ProcessType
     {
-        [Description("Case")]
-        Case = 1,
+        [Description("Case")] Case = 1,
 
-        [Description("Approval")]
-        Approval = 2,
+        [Description("Approval")] Approval = 2,
 
-        [Description("Ask Jooby")]
-        AskJooby = 3,
+        [Description("Ask Jooby")] AskJooby = 3,
 
-        [Description("Transaction")]
-        Transaction = 4
+        [Description("Transaction")] Transaction = 4
     }
 }

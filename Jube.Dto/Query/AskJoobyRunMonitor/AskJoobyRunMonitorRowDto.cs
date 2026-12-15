@@ -52,7 +52,8 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(6)]
         public string? RoutingStage { get; set; }
 
-        [Description("The state of the run as an integer: 1 Live, 2 Completed, 3 WrappedUp, 4 Stopped, 5 Failed, 6 Abandoned.")]
+        [Description(
+            "The state of the run as an integer: 1 Live, 2 Completed, 3 WrappedUp, 4 Stopped, 5 Failed, 6 Abandoned.")]
         [Key(7)]
         public int StateId { get; set; }
 
@@ -104,7 +105,8 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(19)]
         public int PlanStepsDelegated { get; set; }
 
-        [Description("How many specialists were sent out that the plan did not name, or that repeated an earlier task.")]
+        [Description(
+            "How many specialists were sent out that the plan did not name, or that repeated an earlier task.")]
         [Key(20)]
         public int OffPlan { get; set; }
 
@@ -140,7 +142,8 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(28)]
         public long? ProcessInstanceId { get; set; }
 
-        [Description("The fingerprint of the prompt additions the tenant had in force when the run started, or null when it had none.")]
+        [Description(
+            "The fingerprint of the prompt additions the tenant had in force when the run started, or null when it had none.")]
         [Key(29)]
         public string? PromptAdditionsHash { get; set; }
 
@@ -148,11 +151,13 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(30)]
         public int? ConversationId { get; set; }
 
-        [Description("Milliseconds spent in model calls, summed over every run of the turn. Specialists that ran at the same time are each counted, so the sum can exceed the duration.")]
+        [Description(
+            "Milliseconds spent in model calls, summed over every run of the turn. Specialists that ran at the same time are each counted, so the sum can exceed the duration.")]
         [Key(31)]
         public long ModelMs { get; set; }
 
-        [Description("Milliseconds spent in tool calls, summed over every run of the turn, leaving out the calls that send out a specialist because their time is the specialist's own.")]
+        [Description(
+            "Milliseconds spent in tool calls, summed over every run of the turn, leaving out the calls that send out a specialist because their time is the specialist's own.")]
         [Key(32)]
         public long ToolMs { get; set; }
 
@@ -172,7 +177,8 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(36)]
         public int FailedToolCalls { get; set; }
 
-        [Description("How many tool calls repeated an earlier call of the same run with the same tool and identical arguments.")]
+        [Description(
+            "How many tool calls repeated an earlier call of the same run with the same tool and identical arguments.")]
         [Key(37)]
         public int RepeatedToolCalls { get; set; }
 
@@ -180,7 +186,8 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(38)]
         public int GuardRejections { get; set; }
 
-        [Description("The verdict of the validation pass on whether the answer addressed the request: Yes, Partial or No. Null when no verdict was recorded.")]
+        [Description(
+            "The verdict of the validation pass on whether the answer addressed the request: Yes, Partial or No. Null when no verdict was recorded.")]
         [Key(39)]
         public string? Verdict { get; set; }
 
@@ -196,7 +203,8 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(42)]
         public bool Compacted { get; set; }
 
-        [Description("True when the settings stamp or the prompt additions of this turn differ from those of the turn before it in the conversation. Set only when the turns of one conversation are listed together.")]
+        [Description(
+            "True when the settings stamp or the prompt additions of this turn differ from those of the turn before it in the conversation. Set only when the turns of one conversation are listed together.")]
         [Key(43)]
         public bool SettingsChanged { get; set; }
     }

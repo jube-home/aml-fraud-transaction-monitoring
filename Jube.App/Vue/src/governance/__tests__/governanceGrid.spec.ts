@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { statusClass } from '../governanceGrid'
+import {describe, expect, it} from 'vitest'
+import {statusClass} from '../governanceGrid'
 
 describe('the governance status badge', () => {
   it('maps a review status to its badge', () => {

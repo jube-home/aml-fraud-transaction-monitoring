@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { noteSessionExpiry } from '../auth/sessionExpiry'
-import { processEngineRefuses } from './engineState'
-import { apiLanguage } from './language'
+import {noteSessionExpiry} from '../auth/sessionExpiry'
+import {processEngineRefuses} from './engineState'
+import {apiLanguage} from './language'
 import {
   columnarJsonType,
   decodeColumnarJson,
@@ -27,8 +27,8 @@ import {
   wireSchemaHeader,
   wireShapeHeader,
 } from './wire'
-import { wireCompressionHeader } from './wireCompression'
-import { encryptedType, sealRequest, type SealedRequest } from './wireCrypto'
+import {wireCompressionHeader} from './wireCompression'
+import {encryptedType, sealRequest, type SealedRequest} from './wireCrypto'
 
 export type FieldErrors = Record<string, string[]>
 
@@ -114,9 +114,10 @@ function mapFieldErrors(body: unknown): FieldErrors {
   if (Array.isArray(record.errors)) {
     for (const entry of record.errors) {
       if (typeof entry !== 'object' || entry === null) continue
-      const { propertyName, errorMessage } = entry as Record<string, unknown>
+      const {propertyName, errorMessage} = entry as Record<string, unknown>
       if (typeof propertyName !== 'string' || typeof errorMessage !== 'string') continue
-      ;(result[propertyName] ??= []).push(errorMessage)
+        ;
+      (result[propertyName] ??= []).push(errorMessage)
     }
   } else if (typeof record.errors === 'object' && record.errors !== null) {
     for (const [field, messages] of Object.entries(record.errors)) {
@@ -208,7 +209,7 @@ async function readBody(response: Response, sealed?: SealedRequest): Promise<unk
 }
 
 async function getAntiforgeryToken(): Promise<string> {
-  antiforgeryToken ??= fetch(antiforgeryPath, { credentials: 'same-origin' })
+  antiforgeryToken ??= fetch(antiforgeryPath, {credentials: 'same-origin'})
     .then(async (response) => {
       if (!response.ok)
         throw new ApiError(response.status, await readBody(response), heldResponse(response))
@@ -330,7 +331,7 @@ export async function useApiResult<T = unknown>(
 
   const body = await readBody(response, sealed)
 
-  if (response.ok) return { status: response.status, body: body as T }
+  if (response.ok) return {status: response.status, body: body as T}
 
   const error = new ApiError(response.status, body, heldResponse(response))
 
@@ -395,7 +396,7 @@ export interface ApiDownload {
 }
 
 export async function useApiDownload(path: string, options: ApiOptions = {}): Promise<ApiDownload> {
-  const response = await useApiStream(path, { ...options, accept: options.accept ?? '*/*' })
+  const response = await useApiStream(path, {...options, accept: options.accept ?? '*/*'})
 
-  return { blob: await response.blob(), disposition: response.headers.get('Content-Disposition') }
+  return {blob: await response.blob(), disposition: response.headers.get('Content-Disposition')}
 }

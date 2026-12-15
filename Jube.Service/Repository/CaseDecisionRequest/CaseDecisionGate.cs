@@ -27,7 +27,11 @@ using RulePoco = Jube.Data.Poco.Case;
 
 namespace Jube.Service.Repository.CaseDecisionRequest
 {
-    public sealed class CaseDecisionGate(DbContext dbContext, int tenantRegistryId, string userName, ILog log,
+    public sealed class CaseDecisionGate(
+        DbContext dbContext,
+        int tenantRegistryId,
+        string userName,
+        ILog log,
         ProcessChangeAnnouncer? announcer = null)
     {
         public const int MaximumPayloadCharacters = 65_536;
@@ -139,11 +143,13 @@ namespace Jube.Service.Repository.CaseDecisionRequest
 
             try
             {
-                var started = await new ProcessStarter(dbContext, tenantRegistryId, engine, mapper, announcer).StartAsync(
-                    new StartProcessCommand(binding.DefinitionKey, existing.Id.ToString(),
-                        $"decision:{request.Guid:N}", Variables(kind, existing, request, extra, binding.RequiredApprovers),
-                        userName, null),
-                    token).ConfigureAwait(false);
+                var started = await new ProcessStarter(dbContext, tenantRegistryId, engine, mapper, announcer)
+                    .StartAsync(
+                        new StartProcessCommand(binding.DefinitionKey, existing.Id.ToString(),
+                            $"decision:{request.Guid:N}",
+                            Variables(kind, existing, request, extra, binding.RequiredApprovers),
+                            userName, null),
+                        token).ConfigureAwait(false);
 
                 await requests.AttachInstanceAsync(request.Id, started.InstanceId, token).ConfigureAwait(false);
                 announcer?.AnnounceDecision(tenantRegistryId, existing.Id);

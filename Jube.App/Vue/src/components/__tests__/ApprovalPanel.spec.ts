@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { QueryClient } from '@tanstack/vue-query'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import { createQueryClient } from '../../api/queryClient'
-import { queryKeys } from '../../api/queryKeys'
-import type { ApprovalSource } from '../../approval/source'
-import type { HistoryRow } from '../../approval/model'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {QueryClient} from '@tanstack/vue-query'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import {createQueryClient} from '../../api/queryClient'
+import {queryKeys} from '../../api/queryKeys'
+import type {ApprovalSource} from '../../approval/source'
+import type {HistoryRow} from '../../approval/model'
 import ApprovalPanel from '../ApprovalPanel.vue'
 
 vi.mock('../DataGrid.vue', async () => ({
@@ -79,7 +79,7 @@ describe('ApprovalPanel repeated clicks', () => {
       rows: () => [pendingRow],
     }
 
-    harness = await mountWith(ApprovalPanel, { source })
+    harness = await mountWith(ApprovalPanel, {source})
     ;(harness.byTestId('approval-approve-2') as HTMLElement).click()
     await harness.settle()
     ;(harness.byTestId('approval-approve-2') as HTMLElement).click()
@@ -127,7 +127,7 @@ describe('ApprovalPanel status', () => {
       act: () => Promise.resolve(undefined),
     }
 
-    harness = await mountWith(ApprovalPanel, { source }, [], [], client)
+    harness = await mountWith(ApprovalPanel, {source}, [], [], client)
 
     expect(reads).toEqual([])
     expect(harness.byTestId('approval-panel')).not.toBeNull()
@@ -151,16 +151,16 @@ describe('ApprovalPanel decisions', () => {
   }
 
   it.each([
-    ['approve', { pending: true, currentRejected: false }],
-    ['reject', { pending: true, currentRejected: false }],
-    ['resubmit', { pending: false, currentRejected: true }],
-    ['retract', { pending: false, currentRejected: true }],
+    ['approve', {pending: true, currentRejected: false}],
+    ['reject', {pending: true, currentRejected: false}],
+    ['resubmit', {pending: false, currentRejected: true}],
+    ['retract', {pending: false, currentRejected: true}],
   ])(
     'marks every pending list as stale after %s, so a hub left behind asks again',
     async (action, state) => {
       const client: QueryClient = createQueryClient()
 
-      client.setQueryData(queryKeys.integrityPending(12), [{ entityId: 7 }])
+      client.setQueryData(queryKeys.integrityPending(12), [{entityId: 7}])
 
       const source: ApprovalSource = {
         key: queryKeys.approval('/api/Thing', 7),
@@ -170,10 +170,10 @@ describe('ApprovalPanel decisions', () => {
         versions: () => Promise.resolve([]),
         decide: () => Promise.resolve(undefined),
         act: () => Promise.resolve(undefined),
-        rows: () => [{ ...pendingRow, ...state }],
+        rows: () => [{...pendingRow, ...state}],
       }
 
-      harness = await mountWith(ApprovalPanel, { source }, [], [], client)
+      harness = await mountWith(ApprovalPanel, {source}, [], [], client)
       ;(harness.byTestId(`approval-${action}-2`) as HTMLElement).click()
       await harness.settle()
 

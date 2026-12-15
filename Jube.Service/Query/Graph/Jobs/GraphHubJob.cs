@@ -28,7 +28,11 @@ using log4net;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
-    public sealed class GraphHubJob(ConnectionStringSource connectionString, ILog log, double percentile, int minimumDegree)
+    public sealed class GraphHubJob(
+        ConnectionStringSource connectionString,
+        ILog log,
+        double percentile,
+        int minimumDegree)
     {
         public async Task<GraphHubResult> RunOnceAsync(CancellationToken token = default)
         {
@@ -73,7 +77,8 @@ namespace Jube.Service.Query.Graph.Jobs
         {
             await new UpdateGraphEdgeRestrictedQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false);
             await new UpdateGraphNodeDegreesQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false);
-            var definitions = (await new GraphRegistryEdgeRepository(dbContext, tenant).GetOrderByIdActiveOnlyAsync(token)
+            var definitions = (await new GraphRegistryEdgeRepository(dbContext, tenant)
+                .GetOrderByIdActiveOnlyAsync(token)
                 .ConfigureAwait(false)).ToDictionary(d => d.Guid);
             var thresholds = (await new GetGraphHubThresholdsQuery(dbContext).ExecuteAsync(tenant, percentile, token)
                     .ConfigureAwait(false))
@@ -91,7 +96,8 @@ namespace Jube.Service.Query.Graph.Jobs
 
                 var threshold = definition.HubThreshold
                                 ?? Math.Max(minimumDegree,
-                                    (int)Math.Ceiling(thresholds.GetValueOrDefault(candidate.Definition, double.MaxValue)));
+                                    (int)Math.Ceiling(thresholds.GetValueOrDefault(candidate.Definition,
+                                        double.MaxValue)));
 
                 if (candidate.DistinctFrom > threshold)
                 {
@@ -110,8 +116,10 @@ namespace Jube.Service.Query.Graph.Jobs
 
             await new UpdateGraphEdgeHubsQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false);
             await new UpdateGraphEdgeSpecificityQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false);
-            var edges = await new UpdateGraphEdgeWeightQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false);
-            await new UpdateGraphNodeHubNeighbourCountQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false);
+            var edges = await new UpdateGraphEdgeWeightQuery(dbContext).ExecuteAsync(tenant, token)
+                .ConfigureAwait(false);
+            await new UpdateGraphNodeHubNeighbourCountQuery(dbContext).ExecuteAsync(tenant, token)
+                .ConfigureAwait(false);
 
             return (hubs.Select(h => h.Node).Distinct().Count(), edges);
         }

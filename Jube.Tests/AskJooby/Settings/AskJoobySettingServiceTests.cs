@@ -64,7 +64,8 @@ namespace Jube.Test.AskJooby.Settings
 
             await using var dbContext = fx.GetDbContext();
 
-            await dbContext.AskJoobySettingVersion.Where(w => tenantIds.Contains(w.TenantRegistryId!.Value)).DeleteAsync();
+            await dbContext.AskJoobySettingVersion.Where(w => tenantIds.Contains(w.TenantRegistryId!.Value))
+                .DeleteAsync();
             await dbContext.AskJoobySetting.Where(w => tenantIds.Contains(w.TenantRegistryId!.Value)).DeleteAsync();
             await dbContext.UserInTenant.Where(w => users.Contains(w.User)).DeleteAsync();
             await dbContext.UserRegistry.Where(w => users.Contains(w.Name)).DeleteAsync();
@@ -198,7 +199,8 @@ namespace Jube.Test.AskJooby.Settings
 
             await using (var dbContext = fx.GetDbContext())
             {
-                var row = await dbContext.AskJoobySetting.SingleAsync(w => w.TenantRegistryId == tenant && w.Key == TopK);
+                var row =
+                    await dbContext.AskJoobySetting.SingleAsync(w => w.TenantRegistryId == tenant && w.Key == TopK);
 
                 row.Deleted.Should().Be(1);
                 row.DeletedUser.Should().Be(admin);
@@ -211,7 +213,8 @@ namespace Jube.Test.AskJooby.Settings
 
             var history = await service.VersionsAsync(TopK);
 
-            history.Select(h => h.ActionId).Should().Equal((int)AskJoobySettingAction.Set, (int)AskJoobySettingAction.Reset, (int)AskJoobySettingAction.Set);
+            history.Select(h => h.ActionId).Should().Equal((int)AskJoobySettingAction.Set,
+                (int)AskJoobySettingAction.Reset, (int)AskJoobySettingAction.Set);
             history.Select(h => h.Value).Should().Equal("5", null, "4");
         }
 
@@ -290,7 +293,8 @@ namespace Jube.Test.AskJooby.Settings
 
             var act = async () => await service.SetAsync(Wall, Change("700"));
 
-            (await act.Should().ThrowAsync<DtoValidationException>()).Which.Message.Should().Contain("600").And.Contain("default");
+            (await act.Should().ThrowAsync<DtoValidationException>()).Which.Message.Should().Contain("600").And
+                .Contain("default");
         }
 
         [Fact]
@@ -506,7 +510,8 @@ namespace Jube.Test.AskJooby.Settings
 
             await act.Should().ThrowAsync<Exception>();
 
-            await dbContext.AskJoobySetting.Where(w => w.TenantRegistryId == tenant).Set(s => s.Deleted, (byte)1).UpdateAsync();
+            await dbContext.AskJoobySetting.Where(w => w.TenantRegistryId == tenant).Set(s => s.Deleted, (byte)1)
+                .UpdateAsync();
 
             await dbContext.InsertAsync(new AskJoobySetting
             {

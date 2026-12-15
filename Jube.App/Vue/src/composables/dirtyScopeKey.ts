@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { InjectionKey } from 'vue'
+import type {InjectionKey} from 'vue'
 
 export interface DirtyScope {
   add: (dirty: { readonly value: boolean }) => () => void

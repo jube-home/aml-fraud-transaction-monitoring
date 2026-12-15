@@ -27,9 +27,10 @@ namespace Jube.Service.Query.FirstResponder.Sources
             [
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("ProcessInstance", "CreatedDate", ["\"DefinitionKey\""],
-                        [
-                            new FirstResponderMeasure("incidents", FirstResponderMeasureKind.CountWhere, "\"HasIncident\" IS TRUE")
-                        ]),
+                    [
+                        new FirstResponderMeasure("incidents", FirstResponderMeasureKind.CountWhere,
+                            "\"HasIncident\" IS TRUE")
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Process.InstancesWithIncident", FirstResponderFamily.Process,

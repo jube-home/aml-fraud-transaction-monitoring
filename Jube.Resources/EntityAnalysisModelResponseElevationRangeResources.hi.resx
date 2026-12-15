@@ -120,7 +120,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
   </data>
-  <data name="HoldPeriodHoursRange" xml:space="preserve">
+    <data name="HoldPeriodHoursRange" xml:space="preserve">
     <value>होल्ड अवधि 1 और {0} घंटों के बीच होनी चाहिए, या खाली।</value>
   </data>
 </root>

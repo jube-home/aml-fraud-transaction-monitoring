@@ -82,7 +82,7 @@ namespace Jube.Cache.Orchestrator
                 PromotionInFlight = state?.Intent != null,
                 MaximumReplicaLagBytes = MaximumLag(primary, replicas),
                 CandidateEndpoint = SelectCandidate(observation, primaryNodeKey,
-                    primary is { IsPrimary: true } ? primary.ReplicationOffset : inputs.LastPrimaryOffset)?.Endpoint
+                        primary is { IsPrimary: true } ? primary.ReplicationOffset : inputs.LastPrimaryOffset)?.Endpoint
                     .ToString(),
                 RosterInstances = roster,
                 DepartedInstances =
@@ -400,7 +400,8 @@ namespace Jube.Cache.Orchestrator
 
             return replicas
                 .Where(replica => replica.ReplicationOffset != null)
-                .Select(replica => (long?)Math.Max(0, primary.ReplicationOffset.Value - replica.ReplicationOffset!.Value))
+                .Select(replica =>
+                    (long?)Math.Max(0, primary.ReplicationOffset.Value - replica.ReplicationOffset!.Value))
                 .Max();
         }
 

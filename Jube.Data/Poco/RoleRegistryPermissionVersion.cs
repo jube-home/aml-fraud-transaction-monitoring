@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Audit history for RoleRegistryPermission. On update the superseded RoleRegistryPermission row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. RoleRegistryPermissionId points back at the live row. See RoleRegistryPermission for what the columns mean.")]
+    [TableComment(
+        "Audit history for RoleRegistryPermission. On update the superseded RoleRegistryPermission row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. RoleRegistryPermissionId points back at the live row. See RoleRegistryPermission for what the columns mean.")]
     [PrimaryKeyConstraint("PK_RoleRegistryPermissionVersion")]
-    [ForeignKeyConstraint("FK_RoleRegistryPermissionVersion_RoleRegistryPermissionId_RoleR", ["RoleRegistryPermissionId"], "RoleRegistryPermission", ["Id"])]
+    [ForeignKeyConstraint("FK_RoleRegistryPermissionVersion_RoleRegistryPermissionId_RoleR",
+        ["RoleRegistryPermissionId"], "RoleRegistryPermission", ["Id"])]
     public class RoleRegistryPermissionVersion
     {
         [Column(Order = 1)]
@@ -55,14 +57,16 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(4)]
         public byte? Active { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(5)]
         public byte? Locked { get; set; }
 
@@ -93,7 +97,8 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(10)]
         public byte? Deleted { get; set; }
 

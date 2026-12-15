@@ -17,40 +17,55 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: equal to the argument after removing case and any plus tag (multi-accounting). Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchEmailAliasNormalisedEqual([Description("The email address the value is compared with.")] string? other)
+            [Description(
+                "True when: equal to the argument after removing case and any plus tag (multi-accounting). Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchEmailAliasNormalisedEqual(
+                [Description("The email address the value is compared with.")]
+                string? other)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Match, FlowPredicates.StringEmailAliasNormalisedEqual(flow.Value, other));
             }
 
-            [Description("True when: equal to the argument after removing case and any plus tag (multi-accounting). Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectEmailAliasNormalisedEqual([Description("The email address the value is compared with.")] string? other)
+            [Description(
+                "True when: equal to the argument after removing case and any plus tag (multi-accounting). Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectEmailAliasNormalisedEqual(
+                [Description("The email address the value is compared with.")]
+                string? other)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.StringEmailAliasNormalisedEqual(flow.Value, other));
             }
 
-            [Description("True when: equal to the argument after removing case and any plus tag (multi-accounting). Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakEmailAliasNormalisedEqual([Description("The email address the value is compared with.")] string? other)
+            [Description(
+                "True when: equal to the argument after removing case and any plus tag (multi-accounting). Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakEmailAliasNormalisedEqual(
+                [Description("The email address the value is compared with.")]
+                string? other)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Break, FlowPredicates.StringEmailAliasNormalisedEqual(flow.Value, other));
             }
 
-            [Description("True when: equal to the argument after removing case and any plus tag (multi-accounting). Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireEmailAliasNormalisedEqual([Description("The email address the value is compared with.")] string? other)
+            [Description(
+                "True when: equal to the argument after removing case and any plus tag (multi-accounting). Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireEmailAliasNormalisedEqual(
+                [Description("The email address the value is compared with.")]
+                string? other)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.StringEmailAliasNormalisedEqual(flow.Value, other));
             }
 
-            [Description("True when: equal to the argument after removing case and any plus tag (multi-accounting). Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureEmailAliasNormalisedEqual([Description("The email address the value is compared with.")] string? other)
+            [Description(
+                "True when: equal to the argument after removing case and any plus tag (multi-accounting). Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureEmailAliasNormalisedEqual(
+                [Description("The email address the value is compared with.")]
+                string? other)
             {
                 return flow.IsDecided
                     ? flow
@@ -60,32 +75,47 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: equal to the argument after removing case and any plus tag (multi-accounting). Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchEmailAliasNormalisedEqual([Description("The email address the value is compared with.")] string? other)
+            [Description(
+                "Begins a pipeline from the value. True when: equal to the argument after removing case and any plus tag (multi-accounting). Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchEmailAliasNormalisedEqual(
+                [Description("The email address the value is compared with.")]
+                string? other)
             {
                 return value.Start().MatchEmailAliasNormalisedEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equal to the argument after removing case and any plus tag (multi-accounting). Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectEmailAliasNormalisedEqual([Description("The email address the value is compared with.")] string? other)
+            [Description(
+                "Begins a pipeline from the value. True when: equal to the argument after removing case and any plus tag (multi-accounting). Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectEmailAliasNormalisedEqual(
+                [Description("The email address the value is compared with.")]
+                string? other)
             {
                 return value.Start().RejectEmailAliasNormalisedEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equal to the argument after removing case and any plus tag (multi-accounting). Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakEmailAliasNormalisedEqual([Description("The email address the value is compared with.")] string? other)
+            [Description(
+                "Begins a pipeline from the value. True when: equal to the argument after removing case and any plus tag (multi-accounting). Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakEmailAliasNormalisedEqual(
+                [Description("The email address the value is compared with.")]
+                string? other)
             {
                 return value.Start().BreakEmailAliasNormalisedEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equal to the argument after removing case and any plus tag (multi-accounting). Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireEmailAliasNormalisedEqual([Description("The email address the value is compared with.")] string? other)
+            [Description(
+                "Begins a pipeline from the value. True when: equal to the argument after removing case and any plus tag (multi-accounting). Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireEmailAliasNormalisedEqual(
+                [Description("The email address the value is compared with.")]
+                string? other)
             {
                 return value.Start().RequireEmailAliasNormalisedEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equal to the argument after removing case and any plus tag (multi-accounting). Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureEmailAliasNormalisedEqual([Description("The email address the value is compared with.")] string? other)
+            [Description(
+                "Begins a pipeline from the value. True when: equal to the argument after removing case and any plus tag (multi-accounting). Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureEmailAliasNormalisedEqual(
+                [Description("The email address the value is compared with.")]
+                string? other)
             {
                 return value.Start().EnsureEmailAliasNormalisedEqual(other);
             }

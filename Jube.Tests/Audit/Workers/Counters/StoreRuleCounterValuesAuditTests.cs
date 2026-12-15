@@ -43,10 +43,10 @@ namespace Jube.Test.Audit.Workers.Counters
             scaffold = await ModelScaffold.CreateAsync(ModelScaffoldOptions.Isolated);
             await using var dbContext = fx.GetDbContext();
             activationRuleId = (await dbContext.QueryToListAsync<int>(
-                $"SELECT \"Id\" FROM \"EntityAnalysisModelActivationRule\" WHERE \"EntityAnalysisModelId\" = {scaffold.ModelId} ORDER BY \"Id\" LIMIT 1"))
+                    $"SELECT \"Id\" FROM \"EntityAnalysisModelActivationRule\" WHERE \"EntityAnalysisModelId\" = {scaffold.ModelId} ORDER BY \"Id\" LIMIT 1"))
                 .Single();
             gatewayRuleId = (await dbContext.QueryToListAsync<int>(
-                $"SELECT \"Id\" FROM \"EntityAnalysisModelGatewayRule\" WHERE \"EntityAnalysisModelId\" = {scaffold.ModelId} ORDER BY \"Id\" LIMIT 1"))
+                    $"SELECT \"Id\" FROM \"EntityAnalysisModelGatewayRule\" WHERE \"EntityAnalysisModelId\" = {scaffold.ModelId} ORDER BY \"Id\" LIMIT 1"))
                 .Single();
         }
 
@@ -202,7 +202,8 @@ namespace Jube.Test.Audit.Workers.Counters
             }
 
             log.Entries.Where(e => e.Level == "ERROR").Should().ContainSingle().Which.Message.Should()
-                .StartWith($"UpdateActivationRuleCounterAsync: Activation Rule ID {activationRuleId} has created an error as");
+                .StartWith(
+                    $"UpdateActivationRuleCounterAsync: Activation Rule ID {activationRuleId} has created an error as");
             (await DatabaseCountersAsync()).Activation.Should().Be(10);
             rule.Counters.ActivationCounter.Should().Be(3);
         }

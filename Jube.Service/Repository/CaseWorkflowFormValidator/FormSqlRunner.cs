@@ -19,7 +19,10 @@ using log4net;
 
 namespace Jube.Service.Repository.CaseWorkflowFormValidator
 {
-    public sealed class FormSqlRunner(string connectionString, string userName, ILog log,
+    public sealed class FormSqlRunner(
+        string connectionString,
+        string userName,
+        ILog log,
         string consumer = "FormValidator") : IFormSqlRunner
     {
         public async Task<bool> PassesAsync(string sql, IReadOnlyDictionary<string, object> parameters,

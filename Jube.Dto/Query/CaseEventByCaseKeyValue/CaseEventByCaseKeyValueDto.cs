@@ -50,11 +50,13 @@ namespace Jube.Dto.Query.CaseEventByCaseKeyValue
         [Key(5)]
         public string? CreatedUser { get; set; }
 
-        [Description("State of the case before the event, where recorded. Stored as the raw value: an ISO 8601 UTC date, an enumeration id, a status Guid, a user name or plain text, according to CaseEventTypeId.")]
+        [Description(
+            "State of the case before the event, where recorded. Stored as the raw value: an ISO 8601 UTC date, an enumeration id, a status Guid, a user name or plain text, according to CaseEventTypeId.")]
         [Key(6)]
         public string? Before { get; set; }
 
-        [Description("State of the case after the event, where recorded. Stored as the raw value in the same way as Before.")]
+        [Description(
+            "State of the case after the event, where recorded. Stored as the raw value in the same way as Before.")]
         [Key(7)]
         public string? After { get; set; }
     }

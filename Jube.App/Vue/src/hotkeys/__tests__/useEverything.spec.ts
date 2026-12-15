@@ -10,17 +10,17 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createI18nInstance } from '../../i18n'
-import { runInApp, type HostedSetup } from '../../test-support/runInApp'
-import { clearCommands, registerCommand } from '../commands'
-import { clearHotkeys, registerHotkey, type HotkeyOptions } from '../registry'
-import { useEverything } from '../useEverything'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {createI18nInstance} from '../../i18n'
+import {runInApp, type HostedSetup} from '../../test-support/runInApp'
+import {clearCommands, registerCommand} from '../commands'
+import {clearHotkeys, registerHotkey, type HotkeyOptions} from '../registry'
+import {useEverything} from '../useEverything'
 
 let hosted:
   | HostedSetup<
-      () => { id: string; title: string; group: string; hotkey?: string; run: () => void }[]
-    >
+  () => { id: string; title: string; group: string; hotkey?: string; run: () => void }[]
+>
   | undefined
 
 beforeEach(() => {
@@ -38,11 +38,15 @@ const hotkey = (id: string, patch: Partial<HotkeyOptions> = {}): HotkeyOptions =
   spec: 'g x',
   labelKey: 'hotkeys.then',
   groupKey: 'hotkeys.then',
-  handler: () => {},
+  handler: () => {
+  },
   ...patch,
 })
 
-const command = (id: string) => ({ id, title: id, group: 'Test', run: () => {} })
+const command = (id: string) => ({
+  id, title: id, group: 'Test', run: () => {
+  }
+})
 
 function everything() {
   hosted = runInApp(() => useEverything(), [createI18nInstance()])
@@ -67,7 +71,7 @@ describe('useEverything', () => {
     registerHotkey(hotkey('hotkeys.help'))
     registerHotkey(hotkey('palette.open'))
     registerHotkey(hotkey('slot.1'))
-    registerHotkey(hotkey('hidden', { inPalette: false }))
+    registerHotkey(hotkey('hidden', {inPalette: false}))
     registerHotkey(hotkey('shown'))
 
     expect(everything().map((entry) => entry.id)).toEqual(['hotkey:shown'])
@@ -76,7 +80,7 @@ describe('useEverything', () => {
   it('titles a hotkey command by its label, groups it, shows its spec and runs its handler', () => {
     const handler = vi.fn()
 
-    registerHotkey(hotkey('key.one', { spec: 'g o', label: () => 'Open one', handler }))
+    registerHotkey(hotkey('key.one', {spec: 'g o', label: () => 'Open one', handler}))
 
     const [entry] = everything()
 

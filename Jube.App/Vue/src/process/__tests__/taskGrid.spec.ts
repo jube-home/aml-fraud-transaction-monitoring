@@ -10,15 +10,15 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { describe, expect, it, vi } from 'vitest'
-import type { Translate } from '../../cases/duration'
-import { dueCell, taskColumns, taskRow, type TaskGridRow } from '../taskGrid'
-import type { ProcessTask } from '../taskApi'
-import { formatWhen } from '../instanceApi'
+import {describe, expect, it, vi} from 'vitest'
+import type {Translate} from '../../cases/duration'
+import {dueCell, taskColumns, taskRow, type TaskGridRow} from '../taskGrid'
+import type {ProcessTask} from '../taskApi'
+import {formatWhen} from '../instanceApi'
 
 const t: Translate = (key, params) =>
   params === undefined ? key : `${key}${JSON.stringify(params)}`
-const context = { t, locale: 'en' }
+const context = {t, locale: 'en'}
 
 function task(patch: Partial<ProcessTask> = {}): ProcessTask {
   return {
@@ -49,19 +49,19 @@ function task(patch: Partial<ProcessTask> = {}): ProcessTask {
 describe('taskRow', () => {
   it('labels the process by name, falling back to the key', () => {
     expect(taskRow(task(), context).process).toBe('Onboarding')
-    expect(taskRow(task({ definitionName: null }), context).process).toBe('onboard')
+    expect(taskRow(task({definitionName: null}), context).process).toBe('onboard')
   })
 
   it('says what the task is about: the case number, else the subject, else the business key', () => {
-    expect(taskRow(task({ caseId: 9041 }), context).about).toBe(
+    expect(taskRow(task({caseId: 9041}), context).about).toBe(
       'processTasks.caseNumber{"id":9041}',
     )
-    expect(taskRow(task({ subject: 'Ada Lovelace' }), context).about).toBe('Ada Lovelace')
+    expect(taskRow(task({subject: 'Ada Lovelace'}), context).about).toBe('Ada Lovelace')
     expect(taskRow(task(), context).about).toBe('BK-1')
   })
 
   it('shows the assignee, or that the task is unclaimed', () => {
-    expect(taskRow(task({ assignee: 'ada' }), context).heldBy).toBe('ada')
+    expect(taskRow(task({assignee: 'ada'}), context).heldBy).toBe('ada')
     expect(taskRow(task(), context).heldBy).toBe('processTasks.unclaimed')
   })
 
@@ -73,10 +73,10 @@ describe('taskRow', () => {
   })
 
   it('shows the due date, or the word overdue when it has passed', () => {
-    expect(taskRow(task({ dueDate: '2026-03-02T10:00:00Z' }), context).dueText).toBe(
+    expect(taskRow(task({dueDate: '2026-03-02T10:00:00Z'}), context).dueText).toBe(
       formatWhen('2026-03-02T10:00:00Z', 'en'),
     )
-    expect(taskRow(task({ dueDate: '2026-03-02T10:00:00Z', overdue: true }), context).dueText).toBe(
+    expect(taskRow(task({dueDate: '2026-03-02T10:00:00Z', overdue: true}), context).dueText).toBe(
       'processTasks.overdue',
     )
   })
@@ -91,14 +91,14 @@ describe('dueCell', () => {
   })
 
   it('shows the due text under a test id for the task', () => {
-    const cell = dueCell(taskRow(task({ dueDate: '2026-03-02T10:00:00Z' }), context))
+    const cell = dueCell(taskRow(task({dueDate: '2026-03-02T10:00:00Z'}), context))
 
     expect(cell.dataset.testid).toBe('task-due-t-1')
     expect(cell.className).toBe('')
   })
 
   it('marks an overdue task as an error badge', () => {
-    const cell = dueCell(taskRow(task({ dueDate: '2026-03-02T10:00:00Z', overdue: true }), context))
+    const cell = dueCell(taskRow(task({dueDate: '2026-03-02T10:00:00Z', overdue: true}), context))
 
     expect(cell.className).toBe('badge badge-error badge-sm')
     expect(cell.textContent).toBe('processTasks.overdue')
@@ -121,8 +121,8 @@ describe('taskColumns', () => {
       'dueText',
       '',
     ])
-    expect(columns.at(-1)).toMatchObject({ pinned: true })
-    expect(columns.at(-1)!.actions!({})).toEqual([{ id: 'open', label: 'processTasks.open' }])
+    expect(columns.at(-1)).toMatchObject({pinned: true})
+    expect(columns.at(-1)!.actions!({})).toEqual([{id: 'open', label: 'processTasks.open'}])
   })
 
   it('draws the task and about columns with the supplied cells and the process with its key as the tooltip', () => {

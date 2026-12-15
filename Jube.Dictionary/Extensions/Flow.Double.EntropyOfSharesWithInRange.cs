@@ -17,94 +17,139 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchEntropyOfSharesWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchEntropyOfSharesWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleEntropyOfSharesWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleEntropyOfSharesWithInRange(flow.Value, lowerBound, upperBound, others));
             }
 
-            [Description("True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectEntropyOfSharesWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectEntropyOfSharesWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleEntropyOfSharesWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleEntropyOfSharesWithInRange(flow.Value, lowerBound, upperBound, others));
             }
 
-            [Description("True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakEntropyOfSharesWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakEntropyOfSharesWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleEntropyOfSharesWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleEntropyOfSharesWithInRange(flow.Value, lowerBound, upperBound, others));
             }
 
-            [Description("True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireEntropyOfSharesWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireEntropyOfSharesWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleEntropyOfSharesWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleEntropyOfSharesWithInRange(flow.Value, lowerBound, upperBound, others));
             }
 
-            [Description("True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureEntropyOfSharesWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureEntropyOfSharesWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleEntropyOfSharesWithInRange(flow.Value, lowerBound, upperBound, others));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleEntropyOfSharesWithInRange(flow.Value, lowerBound, upperBound, others));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchEntropyOfSharesWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchEntropyOfSharesWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().MatchEntropyOfSharesWithInRange(lowerBound, upperBound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectEntropyOfSharesWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectEntropyOfSharesWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().RejectEntropyOfSharesWithInRange(lowerBound, upperBound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakEntropyOfSharesWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakEntropyOfSharesWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().BreakEntropyOfSharesWithInRange(lowerBound, upperBound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireEntropyOfSharesWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireEntropyOfSharesWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().RequireEntropyOfSharesWithInRange(lowerBound, upperBound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureEntropyOfSharesWithInRange([Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound,
+            [Description(
+                "Begins a pipeline from the value. True when: the Shannon entropy in bits of how the total is shared across the value and the others is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureEntropyOfSharesWithInRange(
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().EnsureEntropyOfSharesWithInRange(lowerBound, upperBound, others);

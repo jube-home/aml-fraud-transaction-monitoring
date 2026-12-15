@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {createMemoryHistory, createRouter} from 'vue-router'
 import {
   installDialogStubs,
   mountWith,
@@ -30,7 +30,7 @@ const me = vi.fn<() => Promise<unknown>>()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: { queryKey: ['me-environment-settings-test'], queryFn: () => me() },
+  meQueryOptions: {queryKey: ['me-environment-settings-test'], queryFn: () => me()},
 }))
 
 vi.mock('../../components/DataGrid.vue', async () => ({
@@ -63,7 +63,7 @@ let rows = fresh()
 function fresh() {
   return [
     setting('ConnectionString'),
-    setting('RespConnectionString', { sourceId: 3, overrideValue: 'host:6379', version: 2 }),
+    setting('RespConnectionString', {sourceId: 3, overrideValue: 'host:6379', version: 2}),
   ]
 }
 
@@ -103,25 +103,25 @@ function routes(put?: (body: unknown) => { status: number; body?: unknown }): St
         ],
       }),
     ],
-    ['GET', /^\/api\/EnvironmentSetting\?instance=node-1$/, () => ({ status: 200, body: rows })],
+    ['GET', /^\/api\/EnvironmentSetting\?instance=node-1$/, () => ({status: 200, body: rows})],
     [
       'GET',
       /^\/api\/EnvironmentSetting\?instance=node-2$/,
-      () => ({ status: 200, body: rows.map((row) => ({ ...row, instance: 'node-2' })) }),
+      () => ({status: 200, body: rows.map((row) => ({...row, instance: 'node-2'}))}),
     ],
     [
       'PUT',
       /^\/api\/EnvironmentSetting$/,
-      (call) => (put ? put(call.body) : { status: 200, body: rows[0] }),
+      (call) => (put ? put(call.body) : {status: 200, body: rows[0]}),
     ],
   ]
 }
 
 async function mount(landlord = true) {
-  me.mockResolvedValue({ userName: 'x', permissions: [], landlord })
+  me.mockResolvedValue({userName: 'x', permissions: [], landlord})
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', component: { template: '<div />' } }],
+    routes: [{path: '/', component: {template: '<div />'}}],
   })
 
   await router.push('/')
@@ -183,7 +183,7 @@ describe('EnvironmentSettingsPage', () => {
 
   it('says so when no instance has reported', async () => {
     api = stubApi([
-      ['GET', /^\/api\/EnvironmentSetting\/Instances$/, () => ({ status: 200, body: [] })],
+      ['GET', /^\/api\/EnvironmentSetting\/Instances$/, () => ({status: 200, body: []})],
     ])
     await mount()
 
@@ -191,7 +191,7 @@ describe('EnvironmentSettingsPage', () => {
   })
 
   it('says it could not be read when the server fails', async () => {
-    api = stubApi([['GET', /^\/api\/EnvironmentSetting\/Instances$/, () => ({ status: 500 })]])
+    api = stubApi([['GET', /^\/api\/EnvironmentSetting\/Instances$/, () => ({status: 500})]])
     await mount()
 
     expect(harness!.byTestId('environment-settings-failed')).not.toBeNull()
@@ -282,7 +282,7 @@ describe('EnvironmentSettingsPage', () => {
     api = stubApi(
       routes(() => ({
         status: 400,
-        body: { errors: [{ propertyName: 'Key', errorMessage: 'That setting is not known.' }] },
+        body: {errors: [{propertyName: 'Key', errorMessage: 'That setting is not known.'}]},
       })),
     )
     await mount()
@@ -297,7 +297,7 @@ describe('EnvironmentSettingsPage', () => {
   })
 
   it('says the override changed under the landlord on a version conflict', async () => {
-    api = stubApi(routes(() => ({ status: 409, body: 'conflict' })))
+    api = stubApi(routes(() => ({status: 409, body: 'conflict'})))
     await mount()
     await click('environment-settings-edit-action-ConnectionString')
     await type('environment-setting-input', 'x')
@@ -311,12 +311,12 @@ describe('EnvironmentSettingsPage', () => {
 
 describe('environment setting address', () => {
   it('round trips an instance and key, and falls back to the list', () => {
-    const address = { kind: 'setting' as const, instance: 'node:1', key: 'ConnectionString' }
+    const address = {kind: 'setting' as const, instance: 'node:1', key: 'ConnectionString'}
 
     expect(decodeEnvironmentSettingAddress(encodeEnvironmentSettingAddress(address))).toEqual(
       address,
     )
-    expect(decodeEnvironmentSettingAddress('setting:%:x')).toEqual({ kind: 'list' })
-    expect(decodeEnvironmentSettingAddress(undefined)).toEqual({ kind: 'list' })
+    expect(decodeEnvironmentSettingAddress('setting:%:x')).toEqual({kind: 'list'})
+    expect(decodeEnvironmentSettingAddress(undefined)).toEqual({kind: 'list'})
   })
 })

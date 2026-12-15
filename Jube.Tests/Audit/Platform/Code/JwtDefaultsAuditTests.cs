@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
@@ -40,7 +39,8 @@ namespace Jube.Test.Audit.Platform.Code
                 PlatformEnvironment.Audience));
 
             var issued = token.Claims.Single(c => c.Type == TokenValidity.IssuedMillisecondsClaim).Value;
-            DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(issued)).Should().BeCloseTo(before, TimeSpan.FromSeconds(2));
+            DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(issued)).Should()
+                .BeCloseTo(before, TimeSpan.FromSeconds(2));
             new DateTimeOffset(token.ValidTo).Should().BeCloseTo(before.AddMinutes(15), TimeSpan.FromSeconds(2));
         }
 

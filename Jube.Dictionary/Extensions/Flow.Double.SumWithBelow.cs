@@ -17,8 +17,11 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the value plus the others is below the bound. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchSumWithBelow([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "True when: the value plus the others is below the bound. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchSumWithBelow(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
@@ -26,8 +29,11 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.DoubleSumWithBelow(flow.Value, bound, others));
             }
 
-            [Description("True when: the value plus the others is below the bound. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectSumWithBelow([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "True when: the value plus the others is below the bound. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectSumWithBelow(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
@@ -35,8 +41,11 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleSumWithBelow(flow.Value, bound, others));
             }
 
-            [Description("True when: the value plus the others is below the bound. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakSumWithBelow([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "True when: the value plus the others is below the bound. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakSumWithBelow(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
@@ -44,8 +53,11 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.DoubleSumWithBelow(flow.Value, bound, others));
             }
 
-            [Description("True when: the value plus the others is below the bound. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireSumWithBelow([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "True when: the value plus the others is below the bound. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireSumWithBelow(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
@@ -53,8 +65,11 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.DoubleSumWithBelow(flow.Value, bound, others));
             }
 
-            [Description("True when: the value plus the others is below the bound. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureSumWithBelow([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "True when: the value plus the others is below the bound. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureSumWithBelow(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
@@ -65,36 +80,51 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value plus the others is below the bound. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchSumWithBelow([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "Begins a pipeline from the value. True when: the value plus the others is below the bound. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchSumWithBelow(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().MatchSumWithBelow(bound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value plus the others is below the bound. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectSumWithBelow([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "Begins a pipeline from the value. True when: the value plus the others is below the bound. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectSumWithBelow(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().RejectSumWithBelow(bound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value plus the others is below the bound. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakSumWithBelow([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "Begins a pipeline from the value. True when: the value plus the others is below the bound. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakSumWithBelow(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().BreakSumWithBelow(bound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value plus the others is below the bound. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireSumWithBelow([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "Begins a pipeline from the value. True when: the value plus the others is below the bound. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireSumWithBelow(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().RequireSumWithBelow(bound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value plus the others is below the bound. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureSumWithBelow([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "Begins a pipeline from the value. True when: the value plus the others is below the bound. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureSumWithBelow(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().EnsureSumWithBelow(bound, others);

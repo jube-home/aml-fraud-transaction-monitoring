@@ -78,8 +78,9 @@ namespace Jube.Dto.Query.CaseHold
         [Key(11)]
         public List<ResponseHoldLeg> Legs { get; set; } = [];
 
-        [Description("Name of the release hook that would release this payment, or null when no approved, active release " +
-                     "hook of the model handles it.")]
+        [Description(
+            "Name of the release hook that would release this payment, or null when no approved, active release " +
+            "hook of the model handles it.")]
         [Key(12)]
         public string? ReleaseHookName { get; set; }
 

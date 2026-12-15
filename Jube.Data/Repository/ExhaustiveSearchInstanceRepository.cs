@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.Data.Query.GetApprovedEntityQuery;
 using Jube.Data.Repository.Models;
 
@@ -421,7 +422,9 @@ namespace Jube.Data.Repository
                 return false;
             }
 
-            var approved = await GetApprovedByEntityAnalysisModelIdOrderByIdAsync(current.EntityAnalysisModelId.Value, token).ConfigureAwait(false);
+            var approved =
+                await GetApprovedByEntityAnalysisModelIdOrderByIdAsync(current.EntityAnalysisModelId.Value, token)
+                    .ConfigureAwait(false);
 
             return approved.Any(a => a.Id == id && a.Active == 1);
         }

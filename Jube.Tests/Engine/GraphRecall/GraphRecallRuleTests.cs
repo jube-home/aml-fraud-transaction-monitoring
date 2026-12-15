@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -109,8 +110,10 @@ namespace Jube.Test.Engine.GraphRecall
             account.AddPattern("FanOut");
             account.Edge.Count = 3;
 
-            (await RuleRunner.RunAsync(parsed, RuleParse.ActivationRule, false, Inputs(account))).Value.Should().Be(true);
-            (await RuleRunner.RunAsync(parsed, RuleParse.ActivationRule, false, Inputs(new GraphEntity()))).Value.Should().Be(false);
+            (await RuleRunner.RunAsync(parsed, RuleParse.ActivationRule, false, Inputs(account))).Value.Should()
+                .Be(true);
+            (await RuleRunner.RunAsync(parsed, RuleParse.ActivationRule, false, Inputs(new GraphEntity()))).Value
+                .Should().Be(false);
         }
 
         [Fact]
@@ -128,7 +131,8 @@ namespace Jube.Test.Engine.GraphRecall
         [Fact]
         public void TwoMembersOfTheSameEntityOnOneLineAreEachRewrittenWhole()
         {
-            var parsed = Parse("If Graph.AccountId.Degree > 1 And Graph.AccountId.DegreeMoney > 2 Then\n   Return True\nEnd If");
+            var parsed =
+                Parse("If Graph.AccountId.Degree > 1 And Graph.AccountId.DegreeMoney > 2 Then\n   Return True\nEnd If");
 
             parsed.Compiled.Should().BeTrue(parsed.Message);
             parsed.ParsedRuleText.Should().Contain("(Graph(\"AccountId\")?.Degree) > 1");
@@ -140,7 +144,8 @@ namespace Jube.Test.Engine.GraphRecall
         {
             var parsed = Parse("If Graph.Nope.DistanceToConfirmed > 1 Then\n   Return True\nEnd If");
 
-            parsed.ErrorSpans.Should().Contain(e => e.Message.Contains("Graph entity does not exist for Nope") && e.Column == 3);
+            parsed.ErrorSpans.Should()
+                .Contain(e => e.Message.Contains("Graph entity does not exist for Nope") && e.Column == 3);
         }
 
         [Fact]
@@ -175,14 +180,18 @@ namespace Jube.Test.Engine.GraphRecall
 
             var distance = words.Single(w => w.Name == "DistanceToConfirmed");
             distance.Kind.Should().Be(RuleWordKind.Keyword);
-            distance.Overloads.Should().ContainSingle(o => o.Signature == "Graph.<Entity>.DistanceToConfirmed As Integer" && o.ReturnType == "Integer");
+            distance.Overloads.Should().ContainSingle(o =>
+                o.Signature == "Graph.<Entity>.DistanceToConfirmed As Integer" && o.ReturnType == "Integer");
 
             var tag = words.Single(w => w.Name == "Tag");
-            tag.Overloads.Should().ContainSingle(o => o.Signature == "Graph.<Entity>.Tag(name As String) As GraphTagProximity" && o.Parameters.Count == 1);
+            tag.Overloads.Should().ContainSingle(o =>
+                o.Signature == "Graph.<Entity>.Tag(name As String) As GraphTagProximity" && o.Parameters.Count == 1);
 
             words.Single(w => w.Name == "Pattern").Overloads.Should().ContainSingle(o => o.ReturnType == "Boolean");
-            words.Single(w => w.Name == "Within2").Overloads.Should().ContainSingle(o => o.ReceiverType == "Graph.<Entity>.Tag(<Name>)");
-            words.Single(w => w.Name == "AmountSum").Overloads.Should().ContainSingle(o => o.ReceiverType == "Graph.<Entity>.Edge");
+            words.Single(w => w.Name == "Within2").Overloads.Should()
+                .ContainSingle(o => o.ReceiverType == "Graph.<Entity>.Tag(<Name>)");
+            words.Single(w => w.Name == "AmountSum").Overloads.Should()
+                .ContainSingle(o => o.ReceiverType == "Graph.<Entity>.Edge");
             words.Should().NotContain(w => w.Name == "ReportTable" || w.Name == "Beyond");
         }
     }

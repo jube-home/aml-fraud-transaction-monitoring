@@ -156,7 +156,8 @@ namespace Jube.Test.AskJooby.TurnControl
             await turn.Completion.WaitAsync(TimeSpan.FromSeconds(30));
 
             clientA.CallsWithTools.Count.Should().Be(3);
-            clientA.CallsWithTools[2].Saw("also include March").Should().BeTrue("the steer reaches node A's next model call");
+            clientA.CallsWithTools[2].Saw("also include March").Should()
+                .BeTrue("the steer reaches node A's next model call");
             clientA.CallsWithTools[1].Saw("also include March").Should().BeFalse();
 
             (await CommandsAsync(conversation)).Count(c => c.KindId == (short)AskJoobyTurnCommandKind.Steer)

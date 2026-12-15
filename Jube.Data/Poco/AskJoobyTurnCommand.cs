@@ -20,13 +20,17 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("An instruction for a turn that is running, left in the database so it reaches the node that is running the turn whichever node received it. A stop or a steer typed in the chat, or issued from the Ask Jooby conversations page, is written here; the node running the turn polls for its conversation every couple of seconds (and is woken at once over the service change bus where that is available), consumes each row exactly once and acts on it. Chat is not routed with affinity, so this table, not process memory, is the source of truth.")]
+    [TableComment(
+        "An instruction for a turn that is running, left in the database so it reaches the node that is running the turn whichever node received it. A stop or a steer typed in the chat, or issued from the Ask Jooby conversations page, is written here; the node running the turn polls for its conversation every couple of seconds (and is woken at once over the service change bus where that is available), consumes each row exactly once and acts on it. Chat is not routed with affinity, so this table, not process memory, is the source of truth.")]
     [PrimaryKeyConstraint("PK_AskJoobyTurnCommand")]
-    [ForeignKeyConstraint("FK_AskJoobyTurnCommand_AskJoobyConversationId_AskJoobyConversat", ["AskJoobyConversationId"], "AskJoobyConversation", ["Id"])]
-    [ForeignKeyConstraint("FK_AskJoobyTurnCommand_AskJoobyRunId_AskJoobyRun_Id", ["AskJoobyRunId"], "AskJoobyRun", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyTurnCommand_AskJoobyConversationId_AskJoobyConversat", ["AskJoobyConversationId"],
+        "AskJoobyConversation", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyTurnCommand_AskJoobyRunId_AskJoobyRun_Id", ["AskJoobyRunId"], "AskJoobyRun",
+        ["Id"])]
     [TableIndex("IX_AskJoobyTurnCommand_AskJoobyConversationId", ["AskJoobyConversationId"])]
     [TableIndex("IX_AskJoobyTurnCommand_AskJoobyRunId", ["AskJoobyRunId"])]
-    [TableIndex("IX_AskJoobyTurnCommand_Pending", ["AskJoobyConversationId", "Id"], Predicate = "\"ConsumedDate\" IS NULL")]
+    [TableIndex("IX_AskJoobyTurnCommand_Pending", ["AskJoobyConversationId", "Id"],
+        Predicate = "\"ConsumedDate\" IS NULL")]
     public class AskJoobyTurnCommand
     {
         [Column(Order = 1)]
@@ -47,28 +51,32 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("The conversation whose running turn the command is for. Always known, even before the turn's first run row exists.")]
+        [ColumnComment(
+            "The conversation whose running turn the command is for. Always known, even before the turn's first run row exists.")]
         [Key(2)]
         public int AskJoobyConversationId { get; set; }
 
         [Column(Order = 4)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The top level run the command was aimed at, where the issuer knew it. A command aimed at a run that is no longer the running turn is consumed and ignored.")]
+        [ColumnComment(
+            "The top level run the command was aimed at, where the issuer knew it. A command aimed at a run that is no longer the running turn is consumed and ignored.")]
         [Key(3)]
         public int? AskJoobyRunId { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("1 Stop: finish the turn now from the evidence so far, and a second Stop forces it. 2 Steer: pass Text to the turn's next model call as guidance from the caller.")]
+        [ColumnComment(
+            "1 Stop: finish the turn now from the evidence so far, and a second Stop forces it. 2 Steer: pass Text to the turn's next model call as guidance from the caller.")]
         [Key(4)]
         public short KindId { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("character varying(4000)")]
         [Nullable]
-        [ColumnComment("For a steer, the guidance wording that is injected, which for an administrator steering someone else's turn starts by saying it is guidance from an administrator. Null for a stop.")]
+        [ColumnComment(
+            "For a steer, the guidance wording that is injected, which for an administrator steering someone else's turn starts by saying it is guidance from an administrator. Null for a stop.")]
         [Key(5)]
         public string Text { get; set; }
 
@@ -88,7 +96,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When a node took the command and acted on it, in UTC. Null until then. The update that sets it is conditional on it still being null, which is what makes a command act exactly once even when two nodes are looking at it.")]
+        [ColumnComment(
+            "When a node took the command and acted on it, in UTC. Null until then. The update that sets it is conditional on it still being null, which is what makes a command act exactly once even when two nodes are looking at it.")]
         [Key(8)]
         public DateTime? ConsumedDate { get; set; }
 
@@ -96,7 +105,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 always. The column exists for conformity with the rest of the schema; commands are never deleted.")]
+        [ColumnComment(
+            "0 always. The column exists for conformity with the rest of the schema; commands are never deleted.")]
         [Key(9)]
         public byte Deleted { get; set; }
 

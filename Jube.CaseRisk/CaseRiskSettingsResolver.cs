@@ -42,7 +42,8 @@ namespace Jube.CaseRisk
                 KeyHistoryHalfLifeDays = overrides.KeyHistoryHalfLifeDays ?? defaults.KeyHistoryHalfLifeDays,
                 NetworkHalfLifeDays = defaults.NetworkHalfLifeDays,
                 ImpactWeights = TryParseList(overrides.ImpactWeights, ImpactWeightCount) ?? defaults.ImpactWeights,
-                MoneyBandThresholds = TryParseList(overrides.MoneyBands, MoneyBandCount) ?? defaults.MoneyBandThresholds,
+                MoneyBandThresholds =
+                TryParseList(overrides.MoneyBands, MoneyBandCount) ?? defaults.MoneyBandThresholds,
                 QaSampleRate = overrides.QaSampleRate ?? defaults.QaSampleRate
             };
         }

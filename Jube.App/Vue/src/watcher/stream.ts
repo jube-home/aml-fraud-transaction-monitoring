@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { openSharedStream } from '../events/sharedStream'
+import {openSharedStream} from '../events/sharedStream'
 
 export const watcherStreamPath = '/api/Watcher/Stream'
 

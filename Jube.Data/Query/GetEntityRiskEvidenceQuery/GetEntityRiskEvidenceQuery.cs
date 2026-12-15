@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.Data.Query.GetEntityRiskEvidenceQuery
 {
     using System;
@@ -23,22 +24,22 @@ namespace Jube.Data.Query.GetEntityRiskEvidenceQuery
     public class GetEntityRiskEvidenceQuery(DbContext dbContext, int tenantRegistryId)
     {
         private const string SanctionSql = """
-            SELECT count(DISTINCT k."EntityAnalysisModelInstanceEntryGuid")::integer AS "Matched",
-                   count(DISTINCT k."EntityAnalysisModelInstanceEntryGuid") FILTER (WHERE NOT EXISTS (
-                       SELECT 1 FROM "SanctionExemption" x
-                       WHERE x."TenantRegistryId" = @tenant AND x."StateId" = 2
-                         AND (x."ExpiryDate" IS NULL OR x."ExpiryDate" > @now)
-                         AND x."SanctionEntrySourceId"::text = d.detail ->> 'source'
-                         AND x."SanctionEntryReference" = d.detail ->> 'reference'))::integer AS "NotExempted"
-            FROM "ArchiveKey" k
-            JOIN "Archive" a ON a."EntityAnalysisModelInstanceEntryGuid" = k."EntityAnalysisModelInstanceEntryGuid"
-            JOIN "EntityAnalysisModel" m ON m."Id" = a."EntityAnalysisModelId" AND m."TenantRegistryId" = @tenant
-            CROSS JOIN LATERAL jsonb_each(CASE WHEN jsonb_typeof(a."Json" -> 'sanctionMatch') = 'object'
-                                               THEN a."Json" -> 'sanctionMatch' ELSE '{}'::jsonb END) AS s
-            CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(s.value) = 'array'
-                                                         THEN s.value ELSE '[]'::jsonb END) AS d(detail)
-            WHERE k."Key" = @name AND k."KeyValueString" = @value AND k."Deleted" = 0 AND a."ReferenceDate" >= @since
-            """;
+                                           SELECT count(DISTINCT k."EntityAnalysisModelInstanceEntryGuid")::integer AS "Matched",
+                                                  count(DISTINCT k."EntityAnalysisModelInstanceEntryGuid") FILTER (WHERE NOT EXISTS (
+                                                      SELECT 1 FROM "SanctionExemption" x
+                                                      WHERE x."TenantRegistryId" = @tenant AND x."StateId" = 2
+                                                        AND (x."ExpiryDate" IS NULL OR x."ExpiryDate" > @now)
+                                                        AND x."SanctionEntrySourceId"::text = d.detail ->> 'source'
+                                                        AND x."SanctionEntryReference" = d.detail ->> 'reference'))::integer AS "NotExempted"
+                                           FROM "ArchiveKey" k
+                                           JOIN "Archive" a ON a."EntityAnalysisModelInstanceEntryGuid" = k."EntityAnalysisModelInstanceEntryGuid"
+                                           JOIN "EntityAnalysisModel" m ON m."Id" = a."EntityAnalysisModelId" AND m."TenantRegistryId" = @tenant
+                                           CROSS JOIN LATERAL jsonb_each(CASE WHEN jsonb_typeof(a."Json" -> 'sanctionMatch') = 'object'
+                                                                              THEN a."Json" -> 'sanctionMatch' ELSE '{}'::jsonb END) AS s
+                                           CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(s.value) = 'array'
+                                                                                        THEN s.value ELSE '[]'::jsonb END) AS d(detail)
+                                           WHERE k."Key" = @name AND k."KeyValueString" = @value AND k."Deleted" = 0 AND a."ReferenceDate" >= @since
+                                           """;
 
         public async Task<GetEntityRiskEvidenceQueryDto> ExecuteAsync(string keyName, string keyValue, DateTime now,
             CancellationToken token = default)
@@ -46,7 +47,8 @@ namespace Jube.Data.Query.GetEntityRiskEvidenceQuery
             var since = now.AddDays(-365);
 
             var cases = dbContext.Case.Where(c => c.CaseKey == keyName && c.CaseKeyValue == keyValue
-                && c.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId);
+                                                                       && c.CaseWorkflow.EntityAnalysisModel
+                                                                           .TenantRegistryId == tenantRegistryId);
 
             var closed = await (from c in cases
                     join s in dbContext.CaseWorkflowStatus on c.CaseWorkflowStatusGuid equals s.Guid

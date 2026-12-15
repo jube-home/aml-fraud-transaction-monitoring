@@ -66,7 +66,7 @@ namespace Jube.Data.Repository
 
             return dbContext.EntityAnalysisModelEngineSnapshot
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.Instance != keepInstance
-                                                                   && !live.Contains(w.Instance))
+                            && !live.Contains(w.Instance))
                 .Set(s => s.Deleted, (byte)1)
                 .Set(s => s.DeletedDate, now)
                 .Set(s => s.DeletedUser, keepInstance)
@@ -78,7 +78,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.EntityAnalysisModelEngineSnapshot
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.EntityAnalysisModelId == entityAnalysisModelId
-                            && w.Deleted == 0)
+                                                                   && w.Deleted == 0)
                 .OrderBy(o => o.Instance)
                 .ToListAsync(token);
         }

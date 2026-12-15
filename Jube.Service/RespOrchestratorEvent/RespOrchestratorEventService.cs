@@ -102,14 +102,15 @@ namespace Jube.Service.RespOrchestratorEvent
                 permissionValidation, log, auditLog, serviceChangeBus, strings);
         }
 
-        [Description("Lists RESP orchestrator events: leadership, formation, failover started, completed, timed out or " +
-                     "withheld, replicas attached or lagging, quorum degraded, lost and restored. A failover event " +
-                     "carries the evidence, whether quorum was degraded, the candidate and last primary offsets and " +
-                     "the estimated loss in bytes. Most recent first when no sort is given, capped at 'take' rows (max " +
-                     "100000, default 100000). Each of from/to defaults independently to the last hour when omitted. " +
-                     "Not scoped to any Model or tenant. Optionally filter by eventTypeId, partyId, a " +
-                     "case-insensitive substring search, and samplePercentage for an unbiased random subset. The " +
-                     "response also carries the true Total row count and summary Statistics for the estimated loss.")]
+        [Description(
+            "Lists RESP orchestrator events: leadership, formation, failover started, completed, timed out or " +
+            "withheld, replicas attached or lagging, quorum degraded, lost and restored. A failover event " +
+            "carries the evidence, whether quorum was degraded, the candidate and last primary offsets and " +
+            "the estimated loss in bytes. Most recent first when no sort is given, capped at 'take' rows (max " +
+            "100000, default 100000). Each of from/to defaults independently to the last hour when omitted. " +
+            "Not scoped to any Model or tenant. Optionally filter by eventTypeId, partyId, a " +
+            "case-insensitive substring search, and samplePercentage for an unbiased random subset. The " +
+            "response also carries the true Total row count and summary Statistics for the estimated loss.")]
         [ServiceOperation("RespOrchestratorEventList", OperationKind.Read, Idempotent = true)]
         public async Task<PayloadResult<RespOrchestratorEventDto>> ListAsync(
             [Description(
@@ -136,7 +137,8 @@ namespace Jube.Service.RespOrchestratorEvent
             [Description(
                 "Column to sort by (e.g. 'occurredDate', 'instance'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
@@ -170,7 +172,8 @@ namespace Jube.Service.RespOrchestratorEvent
                     token).ConfigureAwait(false);
 
                 var statistics = await repository
-                    .GetStatisticsAsync(from, to, eventTypeId, partyId, search, clampedSamplePercentage, MaxListTake, token)
+                    .GetStatisticsAsync(from, to, eventTypeId, partyId, search, clampedSamplePercentage, MaxListTake,
+                        token)
                     .ConfigureAwait(false);
 
                 op.Rows(dtos.Count);

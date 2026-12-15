@@ -43,12 +43,14 @@ namespace Jube.Dto.Repository.ProcessHook
         [Key(1)]
         public string? Name { get; set; } = string.Empty;
 
-        [Description("Optional free-text description of what this case event is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this case event is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(16)]
         public string? Description { get; set; }
 
-        [Description("The platform event the case event listens to: 1 case created, 2 case status changed, 3 case closed, 4 case note added, 5 case form submitted, 6 case assigned, 7 case escalated, 8 case checklist SLA breached, 9 case research recorded, 10 case diary changed, 11 case payment hold decided, 12 case macro run, 13 case override requested, 14 case reopened, 15 case override decided, 16 process task overdue. Activation rule matched is set on the activation rule, not here. Fixed once saved.")]
+        [Description(
+            "The platform event the case event listens to: 1 case created, 2 case status changed, 3 case closed, 4 case note added, 5 case form submitted, 6 case assigned, 7 case escalated, 8 case checklist SLA breached, 9 case research recorded, 10 case diary changed, 11 case payment hold decided, 12 case macro run, 13 case override requested, 14 case reopened, 15 case override decided, 16 process task overdue. Activation rule matched is set on the activation rule, not here. Fixed once saved.")]
         [FormField(Group = "Trigger", Order = 10, Label = "Event", Widget = "select")]
         [Options(typeof(ProcessHookEventKind),
             ProcessHookEventKind.CaseCreated,
@@ -72,7 +74,8 @@ namespace Jube.Dto.Repository.ProcessHook
         [Key(2)]
         public int EventKind { get; set; }
 
-        [Description("The case workflow the case event belongs to. Set from the case workflow it is created under and fixed afterwards. Null on an older event that applies to every case workflow.")]
+        [Description(
+            "The case workflow the case event belongs to. Set from the case workflow it is created under and fixed afterwards. Null on an older event that applies to every case workflow.")]
         [Key(3)]
         public int? ScopeId { get; set; }
 
@@ -106,8 +109,10 @@ namespace Jube.Dto.Repository.ProcessHook
         [Key(7)]
         public Dictionary<string, string>? VariableMapping { get; set; } = [];
 
-        [Description("True lets the case event react to events caused by a process step. Leave false to prevent loops.")]
-        [FormField(Group = "Limits", Order = 10, Label = "React to events caused by a process step (can loop)", Widget = "switch")]
+        [Description(
+            "True lets the case event react to events caused by a process step. Leave false to prevent loops.")]
+        [FormField(Group = "Limits", Order = 10, Label = "React to events caused by a process step (can loop)",
+            Widget = "switch")]
         [NewDefault(false)]
         [Key(8)]
         public bool ReEntrant { get; set; }
@@ -137,23 +142,27 @@ namespace Jube.Dto.Repository.ProcessHook
         [Key(12)]
         public int MaxConcurrentInstances { get; set; } = 100;
 
-        [Description("True when the case event is managed by a process binding on a form, macro or status; change the binding, " +
-                     "not the case event. Read-only.")]
+        [Description(
+            "True when the case event is managed by a process binding on a form, macro or status; change the binding, " +
+            "not the case event. Read-only.")]
         [FormField(Group = "Identity", Order = 30, Label = "Managed by a binding", Widget = "switch", ReadOnly = true)]
         [NewDefault(false)]
         [ListColumn(Order = 60, Title = "Managed by a binding")]
         [Key(13)]
         public bool ManagedByBinding { get; set; }
 
-        [Description("What the case may not do while an instance this case event started for it is running: 0 nothing, 1 it may not be closed. One managed by a status binding may carry 2 (it may not leave the status).")]
+        [Description(
+            "What the case may not do while an instance this case event started for it is running: 0 nothing, 1 it may not be closed. One managed by a status binding may carry 2 (it may not leave the status).")]
         [FormField(Group = "Limits", Order = 5, Label = "While the process runs", Widget = "select")]
-        [Options(typeof(ProcessHookCompletionPolicy), ProcessHookCompletionPolicy.None, ProcessHookCompletionPolicy.NoClose)]
+        [Options(typeof(ProcessHookCompletionPolicy), ProcessHookCompletionPolicy.None,
+            ProcessHookCompletionPolicy.NoClose)]
         [VisibleWhen(nameof(Mode), 1)]
         [NewDefault(0)]
         [Key(14)]
         public int CompletionPolicy { get; set; }
 
-        [Description("The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
+        [Description(
+            "The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
         [Key(15)]
         public string? DefinitionName { get; set; }
 

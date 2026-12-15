@@ -22,13 +22,13 @@ namespace Jube.Data.Query.GetModelDriftRuleNamesQuery
     public class GetModelDriftRuleNamesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT r."Name"
-            FROM "EntityAnalysisModelActivationRule" r
-            WHERE r."EntityAnalysisModelId" = @model AND r."Active" = 1 AND (r."Deleted" IS NULL OR r."Deleted" = 0)
-              AND r."Name" IS NOT NULL
-            ORDER BY r."Name"
-            LIMIT 500
-            """;
+                                   SELECT r."Name"
+                                   FROM "EntityAnalysisModelActivationRule" r
+                                   WHERE r."EntityAnalysisModelId" = @model AND r."Active" = 1 AND (r."Deleted" IS NULL OR r."Deleted" = 0)
+                                     AND r."Name" IS NOT NULL
+                                   ORDER BY r."Name"
+                                   LIMIT 500
+                                   """;
 
         public Task<List<string>> ExecuteAsync(int entityAnalysisModelId, CancellationToken token = default)
         {

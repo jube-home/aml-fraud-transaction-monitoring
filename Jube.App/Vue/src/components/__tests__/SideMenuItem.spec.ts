@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { createMemoryHistory, createRouter, type Router } from 'vue-router'
-import { Cog } from 'lucide-vue-next'
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import type { MenuNode } from '../../layout/menuTree'
+import {createMemoryHistory, createRouter, type Router} from 'vue-router'
+import {Cog} from 'lucide-vue-next'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import type {MenuNode} from '../../layout/menuTree'
 import SideMenuItem from '../SideMenuItem.vue'
 
 let harness: Harness | undefined
@@ -23,17 +23,17 @@ let harness: Harness | undefined
 afterEach(() => harness?.unmount())
 
 function routerAt(name: string, menuRoute?: string): Router {
-  const empty = { render: () => null }
+  const empty = {render: () => null}
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', name: 'home', component: empty },
-      { path: '/cases', name: 'cases', component: empty, meta: menuRoute ? { menuRoute } : {} },
-      { path: '/rules', name: 'rules', component: empty },
+      {path: '/', name: 'home', component: empty},
+      {path: '/cases', name: 'cases', component: empty, meta: menuRoute ? {menuRoute} : {}},
+      {path: '/rules', name: 'rules', component: empty},
     ],
   })
 
-  void router.push({ name })
+  void router.push({name})
 
   return router
 }
@@ -43,12 +43,12 @@ async function mount(node: MenuNode, current = 'home', menuRoute?: string): Prom
 
   await router.isReady()
 
-  return mountWith(SideMenuItem, { node }, [], [router])
+  return mountWith(SideMenuItem, {node}, [], [router])
 }
 
 describe('SideMenuItem', () => {
   it('links a route node to its route with its label', async () => {
-    harness = await mount({ key: 'cases', label: 'Cases', routeName: 'cases' })
+    harness = await mount({key: 'cases', label: 'Cases', routeName: 'cases'})
 
     const link = harness.byTestId('menu-link-cases')!
 
@@ -58,20 +58,20 @@ describe('SideMenuItem', () => {
   })
 
   it('takes its text from a message key when it has one', async () => {
-    harness = await mount({ key: 'cases', labelKey: 'nav.askJooby', routeName: 'cases' })
+    harness = await mount({key: 'cases', labelKey: 'nav.askJooby', routeName: 'cases'})
 
     expect(harness.byTestId('menu-link-cases')?.textContent?.trim()).not.toBe('')
     expect(harness.byTestId('menu-link-cases')?.textContent).not.toContain('nav.askJooby')
   })
 
   it('links a node without a route to the legacy page', async () => {
-    harness = await mount({ key: 'old', label: 'Old page', legacyPath: '/Old/Page' })
+    harness = await mount({key: 'old', label: 'Old page', legacyPath: '/Old/Page'})
 
     expect(harness.byTestId('menu-link-old')?.getAttribute('href')).toBe('/Old/Page')
   })
 
   it('draws the icon hidden from assistive technology', async () => {
-    harness = await mount({ key: 'cases', label: 'Cases', routeName: 'cases', icon: Cog })
+    harness = await mount({key: 'cases', label: 'Cases', routeName: 'cases', icon: Cog})
 
     expect(
       harness.byTestId('menu-link-cases')?.querySelector('svg[aria-hidden="true"]'),
@@ -83,8 +83,8 @@ describe('SideMenuItem', () => {
       key: 'work',
       label: 'Work',
       children: [
-        { key: 'cases', label: 'Cases', routeName: 'cases' },
-        { key: 'rules', label: 'Rules', routeName: 'rules' },
+        {key: 'cases', label: 'Cases', routeName: 'cases'},
+        {key: 'rules', label: 'Rules', routeName: 'rules'},
       ],
     })
 
@@ -97,7 +97,7 @@ describe('SideMenuItem', () => {
     const node: MenuNode = {
       key: 'work',
       label: 'Work',
-      children: [{ key: 'cases', label: 'Cases', routeName: 'cases' }],
+      children: [{key: 'cases', label: 'Cases', routeName: 'cases'}],
     }
 
     harness = await mount(node, 'cases')
@@ -113,7 +113,7 @@ describe('SideMenuItem', () => {
       {
         key: 'work',
         label: 'Work',
-        children: [{ key: 'rules', label: 'Rules', routeName: 'rules' }],
+        children: [{key: 'rules', label: 'Rules', routeName: 'rules'}],
       },
       'cases',
       'rules',
@@ -123,7 +123,7 @@ describe('SideMenuItem', () => {
   })
 
   it('highlights the link of the current menu route', async () => {
-    harness = await mount({ key: 'cases', label: 'Cases', routeName: 'cases' }, 'cases', 'cases')
+    harness = await mount({key: 'cases', label: 'Cases', routeName: 'cases'}, 'cases', 'cases')
 
     expect(harness.byTestId('menu-link-cases')?.className).toContain('font-semibold')
   })

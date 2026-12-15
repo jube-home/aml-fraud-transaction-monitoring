@@ -51,7 +51,8 @@ namespace Jube.Test.ModelDrift
         {
             for (var i = 0; i < count; i++)
             {
-                var value = (shift + i / (double)count).ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+                var value = (shift + i / (double)count).ToString("R",
+                    System.Globalization.CultureInfo.InvariantCulture);
                 var json = $"{{\"{facet}\":{{\"{score}\":{value}}}}}";
 
                 await dbContext.ExecuteAsync(
@@ -101,7 +102,9 @@ namespace Jube.Test.ModelDrift
         {
             for (var i = 0; i < count; i++)
             {
-                var json = i < fired ? $"{{\"activation\":{{\"{score}\":{{\"visible\":true,\"forced\":false}}}}}}" : "{}";
+                var json = i < fired
+                    ? $"{{\"activation\":{{\"{score}\":{{\"visible\":true,\"forced\":false}}}}}}"
+                    : "{}";
 
                 await dbContext.ExecuteAsync(
                     "INSERT INTO \"Archive\" (\"Json\",\"EntityAnalysisModelInstanceEntryGuid\",\"EntryKeyValue\",\"EntityAnalysisModelId\",\"CreatedDate\",\"ReferenceDate\") VALUES (@j::jsonb,@g,@k,1,@d,@d)",

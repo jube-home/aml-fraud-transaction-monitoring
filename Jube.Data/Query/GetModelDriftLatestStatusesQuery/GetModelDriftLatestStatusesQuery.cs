@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,17 +22,19 @@ namespace Jube.Data.Query.GetModelDriftLatestStatusesQuery
     public class GetModelDriftLatestStatusesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT DISTINCT ON (o."EntityAnalysisModelId", o."SourceId", o."ScoreName")
-                   m."Guid" AS "EntityAnalysisModelGuid", o."ModelGuid", o."StatusId", o."FixedStatusId"
-            FROM "ModelDriftObservation" o
-            JOIN "EntityAnalysisModel" m ON m."Id" = o."EntityAnalysisModelId"
-            WHERE o."TenantRegistryId" = @tenant
-            ORDER BY o."EntityAnalysisModelId", o."SourceId", o."ScoreName", o."ObservedDate" DESC, o."Id" DESC
-            """;
+                                   SELECT DISTINCT ON (o."EntityAnalysisModelId", o."SourceId", o."ScoreName")
+                                          m."Guid" AS "EntityAnalysisModelGuid", o."ModelGuid", o."StatusId", o."FixedStatusId"
+                                   FROM "ModelDriftObservation" o
+                                   JOIN "EntityAnalysisModel" m ON m."Id" = o."EntityAnalysisModelId"
+                                   WHERE o."TenantRegistryId" = @tenant
+                                   ORDER BY o."EntityAnalysisModelId", o."SourceId", o."ScoreName", o."ObservedDate" DESC, o."Id" DESC
+                                   """;
 
-        public Task<List<GetModelDriftLatestStatusesQueryDto>> ExecuteAsync(int tenantRegistryId, CancellationToken token = default)
+        public Task<List<GetModelDriftLatestStatusesQueryDto>> ExecuteAsync(int tenantRegistryId,
+            CancellationToken token = default)
         {
-            return dbContext.QueryToListAsync<GetModelDriftLatestStatusesQueryDto>(Sql, token, new DataParameter("tenant", tenantRegistryId));
+            return dbContext.QueryToListAsync<GetModelDriftLatestStatusesQueryDto>(Sql, token,
+                new DataParameter("tenant", tenantRegistryId));
         }
     }
 }

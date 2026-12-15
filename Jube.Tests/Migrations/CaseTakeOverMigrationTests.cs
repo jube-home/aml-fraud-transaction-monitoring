@@ -58,7 +58,8 @@ namespace Jube.Test.Migrations
 
             var id = await db.InsertWithInt32IdentityAsync(new RoleRegistry
             {
-                Guid = Guid.NewGuid(), Name = name, Active = 1, Locked = 0, Deleted = deleted, TenantRegistryId = tenantId,
+                Guid = Guid.NewGuid(), Name = name, Active = 1, Locked = 0, Deleted = deleted,
+                TenantRegistryId = tenantId,
                 Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = DatabaseFixture.Prefix
             });
 

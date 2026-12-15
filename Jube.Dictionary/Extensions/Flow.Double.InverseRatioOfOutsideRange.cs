@@ -17,95 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the other value over this value is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the other value over this value is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchInverseRatioOfOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleInverseRatioOfOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleInverseRatioOfOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the other value over this value is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the other value over this value is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectInverseRatioOfOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleInverseRatioOfOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleInverseRatioOfOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the other value over this value is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the other value over this value is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakInverseRatioOfOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleInverseRatioOfOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleInverseRatioOfOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the other value over this value is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the other value over this value is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireInverseRatioOfOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleInverseRatioOfOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleInverseRatioOfOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the other value over this value is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the other value over this value is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureInverseRatioOfOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleInverseRatioOfOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleInverseRatioOfOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the other value over this value is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the other value over this value is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchInverseRatioOfOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().MatchInverseRatioOfOutsideRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the other value over this value is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the other value over this value is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectInverseRatioOfOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RejectInverseRatioOfOutsideRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the other value over this value is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the other value over this value is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakInverseRatioOfOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().BreakInverseRatioOfOutsideRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the other value over this value is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the other value over this value is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireInverseRatioOfOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RequireInverseRatioOfOutsideRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the other value over this value is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the other value over this value is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureInverseRatioOfOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().EnsureInverseRatioOfOutsideRange(other, lowerBound, upperBound);
             }

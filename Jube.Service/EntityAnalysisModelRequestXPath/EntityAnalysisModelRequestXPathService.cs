@@ -210,7 +210,8 @@ namespace Jube.Service.EntityAnalysisModelRequestXPath
                     "EntityAnalysisModelRequestXPath.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelRequestXPathMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false));
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 if (log.IsDebugEnabled)

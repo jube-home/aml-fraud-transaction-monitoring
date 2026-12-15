@@ -126,7 +126,7 @@ namespace Jube.Service.Query.Graph
             if (!await firstBuild.WaitAsync(atMost, token).ConfigureAwait(false) && log.IsWarnEnabled)
             {
                 log.Warn("GraphJobs: no build cycle has completed since the start, so the hubs are worked out " +
-                            "on the graph as it stands.");
+                         "on the graph as it stands.");
             }
         }
 
@@ -134,7 +134,8 @@ namespace Jube.Service.Query.Graph
         {
             var job = new GraphArchiveKeyIndexJob(dynamicEnvironment.AppSettings("ConnectionString"),
                 dynamicEnvironment.AppSettings("MigrationConnectionString"), log,
-                (int)DynamicEnvironmentNumber.NonNegative(dynamicEnvironment, log, "GraphArchiveKeyIndexCommandTimeoutSeconds",
+                (int)DynamicEnvironmentNumber.NonNegative(dynamicEnvironment, log,
+                    "GraphArchiveKeyIndexCommandTimeoutSeconds",
                     GraphArchiveKeyIndexJob.DefaultCommandTimeoutSeconds));
             var result = await job.RunOnceAsync(token).ConfigureAwait(false);
 
@@ -173,8 +174,9 @@ namespace Jube.Service.Query.Graph
 
             if (log.IsInfoEnabled && (result.HardCandidates > 0 || result.FuzzyCandidates > 0))
             {
-                log.Info($"GraphJobs: entity resolution hard {result.HardCandidates}, fuzzy {result.FuzzyCandidates}, " +
-                         $"auto-confirmed {result.AutoConfirmed}, resolved nodes {result.ResolvedNodes}.");
+                log.Info(
+                    $"GraphJobs: entity resolution hard {result.HardCandidates}, fuzzy {result.FuzzyCandidates}, " +
+                    $"auto-confirmed {result.AutoConfirmed}, resolved nodes {result.ResolvedNodes}.");
             }
         }
 

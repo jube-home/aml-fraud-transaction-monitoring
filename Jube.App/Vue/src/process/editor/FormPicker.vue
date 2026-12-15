@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { formGuidPattern } from './outcomes'
-import type { ProcessCaseForm } from '../processApi'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {formGuidPattern} from './outcomes'
+import type {ProcessCaseForm} from '../processApi'
 
 const props = defineProps<{ forms: ProcessCaseForm[]; guid: string; testid: string }>()
 const emit = defineEmits<{ change: [guid: string] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const current = computed(() => props.guid.trim())
 

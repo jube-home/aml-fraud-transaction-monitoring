@@ -45,7 +45,8 @@ namespace Jube.Service.Query.FirstResponder
                 failed = true;
                 timedOut = limit.IsCancellationRequested;
 
-                log.Error($"FirstResponderSourceEvaluator: the {source.Name} checks of {context} could not be read.", ex);
+                log.Error($"FirstResponderSourceEvaluator: the {source.Name} checks of {context} could not be read.",
+                    ex);
 
                 observations =
                 [
@@ -65,7 +66,8 @@ namespace Jube.Service.Query.FirstResponder
                 var threshold = thresholds.For(check);
 
                 evaluations.Add(new FirstResponderEvaluation(check, observation, threshold,
-                    threshold.Active && FirstResponderEvaluator.Matches(check.Comparison, observation.Value, threshold.Value)));
+                    threshold.Active &&
+                    FirstResponderEvaluator.Matches(check.Comparison, observation.Value, threshold.Value)));
             }
 
             return new FirstResponderSourceOutcome(source.Name, failed, timedOut, evaluations);

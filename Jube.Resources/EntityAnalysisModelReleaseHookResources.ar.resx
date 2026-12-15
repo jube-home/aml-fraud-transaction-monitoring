@@ -111,19 +111,19 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
   </data>
-  <data name="NotificationTypeIdInvalid" xml:space="preserve">
+    <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>يجب أن تكون قناة الإشعار البريد الإلكتروني أو الرسائل القصيرة.</value>
   </data>
-  <data name="NotificationDestinationInvalid" xml:space="preserve">
+    <data name="NotificationDestinationInvalid" xml:space="preserve">
     <value>أدخل عناوين بريد إلكتروني أو رقم هاتف واحدا، أو رمز حمولة كاملا مثل [@Payload.Email@].</value>
   </data>
-  <data name="NotificationBodyRequired" xml:space="preserve">
+    <data name="NotificationBodyRequired" xml:space="preserve">
     <value>أدخل رسالة للإفراج أو رسالة للرفض أو كلتيهما.</value>
   </data>
-  <data name="NotificationBodyTooLong" xml:space="preserve">
+    <data name="NotificationBodyTooLong" xml:space="preserve">
     <value>يجب ألا يتجاوز نص الرسالة 8000 حرف.</value>
   </data>
-  <data name="NotificationSubjectTooLong" xml:space="preserve">
+    <data name="NotificationSubjectTooLong" xml:space="preserve">
     <value>يجب ألا يتجاوز الموضوع 256 حرفا.</value>
   </data>
 </root>

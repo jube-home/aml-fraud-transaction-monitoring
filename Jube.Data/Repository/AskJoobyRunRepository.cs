@@ -50,7 +50,8 @@ namespace Jube.Data.Repository
             return ids;
         }
 
-        public Task<bool> ExistsFailedByAskJoobyConversationIdAsync(int askJoobyConversationId, CancellationToken token = default)
+        public Task<bool> ExistsFailedByAskJoobyConversationIdAsync(int askJoobyConversationId,
+            CancellationToken token = default)
         {
             return dbContext.AskJoobyRun
                 .AnyAsync(w => w.AskJoobyConversationId == askJoobyConversationId
@@ -80,7 +81,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.AskJoobyRun
                 .Where(w => w.Id == id && w.ParentAskJoobyRunId == null
-                            && (tenantRegistryId == null || w.TenantRegistryId == tenantRegistryId))
+                                       && (tenantRegistryId == null || w.TenantRegistryId == tenantRegistryId))
                 .FirstOrDefaultAsync(token);
         }
 
@@ -89,7 +90,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.AskJoobyRun
                 .Where(w => w.AskJoobyConversationId == conversationId && w.ParentAskJoobyRunId == null
-                            && w.TenantRegistryId == tenantRegistryId)
+                                                                       && w.TenantRegistryId == tenantRegistryId)
                 .OrderByDescending(o => o.Id)
                 .FirstOrDefaultAsync(token);
         }
@@ -104,8 +105,8 @@ namespace Jube.Data.Repository
 
             await dbContext.AskJoobyRun
                 .Where(w => w.Id == id && w.ParentAskJoobyRunId == null
-                            && (w.StatusId == (byte)AskJoobyRunStatus.Running || w.StatusId == null
-                                || w.StatusId == (byte)AskJoobyRunStatus.Failed))
+                                       && (w.StatusId == (byte)AskJoobyRunStatus.Running || w.StatusId == null
+                                           || w.StatusId == (byte)AskJoobyRunStatus.Failed))
                 .Set(s => s.StatusId, (byte)status)
                 .Set(s => s.Result, result)
                 .Set(s => s.DurationMs, elapsed)
@@ -211,7 +212,8 @@ namespace Jube.Data.Repository
             {
                 var rows = await dbContext.AskJoobyRun
                     .Where(w => w.Id == root && (w.StatusId == (byte)AskJoobyRunStatus.Running || w.StatusId == null)
-                                && w.StopReasonId == null && (w.LastActivityDate ?? w.CreatedDate) < staleBefore)
+                                             && w.StopReasonId == null &&
+                                             (w.LastActivityDate ?? w.CreatedDate) < staleBefore)
                     .Set(s => s.StatusId, (byte)AskJoobyRunStatus.Failed)
                     .Set(s => s.StopReasonId, abandonedStopReasonId)
                     .UpdateAsync(token).ConfigureAwait(false);

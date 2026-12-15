@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Globalization;
 using Jube.ResilientHttp;
@@ -44,7 +45,9 @@ namespace Jube.Svirfd
             {
                 Enabled = Flag(appSettings("EnableSvirfd"), true),
                 ApiKey = appSettings("SvirfdApiKey") ?? string.Empty,
-                Mode = Enum.TryParse<SvirfdMode>(appSettings("SvirfdMode"), true, out var mode) ? mode : SvirfdMode.Auto,
+                Mode = Enum.TryParse<SvirfdMode>(appSettings("SvirfdMode"), true, out var mode)
+                    ? mode
+                    : SvirfdMode.Auto,
                 BaseUrl = Text(appSettings("SvirfdBaseUrl"), "https://svirfd.com"),
                 Directory = appSettings("SvirfdDirectory") ?? string.Empty,
                 PollInterval = Milliseconds(appSettings("SvirfdPollInterval"), TimeSpan.FromHours(1)),

@@ -27,33 +27,41 @@ namespace Jube.Dto.ContainerLogEntry
     [GridSearch(Label = "Container or message contains")]
     [MessagePackObject]
     public sealed record ContainerLogEntryDto(
-        [property: Key(0)] [property: Description("Server-assigned identifier of the row, most recent first when listed.")]
+        [property: Key(0)]
+        [property: Description("Server-assigned identifier of the row, most recent first when listed.")]
         [property: ListColumn(Hidden = true)]
         int Id,
-        [property: Key(1)] [property:
+        [property: Key(1)]
+        [property:
             Description(
                 "UTC timestamp the container itself logged this line at, parsed from Docker's own RFC3339Nano prefix on the line.")]
         [property: ListColumn(Order = 10)]
         [property: GridTimeRange]
         DateTime OccurredDate,
-        [property: Key(2)] [property:
+        [property: Key(2)]
+        [property:
             Description("Which container this line came from (Docker's own container name, leading '/' stripped).")]
         [property: ListColumn(Order = 20, Title = "Container")]
         string ContainerName,
-        [property: Key(3)] [property:
+        [property: Key(3)]
+        [property:
             Description("Which stream this line came from -- see StreamTypeName for the human-readable form.")]
         [property: ListColumn(Hidden = true)]
         int StreamTypeId,
-        [property: Key(4)] [property: Description("\"Stdout\" or \"Stderr\", as reported by Docker's own multiplexed log stream.")]
+        [property: Key(4)]
+        [property: Description("\"Stdout\" or \"Stderr\", as reported by Docker's own multiplexed log stream.")]
         [property: ListColumn(Order = 30, Title = "Stream")]
         string StreamTypeName,
-        [property: Key(5)] [property: Description("The log line content.")]
+        [property: Key(5)]
+        [property: Description("The log line content.")]
         [property: ListColumn(Order = 40)]
         string Message,
-        [property: Key(6)] [property: Description("UTC timestamp this row was flushed to the database.")]
+        [property: Key(6)]
+        [property: Description("UTC timestamp this row was flushed to the database.")]
         [property: ListColumn(Order = 60, Title = "Flushed Date")]
         DateTime CreatedDate,
-        [property: Key(7)] [property:
+        [property: Key(7)]
+        [property:
             Description(
                 "Hostname of the Jube.Monitoring sidecar instance that captured this row (i.e. which Docker host, not which container).")]
         [property: ListColumn(Order = 50, Title = "Host Instance")]

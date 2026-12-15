@@ -38,7 +38,8 @@ namespace Jube.Data.Repository
                 .Set(s => s.DispositionDate, DateTime.UtcNow).UpdateAsync(token);
         }
 
-        public Task<List<CaseAgentReplayResult>> GetByReplayGuidOrderByCaseIdAsync(Guid replayGuid, CancellationToken token = default)
+        public Task<List<CaseAgentReplayResult>> GetByReplayGuidOrderByCaseIdAsync(Guid replayGuid,
+            CancellationToken token = default)
         {
             return dbContext.CaseAgentReplayResult.Where(w => w.ReplayGuid == replayGuid).OrderBy(o => o.CaseId)
                 .ToListAsync(token);

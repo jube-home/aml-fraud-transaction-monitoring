@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,25 +27,25 @@ namespace Jube.Data.Query.GetCaseEligibleAnalystsQuery
             CancellationToken token = default)
         {
             return (from u in dbContext.UserRegistry
-                    join t in dbContext.UserInTenant on u.Name equals t.User
-                    join rr in dbContext.RoleRegistry on u.RoleRegistryGuid equals rr.Guid
-                    where t.TenantRegistryId == tenantRegistryId
-                          && u.Active == 1 && rr.Active == 1
-                          && (u.PasswordLocked == 0 || u.PasswordLocked == null)
-                          && (u.Deleted == 0 || u.Deleted == null)
-                          && (rr.Deleted == 0 || rr.Deleted == null)
-                          && dbContext.RoleRegistryPermission.Any(p => p.RoleRegistryId == rr.Id
-                                                                       && p.PermissionSpecificationId == 1
-                                                                       && p.Active == 1
-                                                                       && (p.Deleted == 0 || p.Deleted == null))
-                          && dbContext.CaseWorkflowRole.Any(r => r.CaseWorkflowGuid == caseWorkflowGuid
-                                                                 && r.RoleRegistryGuid == u.RoleRegistryGuid
-                                                                 && (r.Deleted == 0 || r.Deleted == null))
-                          && (statusGuid == null
-                              || dbContext.CaseWorkflowStatusRole.Any(r => r.CaseWorkflowStatusGuid == statusGuid
-                                                                           && r.RoleRegistryGuid == u.RoleRegistryGuid
-                                                                           && (r.Deleted == 0 || r.Deleted == null)))
-                    select u.Name).Distinct().ToListAsync(token);
+                join t in dbContext.UserInTenant on u.Name equals t.User
+                join rr in dbContext.RoleRegistry on u.RoleRegistryGuid equals rr.Guid
+                where t.TenantRegistryId == tenantRegistryId
+                      && u.Active == 1 && rr.Active == 1
+                      && (u.PasswordLocked == 0 || u.PasswordLocked == null)
+                      && (u.Deleted == 0 || u.Deleted == null)
+                      && (rr.Deleted == 0 || rr.Deleted == null)
+                      && dbContext.RoleRegistryPermission.Any(p => p.RoleRegistryId == rr.Id
+                                                                   && p.PermissionSpecificationId == 1
+                                                                   && p.Active == 1
+                                                                   && (p.Deleted == 0 || p.Deleted == null))
+                      && dbContext.CaseWorkflowRole.Any(r => r.CaseWorkflowGuid == caseWorkflowGuid
+                                                             && r.RoleRegistryGuid == u.RoleRegistryGuid
+                                                             && (r.Deleted == 0 || r.Deleted == null))
+                      && (statusGuid == null
+                          || dbContext.CaseWorkflowStatusRole.Any(r => r.CaseWorkflowStatusGuid == statusGuid
+                                                                       && r.RoleRegistryGuid == u.RoleRegistryGuid
+                                                                       && (r.Deleted == 0 || r.Deleted == null)))
+                select u.Name).Distinct().ToListAsync(token);
         }
     }
 }

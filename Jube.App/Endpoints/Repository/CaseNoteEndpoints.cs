@@ -340,7 +340,8 @@ namespace Jube.App.Endpoints.Repository
                 var service = await CaseNoteService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
                     serviceChangeBus, dynamicEnvironment, jsonSerializationHelper, token);
 
-                var available = agent.Available && CaseNarrativeRefreshJobs.NarrativeUser(dynamicEnvironment) is not null;
+                var available = agent.Available &&
+                                CaseNarrativeRefreshJobs.NarrativeUser(dynamicEnvironment) is not null;
 
                 var refused = await service.AuthoriseNarrativeRefreshAsync(model.CaseId, available, token);
 

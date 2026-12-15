@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -84,7 +83,8 @@ namespace Jube.Test.Audit.Platform.Security
             var role = await AuditRoles.InsertAsync(fixture, [1, 44]);
 
             await using var db = fixture.GetDbContext();
-            await db.UserRegistry.Where(w => w.Name == role.UserName).Set(s => s.PasswordLocked, (byte?)1).UpdateAsync();
+            await db.UserRegistry.Where(w => w.Name == role.UserName).Set(s => s.PasswordLocked, (byte?)1)
+                .UpdateAsync();
 
             (await new DataPermissionValidation().GetPermissionsAsync(db, role.UserName, TestLog.NoOp)).Permissions
                 .Should().BeEmpty();

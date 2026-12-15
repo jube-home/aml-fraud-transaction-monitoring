@@ -21,10 +21,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The audit of every email, SMS and HTTP call a case workflow Form, Macro, Action or Status fired for a case: what was rendered and sent, to whom, what came back, and the SQL rows it was drawn from. Written whether the call was sent, failed or was refused before it left. Joins Case by CaseId and by CaseKey and CaseKeyValue.")]
+    [TableComment(
+        "The audit of every email, SMS and HTTP call a case workflow Form, Macro, Action or Status fired for a case: what was rendered and sent, to whom, what came back, and the SQL rows it was drawn from. Written whether the call was sent, failed or was refused before it left. Joins Case by CaseId and by CaseKey and CaseKeyValue.")]
     [PrimaryKeyConstraint("PK_CaseWorkflowDispatch")]
     [TableIndex("IX_CaseWorkflowDispatch_CaseId", ["CaseId"])]
-    [TableIndex("IX_CaseWorkflowDispatch_CaseKey_CaseKeyValue_CreatedDate", ["CaseKey", "CaseKeyValue", "CreatedDate DESC"])]
+    [TableIndex("IX_CaseWorkflowDispatch_CaseKey_CaseKeyValue_CreatedDate",
+        ["CaseKey", "CaseKeyValue", "CreatedDate DESC"])]
     [TableIndex("IX_CaseWorkflowDispatch_Key_Value_Id", ["CaseKey", "CaseKeyValue", "Id DESC"])]
     public class CaseWorkflowDispatch
     {
@@ -67,7 +69,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("What fired the call: 1 Form, a form entry was completed; 2 Macro, a macro was run; 3 Action, a note was added with the action; 4 Status, the case moved to the status; 5 Release hook, a held payment was released or refused.")]
+        [ColumnComment(
+            "What fired the call: 1 Form, a form entry was completed; 2 Macro, a macro was run; 3 Action, a note was added with the action; 4 Status, the case moved to the status; 5 Release hook, a held payment was released or refused.")]
         [Key(5)]
         public byte? SourceKindId { get; set; }
 
@@ -95,7 +98,8 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("How it was drawn: 1 Payload, the earlier substitution from the case's stored payload; 2 SQL, rendered from the rows of the record's SQL.")]
+        [ColumnComment(
+            "How it was drawn: 1 Payload, the earlier substitution from the case's stored payload; 2 SQL, rendered from the rows of the record's SQL.")]
         [Key(9)]
         public byte? ModeId { get; set; }
 
@@ -123,7 +127,8 @@ namespace Jube.Data.Poco
         [Column(Order = 14)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("What happened: 1 Sent, the provider accepted it; 2 Failed, it was sent but failed, see Detail; 3 Refused, it was not sent because the rendered destination or endpoint was not allowed or the SQL failed, see Detail.")]
+        [ColumnComment(
+            "What happened: 1 Sent, the provider accepted it; 2 Failed, it was sent but failed, see Detail; 3 Refused, it was not sent because the rendered destination or endpoint was not allowed or the SQL failed, see Detail.")]
         [Key(13)]
         public byte? OutcomeId { get; set; }
 
@@ -151,7 +156,8 @@ namespace Jube.Data.Poco
         [Column(Order = 18)]
         [ColumnType("jsonb")]
         [Nullable]
-        [ColumnComment("The rows the SQL returned at the moment of the call, as a JSON array of objects keyed by column name; null when it was drawn from the stored payload.")]
+        [ColumnComment(
+            "The rows the SQL returned at the moment of the call, as a JSON array of objects keyed by column name; null when it was drawn from the stored payload.")]
         [DataType(DataType.BinaryJson)]
         [Key(17)]
         public string Rows { get; set; }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -47,7 +46,8 @@ namespace Jube.Test.Engine.Helpers.RespMessageQueueSerialization
             dictionary.Add("Whole", 3d);
             dictionary.Add("Boolean", true);
             dictionary.Add("Date", new DateTime(2026, 1, 2, 3, 4, 5, 678, DateTimeKind.Utc).AddTicks(9));
-            dictionary.AddUnchecked("Identifier", new InternalValue(Guid.Parse("0f8fad5b-d9cb-469f-a165-70867728950e")));
+            dictionary.AddUnchecked("Identifier",
+                new InternalValue(Guid.Parse("0f8fad5b-d9cb-469f-a165-70867728950e")));
             dictionary.Add("Absent", null);
             payload.Payload = dictionary;
 
@@ -177,7 +177,8 @@ namespace Jube.Test.Engine.Helpers.RespMessageQueueSerialization
                 }
 
                 if (definition == typeof(List<>) || definition == typeof(ICollection<>)
-                    || definition == typeof(IReadOnlyList<>) || definition == typeof(IReadOnlyCollection<>))
+                                                 || definition == typeof(IReadOnlyList<>) ||
+                                                 definition == typeof(IReadOnlyCollection<>))
                 {
                     var list = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(arguments[0]))!;
                     list.Add(Value(arguments[0], depth + 1));

@@ -96,7 +96,8 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRule
                 await dbContext.GetTable<EntityAnalysisModelResponseElevationRangeVersion>()
                     .Where(w => w.EntityAnalysisModelResponseElevationRangeId == rangeId).DeleteAsync();
 
-                await dbContext.GetTable<Data.Poco.EntityAnalysisModelResponseElevationRange>().Where(w => w.Id == rangeId)
+                await dbContext.GetTable<Data.Poco.EntityAnalysisModelResponseElevationRange>()
+                    .Where(w => w.Id == rangeId)
                     .DeleteAsync();
             }
 
@@ -258,7 +259,10 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRule
             return;
 
             ShadowVariantRequestDto Request(string text = "Return {{t}}", string value = "5", int id = 0) =>
-                new() { BaseRuleId = id == 0 ? baseRule.Id : id, Placeholder = "{{t}}", Value = value, RuleText = text };
+                new()
+                {
+                    BaseRuleId = id == 0 ? baseRule.Id : id, Placeholder = "{{t}}", Value = value, RuleText = text
+                };
         }
 
         [Fact]
@@ -1109,8 +1113,10 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRule
 
             resubmitted.Version.Should().Be(3);
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelActivationRule>()
-                .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(1,
-                "resubmitting a rejected delete must re-open approval without un-deleting it");
+                    .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault()
+                .Should()
+                .Be(1,
+                    "resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -1198,7 +1204,8 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRule
 
             retracted.Version.Should().Be(3);
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelActivationRule>()
-                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(0,
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                0,
                 "retracting a rejected delete undeletes the record");
         }
 
@@ -1622,7 +1629,8 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRule
             var saved = await service.InsertAsync(NewDto(modelId, UniqueName("ResubmitRejected")));
             createdIds.Add(saved.Id);
 
-            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelActivationRule, saved.Id, 1, tenantRegistryId);
+            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelActivationRule,
+                saved.Id, 1, tenantRegistryId);
 
             var resubmitted = await service.ResubmitAsync(saved.Id);
 
@@ -1648,14 +1656,16 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRule
             var saved = await service.InsertAsync(insertDto);
             createdIds.Add(saved.Id);
 
-            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelActivationRule, saved.Id, 1, tenantRegistryId);
+            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelActivationRule,
+                saved.Id, 1, tenantRegistryId);
 
             var updateDto = NewDto(modelId, saved.Name!);
             updateDto.Id = saved.Id;
             updateDto.Priority = 9;
             await service.UpdateAsync(updateDto);
 
-            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelActivationRule, saved.Id, 2, tenantRegistryId);
+            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelActivationRule,
+                saved.Id, 2, tenantRegistryId);
 
             var retracted = await service.RetractAsync(saved.Id);
 

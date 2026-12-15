@@ -28,8 +28,10 @@ namespace Jube.Service.Repository.ProcessTool
         {
             return new ProcessToolDto(entry.Name, entry.Group, entry.Title, entry.Description,
                 (int)(entry.IsWrite ? ProcessToolAccess.Write : ProcessToolAccess.Read), entry.RequiredPermissions,
-                [.. entry.Parameters.Select(p => new ProcessToolParameterDto(p.Name, p.Description, p.JsonType,
-                    p.Required, p.Values, p.Multiline, p.Placeholder))],
+                [
+                    .. entry.Parameters.Select(p => new ProcessToolParameterDto(p.Name, p.Description, p.JsonType,
+                        p.Required, p.Values, p.Multiline, p.Placeholder))
+                ],
                 entry.Output);
         }
     }

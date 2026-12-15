@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The history of a user switching between tenants, which is the audit trail behind UserInTenant holding only the current one.")]
+    [TableComment(
+        "The history of a user switching between tenants, which is the audit trail behind UserInTenant holding only the current one.")]
     [PrimaryKeyConstraint("PK_UserInTenantSwitchLog")]
-    [ForeignKeyConstraint("FK_UserInTenantSwitchLog_UserInTenantId_UserInTenant_Id", ["UserInTenantId"], "UserInTenant", ["Id"])]
+    [ForeignKeyConstraint("FK_UserInTenantSwitchLog_UserInTenantId_UserInTenant_Id", ["UserInTenantId"], "UserInTenant",
+        ["Id"])]
     [TableIndex("IX_UserInTenantSwitchLog_SwitchedDate", ["SwitchedDate"])]
     public class UserInTenantSwitchLog
     {

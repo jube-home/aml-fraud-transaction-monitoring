@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import { useDiscardAsk } from '../../composables/useDiscardAsk'
-import { computed, ref, useId, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { keepPreviousData, useQuery } from '@tanstack/vue-query'
-import { GitBranch } from 'lucide-vue-next'
+import {useDiscardAsk} from '../../composables/useDiscardAsk'
+import {computed, ref, useId, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {keepPreviousData, useQuery} from '@tanstack/vue-query'
+import {GitBranch} from 'lucide-vue-next'
 import PanelCard from '../../components/PanelCard.vue'
-import { useDebounced } from '../../composables/useDebounced'
+import {useDebounced} from '../../composables/useDebounced'
 import TemplateForm from '../../datasource/TemplateForm.vue'
-import { merge, type FieldValues } from '../../datasource/templateForm'
-import { definitionLabel } from '../../process/definitionName'
-import type { OfferedProcess } from '../../process/offerApi'
-import { caseSubtitle } from './caseSubtitle'
+import {merge, type FieldValues} from '../../datasource/templateForm'
+import {definitionLabel} from '../../process/definitionName'
+import type {OfferedProcess} from '../../process/offerApi'
+import {caseSubtitle} from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
-import { operationsApi } from './operationsApi'
-import { refusalText } from './refusalText'
-import { useProcessStart } from './useProcessStart'
+import {operationsApi} from './operationsApi'
+import {refusalText} from './refusalText'
+import {useProcessStart} from './useProcessStart'
 
 const props = defineProps<{
   open: boolean
@@ -40,7 +40,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: []; choose: [key: string] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const formElementId = useId()
 const choiceId = useId()
 const values = ref<FieldValues>({})
@@ -58,7 +58,7 @@ const subtitle = computed(() =>
   caseSubtitle(props.caseId, props.caseKey ?? null, props.caseKeyValue ?? null),
 )
 
-const { start, renew } = useProcessStart({
+const {start, renew} = useProcessStart({
   caseId: () => props.caseId,
   onStarted: () => emit('close'),
   onStarting: () => {
@@ -102,7 +102,7 @@ const rendered = useQuery({
         settled.value,
       ] as const,
   ),
-  queryFn: ({ signal }) =>
+  queryFn: ({signal}) =>
     operationsApi.renderForm(
       props.caseId,
       formId.value as number,
@@ -123,12 +123,12 @@ function submit(): void {
       formId.value === null
         ? null
         : {
-            caseWorkflowFormId: formId.value,
-            caseId: props.caseId,
-            caseKey: props.caseKey ?? '',
-            caseKeyValue: props.caseKeyValue ?? '',
-            payload: values.value as Record<string, string>,
-          },
+          caseWorkflowFormId: formId.value,
+          caseId: props.caseId,
+          caseKey: props.caseKey ?? '',
+          caseKeyValue: props.caseKeyValue ?? '',
+          payload: values.value as Record<string, string>,
+        },
   })
 }
 

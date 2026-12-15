@@ -30,7 +30,8 @@ namespace Jube.Validations.OpenTelemetryLogCounter
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
                 .WithMessage(_ =>
-                    string.Format(localiser[OpenTelemetryLogCounterResources.DescriptionMaxLength], MaxDescriptionLength))
+                    string.Format(localiser[OpenTelemetryLogCounterResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.Name)

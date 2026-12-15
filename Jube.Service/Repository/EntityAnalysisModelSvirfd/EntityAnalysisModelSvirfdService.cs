@@ -73,7 +73,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
 
         public static IReadOnlyList<int> WritePermissions => writePermissions;
 
-        public static Task<EntityAnalysisModelSvirfdService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        public static Task<EntityAnalysisModelSvirfdService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
         {
@@ -81,7 +82,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<EntityAnalysisModelSvirfdService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        internal static async Task<EntityAnalysisModelSvirfdService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
@@ -113,7 +115,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new EntityAnalysisModelSvirfdService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+            return new EntityAnalysisModelSvirfdService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation,
                 log, auditLog, serviceChangeBus, strings);
         }
 
@@ -121,13 +124,15 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
                      "and tool use.")]
         public async Task<List<EntityAnalysisModelSvirfdDto>> GetAsync(CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "List", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "List", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
             {
                 EnsurePermitted("EntityAnalysisModelSvirfd.List", listPermissions);
-                var dtos = EntityAnalysisModelSvirfdMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false));
+                var dtos = EntityAnalysisModelSvirfdMapper.ToDto(await repository.GetOrderByIdAsync(token)
+                    .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 return dtos;
@@ -150,8 +155,9 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
             }
         }
 
-        [Description("Lists Svirfd entities visible to the caller's tenant, Id-ascending, capped at 'take' rows. Call again " +
-                     "with 'afterId' set to the last Id returned to page further.")]
+        [Description(
+            "Lists Svirfd entities visible to the caller's tenant, Id-ascending, capped at 'take' rows. Call again " +
+            "with 'afterId' set to the last Id returned to page further.")]
         [ServiceOperation("EntityAnalysisModelSvirfdList", OperationKind.Read, Idempotent = true)]
         public async Task<PagedResult<EntityAnalysisModelSvirfdDto>> ListAsync(
             [Description("Maximum rows to return, clamped to 200.")]
@@ -160,14 +166,16 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
             int? afterId = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "List", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "List", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
             {
                 EnsurePermitted("EntityAnalysisModelSvirfd.List", listPermissions);
                 var clampedTake = Math.Clamp(take, 1, 200);
-                var page = EntityAnalysisModelSvirfdMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false))
+                var page = EntityAnalysisModelSvirfdMapper
+                    .ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false))
                     .OrderBy(d => d.Id)
                     .Where(d => afterId == null || d.Id > afterId)
                     .Take(clampedTake)
@@ -194,12 +202,14 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
             }
         }
 
-        [Description("Lists the fields a query builder JSON filter over Svirfd entities may use, with each field's type, the " +
-                     "operators allowed for it and what it means. Use them as rule ids in EntityAnalysisModelSvirfdFilter and EntityAnalysisModelSvirfdCount.")]
+        [Description(
+            "Lists the fields a query builder JSON filter over Svirfd entities may use, with each field's type, the " +
+            "operators allowed for it and what it means. Use them as rule ids in EntityAnalysisModelSvirfdFilter and EntityAnalysisModelSvirfdCount.")]
         [ServiceOperation("EntityAnalysisModelSvirfdFilterFields", OperationKind.Read, Idempotent = true)]
         public async Task<List<FilterFieldDto>> FilterFieldsAsync(CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "FilterFields", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "FilterFields", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -229,13 +239,15 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
             }
         }
 
-        [Description("Returns the Svirfd entities in the caller's tenant matching query builder JSON (the same format as the rule " +
-                     "builder, over the fields from EntityAnalysisModelSvirfdFilterFields), ordered by id and capped at 'take' rows " +
-                     "(max 200). If 'more' is true, call again with 'afterId' set to the last returned Id. Invalid " +
-                     "JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
+        [Description(
+            "Returns the Svirfd entities in the caller's tenant matching query builder JSON (the same format as the rule " +
+            "builder, over the fields from EntityAnalysisModelSvirfdFilterFields), ordered by id and capped at 'take' rows " +
+            "(max 200). If 'more' is true, call again with 'afterId' set to the last returned Id. Invalid " +
+            "JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
         [ServiceOperation("EntityAnalysisModelSvirfdFilter", OperationKind.Read, Idempotent = true)]
         public async Task<FilterResultDto<EntityAnalysisModelSvirfdDto>> FilterAsync(
-            [Description("Query builder JSON selecting the Svirfd entities, using the fields from EntityAnalysisModelSvirfdFilterFields; empty selects all.")]
+            [Description(
+                "Query builder JSON selecting the Svirfd entities, using the fields from EntityAnalysisModelSvirfdFilterFields; empty selects all.")]
             string? builderJson = null,
             [Description("Maximum number of rows to return; clamped to 200.")]
             int take = 50,
@@ -243,13 +255,15 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
             int? afterId = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "Filter", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "Filter", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
             {
                 EnsurePermitted("EntityAnalysisModelSvirfd.Filter", listPermissions);
-                var rows = EntityAnalysisModelSvirfdMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false));
+                var rows = EntityAnalysisModelSvirfdMapper.ToDto(await repository.GetOrderByIdAsync(token)
+                    .ConfigureAwait(false));
                 var result = DtoFilter.Filter(rows, builderJson, take, afterId, d => d.Id);
                 op.Rows(result.Items.Count);
 
@@ -273,24 +287,29 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
             }
         }
 
-        [Description("Counts the Svirfd entities in the caller's tenant matching query builder JSON (over the fields from " +
-                     "EntityAnalysisModelSvirfdFilterFields; empty counts all), optionally broken down by the values of one field. " +
-                     "Invalid JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
+        [Description(
+            "Counts the Svirfd entities in the caller's tenant matching query builder JSON (over the fields from " +
+            "EntityAnalysisModelSvirfdFilterFields; empty counts all), optionally broken down by the values of one field. " +
+            "Invalid JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
         [ServiceOperation("EntityAnalysisModelSvirfdCount", OperationKind.Read, Idempotent = true)]
         public async Task<FilterCountResultDto> CountAsync(
-            [Description("Query builder JSON selecting the Svirfd entities, using the fields from EntityAnalysisModelSvirfdFilterFields; empty selects all.")]
+            [Description(
+                "Query builder JSON selecting the Svirfd entities, using the fields from EntityAnalysisModelSvirfdFilterFields; empty selects all.")]
             string? builderJson = null,
-            [Description("A field from EntityAnalysisModelSvirfdFilterFields to count the matching rows by, e.g. Active; empty for a single total.")]
+            [Description(
+                "A field from EntityAnalysisModelSvirfdFilterFields to count the matching rows by, e.g. Active; empty for a single total.")]
             string? groupBy = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "Count", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "Count", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
             {
                 EnsurePermitted("EntityAnalysisModelSvirfd.Count", listPermissions);
-                var rows = EntityAnalysisModelSvirfdMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false));
+                var rows = EntityAnalysisModelSvirfdMapper.ToDto(await repository.GetOrderByIdAsync(token)
+                    .ConfigureAwait(false));
                 var result = DtoFilter.Count(rows, builderJson, groupBy);
                 op.Rows(result.Count);
 
@@ -315,20 +334,23 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
         }
 
         [Description("Lists the Svirfd entities of one model, Id-ascending, visible to the caller's tenant.")]
-        [ServiceOperation("EntityAnalysisModelSvirfdListByEntityAnalysisModelId", OperationKind.Read, Idempotent = true)]
+        [ServiceOperation("EntityAnalysisModelSvirfdListByEntityAnalysisModelId", OperationKind.Read,
+            Idempotent = true)]
         public async Task<List<EntityAnalysisModelSvirfdDto>> GetByEntityAnalysisModelIdAsync(
             [Description("Server-assigned identifier of the parent model.")]
             int entityAnalysisModelId,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "ListByEntityAnalysisModelId", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "ListByEntityAnalysisModelId", userName,
+                tenantRegistryId, auditLog, log,
                 serviceChangeBus);
 
             try
             {
                 EnsurePermitted("EntityAnalysisModelSvirfd.ListByEntityAnalysisModelId", listPermissions);
                 var dtos = EntityAnalysisModelSvirfdMapper.ToDto(
-                    await repository.GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false));
+                    await repository.GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token)
+                        .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 return dtos;
@@ -346,7 +368,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
             catch (Exception ex)
             {
                 op.Error(ex);
-                log.Error($"EntityAnalysisModelSvirfd.ListByEntityAnalysisModelId: unexpected failure user={userName}", ex);
+                log.Error($"EntityAnalysisModelSvirfd.ListByEntityAnalysisModelId: unexpected failure user={userName}",
+                    ex);
                 throw;
             }
         }
@@ -359,7 +382,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
             int id,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "Get", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "Get", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -435,9 +459,11 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
         [Description("Creates a Svirfd entry: a payload field of the model, of data type IP, whose value is looked " +
                      "up for IP intelligence at invocation and read as a typed record under Svirfd.{Name} in rules.")]
         [ServiceOperation("EntityAnalysisModelSvirfdCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<EntityAnalysisModelSvirfdDto> InsertAsync(EntityAnalysisModelSvirfdDto? model, CancellationToken token = default)
+        public async Task<EntityAnalysisModelSvirfdDto> InsertAsync(EntityAnalysisModelSvirfdDto? model,
+            CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "Insert", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "Insert", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -445,7 +471,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("EntityAnalysisModelSvirfd.Insert", writePermissions);
                 EscapeTokens(model);
-                using var nameGate = await NameGate.EnterAsync($"{tenantRegistryId}|EntityAnalysisModelSvirfd|{model.Name}", token)
+                using var nameGate = await NameGate
+                    .EnterAsync($"{tenantRegistryId}|EntityAnalysisModelSvirfd|{model.Name}", token)
                     .ConfigureAwait(false);
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -462,7 +489,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
 
                 var saved = await UniqueViolation.GuardAsync(
                         () => repository.InsertAsync(EntityAnalysisModelSvirfdMapper.ToPoco(model), token),
-                        r => new DtoValidationException(r), strings[EntityAnalysisModelSvirfdResources.NameAlreadyExists])
+                        r => new DtoValidationException(r),
+                        strings[EntityAnalysisModelSvirfdResources.NameAlreadyExists])
                     .ConfigureAwait(false);
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -470,7 +498,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"EntityAnalysisModelSvirfd.Insert: created Id={saved.Id} name={saved.Name} user={userName}");
+                    log.Info(
+                        $"EntityAnalysisModelSvirfd.Insert: created Id={saved.Id} name={saved.Name} user={userName}");
                 }
 
                 return EntityAnalysisModelSvirfdMapper.ToDto(saved);
@@ -493,20 +522,23 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
             catch (Exception ex)
             {
                 op.Error(ex);
-                log.Error($"EntityAnalysisModelSvirfd.Insert: unexpected failure user={userName} name={model?.Name}", ex);
+                log.Error($"EntityAnalysisModelSvirfd.Insert: unexpected failure user={userName} name={model?.Name}",
+                    ex);
                 throw;
             }
         }
 
-        [Description("Validates a Svirfd entry without saving it, running every check a create (Id 0) or an update (any " +
-                     "other Id) would run, and returns each failure. Nothing is stored or changed.")]
+        [Description(
+            "Validates a Svirfd entry without saving it, running every check a create (Id 0) or an update (any " +
+            "other Id) would run, and returns each failure. Nothing is stored or changed.")]
         [ServiceOperation("EntityAnalysisModelSvirfdValidate", OperationKind.Read, Idempotent = true)]
         public async Task<ValidationResultDto> ValidateAsync(
             [Description("The Svirfd entry to validate.")]
             EntityAnalysisModelSvirfdDto? model,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "Validate", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "Validate", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -540,9 +572,11 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
         [Description("Updates an existing Svirfd entry. The row must exist, be visible to the caller's tenant, and " +
                      "not be locked. Changing the keys does not rebuild edges already derived.")]
         [ServiceOperation("EntityAnalysisModelSvirfdUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<EntityAnalysisModelSvirfdDto> UpdateAsync(EntityAnalysisModelSvirfdDto? model, CancellationToken token = default)
+        public async Task<EntityAnalysisModelSvirfdDto> UpdateAsync(EntityAnalysisModelSvirfdDto? model,
+            CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "Update", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "Update", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -550,7 +584,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("EntityAnalysisModelSvirfd.Update", writePermissions);
                 EscapeTokens(model);
-                using var nameGate = await NameGate.EnterAsync($"{tenantRegistryId}|EntityAnalysisModelSvirfd|{model.Name}", token)
+                using var nameGate = await NameGate
+                    .EnterAsync($"{tenantRegistryId}|EntityAnalysisModelSvirfd|{model.Name}", token)
                     .ConfigureAwait(false);
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -567,7 +602,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
 
                 var saved = await UniqueViolation.GuardAsync(
                         () => repository.UpdateAsync(EntityAnalysisModelSvirfdMapper.ToPoco(model), token),
-                        r => new DtoValidationException(r), strings[EntityAnalysisModelSvirfdResources.NameAlreadyExists])
+                        r => new DtoValidationException(r),
+                        strings[EntityAnalysisModelSvirfdResources.NameAlreadyExists])
                     .ConfigureAwait(false);
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -575,7 +611,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"EntityAnalysisModelSvirfd.Update: Id={saved.Id} version={saved.Version} user={userName}");
+                    log.Info(
+                        $"EntityAnalysisModelSvirfd.Update: Id={saved.Id} version={saved.Version} user={userName}");
                 }
 
                 return EntityAnalysisModelSvirfdMapper.ToDto(saved);
@@ -596,7 +633,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
 
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"EntityAnalysisModelSvirfd.Update: id={model?.Id} not found, not visible, or locked user={userName}");
+                    log.Warn(
+                        $"EntityAnalysisModelSvirfd.Update: id={model?.Id} not found, not visible, or locked user={userName}");
                 }
 
                 throw new NotFoundException(strings[EntityAnalysisModelSvirfdResources.NotFound]);
@@ -621,13 +659,15 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
 
         [Description("Soft-deletes a Svirfd entry. " +
                      "Reversible only by direct database action.")]
-        [ServiceOperation("EntityAnalysisModelSvirfdDelete", OperationKind.Delete, Idempotent = true, Destructive = true)]
+        [ServiceOperation("EntityAnalysisModelSvirfdDelete", OperationKind.Delete, Idempotent = true,
+            Destructive = true)]
         public async Task DeleteAsync(
             [Description("Server-assigned identifier of the Svirfd entry to delete.")]
             int id,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "Delete", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelSvirfd", "Delete", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -653,7 +693,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
 
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"EntityAnalysisModelSvirfd.Delete: id={id} not found, not visible, or locked user={userName}");
+                    log.Warn(
+                        $"EntityAnalysisModelSvirfd.Delete: id={id} not found, not visible, or locked user={userName}");
                 }
 
                 throw new NotFoundException(strings[EntityAnalysisModelSvirfdResources.NotFound]);
@@ -710,7 +751,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"EntityAnalysisModelSvirfd.Resubmit: Id={saved.Id} version={saved.Version} user={userName}");
+                    log.Info(
+                        $"EntityAnalysisModelSvirfd.Resubmit: Id={saved.Id} version={saved.Version} user={userName}");
                 }
 
                 return EntityAnalysisModelSvirfdMapper.ToDto(saved);
@@ -782,7 +824,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"EntityAnalysisModelSvirfd.Retract: Id={saved.Id} version={saved.Version} user={userName}");
+                    log.Info(
+                        $"EntityAnalysisModelSvirfd.Retract: Id={saved.Id} version={saved.Version} user={userName}");
                 }
 
                 return EntityAnalysisModelSvirfdMapper.ToDto(saved);

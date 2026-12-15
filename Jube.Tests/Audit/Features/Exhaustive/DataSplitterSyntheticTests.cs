@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Linq;
 using FluentAssertions;
 using Jube.Data.Poco;
@@ -23,15 +24,23 @@ namespace Jube.Test.Audit.Features.Exhaustive
     public sealed class DataSplitterSyntheticTests
     {
         private static readonly double[][] data = [.. Enumerable.Range(0, 100).Select(i => new[] { (double)i })];
-        private static readonly double[][] outputs = [.. Enumerable.Range(0, 100).Select(i => new[] { (double)(i % 2) })
-            ];
 
-        private static readonly double[][] syntheticData = [.. Enumerable.Range(0, 5).Select(i => new[] { 1000d + i })
-            ];
+        private static readonly double[][] outputs =
+        [
+            .. Enumerable.Range(0, 100).Select(i => new[] { (double)(i % 2) })
+        ];
+
+        private static readonly double[][] syntheticData =
+        [
+            .. Enumerable.Range(0, 5).Select(i => new[] { 1000d + i })
+        ];
 
         private static readonly double[][] syntheticOutput = [.. Enumerable.Range(0, 5).Select(_ => new[] { 1d })];
 
-        private sealed record Partitions(double[][] TrainData, double[][] TrainOutput, double[][] ValidationData,
+        private sealed record Partitions(
+            double[][] TrainData,
+            double[][] TrainOutput,
+            double[][] ValidationData,
             double[][] TestData);
 
         private static Partitions Split(double[][]? synthetic, double[][]? syntheticOut)

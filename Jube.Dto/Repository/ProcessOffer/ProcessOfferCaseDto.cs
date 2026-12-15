@@ -32,11 +32,13 @@ namespace Jube.Dto.Repository.ProcessOffer
         [Key(1)]
         public string DefinitionName { get; set; } = string.Empty;
 
-        [Description("The guid of the case form the process collects when it is started, or null when the process names none. Read-only.")]
+        [Description(
+            "The guid of the case form the process collects when it is started, or null when the process names none. Read-only.")]
         [Key(2)]
         public Guid? StartFormGuid { get; set; }
 
-        [Description("The id of that case form in the case's workflow, to render and submit it, or null when the process names none or the case's workflow has no such form. Read-only.")]
+        [Description(
+            "The id of that case form in the case's workflow, to render and submit it, or null when the process names none or the case's workflow has no such form. Read-only.")]
         [Key(3)]
         public int? StartFormId { get; set; }
 
@@ -44,7 +46,8 @@ namespace Jube.Dto.Repository.ProcessOffer
         [Key(4)]
         public string? StartFormName { get; set; }
 
-        [Description("How the submitted form fields become process variables, as variable=Field entries separated by a vertical bar, or null when none. Read-only.")]
+        [Description(
+            "How the submitted form fields become process variables, as variable=Field entries separated by a vertical bar, or null when none. Read-only.")]
         [Key(5)]
         public string? StartFormVariables { get; set; }
     }

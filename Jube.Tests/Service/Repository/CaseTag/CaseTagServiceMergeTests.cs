@@ -56,7 +56,8 @@ namespace Jube.Test.Service.Repository.CaseTag
         {
             await using var dbContext = fx.GetDbContext();
             await dbContext.GetTable<Data.Poco.CaseTag>().Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
-            await dbContext.GetTable<Data.Poco.EntityAnalysisModelTag>().Where(w => tagIds.Contains(w.Id)).DeleteAsync();
+            await dbContext.GetTable<Data.Poco.EntityAnalysisModelTag>().Where(w => tagIds.Contains(w.Id))
+                .DeleteAsync();
             await dbContext.GetTable<Data.Poco.CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId))
                 .DeleteAsync();
             await seeder.CleanAsync(dbContext);
@@ -69,7 +70,8 @@ namespace Jube.Test.Service.Repository.CaseTag
                 bus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
         }
 
-        private async Task<(int CaseId, int ModelId)> CaseWithVocabularyAsync(DbContext dbContext, params string[] names)
+        private async Task<(int CaseId, int ModelId)> CaseWithVocabularyAsync(DbContext dbContext,
+            params string[] names)
         {
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
             await seeder.GrantAsync(dbContext, workflow, Me);
@@ -101,11 +103,13 @@ namespace Jube.Test.Service.Repository.CaseTag
             var (caseId, _) = await CaseWithVocabularyAsync(dbContext, "alpha", "beta", "gamma");
             var service = await BuildAsync(dbContext, Me);
 
-            var first = await service.MergeAsync(new CaseTagMergeRequestDto { CaseId = caseId, Tags = ["alpha", "beta"] });
+            var first = await service.MergeAsync(new CaseTagMergeRequestDto
+                { CaseId = caseId, Tags = ["alpha", "beta"] });
             first.Select(s => s.Name).Should().BeEquivalentTo("alpha", "beta");
             first.Should().OnlyContain(s => s.CreatedUser == Me && s.CaseId == caseId);
 
-            var second = await service.MergeAsync(new CaseTagMergeRequestDto { CaseId = caseId, Tags = ["beta", "gamma"] });
+            var second = await service.MergeAsync(new CaseTagMergeRequestDto
+                { CaseId = caseId, Tags = ["beta", "gamma"] });
             second.Select(s => s.Name).Should().BeEquivalentTo("beta", "gamma");
 
             (await service.GetByCaseIdAsync(caseId)).Select(s => s.Name).Should().BeEquivalentTo("beta", "gamma");

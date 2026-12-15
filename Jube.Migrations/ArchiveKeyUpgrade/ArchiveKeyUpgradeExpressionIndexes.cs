@@ -24,30 +24,30 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
         private const string PayloadPattern = "->\\s*'payload'(?:::text)?\\)?\\s*->>\\s*'([^']+)'";
 
         private const string PhysicalSql = """
-            SELECT g.m[1]
-            FROM pg_index i
-                     JOIN pg_class c ON c.oid = i.indexrelid
-                     JOIN pg_am a ON a.oid = c.relam
-                     CROSS JOIN LATERAL regexp_matches(pg_get_indexdef(i.indexrelid), @pattern, 'g') AS g(m)
-            WHERE i.indrelid = '"Archive"'::regclass
-              AND NOT i.indisprimary AND NOT i.indisunique AND a.amname = 'btree'
-            """;
+                                           SELECT g.m[1]
+                                           FROM pg_index i
+                                                    JOIN pg_class c ON c.oid = i.indexrelid
+                                                    JOIN pg_am a ON a.oid = c.relam
+                                                    CROSS JOIN LATERAL regexp_matches(pg_get_indexdef(i.indexrelid), @pattern, 'g') AS g(m)
+                                           WHERE i.indrelid = '"Archive"'::regclass
+                                             AND NOT i.indisprimary AND NOT i.indisunique AND a.amname = 'btree'
+                                           """;
 
         private const string RequestXPathSql = """
-            SELECT x."Id"
-            FROM "EntityAnalysisModelRequestXpath" x
-            WHERE x."Name" IS NOT NULL AND replace(x."Name", ' ', '_') = replace(@key, ' ', '_')
-              AND x."Active" = 1 AND coalesce(x."Deleted", 0) = 0 AND x."EntityAnalysisModelId" IS NOT NULL
-              AND x."Guid" IS NOT NULL
-            """;
+                                               SELECT x."Id"
+                                               FROM "EntityAnalysisModelRequestXpath" x
+                                               WHERE x."Name" IS NOT NULL AND replace(x."Name", ' ', '_') = replace(@key, ' ', '_')
+                                                 AND x."Active" = 1 AND coalesce(x."Deleted", 0) = 0 AND x."EntityAnalysisModelId" IS NOT NULL
+                                                 AND x."Guid" IS NOT NULL
+                                               """;
 
         private const string InlineFunctionSql = """
-            SELECT x."Id"
-            FROM "EntityAnalysisModelInlineFunction" x
-            WHERE x."Name" IS NOT NULL AND replace(x."Name", ' ', '_') = replace(@key, ' ', '_')
-              AND x."Active" = 1 AND coalesce(x."Deleted", 0) = 0 AND x."EntityAnalysisModelId" IS NOT NULL
-              AND x."Guid" IS NOT NULL
-            """;
+                                                 SELECT x."Id"
+                                                 FROM "EntityAnalysisModelInlineFunction" x
+                                                 WHERE x."Name" IS NOT NULL AND replace(x."Name", ' ', '_') = replace(@key, ' ', '_')
+                                                   AND x."Active" = 1 AND coalesce(x."Deleted", 0) = 0 AND x."EntityAnalysisModelId" IS NOT NULL
+                                                   AND x."Guid" IS NOT NULL
+                                                 """;
 
         public async Task FlagAsync()
         {
@@ -60,25 +60,28 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
 
                 if (!await FlagKeyAsync(key).ConfigureAwait(false))
                 {
-                    session.Log($"no request XPath or inline function is named {key}, so it is not flagged Archive Key.");
+                    session.Log(
+                        $"no request XPath or inline function is named {key}, so it is not flagged Archive Key.");
                 }
             }
         }
 
         private async Task<bool> FlagKeyAsync(string key)
         {
-            var requestXPaths = await session.QueryAsync(RequestXPathSql, r => r.GetInt32(0), new NpgsqlParameter("key", key))
+            var requestXPaths = await session
+                .QueryAsync(RequestXPathSql, r => r.GetInt32(0), new NpgsqlParameter("key", key))
                 .ConfigureAwait(false);
 
             if (requestXPaths.Count > 0)
             {
                 await FlagAsync("EntityAnalysisModelRequestXpath", "EntityAnalysisModelRequestXpathVersion",
-                    "EntityAnalysisModelRequestXpathId", [..requestXPaths], key).ConfigureAwait(false);
+                    "EntityAnalysisModelRequestXpathId", [.. requestXPaths], key).ConfigureAwait(false);
 
                 return true;
             }
 
-            var inlineFunctions = await session.QueryAsync(InlineFunctionSql, r => r.GetInt32(0), new NpgsqlParameter("key", key))
+            var inlineFunctions = await session
+                .QueryAsync(InlineFunctionSql, r => r.GetInt32(0), new NpgsqlParameter("key", key))
                 .ConfigureAwait(false);
 
             if (inlineFunctions.Count == 0)
@@ -87,7 +90,7 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
             }
 
             await FlagAsync("EntityAnalysisModelInlineFunction", "EntityAnalysisModelInlineFunctionVersion",
-                "EntityAnalysisModelInlineFunctionId", [..inlineFunctions], key).ConfigureAwait(false);
+                "EntityAnalysisModelInlineFunctionId", [.. inlineFunctions], key).ConfigureAwait(false);
 
             return true;
         }
@@ -101,13 +104,14 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
                 parameter).ConfigureAwait(false);
 
             var versions = await session.ExecuteAsync(
-                $"UPDATE \"{versionTable}\" SET \"ReportTable\" = 1 WHERE \"{parentColumn}\" = ANY(@ids) AND \"ReportTable\" IS DISTINCT FROM 1",
-                new NpgsqlParameter("ids", NpgsqlDbType.Array | NpgsqlDbType.Integer) { Value = ids })
+                    $"UPDATE \"{versionTable}\" SET \"ReportTable\" = 1 WHERE \"{parentColumn}\" = ANY(@ids) AND \"ReportTable\" IS DISTINCT FROM 1",
+                    new NpgsqlParameter("ids", NpgsqlDbType.Array | NpgsqlDbType.Integer) { Value = ids })
                 .ConfigureAwait(false);
 
             if (live + versions > 0)
             {
-                session.Log($"{key} is now flagged Archive Key on {live} {table} rows and {versions} version rows, as it has an index on Archive.");
+                session.Log(
+                    $"{key} is now flagged Archive Key on {live} {table} rows and {versions} version rows, as it has an index on Archive.");
             }
         }
     }

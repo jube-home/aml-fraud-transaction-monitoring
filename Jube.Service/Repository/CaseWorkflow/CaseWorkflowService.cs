@@ -916,25 +916,29 @@ namespace Jube.Service.Repository.CaseWorkflow
 
         private static void AdoptLegacyDurations(CaseWorkflowDto model)
         {
-            if (model.FirstViewTargetValue is null && IntervalDuration.FromMinutes(model.FirstViewTargetMinutes) is { } firstViewTarget)
+            if (model.FirstViewTargetValue is null && IntervalDuration.FromMinutes(model.FirstViewTargetMinutes) is
+                    { } firstViewTarget)
             {
                 model.FirstViewTargetInterval = firstViewTarget.Interval;
                 model.FirstViewTargetValue = firstViewTarget.Value;
             }
 
-            if (model.OwnershipTargetValue is null && IntervalDuration.FromMinutes(model.OwnershipTargetMinutes) is { } ownershipTarget)
+            if (model.OwnershipTargetValue is null && IntervalDuration.FromMinutes(model.OwnershipTargetMinutes) is
+                    { } ownershipTarget)
             {
                 model.OwnershipTargetInterval = ownershipTarget.Interval;
                 model.OwnershipTargetValue = ownershipTarget.Value;
             }
 
-            if (model.ResolutionTargetValue is null && IntervalDuration.FromMinutes(model.ResolutionTargetMinutes) is { } resolutionTarget)
+            if (model.ResolutionTargetValue is null && IntervalDuration.FromMinutes(model.ResolutionTargetMinutes) is
+                    { } resolutionTarget)
             {
                 model.ResolutionTargetInterval = resolutionTarget.Interval;
                 model.ResolutionTargetValue = resolutionTarget.Value;
             }
 
-            if (model.RiskDeadlineLaneValue is null && IntervalDuration.FromDays(model.RiskDeadlineLaneDays) is { } riskDeadlineLane)
+            if (model.RiskDeadlineLaneValue is null && IntervalDuration.FromDays(model.RiskDeadlineLaneDays) is
+                    { } riskDeadlineLane)
             {
                 model.RiskDeadlineLaneInterval = riskDeadlineLane.Interval;
                 model.RiskDeadlineLaneValue = riskDeadlineLane.Value;

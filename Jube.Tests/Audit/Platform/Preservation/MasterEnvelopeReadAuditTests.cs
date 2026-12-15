@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using FluentAssertions;
 using Jube.Data.Poco;
@@ -55,7 +54,8 @@ namespace Jube.Test.Audit.Platform.Preservation
             var package = MasterPackage.Envelope("short", MasterPackage.Salt, plain);
             var library = new Jube.Preservation.Preservation(null!, "ZzTest");
 
-            var act = () => library.ReadPackage(package, new ImportOptions { Password = "short", LegacySalt = "other" });
+            var act = () =>
+                library.ReadPackage(package, new ImportOptions { Password = "short", LegacySalt = "other" });
 
             act.Should().Throw<Jube.Cryptography.Exceptions.InvalidDecryptionException>();
         }

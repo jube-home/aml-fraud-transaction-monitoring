@@ -18,11 +18,22 @@ namespace Jube.Dto.Options
 
     public enum ArchiveKeyLookupOperator
     {
-        [Description("Equals")] [EnumMember(Value = "eq")] Equal = 0,
-        [Description("Greater than")] [EnumMember(Value = "gt")] GreaterThan = 1,
-        [Description("At least")] [EnumMember(Value = "ge")] GreaterThanOrEqual = 2,
-        [Description("Less than")] [EnumMember(Value = "lt")] LessThan = 3,
-        [Description("At most")] [EnumMember(Value = "le")] LessThanOrEqual = 4,
-        [Description("Between")] [EnumMember(Value = "between")] Between = 5
+        [Description("Equals")] [EnumMember(Value = "eq")]
+        Equal = 0,
+
+        [Description("Greater than")] [EnumMember(Value = "gt")]
+        GreaterThan = 1,
+
+        [Description("At least")] [EnumMember(Value = "ge")]
+        GreaterThanOrEqual = 2,
+
+        [Description("Less than")] [EnumMember(Value = "lt")]
+        LessThan = 3,
+
+        [Description("At most")] [EnumMember(Value = "le")]
+        LessThanOrEqual = 4,
+
+        [Description("Between")] [EnumMember(Value = "between")]
+        Between = 5
     }
 }

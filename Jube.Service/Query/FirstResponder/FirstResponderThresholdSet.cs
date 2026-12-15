@@ -41,7 +41,8 @@ namespace Jube.Service.Query.FirstResponder
         {
             if (!overrides.TryGetValue(check.Key, out var applied))
             {
-                return new FirstResponderResolvedThreshold(check.DefaultThreshold, FirstResponderThresholdSource.Default,
+                return new FirstResponderResolvedThreshold(check.DefaultThreshold,
+                    FirstResponderThresholdSource.Default,
                     true);
             }
 

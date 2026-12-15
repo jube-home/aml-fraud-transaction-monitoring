@@ -35,7 +35,8 @@ namespace Jube.Service.Query.ModelGovernance
                     await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                         dynamicEnvironment.AppSettings("ConnectionString"), log);
 
-                    var notified = await ModelGovernanceReviewJob.RunOnceAsync(dbContext, DateTime.UtcNow, cancellationToken)
+                    var notified = await ModelGovernanceReviewJob
+                        .RunOnceAsync(dbContext, DateTime.UtcNow, cancellationToken)
                         .ConfigureAwait(false);
 
                     run.Items(notified);

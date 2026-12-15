@@ -41,7 +41,8 @@ namespace Jube.Test.Service.Repository.CaseTag
         private static Task<CaseTagService> BuildServiceAsync(DbContext dbContext, string? userName, ILog? log = null,
             ILog? auditLog = null, IServiceChangeBus? bus = null)
         {
-            return CaseTagService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers, bus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
+            return CaseTagService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers,
+                bus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
         }
 
         [Theory]

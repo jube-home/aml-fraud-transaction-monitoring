@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: an even number. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: an even number. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchIsEven()
             {
                 return value.Start().MatchIsEven();
             }
 
-            [Description("Begins a pipeline from the value. True when: an even number. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: an even number. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectIsEven()
             {
                 return value.Start().RejectIsEven();
             }
 
-            [Description("Begins a pipeline from the value. True when: an even number. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: an even number. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakIsEven()
             {
                 return value.Start().BreakIsEven();
             }
 
-            [Description("Begins a pipeline from the value. True when: an even number. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: an even number. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireIsEven()
             {
                 return value.Start().RequireIsEven();
             }
 
-            [Description("Begins a pipeline from the value. True when: an even number. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: an even number. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureIsEven()
             {
                 return value.Start().EnsureIsEven();

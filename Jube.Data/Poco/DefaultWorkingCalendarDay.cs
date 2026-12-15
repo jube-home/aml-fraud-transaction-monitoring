@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using Jube.Data.Schema;
 using LinqToDB.Mapping;
@@ -21,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One working period of one weekday of the template working calendar, copied into WorkingCalendarDay. Global, written only when the database is migrated.")]
+    [TableComment(
+        "One working period of one weekday of the template working calendar, copied into WorkingCalendarDay. Global, written only when the database is migrated.")]
     [PrimaryKeyConstraint("PK_DefaultWorkingCalendarDay")]
-    [ForeignKeyConstraint("FK_DefaultWorkingCalendarDay_DefaultWorkingCalendarId", ["DefaultWorkingCalendarId"], "DefaultWorkingCalendar", ["Id"])]
+    [ForeignKeyConstraint("FK_DefaultWorkingCalendarDay_DefaultWorkingCalendarId", ["DefaultWorkingCalendarId"],
+        "DefaultWorkingCalendar", ["Id"])]
     [TableIndex("IX_DefaultWorkingCalendarDay_CalendarId", ["DefaultWorkingCalendarId"])]
     public class DefaultWorkingCalendarDay
     {
@@ -46,7 +47,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("The weekday: 0 Sunday, 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday, 6 Saturday, the same numbering as the .NET DayOfWeek.")]
+        [ColumnComment(
+            "The weekday: 0 Sunday, 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday, 6 Saturday, the same numbering as the .NET DayOfWeek.")]
         [Key(2)]
         public short DayOfWeekId { get; set; }
 
@@ -60,7 +62,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("When the period ends, in minutes after local midnight, 1 to 1440 and after the start. 1020 is 17:00.")]
+        [ColumnComment(
+            "When the period ends, in minutes after local midnight, 1 to 1440 and after the start. 1020 is 17:00.")]
         [Key(4)]
         public short EndMinute { get; set; }
 

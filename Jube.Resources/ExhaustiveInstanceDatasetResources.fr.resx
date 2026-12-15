@@ -111,7 +111,7 @@
     <data name="UploadQueueFull" xml:space="preserve">
     <value>Trop de téléversements attendent déjà d’être lus. Attendez que l’un d’eux se termine puis téléversez à nouveau.</value>
     </data>
-  <data name="RowsNotCarried" xml:space="preserve">
+    <data name="RowsNotCarried" xml:space="preserve">
     <value>Les lignes de ce jeu de données n'ont pas été incluses lors de la création du package : le jeu de données n'a aucune ligne et aucune instance ne peut être entraînée dessus tant que le fichier n'est pas téléversé de nouveau.</value>
   </data>
 </root>

@@ -35,7 +35,8 @@ namespace Jube.Schema.Reporting
 
             foreach (var failure in report.ParseFailures)
             {
-                text.AppendLine($"  {failure.MigrationVersion} {failure.MigrationName}#{failure.RecordedOrdinal}: {failure.Message} :: {failure.TextStart}");
+                text.AppendLine(
+                    $"  {failure.MigrationVersion} {failure.MigrationName}#{failure.RecordedOrdinal}: {failure.Message} :: {failure.TextStart}");
             }
 
             text.AppendLine("Statements by kind:");
@@ -54,7 +55,8 @@ namespace Jube.Schema.Reporting
 
             text.AppendLine($"Volatile statements: {report.VolatileStatements}");
             text.AppendLine($"Literal COMMENT ON: {report.LiteralComments}");
-            text.AppendLine($"COMMENT ON statements in DO bodies: {report.CommentStatementsInDoBlocks} ({report.CommentStatementsInDoBlockLoops} inside loops)");
+            text.AppendLine(
+                $"COMMENT ON statements in DO bodies: {report.CommentStatementsInDoBlocks} ({report.CommentStatementsInDoBlockLoops} inside loops)");
             text.AppendLine($"DO blocks: {report.DoBlocks.Count}");
 
             foreach (var (kind, count) in report.DoBlocksByBodyKind)
@@ -64,14 +66,16 @@ namespace Jube.Schema.Reporting
 
             foreach (var summary in report.DoBlocksByMigration)
             {
-                text.AppendLine($"  {summary.MigrationVersion} {summary.MigrationName} {summary.BodyKind} x{summary.Count} [{summary.Features}] comments={summary.CommentStatements} inLoops={summary.CommentStatementsInLoops}");
+                text.AppendLine(
+                    $"  {summary.MigrationVersion} {summary.MigrationName} {summary.BodyKind} x{summary.Count} [{summary.Features}] comments={summary.CommentStatements} inLoops={summary.CommentStatementsInLoops}");
             }
 
             text.AppendLine("Not fully recorded:");
 
             foreach (var migration in report.NotFullyRecorded)
             {
-                text.AppendLine($"  {migration.Version} {migration.Name} {migration.Status} statements={migration.Statements.Count}");
+                text.AppendLine(
+                    $"  {migration.Version} {migration.Name} {migration.Status} statements={migration.Statements.Count}");
 
                 foreach (var limitation in migration.Limitations)
                 {

@@ -73,7 +73,8 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
             Create.Index().OnTable("HashCacheAssemblyInstanceJournal")
                 .OnColumn("HashCacheAssemblyInstanceId").Ascending();
 
-            Create.ForeignKey().FromTable("HashCacheAssemblyInstanceJournal").ForeignColumn("HashCacheAssemblyInstanceId")
+            Create.ForeignKey().FromTable("HashCacheAssemblyInstanceJournal")
+                .ForeignColumn("HashCacheAssemblyInstanceId")
                 .ToTable("HashCacheAssemblyInstance").PrimaryColumn("Id");
         }
 

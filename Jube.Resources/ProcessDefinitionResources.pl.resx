@@ -102,31 +102,31 @@
     <data name="VersionNotFound" xml:space="preserve">
     <value>Wersja nie istnieje.</value>
   </data>
-  <data name="ProcessTypeRequired" xml:space="preserve">
+    <data name="ProcessTypeRequired" xml:space="preserve">
     <value>Nowy proces wymaga typu.</value>
   </data>
-  <data name="ProcessTypeInvalid" xml:space="preserve">
+    <data name="ProcessTypeInvalid" xml:space="preserve">
     <value>Taki typ procesu nie istnieje.</value>
   </data>
-  <data name="ProcessTypeFixed" xml:space="preserve">
+    <data name="ProcessTypeFixed" xml:space="preserve">
     <value>Typu procesu nie można zmienić. Dla innego typu utwórz nowy proces.</value>
   </data>
-  <data name="ProcessTypeStepNotAllowed" xml:space="preserve">
+    <data name="ProcessTypeStepNotAllowed" xml:space="preserve">
     <value>Kroku {0} nie można użyć w procesie typu {1}.</value>
   </data>
-  <data name="ProcessTypeFormNotAllowed" xml:space="preserve">
+    <data name="ProcessTypeFormNotAllowed" xml:space="preserve">
     <value>Proces typu {0} nie może zbierać formularza sprawy.</value>
   </data>
-  <data name="ProcessTypeNameCase" xml:space="preserve">
+    <data name="ProcessTypeNameCase" xml:space="preserve">
     <value>Sprawa</value>
   </data>
-  <data name="ProcessTypeNameApproval" xml:space="preserve">
+    <data name="ProcessTypeNameApproval" xml:space="preserve">
     <value>Zatwierdzenie</value>
   </data>
-  <data name="ProcessTypeNameAskJooby" xml:space="preserve">
+    <data name="ProcessTypeNameAskJooby" xml:space="preserve">
     <value>Ask Jooby</value>
   </data>
-  <data name="ProcessTypeNameTransaction" xml:space="preserve">
+    <data name="ProcessTypeNameTransaction" xml:space="preserve">
     <value>Transakcja</value>
   </data>
 </root>

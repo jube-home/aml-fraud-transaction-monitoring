@@ -20,10 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The pairing of one model with one running engine instance, which is what lets per model, per instance counters be attributed.")]
+    [TableComment(
+        "The pairing of one model with one running engine instance, which is what lets per model, per instance counters be attributed.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelInstance")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelInstance_EntityAnalysisInstanceGuid_Entit", ["EntityAnalysisInstanceGuid"], "EntityAnalysisInstance", ["Guid"])]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelInstance_EntityAnalysisModelId_EntityAnal", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelInstance_EntityAnalysisInstanceGuid_Entit",
+        ["EntityAnalysisInstanceGuid"], "EntityAnalysisInstance", ["Guid"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelInstance_EntityAnalysisModelId_EntityAnal", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
     [TableIndex("IX_EntityAnalysisModelInstance_EntityAnalysisInstanceGuid", ["EntityAnalysisInstanceGuid"])]
     [TableIndex("IX_EntityAnalysisModelInstance_EntityAnalysisModelId", ["EntityAnalysisModelId"])]
     [TableIndex("IX_EntityAnalysisModelInstance_EntityAnalysisModelInstanceGuid", ["EntityAnalysisModelInstanceGuid"])]

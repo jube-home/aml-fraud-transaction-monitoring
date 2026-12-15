@@ -39,16 +39,18 @@ namespace Jube.Dto.EntityAnalysisModelList
         [Key(0)]
         public Guid EntityAnalysisModelGuid { get; set; }
 
-        [Description("Name of this List. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
-                     "every character other than a letter, a digit or _ becomes _, so Blocked merchants is stored as Blocked_merchants. " +
-                     "Unique within the Model (case-insensitive). Referenced as an " +
-                     "operator in Builder and Coder rules on the Model.")]
+        [Description(
+            "Name of this List. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+            "every character other than a letter, a digit or _ becomes _, so Blocked merchants is stored as Blocked_merchants. " +
+            "Unique within the Model (case-insensitive). Referenced as an " +
+            "operator in Builder and Coder rules on the Model.")]
         [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Blocked_merchants", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this List is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this List is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(13)]
         public string? Description { get; set; }

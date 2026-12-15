@@ -14,5 +14,7 @@
 <script setup vapor lang="ts"></script>
 
 <template>
-  <p class="text-base-content/70 py-6 text-center text-sm"><slot /></p>
+  <p class="text-base-content/70 py-6 text-center text-sm">
+    <slot/>
+  </p>
 </template>

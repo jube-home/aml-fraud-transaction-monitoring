@@ -18,7 +18,8 @@ namespace Jube.Analytics.Aggregation
     public static class ShapeAggregations
     {
         [Aggregation(30)]
-        [Description("Shannon entropy, in bits, of how often each distinct value occurs. Zero when every value is the same, higher the more evenly the values are spread across distinct amounts.")]
+        [Description(
+            "Shannon entropy, in bits, of how often each distinct value occurs. Zero when every value is the same, higher the more evenly the values are spread across distinct amounts.")]
         public static double Entropy(double[] values)
         {
             if (values.Length == 0)
@@ -38,7 +39,8 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(31)]
-        [Description("Gini coefficient: 0 when every value is equal, approaching 1 when one value accounts for nearly the whole total. Values must not be negative, otherwise the result is zero.")]
+        [Description(
+            "Gini coefficient: 0 when every value is equal, approaching 1 when one value accounts for nearly the whole total. Values must not be negative, otherwise the result is zero.")]
         public static double GiniCoefficient(double[] values)
         {
             if (values.Length == 0)

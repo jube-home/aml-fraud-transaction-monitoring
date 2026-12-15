@@ -38,14 +38,14 @@ namespace Jube.Data.Repository
         {
             return dbContext.PreservationPackageChunk.FirstOrDefaultAsync(
                 w => w.PreservationPackageId == preservationPackageId && w.Sequence == sequence
-                     && (w.Deleted == 0 || w.Deleted == null), token);
+                                                                      && (w.Deleted == 0 || w.Deleted == null), token);
         }
 
         public Task<string> GetSha256Async(int preservationPackageId, int sequence, CancellationToken token = default)
         {
             return dbContext.PreservationPackageChunk
                 .Where(w => w.PreservationPackageId == preservationPackageId && w.Sequence == sequence
-                            && (w.Deleted == 0 || w.Deleted == null))
+                                                                             && (w.Deleted == 0 || w.Deleted == null))
                 .Select(s => s.Sha256).FirstOrDefaultAsync(token);
         }
 

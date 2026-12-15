@@ -21,7 +21,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A case search compiled from the builder's JSON into the SQL actually executed, split into its select, where and order clauses and cached against the filter it came from. Rebuild marks one that must be compiled again.")]
+    [TableComment(
+        "A case search compiled from the builder's JSON into the SQL actually executed, split into its select, where and order clauses and cached against the filter it came from. Rebuild marks one that must be compiled again.")]
     [PrimaryKeyConstraint("PK_SessionCaseSearchCompiledSql")]
     [TableIndex("IX_SessionCaseSearchCompiledSql_CaseWorkflowGuid", ["CaseWorkflowGuid"])]
     [TableIndex("IX_SessionCaseSearchCompiledSql_Guid", ["Guid"], Unique = true)]

@@ -16,6 +16,12 @@ using System;
 namespace Jube.Test.Preservation
 {
     internal sealed record ProcessPreservationSource(
-        PreservationTenant Tenant, int ModelId, Guid ModelGuid, int WorkflowId, Guid WorkflowGuid, Guid StatusGuid,
-        int BindingId, int ScopedHookId);
+        PreservationTenant Tenant,
+        int ModelId,
+        Guid ModelGuid,
+        int WorkflowId,
+        Guid WorkflowGuid,
+        Guid StatusGuid,
+        int BindingId,
+        int ScopedHookId);
 }

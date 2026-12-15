@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Service.Charts.Datasource.Template
 {
     public static class TemplateLimits

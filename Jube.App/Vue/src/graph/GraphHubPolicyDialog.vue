@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useId, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { Hexagon } from 'lucide-vue-next'
+import {computed, ref, useId, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {Hexagon} from 'lucide-vue-next'
 import DecideDialog from '../cases/detail/DecideDialog.vue'
-import { useFormat } from '../composables/useFormat'
-import { hubOverrides } from './state'
-import type { GraphNode } from './types'
+import {useFormat} from '../composables/useFormat'
+import {hubOverrides} from './state'
+import type {GraphNode} from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -28,13 +28,13 @@ const props = withDefaults(
     problem?: string
     returnTo?: string
   }>(),
-  { busy: false, problem: '', returnTo: undefined },
+  {busy: false, problem: '', returnTo: undefined},
 )
 
 const emit = defineEmits<{ save: [overrideId: number]; close: [] }>()
 
-const { t } = useI18n()
-const { number } = useFormat()
+const {t} = useI18n()
+const {number} = useFormat()
 const group = useId()
 
 const choice = ref<number>(hubOverrides.none)
@@ -44,7 +44,7 @@ watch(
   (open) => {
     if (open) choice.value = props.node?.hubOverrideId ?? hubOverrides.none
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 const options = computed(() => [
@@ -93,7 +93,7 @@ function save(): void {
   >
     <template v-if="node">
       <p class="text-sm" data-testid="graph-hub-override-body">
-        {{ t('graph.decide.hub.body', { value: node.value ?? '', count: number(node.degree) }) }}
+        {{ t('graph.decide.hub.body', {value: node.value ?? '', count: number(node.degree)}) }}
       </p>
       <form class="flex flex-col gap-3" @submit.prevent="save">
         <fieldset class="fieldset gap-2 p-0">

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { conversationHealth } from '../conversationHealth'
-import { runRow } from './runFixtures'
+import {describe, expect, it} from 'vitest'
+import {conversationHealth} from '../conversationHealth'
+import {runRow} from './runFixtures'
 
 describe('conversationHealth', () => {
   it('is on track, proportionate and empty for a conversation with no runs', () => {
@@ -43,9 +43,9 @@ describe('conversationHealth', () => {
 
   it('takes the worst level and the heaviest effort from the peaks, not from where each run ended', () => {
     const health = conversationHealth([
-      runRow({ healthLevel: 'OnTrack', peakHealthLevel: 'OffTrack' }),
-      runRow({ rootRunId: 12, peakHealthLevel: 'Watching', peakHealthEffort: 'Heavy' }),
-      runRow({ rootRunId: 13, healthEffort: 'Extreme' }),
+      runRow({healthLevel: 'OnTrack', peakHealthLevel: 'OffTrack'}),
+      runRow({rootRunId: 12, peakHealthLevel: 'Watching', peakHealthEffort: 'Heavy'}),
+      runRow({rootRunId: 13, healthEffort: 'Extreme'}),
     ])
 
     expect(health.level).toBe('OffTrack')
@@ -54,24 +54,24 @@ describe('conversationHealth', () => {
 
   it('counts the runs by state in the order of the states and the live ones apart', () => {
     const health = conversationHealth([
-      runRow({ stateId: 3 }),
-      runRow({ rootRunId: 12, stateId: 1 }),
-      runRow({ rootRunId: 13, stateId: 2 }),
-      runRow({ rootRunId: 14, stateId: 2 }),
+      runRow({stateId: 3}),
+      runRow({rootRunId: 12, stateId: 1}),
+      runRow({rootRunId: 13, stateId: 2}),
+      runRow({rootRunId: 14, stateId: 2}),
     ])
 
     expect(health.turns).toBe(4)
     expect(health.live).toBe(1)
     expect(health.states).toEqual([
-      { state: 'Live', count: 1 },
-      { state: 'Completed', count: 2 },
-      { state: 'WrappedUp', count: 1 },
+      {state: 'Live', count: 1},
+      {state: 'Completed', count: 2},
+      {state: 'WrappedUp', count: 1},
     ])
   })
 
   it('adds up tokens, time and tool calls and works out the share of input read from cache', () => {
     const health = conversationHealth([
-      runRow({ modelMs: 8000, toolMs: 3000, failedToolCalls: 1, guardRejections: 2 }),
+      runRow({modelMs: 8000, toolMs: 3000, failedToolCalls: 1, guardRejections: 2}),
       runRow({
         rootRunId: 12,
         durationMs: null,
@@ -97,32 +97,32 @@ describe('conversationHealth', () => {
   })
 
   it('has no cost when no run was costed and adds only the costed runs otherwise', () => {
-    expect(conversationHealth([runRow({ cost: null })]).cost).toBeNull()
+    expect(conversationHealth([runRow({cost: null})]).cost).toBeNull()
     expect(
-      conversationHealth([runRow({ cost: 0.25 }), runRow({ rootRunId: 12, cost: null })]).cost,
+      conversationHealth([runRow({cost: 0.25}), runRow({rootRunId: 12, cost: null})]).cost,
     ).toBe(0.25)
-    expect(conversationHealth([runRow({ cost: 0 })]).cost).toBe(0)
+    expect(conversationHealth([runRow({cost: 0})]).cost).toBe(0)
   })
 
   it('counts the runs that earned each badge, in the order of the badges', () => {
     const health = conversationHealth([
-      runRow({ health: ['WrapUp', 'RetryLoop'] }),
-      runRow({ rootRunId: 12, health: ['RetryLoop'] }),
-      runRow({ rootRunId: 13 }),
+      runRow({health: ['WrapUp', 'RetryLoop']}),
+      runRow({rootRunId: 12, health: ['RetryLoop']}),
+      runRow({rootRunId: 13}),
     ])
 
     expect(health.badges).toEqual([
-      { flag: 'RetryLoop', count: 2 },
-      { flag: 'WrapUp', count: 1 },
+      {flag: 'RetryLoop', count: 2},
+      {flag: 'WrapUp', count: 1},
     ])
   })
 
   it('counts the answers that fell short of the request and the ones a person flagged', () => {
     const health = conversationHealth([
-      runRow({ verdict: 'Yes' }),
-      runRow({ rootRunId: 12, verdict: 'Partial', flagged: true }),
-      runRow({ rootRunId: 13, verdict: 'No' }),
-      runRow({ rootRunId: 14, flagged: true }),
+      runRow({verdict: 'Yes'}),
+      runRow({rootRunId: 12, verdict: 'Partial', flagged: true}),
+      runRow({rootRunId: 13, verdict: 'No'}),
+      runRow({rootRunId: 14, flagged: true}),
     ])
 
     expect(health.unaddressed).toBe(2)

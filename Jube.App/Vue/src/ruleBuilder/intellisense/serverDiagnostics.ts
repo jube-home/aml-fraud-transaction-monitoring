@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { Text } from '@codemirror/state'
-import type { ErrorSpan, ParseResult } from '../types'
+import type {Text} from '@codemirror/state'
+import type {ErrorSpan, ParseResult} from '../types'
 
 export interface ServerRange {
   from: number
@@ -28,13 +28,13 @@ export function serverRanges(doc: Text, errors: ErrorSpan[]): ServerRange[] {
     const located =
       typeof error.column === 'number' && error.column >= 0 && error.column < line.length
 
-    if (!located) return { from: line.from, to: line.to, message: error.message, code: error.code }
+    if (!located) return {from: line.from, to: line.to, message: error.message, code: error.code}
 
     const from = line.from + error.column!
     const end = typeof error.endColumn === 'number' ? error.endColumn : error.column! + 1
     const to = Math.min(line.from + Math.max(end, error.column! + 1), line.to)
 
-    return { from, to, message: error.message, code: error.code }
+    return {from, to, message: error.message, code: error.code}
   })
 }
 
@@ -47,5 +47,5 @@ export function spansOf(result: ParseResult, fallback: string): ErrorSpan[] {
 
   if (spans.length > 0 || compiledCleanly(result)) return spans
 
-  return [{ start: 0, length: 0, line: 0, message: result.message || fallback }]
+  return [{start: 0, length: 0, line: 0, message: result.message || fallback}]
 }

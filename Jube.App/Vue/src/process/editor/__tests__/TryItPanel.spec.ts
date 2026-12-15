@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {ref} from 'vue'
 import {
   mountWith,
   stubApi,
@@ -20,7 +20,7 @@ import {
   type StubRoute,
 } from '../../../cases/checklist/__tests__/support'
 import TryItPanel from '../TryItPanel.vue'
-import type { TryItTarget } from '../tryItApi'
+import type {TryItTarget} from '../tryItApi'
 
 vi.mock('../tryIt.css', () => ({}))
 
@@ -36,18 +36,18 @@ const modeler = {
   get: (name: string) => {
     switch (name) {
       case 'canvas':
-        return { addMarker, removeMarker }
+        return {addMarker, removeMarker}
       case 'elementRegistry':
-        return { get: (id: string) => ({ id, businessObject: {} }) }
+        return {get: (id: string) => ({id, businessObject: {}})}
       default:
-        return { add: vi.fn(), remove: vi.fn() }
+        return {add: vi.fn(), remove: vi.fn()}
     }
   },
 }
 
 const elements = [
-  { id: 'review', businessObject: { $type: 'bpmn:UserTask', name: 'Review the alert' } },
-  { id: 'route', businessObject: { $type: 'bpmn:ExclusiveGateway' } },
+  {id: 'review', businessObject: {$type: 'bpmn:UserTask', name: 'Review the alert'}},
+  {id: 'route', businessObject: {$type: 'bpmn:ExclusiveGateway'}},
 ]
 
 const handle = {
@@ -64,7 +64,7 @@ afterEach(() => {
   harness = undefined
   api?.restore()
   api = undefined
-  target = { versionId: 9, dirty: false, blocked: null, save }
+  target = {versionId: 9, dirty: false, blocked: null, save}
   vi.clearAllMocks()
 })
 
@@ -94,7 +94,7 @@ const walked = {
     },
   ],
   flowsTaken: ['f1'],
-  variables: [{ name: 'review_outcome', value: 'approve' }],
+  variables: [{name: 'review_outcome', value: 'approve'}],
   decisions: [
     {
       elementId: 'review',
@@ -102,8 +102,8 @@ const walked = {
       kindId: 1,
       used: 'approve',
       options: [
-        { key: 'approve', label: 'Approve' },
-        { key: 'reject', label: 'Reject' },
+        {key: 'approve', label: 'Approve'},
+        {key: 'reject', label: 'Reject'},
       ],
     },
   ],
@@ -114,11 +114,11 @@ const walked = {
       kindId: 1,
       target: 'CaseNoteInsert',
       accessId: 2,
-      arguments: [{ name: 'caseId', value: '42' }],
+      arguments: [{name: 'caseId', value: '42'}],
       result: '{}',
     },
   ],
-  unreached: [{ elementId: 'no', name: 'Rejected' }],
+  unreached: [{elementId: 'no', name: 'Rejected'}],
 }
 
 const backtested = {
@@ -127,12 +127,12 @@ const backtested = {
   sampled: 10,
   completed: 8,
   stopped: 2,
-  outcomes: [{ elementId: 'ok', name: 'Approved', count: 8 }],
+  outcomes: [{elementId: 'ok', name: 'Approved', count: 8}],
   branches: [
-    { flowId: 'toNo', name: 'Rejected', fromElementId: 'route', fromName: 'Route', count: 2 },
-    { flowId: 'toOk', name: 'Approved', fromElementId: 'route', fromName: 'Route', count: 8 },
+    {flowId: 'toNo', name: 'Rejected', fromElementId: 'route', fromName: 'Route', count: 2},
+    {flowId: 'toOk', name: 'Approved', fromElementId: 'route', fromName: 'Route', count: 8},
   ],
-  neverReached: [{ elementId: 'never', name: 'Never step' }],
+  neverReached: [{elementId: 'never', name: 'Never step'}],
   stoppedCases: [
     {
       caseId: 17,
@@ -149,24 +149,24 @@ const scopes = [
     guid: 'w1',
     name: 'Alerts',
     statuses: [
-      { guid: 's1', name: 'Open' },
-      { guid: 's2', name: 'Closed' },
+      {guid: 's1', name: 'Open'},
+      {guid: 's2', name: 'Closed'},
     ],
   },
-  { guid: 'w2', name: 'Fraud', statuses: [{ guid: 's3', name: 'Review' }] },
+  {guid: 'w2', name: 'Fraud', statuses: [{guid: 's3', name: 'Review'}]},
 ]
 
 const save = vi.fn()
-let target: TryItTarget = { versionId: 9, dirty: false, blocked: null, save }
+let target: TryItTarget = {versionId: 9, dirty: false, blocked: null, save}
 
 async function mount(extra: StubRoute[] = []): Promise<void> {
   api = stubApi([
     ...extra,
-    ['POST', /^\/api\/ProcessDryRun\/Version\/\d+$/, () => ({ status: 200, body: walked })],
-    ['POST', /^\/api\/ProcessBacktest\/Version\/\d+$/, () => ({ status: 200, body: backtested })],
-    ['GET', /^\/api\/ProcessBacktest\/Scopes$/, () => ({ status: 200, body: scopes })],
+    ['POST', /^\/api\/ProcessDryRun\/Version\/\d+$/, () => ({status: 200, body: walked})],
+    ['POST', /^\/api\/ProcessBacktest\/Version\/\d+$/, () => ({status: 200, body: backtested})],
+    ['GET', /^\/api\/ProcessBacktest\/Scopes$/, () => ({status: 200, body: scopes})],
   ])
-  harness = await mountWith(TryItPanel, { handle, target }, ['close'])
+  harness = await mountWith(TryItPanel, {handle, target}, ['close'])
 }
 
 async function set(testId: string, value: string): Promise<void> {
@@ -175,8 +175,8 @@ async function set(testId: string, value: string): Promise<void> {
 
   expect(field, testId).not.toBeNull()
   field.value = value
-  field.dispatchEvent(new Event('input', { bubbles: true }))
-  field.dispatchEvent(new Event('change', { bubbles: true }))
+  field.dispatchEvent(new Event('input', {bubbles: true}))
+  field.dispatchEvent(new Event('change', {bubbles: true}))
   await harness!.settle()
 }
 
@@ -202,7 +202,7 @@ describe('TryItPanel dry run', () => {
 
     expect(save).not.toHaveBeenCalled()
     expect(posts('/api/ProcessDryRun/Version/9')[0]!.body).toEqual({
-      variables: [{ name: 'priority', value: '4' }],
+      variables: [{name: 'priority', value: '4'}],
       choices: [],
       results: [],
       failingSteps: [],
@@ -230,7 +230,7 @@ describe('TryItPanel dry run', () => {
     const last = posts('/api/ProcessDryRun/Version/9').at(-1)!.body
 
     expect(posts('/api/ProcessDryRun/Version/9')).toHaveLength(2)
-    expect(last.choices).toEqual([{ name: 'review', value: 'reject' }])
+    expect(last.choices).toEqual([{name: 'review', value: 'reject'}])
   })
 
   it('shows a step that would act with its inputs, takes its simulated result and can make it fail', async () => {
@@ -247,7 +247,7 @@ describe('TryItPanel dry run', () => {
 
     const last = posts('/api/ProcessDryRun/Version/9').at(-1)!.body
 
-    expect(last.results).toEqual([{ name: 'note', value: '{"id":9}' }])
+    expect(last.results).toEqual([{name: 'note', value: '{"id":9}'}])
     expect(last.failingSteps).toEqual(['note'])
   })
 
@@ -329,8 +329,8 @@ describe('TryItPanel dry run', () => {
   })
 
   it('saves unsaved changes first and runs the version the save returns', async () => {
-    target = { versionId: 9, dirty: true, blocked: null, save }
-    save.mockResolvedValueOnce({ versionId: 12, findings: [] })
+    target = {versionId: 9, dirty: true, blocked: null, save}
+    save.mockResolvedValueOnce({versionId: 12, findings: []})
     await mount()
 
     expect(harness!.byTestId('try-dry-run')!.textContent).toContain('Save draft and run')
@@ -343,10 +343,10 @@ describe('TryItPanel dry run', () => {
   })
 
   it('shows the findings of a refused save and does not run', async () => {
-    target = { versionId: null, dirty: true, blocked: null, save }
+    target = {versionId: null, dirty: true, blocked: null, save}
     save.mockResolvedValueOnce({
       versionId: null,
-      findings: [{ code: 'ElementNotAllowed', message: 'Not allowed', elementId: null }],
+      findings: [{code: 'ElementNotAllowed', message: 'Not allowed', elementId: null}],
     })
     await mount()
     await click('try-dry-run')
@@ -356,7 +356,7 @@ describe('TryItPanel dry run', () => {
   })
 
   it('cannot save and run while the process cannot be saved, and says why', async () => {
-    target = { versionId: null, dirty: true, blocked: 'Name it first.', save }
+    target = {versionId: null, dirty: true, blocked: 'Name it first.', save}
     await mount()
 
     const button = harness!.byTestId('try-dry-run') as HTMLButtonElement
@@ -406,8 +406,8 @@ describe('TryItPanel backtest', () => {
       sampleSize: 50,
       from: '2026-01-02T00:00:00.000Z',
       to: '2026-02-03T23:59:59.000Z',
-      variables: [{ name: 'to', value: 'a@b.c' }],
-      weights: [{ elementId: 'review', key: 'reject', weight: 2 }],
+      variables: [{name: 'to', value: 'a@b.c'}],
+      weights: [{elementId: 'review', key: 'reject', weight: 2}],
     })
     expect(harness!.byTestId('try-back-summary')?.textContent).toContain(
       '10 cases sampled: 8 reached an end, 2 stopped.',
@@ -481,7 +481,7 @@ describe('TryItPanel backtest', () => {
           body: {
             ...backtested,
             ran: false,
-            findings: [{ code: 'Malformed', message: 'bad', line: null, column: null }],
+            findings: [{code: 'Malformed', message: 'bad', line: null, column: null}],
           },
         }),
       ],
@@ -493,7 +493,7 @@ describe('TryItPanel backtest', () => {
   })
 
   it('says the workflows could not be loaded', async () => {
-    await mount([['GET', /^\/api\/ProcessBacktest\/Scopes$/, () => ({ status: 500 })]])
+    await mount([['GET', /^\/api\/ProcessBacktest\/Scopes$/, () => ({status: 500})]])
     await click('try-mode-back')
     await harness!.settle()
 

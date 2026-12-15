@@ -55,7 +55,9 @@ namespace Jube.Test.Convention
         private static readonly Regex rawDelete = new("\\bDELETE\\s+FROM\\b|\\bTRUNCATE\\s+(?:TABLE\\s+)?\"",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        private static readonly Regex blockComment = new("/\\*.*?\\*/", RegexOptions.Compiled | RegexOptions.Singleline);
+        private static readonly Regex
+            blockComment = new("/\\*.*?\\*/", RegexOptions.Compiled | RegexOptions.Singleline);
+
         private static readonly Regex lineComment = new("^\\s*//.*$", RegexOptions.Compiled | RegexOptions.Multiline);
 
         private static string SolutionRoot()
@@ -79,7 +81,8 @@ namespace Jube.Test.Convention
                 .Where(d => !excludedProjects.Contains(Path.GetFileName(d)))
                 .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                 .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}")
-                                                                      && !p.Contains($"{separator}node_modules{separator}"));
+                                                                      && !p.Contains(
+                                                                          $"{separator}node_modules{separator}"));
         }
 
         private static string Code(string path)
@@ -140,7 +143,8 @@ namespace Jube.Test.Convention
         {
             var scripts = new[]
             {
-                Path.Combine(SolutionRoot(), "Jube.Tests", "Infrastructure", "DatabaseFixture", "RestrictedApplicationRole.sql"),
+                Path.Combine(SolutionRoot(), "Jube.Tests", "Infrastructure", "DatabaseFixture",
+                    "RestrictedApplicationRole.sql"),
                 Path.Combine(SolutionRoot(), "Jube.Cluster", "database.sh"),
                 Path.Combine(SolutionRoot(), "docs", "GettingStarted", "CreateUsers.sql")
             };

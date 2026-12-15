@@ -65,7 +65,8 @@ namespace Jube.Monitoring
 
                 if (first)
                 {
-                    log($"Jube.Monitoring could not read the platform hold ({e.GetType().Name}); keeping the previous answer.");
+                    log(
+                        $"Jube.Monitoring could not read the platform hold ({e.GetType().Name}); keeping the previous answer.");
                 }
 
                 return Held;

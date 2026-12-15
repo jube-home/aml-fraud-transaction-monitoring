@@ -32,8 +32,10 @@ namespace Jube.Service.Query.EntityAnalysisModelTagVersionHistory
         EntityAnalysisModelTagVersionHistoryService, EntityAnalysisModelTagVersion>
     {
         private static readonly int[] permissions = [37];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelTagDto), typeof(EntityAnalysisModelTagVersion));
+            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelTagDto),
+                typeof(EntityAnalysisModelTagVersion));
 
         private readonly GetEntityVersionHistoryQuery<EntityAnalysisModelTagVersion> query;
         private readonly EntityAnalysisModelTagRepository parentRepository;

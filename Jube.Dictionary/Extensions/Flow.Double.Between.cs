@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: strictly between the two bounds (both bounds excluded). Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: strictly between the two bounds (both bounds excluded). Decides matched if so; otherwise continues.")]
             public Flow<double> MatchBetween([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -26,7 +27,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.DoubleBetween(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: strictly between the two bounds (both bounds excluded). Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: strictly between the two bounds (both bounds excluded). Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectBetween([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -35,7 +37,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleBetween(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: strictly between the two bounds (both bounds excluded). Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: strictly between the two bounds (both bounds excluded). Decides broken if so; otherwise continues.")]
             public Flow<double> BreakBetween([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -44,7 +47,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.DoubleBetween(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: strictly between the two bounds (both bounds excluded). Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: strictly between the two bounds (both bounds excluded). Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireBetween([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -53,7 +57,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.DoubleBetween(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: strictly between the two bounds (both bounds excluded). Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: strictly between the two bounds (both bounds excluded). Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureBetween([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -65,35 +70,40 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: strictly between the two bounds (both bounds excluded). Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the two bounds (both bounds excluded). Decides matched if so; otherwise continues.")]
             public Flow<double> MatchBetween([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
                 return value.Start().MatchBetween(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: strictly between the two bounds (both bounds excluded). Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the two bounds (both bounds excluded). Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectBetween([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
                 return value.Start().RejectBetween(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: strictly between the two bounds (both bounds excluded). Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the two bounds (both bounds excluded). Decides broken if so; otherwise continues.")]
             public Flow<double> BreakBetween([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
                 return value.Start().BreakBetween(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: strictly between the two bounds (both bounds excluded). Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the two bounds (both bounds excluded). Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireBetween([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
                 return value.Start().RequireBetween(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: strictly between the two bounds (both bounds excluded). Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the two bounds (both bounds excluded). Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureBetween([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {

@@ -38,7 +38,8 @@ namespace Jube.Validations.EntityAnalysisModelInlineFunction
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
                 .WithMessage(_ =>
-                    string.Format(localiser[EntityAnalysisModelInlineFunctionResources.DescriptionMaxLength], MaxDescriptionLength))
+                    string.Format(localiser[EntityAnalysisModelInlineFunctionResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.EntityAnalysisModelId)

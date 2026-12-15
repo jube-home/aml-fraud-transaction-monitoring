@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("The value decreased by a percentage.")]
         public static double SubtractPercent(this double @this,
-            [Description("The percentage to subtract.")] double percent)
+            [Description("The percentage to subtract.")]
+            double percent)
         {
             return CalculationSupport.Finite(@this * (1d - percent / 100d));
         }

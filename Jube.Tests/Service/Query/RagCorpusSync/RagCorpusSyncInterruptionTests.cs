@@ -102,7 +102,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
                         stop.Cancel();
 #pragma warning restore AsyncFixer02
                     }
-                // ReSharper disable once AccessToDisposedClosure
+                    // ReSharper disable once AccessToDisposedClosure
                 }).RunAsync(stop.Token);
 
                 await act.Should().ThrowAsync<OperationCanceledException>();

@@ -130,28 +130,28 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
   </data>
-  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
     <value>पेलोड प्रारूप JSON या XML होना चाहिए।</value>
   </data>
-  <data name="XPathInvalid" xml:space="preserve">
+    <data name="XPathInvalid" xml:space="preserve">
     <value>पथ मान्य XPath अभिव्यक्ति नहीं है।</value>
   </data>
-  <data name="JsonPathInvalid" xml:space="preserve">
+    <data name="JsonPathInvalid" xml:space="preserve">
     <value>पथ मान्य JSONPath अभिव्यक्ति नहीं है।</value>
   </data>
-  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
     <value>जब तक {0} सक्रिय अनुरोध पथ नए प्रारूप के लिए मान्य नहीं हैं, पेलोड प्रारूप नहीं बदला जा सकता: {1}। पहले उन्हें निष्क्रिय करें या दोबारा लिखें।</value>
   </data>
-  <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
+    <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
     <value>रिकॉर्ड का प्रकार {0} अनुमोदन के अधीन नहीं है।</value>
   </data>
-  <data name="ApprovalRequirementRange" xml:space="preserve">
+    <data name="ApprovalRequirementRange" xml:space="preserve">
     <value>अनुमोदनों की संख्या {0} और {1} के बीच होनी चाहिए।</value>
   </data>
-  <data name="ApprovalRequirementDuplicate" xml:space="preserve">
+    <data name="ApprovalRequirementDuplicate" xml:space="preserve">
     <value>प्रत्येक प्रकार के रिकॉर्ड को अनुमोदनों की संख्या केवल एक बार दी जा सकती है।</value>
   </data>
-  <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
+    <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
     <value>{0} के लिए अनुमोदनों की संख्या तब तक कम नहीं की जा सकती जब तक इस मॉडल पर उस प्रकार के {1} परिवर्तन अनुमोदन की प्रतीक्षा में हैं। पहले उन्हें अनुमोदित या अस्वीकार करें।</value>
   </data>
 </root>

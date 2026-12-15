@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.AskJooby.Agents.Basic;
 using Jube.AskJooby.Prompts;
 

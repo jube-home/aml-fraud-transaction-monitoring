@@ -20,7 +20,8 @@ namespace Jube.AskJooby.Observability
     {
         private static readonly string[] repeatable =
         [
-            "ListQueryableTables", "SchemaTable", "SchemaRelations", "SchemaJoinPath", "SearchRag", "InspectDataSchema", "PreviewDataRows",
+            "ListQueryableTables", "SchemaTable", "SchemaRelations", "SchemaJoinPath", "SearchRag", "InspectDataSchema",
+            "PreviewDataRows",
             "QueryCachedData", "ValidateSqlQuery", "ValidateRScript", "ExplainSqlQuery", "InspectTableStatistics",
             "AnalyseQueryHistory", "SearchCompactedHistory", "GetDemoDataset", "Recall",
             "FindGraphWorkflow", "GetGraphWorkflow"

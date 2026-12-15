@@ -15,7 +15,10 @@ using Jube.Dto.Options;
 
 namespace Jube.Service.Query.CaseTriage
 {
-    public sealed record ReplayRecommendation(CaseAgentReplayRecommendation Recommendation, int Cases, double? Value,
+    public sealed record ReplayRecommendation(
+        CaseAgentReplayRecommendation Recommendation,
+        int Cases,
+        double? Value,
         double? Threshold)
     {
         public static List<ReplayRecommendation> Compute(ReplayMetrics metrics, ReplayThresholds thresholds,

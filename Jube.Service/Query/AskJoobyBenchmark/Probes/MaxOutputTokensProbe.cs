@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
 using Microsoft.Extensions.AI;
@@ -28,7 +27,8 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
         {
             var short16 = ProbeSupport.Options(context, thinking: false, maxOutputTokens: 16);
             var first = await ProbeSupport.SendAsync(context,
-                ProbeSupport.User("Write a long and detailed essay on the history of banking, at least five paragraphs."),
+                ProbeSupport.User(
+                    "Write a long and detailed essay on the history of banking, at least five paragraphs."),
                 short16, token).ConfigureAwait(false);
 
             var limited = first.FinishReason == ChatFinishReason.Length;

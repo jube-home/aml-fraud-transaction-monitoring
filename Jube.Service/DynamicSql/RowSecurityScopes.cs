@@ -73,7 +73,8 @@ namespace Jube.Service.DynamicSql
             return "SELECT w.\"Id\" FROM \"CaseWorkflow\" w JOIN \"EntityAnalysisModel\" wm ON wm.\"Id\" = " +
                    "w.\"EntityAnalysisModelId\" AND " + NotDeleted("wm") + " JOIN \"TenantRegistry\" wt ON " +
                    "wt.\"Id\" = wm.\"TenantRegistryId\" AND " + NotDeleted("wt") + " WHERE " + NotDeleted("w") +
-                   " AND " + InTenant("wt") + " AND " + RoleGrantedToUser("CaseWorkflowRole", "CaseWorkflowGuid", "w", "wt");
+                   " AND " + InTenant("wt") + " AND " +
+                   RoleGrantedToUser("CaseWorkflowRole", "CaseWorkflowGuid", "w", "wt");
         }
 
         private static string CaseWorkflowIdsInTheirOwnTenant()

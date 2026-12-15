@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { display } from './keys'
-import { findHotkey } from './registry'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {display} from './keys'
+import {findHotkey} from './registry'
 
 const props = defineProps<{ id?: string; spec?: string }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const chips = computed(() => {
   if (props.spec !== undefined) return display(props.spec)
 

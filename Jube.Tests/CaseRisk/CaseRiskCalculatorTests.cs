@@ -37,15 +37,15 @@ namespace Jube.Test.CaseRisk
         public void TheWorkedExampleOfSpecSection4511ReproducesLikelihoodImpactAndPriority()
         {
             var inputs = new CaseRiskInputs(80_000, 1_000_000,
-            [
-                Evidence("StructNet v7 Very high", 0.31, "structuring"),
-                Evidence("Structuring 9d v12", 0.18, "structuring", "Rule"),
-                Evidence("2 hops from a confirmed true positive", 0.22, null, "Network"),
-                Evidence("Customer risk tier High", 0.14, null, "Customer"),
-                Evidence("Sanctions similarity 0.82", 0.09, null, "Sanctions")
-            ],
-            new ImpactInputs(3, 45_000, 0, 1),
-            new LaneInputs(now, NextDeadline: now.AddDays(4.13), NextDeadlineLabel: "STR diary"));
+                [
+                    Evidence("StructNet v7 Very high", 0.31, "structuring"),
+                    Evidence("Structuring 9d v12", 0.18, "structuring", "Rule"),
+                    Evidence("2 hops from a confirmed true positive", 0.22, null, "Network"),
+                    Evidence("Customer risk tier High", 0.14, null, "Customer"),
+                    Evidence("Sanctions similarity 0.82", 0.09, null, "Sanctions")
+                ],
+                new ImpactInputs(3, 45_000, 0, 1),
+                new LaneInputs(now, NextDeadline: now.AddDays(4.13), NextDeadlineLabel: "STR diary"));
 
             var result = CaseRiskCalculator.Assess(inputs, settings);
 

@@ -32,7 +32,8 @@ namespace Jube.Dto.Repository.AskJoobySetting
         [Key(1)]
         public bool CanWrite { get; set; }
 
-        [Description("True when the caller is a landlord, who may change every editable setting of the tenant switched into.")]
+        [Description(
+            "True when the caller is a landlord, who may change every editable setting of the tenant switched into.")]
         [Key(2)]
         public bool Landlord { get; set; }
 

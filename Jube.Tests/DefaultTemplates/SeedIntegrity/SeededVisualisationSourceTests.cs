@@ -60,7 +60,8 @@ public sealed class SeededVisualisationSourceTests
 
         SeededVisualisationSource.AllSeedNames()
             .Where(n => !demonstrationsOutsideTheLibrary.ContainsKey(n))
-            .Where(n => SeedScript.Read(n).Contains("INSERT INTO \"VisualisationRegistry\" (", StringComparison.Ordinal))
+            .Where(n => SeedScript.Read(n)
+                .Contains("INSERT INTO \"VisualisationRegistry\" (", StringComparison.Ordinal))
             .Should().BeEmpty("the library is produced from the templates and no seed file holds a report of its own");
     }
 }

@@ -15,7 +15,10 @@ using Jube.Dto.Options;
 
 namespace Jube.Preservation.Exceptions
 {
-    public class ExportRefusedException(PreservationExportRefusal reason, string optionKey, long estimatedBytes,
+    public class ExportRefusedException(
+        PreservationExportRefusal reason,
+        string optionKey,
+        long estimatedBytes,
         long limitBytes) : Exception
     {
         public PreservationExportRefusal Reason { get; } = reason;

@@ -21,7 +21,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A role within a tenant. Users are assigned a role by UserRegistry.RoleRegistryGuid, the role is granted permissions through RoleRegistryPermission, and it is given sight of individual case workflow objects through the tables whose names end in Role.")]
+    [TableComment(
+        "A role within a tenant. Users are assigned a role by UserRegistry.RoleRegistryGuid, the role is granted permissions through RoleRegistryPermission, and it is given sight of individual case workflow objects through the tables whose names end in Role.")]
     [PrimaryKeyConstraint("PK_RoleRegistry")]
     [ForeignKeyConstraint("FK_RoleRegistry_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
     [TableIndex("IX_RoleRegistry_Guid", ["Guid"])]
@@ -88,21 +89,24 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(9)]
         public byte? Active { get; set; }
 
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(10)]
         public byte? Locked { get; set; }
 
         [Column(Order = 11)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(11)]
         public byte? Deleted { get; set; }
 
@@ -133,14 +137,16 @@ namespace Jube.Data.Poco
         [Column(Order = 16)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Role Registry is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Role Registry is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(17)]
         public string Description { get; set; }
 
         [Column(Order = 17)]
         [ColumnType("uuid")]
         [Nullable]
-        [ColumnComment("The Guid of the DefaultRoleRegistry template this role was copied from, or adopted as, when the default security roles were provisioned or reset. Non-null means the role is a default role of the platform and says which one, even after the role has been renamed; NULL means a person created it. Never changed by editing the role and never shown in the form.")]
+        [ColumnComment(
+            "The Guid of the DefaultRoleRegistry template this role was copied from, or adopted as, when the default security roles were provisioned or reset. Non-null means the role is a default role of the platform and says which one, even after the role has been renamed; NULL means a person created it. Never changed by editing the role and never shown in the form.")]
         [Key(18)]
         public Guid? DefaultTemplateGuid { get; set; }
     }

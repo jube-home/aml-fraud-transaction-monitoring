@@ -20,25 +20,18 @@ namespace Jube.Test.App.Wire.Models
     [MessagePackObject]
     public sealed class WireRoundTripShapeProbe
     {
-        [Key(0)]
-        public int? Count { get; set; }
+        [Key(0)] public int? Count { get; set; }
 
-        [Key(1)]
-        public char Interval { get; set; }
+        [Key(1)] public char Interval { get; set; }
 
-        [Key(2)]
-        public List<int?> Items { get; set; } = [];
+        [Key(2)] public List<int?> Items { get; set; } = [];
 
-        [Key(3)]
-        public Dictionary<string, object> Extras { get; set; } = new();
+        [Key(3)] public Dictionary<string, object> Extras { get; set; } = new();
 
-        [Key(4)]
-        public DateTimeOffset? When { get; set; }
+        [Key(4)] public DateTimeOffset? When { get; set; }
 
-        [Key(5)]
-        public List<Dictionary<string, object>> Rows { get; set; } = [];
+        [Key(5)] public List<Dictionary<string, object>> Rows { get; set; } = [];
 
-        [Key(6)]
-        public Dictionary<string, object>[] Maps { get; set; } = [];
+        [Key(6)] public Dictionary<string, object>[] Maps { get; set; } = [];
     }
 }

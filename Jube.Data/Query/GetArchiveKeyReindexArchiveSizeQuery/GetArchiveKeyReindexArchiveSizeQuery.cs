@@ -22,10 +22,10 @@ namespace Jube.Data.Query.GetArchiveKeyReindexArchiveSizeQuery
     public class GetArchiveKeyReindexArchiveSizeQuery(DbContext dbContext)
     {
         public const string Statement = """
-            select coalesce(max("Id"), 0)::bigint as "HighWaterMarkId",
-                   coalesce((select c.reltuples::float8 from pg_class c where c.oid = to_regclass('"Archive"')), 0) as "EstimatedRows"
-            from "Archive"
-            """;
+                                        select coalesce(max("Id"), 0)::bigint as "HighWaterMarkId",
+                                               coalesce((select c.reltuples::float8 from pg_class c where c.oid = to_regclass('"Archive"')), 0) as "EstimatedRows"
+                                        from "Archive"
+                                        """;
 
         public async Task<GetArchiveKeyReindexArchiveSizeQueryDto> ExecuteAsync(CancellationToken token = default)
         {

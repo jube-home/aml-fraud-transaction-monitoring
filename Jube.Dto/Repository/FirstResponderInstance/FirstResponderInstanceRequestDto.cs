@@ -25,19 +25,23 @@ namespace Jube.Dto.Repository.FirstResponderInstance
     [MessagePackObject]
     public class FirstResponderInstanceRequestDto
     {
-        [Description("The start of the window the checks read, in UTC. Defaults to 15 minutes before WindowToDate. No earlier than 7 days ago.")]
+        [Description(
+            "The start of the window the checks read, in UTC. Defaults to 15 minutes before WindowToDate. No earlier than 7 days ago.")]
         [Key(0)]
         public DateTime? WindowFromDate { get; set; }
 
-        [Description("The end of the window the checks read, in UTC. Defaults to now. After WindowFromDate by at least a minute and at most 24 hours, and not in the future.")]
+        [Description(
+            "The end of the window the checks read, in UTC. Defaults to now. After WindowFromDate by at least a minute and at most 24 hours, and not in the future.")]
         [Key(1)]
         public DateTime? WindowToDate { get; set; }
 
-        [Description("The start of the contrast window, in UTC: the period the same checks are also evaluated over, so that each match shows what its value was then. Defaults, with ContrastToDate, to the period of the same length immediately before the window.")]
+        [Description(
+            "The start of the contrast window, in UTC: the period the same checks are also evaluated over, so that each match shows what its value was then. Defaults, with ContrastToDate, to the period of the same length immediately before the window.")]
         [Key(2)]
         public DateTime? ContrastFromDate { get; set; }
 
-        [Description("The end of the contrast window, in UTC. After ContrastFromDate by at least a minute and at most 24 hours, and not in the future.")]
+        [Description(
+            "The end of the contrast window, in UTC. After ContrastFromDate by at least a minute and at most 24 hours, and not in the future.")]
         [Key(3)]
         public DateTime? ContrastToDate { get; set; }
     }

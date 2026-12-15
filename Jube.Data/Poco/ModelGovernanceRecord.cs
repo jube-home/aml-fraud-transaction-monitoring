@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The governance statement for one model: who owns it, what it is for, how risky it is and how a person oversees it. Append only: each save is a new version and the highest is current. Feeds the model inventory.")]
+    [TableComment(
+        "The governance statement for one model: who owns it, what it is for, how risky it is and how a person oversees it. Append only: each save is a new version and the highest is current. Feeds the model inventory.")]
     [PrimaryKeyConstraint("PK_ModelGovernanceRecord")]
-    [TableIndex("IX_ModelGovernanceRecord_Version", ["TenantRegistryId", "KindId", "ModelGuid", "Version"], Unique = true)]
+    [TableIndex("IX_ModelGovernanceRecord_Version", ["TenantRegistryId", "KindId", "ModelGuid", "Version"],
+        Unique = true)]
     public class ModelGovernanceRecord
     {
         [Column(Order = 1)]
@@ -44,14 +46,16 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (ModelGovernanceKind): 1 Entity analysis model, 2 Exhaustive adaptation, 3 Advanced Analytics trained model, 4 HTTP Adaptation.")]
+        [ColumnComment(
+            "Enumeration (ModelGovernanceKind): 1 Entity analysis model, 2 Exhaustive adaptation, 3 Advanced Analytics trained model, 4 HTTP Adaptation.")]
         [Key(2)]
         public short KindId { get; set; }
 
         [Column(Order = 4)]
         [ColumnType("uuid")]
         [NotNull]
-        [ColumnComment("The Guid of the model the statement is about. Joins EntityAnalysisModel, ExhaustiveSearchInstance, AskJoobyAnalyticsTrainedModel or EntityAnalysisModelHttpAdaptation on Guid according to KindId.")]
+        [ColumnComment(
+            "The Guid of the model the statement is about. Joins EntityAnalysisModel, ExhaustiveSearchInstance, AskJoobyAnalyticsTrainedModel or EntityAnalysisModelHttpAdaptation on Guid according to KindId.")]
         [Key(3)]
         public Guid ModelGuid { get; set; }
 
@@ -65,7 +69,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("character varying(200)")]
         [NotNull]
-        [ColumnComment("The name of the user accountable for the model, chosen from the users of the tenant who hold Read Write Model.")]
+        [ColumnComment(
+            "The name of the user accountable for the model, chosen from the users of the tenant who hold Read Write Model.")]
         [Key(5)]
         public string OwnerUser { get; set; }
 

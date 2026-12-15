@@ -12,23 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
 import TabStrip from '../components/TabStrip.vue'
-import { useFormat } from '../composables/useFormat'
-import { graphFindingsTabs, type GraphFindingsTab } from './address'
+import {useFormat} from '../composables/useFormat'
+import {graphFindingsTabs, type GraphFindingsTab} from './address'
 import GraphAttentionBand from './GraphAttentionBand.vue'
 import GraphCommunityGrid from './GraphCommunityGrid.vue'
 import GraphExplorationList from './GraphExplorationList.vue'
 import GraphHubGrid from './GraphHubGrid.vue'
 import GraphPatternQueue from './GraphPatternQueue.vue'
 import GraphSeedCard from './GraphSeedCard.vue'
-import { cappedCount, injectGraphFindings, type GraphCount } from './useGraphFindings'
+import {cappedCount, injectGraphFindings, type GraphCount} from './useGraphFindings'
 
 defineProps<{ keyChoices: string[] }>()
 
-const { t } = useI18n()
-const { number } = useFormat()
+const {t} = useI18n()
+const {number} = useFormat()
 const findings = injectGraphFindings()
 
 const counts = computed<Record<GraphFindingsTab, GraphCount | null>>(() => ({
@@ -36,9 +36,9 @@ const counts = computed<Record<GraphFindingsTab, GraphCount | null>>(() => ({
   communities: findings.communities.data.value
     ? cappedCount(findings.communities.data.value)
     : null,
-  hubs: findings.hubs.data.value ? { count: findings.hubs.data.value.length, capped: false } : null,
+  hubs: findings.hubs.data.value ? {count: findings.hubs.data.value.length, capped: false} : null,
   explorations: findings.explorations.data.value
-    ? { count: findings.mine.value.length, capped: false }
+    ? {count: findings.mine.value.length, capped: false}
     : null,
 }))
 
@@ -48,7 +48,7 @@ const toReview = computed(() =>
 
 const atRisk = computed<GraphCount | null>(() =>
   findings.communities.data.value
-    ? { count: findings.atRisk.value.length, capped: counts.value.communities?.capped ?? false }
+    ? {count: findings.atRisk.value.length, capped: counts.value.communities?.capped ?? false}
     : null,
 )
 
@@ -56,7 +56,7 @@ function countText(count: GraphCount | null): string {
   if (!count) return ''
 
   return count.capped
-    ? t('graph.findings.capped', { count: number(count.count) })
+    ? t('graph.findings.capped', {count: number(count.count)})
     : number(count.count)
 }
 

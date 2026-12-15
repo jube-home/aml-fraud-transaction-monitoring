@@ -41,12 +41,15 @@ namespace Jube.Test.DefaultTemplates.Role
 
         private async Task<int[]> TemplatePermissionsAsync(string key)
         {
-            return [.. await DefaultTemplateCatalogue.ListAsync<int>(fx.ConnectionString,
-                """
-                SELECT p."PermissionSpecificationId" FROM "DefaultRoleRegistryPermission" p
-                JOIN "DefaultRoleRegistry" r ON r."Id" = p."DefaultRoleRegistryId" WHERE r."Key" = @key AND p."Deleted" = 0
-                ORDER BY 1
-                """, ("key", key))];
+            return
+            [
+                .. await DefaultTemplateCatalogue.ListAsync<int>(fx.ConnectionString,
+                    """
+                    SELECT p."PermissionSpecificationId" FROM "DefaultRoleRegistryPermission" p
+                    JOIN "DefaultRoleRegistry" r ON r."Id" = p."DefaultRoleRegistryId" WHERE r."Key" = @key AND p."Deleted" = 0
+                    ORDER BY 1
+                    """, ("key", key))
+            ];
         }
 
         [Fact]
@@ -193,7 +196,8 @@ namespace Jube.Test.DefaultTemplates.Role
             var role = await tenant.RoleAsync("Compliance Officer");
             await using (var dbContext = fx.GetDbContext())
             {
-                await dbContext.RoleRegistry.Where(w => w.Id == role.Id).Set(s => s.Name, "Renamed By Me").UpdateAsync();
+                await dbContext.RoleRegistry.Where(w => w.Id == role.Id).Set(s => s.Name, "Renamed By Me")
+                    .UpdateAsync();
             }
 
             await tenant.ResetAsync();
@@ -219,7 +223,8 @@ namespace Jube.Test.DefaultTemplates.Role
 
             var outcome = await tenant.ResetAsync();
 
-            outcome.GetProperty("skipped").EnumerateArray().Select(s => s.GetString()).Should().Contain("Model Designer");
+            outcome.GetProperty("skipped").EnumerateArray().Select(s => s.GetString()).Should()
+                .Contain("Model Designer");
             (await tenant.PermissionsAsync(locked.Id)).Should().Contain(1);
             (await tenant.PermissionsAsync(own.Id)).Should().Equal(1, 2, 3);
         }
@@ -258,8 +263,10 @@ namespace Jube.Test.DefaultTemplates.Role
 
             var outcome = await tenant.ResetAsync(2);
 
-            outcome.GetProperty("kept").EnumerateArray().Select(s => s.GetString()).Should().Contain("dashboard viewer");
-            (await tenant.RolesAsync()).Count(c => c.Name.Equals("dashboard viewer", StringComparison.OrdinalIgnoreCase))
+            outcome.GetProperty("kept").EnumerateArray().Select(s => s.GetString()).Should()
+                .Contain("dashboard viewer");
+            (await tenant.RolesAsync())
+                .Count(c => c.Name.Equals("dashboard viewer", StringComparison.OrdinalIgnoreCase))
                 .Should().Be(1);
             (await tenant.RolesAsync()).Single(s => s.Id == mine.Id).DefaultTemplateGuid.Should().NotBeNull();
         }
@@ -279,7 +286,8 @@ namespace Jube.Test.DefaultTemplates.Role
         public async Task AnOrdinaryUserWhoLacksPermissionsATemplateGrantsIsRefusedByTheGuardAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var validation = await PermissionValidation.CreateAsync(dbContext, fx.Seed.UserWithPermission, TestLog.NoOp);
+            var validation =
+                await PermissionValidation.CreateAsync(dbContext, fx.Seed.UserWithPermission, TestLog.NoOp);
 
             // ReSharper disable once AccessToDisposedClosure
             var act = () => DefaultRoleProvisionGuard.EnsureAsync(dbContext, 1, validation, CancellationToken.None);

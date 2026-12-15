@@ -14,16 +14,16 @@
 <script setup vapor lang="ts">
 import DataGrid from '../components/DataGrid.vue'
 import GridSection from '../components/GridSection.vue'
-import type { GridColumn } from '../components/dataGridTypes'
-import { directionFor } from '../i18n'
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useFormat } from '../composables/useFormat'
-import { changedPaths } from './drift'
-import { confidenceTone, toneClass } from './format'
-import { provenance, sectionIds, sectionLabels } from './sections'
-import type { DriftEntry, IpRecord, SvirfdNarrativeGroup } from './types'
-import { modeKeys } from './labels'
+import type {GridColumn} from '../components/dataGridTypes'
+import {directionFor} from '../i18n'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useFormat} from '../composables/useFormat'
+import {changedPaths} from './drift'
+import {confidenceTone, toneClass} from './format'
+import {provenance, sectionIds, sectionLabels} from './sections'
+import type {DriftEntry, IpRecord, SvirfdNarrativeGroup} from './types'
+import {modeKeys} from './labels'
 import PanelCard from '../components/PanelCard.vue'
 import SvirfdFacts from './SvirfdFacts.vue'
 import SvirfdMap from './SvirfdMap.vue'
@@ -43,11 +43,11 @@ const props = withDefaults(
     explainEmpty?: boolean
     rttChartSvg?: string | null
   }>(),
-  { showMap: true, narrative: () => [] },
+  {showMap: true, narrative: () => []},
 )
 
-const { t, locale } = useI18n()
-const { dateTime } = useFormat()
+const {t, locale} = useI18n()
+const {dateTime} = useFormat()
 
 const risHost = 'ripe.net/ris'
 const routeViewsHost = 'routeviews.org'
@@ -55,18 +55,18 @@ const routeViewsHost = 'routeviews.org'
 const changed = computed(() => changedPaths(props.drift))
 
 const privacyBadges = computed(() => {
-  const { privacy, connection } = props.record
+  const {privacy, connection} = props.record
 
   return [
-    { key: 'vpn', on: privacy.vpn === true, label: 'VPN' },
-    { key: 'tor', on: privacy.tor === true, label: 'Tor' },
-    { key: 'relay', on: privacy.relay === true, label: 'Relay' },
+    {key: 'vpn', on: privacy.vpn === true, label: 'VPN'},
+    {key: 'tor', on: privacy.tor === true, label: 'Tor'},
+    {key: 'relay', on: privacy.relay === true, label: 'Relay'},
     {
       key: 'hosting',
       on: privacy.hosting === true || connection.hosting === true,
       label: 'Hosting',
     },
-    { key: 'bogon', on: props.record.bogon, label: 'Bogon' },
+    {key: 'bogon', on: props.record.bogon, label: 'Bogon'},
   ].filter((badge) => badge.on)
 })
 
@@ -87,9 +87,9 @@ const chipClass: Record<string, string> = {
 const direction = computed(() => directionFor(locale.value))
 const dash = (value: unknown) => String(value ?? '–')
 const driftColumns = computed<GridColumn[]>(() => [
-  { field: 'path', title: t('svirfd.driftPath'), mono: true },
-  { field: 'stored', title: t('svirfd.driftStored'), format: dash },
-  { field: 'fresh', title: t('svirfd.driftFresh'), format: dash },
+  {field: 'path', title: t('svirfd.driftPath'), mono: true},
+  {field: 'stored', title: t('svirfd.driftStored'), format: dash},
+  {field: 'fresh', title: t('svirfd.driftFresh'), format: dash},
 ])
 </script>
 
@@ -102,35 +102,35 @@ const driftColumns = computed<GridColumn[]>(() => [
         <span
           v-if="record.connection.networkType"
           class="badge badge-sm badge-soft badge-primary"
-          >{{ record.connection.networkType }}</span
+        >{{ record.connection.networkType }}</span
         >
         <span
           v-for="badge in privacyBadges"
           :key="badge.key"
           class="badge badge-sm badge-warning"
-          >{{ badge.label }}</span
+        >{{ badge.label }}</span
         >
         <span v-if="record.cloud" class="badge badge-sm badge-info badge-soft">{{
-          record.cloud.provider
-        }}</span>
+            record.cloud.provider
+          }}</span>
         <span
           :class="['badge badge-sm', toneClass(confidenceTone(record.location.cityConfidence))]"
-          >{{ record.location.cityConfidence }}</span
+        >{{ record.location.cityConfidence }}</span
         >
         <span v-if="modeId" class="badge badge-sm badge-ghost">{{
-          t('svirfd.answered', { mode: t(modeKeys[modeId] ?? 'svirfd.mode.auto') })
-        }}</span>
+            t('svirfd.answered', {mode: t(modeKeys[modeId] ?? 'svirfd.mode.auto')})
+          }}</span>
       </p>
     </header>
 
     <GridSection v-if="drift" key="drift" :title="t('svirfd.driftTitle')">
       <template #actions>
         <span class="badge ms-auto" data-testid="svirfd-drift-count">{{
-          t('svirfd.driftCount', { n: drift.length })
-        }}</span>
+            t('svirfd.driftCount', {n: drift.length})
+          }}</span>
       </template>
       <p v-if="storedAt" class="text-xs text-secondary">
-        {{ t('svirfd.storedAt', { date: dateTime(storedAt) }) }}
+        {{ t('svirfd.storedAt', {date: dateTime(storedAt)}) }}
       </p>
       <p v-if="drift.length === 0" class="text-sm" data-testid="svirfd-drift-none">
         {{ t('svirfd.driftNone') }}
@@ -149,7 +149,7 @@ const driftColumns = computed<GridColumn[]>(() => [
     </GridSection>
 
     <PanelCard v-if="showMap" key="map" :title="t('svirfd.map')" :level="2" compact>
-      <SvirfdMap :record="record" :stored="stored ?? null" />
+      <SvirfdMap :record="record" :stored="stored ?? null"/>
     </PanelCard>
 
     <PanelCard
@@ -193,10 +193,10 @@ const driftColumns = computed<GridColumn[]>(() => [
             <span
               :class="['badge badge-sm', chipClass[provenance(record, section)!.tone]]"
               :data-testid="`svirfd-chip-${section}`"
-              >{{ provenance(record, section)!.label }}</span
+            >{{ provenance(record, section)!.label }}</span
             >
           </template>
-          <SvirfdFacts :record="record" :section="section" :changed="changed" />
+          <SvirfdFacts :record="record" :section="section" :changed="changed"/>
           <p
             v-if="explainEmpty && section === 'cloud' && !record.cloud"
             class="text-sm text-secondary"
@@ -234,14 +234,14 @@ const driftColumns = computed<GridColumn[]>(() => [
       <p>{{ attribution }}</p>
       <p class="flex flex-wrap gap-x-4">
         <a class="link" href="https://svirfd.com/sources" target="_blank" rel="noopener">{{
-          t('svirfd.sources')
-        }}</a>
+            t('svirfd.sources')
+          }}</a>
         <a
           class="link"
           :href="licenceUrl ?? 'https://svirfd.com/licence'"
           target="_blank"
           rel="noopener"
-          >{{ t('svirfd.licence') }}</a
+        >{{ t('svirfd.licence') }}</a
         >
       </p>
       <details>
@@ -249,14 +249,14 @@ const driftColumns = computed<GridColumn[]>(() => [
         <p class="mt-1">
           {{ t('svirfd.risText') }}
           <a class="link" href="https://www.ripe.net/ris" target="_blank" rel="noopener">{{
-            risHost
-          }}</a>
+              risHost
+            }}</a>
         </p>
         <p class="mt-1">
           {{ t('svirfd.routeViewsText') }}
           <a class="link" href="https://www.routeviews.org" target="_blank" rel="noopener">{{
-            routeViewsHost
-          }}</a>
+              routeViewsHost
+            }}</a>
         </p>
       </details>
     </footer>

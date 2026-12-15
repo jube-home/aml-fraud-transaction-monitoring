@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -60,7 +59,8 @@ namespace Jube.Test.Engine.Queues
             Func<RespMessageQueueBatch<T>, CancellationToken, Task> work, Func<Task<bool>> condition)
         {
             using var stopping = new CancellationTokenSource();
-            var relay = RespMessageQueueRelay.RunAsync(queue, batchSize, work, (_, _) => Task.CompletedTask, "QueueProbe", TestLog.NoOp, stopping.Token,
+            var relay = RespMessageQueueRelay.RunAsync(queue, batchSize, work, (_, _) => Task.CompletedTask,
+                "QueueProbe", TestLog.NoOp, stopping.Token,
                 initialBackoff: TimeSpan.FromMilliseconds(50), maximumBackoff: TimeSpan.FromMilliseconds(200));
 
             try
@@ -92,9 +92,12 @@ namespace Jube.Test.Engine.Queues
 
         public static async Task<List<short>> DeadLetterReasonsAsync(DbContext dbContext, int tenantRegistryId)
         {
-            return [.. await dbContext.QueryToListAsync<short>(
+            return
+            [
+                .. await dbContext.QueryToListAsync<short>(
                     "SELECT \"ReasonId\" FROM \"RespMessageQueueDeadLetter\" WHERE \"TenantRegistryId\" = @tenant",
-                    new DataParameter("tenant", tenantRegistryId))];
+                    new DataParameter("tenant", tenantRegistryId))
+            ];
         }
     }
 }

@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("How the OpenTelemetry exporter itself is faring per signal: how many dispatches succeeded, failed or were dropped, and how long they took. A rising DroppedCount means telemetry is being lost in transit.")]
+    [TableComment(
+        "How the OpenTelemetry exporter itself is faring per signal: how many dispatches succeeded, failed or were dropped, and how long they took. A rising DroppedCount means telemetry is being lost in transit.")]
     [PrimaryKeyConstraint("PK_OtlpDispatchCounter")]
     [TableIndex("IX_OtlpDispatchCounter_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_OtlpDispatchCounter_SignalId", ["SignalId"])]

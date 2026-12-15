@@ -100,7 +100,7 @@ namespace Jube.Test.Repository
                 });
 
             (await dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
-                    .Where(w => w.Instance == stopped).SingleAsync()).Deleted.Should().Be(0);
+                .Where(w => w.Instance == stopped).SingleAsync()).Deleted.Should().Be(0);
         }
     }
 }

@@ -20,11 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("An entity a model recalls from the graph at invocation: the payload field whose value names a graph node, read as a typed object under Graph.{Name} in rules (distances to confirmed cases and to tags, hub flag, degrees, community rate, centralities, pattern membership and, against a named counterpart entity, the edge facts). The HTTP Adaptation twin for the network graph.")]
+    [TableComment(
+        "An entity a model recalls from the graph at invocation: the payload field whose value names a graph node, read as a typed object under Graph.{Name} in rules (distances to confirmed cases and to tags, hub flag, degrees, community rate, centralities, pattern membership and, against a named counterpart entity, the edge facts). The HTTP Adaptation twin for the network graph.")]
     [PrimaryKeyConstraint("EntityAnalysisModelGraphRecall_pkey")]
-    [ForeignKeyConstraint("EntityAnalysisModelGraphRecall_EntityAnalysisModelId_fkey", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("EntityAnalysisModelGraphRecall_EntityAnalysisModelId_fkey", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
     [TableIndex("IX_EntityAnalysisModelGraphRecall_Model", ["EntityAnalysisModelId", "Deleted"])]
-    [TableIndex("IX_EntityAnalysisModelGraphRecall_Name", ["EntityAnalysisModelId", "(lower(\"Name\"))"], Unique = true, Predicate = "COALESCE(\"Deleted\", 0) = 0")]
+    [TableIndex("IX_EntityAnalysisModelGraphRecall_Name", ["EntityAnalysisModelId", "(lower(\"Name\"))"], Unique = true,
+        Predicate = "COALESCE(\"Deleted\", 0) = 0")]
     public class EntityAnalysisModelGraphRecall
     {
         [Column(Order = 1)]
@@ -60,21 +63,24 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The graph node key the value is filed under when it differs from the field name, as GraphRegistryEdge.ToNodeKey; null means the field name.")]
+        [ColumnComment(
+            "The graph node key the value is filed under when it differs from the field name, as GraphRegistryEdge.ToNodeKey; null means the field name.")]
         [Key(4)]
         public string NodeKey { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("uuid")]
         [Nullable]
-        [ColumnComment("The Graph Registry whose edge definitions scope the edge facts against the counterpart; null uses every active definition of the tenant.")]
+        [ColumnComment(
+            "The Graph Registry whose edge definitions scope the edge facts against the counterpart; null uses every active definition of the tenant.")]
         [Key(5)]
         public Guid? GraphRegistryGuid { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The name of another entity of the same model this one is paired with for edge facts and bridge detection; joins are explicit, never guessed.")]
+        [ColumnComment(
+            "The name of another entity of the same model this one is paired with for edge facts and bridge detection; joins are explicit, never guessed.")]
         [Key(6)]
         public string CounterpartName { get; set; }
 
@@ -166,7 +172,8 @@ namespace Jube.Data.Poco
         [Column(Order = 21)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(20)]
         public int? ImportId { get; set; }
 
@@ -177,7 +184,8 @@ namespace Jube.Data.Poco
         [Column(Order = 22)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Graph Recall is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Graph Recall is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(21)]
         public string Description { get; set; }
     }

@@ -111,14 +111,16 @@ namespace Jube.Data.Repository
 
         public Task<int> UpdatePendingToCancelledAsync(Guid guid, CancellationToken token = default)
         {
-            return dbContext.FirstResponderInstance.Where(w => w.Guid == guid && w.StatusId == Pending && w.Deleted == 0)
+            return dbContext.FirstResponderInstance
+                .Where(w => w.Guid == guid && w.StatusId == Pending && w.Deleted == 0)
                 .Set(s => s.StatusId, Cancelled).Set(s => s.Progress, 1d)
                 .Set(s => s.CompletedDate, DateTime.UtcNow).UpdateAsync(token);
         }
 
         public Task<int> UpdateRunningCancelRequestedAsync(Guid guid, CancellationToken token = default)
         {
-            return dbContext.FirstResponderInstance.Where(w => w.Guid == guid && w.StatusId == Running && w.Deleted == 0)
+            return dbContext.FirstResponderInstance
+                .Where(w => w.Guid == guid && w.StatusId == Running && w.Deleted == 0)
                 .Set(s => s.CancelRequested, (short?)1).UpdateAsync(token);
         }
 

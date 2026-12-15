@@ -119,17 +119,17 @@ namespace Jube.Cache.Resp
                     if (responseRetention > TimeSpan.Zero && responseBody is { Length: > 0 })
                     {
                         await resilientRespResilientRespDatabase.StringSetAsync(
-                            ResponseKey(tenantRegistryId, entityAnalysisModelGuid,
-                                entityAnalysisModelInstanceEntryGuid),
-                            PackResponse(responseBody, responseContentType), responseRetention)
+                                ResponseKey(tenantRegistryId, entityAnalysisModelGuid,
+                                    entityAnalysisModelInstanceEntryGuid),
+                                PackResponse(responseBody, responseContentType), responseRetention)
                             .ConfigureAwait(false);
                     }
 
                     await resilientRespResilientRespDatabase.KeyFieldSetAsync(
-                        RecordKey(tenantRegistryId, entityAnalysisModelGuid), requestHash,
-                        new InvokeIdempotencyRecord(entityAnalysisModelInstanceEntryGuid,
-                            InvokeIdempotencyState.Completed, utcNow.ToUnixTimeMilliSeconds(),
-                            idempotencyKeyHash).ToBytes())
+                            RecordKey(tenantRegistryId, entityAnalysisModelGuid), requestHash,
+                            new InvokeIdempotencyRecord(entityAnalysisModelInstanceEntryGuid,
+                                InvokeIdempotencyState.Completed, utcNow.ToUnixTimeMilliSeconds(),
+                                idempotencyKeyHash).ToBytes())
                         .ConfigureAwait(false);
                 }
                 catch (Exception ex)
@@ -147,10 +147,10 @@ namespace Jube.Cache.Resp
                 try
                 {
                     await resilientRespResilientRespDatabase.KeyFieldSetAsync(
-                        RecordKey(tenantRegistryId, entityAnalysisModelGuid), requestHash,
-                        new InvokeIdempotencyRecord(entityAnalysisModelInstanceEntryGuid,
-                            InvokeIdempotencyState.Failed, utcNow.ToUnixTimeMilliSeconds(),
-                            idempotencyKeyHash).ToBytes())
+                            RecordKey(tenantRegistryId, entityAnalysisModelGuid), requestHash,
+                            new InvokeIdempotencyRecord(entityAnalysisModelInstanceEntryGuid,
+                                InvokeIdempotencyState.Failed, utcNow.ToUnixTimeMilliSeconds(),
+                                idempotencyKeyHash).ToBytes())
                         .ConfigureAwait(false);
                 }
                 catch (Exception ex)
@@ -168,14 +168,14 @@ namespace Jube.Cache.Resp
                 try
                 {
                     await Task.WhenAll(
-                        resilientRespResilientRespDatabase.KeyFieldDeleteAsync(
-                            RecordKey(tenantRegistryId, entityAnalysisModelGuid), [requestHash]),
-                        resilientRespResilientRespDatabase.SortedSetRemoveAsync(
-                            IndexKey(tenantRegistryId, entityAnalysisModelGuid), requestHash),
-                        idempotencyKeyHash == null
-                            ? Task.CompletedTask
-                            : resilientRespResilientRespDatabase.KeyFieldDeleteAsync(
-                                KeyKey(tenantRegistryId, entityAnalysisModelGuid), [idempotencyKeyHash]))
+                            resilientRespResilientRespDatabase.KeyFieldDeleteAsync(
+                                RecordKey(tenantRegistryId, entityAnalysisModelGuid), [requestHash]),
+                            resilientRespResilientRespDatabase.SortedSetRemoveAsync(
+                                IndexKey(tenantRegistryId, entityAnalysisModelGuid), requestHash),
+                            idempotencyKeyHash == null
+                                ? Task.CompletedTask
+                                : resilientRespResilientRespDatabase.KeyFieldDeleteAsync(
+                                    KeyKey(tenantRegistryId, entityAnalysisModelGuid), [idempotencyKeyHash]))
                         .ConfigureAwait(false);
                 }
                 catch (Exception ex)
@@ -279,7 +279,7 @@ namespace Jube.Cache.Resp
                         if (keysToDelete.Count > 0)
                         {
                             await resilientRespResilientRespDatabase.KeyFieldDeleteAsync(respKeyKeys,
-                                [..keysToDelete]).ConfigureAwait(false);
+                                [.. keysToDelete]).ConfigureAwait(false);
                         }
 
                         deleted += fields.Length;
@@ -319,11 +319,11 @@ namespace Jube.Cache.Resp
             }
 
             await resilientRespResilientRespDatabase.KeyFieldSetAsync(respKey, requestHash,
-                (record with
-                {
-                    State = InvokeIdempotencyState.InFlight,
-                    ClaimedAtUnixTimeMilliseconds = NextGeneration(record, nowMilliseconds)
-                }).ToBytes())
+                    (record with
+                    {
+                        State = InvokeIdempotencyState.InFlight,
+                        ClaimedAtUnixTimeMilliseconds = NextGeneration(record, nowMilliseconds)
+                    }).ToBytes())
                 .ConfigureAwait(false);
 
             await resilientRespResilientRespDatabase.SortedSetAddAsync(respKeyIndex, requestHash,
@@ -431,7 +431,7 @@ namespace Jube.Cache.Resp
                 return null;
             }
 
-            return new InvokeIdempotencyResponse([..packed.AsSpan(2 + contentTypeLength)],
+            return new InvokeIdempotencyResponse([.. packed.AsSpan(2 + contentTypeLength)],
                 Encoding.UTF8.GetString(packed, 2, contentTypeLength));
         }
     }

@@ -401,7 +401,8 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
             var listId = await CreateParentListAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(NewDto(listId, listValue)));
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(NewDto(listId, listValue)));
 
             ex.Result.Errors.Should().Contain(e => e.ErrorCode == "ListValueDelimiter");
         }
@@ -803,8 +804,10 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
 
             resubmitted.Version.Should().Be(3);
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelListValue>()
-                .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(1,
-                "resubmitting a rejected delete must re-open approval without un-deleting it");
+                    .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault()
+                .Should()
+                .Be(1,
+                    "resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -889,7 +892,8 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
 
             retracted.Version.Should().Be(3);
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelListValue>()
-                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(0,
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                0,
                 "retracting a rejected delete undeletes the record");
         }
 
@@ -920,7 +924,8 @@ namespace Jube.Test.Service.EntityAnalysisModelListValue
 
             retracted.Version.Should().Be(4);
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelListValue>()
-                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(1,
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                1,
                 "the last approved baseline was itself a delete, so retracting the rejected revive must restore " +
                 "that deleted state rather than refusing with 'no approved version to retract to'");
         }

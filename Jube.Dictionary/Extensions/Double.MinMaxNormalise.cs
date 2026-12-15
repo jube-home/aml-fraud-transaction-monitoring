@@ -17,8 +17,10 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Where the value sits between the minimum (0) and maximum (1).")]
         public static double MinMaxNormalise(this double @this,
-            [Description("The value that maps to 0.")] double minimum,
-            [Description("The value that maps to 1.")] double maximum)
+            [Description("The value that maps to 0.")]
+            double minimum,
+            [Description("The value that maps to 1.")]
+            double maximum)
         {
             return CalculationSupport.Finite((@this - minimum) / (maximum - minimum));
         }

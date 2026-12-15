@@ -22,16 +22,12 @@ namespace Jube.Cache.Orchestrator.Models
 {
     public sealed record RespLeaderRecord
     {
-        [JsonProperty("instance")]
-        public string Instance { get; init; }
+        [JsonProperty("instance")] public string Instance { get; init; }
 
-        [JsonProperty("acquiredUtc")]
-        public DateTime AcquiredUtc { get; init; }
+        [JsonProperty("acquiredUtc")] public DateTime AcquiredUtc { get; init; }
 
-        [JsonIgnore]
-        public long Term { get; init; }
+        [JsonIgnore] public long Term { get; init; }
 
-        [JsonIgnore]
-        public long LeaseId { get; init; }
+        [JsonIgnore] public long LeaseId { get; init; }
     }
 }

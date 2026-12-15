@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { nextTick, reactive, ref, type Ref } from 'vue'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
-import { createPinia } from 'pinia'
-import { createI18nInstance } from '../../i18n'
-import { runInApp, type HostedSetup } from '../../test-support/runInApp'
+import {nextTick, reactive, ref, type Ref} from 'vue'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
+import {createPinia} from 'pinia'
+import {createI18nInstance} from '../../i18n'
+import {runInApp, type HostedSetup} from '../../test-support/runInApp'
 
-const route = vi.hoisted(() => ({ query: {} as Record<string, unknown> }))
-const router = vi.hoisted(() => ({ replace: vi.fn() }))
+const route = vi.hoisted(() => ({query: {} as Record<string, unknown>}))
+const router = vi.hoisted(() => ({replace: vi.fn()}))
 const scrollToSection = vi.hoisted(() => vi.fn())
 const get = vi.hoisted(() => vi.fn())
 const put = vi.hoisted(() => vi.fn())
@@ -29,17 +29,17 @@ vi.mock('vue-router', () => ({
   useRouter: () => router,
 }))
 
-vi.mock('../scroll', () => ({ scrollToSection }))
+vi.mock('../scroll', () => ({scrollToSection}))
 
 vi.mock('../../preferences/api', async (original) => ({
   ...(await original<typeof import('../../preferences/api')>()),
-  preferenceApi: { get, put },
+  preferenceApi: {get, put},
 }))
 
-import { useCanvasSections } from '../useCanvasSections'
+import {useCanvasSections} from '../useCanvasSections'
 
 const ids = ['alpha', 'beta', 'gamma'] as const
-const open = { alpha: true, beta: true, gamma: true }
+const open = {alpha: true, beta: true, gamma: true}
 
 let hosted: HostedSetup<ReturnType<typeof useCanvasSections<(typeof ids)[number]>>> | undefined
 
@@ -59,7 +59,7 @@ afterEach(() => {
 function mount(ready: Ref<boolean> = ref(false)) {
   hosted = runInApp(
     () => useCanvasSections('integrity', ids, ready),
-    [createI18nInstance(), createPinia(), [VueQueryPlugin, { queryClient: new QueryClient() }]],
+    [createI18nInstance(), createPinia(), [VueQueryPlugin, {queryClient: new QueryClient()}]],
   )
 
   return hosted.result
@@ -73,7 +73,7 @@ const collapsed = (...names: string[]) =>
 
 describe('useCanvasSections', () => {
   it('starts with every section open', () => {
-    expect({ ...mount().opened.value }).toEqual(open)
+    expect({...mount().opened.value}).toEqual(open)
   })
 
   it('keeps closed the sections the user collapsed on this canvas', async () => {
@@ -96,14 +96,14 @@ describe('useCanvasSections', () => {
 
   it('opens a section, records it in the address and scrolls to it when picked', async () => {
     collapsed('beta')
-    route.query = { tab: 'x' }
+    route.query = {tab: 'x'}
     const result = mount()
     await vi.waitFor(() => expect(result.opened.value.beta).toBe(false))
 
     result.pick('beta')
 
     await vi.waitFor(() => expect(result.opened.value.beta).toBe(true))
-    expect(router.replace).toHaveBeenCalledWith({ query: { tab: 'x', section: 'beta' } })
+    expect(router.replace).toHaveBeenCalledWith({query: {tab: 'x', section: 'beta'}})
     expect(scrollToSection).toHaveBeenCalledWith('beta')
   })
 
@@ -118,7 +118,7 @@ describe('useCanvasSections', () => {
   })
 
   it('scrolls to the section named in the address once the page is ready, and only once', async () => {
-    route.query = { section: 'gamma' }
+    route.query = {section: 'gamma'}
     const ready = ref(false)
     mount(ready)
 
@@ -135,7 +135,7 @@ describe('useCanvasSections', () => {
   })
 
   it('scrolls nowhere when the address names an unknown section', async () => {
-    route.query = { section: 'nope' }
+    route.query = {section: 'nope'}
     mount(ref(true))
 
     await new Promise((resolve) => setTimeout(resolve, 0))

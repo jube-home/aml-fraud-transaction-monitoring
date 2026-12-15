@@ -29,9 +29,9 @@ namespace Jube.Data.Query.MarkCaseRiskRecheckByCaseKeyQuery
             var triggerId = (byte?)trigger;
 
             return dbContext.Case.Where(w => w.CaseWorkflowGuid == caseWorkflowGuid && w.CaseKey == caseKey
-                                                                                   && w.CaseKeyValue == caseKeyValue
-                                                                                   && w.Id != exceptCaseId
-                                                                                   && (w.ClosedStatusId == 0 || w.ClosedStatusId == 1))
+                    && w.CaseKeyValue == caseKeyValue
+                    && w.Id != exceptCaseId
+                    && (w.ClosedStatusId == 0 || w.ClosedStatusId == 1))
                 .Set(s => s.RiskCheckedDate, (DateTime?)null)
                 .Set(s => s.RiskRecheckTriggerId, triggerId)
                 .UpdateAsync(token);

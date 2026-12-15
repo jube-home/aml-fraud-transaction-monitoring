@@ -23,11 +23,8 @@ namespace Jube.Dto.Invoke
     [MessagePackObject]
     public class ExhaustiveRecallVariableRelevanceDto
     {
-        [Key(0)]
-        public string Name { get; set; } = string.Empty;
-        [Key(1)]
-        public double ConnectionWeight { get; set; }
-        [Key(2)]
-        public double LrpRelevance { get; set; }
+        [Key(0)] public string Name { get; set; } = string.Empty;
+        [Key(1)] public double ConnectionWeight { get; set; }
+        [Key(2)] public double LrpRelevance { get; set; }
     }
 }

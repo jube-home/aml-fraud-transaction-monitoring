@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { createApp, defineComponent, h, provide, ref, type Ref } from 'vue'
-import { createPinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { RouteLocationNormalized } from 'vue-router'
-import { useConfirmStore } from '../../stores/confirm'
-import { storyPathOwnerKey, type StoryPathOwner } from '../storyPathOwnerKey'
+import {createApp, defineComponent, h, provide, ref, type Ref} from 'vue'
+import {createPinia} from 'pinia'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import type {RouteLocationNormalized} from 'vue-router'
+import {useConfirmStore} from '../../stores/confirm'
+import {storyPathOwnerKey, type StoryPathOwner} from '../storyPathOwnerKey'
 
 type Guard = (to: RouteLocationNormalized, from: RouteLocationNormalized) => unknown
 
@@ -35,13 +35,13 @@ vi.mock('vue-router', () => ({
 }))
 
 vi.mock('vue-i18n', () => ({
-  useI18n: () => ({ t: (key: string) => `t:${key}` }),
+  useI18n: () => ({t: (key: string) => `t:${key}`}),
 }))
 
-import { useDirtyGuard } from '../useDirtyGuard'
+import {useDirtyGuard} from '../useDirtyGuard'
 
 const at = (path?: string) =>
-  ({ query: path === undefined ? {} : { path } }) as unknown as RouteLocationNormalized
+  ({query: path === undefined ? {} : {path}}) as unknown as RouteLocationNormalized
 
 let app: ReturnType<typeof createApp> | undefined
 let dirty: Ref<boolean>
@@ -169,13 +169,13 @@ describe('useDirtyGuard', () => {
   it('prevents the browser unload only while the page is dirty', () => {
     mount()
 
-    const clean = new Event('beforeunload', { cancelable: true })
+    const clean = new Event('beforeunload', {cancelable: true})
     window.dispatchEvent(clean)
     expect(clean.defaultPrevented).toBe(false)
 
     dirty.value = true
 
-    const unsaved = new Event('beforeunload', { cancelable: true })
+    const unsaved = new Event('beforeunload', {cancelable: true})
     window.dispatchEvent(unsaved)
     expect(unsaved.defaultPrevented).toBe(true)
   })
@@ -186,7 +186,7 @@ describe('useDirtyGuard', () => {
     app?.unmount()
     app = undefined
 
-    const unsaved = new Event('beforeunload', { cancelable: true })
+    const unsaved = new Event('beforeunload', {cancelable: true})
     window.dispatchEvent(unsaved)
 
     expect(unsaved.defaultPrevented).toBe(false)

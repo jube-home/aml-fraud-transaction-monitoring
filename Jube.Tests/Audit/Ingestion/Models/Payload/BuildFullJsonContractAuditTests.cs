@@ -89,7 +89,8 @@ namespace Jube.Test.Audit.Ingestion.Models.Payload
             payload.Activation.Add("Rule", new EntityModelActivationRulePayload { Visible = true });
             payload.HttpAdaptation.Add("H", new Jube.HttpAdaptationProtocol.Adaptation { Value = 1 });
             payload.ExhaustiveAdaptationDetail.Add("E", new Jube.HttpAdaptationProtocol.Adaptation { Value = 1 });
-            payload.AdvancedAnalyticsAdaptationDetail.Add("M", new Jube.HttpAdaptationProtocol.Adaptation { Value = 1 });
+            payload.AdvancedAnalyticsAdaptationDetail.Add("M",
+                new Jube.HttpAdaptationProtocol.Adaptation { Value = 1 });
 
             return payload;
         }

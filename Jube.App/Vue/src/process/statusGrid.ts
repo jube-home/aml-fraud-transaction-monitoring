@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { GridColumn } from '../components/dataGridTypes'
-import { wrappedCell } from '../components/gridCells'
-import type { Translate } from '../cases/duration'
-import { definitionLabel } from './definitionName'
-import { gridLink, gridText } from './gridLink'
-import { formatWhen } from './instanceApi'
-import type { StepStatistic } from './searchApi'
+import type {GridColumn} from '../components/dataGridTypes'
+import {wrappedCell} from '../components/gridCells'
+import type {Translate} from '../cases/duration'
+import {definitionLabel} from './definitionName'
+import {gridLink, gridText} from './gridLink'
+import {formatWhen} from './instanceApi'
+import type {StepStatistic} from './searchApi'
 
 export interface StatusGridContext {
   t: Translate
@@ -43,25 +43,25 @@ function when(title: string, locale: string, field = 'createdDate'): GridColumn 
   }
 }
 
-function eventColumns({ t }: StatusGridContext): GridColumn[] {
+function eventColumns({t}: StatusGridContext): GridColumn[] {
   return [
     {
       field: 'eventKind',
       title: t('processStatus.event'),
       format: (value) => t(`processStatus.eventKinds.${value}`),
     },
-    { field: 'businessKey', title: t('processStatus.businessKey'), mono: true },
+    {field: 'businessKey', title: t('processStatus.businessKey'), mono: true},
   ]
 }
 
 export function backlogColumns(
-  { t }: StatusGridContext,
+  {t}: StatusGridContext,
   span: (seconds: number | null) => string,
 ): GridColumn[] {
   return [
-    { field: 'topic', title: t('processStatus.topic'), mono: true, minWidth: 240 },
-    { field: 'waiting', title: t('processStatus.waiting'), mono: true },
-    { field: 'locked', title: t('processStatus.locked'), mono: true },
+    {field: 'topic', title: t('processStatus.topic'), mono: true, minWidth: 240},
+    {field: 'waiting', title: t('processStatus.waiting'), mono: true},
+    {field: 'locked', title: t('processStatus.locked'), mono: true},
     {
       field: 'oldestWaitingSeconds',
       title: t('processStatus.oldestWait'),
@@ -75,11 +75,11 @@ export function deadColumns(
   mayRequeue: boolean,
   requeuing: boolean,
 ): GridColumn[] {
-  const { t, locale } = context
+  const {t, locale} = context
   const columns: GridColumn[] = [
     ...eventColumns(context),
-    { field: 'attempts', title: t('processStatus.attempts'), mono: true },
-    { field: 'reasonCode', title: t('processStatus.reason') },
+    {field: 'attempts', title: t('processStatus.attempts'), mono: true},
+    {field: 'reasonCode', title: t('processStatus.reason')},
     when(t('processStatus.created'), locale),
   ]
 
@@ -88,14 +88,14 @@ export function deadColumns(
       field: 'requeue',
       title: '',
       width: 120,
-      actions: () => [{ id: 'requeue', label: t('processStatus.requeue'), disabled: requeuing }],
+      actions: () => [{id: 'requeue', label: t('processStatus.requeue'), disabled: requeuing}],
     })
 
   return columns
 }
 
 export function emissionColumns(context: StatusGridContext): GridColumn[] {
-  const { t, locale } = context
+  const {t, locale} = context
 
   return [
     ...eventColumns(context),
@@ -104,7 +104,7 @@ export function emissionColumns(context: StatusGridContext): GridColumn[] {
       title: t('processStatus.outcome'),
       format: (value) => t(`processStatus.emissionStatuses.${value}`),
     },
-    { field: 'reasonCode', title: t('processStatus.reason') },
+    {field: 'reasonCode', title: t('processStatus.reason')},
     when(t('processStatus.created'), locale),
   ]
 }
@@ -118,17 +118,17 @@ export function definitionRows<T extends { definitionKey: string; definitionName
   }))
 }
 
-export function definitionColumns({ t, locale }: StatusGridContext): GridColumn[] {
+export function definitionColumns({t, locale}: StatusGridContext): GridColumn[] {
   return [
-    { field: 'process', title: t('processStatus.process'), minWidth: 240 },
-    { field: 'approvedVersion', title: t('processStatus.approvedVersion'), mono: true },
-    { field: 'instancesStarted', title: t('processStatus.instancesStarted'), mono: true },
+    {field: 'process', title: t('processStatus.process'), minWidth: 240},
+    {field: 'approvedVersion', title: t('processStatus.approvedVersion'), mono: true},
+    {field: 'instancesStarted', title: t('processStatus.instancesStarted'), mono: true},
     when(t('processStatus.lastStarted'), locale, 'lastStarted'),
   ]
 }
 
 export function stepColumns(
-  { t }: StatusGridContext,
+  {t}: StatusGridContext,
   link: StatisticLinker,
   minutes: (value: number | null) => string,
   firstTitle: string = t('processStatus.process'),
@@ -145,7 +145,7 @@ export function stepColumns(
       const row = data as StepStatistic
 
       return row[field] > 0
-        ? gridLink({ text: String(row[field]), className: 'link', ...link(row, extra) })
+        ? gridLink({text: String(row[field]), className: 'link', ...link(row, extra)})
         : gridText(String(row[field]))
     },
   })
@@ -172,8 +172,8 @@ export function stepColumns(
     plain('completedLast24Hours', t('processStatus.completedDay'), (row) =>
       String(row.completedLast24Hours),
     ),
-    count('overdue', t('processStatus.overdueColumn'), { overdue: true }),
-    count('incidents', t('processStatus.incidentsColumn'), { hasIncident: true }),
+    count('overdue', t('processStatus.overdueColumn'), {overdue: true}),
+    count('incidents', t('processStatus.incidentsColumn'), {hasIncident: true}),
     plain('averageMinutesInStep', t('processStatus.averageInStep'), (row) =>
       minutes(row.averageMinutesInStep),
     ),

@@ -34,8 +34,9 @@ namespace Jube.Rag.Building
             var pipeline = ChunkPipeline.Run(rootDirectory, options.Chunking, cancellationToken);
             var chunking = timer.Elapsed.TotalMilliseconds;
 
-            options.Log?.Invoke($"Scanned {pipeline.FileCount} source files and chunked them into {pipeline.Chunks.Count} chunks " +
-                                $"({pipeline.DuplicateCount} duplicates dropped, {pipeline.ContinuationPartCount} continuation parts) in {chunking / 1000:0.0} s.");
+            options.Log?.Invoke(
+                $"Scanned {pipeline.FileCount} source files and chunked them into {pipeline.Chunks.Count} chunks " +
+                $"({pipeline.DuplicateCount} duplicates dropped, {pipeline.ContinuationPartCount} continuation parts) in {chunking / 1000:0.0} s.");
 
             var sourceHashes = HashSources(rootDirectory, pipeline.Chunks, options);
             var report = Apply(pipeline.Chunks, options, sourceHashes);
@@ -58,7 +59,8 @@ namespace Jube.Rag.Building
             var snapshot = RagCorpusFiles.Snapshot(options.CorpusDirectory);
             var corpusFiles = RagCorpusFiles.CorpusFiles(snapshot);
             report.TimingsMilliseconds["snapshot"] = timer.Elapsed.TotalMilliseconds;
-            options.Log?.Invoke($"Read the directory: {corpusFiles.Count} corpus files, {snapshot.Sum(d => d.Value.Count)} files in all, in {timer.Elapsed.TotalMilliseconds / 1000:0.0} s.");
+            options.Log?.Invoke(
+                $"Read the directory: {corpusFiles.Count} corpus files, {snapshot.Sum(d => d.Value.Count)} files in all, in {timer.Elapsed.TotalMilliseconds / 1000:0.0} s.");
             timer.Restart();
 
             var plans = RagCorpusPlanner.Plan(chunks, sourceHashes, snapshot, corpusFiles, options, unknownIds);
@@ -72,8 +74,9 @@ namespace Jube.Rag.Building
 
             Settle(plans, snapshot, corpusFiles, options, report);
             report.TimingsMilliseconds["write"] = timer.Elapsed.TotalMilliseconds;
-            options.Log?.Invoke($"Directory settled in {timer.Elapsed.TotalMilliseconds / 1000:0.0} s: {report.FilesWritten} corpus files written, " +
-                                $"{report.FilesDeleted} deleted, {report.LegacyDirectoriesRemoved} directories of the per-chunk layout converted and removed.");
+            options.Log?.Invoke(
+                $"Directory settled in {timer.Elapsed.TotalMilliseconds / 1000:0.0} s: {report.FilesWritten} corpus files written, " +
+                $"{report.FilesDeleted} deleted, {report.LegacyDirectoriesRemoved} directories of the per-chunk layout converted and removed.");
 
             report.Notes.AddRange(unknownIds.Distinct(StringComparer.Ordinal));
             Warn(report, options);

@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { useDiscardAsk } from '../../composables/useDiscardAsk'
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { hasPermission, meQueryOptions } from '../../auth/me'
-import { useToasts } from '../../stores/toasts'
+import {useDiscardAsk} from '../../composables/useDiscardAsk'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {hasPermission, meQueryOptions} from '../../auth/me'
+import {useToasts} from '../../stores/toasts'
 import HoldReasonForm from './HoldReasonForm.vue'
-import { noteDecision, noteGateRefusal } from './decisionApi'
-import { operationsApi, type HoldView } from './operationsApi'
-import { queryKeys } from '../../api/queryKeys'
+import {noteDecision, noteGateRefusal} from './decisionApi'
+import {operationsApi, type HoldView} from './operationsApi'
+import {queryKeys} from '../../api/queryKeys'
 
 const props = defineProps<{ caseId: number; hold: HoldView }>()
 
@@ -29,7 +29,7 @@ const emit = defineEmits<{ pending: [] }>()
 
 const releasePermission = 68
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -47,7 +47,7 @@ async function back(): Promise<void> {
 }
 
 function begin(release: boolean): void {
-  deciding.value = { release }
+  deciding.value = {release}
   reason.value = ''
 }
 
@@ -55,15 +55,15 @@ const decide = useMutation({
   mutationFn: (request: { release: boolean }) =>
     request.release
       ? operationsApi.releaseHold(
-          props.caseId,
-          props.hold.entityAnalysisModelInstanceEntryGuid,
-          reason.value.trim(),
-        )
+        props.caseId,
+        props.hold.entityAnalysisModelInstanceEntryGuid,
+        reason.value.trim(),
+      )
       : operationsApi.refuseHold(
-          props.caseId,
-          props.hold.entityAnalysisModelInstanceEntryGuid,
-          reason.value.trim(),
-        ),
+        props.caseId,
+        props.hold.entityAnalysisModelInstanceEntryGuid,
+        reason.value.trim(),
+      ),
   onSuccess: (result, request) => {
     if (noteDecision(result, toasts, t, client, props.caseId)) {
       deciding.value = null
@@ -78,7 +78,7 @@ const decide = useMutation({
     )
     deciding.value = null
     reason.value = ''
-    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+    void client.invalidateQueries({queryKey: queryKeys.service('Case')})
   },
   onError: (error) => {
     if (!noteGateRefusal(error, toasts, t)) toasts.apiError(error)

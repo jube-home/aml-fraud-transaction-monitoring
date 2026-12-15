@@ -32,7 +32,8 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasource
         [Key(1)]
         public List<string> Columns { get; set; } = [];
 
-        [Description("True when the caller assigned these columns to the role; false when they were taken by position.")]
+        [Description(
+            "True when the caller assigned these columns to the role; false when they were taken by position.")]
         [Key(2)]
         public bool Explicit { get; set; }
     }

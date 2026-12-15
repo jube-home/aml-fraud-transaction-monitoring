@@ -39,7 +39,8 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
             AskJoobyRunHealthFlag.NotWhatIAsked
         ];
 
-        public static AskJoobyRunMonitorTurn Assemble(GetAskJoobyRunMonitorTurnFactsQueryRunDto root, GetAskJoobyRunMonitorTurnFactsQueryDto facts,
+        public static AskJoobyRunMonitorTurn Assemble(GetAskJoobyRunMonitorTurnFactsQueryRunDto root,
+            GetAskJoobyRunMonitorTurnFactsQueryDto facts,
             DateTime liveSince, TurnHealthThresholds? thresholds = null, TurnHealthLimits? limits = null)
         {
             var runs = facts.Runs.Where(w => w.RootRunId == root.Id).ToList();
@@ -60,7 +61,8 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
 
             var turnGuard = facts.GuardRejections
                 .Where(w => w.ConversationId == root.ConversationId && w.CreatedDate >= root.CreatedDate
-                            && (root.DurationMs == null || w.CreatedDate <= end))
+                                                                    && (root.DurationMs == null ||
+                                                                        w.CreatedDate <= end))
                 .ToList();
 
             var guard = turnGuard
@@ -68,19 +70,25 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                 .ToList();
 
             var health = RunHealthEvaluator.Evaluate(
-                [.. runs.Select(s => new AskJoobyRun
-                {
-                    Id = s.Id, ParentAskJoobyRunId = s.ParentRunId, AgentType = s.AgentType, Depth = s.Depth,
-                    Result = s.Result
-                })],
-                [.. toolCalls.Select(s => new AskJoobyToolCall
-                {
-                    Id = s.Id, AskJoobyRunId = s.RunId, ToolName = s.ToolName, Arguments = s.Arguments
-                })],
-                [.. modelCalls.Select(s => new AskJoobyModelCall
-                {
-                    Id = s.Id, AskJoobyRunId = s.RunId, FinishReasonId = s.FinishReasonId
-                })],
+                [
+                    .. runs.Select(s => new AskJoobyRun
+                    {
+                        Id = s.Id, ParentAskJoobyRunId = s.ParentRunId, AgentType = s.AgentType, Depth = s.Depth,
+                        Result = s.Result
+                    })
+                ],
+                [
+                    .. toolCalls.Select(s => new AskJoobyToolCall
+                    {
+                        Id = s.Id, AskJoobyRunId = s.RunId, ToolName = s.ToolName, Arguments = s.Arguments
+                    })
+                ],
+                [
+                    .. modelCalls.Select(s => new AskJoobyModelCall
+                    {
+                        Id = s.Id, AskJoobyRunId = s.RunId, FinishReasonId = s.FinishReasonId
+                    })
+                ],
                 routings, guard);
 
             var flags = health.Flags;
@@ -132,7 +140,8 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                 events, turnHealth);
         }
 
-        public static AskJoobyRunMonitorRowDto Row(AskJoobyRunMonitorTurn turn, GetAskJoobyRunMonitorTurnFactsQueryDto facts,
+        public static AskJoobyRunMonitorRowDto Row(AskJoobyRunMonitorTurn turn,
+            GetAskJoobyRunMonitorTurnFactsQueryDto facts,
             DateTime liveSince, int askCharacters)
         {
             var root = turn.Root;

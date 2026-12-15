@@ -105,7 +105,8 @@ namespace Jube.Test.Dictionary.Extensions
 
             steps.Should().HaveCountGreaterThan(3000);
 
-            steps.Where(m => DescriptionOf(m)?.Contains(prefixPhrases[prefixPhrases.Keys.First(m.Name.StartsWith)]) != true)
+            steps.Where(m =>
+                    DescriptionOf(m)?.Contains(prefixPhrases[prefixPhrases.Keys.First(m.Name.StartsWith)]) != true)
                 .Select(m => $"{Label(m)}: {DescriptionOf(m)}").Should().BeEmpty();
 
             steps.Where(m => DescriptionOf(m)?.Contains("True when: ") != true)

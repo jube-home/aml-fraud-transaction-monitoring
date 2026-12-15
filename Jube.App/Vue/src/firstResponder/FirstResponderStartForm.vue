@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { CalendarClock, GitCompareArrows, Play } from 'lucide-vue-next'
-import { validationReasons } from '../api/problems'
-import { ApiError } from '../api/useApi'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQueryClient} from '@tanstack/vue-query'
+import {CalendarClock, GitCompareArrows, Play} from 'lucide-vue-next'
+import {validationReasons} from '../api/problems'
+import {ApiError} from '../api/useApi'
 import ApiAlert from '../components/ApiAlert.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
-import { refusalMessage, useToasts } from '../stores/toasts'
+import {refusalMessage, useToasts} from '../stores/toasts'
 import {
   firstResponderApi,
   contrastReady,
@@ -38,7 +38,7 @@ import {
 
 const emit = defineEmits<{ started: [guid: string]; cancel: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -93,7 +93,7 @@ const start = useMutation({
   },
   onSuccess: (created) => {
     toasts.success(t('firstResponder.start.started'))
-    void client.invalidateQueries({ queryKey: firstResponderKey })
+    void client.invalidateQueries({queryKey: firstResponderKey})
     emit('started', created.guid)
   },
   onError: failure,
@@ -103,10 +103,10 @@ const start = useMutation({
 <template>
   <PanelCard :level="2">
     <template #icon>
-      <Play class="size-4 rtl:-scale-x-100" />
+      <Play class="size-4 rtl:-scale-x-100"/>
     </template>
     <template #actions>
-      <FieldHelp :label="t('firstResponder.run')" :text="t('firstResponder.start.guide')" />
+      <FieldHelp :label="t('firstResponder.run')" :text="t('firstResponder.start.guide')"/>
     </template>
 
     <ApiAlert
@@ -123,7 +123,7 @@ const start = useMutation({
     <div class="grid items-start gap-4 lg:grid-cols-2">
       <PanelCard :title="t('firstResponder.start.window')" compact class="min-w-0">
         <template #icon>
-          <CalendarClock class="size-4" />
+          <CalendarClock class="size-4"/>
         </template>
         <fieldset class="flex min-w-0 flex-col gap-3" data-testid="first-responder-form">
           <legend class="sr-only">{{ t('firstResponder.start.window') }}</legend>
@@ -168,7 +168,7 @@ const start = useMutation({
 
       <PanelCard :title="t('firstResponder.start.contrast')" compact class="min-w-0">
         <template #icon>
-          <GitCompareArrows class="size-4" />
+          <GitCompareArrows class="size-4"/>
         </template>
         <fieldset class="flex min-w-0 flex-col gap-3" data-testid="first-responder-contrast-form">
           <legend class="sr-only">{{ t('firstResponder.start.contrast') }}</legend>
@@ -196,8 +196,8 @@ const start = useMutation({
                 data-testid="first-responder-contrast-from"
               />
               <span class="label whitespace-normal">{{
-                t('firstResponder.start.contrastFromHelp')
-              }}</span>
+                  t('firstResponder.start.contrastFromHelp')
+                }}</span>
             </label>
             <label class="fieldset min-w-0">
               <span class="fieldset-legend">{{ t('firstResponder.start.to') }}</span>
@@ -208,8 +208,8 @@ const start = useMutation({
                 data-testid="first-responder-contrast-to"
               />
               <span class="label whitespace-normal">{{
-                t('firstResponder.start.contrastToHelp')
-              }}</span>
+                  t('firstResponder.start.contrastToHelp')
+                }}</span>
             </label>
           </div>
         </fieldset>
@@ -233,7 +233,7 @@ const start = useMutation({
           data-testid="first-responder-start"
           @click="start.mutate()"
         >
-          <Play class="size-4 rtl:-scale-x-100" aria-hidden="true" />
+          <Play class="size-4 rtl:-scale-x-100" aria-hidden="true"/>
           {{ t('firstResponder.run') }}
         </button>
       </span>

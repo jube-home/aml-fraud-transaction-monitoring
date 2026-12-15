@@ -25,7 +25,7 @@ export async function registerServiceWorker(
   }
 
   try {
-    await environment.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+    await environment.serviceWorker.register('/sw.js', {scope: '/', updateViaCache: 'none'})
     return true
   } catch {
     return false

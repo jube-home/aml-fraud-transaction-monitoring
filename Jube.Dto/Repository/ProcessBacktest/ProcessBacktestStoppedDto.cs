@@ -23,14 +23,19 @@ namespace Jube.Dto.Repository.ProcessBacktest
 {
     [MessagePackObject]
     public sealed record ProcessBacktestStoppedDto(
-        [property: Key(0)] [property: Description("Identifier of the case.")]
+        [property: Key(0)]
+        [property: Description("Identifier of the case.")]
         int CaseId,
-        [property: Key(1)] [property: Description("The case key value of the case.")]
+        [property: Key(1)]
+        [property: Description("The case key value of the case.")]
         string CaseKeyValue,
-        [property: Key(2)] [property: Description("Identifier of the element the walk stopped at, when it is known.")]
+        [property: Key(2)]
+        [property: Description("Identifier of the element the walk stopped at, when it is known.")]
         string? ElementId,
-        [property: Key(3)] [property: Description("A short code for why the walk stopped.")]
+        [property: Key(3)]
+        [property: Description("A short code for why the walk stopped.")]
         string Code,
-        [property: Key(4)] [property: Description("Why the walk stopped, in a sentence.")]
+        [property: Key(4)]
+        [property: Description("Why the walk stopped, in a sentence.")]
         string Message);
 }

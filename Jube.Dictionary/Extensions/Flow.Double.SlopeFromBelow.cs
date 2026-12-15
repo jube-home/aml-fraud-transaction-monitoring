@@ -17,95 +17,150 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the change from the previous value per unit of time is below the bound. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchSlopeFromBelow([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The time between the two values, in any unit; the result is per that unit.")] double elapsed,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the change from the previous value per unit of time is below the bound. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchSlopeFromBelow(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The time between the two values, in any unit; the result is per that unit.")]
+                double elapsed,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleSlopeFromBelow(flow.Value, previous, elapsed, bound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleSlopeFromBelow(flow.Value, previous, elapsed, bound));
             }
 
-            [Description("True when: the change from the previous value per unit of time is below the bound. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectSlopeFromBelow([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The time between the two values, in any unit; the result is per that unit.")] double elapsed,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the change from the previous value per unit of time is below the bound. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectSlopeFromBelow(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The time between the two values, in any unit; the result is per that unit.")]
+                double elapsed,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleSlopeFromBelow(flow.Value, previous, elapsed, bound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleSlopeFromBelow(flow.Value, previous, elapsed, bound));
             }
 
-            [Description("True when: the change from the previous value per unit of time is below the bound. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakSlopeFromBelow([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The time between the two values, in any unit; the result is per that unit.")] double elapsed,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the change from the previous value per unit of time is below the bound. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakSlopeFromBelow(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The time between the two values, in any unit; the result is per that unit.")]
+                double elapsed,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleSlopeFromBelow(flow.Value, previous, elapsed, bound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleSlopeFromBelow(flow.Value, previous, elapsed, bound));
             }
 
-            [Description("True when: the change from the previous value per unit of time is below the bound. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireSlopeFromBelow([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The time between the two values, in any unit; the result is per that unit.")] double elapsed,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the change from the previous value per unit of time is below the bound. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireSlopeFromBelow(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The time between the two values, in any unit; the result is per that unit.")]
+                double elapsed,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleSlopeFromBelow(flow.Value, previous, elapsed, bound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleSlopeFromBelow(flow.Value, previous, elapsed, bound));
             }
 
-            [Description("True when: the change from the previous value per unit of time is below the bound. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureSlopeFromBelow([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The time between the two values, in any unit; the result is per that unit.")] double elapsed,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the change from the previous value per unit of time is below the bound. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureSlopeFromBelow(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The time between the two values, in any unit; the result is per that unit.")]
+                double elapsed,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleSlopeFromBelow(flow.Value, previous, elapsed, bound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleSlopeFromBelow(flow.Value, previous, elapsed, bound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the change from the previous value per unit of time is below the bound. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchSlopeFromBelow([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The time between the two values, in any unit; the result is per that unit.")] double elapsed,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the change from the previous value per unit of time is below the bound. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchSlopeFromBelow(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The time between the two values, in any unit; the result is per that unit.")]
+                double elapsed,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().MatchSlopeFromBelow(previous, elapsed, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the change from the previous value per unit of time is below the bound. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectSlopeFromBelow([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The time between the two values, in any unit; the result is per that unit.")] double elapsed,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the change from the previous value per unit of time is below the bound. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectSlopeFromBelow(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The time between the two values, in any unit; the result is per that unit.")]
+                double elapsed,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RejectSlopeFromBelow(previous, elapsed, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the change from the previous value per unit of time is below the bound. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakSlopeFromBelow([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The time between the two values, in any unit; the result is per that unit.")] double elapsed,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the change from the previous value per unit of time is below the bound. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakSlopeFromBelow(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The time between the two values, in any unit; the result is per that unit.")]
+                double elapsed,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().BreakSlopeFromBelow(previous, elapsed, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the change from the previous value per unit of time is below the bound. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireSlopeFromBelow([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The time between the two values, in any unit; the result is per that unit.")] double elapsed,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the change from the previous value per unit of time is below the bound. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireSlopeFromBelow(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The time between the two values, in any unit; the result is per that unit.")]
+                double elapsed,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RequireSlopeFromBelow(previous, elapsed, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the change from the previous value per unit of time is below the bound. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureSlopeFromBelow([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The time between the two values, in any unit; the result is per that unit.")] double elapsed,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the change from the previous value per unit of time is below the bound. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureSlopeFromBelow(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The time between the two values, in any unit; the result is per that unit.")]
+                double elapsed,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().EnsureSlopeFromBelow(previous, elapsed, bound);
             }

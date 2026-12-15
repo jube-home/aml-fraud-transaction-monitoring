@@ -19,7 +19,9 @@ namespace Jube.Dto.Options
     {
         [Description("Under legal hold")] LegalHold = 1,
         [Description("In an open case")] OpenCase = 2,
-        [Description("Inside the retention minimum")] RetentionMinimum = 3,
+
+        [Description("Inside the retention minimum")]
+        RetentionMinimum = 3,
         [Description("Nothing found")] NothingFound = 4
     }
 }

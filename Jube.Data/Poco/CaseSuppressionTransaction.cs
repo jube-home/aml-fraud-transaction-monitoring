@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The evidence for a request: the archive transactions the analyst ticked as the reason for suppressing. Kept so the case and the approver see the same context.")]
+    [TableComment(
+        "The evidence for a request: the archive transactions the analyst ticked as the reason for suppressing. Kept so the case and the approver see the same context.")]
     [PrimaryKeyConstraint("PK_CaseSuppressionTransaction")]
-    [ForeignKeyConstraint("FK_CaseSuppressionTransaction_CaseSuppressionId_CaseSuppression", ["CaseSuppressionId"], "CaseSuppression", ["Id"])]
+    [ForeignKeyConstraint("FK_CaseSuppressionTransaction_CaseSuppressionId_CaseSuppression", ["CaseSuppressionId"],
+        "CaseSuppression", ["Id"])]
     [TableIndex("IX_CaseSuppressionTransaction_CaseSuppressionId", ["CaseSuppressionId"])]
     public class CaseSuppressionTransaction
     {

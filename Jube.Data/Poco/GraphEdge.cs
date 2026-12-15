@@ -20,17 +20,23 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One aggregate edge per edge definition, from node and to node: the count, amounts, first and last seen and the recency-decayed weight terms, maintained incrementally by the edge build. See docs/Frontend/GraphNetworkAnalysisDesign.md section 4.3 for the weight.")]
+    [TableComment(
+        "One aggregate edge per edge definition, from node and to node: the count, amounts, first and last seen and the recency-decayed weight terms, maintained incrementally by the edge build. See docs/Frontend/GraphNetworkAnalysisDesign.md section 4.3 for the weight.")]
     [PrimaryKeyConstraint("GraphEdge_pkey")]
     [ForeignKeyConstraint("GraphEdge_FromNodeId_fkey", ["FromNodeId"], "GraphNode", ["Id"])]
     [ForeignKeyConstraint("GraphEdge_ToNodeId_fkey", ["ToNodeId"], "GraphNode", ["Id"])]
-    [TableIndex("IX_GraphEdge_Def_From_To", ["TenantRegistryId", "GraphRegistryEdgeGuid", "FromNodeId", "ToNodeId"], Unique = true)]
-    [TableIndex("IX_GraphEdge_From", ["TenantRegistryId", "FromNodeId", "KindId", "LastSeen"], Include = ["ToNodeId", "Weight", "Count", "AmountSum", "ToHub", "GraphRegistryEdgeGuid", "Restricted"])]
+    [TableIndex("IX_GraphEdge_Def_From_To", ["TenantRegistryId", "GraphRegistryEdgeGuid", "FromNodeId", "ToNodeId"],
+        Unique = true)]
+    [TableIndex("IX_GraphEdge_From", ["TenantRegistryId", "FromNodeId", "KindId", "LastSeen"],
+        Include = ["ToNodeId", "Weight", "Count", "AmountSum", "ToHub", "GraphRegistryEdgeGuid", "Restricted"])]
     [TableIndex("IX_GraphEdge_FromNodeId", ["FromNodeId"])]
-    [TableIndex("IX_GraphEdge_From_NoHub", ["TenantRegistryId", "FromNodeId", "Weight DESC"], Include = ["ToNodeId", "KindId", "LastSeen"], Predicate = "\"ToHub\" = 0")]
-    [TableIndex("IX_GraphEdge_To", ["TenantRegistryId", "ToNodeId", "KindId", "LastSeen"], Include = ["FromNodeId", "Weight", "Count", "AmountSum", "FromHub", "GraphRegistryEdgeGuid", "Restricted"])]
+    [TableIndex("IX_GraphEdge_From_NoHub", ["TenantRegistryId", "FromNodeId", "Weight DESC"],
+        Include = ["ToNodeId", "KindId", "LastSeen"], Predicate = "\"ToHub\" = 0")]
+    [TableIndex("IX_GraphEdge_To", ["TenantRegistryId", "ToNodeId", "KindId", "LastSeen"],
+        Include = ["FromNodeId", "Weight", "Count", "AmountSum", "FromHub", "GraphRegistryEdgeGuid", "Restricted"])]
     [TableIndex("IX_GraphEdge_ToNodeId", ["ToNodeId"])]
-    [TableIndex("IX_GraphEdge_To_NoHub", ["TenantRegistryId", "ToNodeId", "Weight DESC"], Include = ["FromNodeId", "KindId", "LastSeen"], Predicate = "\"FromHub\" = 0")]
+    [TableIndex("IX_GraphEdge_To_NoHub", ["TenantRegistryId", "ToNodeId", "Weight DESC"],
+        Include = ["FromNodeId", "KindId", "LastSeen"], Predicate = "\"FromHub\" = 0")]
     public class GraphEdge
     {
         [Column(Order = 1)]
@@ -108,7 +114,8 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("double precision")]
         [NotNull]
-        [ColumnComment("Sum over events of 2 to the power of minus (DecayedAt minus event time in days) over the half-life, as of DecayedAt.")]
+        [ColumnComment(
+            "Sum over events of 2 to the power of minus (DecayedAt minus event time in days) over the half-life, as of DecayedAt.")]
         [Key(10)]
         public double DecayedCount { get; set; }
 
@@ -122,7 +129,8 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("timestamp without time zone")]
         [NotNull]
-        [ColumnComment("The instant the decayed terms are stated at; readers bring them to now with one multiplication.")]
+        [ColumnComment(
+            "The instant the decayed terms are stated at; readers bring them to now with one multiplication.")]
         [Key(12)]
         public DateTime DecayedAt { get; set; }
 
@@ -130,7 +138,8 @@ namespace Jube.Data.Poco
         [ColumnType("real")]
         [NotNull]
         [ColumnDefault("1")]
-        [ColumnComment("1 / ln(2 + k) for an identity edge through an identifier shared by k entities; 1 for money flow.")]
+        [ColumnComment(
+            "1 / ln(2 + k) for an identity edge through an identifier shared by k entities; 1 for money flow.")]
         [Key(13)]
         public float Specificity { get; set; }
 
@@ -145,7 +154,8 @@ namespace Jube.Data.Poco
         [Column(Order = 16)]
         [ColumnType("real")]
         [NotNull]
-        [ColumnComment("KindPrior times Confidence times Specificity times (1 + ln(1 + DecayedCount)) times (1 + DecayedAmount).")]
+        [ColumnComment(
+            "KindPrior times Confidence times Specificity times (1 + ln(1 + DecayedCount)) times (1 + DecayedAmount).")]
         [Key(15)]
         public float Weight { get; set; }
 
@@ -153,7 +163,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Denormalised GraphNode.Hub of the from node, so traversal can exclude hubs from the index alone.")]
+        [ColumnComment(
+            "Denormalised GraphNode.Hub of the from node, so traversal can exclude hubs from the index alone.")]
         [Key(16)]
         public byte FromHub { get; set; }
 

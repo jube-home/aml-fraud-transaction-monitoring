@@ -17,7 +17,8 @@ using Jube.Service.Process.Models;
 namespace Jube.Service.Repository.ProcessTask.Models
 {
     internal sealed class VisibleProcessTask(
-        Jube.Process.Abstractions.Models.ProcessTask task, ProcessTaskDto dto,
+        Jube.Process.Abstractions.Models.ProcessTask task,
+        ProcessTaskDto dto,
         IReadOnlyList<FormVariableMapping> formVariables)
     {
         public IReadOnlyList<FormVariableMapping> FormVariables { get; } = formVariables;

@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,24 +26,37 @@ namespace Jube.Test.Convention
     {
         private static readonly Dictionary<string, string> knownNotPersisted = new(StringComparer.Ordinal)
         {
-            ["AskJoobyModelProfile.ApiKeySet"] = "derived at read time from whether a protected key is stored, not a column; the key is written by its own operation",
-            ["AskJoobyAnalyticsInstance.UpdatedUser"] = "read-only audit field the table has no column for, so always null when read back",
-            ["EntityAnalysisModelReprocessingRule.UpdatedUser"] = "read-only audit field the table has no column for, so always null when read back",
-            ["EntityAnalysisModelReprocessingRule.UpdatedDate"] = "read-only audit field the table has no column for, so always null when read back",
-            ["EntityAnalysisModelReprocessingRuleInstance.UpdatedUser"] = "read-only audit field the table has no column for, so always null when read back",
-            ["EntityAnalysisModelReprocessingRuleInstance.FailureReason"] = "sentence resolved from FailureCategoryId, not stored",
-            ["ExhaustiveSearchInstance.UpdatedUser"] = "read-only audit field the table has no column for, so always null when read back",
-            ["ExhaustiveSearchInstance.AnomalySummary"] = "read-only value derived at read time from the stored anomaly report, not a column",
-            ["GraphRegistryEdge.ToSameAsFrom"] = "derived at read time from the node key columns and written back into them, not a column",
-            ["GraphRegistryEdge.JoinNodes"] = "derived at read time from the node key columns and written back into them, not a column",
+            ["AskJoobyModelProfile.ApiKeySet"] =
+                "derived at read time from whether a protected key is stored, not a column; the key is written by its own operation",
+            ["AskJoobyAnalyticsInstance.UpdatedUser"] =
+                "read-only audit field the table has no column for, so always null when read back",
+            ["EntityAnalysisModelReprocessingRule.UpdatedUser"] =
+                "read-only audit field the table has no column for, so always null when read back",
+            ["EntityAnalysisModelReprocessingRule.UpdatedDate"] =
+                "read-only audit field the table has no column for, so always null when read back",
+            ["EntityAnalysisModelReprocessingRuleInstance.UpdatedUser"] =
+                "read-only audit field the table has no column for, so always null when read back",
+            ["EntityAnalysisModelReprocessingRuleInstance.FailureReason"] =
+                "sentence resolved from FailureCategoryId, not stored",
+            ["ExhaustiveSearchInstance.UpdatedUser"] =
+                "read-only audit field the table has no column for, so always null when read back",
+            ["ExhaustiveSearchInstance.AnomalySummary"] =
+                "read-only value derived at read time from the stored anomaly report, not a column",
+            ["GraphRegistryEdge.ToSameAsFrom"] =
+                "derived at read time from the node key columns and written back into them, not a column",
+            ["GraphRegistryEdge.JoinNodes"] =
+                "derived at read time from the node key columns and written back into them, not a column",
             ["ProcessHook.ManagedByBinding"] = "derived at read time from whether BindingId is set, not a column",
-            ["VisualisationRegistryDatasource.Mapping"] = "stored as rows of the datasource series table, not a column of the datasource",
-            ["VisualisationRegistryDatasource.GridHidden"] = "stored as GridHidden on the rows of the datasource series table, not a column of the datasource"
+            ["VisualisationRegistryDatasource.Mapping"] =
+                "stored as rows of the datasource series table, not a column of the datasource",
+            ["VisualisationRegistryDatasource.GridHidden"] =
+                "stored as GridHidden on the rows of the datasource series table, not a column of the datasource"
         };
 
         private static bool IsPersisted(HashSet<string> columns, string property)
         {
-            return columns.Contains(property) || columns.Contains(property + "Id") || columns.Contains(property + "Json");
+            return columns.Contains(property) || columns.Contains(property + "Id") ||
+                   columns.Contains(property + "Json");
         }
 
         [Fact]

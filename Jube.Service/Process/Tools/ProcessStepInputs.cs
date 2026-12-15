@@ -20,7 +20,8 @@ namespace Jube.Service.Process.Tools
 {
     public static class ProcessStepInputs
     {
-        private static readonly ConcurrentDictionary<string, IReadOnlyDictionary<string, IReadOnlySet<string>>> cache = new();
+        private static readonly ConcurrentDictionary<string, IReadOnlyDictionary<string, IReadOnlySet<string>>> cache =
+            new();
 
         public static IReadOnlySet<string> Declared(string versionKey, string? xml, string activityId)
         {

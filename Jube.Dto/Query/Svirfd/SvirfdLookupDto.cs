@@ -21,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.Query.Svirfd
 {
-    [Description("The IP intelligence record for one address, exactly as svirfd.com returns it, with its narrative and the credit that must be shown wherever it is displayed.")]
+    [Description(
+        "The IP intelligence record for one address, exactly as svirfd.com returns it, with its narrative and the credit that must be shown wherever it is displayed.")]
     [MessagePackObject]
     public class SvirfdLookupDto
     {
@@ -29,7 +30,8 @@ namespace Jube.Dto.Query.Svirfd
         [Key(0)]
         public string Ip { get; set; } = string.Empty;
 
-        [Description("The whole record as svirfd.com JSON (camelCase), unchanged. A null means no public source says, never false.")]
+        [Description(
+            "The whole record as svirfd.com JSON (camelCase), unchanged. A null means no public source says, never false.")]
         [Key(1)]
         public string RecordJson { get; set; } = string.Empty;
 
@@ -61,7 +63,8 @@ namespace Jube.Dto.Query.Svirfd
         [Key(8)]
         public long Seq { get; set; }
 
-        [Description("An SVG chart of each probe's round trip time against its distance from the placed location, with the physical bound, or empty when there are fewer than two located probes.")]
+        [Description(
+            "An SVG chart of each probe's round trip time against its distance from the placed location, with the physical bound, or empty when there are fewer than two located probes.")]
         [Key(9)]
         public string? RttChartSvg { get; set; }
     }

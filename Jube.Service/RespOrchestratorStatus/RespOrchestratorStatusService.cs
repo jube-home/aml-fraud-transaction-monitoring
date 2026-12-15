@@ -132,7 +132,8 @@ namespace Jube.Service.RespOrchestratorStatus
             [Description(
                 "Column to sort by (e.g. 'createdDate', 'instance'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {

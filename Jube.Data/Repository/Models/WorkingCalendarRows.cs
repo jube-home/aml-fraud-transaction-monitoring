@@ -22,5 +22,7 @@ using Jube.Data.Poco;
 namespace Jube.Data.Repository.Models
 {
     public sealed record WorkingCalendarRows(
-        WorkingCalendar Calendar, IReadOnlyList<WorkingCalendarDay> Days, IReadOnlyList<WorkingCalendarHoliday> Holidays);
+        WorkingCalendar Calendar,
+        IReadOnlyList<WorkingCalendarDay> Days,
+        IReadOnlyList<WorkingCalendarHoliday> Holidays);
 }

@@ -81,7 +81,7 @@
     <data name="NotRejected" xml:space="preserve">
         <value>केवल अस्वीकृत अनुरोध दोबारा भेजा जा सकता है।</value>
     </data>
-  <data name="FilterInvalid" xml:space="preserve">
+    <data name="FilterInvalid" xml:space="preserve">
     <value>एक फ़िल्टर मान उपलब्ध विकल्पों में से नहीं है।</value>
   </data>
 </root>

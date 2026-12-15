@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("How a regulatory report is built for one FIU: the template, the schema or schemas the FIU issued, and the code lists. Append only: each import is a new version and the highest version is current. Built and validated by the Jube.RegulatoryReport engine.")]
+    [TableComment(
+        "How a regulatory report is built for one FIU: the template, the schema or schemas the FIU issued, and the code lists. Append only: each import is a new version and the highest version is current. Built and validated by the Jube.RegulatoryReport engine.")]
     [PrimaryKeyConstraint("PK_CaseReportProfile")]
     [TableIndex("IX_CaseReportProfile_Version", ["TenantRegistryId", "Name", "Version"], Unique = true)]
     public class CaseReportProfile

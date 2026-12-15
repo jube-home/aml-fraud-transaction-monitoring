@@ -42,7 +42,8 @@ namespace Jube.Test.Schema.PocoSchema.Keys
 
                 inserted.Should().Be(1);
 
-                (await db.GetTable<PermissionSpecification>().Where(w => w.Id == Probe).Select(s => s.Name).FirstAsync())
+                (await db.GetTable<PermissionSpecification>().Where(w => w.Id == Probe).Select(s => s.Name)
+                        .FirstAsync())
                     .Should().Be("Probe");
             }
             finally
@@ -60,7 +61,8 @@ namespace Jube.Test.Schema.PocoSchema.Keys
             try
             {
                 // ReSharper disable once AccessToDisposedClosure
-                var act = async () => await db.ExecuteAsync("INSERT INTO \"PermissionSpecification\" (\"Name\") VALUES ('Probe')");
+                var act = async () =>
+                    await db.ExecuteAsync("INSERT INTO \"PermissionSpecification\" (\"Name\") VALUES ('Probe')");
 
                 (await act.Should().ThrowAsync<PostgresException>()).Which.SqlState.Should().Be("23502");
             }

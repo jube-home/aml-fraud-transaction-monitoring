@@ -70,7 +70,8 @@ namespace Jube.Test.Audit.Platform.DynamicEnvironment
         public void TheAliasTableHoldsExactlyTheFourteenMasterNames()
         {
             LegacyRespSettingAliases.Names.Should().HaveCount(14);
-            LegacyRespSettingAliases.Names.Keys.Should().OnlyContain(k => k.Contains("Redis", StringComparison.Ordinal));
+            LegacyRespSettingAliases.Names.Keys.Should()
+                .OnlyContain(k => k.Contains("Redis", StringComparison.Ordinal));
         }
     }
 }

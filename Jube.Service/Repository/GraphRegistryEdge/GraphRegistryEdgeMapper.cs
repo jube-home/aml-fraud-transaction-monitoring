@@ -55,7 +55,8 @@ namespace Jube.Service.Repository.GraphRegistryEdge
                 MinimumAmount = edgePoco.MinimumAmount.GetValueOrDefault(),
                 HalfLifeDays = edgePoco.HalfLifeDays ?? 90,
                 HalfLifeInterval = edgePoco.HalfLifeValue is null
-                    ? IntervalDuration.FromDays(edgePoco.HalfLifeDays ?? 90)?.Interval ?? edgePoco.HalfLifeInterval ?? "d"
+                    ? IntervalDuration.FromDays(edgePoco.HalfLifeDays ?? 90)?.Interval ??
+                      edgePoco.HalfLifeInterval ?? "d"
                     : edgePoco.HalfLifeInterval,
                 HalfLifeValue = edgePoco.HalfLifeValue ?? IntervalDuration.FromDays(edgePoco.HalfLifeDays ?? 90)?.Value,
                 KindPrior = edgePoco.KindPrior ?? 1,
@@ -73,7 +74,7 @@ namespace Jube.Service.Repository.GraphRegistryEdge
         }
 
         public static List<GraphRegistryEdgeDto> ToDto(IEnumerable<EdgePoco> source) =>
-            [..source.Select(edgePoco => ToDto(edgePoco))];
+            [.. source.Select(edgePoco => ToDto(edgePoco))];
 
         public static EdgePoco ToPoco(GraphRegistryEdgeDto dto)
         {

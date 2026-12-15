@@ -38,7 +38,8 @@ namespace Jube.Test.Migrations
                 "where a.\"EntityApprovalKindId\" = 19 and a.\"EntityId\" = r.\"Id\" " +
                 "and a.\"EntityVersion\" = coalesce(r.\"Version\", 1) and a.\"StateId\" = 1) < 5");
 
-            weak.Should().BeEmpty("a range seeded with one approval is ignored where two or more approvals are required");
+            weak.Should()
+                .BeEmpty("a range seeded with one approval is ignored where two or more approvals are required");
         }
     }
 }

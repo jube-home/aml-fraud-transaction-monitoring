@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
-import { defineComponent, h, type Component } from 'vue'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {createMemoryHistory, createRouter} from 'vue-router'
+import {defineComponent, h, type Component} from 'vue'
 import CanvasSection from '../../../components/CanvasSection.vue'
 import ChecklistHistoryList from '../../checklist/ChecklistHistoryList.vue'
 import {
@@ -24,21 +24,21 @@ import {
   type Harness,
   type StubRoute,
 } from '../../checklist/__tests__/support'
-import { itemState, slaState } from '../../checklist/types'
+import {itemState, slaState} from '../../checklist/types'
 import CaseActionLauncher from '../CaseActionLauncher.vue'
 import CaseAssessment from '../CaseAssessment.vue'
 import CaseHistorySection from '../CaseHistorySection.vue'
 import CaseNotesSection from '../CaseNotesSection.vue'
 import CaseProcesses from '../CaseProcesses.vue'
 import CaseResearchSection from '../CaseResearchSection.vue'
-import type { CaseDetail } from '../types'
+import type {CaseDetail} from '../types'
 import CanvasPlacementsHarness from './CanvasPlacementsHarness.vue'
-import { record } from './caseActionsSupport'
+import {record} from './caseActionsSupport'
 
 vi.mock('../../../datasource/TemplateForm.vue', () => ({
   default: defineComponent({
-    props: { html: { type: String, default: '' } },
-    setup: (props) => () => h('div', { 'data-testid': 'template-form' }, props.html),
+    props: {html: {type: String, default: ''}},
+    setup: (props) => () => h('div', {'data-testid': 'template-form'}, props.html),
   }),
 }))
 
@@ -76,7 +76,7 @@ const instance = {
 let permissions: number[] = []
 let lockedUser: string | null = null
 let tasks: object[] = []
-let items = [{ stateId: itemState.shown, slaStateId: slaState.none, id: 1 }]
+let items = [{stateId: itemState.shown, slaStateId: slaState.none, id: 1}]
 
 const routes = (): StubRoute[] => [
   [
@@ -84,7 +84,7 @@ const routes = (): StubRoute[] => [
     /^\/api\/Me$/,
     () => ({
       status: 200,
-      body: { userName: 'alex', permissions, landlord: false },
+      body: {userName: 'alex', permissions, landlord: false},
     }),
   ],
   [
@@ -98,19 +98,19 @@ const routes = (): StubRoute[] => [
   [
     'GET',
     /^\/api\/CaseAnalystAssessment\/ByCaseId\/9041$/,
-    () => ({ status: 200, body: { current: null, history: [] } }),
+    () => ({status: 200, body: {current: null, history: []}}),
   ],
   [
     'GET',
     /CaseWorkflowForm\//,
-    () => ({ status: 200, body: [{ id: 4, name: 'Customer contact' }] }),
+    () => ({status: 200, body: [{id: 4, name: 'Customer contact'}]}),
   ],
-  ['GET', /CaseWorkflowMacro\//, () => ({ status: 200, body: [] })],
-  ['GET', /^\/api\/ProcessOffer\/ForCase\/9041$/, () => ({ status: 200, body: [] })],
-  ['GET', /^\/api\/ProcessTask$/, () => ({ status: 200, body: tasks })],
-  ['GET', /^\/api\/ProcessInstance\/ByBusinessKey/, () => ({ status: 200, body: [instance] })],
-  ['GET', /\/api\/ProcessInstance/, () => ({ status: 200, body: [instance] })],
-  ['GET', /\/api\/ProcessDecision/, () => ({ status: 200, body: [] })],
+  ['GET', /CaseWorkflowMacro\//, () => ({status: 200, body: []})],
+  ['GET', /^\/api\/ProcessOffer\/ForCase\/9041$/, () => ({status: 200, body: []})],
+  ['GET', /^\/api\/ProcessTask$/, () => ({status: 200, body: tasks})],
+  ['GET', /^\/api\/ProcessInstance\/ByBusinessKey/, () => ({status: 200, body: [instance]})],
+  ['GET', /\/api\/ProcessInstance/, () => ({status: 200, body: [instance]})],
+  ['GET', /\/api\/ProcessDecision/, () => ({status: 200, body: []})],
 ]
 
 let harness: Harness | undefined
@@ -121,7 +121,7 @@ beforeEach(() => {
   permissions = []
   lockedUser = null
   tasks = []
-  items = [{ stateId: itemState.shown, slaStateId: slaState.none, id: 1 }]
+  items = [{stateId: itemState.shown, slaStateId: slaState.none, id: 1}]
 })
 
 afterEach(() => {
@@ -133,9 +133,9 @@ const FormsBlock = defineComponent({
   setup: () => () =>
     h(
       CanvasSection,
-      { id: 'forms', title: 'Forms', help: 'Help' },
+      {id: 'forms', title: 'Forms', help: 'Help'},
       {
-        actions: () => h(CaseActionLauncher, { action: 'form', density: 'button', place: 'forms' }),
+        actions: () => h(CaseActionLauncher, {action: 'form', density: 'button', place: 'forms'}),
         default: () => h('p', 'body'),
       },
     ),
@@ -149,7 +149,7 @@ async function mount(
 
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', component: { template: '<div></div>' } }],
+    routes: [{path: '/', component: {template: '<div></div>'}}],
   })
 
   await router.push('/')
@@ -210,7 +210,7 @@ describe('canvas launchers', () => {
   })
 
   it('puts the Research launcher in the research header and opens the lightbox', async () => {
-    await mount(CaseResearchSection, { research: [], loading: false, failed: false })
+    await mount(CaseResearchSection, {research: [], loading: false, failed: false})
 
     launcher('research', 'research')!.click()
     await harness!.settle()
@@ -237,7 +237,7 @@ describe('canvas launchers', () => {
   })
 
   it('puts the Assessment launcher in the assessment header', async () => {
-    await mount(CaseAssessment, { caseId: 9041 })
+    await mount(CaseAssessment, {caseId: 9041})
 
     const button = launcher('assessment', 'assessment')!
 
@@ -291,7 +291,7 @@ describe('canvas launchers', () => {
   })
 
   it('puts the Checklist launcher in the checklist history header', async () => {
-    await mount(ChecklistHistoryList, { entries: [], loading: false, failed: false })
+    await mount(ChecklistHistoryList, {entries: [], loading: false, failed: false})
 
     const button = launcher('checklist', 'history')!
 
@@ -306,7 +306,7 @@ describe('canvas launchers', () => {
   it('greys the Checklist launcher with the reason when the case has no checklist', async () => {
     items = []
 
-    await mount(ChecklistHistoryList, { entries: [], loading: false, failed: false })
+    await mount(ChecklistHistoryList, {entries: [], loading: false, failed: false})
 
     const button = launcher('checklist', 'history')!
 
@@ -337,7 +337,7 @@ describe('canvas launchers', () => {
     permissions = [83]
     tasks = [task]
 
-    await mount(CaseProcesses, { caseId: 9041 })
+    await mount(CaseProcesses, {caseId: 9041})
 
     const button = launcher('step', 'step')
 
@@ -348,7 +348,7 @@ describe('canvas launchers', () => {
   it('hides the step launcher when no step waits for the viewer', async () => {
     permissions = [83]
 
-    await mount(CaseProcesses, { caseId: 9041 })
+    await mount(CaseProcesses, {caseId: 9041})
 
     expect(launcher('step', 'step')).toBeNull()
   })

@@ -32,7 +32,8 @@ namespace Jube.Dto.Repository.AskJoobyPromptAddition
         [Key(1)]
         public string? Body { get; set; }
 
-        [Description("Optional free text describing what the addition is for, up to 500 characters. Never sent to the model.")]
+        [Description(
+            "Optional free text describing what the addition is for, up to 500 characters. Never sent to the model.")]
         [Key(2)]
         public string? Description { get; set; }
 
@@ -44,7 +45,8 @@ namespace Jube.Dto.Repository.AskJoobyPromptAddition
         [Key(4)]
         public string? ChangeNote { get; set; }
 
-        [Description("The version the editor saw. When another change has been made since, the save is refused so nothing is overwritten unseen. Optional.")]
+        [Description(
+            "The version the editor saw. When another change has been made since, the save is refused so nothing is overwritten unseen. Optional.")]
         [Key(5)]
         public int? ExpectedVersion { get; set; }
     }

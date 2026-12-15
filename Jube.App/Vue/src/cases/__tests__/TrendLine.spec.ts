@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../checklist/__tests__/support'
-import { sparkPaths } from '../pulse'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../checklist/__tests__/support'
+import {sparkPaths} from '../pulse'
 import TrendLine from '../TrendLine.vue'
 
 let harness: Harness | undefined
@@ -25,14 +25,14 @@ const paths = () =>
 
 describe('TrendLine', () => {
   it('is an image with the given accessible name', async () => {
-    harness = await mountWith(TrendLine, { values: [1, 2, 3], label: 'Trend of cases' })
+    harness = await mountWith(TrendLine, {values: [1, 2, 3], label: 'Trend of cases'})
 
     expect(harness.root.querySelector('svg')?.getAttribute('role')).toBe('img')
     expect(harness.root.querySelector('svg')?.getAttribute('aria-label')).toBe('Trend of cases')
   })
 
   it('draws the area and the line computed for the values', async () => {
-    harness = await mountWith(TrendLine, { values: [1, 5, 3], label: 'x' })
+    harness = await mountWith(TrendLine, {values: [1, 5, 3], label: 'x'})
 
     const expected = sparkPaths([1, 5, 3])
 
@@ -40,7 +40,7 @@ describe('TrendLine', () => {
   })
 
   it('draws only a flat line when there are no values', async () => {
-    harness = await mountWith(TrendLine, { values: [], label: 'x' })
+    harness = await mountWith(TrendLine, {values: [], label: 'x'})
 
     expect(paths()).toEqual([sparkPaths([]).line])
   })

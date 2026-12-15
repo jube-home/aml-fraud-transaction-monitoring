@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { h, render } from 'vue'
-import { iconComponent } from './icons'
+import {h, render} from 'vue'
+import {iconComponent} from './icons'
 
 const drawn = new Map<string, Element>()
 
@@ -29,7 +29,7 @@ export function iconElement(name: unknown): Element | null {
 
   const host = document.createElement('span')
 
-  render(h(component, { class: 'size-4 shrink-0', 'aria-hidden': 'true' }), host)
+  render(h(component, {class: 'size-4 shrink-0', 'aria-hidden': 'true'}), host)
 
   const svg = host.firstElementChild?.cloneNode(true) as Element | undefined
 

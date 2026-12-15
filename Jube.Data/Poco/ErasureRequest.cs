@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A governed request to erase everything held about one subject, identified by an archive key name and value. A second person approves it, and the engine then removes the archived transactions, their keys, tags and versions, the subject's graph nodes and edges, and nulls the payload copy on closed cases. The row is kept as the record of the erasure with its counts, and holds no personal data other than the key value itself.")]
+    [TableComment(
+        "A governed request to erase everything held about one subject, identified by an archive key name and value. A second person approves it, and the engine then removes the archived transactions, their keys, tags and versions, the subject's graph nodes and edges, and nulls the payload copy on closed cases. The row is kept as the record of the erasure with its counts, and holds no personal data other than the key value itself.")]
     [PrimaryKeyConstraint("PK_ErasureRequest")]
     [TableIndex("IX_ErasureRequest_Guid", ["Guid"], Unique = true)]
     [TableIndex("IX_ErasureRequest_State", ["TenantRegistryId", "StateId"])]
@@ -72,14 +73,16 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (ErasureState): 1 Pending approval, 2 Approved and waiting for the engine, 3 Executed, 4 Rejected, 5 Retracted, 6 Refused.")]
+        [ColumnComment(
+            "Enumeration (ErasureState): 1 Pending approval, 2 Approved and waiting for the engine, 3 Executed, 4 Rejected, 5 Retracted, 6 Refused.")]
         [Key(6)]
         public short StateId { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Enumeration (ErasureRefusalReason): 1 Legal hold, 2 Open case, 3 Inside the retention minimum, 4 Nothing found. Set when the state is Refused.")]
+        [ColumnComment(
+            "Enumeration (ErasureRefusalReason): 1 Legal hold, 2 Open case, 3 Inside the retention minimum, 4 Nothing found. Set when the state is Refused.")]
         [Key(7)]
         public short? RefusalReasonId { get; set; }
 

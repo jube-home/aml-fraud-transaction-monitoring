@@ -126,10 +126,10 @@
     <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
     <value>Target penyelesaian tidak boleh lebih singkat daripada target pertama dilihat atau target pengambilan kepemilikan.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>Pilih salah satu satuan yang tersedia.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>Masukkan bilangan bulat dari {0} sampai {1}.</value>
   </data>
 </root>

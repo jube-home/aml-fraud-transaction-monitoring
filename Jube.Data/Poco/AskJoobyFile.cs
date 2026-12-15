@@ -22,7 +22,8 @@ namespace Jube.Data.Poco
     [MessagePackObject]
     [TableComment("Files attached to a conversation or produced by it, with the bytes in Object.")]
     [PrimaryKeyConstraint("PK_AskJoobyFile")]
-    [ForeignKeyConstraint("FK_AskJoobyFile_AskJoobyConversationId_AskJoobyConversation_Id", ["AskJoobyConversationId"], "AskJoobyConversation", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyFile_AskJoobyConversationId_AskJoobyConversation_Id", ["AskJoobyConversationId"],
+        "AskJoobyConversation", ["Id"])]
     [TableIndex("IX_AskJoobyFile_AskJoobyConversationId", ["AskJoobyConversationId"])]
     [TableIndex("IX_AskJoobyFile_AskJoobyMessageId", ["AskJoobyMessageId"])]
     [TableIndex("IX_AskJoobyFile_ParentAskJoobyFileId", ["ParentAskJoobyFileId"])]
@@ -100,7 +101,8 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(11)]
         public byte? Deleted { get; set; }
 
@@ -113,14 +115,16 @@ namespace Jube.Data.Poco
         [Column(Order = 14)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("What the file is: 1 uploaded by a person, 2 text extracted from an uploaded PDF, 3 an image lifted from an uploaded PDF, 4 produced by Jooby for download. Null on a row with no recorded kind, which is an uploaded text file or a produced file.")]
+        [ColumnComment(
+            "What the file is: 1 uploaded by a person, 2 text extracted from an uploaded PDF, 3 an image lifted from an uploaded PDF, 4 produced by Jooby for download. Null on a row with no recorded kind, which is an uploaded text file or a produced file.")]
         [Key(14)]
         public short? KindId { get; set; }
 
         [Column(Order = 15)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("For text or an image lifted from an uploaded PDF, the Id of that PDF in this table. Null for every file a person uploaded or Jooby produced. A file with a parent is never listed or downloaded on its own and is deleted with its parent.")]
+        [ColumnComment(
+            "For text or an image lifted from an uploaded PDF, the Id of that PDF in this table. Null for every file a person uploaded or Jooby produced. A file with a parent is never listed or downloaded on its own and is deleted with its parent.")]
         [Key(15)]
         public int? ParentAskJoobyFileId { get; set; }
 

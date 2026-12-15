@@ -20,10 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Grants one role sight of one CaseWorkflowDisplay. This is an allow-list and not a restriction list: a CaseWorkflowDisplay with no row here is visible to nobody, because every query that reads it requires a matching row for a role the caller holds. Joins CaseWorkflowDisplay by CaseWorkflowDisplayGuid and RoleRegistry by RoleRegistryGuid, both on Guid rather than on Id, so that a configuration export carries the grant with it.")]
+    [TableComment(
+        "Grants one role sight of one CaseWorkflowDisplay. This is an allow-list and not a restriction list: a CaseWorkflowDisplay with no row here is visible to nobody, because every query that reads it requires a matching row for a role the caller holds. Joins CaseWorkflowDisplay by CaseWorkflowDisplayGuid and RoleRegistry by RoleRegistryGuid, both on Guid rather than on Id, so that a configuration export carries the grant with it.")]
     [PrimaryKeyConstraint("PK_CaseWorkflowDisplayRole")]
-    [TableIndex("IX_CaseWorkflowDisplayRole_CaseWorkflowDisplayGuid_RoleRegistry", ["CaseWorkflowDisplayGuid", "RoleRegistryGuid"])]
-    [TableIndex("UX_CaseWorkflowDisplayRole_Grant", ["CaseWorkflowDisplayGuid", "RoleRegistryGuid"], Unique = true, Predicate = "COALESCE(\"Deleted\", 0) = 0")]
+    [TableIndex("IX_CaseWorkflowDisplayRole_CaseWorkflowDisplayGuid_RoleRegistry",
+        ["CaseWorkflowDisplayGuid", "RoleRegistryGuid"])]
+    [TableIndex("UX_CaseWorkflowDisplayRole_Grant", ["CaseWorkflowDisplayGuid", "RoleRegistryGuid"], Unique = true,
+        Predicate = "COALESCE(\"Deleted\", 0) = 0")]
     public class CaseWorkflowDisplayRole
     {
         [Column(Order = 1)]
@@ -68,7 +71,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(6)]
         public byte? Deleted { get; set; }
 

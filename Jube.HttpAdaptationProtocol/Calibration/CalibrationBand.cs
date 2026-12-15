@@ -14,18 +14,14 @@
 namespace Jube.HttpAdaptationProtocol.Calibration
 {
     using MessagePack;
+
     [MessagePackObject]
     public sealed record CalibrationBand
     {
-        [Key(0)]
-        public double? Lower { get; init; }
-        [Key(1)]
-        public double? Upper { get; init; }
-        [Key(2)]
-        public double? Expected { get; init; }
-        [Key(3)]
-        public double? Observed { get; init; }
-        [Key(4)]
-        public int? Count { get; init; }
+        [Key(0)] public double? Lower { get; init; }
+        [Key(1)] public double? Upper { get; init; }
+        [Key(2)] public double? Expected { get; init; }
+        [Key(3)] public double? Observed { get; init; }
+        [Key(4)] public int? Count { get; init; }
     }
 }

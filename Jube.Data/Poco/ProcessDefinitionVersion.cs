@@ -20,11 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One uploaded revision of a definition and where it stands in maker-checker approval. Only a version that passed the deployment guard can be stored, and only an approved version is deployed to the engine. Approval covers the authority too: RunAsUser is the service account the process's service tasks act as, and RequiredPermissions are the permissions a user must hold to start it.")]
+    [TableComment(
+        "One uploaded revision of a definition and where it stands in maker-checker approval. Only a version that passed the deployment guard can be stored, and only an approved version is deployed to the engine. Approval covers the authority too: RunAsUser is the service account the process's service tasks act as, and RequiredPermissions are the permissions a user must hold to start it.")]
     [PrimaryKeyConstraint("PK_ProcessDefinitionVersion")]
-    [ForeignKeyConstraint("FK_ProcessDefinitionVersion_ProcessDefinitionId_ProcessDefiniti", ["ProcessDefinitionId"], "ProcessDefinition", ["Id"])]
+    [ForeignKeyConstraint("FK_ProcessDefinitionVersion_ProcessDefinitionId_ProcessDefiniti", ["ProcessDefinitionId"],
+        "ProcessDefinition", ["Id"])]
     [TableIndex("IX_ProcessDefinitionVersion_StatusId", ["StatusId"])]
-    [TableIndex("UX_ProcessDefinitionVersion_Definition_Number", ["ProcessDefinitionId", "VersionNumber"], Unique = true, Predicate = "\"Deleted\" = 0")]
+    [TableIndex("UX_ProcessDefinitionVersion_Definition_Number", ["ProcessDefinitionId", "VersionNumber"],
+        Unique = true, Predicate = "\"Deleted\" = 0")]
     public class ProcessDefinitionVersion
     {
         [Column(Order = 1)]
@@ -53,7 +56,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (ProcessDefinitionVersionStatus): 1 draft, 2 pending approval, 3 approved and deployed, 4 rejected, 5 retired when its definition was deleted, 6 superseded by a later approved version, 7 suspended because the stored document no longer passes the deployment guard or no longer matches the hash recorded at upload. A draft or rejected version can be replaced by uploading again; an approved version is never edited.")]
+        [ColumnComment(
+            "Enumeration (ProcessDefinitionVersionStatus): 1 draft, 2 pending approval, 3 approved and deployed, 4 rejected, 5 retired when its definition was deleted, 6 superseded by a later approved version, 7 suspended because the stored document no longer passes the deployment guard or no longer matches the hash recorded at upload. A draft or rejected version can be replaced by uploading again; an approved version is never edited.")]
         [Key(3)]
         public byte StatusId { get; set; }
 
@@ -67,14 +71,16 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("character varying(64)")]
         [NotNull]
-        [ColumnComment("SHA-256 of Content as lower case hex. Approval and deployment re-inspect the stored bytes with the guard and refuse to continue unless the hash is unchanged, so the bytes approved are the bytes deployed.")]
+        [ColumnComment(
+            "SHA-256 of Content as lower case hex. Approval and deployment re-inspect the stored bytes with the guard and refuse to continue unless the hash is unchanged, so the bytes approved are the bytes deployed.")]
         [Key(5)]
         public string ContentHash { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("The version of the deployment guard that accepted this document at upload. Approval re-runs the current guard, so a document accepted by an older guard that the current one refuses cannot be approved.")]
+        [ColumnComment(
+            "The version of the deployment guard that accepted this document at upload. Approval re-runs the current guard, so a document accepted by an older guard that the current one refuses cannot be approved.")]
         [Key(6)]
         public int GuardVersion { get; set; }
 
@@ -109,14 +115,16 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("The Jube user the process's service tasks run as, fixed at submission and covered by approval. Null for a decision table.")]
+        [ColumnComment(
+            "The Jube user the process's service tasks run as, fixed at submission and covered by approval. Null for a decision table.")]
         [Key(11)]
         public string RunAsUser { get; set; }
 
         [Column(Order = 13)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("JSON array of PermissionSpecification ids a user must hold all of to start the process or see its instances, in the same way an agent definition lists the permissions it requires.")]
+        [ColumnComment(
+            "JSON array of PermissionSpecification ids a user must hold all of to start the process or see its instances, in the same way an agent definition lists the permissions it requires.")]
         [Key(12)]
         public string RequiredPermissionsJson { get; set; }
 
@@ -179,7 +187,8 @@ namespace Jube.Data.Poco
         [Column(Order = 22)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When the version was retired because its definition was deleted (UTC). Null for a version that has not been retired.")]
+        [ColumnComment(
+            "When the version was retired because its definition was deleted (UTC). Null for a version that has not been retired.")]
         [Key(21)]
         public DateTime? RetiredDate { get; set; }
 
@@ -199,7 +208,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(24)]
         public byte Deleted { get; set; }
 
@@ -213,14 +223,16 @@ namespace Jube.Data.Poco
         [Column(Order = 27)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("The user who logically deleted the row, or the user who ran the Preservation import that cleared it.")]
+        [ColumnComment(
+            "The user who logically deleted the row, or the user who ran the Preservation import that cleared it.")]
         [Key(26)]
         public string DeletedUser { get; set; }
 
         [Column(Order = 28)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that logically deleted the row as the first step of replacing the tenant's process configuration, or that created it, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that logically deleted the row as the first step of replacing the tenant's process configuration, or that created it, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(27)]
         public int? ImportId { get; set; }
     }

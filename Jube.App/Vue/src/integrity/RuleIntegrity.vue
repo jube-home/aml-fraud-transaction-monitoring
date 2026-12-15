@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { integrityApi } from './api'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {integrityApi} from './api'
 import IntegrityChecksDetail from './IntegrityChecksDetail.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 
 const props = defineProps<{ modelId: number; ruleType: string; ruleId: number | null }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const saved = computed(() => props.ruleId !== null)
 
@@ -58,6 +58,6 @@ const checks = computed(() =>
     >
       {{ t('ruleTools.integrity.none') }}
     </p>
-    <IntegrityChecksDetail v-else-if="report.isSuccess.value" key="checks" :checks="checks" />
+    <IntegrityChecksDetail v-else-if="report.isSuccess.value" key="checks" :checks="checks"/>
   </div>
 </template>

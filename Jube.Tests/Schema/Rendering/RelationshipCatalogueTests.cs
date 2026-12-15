@@ -24,8 +24,11 @@ namespace Jube.Test.Schema.Rendering
     [Trait("Category", "Unit")]
     public sealed class RelationshipCatalogueTests
     {
-        private const string Parent = """CREATE TABLE "SyntheticParent" ("Id" integer PRIMARY KEY, "Name" text, "Required" text, "Kind" smallint, "Plain" integer)""";
-        private const string Child = """CREATE TABLE "SyntheticChildTable" ("ParentId" integer, "Renamed" integer, "OptionalKind" smallint)""";
+        private const string Parent =
+            """CREATE TABLE "SyntheticParent" ("Id" integer PRIMARY KEY, "Name" text, "Required" text, "Kind" smallint, "Plain" integer)""";
+
+        private const string Child =
+            """CREATE TABLE "SyntheticChildTable" ("ParentId" integer, "Renamed" integer, "OptionalKind" smallint)""";
 
         private static Jube.Schema.Poco.Models.JoinedSchema Join(params string[] statements)
         {

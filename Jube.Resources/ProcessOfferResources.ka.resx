@@ -66,7 +66,7 @@
     <data name="CaseWorkflowNotFound" xml:space="preserve">
     <value>საქმის ასეთი სამუშაო პროცესი არ არსებობს.</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>პროცესი {0} ისეთი ტიპისაა, რომელიც აქ ვერ გამოიყენება.</value>
   </data>
 </root>

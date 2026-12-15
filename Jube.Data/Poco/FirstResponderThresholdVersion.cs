@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The append only history of every change made to the threshold of a first responder check: one row per set, reset and revert, with who made it, when, and the optional note they gave. The (key, version) pair is unique, which is what stops two landlords saving over each other silently.")]
+    [TableComment(
+        "The append only history of every change made to the threshold of a first responder check: one row per set, reset and revert, with who made it, when, and the optional note they gave. The (key, version) pair is unique, which is what stops two landlords saving over each other silently.")]
     [PrimaryKeyConstraint("PK_FirstResponderThresholdVersion")]
-    [ForeignKeyConstraint("FK_FirstResponderThresholdVersion_FirstResponderThreshold", ["FirstResponderThresholdId"], "FirstResponderThreshold", ["Id"])]
+    [ForeignKeyConstraint("FK_FirstResponderThresholdVersion_FirstResponderThreshold", ["FirstResponderThresholdId"],
+        "FirstResponderThreshold", ["Id"])]
     [TableIndex("UX_FirstResponderThresholdVersion_Key_Version", ["Key", "Version"], Unique = true)]
     public class FirstResponderThresholdVersion
     {
@@ -38,7 +40,8 @@ namespace Jube.Data.Poco
         [Column(Order = 2)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("The override row the change was made to, matching FirstResponderThreshold.Id. After a reset and a later new override these differ for the same key.")]
+        [ColumnComment(
+            "The override row the change was made to, matching FirstResponderThreshold.Id. After a reset and a later new override these differ for the same key.")]
         [Key(1)]
         public int FirstResponderThresholdId { get; set; }
 
@@ -52,7 +55,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("double precision")]
         [Nullable]
-        [ColumnComment("The threshold the check took with this change; null when the change was a reset or only switched the check off.")]
+        [ColumnComment(
+            "The threshold the check took with this change; null when the change was a reset or only switched the check off.")]
         [Key(3)]
         public double? OverrideValue { get; set; }
 
@@ -73,7 +77,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (FirstResponderThresholdAction): 1 Set, an override was set; 2 Reset, the check went back to its default; 3 Revert, the override of an earlier version was restored.")]
+        [ColumnComment(
+            "Enumeration (FirstResponderThresholdAction): 1 Set, an override was set; 2 Reset, the check went back to its default; 3 Revert, the override of an earlier version was restored.")]
         [Key(6)]
         public short ActionId { get; set; }
 

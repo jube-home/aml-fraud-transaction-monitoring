@@ -31,7 +31,11 @@ namespace Jube.Test.Service.Query.FormModel
     {
         private static readonly string[] builderRoles = ["scriptType", "builder", "builderJson", "coder"];
 
-        private static readonly string[] knownFieldEditors = ["ruleBuilder", "caseFilter", "exhaustiveDataset", "exhaustiveFilter", "datasource", "caseSql", "caseTemplate", "aggregationParameters", "outcome"];
+        private static readonly string[] knownFieldEditors =
+        [
+            "ruleBuilder", "caseFilter", "exhaustiveDataset", "exhaustiveFilter", "datasource", "caseSql",
+            "caseTemplate", "aggregationParameters", "outcome"
+        ];
 
         private static readonly FormModelRegistry registry =
             FormModelRegistry.Build(typeof(FormEndpointAttribute).Assembly,
@@ -115,9 +119,11 @@ namespace Jube.Test.Service.Query.FormModel
 
             Model("EntityAnalysisModelReprocessingRule").Editors.Single().ParseType.Should()
                 .Be((int)RuleParseType.GatewayRule);
-            Model("EntityAnalysisModelActivationRule").Editors.Single(editor => editor.Kind == "ruleBuilder").ParseType.Should()
+            Model("EntityAnalysisModelActivationRule").Editors.Single(editor => editor.Kind == "ruleBuilder").ParseType
+                .Should()
                 .Be((int)RuleParseType.ActivationRule);
-            Model("EntityAnalysisModelAbstractionRule").Editors.Single(editor => editor.Kind == "ruleBuilder").ParseType.Should()
+            Model("EntityAnalysisModelAbstractionRule").Editors.Single(editor => editor.Kind == "ruleBuilder").ParseType
+                .Should()
                 .Be((int)RuleParseType.AbstractionRule);
         }
 
@@ -178,7 +184,8 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void TheExhaustiveDatasetEditorClaimsBothDatasetIdsAndOnlyReadsTheSourceAndStatus()
         {
-            var editor = Model("ExhaustiveSearchInstance").Editors.Single(candidate => candidate.Kind == "exhaustiveDataset");
+            var editor = Model("ExhaustiveSearchInstance").Editors
+                .Single(candidate => candidate.Kind == "exhaustiveDataset");
 
             editor.ParseType.Should().BeNull();
             editor.Roles.Should().Equal(new Dictionary<string, string>
@@ -196,7 +203,8 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void TheExhaustiveFilterEditorClaimsTheFilterRulesAloneAndReadsTheDataSource()
         {
-            var editor = Model("ExhaustiveSearchInstance").Editors.Single(candidate => candidate.Kind == "exhaustiveFilter");
+            var editor = Model("ExhaustiveSearchInstance").Editors
+                .Single(candidate => candidate.Kind == "exhaustiveFilter");
 
             editor.Roles.Should().Equal(new Dictionary<string, string> { ["filterJson"] = "filterJson" });
             editor.Reads.Should().Equal(new Dictionary<string, string>
@@ -341,7 +349,8 @@ namespace Jube.Test.Service.Query.FormModel
             {
                 model.Keys.Parent.Should().Be(editor.Kind switch
                 {
-                    "ruleBuilder" or "ruleTools" or "exhaustiveDataset" or "exhaustiveFilter" or "aggregationParameters" or "outcome" =>
+                    "ruleBuilder" or "ruleTools" or "exhaustiveDataset" or "exhaustiveFilter" or "aggregationParameters"
+                        or "outcome" =>
                         "entityAnalysisModelId",
                     "datasource" => "visualisationRegistryId",
                     _ => "caseWorkflowId"

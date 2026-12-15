@@ -13,7 +13,6 @@
 
 using Jube.Data.Helpers;
 using Jube.Dto.Payload;
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -104,7 +103,9 @@ namespace Jube.Data.Repository
                     Outcome = l.Succeeded
                         ? 0
                         : l.ErrorMessage != null && (l.ErrorMessage.ToLower().Contains("timeout") ||
-                                                     l.ErrorMessage.ToLower().Contains("timed out")) ? 2 : 1,
+                                                     l.ErrorMessage.ToLower().Contains("timed out"))
+                            ? 2
+                            : 1,
                     RowCount = l.RowCount,
                     DurationMs = l.DurationMs
                 };
@@ -151,5 +152,4 @@ namespace Jube.Data.Repository
             };
         }
     }
-
 }

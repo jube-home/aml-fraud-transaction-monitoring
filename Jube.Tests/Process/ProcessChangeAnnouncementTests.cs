@@ -55,7 +55,10 @@ namespace Jube.Test.Process
         private static ExternalTask TaskOf(GovernedDecisionWorld world, string topic, string id, string businessKey)
         {
             return FakeExternalTaskSource.NewTask(id, topic, new ProcessTenantMapper().ToEngineTenantId(world.Tenant),
-                "Activity_1", FakeExternalTaskSource.Identities(null, world.Requester)) with { BusinessKey = businessKey };
+                    "Activity_1", FakeExternalTaskSource.Identities(null, world.Requester)) with
+                {
+                    BusinessKey = businessKey
+                };
         }
 
         [FactIfRestrictedApplicationRole]
@@ -140,13 +143,15 @@ namespace Jube.Test.Process
             }
 
             await new ProcessStarter(dbContext, world.Tenant, engine, new ProcessTenantMapper(), Announcer(bus))
-                .StartAsync(new StartProcessCommand(ProcessKey, world.CaseId.ToString(), "live:same", new Dictionary<string, object?>(),
+                .StartAsync(new StartProcessCommand(ProcessKey, world.CaseId.ToString(), "live:same",
+                    new Dictionary<string, object?>(),
                     world.Requester, null));
 
             var afterSecond = bus.Events.Count;
 
             await new ProcessStarter(dbContext, world.Tenant, engine, new ProcessTenantMapper(), Announcer(bus))
-                .StartAsync(new StartProcessCommand(ProcessKey, world.CaseId.ToString(), "live:same", new Dictionary<string, object?>(),
+                .StartAsync(new StartProcessCommand(ProcessKey, world.CaseId.ToString(), "live:same",
+                    new Dictionary<string, object?>(),
                     world.Requester, null));
 
             bus.Events.Count.Should().Be(afterSecond, "starting the same request again changes nothing");
@@ -191,14 +196,15 @@ namespace Jube.Test.Process
 
             var cases = await CaseService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Requester,
                 TestLog.NoOp, localizers, bus,
-                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = Fixture.ConnectionString }),
+                TestDynamicEnvironment.Create(new Dictionary<string, string>
+                    { ["ConnectionString"] = Fixture.ConnectionString }),
                 jsonSerializationHelper, TestLog.NoOp);
 
             (await Record.ExceptionAsync(() => cases.UpdateAsync(CloseModel(world))))
                 .Should().BeOfType<DecisionPendingException>();
 
             bus.Of("CaseDecisionRequest").Should().Contain(e => e.EntityId == world.CaseId
-                                                                 && e.TenantRegistryId == world.Tenant);
+                                                                && e.TenantRegistryId == world.Tenant);
             bus.Of("ProcessInstance").Should().Contain(e => e.EntityId == world.CaseId);
         }
     }

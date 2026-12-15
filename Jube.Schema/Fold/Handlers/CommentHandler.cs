@@ -29,7 +29,8 @@ namespace Jube.Schema.Fold.Handlers
                 ObjectType.ObjectTable => Table(state, context, names, text),
                 ObjectType.ObjectColumn => Column(state, context, names, text),
                 ObjectType.ObjectIndex => Index(state, context, names, text),
-                ObjectType.ObjectFunction when QualifiedNames.IsTemporarySchema(QualifiedNames.FromNames(names).Schema) =>
+                ObjectType.ObjectFunction when QualifiedNames.IsTemporarySchema(QualifiedNames.FromNames(names).Schema)
+                    =>
                     Temporary(state),
                 _ => state.Unhandled(context, UnhandledKind.UnsupportedComment, "COMMENT ON " + comment.Objtype)
             };

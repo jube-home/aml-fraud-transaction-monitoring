@@ -25,9 +25,11 @@ namespace Jube.Service.Process.Calendar
             var rows = await new WorkingCalendarRepository(dbContext, tenantRegistryId, "working-calendar-loader")
                 .GetAsync(token).ConfigureAwait(false);
 
-            return rows is null ? BusinessCalendar.Default : Build(rows.Calendar.TimeZoneId,
-                rows.Days.Select(d => new WorkingInterval((DayOfWeek)d.DayOfWeekId, d.StartMinute, d.EndMinute)),
-                rows.Holidays.Select(h => DateOnly.FromDateTime(h.HolidayDate)));
+            return rows is null
+                ? BusinessCalendar.Default
+                : Build(rows.Calendar.TimeZoneId,
+                    rows.Days.Select(d => new WorkingInterval((DayOfWeek)d.DayOfWeekId, d.StartMinute, d.EndMinute)),
+                    rows.Holidays.Select(h => DateOnly.FromDateTime(h.HolidayDate)));
         }
 
         public static BusinessCalendar Build(

@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row for each Preservation package held for a background job, either uploaded in pieces to be previewed or imported, or produced by an export to be downloaded in pieces. The bytes are in PreservationPackageChunk and are emptied when the package is no longer needed or expires.")]
+    [TableComment(
+        "One row for each Preservation package held for a background job, either uploaded in pieces to be previewed or imported, or produced by an export to be downloaded in pieces. The bytes are in PreservationPackageChunk and are emptied when the package is no longer needed or expires.")]
     [PrimaryKeyConstraint("PK_PreservationPackage")]
     [ForeignKeyConstraint("FK_PreservationPackage_TenantRegistry", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
     [TableIndex("IX_PreservationPackage_Guid", ["Guid"], Unique = true, Predicate = "COALESCE(\"Deleted\", 0) = 0")]
@@ -54,14 +55,16 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (PreservationPackageSource): 1 Upload, sent by a user; 2 Export, produced by an export job.")]
+        [ColumnComment(
+            "Enumeration (PreservationPackageSource): 1 Upload, sent by a user; 2 Export, produced by an export job.")]
         [Key(3)]
         public byte PreservationPackageSourceId { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (PreservationPackageStatus): 1 Receiving, pieces are still arriving; 2 Complete; 3 Emptied, the content has been removed and the rows are kept.")]
+        [ColumnComment(
+            "Enumeration (PreservationPackageStatus): 1 Receiving, pieces are still arriving; 2 Complete; 3 Emptied, the content has been removed and the rows are kept.")]
         [Key(4)]
         public byte StatusId { get; set; }
 
@@ -140,7 +143,8 @@ namespace Jube.Data.Poco
         [Column(Order = 16)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("1 once the package has been logically deleted; null or 0 while it is live. The application database role has no DELETE grant, so a row is never removed physically by the application.")]
+        [ColumnComment(
+            "1 once the package has been logically deleted; null or 0 while it is live. The application database role has no DELETE grant, so a row is never removed physically by the application.")]
         [Key(15)]
         public byte? Deleted { get; set; }
 

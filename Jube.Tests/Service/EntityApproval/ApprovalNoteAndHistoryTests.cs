@@ -114,7 +114,8 @@ namespace Jube.Test.Service.EntityApproval
         }
 
         private Task<EntityApprovalService> CheckerAsync(DbContext dbContext) =>
-            EntityApprovalService.CreateAsync(dbContext, fx.Seed.UserWithPermission, TestLog.NoOp, ApprovalRequirements.Defaults,
+            EntityApprovalService.CreateAsync(dbContext, fx.Seed.UserWithPermission, TestLog.NoOp,
+                ApprovalRequirements.Defaults,
                 new Jube.Service.Reactivity.NullServiceChangeBus());
 
         [Fact]

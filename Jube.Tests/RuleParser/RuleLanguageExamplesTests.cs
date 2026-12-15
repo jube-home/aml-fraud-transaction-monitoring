@@ -420,7 +420,8 @@ namespace Jube.Test.RuleParser
         [Fact]
         public void TheBrowserWordsSnapshotIsTheServedVocabulary()
         {
-            var path = Path.Combine(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory(), "ruleWords.snapshot.json");
+            var path = Path.Combine(BuilderOperatorCatalogueSnapshotTests.VueTestsDirectory(),
+                "ruleWords.snapshot.json");
             var current = new JObject
             {
                 ["general"] = Words(RuleVocabulary.Build([], RuleParse.ActivationRule)),

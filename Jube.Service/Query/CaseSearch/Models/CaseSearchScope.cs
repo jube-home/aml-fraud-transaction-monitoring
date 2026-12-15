@@ -13,6 +13,9 @@
 
 namespace Jube.Service.Query.CaseSearch.Models
 {
-    internal sealed record CaseSearchScope(string WhereSql, List<object> Tokens, string ExtraCondition,
+    internal sealed record CaseSearchScope(
+        string WhereSql,
+        List<object> Tokens,
+        string ExtraCondition,
         IReadOnlyList<CaseSearchColumn>? Columns = null);
 }

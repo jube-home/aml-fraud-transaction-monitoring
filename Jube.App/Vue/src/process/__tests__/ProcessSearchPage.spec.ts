@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {defineComponent, h} from 'vue'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
 import ProcessInstancesPage from '../ProcessInstancesPage.vue'
-import { defaultFilters, filtersFromQuery, queryFromFilters, requestOf } from '../searchApi'
+import {defaultFilters, filtersFromQuery, queryFromFilters, requestOf} from '../searchApi'
 
 const me = vi.fn()
 
 const holder = vi.hoisted(() => ({
-  route: { query: {} } as { query: Record<string, string> },
+  route: {query: {}} as { query: Record<string, string> },
   replaced: [] as { query: Record<string, string> }[],
   pushed: [] as unknown[],
 }))
@@ -28,7 +28,7 @@ const holder = vi.hoisted(() => ({
 vi.mock('vue-router', async () => {
   const vue = await import('vue')
 
-  holder.route = vue.reactive({ query: {} }) as { query: Record<string, string> }
+  holder.route = vue.reactive({query: {}}) as { query: Record<string, string> }
 
   return {
     useRoute: () => holder.route,
@@ -44,14 +44,14 @@ vi.mock('vue-router', async () => {
 
         return Promise.resolve()
       },
-      resolve: (to: unknown) => ({ href: `#${JSON.stringify(to)}` }),
+      resolve: (to: unknown) => ({href: `#${JSON.stringify(to)}`}),
     }),
     RouterLink: vue.defineComponent({
-      props: { to: { type: [Object, String], default: '' } },
+      props: {to: {type: [Object, String], default: ''}},
       setup:
-        (props, { slots }) =>
-        () =>
-          vue.h('a', { 'data-to': JSON.stringify(props.to) }, slots.default?.()),
+        (props, {slots}) =>
+          () =>
+            vue.h('a', {'data-to': JSON.stringify(props.to)}, slots.default?.()),
     }),
   }
 })
@@ -64,7 +64,7 @@ vi.mock('../../components/DataGrid.vue', async () => ({
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: { queryKey: ['me-search-test'], queryFn: () => me() },
+  meQueryOptions: {queryKey: ['me-search-test'], queryFn: () => me()},
 }))
 
 let harness: Harness | undefined
@@ -122,11 +122,11 @@ function result(rows: unknown[], nextCursor: string | null = null) {
     total: 3,
     nextCursor,
     byState: [
-      { name: 'RUNNING', count: 2 },
-      { name: 'COMPLETED', count: 1 },
+      {name: 'RUNNING', count: 2},
+      {name: 'COMPLETED', count: 1},
     ],
-    byDefinition: [{ name: 'review', count: 3 }],
-    byStep: [{ name: 'Approve payment', count: 2 }],
+    byDefinition: [{name: 'review', count: 3}],
+    byStep: [{name: 'Approve payment', count: 2}],
   }
 }
 
@@ -140,7 +140,7 @@ async function click(testId: string): Promise<void> {
 
 describe('ProcessInstancesPage search', () => {
   it('denies someone without permission 82 and loads nothing', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [1], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [1], landlord: false})
     api = stubApi([])
     harness = await mountWith(ProcessInstancesPage, {})
 
@@ -149,9 +149,9 @@ describe('ProcessInstancesPage search', () => {
   })
 
   it('shows the rows with step, waiting on, badges, outcome, facet counts and the as of note', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
     api = stubApi([
-      ['POST', /\/api\/ProcessSearch$/, () => ({ status: 200, body: result([running, ended]) })],
+      ['POST', /\/api\/ProcessSearch$/, () => ({status: 200, body: result([running, ended])})],
     ])
     harness = await mountWith(ProcessInstancesPage, {})
 
@@ -170,17 +170,17 @@ describe('ProcessInstancesPage search', () => {
 
     await click('instance-open-7')
 
-    expect(holder.pushed.at(-1)).toEqual({ name: 'adminProcessInstance', params: { id: 7 } })
+    expect(holder.pushed.at(-1)).toEqual({name: 'adminProcessInstance', params: {id: 7}})
 
     await click('search-open-8')
 
-    expect(holder.pushed.at(-1)).toEqual({ name: 'adminProcessInstance', params: { id: 8 } })
+    expect(holder.pushed.at(-1)).toEqual({name: 'adminProcessInstance', params: {id: 8}})
   })
 
   it('links to the case when there is one and shows the business key when there is not', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
     api = stubApi([
-      ['POST', /\/api\/ProcessSearch$/, () => ({ status: 200, body: result([running, ended]) })],
+      ['POST', /\/api\/ProcessSearch$/, () => ({status: 200, body: result([running, ended])})],
     ])
     harness = await mountWith(ProcessInstancesPage, {})
 
@@ -189,29 +189,29 @@ describe('ProcessInstancesPage search', () => {
     expect(link.textContent).toContain('ACC-9')
     expect(JSON.parse(link.getAttribute('href')!.slice(1))).toEqual({
       name: 'caseDetail',
-      params: { caseId: 4812 },
+      params: {caseId: 4812},
     })
 
     await click('search-case-7')
 
-    expect(holder.pushed.at(-1)).toEqual({ name: 'caseDetail', params: { caseId: 4812 } })
+    expect(holder.pushed.at(-1)).toEqual({name: 'caseDetail', params: {caseId: 4812}})
     expect(harness.byTestId('search-case-8')).toBeNull()
     expect(harness.byTestId('search-table')?.textContent).toContain('batch-1')
   })
 
   it('asks for running processes first and a state chip changes the request and the URL', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
     api = stubApi([
-      ['POST', /\/api\/ProcessSearch$/, () => ({ status: 200, body: result([running]) })],
+      ['POST', /\/api\/ProcessSearch$/, () => ({status: 200, body: result([running])})],
     ])
     harness = await mountWith(ProcessInstancesPage, {})
 
-    expect(api.calls[0]!.body).toMatchObject({ state: 'running', limit: 50 })
+    expect(api.calls[0]!.body).toMatchObject({state: 'running', limit: 50})
 
     await click('search-state-completed')
 
-    expect(holder.replaced.at(-1)!.query).toEqual({ state: 'completed' })
-    expect(api.calls.at(-1)!.body).toMatchObject({ state: 'completed' })
+    expect(holder.replaced.at(-1)!.query).toEqual({state: 'completed'})
+    expect(api.calls.at(-1)!.body).toMatchObject({state: 'completed'})
   })
 
   it('reads the filters from the URL on arrival', async () => {
@@ -221,9 +221,9 @@ describe('ProcessInstancesPage search', () => {
       overdue: 'true',
       waitingOn: 'role:fraud-analyst',
     }
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
     api = stubApi([
-      ['POST', /\/api\/ProcessSearch$/, () => ({ status: 200, body: result([running]) })],
+      ['POST', /\/api\/ProcessSearch$/, () => ({status: 200, body: result([running])})],
     ])
     harness = await mountWith(ProcessInstancesPage, {})
 
@@ -240,26 +240,26 @@ describe('ProcessInstancesPage search', () => {
   })
 
   it('searching text fields writes them to the URL', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
     api = stubApi([
-      ['POST', /\/api\/ProcessSearch$/, () => ({ status: 200, body: result([running]) })],
+      ['POST', /\/api\/ProcessSearch$/, () => ({status: 200, body: result([running])})],
     ])
     harness = await mountWith(ProcessInstancesPage, {})
 
     const input = harness.byTestId('search-business-key') as HTMLInputElement
 
     input.value = 'batch-1'
-    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('input', {bubbles: true}))
     await click('search-submit')
 
-    expect(holder.replaced.at(-1)!.query).toEqual({ businessKey: 'batch-1' })
-    expect(api.calls.at(-1)!.body).toMatchObject({ businessKey: 'batch-1' })
+    expect(holder.replaced.at(-1)!.query).toEqual({businessKey: 'batch-1'})
+    expect(api.calls.at(-1)!.body).toMatchObject({businessKey: 'batch-1'})
   })
 
   it('asks the server again when Search is pressed with the filters unchanged', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
     api = stubApi([
-      ['POST', /\/api\/ProcessSearch$/, () => ({ status: 200, body: result([running]) })],
+      ['POST', /\/api\/ProcessSearch$/, () => ({status: 200, body: result([running])})],
     ])
     harness = await mountWith(ProcessInstancesPage, {})
 
@@ -273,34 +273,34 @@ describe('ProcessInstancesPage search', () => {
   })
 
   it('keeps a case key that was typed but not searched when a state button is chosen', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
     api = stubApi([
-      ['POST', /\/api\/ProcessSearch$/, () => ({ status: 200, body: result([running]) })],
+      ['POST', /\/api\/ProcessSearch$/, () => ({status: 200, body: result([running])})],
     ])
     harness = await mountWith(ProcessInstancesPage, {})
 
     const input = harness.byTestId('search-case-key') as HTMLInputElement
 
     input.value = 'PRC-SAR-1'
-    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('input', {bubbles: true}))
     await harness.settle()
 
     await click('search-state-completed')
 
-    expect(holder.replaced.at(-1)!.query).toEqual({ state: 'completed' })
+    expect(holder.replaced.at(-1)!.query).toEqual({state: 'completed'})
     expect((harness.byTestId('search-case-key') as HTMLInputElement).value).toBe('PRC-SAR-1')
   })
 
   it('loads more by following the cursor', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
     api = stubApi([
       [
         'POST',
         /\/api\/ProcessSearch$/,
         (call) =>
           (call.body as { cursor?: string }).cursor === 'abc'
-            ? { status: 200, body: result([ended]) }
-            : { status: 200, body: result([running], 'abc') },
+            ? {status: 200, body: result([ended])}
+            : {status: 200, body: result([running], 'abc')},
       ],
     ])
     harness = await mountWith(ProcessInstancesPage, {})
@@ -309,22 +309,22 @@ describe('ProcessInstancesPage search', () => {
 
     await click('search-more')
 
-    expect(api.calls.at(-1)!.body).toMatchObject({ cursor: 'abc' })
+    expect(api.calls.at(-1)!.body).toMatchObject({cursor: 'abc'})
     expect(harness.byTestId('instance-open-7')).not.toBeNull()
     expect(harness.byTestId('instance-open-8')).not.toBeNull()
     expect(harness.byTestId('search-more')).toBeNull()
   })
 
   it('says so in words when nothing matches and when the search fails', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
-    api = stubApi([['POST', /\/api\/ProcessSearch$/, () => ({ status: 200, body: result([]) })]])
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi([['POST', /\/api\/ProcessSearch$/, () => ({status: 200, body: result([])})]])
     harness = await mountWith(ProcessInstancesPage, {})
 
     expect(harness.byTestId('search-empty')).not.toBeNull()
     harness.unmount()
     api.restore()
 
-    api = stubApi([['POST', /\/api\/ProcessSearch$/, () => ({ status: 500 })]])
+    api = stubApi([['POST', /\/api\/ProcessSearch$/, () => ({status: 500})]])
     harness = await mountWith(ProcessInstancesPage, {})
 
     expect(harness.byTestId('search-failed')).not.toBeNull()
@@ -357,7 +357,7 @@ describe('search filters', () => {
   })
 
   it('ignores unknown states and sorts and builds the request with the cursor', () => {
-    const filters = filtersFromQuery({ state: 'bogus', sort: 'bogus', businessKey: ['a', 'b'] })
+    const filters = filtersFromQuery({state: 'bogus', sort: 'bogus', businessKey: ['a', 'b']})
 
     expect(filters.state).toBe('running')
     expect(filters.sort).toBe('started')

@@ -48,15 +48,15 @@ namespace Jube.Data.Query
             return
             [
                 .. from.GetType().GetProperties(PublicInstance)
-                .Where(property => property.CanRead && IsSimple(property.PropertyType)
-                                                    && !ignoredFields.Contains(property.Name))
-                .Select(property =>
-                    (Property: property, Target: to.GetType().GetProperty(property.Name, PublicInstance)))
-                .Where(pair => pair.Target is not null && pair.Target.CanRead && IsSimple(pair.Target.PropertyType))
-                .Select(pair => (pair.Property, FromValue: pair.Property.GetValue(from),
-                    ToValue: pair.Target?.GetValue(to)))
-                .Where(values => !VersionText.Matches(values.FromValue, values.ToValue))
-                .Select(values => new VersionFieldChange(values.Property.Name, values.FromValue, values.ToValue))
+                    .Where(property => property.CanRead && IsSimple(property.PropertyType)
+                                                        && !ignoredFields.Contains(property.Name))
+                    .Select(property =>
+                        (Property: property, Target: to.GetType().GetProperty(property.Name, PublicInstance)))
+                    .Where(pair => pair.Target is not null && pair.Target.CanRead && IsSimple(pair.Target.PropertyType))
+                    .Select(pair => (pair.Property, FromValue: pair.Property.GetValue(from),
+                        ToValue: pair.Target?.GetValue(to)))
+                    .Where(values => !VersionText.Matches(values.FromValue, values.ToValue))
+                    .Select(values => new VersionFieldChange(values.Property.Name, values.FromValue, values.ToValue))
             ];
         }
 

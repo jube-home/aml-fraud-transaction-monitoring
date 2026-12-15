@@ -14,6 +14,10 @@
 namespace Jube.Service.Process.Models
 {
     public sealed record TaskPolicy(
-        bool DifferentPerson, TimeSpan? Due, string? Documentation, IReadOnlyList<TaskOutcome> Outcomes,
-        IReadOnlyList<FormVariableMapping>? FormVariables = null, TimeSpan? DueBusiness = null);
+        bool DifferentPerson,
+        TimeSpan? Due,
+        string? Documentation,
+        IReadOnlyList<TaskOutcome> Outcomes,
+        IReadOnlyList<FormVariableMapping>? FormVariables = null,
+        TimeSpan? DueBusiness = null);
 }

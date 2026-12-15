@@ -34,6 +34,6 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasourceSeries
             };
 
         public static List<VisualisationRegistryDatasourceSeriesDto> ToDto(IEnumerable<RulePoco> source) =>
-            [..source.Select(rulePoco => ToDto(rulePoco))];
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
     }
 }

@@ -192,7 +192,8 @@ namespace Jube.Test.CommandLine.MessageQueue
 
             await Seed.WriteAsync(fixture, RespMessageQueueName.AsyncInvoke, owner,
                 RespMessageQueueDeadLetterReason.ModelRemoved, Seed.Body(message));
-            await Probe.ExecuteAsync($"UPDATE \"EntityAnalysisModel\" SET \"Deleted\" = 1 WHERE \"Id\" = {scaffold.ModelId}");
+            await Probe.ExecuteAsync(
+                $"UPDATE \"EntityAnalysisModel\" SET \"Deleted\" = 1 WHERE \"Id\" = {scaffold.ModelId}");
             var options = Seed.Options(RespMessageQueueName.AsyncInvoke, owner);
 
             try
@@ -301,8 +302,8 @@ namespace Jube.Test.CommandLine.MessageQueue
             (await Seed.ReasonsAsync(fixture, RespMessageQueueName.Archive, run.Owner)).Should()
                 .Equal(4, 4);
             (await Probe.ScalarAsync(
-                    "SELECT count(*) FROM \"RespMessageQueueDeadLetter\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value)",
-                    payloads.Take(2).Select(s => s.EntityAnalysisModelInstanceEntryGuid).ToArray())).Should().Be(2);
+                "SELECT count(*) FROM \"RespMessageQueueDeadLetter\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value)",
+                payloads.Take(2).Select(s => s.EntityAnalysisModelInstanceEntryGuid).ToArray())).Should().Be(2);
 
             var next = await run.TakeAsync(10);
             next.Items.Should().ContainSingle().Which.EntityAnalysisModelInstanceEntryGuid.Should()

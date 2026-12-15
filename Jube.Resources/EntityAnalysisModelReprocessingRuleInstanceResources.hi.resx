@@ -69,34 +69,34 @@
     <data name="AlreadyHasActiveInstance" xml:space="preserve">
     <value>इस पुनः प्रसंस्करण नियम का एक अपूर्ण पुनः प्रसंस्करण इंस्टेंस पहले से मौजूद है।</value>
   </data>
-  <data name="RuleInactive" xml:space="preserve">
+    <data name="RuleInactive" xml:space="preserve">
     <value>पुनर्संसाधन नियम सक्रिय नहीं है। रन का अनुरोध करने से पहले इसे सक्रिय करके सहेजें।</value>
   </data>
-  <data name="ModelInactive" xml:space="preserve">
+    <data name="ModelInactive" xml:space="preserve">
     <value>इस पुनर्संसाधन नियम का मॉडल सक्रिय नहीं है।</value>
   </data>
-  <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
+    <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
     <value>इस मॉडल पर नियम '{0}' का पुनर्संसाधन रन पूरा नहीं हुआ है। एक मॉडल पर एक समय में केवल एक अधूरा रन हो सकता है।</value>
   </data>
-  <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
+    <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
     <value>इस मॉडल पर किसी अन्य नियम का पुनर्संसाधन रन पूरा नहीं हुआ है। एक मॉडल पर एक समय में केवल एक अधूरा रन हो सकता है।</value>
   </data>
-  <data name="FailureUnexpected" xml:space="preserve">
+    <data name="FailureUnexpected" xml:space="preserve">
     <value>पुनर्संसाधन रन एक अप्रत्याशित त्रुटि पर रुक गया। इंजन लॉग देखें।</value>
   </data>
-  <data name="FailureRuleNotLoaded" xml:space="preserve">
+    <data name="FailureRuleNotLoaded" xml:space="preserve">
     <value>पुनर्संसाधन नियम लोड नहीं किया जा सका।</value>
   </data>
-  <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
+    <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
     <value>पुनर्संसाधन नियम खाली है या पार्स नहीं होता।</value>
   </data>
-  <data name="FailureRuleNotCompiled" xml:space="preserve">
+    <data name="FailureRuleNotCompiled" xml:space="preserve">
     <value>पुनर्संसाधन नियम कंपाइल नहीं होता।</value>
   </data>
-  <data name="FailureRuleHasNoMatch" xml:space="preserve">
+    <data name="FailureRuleHasNoMatch" xml:space="preserve">
     <value>कंपाइल किए गए पुनर्संसाधन नियम में Match फ़ंक्शन नहीं है।</value>
   </data>
-  <data name="FailureIntervalNotValid" xml:space="preserve">
+    <data name="FailureIntervalNotValid" xml:space="preserve">
     <value>पुनर्संसाधन अंतराल मान्य नहीं है।</value>
   </data>
 </root>

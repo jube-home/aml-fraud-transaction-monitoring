@@ -18,7 +18,6 @@ namespace Jube.Test.App.Wire.Models
     [MessagePackObject]
     public sealed class ExtraOutsideTheDtoAssembly
     {
-        [Key(0)]
-        public string? Name { get; set; }
+        [Key(0)] public string? Name { get; set; }
     }
 }

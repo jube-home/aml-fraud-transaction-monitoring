@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import type { AreaRoot } from '../../areaStory/types'
+import type {AreaRoot} from '../../areaStory/types'
 import AreaStory from '../AreaStory.vue'
 
 defineProps<{ title: string; roots: AreaRoot[]; views: Record<string, string>; solo?: boolean }>()
@@ -23,7 +23,7 @@ const probeText = 'toolbar'
 <template>
   <AreaStory :title="title" :roots="roots" :views="views" :solo="solo">
     <template #toolbar="{ rootId }"
-      ><span data-testid="toolbar-probe" :data-root-id="rootId">{{ probeText }}</span></template
+    ><span data-testid="toolbar-probe" :data-root-id="rootId">{{ probeText }}</span></template
     >
   </AreaStory>
 </template>

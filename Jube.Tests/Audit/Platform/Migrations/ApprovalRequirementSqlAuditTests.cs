@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Text.RegularExpressions;
 using FluentAssertions;
 using Jube.Migrations.Branches.VueVapor.Helpers;

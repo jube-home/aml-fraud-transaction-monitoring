@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Text;
 using System.Xml.Linq;
 using FluentAssertions;

@@ -21,7 +21,8 @@ namespace Jube.Dictionary.Extensions
             return flow.Carry(flow.Value?.ToUpperInvariant());
         }
 
-        [Description("Begins a pipeline from the value. Replaces the value being tested with the text in upper case, invariant; null stays null.")]
+        [Description(
+            "Begins a pipeline from the value. Replaces the value being tested with the text in upper case, invariant; null stays null.")]
         public static Flow<string?> Upper(this string? value)
         {
             return value.Start().Upper();

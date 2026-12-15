@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import {afterEach, beforeEach, describe, expect, it} from 'vitest'
 import {
   installDialogStubs,
   mountWith,
@@ -19,7 +19,7 @@ import {
   type Harness,
   type StubRoute,
 } from '../../checklist/__tests__/support'
-import type { CaseRow } from '../../types'
+import type {CaseRow} from '../../types'
 import DecideDiaryDialog from '../DecideDiaryDialog.vue'
 
 const row = {
@@ -43,11 +43,11 @@ afterEach(() => {
 async function mount(patch: Record<string, unknown> = {}, routes: StubRoute[] = []) {
   stub = stubApi([
     ...routes,
-    ['GET', /^\/api\/Case\/9041$/, () => ({ status: 200, body: { id: 9041 } })],
+    ['GET', /^\/api\/Case\/9041$/, () => ({status: 200, body: {id: 9041}})],
   ])
   harness = await mountWith(
     DecideDiaryDialog,
-    { open: true, row: { ...row, ...patch } as unknown as CaseRow },
+    {open: true, row: {...row, ...patch} as unknown as CaseRow},
     ['close'],
   )
 }
@@ -61,7 +61,7 @@ async function fill(id: string, value: string) {
   const input = harness!.byTestId(id) as HTMLInputElement
 
   input.value = value
-  input.dispatchEvent(new Event('input', { bubbles: true }))
+  input.dispatchEvent(new Event('input', {bubbles: true}))
   await harness!.settle()
 }
 
@@ -78,15 +78,15 @@ describe('DecideDiaryDialog', () => {
     expect(choices()).toEqual(['set', 'suspend'])
     harness!.unmount()
 
-    await mount({ diary: true, diaryTypeId: 1, diaryDate: '2026-12-01T09:00:00Z' })
+    await mount({diary: true, diaryTypeId: 1, diaryDate: '2026-12-01T09:00:00Z'})
     expect(choices()).toEqual(['set', 'suspend', 'clear'])
     harness!.unmount()
 
-    await mount({ closedStatusId: 1 })
+    await mount({closedStatusId: 1})
     expect(choices()).toEqual(['resume'])
     harness!.unmount()
 
-    await mount({ closedStatusId: 3 })
+    await mount({closedStatusId: 3})
     expect(choices()).toEqual([])
     expect(harness!.byTestId('diary-not-open')).not.toBeNull()
   })
@@ -102,12 +102,12 @@ describe('DecideDiaryDialog', () => {
     await click('diary-apply')
 
     expect(sent('POST')[0]!.path).toBe('/api/CaseDiary/Set')
-    expect(sent('POST')[0]!.body).toMatchObject({ caseId: 9041, diaryTypeId: 1 })
+    expect(sent('POST')[0]!.body).toMatchObject({caseId: 9041, diaryTypeId: 1})
     expect(harness!.mounted.emitted.close).toHaveLength(1)
   })
 
   it('skips the date step to clear', async () => {
-    await mount({ diary: true, diaryTypeId: 1, diaryDate: '2026-12-01T09:00:00Z' })
+    await mount({diary: true, diaryTypeId: 1, diaryDate: '2026-12-01T09:00:00Z'})
     await click('diary-choice-clear')
     await click('diary-next')
 
@@ -127,23 +127,23 @@ describe('DecideDiaryDialog', () => {
     await click('diary-next')
     await click('diary-apply')
 
-    expect(sent('PUT')[0]!.body).toMatchObject({ closedStatusId: 1, diary: true })
+    expect(sent('PUT')[0]!.body).toMatchObject({closedStatusId: 1, diary: true})
     harness!.unmount()
     stub!.restore()
 
-    await mount({ closedStatusId: 2 })
+    await mount({closedStatusId: 2})
     await click('diary-next')
 
     expect(harness!.byTestId('diary-step-confirm')).not.toBeNull()
 
     await click('diary-apply')
 
-    expect(sent('PUT')[0]!.body).toMatchObject({ closedStatusId: 0 })
+    expect(sent('PUT')[0]!.body).toMatchObject({closedStatusId: 0})
   })
 
   it('stays open when the server refuses', async () => {
-    await mount({ diary: true, diaryTypeId: 1, diaryDate: '2026-12-01T09:00:00Z' }, [
-      ['POST', /CaseDiary\/Clear/, () => ({ status: 500 })],
+    await mount({diary: true, diaryTypeId: 1, diaryDate: '2026-12-01T09:00:00Z'}, [
+      ['POST', /CaseDiary\/Clear/, () => ({status: 500})],
     ])
     await click('diary-choice-clear')
     await click('diary-next')

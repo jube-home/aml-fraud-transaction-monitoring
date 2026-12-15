@@ -12,22 +12,22 @@
   see <https://www.gnu.org/licenses/>.
 -->
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { ListTree, Network } from 'lucide-vue-next'
-import { hasPermission, meQueryOptions } from '../auth/me'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {ListTree, Network} from 'lucide-vue-next'
+import {hasPermission, meQueryOptions} from '../auth/me'
 import ApiAlert from '../components/ApiAlert.vue'
 import EmptyState from '../components/EmptyState.vue'
 import LoadingBlock from '../components/LoadingBlock.vue'
 import PanelCard from '../components/PanelCard.vue'
 import ProcessMapGraph from './ProcessMapGraph.vue'
 import ProcessMapHosts from './ProcessMapHosts.vue'
-import { mapApi, mapKey, mapPermission, mapRowsOf, type ProcessMapLink } from './mapApi'
+import {mapApi, mapKey, mapPermission, mapRowsOf, type ProcessMapLink} from './mapApi'
 
 defineProps<{ link?: (processKey: string) => ProcessMapLink | null }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const me = useQuery(meQueryOptions)
 const allowed = computed(() => hasPermission(me.data.value, mapPermission))
 const coverage = ref(false)
@@ -42,8 +42,8 @@ const map = useQuery({
 const rows = computed(() => (map.data.value ? mapRowsOf(map.data.value, coverage.value) : []))
 const attachedCount = computed(() => map.data.value?.hosts.length ?? 0)
 const views = [
-  { coverage: false, label: 'processMap.showAttached', testid: 'process-map-show-attached' },
-  { coverage: true, label: 'processMap.showAll', testid: 'process-map-show-all' },
+  {coverage: false, label: 'processMap.showAttached', testid: 'process-map-show-attached'},
+  {coverage: true, label: 'processMap.showAll', testid: 'process-map-show-all'},
 ] as const
 </script>
 
@@ -51,13 +51,13 @@ const views = [
   <section class="flex min-w-0 flex-col gap-4" data-testid="process-map-page">
     <h1 class="sr-only">{{ t('processMap.title') }}</h1>
 
-    <LoadingBlock v-if="me.isPending.value" key="checking" :blocks="['h-64']" />
+    <LoadingBlock v-if="me.isPending.value" key="checking" :blocks="['h-64']"/>
 
     <ApiAlert v-else-if="!allowed" key="denied" kind="denied" data-testid="process-map-denied">
       {{ t('processMap.denied') }}
     </ApiAlert>
 
-    <LoadingBlock v-else-if="map.isPending.value" key="loading" :blocks="['h-64', 'h-48']" />
+    <LoadingBlock v-else-if="map.isPending.value" key="loading" :blocks="['h-64', 'h-48']"/>
 
     <ApiAlert v-else-if="map.isError.value" key="failed">
       {{ t('processMap.failed') }}
@@ -71,7 +71,7 @@ const views = [
       compact
     >
       <template #icon>
-        <Network class="size-4" />
+        <Network class="size-4"/>
       </template>
       <EmptyState data-testid="process-map-empty">{{ t('processMap.none') }}</EmptyState>
     </PanelCard>
@@ -79,19 +79,19 @@ const views = [
     <template v-else>
       <PanelCard :title="t('processMap.diagram')" :hint="t('processMap.hint')" :level="2" compact>
         <template #icon>
-          <Network class="size-4" />
+          <Network class="size-4"/>
         </template>
-        <ProcessMapGraph :path="mapApi.svgPath()" />
+        <ProcessMapGraph :path="mapApi.svgPath()"/>
       </PanelCard>
       <PanelCard :title="t('processMap.hostsTitle')" :level="2" compact>
         <template #icon>
-          <ListTree class="size-4" />
+          <ListTree class="size-4"/>
         </template>
         <template #actions>
           <span
             class="badge badge-primary badge-sm font-mono tabular-nums"
             data-testid="process-map-count"
-            >{{ attachedCount }}</span
+          >{{ attachedCount }}</span
           >
           <div class="join" role="group" :aria-label="t('processMap.show')">
             <button
@@ -108,7 +108,7 @@ const views = [
             </button>
           </div>
         </template>
-        <ProcessMapHosts :rows="rows" :link="link" />
+        <ProcessMapHosts :rows="rows" :link="link"/>
       </PanelCard>
     </template>
   </section>

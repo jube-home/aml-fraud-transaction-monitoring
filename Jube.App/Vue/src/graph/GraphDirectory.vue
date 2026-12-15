@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { RefreshCw, Search } from 'lucide-vue-next'
-import { queryKeys } from '../api/queryKeys'
-import { ApiError } from '../api/useApi'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {RefreshCw, Search} from 'lucide-vue-next'
+import {queryKeys} from '../api/queryKeys'
+import {ApiError} from '../api/useApi'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { graphApi } from './api'
-import type { GraphRegistry } from './types'
-import { directionFor } from '../i18n'
+import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {graphApi} from './api'
+import type {GraphRegistry} from './types'
+import {directionFor} from '../i18n'
 import LoadingBlock from '../components/LoadingBlock.vue'
-import { viewStateFor } from '../story/viewState'
+import {viewStateFor} from '../story/viewState'
 
 const emit = defineEmits<{ open: [guid: string] }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const pagerLabels = usePagerLabels()
 
 const kept = viewStateFor('list:graphDirectory')
@@ -74,12 +74,12 @@ function layoutName(id: unknown): string {
 }
 
 const columns = computed<GridColumn[]>(() => [
-  { field: 'name', title: t('graph.directory.col.name'), minWidth: 220 },
+  {field: 'name', title: t('graph.directory.col.name'), minWidth: 220},
   {
     field: 'defaultLayoutId',
     title: t('graph.directory.col.layout'),
     width: 130,
-    badge: (value) => ({ label: layoutName(value), tone: 'neutral' }),
+    badge: (value) => ({label: layoutName(value), tone: 'neutral'}),
   },
   {
     field: 'defaultHops',
@@ -96,7 +96,7 @@ const columns = computed<GridColumn[]>(() => [
     align: 'end',
     width: 120,
     format: (value) =>
-      typeof value === 'number' ? t('graph.directory.days', { count: value }, value) : '',
+      typeof value === 'number' ? t('graph.directory.days', {count: value}, value) : '',
   },
   {
     field: 'renderCap',
@@ -111,7 +111,7 @@ const columns = computed<GridColumn[]>(() => [
     title: t('crud.actions'),
     width: 110,
     pinned: true,
-    actions: () => [{ id: 'open', label: t('graph.directory.open') }],
+    actions: () => [{id: 'open', label: t('graph.directory.open')}],
   },
 ])
 
@@ -124,7 +124,7 @@ function onAction(event: GridActionEvent): void {
   <div class="flex min-w-0 flex-col gap-4" data-testid="graph-directory">
     <div class="flex flex-wrap items-center gap-3">
       <label class="input input-sm w-full max-w-xs">
-        <Search class="size-4 opacity-60" aria-hidden="true" />
+        <Search class="size-4 opacity-60" aria-hidden="true"/>
         <input
           v-model="search"
           type="search"
@@ -134,8 +134,8 @@ function onAction(event: GridActionEvent): void {
         />
       </label>
       <span class="badge badge-sm badge-neutral font-mono" data-testid="graph-directory-count">{{
-        t('graph.directory.count', { count: shown }, shown)
-      }}</span>
+          t('graph.directory.count', {count: shown}, shown)
+        }}</span>
       <button
         type="button"
         class="btn btn-sm ms-auto"
@@ -143,12 +143,12 @@ function onAction(event: GridActionEvent): void {
         data-testid="graph-directory-refresh"
         @click="directory.refetch()"
       >
-        <RefreshCw aria-hidden="true" class="size-4" />
+        <RefreshCw aria-hidden="true" class="size-4"/>
         {{ t('graph.directory.refresh') }}
       </button>
     </div>
 
-    <LoadingBlock v-if="directory.isPending.value" key="loading" :blocks="['h-40']" />
+    <LoadingBlock v-if="directory.isPending.value" key="loading" :blocks="['h-40']"/>
 
     <div
       v-else-if="directory.isError.value"
@@ -158,8 +158,8 @@ function onAction(event: GridActionEvent): void {
       data-testid="graph-directory-failed"
     >
       <span>{{
-        forbidden ? t('graph.directory.forbidden') : t('graph.directory.loadFailed')
-      }}</span>
+          forbidden ? t('graph.directory.forbidden') : t('graph.directory.loadFailed')
+        }}</span>
       <button
         v-if="!forbidden"
         key="retry"

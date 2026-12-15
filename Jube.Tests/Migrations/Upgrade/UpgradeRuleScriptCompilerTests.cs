@@ -89,8 +89,10 @@ namespace Jube.Test.Migrations.Upgrade
         public void AScriptOfAModelWithNoEnvironmentIsCompiledAgainstAnEmptyOne()
         {
             UpgradeRuleScriptCompiler.Failures(
-                    [new UpgradeRuleScript(9, "EntityAnalysisModelGatewayRule", "Plain", RuleParse.GatewayRule, false,
-                        "Return True")], Environments(), TestLog.NoOp)
+                [
+                    new UpgradeRuleScript(9, "EntityAnalysisModelGatewayRule", "Plain", RuleParse.GatewayRule, false,
+                        "Return True")
+                ], Environments(), TestLog.NoOp)
                 .Should().BeEmpty();
         }
     }

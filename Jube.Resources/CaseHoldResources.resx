@@ -81,13 +81,13 @@
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>The release hook answered with status {0} rather than 200.</value>
   </data>
-  <data name="NotificationDisabled" xml:space="preserve">
+    <data name="NotificationDisabled" xml:space="preserve">
     <value>Notification is switched off on this platform, so nothing was sent.</value>
   </data>
-  <data name="NotificationNoDestination" xml:space="preserve">
+    <data name="NotificationNoDestination" xml:space="preserve">
     <value>The destination did not resolve to an address or number, so nothing was sent.</value>
   </data>
-  <data name="NotificationFailed" xml:space="preserve">
+    <data name="NotificationFailed" xml:space="preserve">
     <value>The message could not be sent. The decision stands.</value>
   </data>
 </root>

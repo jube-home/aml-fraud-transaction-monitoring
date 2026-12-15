@@ -59,7 +59,9 @@ namespace Jube.Test.Convention
             var period = jube.Select(l => Regex.Match(l, @"^\s+start_period:\s*(?<minutes>\d+)m\s*$"))
                 .FirstOrDefault(m => m.Success);
 
-            period.Should().NotBeNull("the first migration of an empty database takes about a minute, and a start period shorter than that makes the first docker compose up fail with the container unhealthy");
+            period.Should()
+                .NotBeNull(
+                    "the first migration of an empty database takes about a minute, and a start period shorter than that makes the first docker compose up fail with the container unhealthy");
             int.Parse(period!.Groups["minutes"].Value).Should().BeGreaterThanOrEqualTo(5);
         }
     }

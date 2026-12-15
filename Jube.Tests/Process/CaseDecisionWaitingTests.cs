@@ -50,9 +50,9 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             return await (from u in dbContext.UserRegistry
-                          join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
-                          where u.Name == user
-                          select r.Name).FirstAsync();
+                join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
+                where u.Name == user
+                select r.Name).FirstAsync();
         }
 
         private async Task WaitAsync(GovernedDecisionWorld world, short kind, string name, string stepKey = "approve",
@@ -61,8 +61,8 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             var row = await (from i in dbContext.ProcessInstance
-                             where i.TenantRegistryId == world.Tenant
-                             select i).FirstAsync();
+                where i.TenantRegistryId == world.Tenant
+                select i).FirstAsync();
 
             await dbContext.ProcessInstance.Where(w => w.Id == row.Id)
                 .Set(s => s.CurrentStepKey, stepKey)

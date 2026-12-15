@@ -69,7 +69,7 @@ namespace Jube.Data.Query.GetCaseKeyJournalPayloadScanRowsQuery
 
             var records = await postgres.ExecuteByOrderedParametersAsync(sql, tokens, token).ConfigureAwait(false);
 
-            return [..records.Select(GetCaseKeyJournalRowsQuery.Map)];
+            return [.. records.Select(GetCaseKeyJournalRowsQuery.Map)];
         }
     }
 }

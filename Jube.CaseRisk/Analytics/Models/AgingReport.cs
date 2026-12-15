@@ -16,8 +16,15 @@ using MessagePack;
 namespace Jube.CaseRisk.Analytics.Models
 {
     [MessagePackObject]
-    public sealed record AgingReport([property: Key(0)] int Open, [property: Key(1)] List<AgingBucket> Buckets, [property: Key(2)] List<AgedCase> Oldest);
+    public sealed record AgingReport(
+        [property: Key(0)] int Open,
+        [property: Key(1)] List<AgingBucket> Buckets,
+        [property: Key(2)] List<AgedCase> Oldest);
 
     [MessagePackObject]
-    public sealed record AgedCase([property: Key(0)] int CaseId, [property: Key(1)] double AgeMinutes, [property: Key(2)] int Lane, [property: Key(3)] int? Priority);
+    public sealed record AgedCase(
+        [property: Key(0)] int CaseId,
+        [property: Key(1)] double AgeMinutes,
+        [property: Key(2)] int Lane,
+        [property: Key(3)] int? Priority);
 }

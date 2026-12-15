@@ -54,8 +54,12 @@ namespace Jube.Test.Migrations
 
         private static string[] Names(string kind)
         {
-            return [.. ((JArray)fixture.Value["entries"]!).Where(e => e.Value<string>("kind") == kind && e.Value<bool>("seed"))
-                .Select(e => e.Value<string>("name")!)];
+            return
+            [
+                .. ((JArray)fixture.Value["entries"]!)
+                .Where(e => e.Value<string>("kind") == kind && e.Value<bool>("seed"))
+                .Select(e => e.Value<string>("name")!)
+            ];
         }
 
         private static string ScriptColumn(string table)
@@ -73,9 +77,9 @@ namespace Jube.Test.Migrations
         private static string Rows(string table)
         {
             return $"""
-                select coalesce(string_agg(md5(t::text), ',' order by t."Id"), '') from "{table}" t
-                where t."Name" like 'Example%'
-                """;
+                    select coalesce(string_agg(md5(t::text), ',' order by t."Id"), '') from "{table}" t
+                    where t."Name" like 'Example%'
+                    """;
         }
 
         private static async Task<string> TextAsync(NpgsqlConnection connection, string sql,
@@ -119,14 +123,14 @@ namespace Jube.Test.Migrations
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
             await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand($"""
-                select t."Id", t."Name", t."EntityAnalysisModelId", m."TenantRegistryId", coalesce(t."Active", 0),
-                    (select count(*) from "EntityApproval" a where a."EntityApprovalKindId" = @kind and a."EntityId" = t."Id"
-                        and a."StateId" = 1)::int,
-                    {ScriptColumn(table)}
-                from "{table}" t
-                join "EntityAnalysisModel" m on m."Id" = t."EntityAnalysisModelId"
-                where t."Name" = any(@names) and coalesce(t."Deleted", 0) = 0 and t."EntityAnalysisModelId" = @model
-                """, connection);
+                                                         select t."Id", t."Name", t."EntityAnalysisModelId", m."TenantRegistryId", coalesce(t."Active", 0),
+                                                             (select count(*) from "EntityApproval" a where a."EntityApprovalKindId" = @kind and a."EntityId" = t."Id"
+                                                                 and a."StateId" = 1)::int,
+                                                             {ScriptColumn(table)}
+                                                         from "{table}" t
+                                                         join "EntityAnalysisModel" m on m."Id" = t."EntityAnalysisModelId"
+                                                         where t."Name" = any(@names) and coalesce(t."Deleted", 0) = 0 and t."EntityAnalysisModelId" = @model
+                                                         """, connection);
 
             command.Parameters.AddWithValue("kind", approvalKind);
             command.Parameters.AddWithValue("names", names);
@@ -169,7 +173,8 @@ namespace Jube.Test.Migrations
 
             var rows = await SeededAsync(unit.Table, unit.ApprovalKind, names);
 
-            rows.Select(r => r.Name).Should().BeEquivalentTo(names, "every {0} seed is on the example model exactly once",
+            rows.Select(r => r.Name).Should().BeEquivalentTo(names,
+                "every {0} seed is on the example model exactly once",
                 kind);
             rows.Select(r => r.Model).Distinct().Should().ContainSingle("the seeds sit on the example model only");
             rows.Should().AllSatisfy(r => r.Active.Should().Be(0, r.Name));
@@ -228,20 +233,20 @@ namespace Jube.Test.Migrations
                 var deleted = names[1];
 
                 await RunAsync(connection, $"""
-                    update "EntityAnalysisModelActivationRule" set "Name" = 'RenamedByThePerson' where "Name" = '{renamed}';
-                    update "EntityAnalysisModelActivationRule" set "Deleted" = 1, "DeletedDate" = now() at time zone 'utc',
-                        "DeletedUser" = 'Administrator' where "Name" = '{deleted}';
-                    """);
+                                            update "EntityAnalysisModelActivationRule" set "Name" = 'RenamedByThePerson' where "Name" = '{renamed}';
+                                            update "EntityAnalysisModelActivationRule" set "Deleted" = 1, "DeletedDate" = now() at time zone 'utc',
+                                                "DeletedUser" = 'Administrator' where "Name" = '{deleted}';
+                                            """);
 
                 var before = await TextAsync(connection, """
-                    select coalesce(string_agg(md5(t::text), ',' order by t."Id"), '') from "EntityAnalysisModelActivationRule" t
-                    """);
+                                                         select coalesce(string_agg(md5(t::text), ',' order by t."Id"), '') from "EntityAnalysisModelActivationRule" t
+                                                         """);
 
                 await RunAsync(connection, Script(units[0].Unit));
 
                 (await TextAsync(connection, """
-                    select coalesce(string_agg(md5(t::text), ',' order by t."Id"), '') from "EntityAnalysisModelActivationRule" t
-                    """)).Should().Be(before);
+                                             select coalesce(string_agg(md5(t::text), ',' order by t."Id"), '') from "EntityAnalysisModelActivationRule" t
+                                             """)).Should().Be(before);
 
                 (await TextAsync(connection,
                         "select count(*) from \"EntityAnalysisModelActivationRule\" where \"Name\" = @name and coalesce(\"Deleted\", 0) = 0",

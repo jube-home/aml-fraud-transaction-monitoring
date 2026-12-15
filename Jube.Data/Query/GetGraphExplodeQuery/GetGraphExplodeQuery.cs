@@ -24,22 +24,22 @@ namespace Jube.Data.Query.GetGraphExplodeQuery
     public class GetGraphExplodeQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT CASE WHEN e."FromNodeId" = @node THEN e."ToNodeId" ELSE e."FromNodeId" END AS "NodeId",
-                   SUM(e."Count")::integer AS "Count",
-                   SUM(e."AmountSum") AS "Total",
-                   MIN(e."FirstSeen") AS "First",
-                   MAX(e."LastSeen") AS "Last",
-                   ARRAY_TO_STRING(ARRAY_AGG(DISTINCT e."GraphRegistryEdgeGuid"), ',') AS "Definitions",
-                   ARRAY_TO_STRING(ARRAY_AGG(e."Id"), ',') AS "EdgeIds"
-            FROM "GraphEdge" e
-            WHERE e."TenantRegistryId" = @tenant AND (e."FromNodeId" = @node OR e."ToNodeId" = @node)
-              AND e."GraphRegistryEdgeGuid" = ANY(@defs::uuid[])
-              AND (e."Restricted" = 0 OR @restricted)
-              AND e."LastSeen" >= @from AND e."FirstSeen" <= @to
-            GROUP BY 1
-            ORDER BY "Total" DESC, "Count" DESC
-            LIMIT @limit
-            """;
+                                   SELECT CASE WHEN e."FromNodeId" = @node THEN e."ToNodeId" ELSE e."FromNodeId" END AS "NodeId",
+                                          SUM(e."Count")::integer AS "Count",
+                                          SUM(e."AmountSum") AS "Total",
+                                          MIN(e."FirstSeen") AS "First",
+                                          MAX(e."LastSeen") AS "Last",
+                                          ARRAY_TO_STRING(ARRAY_AGG(DISTINCT e."GraphRegistryEdgeGuid"), ',') AS "Definitions",
+                                          ARRAY_TO_STRING(ARRAY_AGG(e."Id"), ',') AS "EdgeIds"
+                                   FROM "GraphEdge" e
+                                   WHERE e."TenantRegistryId" = @tenant AND (e."FromNodeId" = @node OR e."ToNodeId" = @node)
+                                     AND e."GraphRegistryEdgeGuid" = ANY(@defs::uuid[])
+                                     AND (e."Restricted" = 0 OR @restricted)
+                                     AND e."LastSeen" >= @from AND e."FirstSeen" <= @to
+                                   GROUP BY 1
+                                   ORDER BY "Total" DESC, "Count" DESC
+                                   LIMIT @limit
+                                   """;
 
         public Task<List<GetGraphExplodeQueryDto>> ExecuteAsync(int tenantRegistryId, long nodeId, Guid[] definitions,
             bool includeRestricted, DateTime from, DateTime to, int limit, CancellationToken token = default)

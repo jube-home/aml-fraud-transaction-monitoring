@@ -143,7 +143,7 @@ namespace Jube.Data.Repository
             var now = DateTime.UtcNow;
 
             return dbContext.AdvancedAnalyticsCache.FirstOrDefaultAsync(w =>
-                w.Guid == guid && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.ExpiryDate > now,
+                    w.Guid == guid && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.ExpiryDate > now,
                 token);
         }
 

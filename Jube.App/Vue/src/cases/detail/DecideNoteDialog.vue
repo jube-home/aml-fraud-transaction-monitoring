@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { NotebookPen } from 'lucide-vue-next'
-import { describeApiError } from '../../api/problems'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQueryClient} from '@tanstack/vue-query'
+import {NotebookPen} from 'lucide-vue-next'
+import {describeApiError} from '../../api/problems'
 import TabStrip from '../../components/TabStrip.vue'
-import { useToasts } from '../../stores/toasts'
-import { attachFiles, type FailedFile } from './attachFiles'
+import {useToasts} from '../../stores/toasts'
+import {attachFiles, type FailedFile} from './attachFiles'
 import CaseFilesCard from './CaseFilesCard.vue'
-import { caseSubtitle } from './caseSubtitle'
+import {caseSubtitle} from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
 import DecideNoteFindings from './DecideNoteFindings.vue'
 import {
@@ -32,10 +32,10 @@ import {
   sentNotice,
 } from './decisionApi'
 import FailedFilesCard from './FailedFilesCard.vue'
-import { splitFieldErrors } from './fieldErrors'
-import { operationsApi, type Choice } from './operationsApi'
-import type { CaseDetail } from './types'
-import { queryKeys } from '../../api/queryKeys'
+import {splitFieldErrors} from './fieldErrors'
+import {operationsApi, type Choice} from './operationsApi'
+import type {CaseDetail} from './types'
+import {queryKeys} from '../../api/queryKeys'
 
 const props = withDefaults(
   defineProps<{
@@ -46,7 +46,7 @@ const props = withDefaults(
     tab?: 'note' | 'findings'
     userName?: string
   }>(),
-  { tab: 'note', userName: '' },
+  {tab: 'note', userName: ''},
 )
 
 const emit = defineEmits<{ close: []; tab: [key: 'note' | 'findings'] }>()
@@ -54,8 +54,8 @@ const emit = defineEmits<{ close: []; tab: [key: 'note' | 'findings'] }>()
 const findingProblem = ref('')
 
 const tabs = computed(() => [
-  { key: 'note', label: t('caseDetail.decide.noteTabNew') },
-  { key: 'findings', label: t('caseDetail.decide.findings.title') },
+  {key: 'note', label: t('caseDetail.decide.noteTabNew')},
+  {key: 'findings', label: t('caseDetail.decide.findings.title')},
 ])
 
 function choose(key: string): void {
@@ -69,7 +69,7 @@ interface AttachState {
   failed: FailedFile[]
 }
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -118,7 +118,7 @@ function attach(noteId: number, chosen: File[]): Promise<FailedFile[]> {
 }
 
 function refresh(): void {
-  void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+  void client.invalidateQueries({queryKey: queryKeys.service('Case')})
 }
 
 const save = useMutation({
@@ -135,7 +135,7 @@ const save = useMutation({
     })
 
     if (decisionPending(saved)) {
-      return { pending: true, noteId: 0, total: chosen.length, failed: [], sent: saved }
+      return {pending: true, noteId: 0, total: chosen.length, failed: [], sent: saved}
     }
 
     const noteId = (saved as { id: number }).id
@@ -152,17 +152,17 @@ const save = useMutation({
     fieldProblems.value = {}
     problem.value = ''
   },
-  onSuccess: ({ pending, noteId, total, failed, sent }) => {
+  onSuccess: ({pending, noteId, total, failed, sent}) => {
     refresh()
 
     if (pending) {
       toasts.info(sentNotice(sent, t))
-      void client.invalidateQueries({ queryKey: decisionKey(props.detail.id) })
-      void client.invalidateQueries({ queryKey: decisionAllKey(props.detail.id) })
+      void client.invalidateQueries({queryKey: decisionKey(props.detail.id)})
+      void client.invalidateQueries({queryKey: decisionAllKey(props.detail.id)})
 
-      if (total > 0) toasts.error(t('caseDetail.decision.filesNotCarried', { n: total }))
+      if (total > 0) toasts.error(t('caseDetail.decision.filesNotCarried', {n: total}))
     } else if (failed.length > 0) {
-      partial.value = { noteId, total, failed }
+      partial.value = {noteId, total, failed}
 
       return
     } else {
@@ -223,7 +223,7 @@ const canSave = computed(() => missing.value.length === 0 && !save.isPending.val
 const reason = computed(() =>
   missing.value.length === 0
     ? ''
-    : t('caseDetail.decide.noteMissing', { fields: missing.value.join(', ') }),
+    : t('caseDetail.decide.noteMissing', {fields: missing.value.join(', ')}),
 )
 
 const dirty = computed(
@@ -302,8 +302,8 @@ const subtitle = computed(() =>
           </fieldset>
           <fieldset class="fieldset">
             <label class="label" for="case-note-priority">{{
-              t('caseDetail.decide.priority')
-            }}</label>
+                t('caseDetail.decide.priority')
+              }}</label>
             <select
               id="case-note-priority"
               v-model="priorityId"
@@ -340,8 +340,8 @@ const subtitle = computed(() =>
             {{ fieldProblems.note }}
           </p>
           <span class="label ms-auto font-mono text-xs">{{
-            t('caseDetail.decide.noteCount', { n: note.length, max: 4000 })
-          }}</span>
+              t('caseDetail.decide.noteCount', {n: note.length, max: 4000})
+            }}</span>
         </fieldset>
       </div>
     </form>

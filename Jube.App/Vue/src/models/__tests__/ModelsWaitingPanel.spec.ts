@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import {afterEach, beforeEach, describe, expect, it} from 'vitest'
+import {createMemoryHistory, createRouter} from 'vue-router'
 import {
   installDialogStubs,
   mountWith,
@@ -20,7 +20,7 @@ import {
   type Harness,
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
-import type { ProcessTask } from '../../process/taskApi'
+import type {ProcessTask} from '../../process/taskApi'
 import {
   actionOf,
   cellOf,
@@ -28,7 +28,7 @@ import {
   gridReady,
   gridTable,
 } from '../../components/__tests__/waitingGridSupport'
-import { queryKeys } from '../../api/queryKeys'
+import {queryKeys} from '../../api/queryKeys'
 import ModelsWaitingPanel from '../ModelsWaitingPanel.vue'
 
 let harness: Harness | undefined
@@ -42,7 +42,7 @@ beforeEach(() => {
   installDialogStubs()
 
   for (const name of sizes) {
-    Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value: 600 })
+    Object.defineProperty(HTMLElement.prototype, name, {configurable: true, value: 600})
   }
 })
 
@@ -84,8 +84,8 @@ function task(patch: Partial<ProcessTask>): ProcessTask {
 }
 
 const models = [
-  { id: 1, name: 'Fraud' },
-  { id: 2, name: 'AML' },
+  {id: 1, name: 'Fraud'},
+  {id: 2, name: 'AML'},
 ]
 
 const pendingRows: Record<number, object[]> = {
@@ -138,25 +138,25 @@ async function mount(
       /^\/api\/Me$/,
       () => ({
         status: 200,
-        body: { userName: 'alex', tenantRegistryId: 1, permissions, landlord: false },
+        body: {userName: 'alex', tenantRegistryId: 1, permissions, landlord: false},
       }),
     ],
-    ['GET', /^\/api\/EntityAnalysisModel$/, () => ({ status: 200, body: models })],
+    ['GET', /^\/api\/EntityAnalysisModel$/, () => ({status: 200, body: models})],
     [
       'GET',
       /^\/api\/EntityApproval\/Pending\?modelId=\d+$/,
-      (call) => ({ status: 200, body: pending[Number(call.path.split('=')[1])] ?? [] }),
+      (call) => ({status: 200, body: pending[Number(call.path.split('=')[1])] ?? []}),
     ],
-    ['GET', /^\/api\/ProcessTask$/, () => ({ status: 200, body: tasks })],
+    ['GET', /^\/api\/ProcessTask$/, () => ({status: 200, body: tasks})],
   ])
 
-  const page = { template: '<div></div>' }
+  const page = {template: '<div></div>'}
 
   router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', component: page },
-      { path: '/models', name: 'models', component: page },
+      {path: '/', component: page},
+      {path: '/models', name: 'models', component: page},
     ],
   })
 
@@ -219,7 +219,7 @@ describe('ModelsWaitingPanel', () => {
   })
 
   it('expands an approval in place, approves with the note and drops the row', async () => {
-    const pending: Record<number, object[]> = { 1: [pendingRows[1]![0]!], 2: [] }
+    const pending: Record<number, object[]> = {1: [pendingRows[1]![0]!], 2: []}
 
     harness = await mount([], [44, 45], pending, [
       [
@@ -228,7 +228,7 @@ describe('ModelsWaitingPanel', () => {
         () => {
           pending[1] = []
 
-          return { status: 204 }
+          return {status: 204}
         },
       ],
     ])
@@ -238,7 +238,7 @@ describe('ModelsWaitingPanel', () => {
     const note = harness.byTestId('waiting-note-3-7') as HTMLInputElement
 
     note.value = 'Checked'
-    note.dispatchEvent(new Event('input', { bubbles: true }))
+    note.dispatchEvent(new Event('input', {bubbles: true}))
     await harness.settle()
     harness.byTestId('waiting-approve-3-7')!.click()
     await harness.settle()
@@ -267,9 +267,9 @@ describe('ModelsWaitingPanel', () => {
     const rule = {
       area: 'Rule',
       endpoint: '/api/Rule',
-      approval: { kind: 3, historyRoute: '/api/RuleVersionHistory' },
+      approval: {kind: 3, historyRoute: '/api/RuleVersionHistory'},
       operations: ['list', 'read'],
-      keys: { id: 'id', parent: 'parentId', naturalKey: 'name' },
+      keys: {id: 'id', parent: 'parentId', naturalKey: 'name'},
       groups: [],
       lockFields: [],
       listColumns: [],
@@ -278,14 +278,14 @@ describe('ModelsWaitingPanel', () => {
       fields: [field],
     }
 
-    harness = await mount([], [44, 45], { 1: [pendingRows[1]![0]!], 2: [] }, [
-      ['GET', /^\/api\/FormModel$/, () => ({ status: 200, body: [rule] })],
+    harness = await mount([], [44, 45], {1: [pendingRows[1]![0]!], 2: []}, [
+      ['GET', /^\/api\/FormModel$/, () => ({status: 200, body: [rule]})],
       [
         'GET',
         /^\/api\/EntityApproval\/Status/,
         () => ({
           status: 200,
-          body: { currentVersion: 2, effectiveVersion: 1, deleted: false, pending: true },
+          body: {currentVersion: 2, effectiveVersion: 1, deleted: false, pending: true},
         }),
       ],
       [
@@ -297,7 +297,7 @@ describe('ModelsWaitingPanel', () => {
             outcome: 'Changed',
             against: 1,
             changes: [
-              { field: 'Name', before: 'Before', after: 'After', status: 'Changed', lines: [] },
+              {field: 'Name', before: 'Before', after: 'After', status: 'Changed', lines: []},
             ],
           },
         }),
@@ -326,7 +326,7 @@ describe('ModelsWaitingPanel', () => {
         /\/api\/EntityApproval\/Reject$/,
         () => ({
           status: 400,
-          body: { reasons: ['A maker cannot reject their own change.'] },
+          body: {reasons: ['A maker cannot reject their own change.']},
         }),
       ],
     ])
@@ -350,13 +350,13 @@ describe('ModelsWaitingPanel', () => {
       makerUser: 'sam',
       parentId: null,
     }
-    const value = { ...list, kind: 3, entityId: 11, name: 'entry', parentId: 10 }
+    const value = {...list, kind: 3, entityId: 11, name: 'entry', parentId: 10}
 
-    harness = await mount([], [44, 45], { 1: [list, value], 2: [] }, [
+    harness = await mount([], [44, 45], {1: [list, value], 2: []}, [
       [
         'POST',
         /\/api\/EntityApproval\/ApproveValues$/,
-        () => ({ status: 200, body: { approved: 1, refusals: ['One value was left.'] } }),
+        () => ({status: 200, body: {approved: 1, refusals: ['One value was left.']}}),
       ],
     ])
 
@@ -366,14 +366,14 @@ describe('ModelsWaitingPanel', () => {
 
     expect(
       stub!.calls.find((call) => call.path === '/api/EntityApproval/ApproveValues')?.body,
-    ).toEqual({ kind: 2, entityId: 10 })
+    ).toEqual({kind: 2, entityId: 10})
     expect(harness.byTestId('pending-note')!.textContent).toContain('Approved 1 value(s).')
     expect(harness.byTestId('pending-problems')!.textContent).toContain('One value was left.')
   })
 
   it('marks the record status and every pending list as stale after an approval', async () => {
     harness = await mount([], [44, 45], pendingRows, [
-      ['POST', /\/api\/EntityApproval\/Approve$/, () => ({ status: 204 })],
+      ['POST', /\/api\/EntityApproval\/Approve$/, () => ({status: 204})],
     ])
 
     const invalidated: unknown[] = []
@@ -395,7 +395,7 @@ describe('ModelsWaitingPanel', () => {
 
   it('says so when the person may not see the pending approvals', async () => {
     harness = await mount([], [44, 45], {}, [
-      ['GET', /^\/api\/EntityApproval\/Pending/, () => ({ status: 403, body: {} })],
+      ['GET', /^\/api\/EntityApproval\/Pending/, () => ({status: 403, body: {}})],
     ])
 
     expect(harness.byTestId('pending-error')!.textContent).toContain(
@@ -412,7 +412,7 @@ describe('ModelsWaitingPanel', () => {
           overdue: true,
           subject: 'Late change',
         }),
-        task({ taskId: 'case', caseId: 9, subject: null }),
+        task({taskId: 'case', caseId: 9, subject: null}),
       ],
       [83],
     )
@@ -430,16 +430,16 @@ describe('ModelsWaitingPanel', () => {
 
   it('puts overdue tasks first, then approvals, then the other tasks by due time', async () => {
     harness = await mount([
-      task({ taskId: 'soon', dueDate: '2026-11-20T09:00:00Z', subject: 'Soon' }),
-      task({ taskId: 'over', dueDate: '2026-11-25T09:00:00Z', overdue: true, subject: 'Over' }),
-      task({ taskId: 'later', dueDate: '2026-11-30T09:00:00Z', subject: 'Later' }),
+      task({taskId: 'soon', dueDate: '2026-11-20T09:00:00Z', subject: 'Soon'}),
+      task({taskId: 'over', dueDate: '2026-11-25T09:00:00Z', overdue: true, subject: 'Over'}),
+      task({taskId: 'later', dueDate: '2026-11-30T09:00:00Z', subject: 'Later'}),
     ])
 
     expect(ids()).toEqual(['over', '1-3-7', '2-3-9', '1-3-8', 'soon', 'later'])
   })
 
   it('says who holds a task claimed by someone else', async () => {
-    harness = await mount([task({ assignee: 'sam', claimedByMe: false })], [83])
+    harness = await mount([task({assignee: 'sam', claimedByMe: false})], [83])
 
     expect(cellOf('t1', 'who').textContent).toContain('Held by sam')
   })
@@ -474,7 +474,7 @@ describe('ModelsWaitingPanel', () => {
       [
         'POST',
         /\/api\/ProcessTask\/t1\/Complete$/,
-        () => ({ status: 200, body: { alreadyCompleted: false, formEntryId: null } }),
+        () => ({status: 200, body: {alreadyCompleted: false, formEntryId: null}}),
       ],
     ])
 
@@ -486,7 +486,7 @@ describe('ModelsWaitingPanel', () => {
     const reason = harness.byTestId('task-reason') as HTMLInputElement
 
     reason.value = 'Not needed'
-    reason.dispatchEvent(new Event('input', { bubbles: true }))
+    reason.dispatchEvent(new Event('input', {bubbles: true}))
     await harness.settle()
     harness.byTestId('task-reject')!.click()
     await harness.settle()
@@ -503,7 +503,7 @@ describe('ModelsWaitingPanel', () => {
 
     const before = stub!.calls.filter((call) => call.path === '/api/ProcessTask').length
 
-    await harness.client.invalidateQueries({ queryKey: ['service', 'ProcessTask'] })
+    await harness.client.invalidateQueries({queryKey: ['service', 'ProcessTask']})
     await harness.settle()
 
     expect(stub!.calls.filter((call) => call.path === '/api/ProcessTask').length).toBeGreaterThan(

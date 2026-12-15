@@ -32,7 +32,8 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasource
         [Key(1)]
         public int Ordinal { get; set; }
 
-        [Description("Jube classification of the column type: 1=text, 2=integer, 3=decimal, 4=date and time, 5=flag, 6=array of decimals, 7=other array.")]
+        [Description(
+            "Jube classification of the column type: 1=text, 2=integer, 3=decimal, 4=date and time, 5=flag, 6=array of decimals, 7=other array.")]
         [Key(2)]
         public int DataTypeId { get; set; }
     }

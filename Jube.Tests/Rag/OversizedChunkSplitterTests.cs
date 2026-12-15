@@ -87,7 +87,8 @@ namespace Jube.Test.Rag
 
             const string headerEndMarker = ")*\n\n";
             var recombined = string.Join('\n', parts.Select(p =>
-                p.Markdown[(p.Markdown.IndexOf(headerEndMarker, StringComparison.Ordinal) + headerEndMarker.Length)..]));
+                p.Markdown[
+                    (p.Markdown.IndexOf(headerEndMarker, StringComparison.Ordinal) + headerEndMarker.Length)..]));
 
             recombined.Should().Be(body);
         }

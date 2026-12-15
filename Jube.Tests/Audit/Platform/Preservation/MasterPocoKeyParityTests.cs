@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -138,7 +137,8 @@ namespace Jube.Test.Audit.Platform.Preservation
                         differences.Add($"{id}: property was {name}, now {property.Name}");
                     }
 
-                    if (TypeText(property.PropertyType) != type && TypeText(property.PropertyType) != Renamed(type) && !retypedKeys.Contains(id))
+                    if (TypeText(property.PropertyType) != type && TypeText(property.PropertyType) != Renamed(type) &&
+                        !retypedKeys.Contains(id))
                     {
                         differences.Add($"{id} {name}: type was {type}, now {TypeText(property.PropertyType)}");
                     }

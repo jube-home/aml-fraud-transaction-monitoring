@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import ProblemAlert from '../ProblemAlert.vue'
 
 let harness: Harness | undefined
@@ -21,7 +21,7 @@ afterEach(() => harness?.unmount())
 
 describe('ProblemAlert', () => {
   it('announces itself as an alert listing each reason', async () => {
-    harness = await mountWith(ProblemAlert, { reasons: ['Name is required', 'Rate is too high'] })
+    harness = await mountWith(ProblemAlert, {reasons: ['Name is required', 'Rate is too high']})
 
     const alert = harness.root.querySelector('[role="alert"]')!
 
@@ -32,19 +32,19 @@ describe('ProblemAlert', () => {
   })
 
   it('shows the title above the reasons when given', async () => {
-    harness = await mountWith(ProblemAlert, { reasons: ['x'], title: 'Cannot save' })
+    harness = await mountWith(ProblemAlert, {reasons: ['x'], title: 'Cannot save'})
 
     expect(harness.root.querySelector('[role="alert"] p')?.textContent).toBe('Cannot save')
   })
 
   it('shows no title element when none is given', async () => {
-    harness = await mountWith(ProblemAlert, { reasons: ['x'] })
+    harness = await mountWith(ProblemAlert, {reasons: ['x']})
 
     expect(harness.root.querySelector('[role="alert"] p')).toBeNull()
   })
 
   it('lists nothing for no reasons', async () => {
-    harness = await mountWith(ProblemAlert, { reasons: [] })
+    harness = await mountWith(ProblemAlert, {reasons: []})
 
     expect(harness.root.querySelectorAll('li')).toHaveLength(0)
   })

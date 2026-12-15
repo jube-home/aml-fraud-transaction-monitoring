@@ -113,7 +113,8 @@ namespace Jube.Test.AskJooby.Settings
         [Fact]
         public void ARowOnAnEnvironmentOnlySettingIsIgnored()
         {
-            var resolved = Resolve([Tenant("False", "AskJoobyRequireWriteApproval")]).Get("AskJoobyRequireWriteApproval");
+            var resolved = Resolve([Tenant("False", "AskJoobyRequireWriteApproval")])
+                .Get("AskJoobyRequireWriteApproval");
 
             resolved.Value.Should().Be("True");
             resolved.Source.Should().Be(AskJoobySettingSource.Default);

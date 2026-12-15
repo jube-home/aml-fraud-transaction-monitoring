@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Multiplies by a supplied positive exchange rate; NaN otherwise.")]
         public static double ConvertAtRate(this double @this,
-            [Description("The exchange rate to multiply by.")] double rate)
+            [Description("The exchange rate to multiply by.")]
+            double rate)
         {
             if (!double.IsFinite(rate) || rate <= 0)
             {

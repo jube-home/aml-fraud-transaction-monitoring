@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("The value as a multiple of the previous value.")]
         public static double GrowthFactorFrom(this double @this,
-            [Description("The earlier value the change is measured from.")] double previous)
+            [Description("The earlier value the change is measured from.")]
+            double previous)
         {
             return CalculationSupport.Finite(@this / previous);
         }

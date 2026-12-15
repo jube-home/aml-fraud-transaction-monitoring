@@ -25,18 +25,25 @@ namespace Jube.Dto.Repository.ProcessTool
 
     [MessagePackObject]
     public sealed record ProcessToolParameterDto(
-        [property: Key(0)] [property: Description("Name of the input.")]
+        [property: Key(0)]
+        [property: Description("Name of the input.")]
         string Name,
-        [property: Key(1)] [property: Description("What the input is.")]
+        [property: Key(1)]
+        [property: Description("What the input is.")]
         string Description,
-        [property: Key(2)] [property: Description("The JSON type of the input, such as string, integer or boolean.")]
+        [property: Key(2)]
+        [property: Description("The JSON type of the input, such as string, integer or boolean.")]
         string JsonType,
-        [property: Key(3)] [property: Description("True when the input must be given.")]
+        [property: Key(3)]
+        [property: Description("True when the input must be given.")]
         bool Required,
-        [property: Key(4)] [property: Description("The values the input may take. Empty when it is not limited to a list.")]
+        [property: Key(4)]
+        [property: Description("The values the input may take. Empty when it is not limited to a list.")]
         IReadOnlyList<string> Values,
-        [property: Key(5)] [property: Description("True when the input holds several lines of text.")]
+        [property: Key(5)]
+        [property: Description("True when the input holds several lines of text.")]
         bool Multiline = false,
-        [property: Key(6)] [property: Description("An example shown in the empty input. Null when there is none.")]
+        [property: Key(6)]
+        [property: Description("An example shown in the empty input. Null when there is none.")]
         string? Placeholder = null);
 }

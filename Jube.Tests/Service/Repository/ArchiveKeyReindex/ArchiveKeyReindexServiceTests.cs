@@ -96,9 +96,11 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
 
             await ((Func<Task>)(() => service.ListAsync())).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => service.GetAsync(Guid.NewGuid()))).Should().ThrowAsync<ForbiddenException>();
-            await ((Func<Task>)(() => service.GetByFieldAsync(6, Guid.NewGuid()))).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => service.GetByFieldAsync(6, Guid.NewGuid()))).Should()
+                .ThrowAsync<ForbiddenException>();
             // ReSharper disable once AccessToDisposedClosure
-            await ((Func<Task>)(() => service.GetByModelAsync(scenario.A.Guid))).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => service.GetByModelAsync(scenario.A.Guid))).Should()
+                .ThrowAsync<ForbiddenException>();
         }
 
         [Fact]
@@ -116,7 +118,8 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
             await source.CancelAsync();
             var token = source.Token;
 
-            await ((Func<Task>)(() => service.ListAsync(token: token))).Should().ThrowAsync<OperationCanceledException>();
+            await ((Func<Task>)(() => service.ListAsync(token: token))).Should()
+                .ThrowAsync<OperationCanceledException>();
             await ((Func<Task>)(() => service.GetAsync(record.Guid, token: token)))
                 .Should().ThrowAsync<OperationCanceledException>();
             await ((Func<Task>)(() => service.RequestAsync(record.Guid, token))).Should()
@@ -387,7 +390,8 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
 
             await scenario.InsertAsync(scenario.A, "One", ArchiveKeyReindexStatus.Indexed);
             await scenario.InsertAsync(scenario.A, "Two", ArchiveKeyReindexStatus.Indexed);
-            await scenario.InsertAsync(scenario.A, "Three", ArchiveKeyReindexStatus.Running, 6, r => r.HighWaterMarkId = 10);
+            await scenario.InsertAsync(scenario.A, "Three", ArchiveKeyReindexStatus.Running, 6,
+                r => r.HighWaterMarkId = 10);
             await scenario.InsertAsync(scenario.A, "Four", ArchiveKeyReindexStatus.Pending);
             await scenario.InsertAsync(scenario.A, "Five", ArchiveKeyReindexStatus.AwaitingSynchronisation);
             await scenario.InsertAsync(scenario.A, "Six", ArchiveKeyReindexStatus.Failed);
@@ -422,8 +426,10 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
             var tenantA = await scenario.ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
             // ReSharper disable once AccessToDisposedClosure
-            await ((Func<Task>)(() => tenantA.GetByModelAsync(scenario.B.Guid))).Should().ThrowAsync<NotFoundException>();
-            await ((Func<Task>)(() => tenantA.GetByModelAsync(Guid.NewGuid()))).Should().ThrowAsync<NotFoundException>();
+            await ((Func<Task>)(() => tenantA.GetByModelAsync(scenario.B.Guid))).Should()
+                .ThrowAsync<NotFoundException>();
+            await ((Func<Task>)(() => tenantA.GetByModelAsync(Guid.NewGuid()))).Should()
+                .ThrowAsync<NotFoundException>();
 
             var empty = await tenantA.GetByModelAsync(scenario.A.Guid);
 

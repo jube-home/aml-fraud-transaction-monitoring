@@ -26,36 +26,36 @@ namespace Jube.Data.Query.GetAskJoobyAutomatedSpendQuery
             DateTime since, CancellationToken token = default)
         {
             var tokens = await (from call in dbContext.AskJoobyModelCall
-                    join run in dbContext.AskJoobyRun on call.AskJoobyRunId equals run.Id
-                    join conversation in dbContext.AskJoobyConversation
-                        on run.AskJoobyConversationId equals conversation.Id
-                    where conversation.TenantRegistryId == tenantRegistryId
-                          && conversation.OriginId == originId
-                          && call.CreatedDate >= since
-                    group call by 1
-                    into totals
-                    select new
-                    {
-                        Input = totals.Sum(s => (long?)s.InputTokens),
-                        Cached = totals.Sum(s => (long?)s.CachedInputTokens),
-                        Output = totals.Sum(s => (long?)s.OutputTokens)
-                    }).FirstOrDefaultAsync(token).ConfigureAwait(false);
+                join run in dbContext.AskJoobyRun on call.AskJoobyRunId equals run.Id
+                join conversation in dbContext.AskJoobyConversation
+                    on run.AskJoobyConversationId equals conversation.Id
+                where conversation.TenantRegistryId == tenantRegistryId
+                      && conversation.OriginId == originId
+                      && call.CreatedDate >= since
+                group call by 1
+                into totals
+                select new
+                {
+                    Input = totals.Sum(s => (long?)s.InputTokens),
+                    Cached = totals.Sum(s => (long?)s.CachedInputTokens),
+                    Output = totals.Sum(s => (long?)s.OutputTokens)
+                }).FirstOrDefaultAsync(token).ConfigureAwait(false);
 
             var costs = await (from cost in dbContext.AskJoobyTurnCost
-                    join run in dbContext.AskJoobyRun on cost.AskJoobyRunId equals run.Id
-                    join conversation in dbContext.AskJoobyConversation
-                        on run.AskJoobyConversationId equals conversation.Id
-                    where conversation.TenantRegistryId == tenantRegistryId
-                          && conversation.OriginId == originId
-                          && cost.CreatedDate >= since
-                          && cost.TotalCost != null
-                    group cost by 1
-                    into totals
-                    select new
-                    {
-                        Cost = totals.Sum(s => s.TotalCost),
-                        Turns = totals.Count()
-                    }).FirstOrDefaultAsync(token).ConfigureAwait(false);
+                join run in dbContext.AskJoobyRun on cost.AskJoobyRunId equals run.Id
+                join conversation in dbContext.AskJoobyConversation
+                    on run.AskJoobyConversationId equals conversation.Id
+                where conversation.TenantRegistryId == tenantRegistryId
+                      && conversation.OriginId == originId
+                      && cost.CreatedDate >= since
+                      && cost.TotalCost != null
+                group cost by 1
+                into totals
+                select new
+                {
+                    Cost = totals.Sum(s => s.TotalCost),
+                    Turns = totals.Count()
+                }).FirstOrDefaultAsync(token).ConfigureAwait(false);
 
             return new GetAskJoobyAutomatedSpendQueryDto
             {

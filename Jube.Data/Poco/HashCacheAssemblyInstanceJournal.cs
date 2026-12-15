@@ -22,7 +22,8 @@ namespace Jube.Data.Poco
     [MessagePackObject]
     [TableComment("Periodic samples of an assembly cache's size and count, which is how its growth is seen.")]
     [PrimaryKeyConstraint("PK_HashCacheAssemblyInstanceJournal")]
-    [ForeignKeyConstraint("FK_HashCacheAssemblyInstanceJournal_HashCacheAssemblyInstanceId", ["HashCacheAssemblyInstanceId"], "HashCacheAssemblyInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_HashCacheAssemblyInstanceJournal_HashCacheAssemblyInstanceId",
+        ["HashCacheAssemblyInstanceId"], "HashCacheAssemblyInstance", ["Id"])]
     [TableIndex("IX_HashCacheAssemblyInstanceJournal_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_HashCacheAssemblyInstanceJournal_HashCacheAssemblyInstanceId", ["HashCacheAssemblyInstanceId"])]
     public class HashCacheAssemblyInstanceJournal

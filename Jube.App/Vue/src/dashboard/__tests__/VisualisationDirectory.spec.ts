@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
 import VisualisationDirectory from '../VisualisationDirectory.vue'
 
 vi.mock('../../components/DataGrid.vue', async () => ({
@@ -32,14 +32,14 @@ afterEach(() => {
 })
 
 const entries = [
-  { id: 1, guid: 'a', name: 'Sales overview', contextKindId: 1 },
-  { id: 2, guid: 'b', name: 'Case load', contextKindId: 1 },
-  { id: 3, guid: 'c', name: 'Hidden', contextKindId: 2 },
+  {id: 1, guid: 'a', name: 'Sales overview', contextKindId: 1},
+  {id: 2, guid: 'b', name: 'Case load', contextKindId: 1},
+  {id: 3, guid: 'c', name: 'Hidden', contextKindId: 2},
 ]
 
 const allEntries = [
-  ...entries.map((entry) => ({ ...entry, active: true })),
-  { id: 9, guid: 'z', name: 'hello', contextKindId: 1, active: false },
+  ...entries.map((entry) => ({...entry, active: true})),
+  {id: 9, guid: 'z', name: 'hello', contextKindId: 1, active: false},
 ]
 
 const summary = [
@@ -67,11 +67,11 @@ async function mountDirectory(
   entriesReply: unknown = entries,
 ): Promise<Harness> {
   api = stubApi([
-    ['GET', /\/api\/DefaultProvision\/1$/, () => ({ status: 200, body: defaultState })],
-    ['GET', /\/api\/Me$/, () => ({ status: 200, body: { permissions } })],
-    ['GET', /Summary/, () => ({ status: 200, body: summary })],
-    ['GET', /GetByShowInDirectory/, () => ({ status: 200, body: entriesReply })],
-    ['GET', /VisualisationRegistry$/, () => ({ status: 200, body: allEntries })],
+    ['GET', /\/api\/DefaultProvision\/1$/, () => ({status: 200, body: defaultState})],
+    ['GET', /\/api\/Me$/, () => ({status: 200, body: {permissions}})],
+    ['GET', /Summary/, () => ({status: 200, body: summary})],
+    ['GET', /GetByShowInDirectory/, () => ({status: 200, body: entriesReply})],
+    ['GET', /VisualisationRegistry$/, () => ({status: 200, body: allEntries})],
   ])
   harness = await mountWith(VisualisationDirectory, {}, ['open', 'edit'])
 
@@ -105,7 +105,7 @@ describe('VisualisationDirectory', () => {
     const box = page.byTestId('directory-search') as HTMLInputElement
     const type = async (value: string) => {
       box.value = value
-      box.dispatchEvent(new Event('input', { bubbles: true }))
+      box.dispatchEvent(new Event('input', {bubbles: true}))
       await page.settle()
     }
 
@@ -160,7 +160,7 @@ describe('VisualisationDirectory', () => {
     page.byTestId('directory-new')!.click()
     await page.settle()
 
-    expect(page.mounted.emitted.edit).toEqual([[{ kind: 'new' }]])
+    expect(page.mounted.emitted.edit).toEqual([[{kind: 'new'}]])
 
     page.unmount()
     harness = undefined

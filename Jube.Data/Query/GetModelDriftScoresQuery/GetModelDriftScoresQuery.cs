@@ -32,10 +32,13 @@ namespace Jube.Data.Query.GetModelDriftScoresQuery
         {
             var value = sourceId switch
             {
-                3 => """(SELECT a."Json" -> @facet -> n ->> 'value' FROM unnest(@names) n WHERE a."Json" -> @facet -> n IS NOT NULL LIMIT 1)""",
+                3 =>
+                    """(SELECT a."Json" -> @facet -> n ->> 'value' FROM unnest(@names) n WHERE a."Json" -> @facet -> n IS NOT NULL LIMIT 1)""",
                 4 => """a."ResponseElevation"::text""",
-                5 => """coalesce((SELECT 1 FROM unnest(@names) n WHERE jsonb_exists(a."Json" -> @facet, n) LIMIT 1), 0)::text""",
-                _ => """(SELECT a."Json" -> @facet ->> n FROM unnest(@names) n WHERE a."Json" -> @facet ->> n IS NOT NULL LIMIT 1)"""
+                5 =>
+                    """coalesce((SELECT 1 FROM unnest(@names) n WHERE jsonb_exists(a."Json" -> @facet, n) LIMIT 1), 0)::text""",
+                _ =>
+                    """(SELECT a."Json" -> @facet ->> n FROM unnest(@names) n WHERE a."Json" -> @facet ->> n IS NOT NULL LIMIT 1)"""
             };
 
             var sql = $"""

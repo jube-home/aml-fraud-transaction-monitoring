@@ -76,10 +76,10 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers.ExtractionSources
             }
 
             var deactivated = Execute(connection, transaction, """
-                                                              UPDATE "CaseWorkflowXPath" SET "Active" = 0
-                                                              WHERE "SourceGuid" IS NULL AND "CompositionKindId" = 0
-                                                                AND coalesce("Deleted", 0) = 0 AND coalesce("Active", 0) = 1
-                                                              """);
+                                                               UPDATE "CaseWorkflowXPath" SET "Active" = 0
+                                                               WHERE "SourceGuid" IS NULL AND "CompositionKindId" = 0
+                                                                 AND coalesce("Deleted", 0) = 0 AND coalesce("Active", 0) = 1
+                                                               """);
 
             if (deactivated > 0)
             {

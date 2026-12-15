@@ -644,8 +644,8 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelSample
 
                 var service = await BuildServiceAsync(dbContext, userName);
 
-                var thrown = await Assert.ThrowsAsync<DtoValidationException>(
-                    () => service.ExecuteAsync(Opts(modelGuid)));
+                var thrown =
+                    await Assert.ThrowsAsync<DtoValidationException>(() => service.ExecuteAsync(Opts(modelGuid)));
 
                 thrown.Result.Errors.Should().ContainSingle(e => e.ErrorCode == "SampleTooManyRows");
                 thrown.Result.Errors[0].ErrorMessage.Should().Contain("100,000");

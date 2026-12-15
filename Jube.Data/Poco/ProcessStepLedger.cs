@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row for each process engine external task a Jube worker has picked up, written before the step runs and finished before the engine is told. It is what makes a step run once: when the engine redelivers a task whose lock expired, the stored outcome is replayed to the engine instead of repeating the step's side effects.")]
+    [TableComment(
+        "One row for each process engine external task a Jube worker has picked up, written before the step runs and finished before the engine is told. It is what makes a step run once: when the engine redelivers a task whose lock expired, the stored outcome is replayed to the engine instead of repeating the step's side effects.")]
     [PrimaryKeyConstraint("PK_ProcessStepLedger")]
     [TableIndex("IX_ProcessStepLedger_FinishedDate", ["FinishedDate"], Predicate = "\"FinishedDate\" IS NOT NULL")]
     [TableIndex("IX_ProcessStepLedger_TenantRegistryId_ProcessInstanceId", ["TenantRegistryId", "ProcessInstanceId"])]
@@ -87,7 +88,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("1 running, 2 completed, 3 ended with a modelled BPMN error, 4 failed and may be retried. A task found still running when it is redelivered has an unknown outcome and is failed for a person to decide.")]
+        [ColumnComment(
+            "1 running, 2 completed, 3 ended with a modelled BPMN error, 4 failed and may be retried. A task found still running when it is redelivered has an unknown outcome and is failed for a person to decide.")]
         [Key(8)]
         public short StatusId { get; set; }
 
@@ -101,14 +103,16 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("JSON object of the variables the step returned to the process, before they were prefixed with the activity id.")]
+        [ColumnComment(
+            "JSON object of the variables the step returned to the process, before they were prefixed with the activity id.")]
         [Key(10)]
         public string ResultJson { get; set; }
 
         [Column(Order = 12)]
         [ColumnType("character varying(64)")]
         [Nullable]
-        [ColumnComment("The BPMN error code raised, or a short failure code; never error text from the engine or the database.")]
+        [ColumnComment(
+            "The BPMN error code raised, or a short failure code; never error text from the engine or the database.")]
         [Key(11)]
         public string ErrorCode { get; set; }
 
@@ -143,7 +147,8 @@ namespace Jube.Data.Poco
         [Column(Order = 17)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When the engine accepted the outcome. Null with a finished outcome means the engine has not yet been told, and the next delivery of the task reports it.")]
+        [ColumnComment(
+            "When the engine accepted the outcome. Null with a finished outcome means the engine has not yet been told, and the next delivery of the task reports it.")]
         [Key(16)]
         public DateTime? AcknowledgedDate { get; set; }
     }

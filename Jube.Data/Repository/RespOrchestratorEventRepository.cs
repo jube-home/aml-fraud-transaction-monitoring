@@ -27,7 +27,8 @@ namespace Jube.Data.Repository
 {
     public class RespOrchestratorEventRepository(DbContext dbContext)
     {
-        public async Task<RespOrchestratorEvent> InsertAsync(RespOrchestratorEvent model, CancellationToken token = default)
+        public async Task<RespOrchestratorEvent> InsertAsync(RespOrchestratorEvent model,
+            CancellationToken token = default)
         {
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token).ConfigureAwait(false);
 
@@ -35,7 +36,8 @@ namespace Jube.Data.Repository
         }
 
         public async Task<IEnumerable<RespOrchestratorEvent>> GetLastAsync(int take, DateTime? from, DateTime? to,
-            int? eventTypeId, int? partyId, string search, double? samplePercentage, string sortField, string sortDirection,
+            int? eventTypeId, int? partyId, string search, double? samplePercentage, string sortField,
+            string sortDirection,
             CancellationToken token = default)
         {
             var query = BuildFilteredQuery(from, to, eventTypeId, partyId, search, samplePercentage);
@@ -45,13 +47,15 @@ namespace Jube.Data.Repository
                 .ToListAsync(token).ConfigureAwait(false);
         }
 
-        public Task<int> CountAsync(DateTime? from, DateTime? to, int? eventTypeId, int? partyId, string search, double? samplePercentage,
+        public Task<int> CountAsync(DateTime? from, DateTime? to, int? eventTypeId, int? partyId, string search,
+            double? samplePercentage,
             CancellationToken token = default)
         {
             return BuildFilteredQuery(from, to, eventTypeId, partyId, search, samplePercentage).CountAsync(token);
         }
 
-        public async Task<PayloadStatistics> GetStatisticsAsync(DateTime? from, DateTime? to, int? eventTypeId, int? partyId, string search,
+        public async Task<PayloadStatistics> GetStatisticsAsync(DateTime? from, DateTime? to, int? eventTypeId,
+            int? partyId, string search,
             double? samplePercentage, int statisticsCap, CancellationToken token = default)
         {
             var rows = await BuildFilteredQuery(from, to, eventTypeId, partyId, search, samplePercentage)
@@ -69,7 +73,8 @@ namespace Jube.Data.Repository
             });
         }
 
-        private IQueryable<RespOrchestratorEvent> BuildFilteredQuery(DateTime? from, DateTime? to, int? eventTypeId, int? partyId, string search,
+        private IQueryable<RespOrchestratorEvent> BuildFilteredQuery(DateTime? from, DateTime? to, int? eventTypeId,
+            int? partyId, string search,
             double? samplePercentage)
         {
             var query = dbContext.RespOrchestratorEvent.AsQueryable();

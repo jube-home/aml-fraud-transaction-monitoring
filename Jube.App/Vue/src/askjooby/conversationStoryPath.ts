@@ -49,5 +49,5 @@ export function decodeConversationAddress(
 
   const rootRunId = numbered(second, 'run')
 
-  return rootRunId === undefined ? { conversationId } : { conversationId, rootRunId }
+  return rootRunId === undefined ? {conversationId} : {conversationId, rootRunId}
 }

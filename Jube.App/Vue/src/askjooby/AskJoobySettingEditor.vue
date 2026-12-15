@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useId, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { FilePenLine, Lock, RotateCcw, Save, X } from 'lucide-vue-next'
-import { queryKeys } from '../api/queryKeys'
-import { validationReasons } from '../api/problems'
-import { ApiError } from '../api/useApi'
+import {computed, ref, useId, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {FilePenLine, Lock, RotateCcw, Save, X} from 'lucide-vue-next'
+import {queryKeys} from '../api/queryKeys'
+import {validationReasons} from '../api/problems'
+import {ApiError} from '../api/useApi'
 import ApiAlert from '../components/ApiAlert.vue'
-import { useFormat } from '../composables/useFormat'
-import { useToasts } from '../stores/toasts'
+import {useFormat} from '../composables/useFormat'
+import {useToasts} from '../stores/toasts'
 import AskJoobySettingLimits from './AskJoobySettingLimits.vue'
 import {
   askJoobySettingsApi,
@@ -35,15 +35,15 @@ import {
   type AskJoobySetting,
   type VersionRow,
 } from './askJoobySettingsApi'
-import { settingVersionColumns } from './askJoobySettingsGrid'
+import {settingVersionColumns} from './askJoobySettingsGrid'
 import AskJoobyVersionHistory from './AskJoobyVersionHistory.vue'
 
 const props = defineProps<{ setting: AskJoobySetting; canWrite: boolean; cacheSeconds: number }>()
 
 const emit = defineEmits<{ dirty: [value: boolean]; done: []; close: [] }>()
 
-const { t } = useI18n()
-const { dateTime } = useFormat()
+const {t} = useI18n()
+const {dateTime} = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
 const valueId = `setting-value-${useId()}`
@@ -58,12 +58,12 @@ const dirty = computed(
   () => editable.value && (draft.value !== storedOf(props.setting) || note.value.trim() !== ''),
 )
 
-watch(dirty, (value) => emit('dirty', value), { immediate: true })
+watch(dirty, (value) => emit('dirty', value), {immediate: true})
 
 const issue = computed(() => (attempted.value ? draftIssue(props.setting, draft.value) : null))
 const heading = computed(() =>
   editable.value
-    ? t('crud.editTitle', { area: t('environmentSettings.columns.key') })
+    ? t('crud.editTitle', {area: t('environmentSettings.columns.key')})
     : t('environmentSettings.columns.key'),
 )
 
@@ -83,7 +83,7 @@ const versionRows = computed<VersionRow[]>(() =>
       actionText:
         version.revertedFromVersion === null
           ? action
-          : `${action} (${t('askJoobySettings.revertedFrom', { version: version.revertedFromVersion })})`,
+          : `${action} (${t('askJoobySettings.revertedFrom', {version: version.revertedFromVersion})})`,
       valueText: version.value ?? t('askJoobySettings.defaultValue'),
       createdUser: version.createdUser ?? '',
       whenText: formatWhen(version.createdDate, dateTime),
@@ -93,7 +93,7 @@ const versionRows = computed<VersionRow[]>(() =>
   }),
 )
 
-const versionColumns = computed(() => settingVersionColumns({ t }))
+const versionColumns = computed(() => settingVersionColumns({t}))
 
 function failure(error: unknown): void {
   if (error instanceof ApiError && (error.kind === 'validation' || error.kind === 'conflict')) {
@@ -115,8 +115,8 @@ function failure(error: unknown): void {
 }
 
 function succeeded(message: string): void {
-  toasts.success(`${message} ${t('askJoobySettings.takesEffect', { seconds: props.cacheSeconds })}`)
-  void client.invalidateQueries({ queryKey: queryKeys.service('AskJoobySetting') })
+  toasts.success(`${message} ${t('askJoobySettings.takesEffect', {seconds: props.cacheSeconds})}`)
+  void client.invalidateQueries({queryKey: queryKeys.service('AskJoobySetting')})
   emit('done')
 }
 
@@ -171,7 +171,7 @@ function submit(): void {
     <header
       class="flex flex-wrap items-center gap-3 rounded-t-box border-b-2 border-b-accent bg-primary px-5 py-3 text-primary-content"
     >
-      <FilePenLine aria-hidden="true" class="size-5" />
+      <FilePenLine aria-hidden="true" class="size-5"/>
       <h3 class="text-base font-semibold">{{ heading }}</h3>
       <span class="badge badge-sm font-mono" dir="auto">{{ setting.key }}</span>
       <span
@@ -180,7 +180,7 @@ function submit(): void {
         class="badge badge-sm"
         data-testid="setting-locked"
       >
-        <Lock class="size-3" aria-hidden="true" />
+        <Lock class="size-3" aria-hidden="true"/>
         {{ t('crud.locked') }}
       </span>
     </header>
@@ -233,7 +233,7 @@ function submit(): void {
           :aria-invalid="issue !== null"
           data-testid="setting-input"
         />
-        <AskJoobySettingLimits :setting="setting" />
+        <AskJoobySettingLimits :setting="setting"/>
         <p
           v-if="issue !== null"
           key="issue"
@@ -297,7 +297,7 @@ function submit(): void {
           data-testid="setting-reset"
           @click="reset.mutate()"
         >
-          <RotateCcw aria-hidden="true" class="size-4" />
+          <RotateCcw aria-hidden="true" class="size-4"/>
           {{ t('askJoobySettings.reset') }}
         </button>
         <button
@@ -306,7 +306,7 @@ function submit(): void {
           data-testid="setting-close"
           @click="emit('close')"
         >
-          <X aria-hidden="true" class="size-4" />
+          <X aria-hidden="true" class="size-4"/>
           {{ t('crud.close') }}
         </button>
         <button
@@ -318,7 +318,7 @@ function submit(): void {
           data-testid="setting-save"
           @click="submit"
         >
-          <Save aria-hidden="true" class="size-4" />
+          <Save aria-hidden="true" class="size-4"/>
           {{ t('askJoobySettings.save') }}
         </button>
       </div>

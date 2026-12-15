@@ -41,7 +41,8 @@ namespace Jube.App.Code
             stopping.Dispose();
         }
 
-        public static RespConnectionStringChangeReaction Attach(DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+        public static RespConnectionStringChangeReaction Attach(
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             CacheService cacheService, ILog log)
         {
             var reaction = new RespConnectionStringChangeReaction(log,
@@ -56,7 +57,8 @@ namespace Jube.App.Code
 
         public void OnChanged(IReadOnlyCollection<string> changedKeys)
         {
-            if (!changedKeys.Any(a => string.Equals(DynamicEnvironment.LegacyRespSettingAliases.CurrentName(a) ?? a, ConsumedKey,
+            if (!changedKeys.Any(a => string.Equals(DynamicEnvironment.LegacyRespSettingAliases.CurrentName(a) ?? a,
+                    ConsumedKey,
                     StringComparison.Ordinal)))
             {
                 return;

@@ -227,7 +227,8 @@ namespace Jube.Test.Rag.Building
             var report = await EmbedAsync(sandbox, client);
 
             report.Planned.Should().Be(pending.Count);
-            report.Embedded.Should().Be(pending.Count, "a vector written from the callback is not counted or written again");
+            report.Embedded.Should().Be(pending.Count,
+                "a vector written from the callback is not counted or written again");
             report.Outstanding.Should().Be(0);
             Pending(sandbox).Should().BeEmpty();
         }

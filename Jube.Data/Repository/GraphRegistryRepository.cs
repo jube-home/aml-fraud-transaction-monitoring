@@ -98,12 +98,14 @@ namespace Jube.Data.Repository
                                                                     && w.Active == 1
                                                                     && dbContext.GraphRegistryRole
                                                                         .Where(r => r.GraphRegistryGuid == w.Guid
-                                                                                    && (r.Deleted == 0 || r.Deleted == null))
+                                                                            && (r.Deleted == 0 || r.Deleted == null))
                                                                         .Any(r => dbContext.RoleRegistry
                                                                             .Where(rr => rr.Guid == r.RoleRegistryGuid
-                                                                                         && (rr.Deleted == 0 || rr.Deleted == null))
+                                                                                && (rr.Deleted == 0 ||
+                                                                                    rr.Deleted == null))
                                                                             .Any(rr => dbContext.UserRegistry.Any(u =>
-                                                                                u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
+                                                                                u.RoleRegistryGuid == rr.Guid &&
+                                                                                u.Name == userName)))
                                                                     && (w.Deleted == 0 || w.Deleted == null), token);
         }
 
@@ -113,13 +115,15 @@ namespace Jube.Data.Repository
                                                          && (w.Deleted == 0 || w.Deleted == null)
                                                          && w.TenantRegistryId == tenantRegistryId
                                                          && dbContext.GraphRegistryRole
-                                                                        .Where(r => r.GraphRegistryGuid == w.Guid
-                                                                                    && (r.Deleted == 0 || r.Deleted == null))
-                                                                        .Any(r => dbContext.RoleRegistry
-                                                                            .Where(rr => rr.Guid == r.RoleRegistryGuid
-                                                                                         && (rr.Deleted == 0 || rr.Deleted == null))
-                                                                            .Any(rr => dbContext.UserRegistry.Any(u =>
-                                                                                u.RoleRegistryGuid == rr.Guid && u.Name == userName))), token);
+                                                             .Where(r => r.GraphRegistryGuid == w.Guid
+                                                                         && (r.Deleted == 0 || r.Deleted == null))
+                                                             .Any(r => dbContext.RoleRegistry
+                                                                 .Where(rr => rr.Guid == r.RoleRegistryGuid
+                                                                              && (rr.Deleted == 0 ||
+                                                                                  rr.Deleted == null))
+                                                                 .Any(rr => dbContext.UserRegistry.Any(u =>
+                                                                     u.RoleRegistryGuid == rr.Guid &&
+                                                                     u.Name == userName))), token);
         }
 
         public Task<GraphRegistry> GetByIdAsync(int id, CancellationToken token = default)
@@ -135,13 +139,14 @@ namespace Jube.Data.Repository
             return await dbContext.GraphRegistry.Where(w => (w.ContextKindId == null || w.ContextKindId == 1)
                                                             && w.Active == 1
                                                             && dbContext.GraphRegistryRole
-                                                                        .Where(r => r.GraphRegistryGuid == w.Guid
-                                                                                    && (r.Deleted == 0 || r.Deleted == null))
-                                                                        .Any(r => dbContext.RoleRegistry
-                                                                            .Where(rr => rr.Guid == r.RoleRegistryGuid
-                                                                                         && (rr.Deleted == 0 || rr.Deleted == null))
-                                                                            .Any(rr => dbContext.UserRegistry.Any(u =>
-                                                                                u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
+                                                                .Where(r => r.GraphRegistryGuid == w.Guid
+                                                                            && (r.Deleted == 0 || r.Deleted == null))
+                                                                .Any(r => dbContext.RoleRegistry
+                                                                    .Where(rr => rr.Guid == r.RoleRegistryGuid
+                                                                        && (rr.Deleted == 0 || rr.Deleted == null))
+                                                                    .Any(rr => dbContext.UserRegistry.Any(u =>
+                                                                        u.RoleRegistryGuid == rr.Guid &&
+                                                                        u.Name == userName)))
                                                             && w.TenantRegistryId == tenantRegistryId
                                                             && (w.Deleted == 0 || w.Deleted == null))
                 .OrderBy(o => o.Id).ToListAsync(token);

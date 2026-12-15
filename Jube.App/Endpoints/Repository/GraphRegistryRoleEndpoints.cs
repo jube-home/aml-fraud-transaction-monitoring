@@ -65,11 +65,14 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/ByGraphRegistryGuid/{guid}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                serviceChangeBus, async service => TypedResults.Ok(await service.GetByGraphRegistryGuidAsync(guid, token)), token);
+            return ExecuteAsync("GET", $"{Base}/ByGraphRegistryGuid/{guid}", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory,
+                serviceChangeBus,
+                async service => TypedResults.Ok(await service.GetByGraphRegistryGuidAsync(guid, token)), token);
         }
 
-        private static Task<IResult> CreateAsync([FromBody] GraphRegistryRoleDto model, HttpContext httpContext, ILog log,
+        private static Task<IResult> CreateAsync([FromBody] GraphRegistryRoleDto model, HttpContext httpContext,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
@@ -92,11 +95,13 @@ namespace Jube.App.Endpoints.Repository
 
         private static Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, Func<GraphRegistryRoleService, Task<IResult>> action, CancellationToken token)
+            IServiceChangeBus serviceChangeBus, Func<GraphRegistryRoleService, Task<IResult>> action,
+            CancellationToken token)
         {
             return GuardAsync(method, route, httpContext, log, dynamicEnvironment, async dbContext =>
             {
-                var service = await GraphRegistryRoleService.CreateAsync(dbContext, httpContext.User.Identity?.Name, log,
+                var service = await GraphRegistryRoleService.CreateAsync(dbContext, httpContext.User.Identity?.Name,
+                    log,
                     stringLocalizerFactory, serviceChangeBus, token);
 
                 return await action(service);

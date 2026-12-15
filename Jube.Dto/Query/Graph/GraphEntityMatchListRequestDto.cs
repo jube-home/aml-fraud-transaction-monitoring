@@ -24,7 +24,8 @@ namespace Jube.Dto.Query.Graph
     [MessagePackObject]
     public class GraphEntityMatchListRequestDto
     {
-        [Description("Decision to list as an integer: 1 Pending, 2 Confirmed, 3 Rejected; every decision when omitted.")]
+        [Description(
+            "Decision to list as an integer: 1 Pending, 2 Confirmed, 3 Rejected; every decision when omitted.")]
         [Key(0)]
         public int? DecisionId { get; set; }
 

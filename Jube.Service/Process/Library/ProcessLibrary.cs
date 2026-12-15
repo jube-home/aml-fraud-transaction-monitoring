@@ -30,10 +30,16 @@ namespace Jube.Service.Process.Library
         public const string AskJoobyQuestionDraftKey = "ask-jooby-question-draft";
         public const string FlaggedTransactionDraftKey = "flagged-transaction-check-draft";
         public const string PlatformHealthAgentTopic = "jube.agent.process-observer";
-        public const string PlatformHealthPrompt = "Review the health of the process engine for this tenant now: whether the engine answers, the external task backlog and the oldest wait per topic, the event queue and its dead letters, and the step outcomes of the last day. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.";
+
+        public const string PlatformHealthPrompt =
+            "Review the health of the process engine for this tenant now: whether the engine answers, the external task backlog and the oldest wait per topic, the event queue and its dead letters, and the step outcomes of the last day. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.";
+
         public const string PlatformHealthStartFormGuid = "7d2f6b3e-4c19-4f0a-9a52-3b8e1d6c5a47";
         public const string PlatformHealthStartFormName = "Platform health review request";
-        public const string PlatformHealthStartFormHtml = "<p>Who should be told if the review finds a problem?</p>\n<label for=\"to\">Email address or addresses to tell</label><br>\n<input type=\"text\" name=\"to\">";
+
+        public const string PlatformHealthStartFormHtml =
+            "<p>Who should be told if the review finds a problem?</p>\n<label for=\"to\">Email address or addresses to tell</label><br>\n<input type=\"text\" name=\"to\">";
+
         public const string ReviewerRole = "Administrator,Process Reviewer";
 
         private static string RejectWhen(string task)
@@ -107,7 +113,8 @@ namespace Jube.Service.Process.Library
         private static string AskJoobyQuestionDraft()
         {
             return new LibraryDiagram(AskJoobyQuestionDraftKey, "Ask Jooby a question")
-                .Purpose(ProcessScenarioElements.Purpose("Asks the language model one question and keeps the answer with the process.",
+                .Purpose(ProcessScenarioElements.Purpose(
+                    "Asks the language model one question and keeps the answer with the process.",
                     "A person starts it.",
                     "The answer saved with the process.",
                     "The person who started it."))
@@ -117,7 +124,8 @@ namespace Jube.Service.Process.Library
                     ("prompt", "In two sentences, what should an operator check first when processes stop moving?")))
                 .Boundary("askFailed", "ask", 0, ProcessScenarioElements.Catch("askFailed", "ask"))
                 .Node("done", "endEvent", 2, 0, ProcessScenarioElements.End("done", "Answered"))
-                .Node("doneNoAnswer", "endEvent", 2, 1, ProcessScenarioElements.End("doneNoAnswer", "No answer could be written"))
+                .Node("doneNoAnswer", "endEvent", 2, 1,
+                    ProcessScenarioElements.End("doneNoAnswer", "No answer could be written"))
                 .Flow("toAsk", "start", "ask")
                 .Flow("toDone", "ask", "done")
                 .Flow("toNoAnswer", "askFailed", "doneNoAnswer")
@@ -171,21 +179,25 @@ namespace Jube.Service.Process.Library
 
         private static string Service(string id, string name, string topic, string note)
         {
-            return $"<bpmn:serviceTask id=\"{id}\" name=\"{name}\" camunda:type=\"external\" camunda:topic=\"{topic}\">{Note(note)}</bpmn:serviceTask>";
+            return
+                $"<bpmn:serviceTask id=\"{id}\" name=\"{name}\" camunda:type=\"external\" camunda:topic=\"{topic}\">{Note(note)}</bpmn:serviceTask>";
         }
 
         private static string Gateway(string id, string name, string defaultFlow, string note)
         {
-            return $"<bpmn:exclusiveGateway id=\"{id}\" name=\"{name}\" default=\"{defaultFlow}\">{Note(note)}</bpmn:exclusiveGateway>";
+            return
+                $"<bpmn:exclusiveGateway id=\"{id}\" name=\"{name}\" default=\"{defaultFlow}\">{Note(note)}</bpmn:exclusiveGateway>";
         }
 
         private static string Mapped(string id, string name, string topic, string note, params LibraryInput[] inputs)
         {
             var parameters = string.Concat(inputs.Select(i => i.ToXml()));
 
-            return $"<bpmn:serviceTask id=\"{id}\" name=\"{name}\" camunda:type=\"external\" camunda:topic=\"{topic}\">" + Note(note) +
-                   $"<bpmn:extensionElements><camunda:inputOutput>{parameters}</camunda:inputOutput></bpmn:extensionElements>" +
-                   "</bpmn:serviceTask>";
+            return
+                $"<bpmn:serviceTask id=\"{id}\" name=\"{name}\" camunda:type=\"external\" camunda:topic=\"{topic}\">" +
+                Note(note) +
+                $"<bpmn:extensionElements><camunda:inputOutput>{parameters}</camunda:inputOutput></bpmn:extensionElements>" +
+                "</bpmn:serviceTask>";
         }
 
         private static string VariableIs(string variable, string value)
@@ -195,13 +207,15 @@ namespace Jube.Service.Process.Library
 
         private static string Catch(string id, string host)
         {
-            return $"<bpmn:boundaryEvent id=\"{id}\" attachedToRef=\"{host}\"><bpmn:errorEventDefinition/></bpmn:boundaryEvent>";
+            return
+                $"<bpmn:boundaryEvent id=\"{id}\" attachedToRef=\"{host}\"><bpmn:errorEventDefinition/></bpmn:boundaryEvent>";
         }
 
         private static string Timer(string id, string host, string duration, string note)
         {
-            return $"<bpmn:boundaryEvent id=\"{id}\" name=\"{duration}\" attachedToRef=\"{host}\">{Note(note)}<bpmn:timerEventDefinition>" +
-                   $"<bpmn:timeDuration>{duration}</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>";
+            return
+                $"<bpmn:boundaryEvent id=\"{id}\" name=\"{duration}\" attachedToRef=\"{host}\">{Note(note)}<bpmn:timerEventDefinition>" +
+                $"<bpmn:timeDuration>{duration}</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>";
         }
 
         private static string End(string id, string name)
@@ -211,26 +225,38 @@ namespace Jube.Service.Process.Library
 
         private static string Condition(string expression)
         {
-            return $"<bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">{expression}</bpmn:conditionExpression>";
+            return
+                $"<bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">{expression}</bpmn:conditionExpression>";
         }
 
         private static string DecisionReview()
         {
             return new LibraryDiagram("decision-review", "Review and decide")
-                .Purpose("Purpose: One person other than the requester reviews a decision request and approves or rejects it.\n" +
-                         "Starts when: A decision request is made on a case and a binding starts this process for it.\n" +
-                         "Produces: The request is applied, rejected, expired after seven days without a review, or marked as could not settle.\n" +
-                         "Owner: People holding the Administrator or Process Reviewer role review it.")
+                .Purpose(
+                    "Purpose: One person other than the requester reviews a decision request and approves or rejects it.\n" +
+                    "Starts when: A decision request is made on a case and a binding starts this process for it.\n" +
+                    "Produces: The request is applied, rejected, expired after seven days without a review, or marked as could not settle.\n" +
+                    "Owner: People holding the Administrator or Process Reviewer role review it.")
                 .Node("start", "startEvent", 0, 1, "<bpmn:startEvent id=\"start\" name=\"Requested\"/>")
                 .Node("review", "userTask", 1, 1, Task("review", "Review the request", "P2D", true,
                     "Read the request and its reason. Approve it if the action should go ahead, or reject it and say why."))
-                .Boundary("timeout", "review", 0, Timer("timeout", "review", "P7D", "Waits seven days for the review. If nobody has reviewed the request by then it expires."))
-                .Node("route", "exclusiveGateway", 2, 1, Gateway("route", "Rejected?", "toApply", "Decides whether the reviewer rejected the request. A rejection goes to Reject, anything else is applied."))
-                .Node("apply", "serviceTask", 3, 0, Service("apply", "Apply", "jube.decision.apply", "Applies the requested decision to the case, once enough people other than the requester have approved it."))
+                .Boundary("timeout", "review", 0,
+                    Timer("timeout", "review", "P7D",
+                        "Waits seven days for the review. If nobody has reviewed the request by then it expires."))
+                .Node("route", "exclusiveGateway", 2, 1,
+                    Gateway("route", "Rejected?", "toApply",
+                        "Decides whether the reviewer rejected the request. A rejection goes to Reject, anything else is applied."))
+                .Node("apply", "serviceTask", 3, 0,
+                    Service("apply", "Apply", "jube.decision.apply",
+                        "Applies the requested decision to the case, once enough people other than the requester have approved it."))
                 .Boundary("applyFailed", "apply", 0, Catch("applyFailed", "apply"))
-                .Node("reject", "serviceTask", 3, 2, Service("reject", "Reject", "jube.decision.reject", "Rejects the request and tells the person who made it."))
+                .Node("reject", "serviceTask", 3, 2,
+                    Service("reject", "Reject", "jube.decision.reject",
+                        "Rejects the request and tells the person who made it."))
                 .Boundary("rejectFailed", "reject", 0, Catch("rejectFailed", "reject"))
-                .Node("expire", "serviceTask", 1, 3, Service("expire", "Expire", "jube.decision.expire", "Expires the request because nobody reviewed it in time."))
+                .Node("expire", "serviceTask", 1, 3,
+                    Service("expire", "Expire", "jube.decision.expire",
+                        "Expires the request because nobody reviewed it in time."))
                 .Boundary("expireFailed", "expire", 0, Catch("expireFailed", "expire"))
                 .Node("doneApplied", "endEvent", 4, 0, End("doneApplied", "Applied"))
                 .Node("doneRejected", "endEvent", 4, 2, End("doneRejected", "Rejected"))
@@ -253,24 +279,39 @@ namespace Jube.Service.Process.Library
         private static string DecisionTwoReviews()
         {
             return new LibraryDiagram("decision-two-reviews", "Two reviews then decide")
-                .Purpose("Purpose: Two different people other than the requester review a decision request one after the other, and both must approve it.\n" +
-                         "Starts when: A decision request is made on a case and a binding that asks for two approvers starts this process for it.\n" +
-                         "Produces: The request is applied, rejected by either reviewer, expired after seven days without a review, or marked as could not settle.\n" +
-                         "Owner: People holding the Administrator or Process Reviewer role review it.")
+                .Purpose(
+                    "Purpose: Two different people other than the requester review a decision request one after the other, and both must approve it.\n" +
+                    "Starts when: A decision request is made on a case and a binding that asks for two approvers starts this process for it.\n" +
+                    "Produces: The request is applied, rejected by either reviewer, expired after seven days without a review, or marked as could not settle.\n" +
+                    "Owner: People holding the Administrator or Process Reviewer role review it.")
                 .Node("start", "startEvent", 0, 1, "<bpmn:startEvent id=\"start\" name=\"Requested\"/>")
                 .Node("first", "userTask", 1, 1, Task("first", "First review", "P2D", true,
                     "Read the request and its reason. Approve it if the action should go ahead, or reject it and say why. A second person reviews it after you."))
-                .Boundary("firstTimeout", "first", 0, Timer("firstTimeout", "first", "P7D", "Waits seven days for the first review. If nobody has reviewed the request by then it expires."))
-                .Node("firstRoute", "exclusiveGateway", 2, 1, Gateway("firstRoute", "Rejected?", "toSecond", "Decides whether the first reviewer rejected the request. A rejection goes to Reject, anything else goes to the second review."))
+                .Boundary("firstTimeout", "first", 0,
+                    Timer("firstTimeout", "first", "P7D",
+                        "Waits seven days for the first review. If nobody has reviewed the request by then it expires."))
+                .Node("firstRoute", "exclusiveGateway", 2, 1,
+                    Gateway("firstRoute", "Rejected?", "toSecond",
+                        "Decides whether the first reviewer rejected the request. A rejection goes to Reject, anything else goes to the second review."))
                 .Node("second", "userTask", 3, 1, Task("second", "Second review", "P2D", true,
                     "Read the request and its reason. The first reviewer approved it. Approve it if the action should go ahead, or reject it and say why."))
-                .Boundary("secondTimeout", "second", 0, Timer("secondTimeout", "second", "P7D", "Waits seven days for the second review. If nobody has reviewed the request by then it expires."))
-                .Node("secondRoute", "exclusiveGateway", 4, 1, Gateway("secondRoute", "Rejected?", "toApply", "Decides whether the second reviewer rejected the request. A rejection goes to Reject, anything else is applied."))
-                .Node("apply", "serviceTask", 5, 0, Service("apply", "Apply", "jube.decision.apply", "Applies the requested decision to the case, once both reviewers have approved it."))
+                .Boundary("secondTimeout", "second", 0,
+                    Timer("secondTimeout", "second", "P7D",
+                        "Waits seven days for the second review. If nobody has reviewed the request by then it expires."))
+                .Node("secondRoute", "exclusiveGateway", 4, 1,
+                    Gateway("secondRoute", "Rejected?", "toApply",
+                        "Decides whether the second reviewer rejected the request. A rejection goes to Reject, anything else is applied."))
+                .Node("apply", "serviceTask", 5, 0,
+                    Service("apply", "Apply", "jube.decision.apply",
+                        "Applies the requested decision to the case, once both reviewers have approved it."))
                 .Boundary("applyFailed", "apply", 0, Catch("applyFailed", "apply"))
-                .Node("reject", "serviceTask", 5, 2, Service("reject", "Reject", "jube.decision.reject", "Rejects the request and tells the person who made it."))
+                .Node("reject", "serviceTask", 5, 2,
+                    Service("reject", "Reject", "jube.decision.reject",
+                        "Rejects the request and tells the person who made it."))
                 .Boundary("rejectFailed", "reject", 0, Catch("rejectFailed", "reject"))
-                .Node("expire", "serviceTask", 2, 3, Service("expire", "Expire", "jube.decision.expire", "Expires the request because nobody reviewed it in time."))
+                .Node("expire", "serviceTask", 2, 3,
+                    Service("expire", "Expire", "jube.decision.expire",
+                        "Expires the request because nobody reviewed it in time."))
                 .Boundary("expireFailed", "expire", 0, Catch("expireFailed", "expire"))
                 .Node("doneApplied", "endEvent", 6, 0, End("doneApplied", "Applied"))
                 .Node("doneRejected", "endEvent", 6, 2, End("doneRejected", "Rejected"))
@@ -278,10 +319,12 @@ namespace Jube.Service.Process.Library
                 .Node("doneFailed", "endEvent", 6, 4, End("doneFailed", "Could not settle"))
                 .Flow("toFirst", "start", "first")
                 .Flow("toFirstRoute", "first", "firstRoute")
-                .Flow("firstToReject", "firstRoute", "reject", Condition(RejectWhen("first")), "Rejected by the first reviewer")
+                .Flow("firstToReject", "firstRoute", "reject", Condition(RejectWhen("first")),
+                    "Rejected by the first reviewer")
                 .Flow("toSecond", "firstRoute", "second", null, "Approved by the first reviewer")
                 .Flow("toSecondRoute", "second", "secondRoute")
-                .Flow("secondToReject", "secondRoute", "reject", Condition(RejectWhen("second")), "Rejected by the second reviewer")
+                .Flow("secondToReject", "secondRoute", "reject", Condition(RejectWhen("second")),
+                    "Rejected by the second reviewer")
                 .Flow("toApply", "secondRoute", "apply", null, "Approved by both reviewers")
                 .Flow("appliedEnd", "apply", "doneApplied")
                 .Flow("rejectedEnd", "reject", "doneRejected")
@@ -297,18 +340,27 @@ namespace Jube.Service.Process.Library
         private static string ApprovalReview()
         {
             return new LibraryDiagram("approval-review", "Approve a change")
-                .Purpose("Purpose: One person other than the maker reviews a change to a model and approves or rejects it.\n" +
-                         "Starts when: A change to a model is sent for approval and a binding on the model starts this process for it.\n" +
-                         "Produces: The change is approved, rejected, or left for ordinary approval after seven days without a review.\n" +
-                         "Owner: People holding the Administrator or Process Reviewer role review it.")
+                .Purpose(
+                    "Purpose: One person other than the maker reviews a change to a model and approves or rejects it.\n" +
+                    "Starts when: A change to a model is sent for approval and a binding on the model starts this process for it.\n" +
+                    "Produces: The change is approved, rejected, or left for ordinary approval after seven days without a review.\n" +
+                    "Owner: People holding the Administrator or Process Reviewer role review it.")
                 .Node("start", "startEvent", 0, 1, "<bpmn:startEvent id=\"start\" name=\"Sent for approval\"/>")
                 .Node("review", "userTask", 1, 1, Task("review", "Review the change", "P2D", true,
                     "Check the change and its version. Approve it if it should go live, or reject it and say why."))
-                .Boundary("timeout", "review", 0, Timer("timeout", "review", "P7D", "Waits seven days for the review. If nobody has reviewed the change by then it is left for ordinary approval."))
-                .Node("route", "exclusiveGateway", 2, 1, Gateway("route", "Rejected?", "toApprove", "Decides whether the reviewer rejected the change. A rejection goes to Reject, anything else is approved."))
-                .Node("approve", "serviceTask", 3, 0, Service("approve", "Approve", "jube.approval.approve", "Records the approval as each reviewer, through the ordinary approval service, so a stale version or a maker is refused."))
+                .Boundary("timeout", "review", 0,
+                    Timer("timeout", "review", "P7D",
+                        "Waits seven days for the review. If nobody has reviewed the change by then it is left for ordinary approval."))
+                .Node("route", "exclusiveGateway", 2, 1,
+                    Gateway("route", "Rejected?", "toApprove",
+                        "Decides whether the reviewer rejected the change. A rejection goes to Reject, anything else is approved."))
+                .Node("approve", "serviceTask", 3, 0,
+                    Service("approve", "Approve", "jube.approval.approve",
+                        "Records the approval as each reviewer, through the ordinary approval service, so a stale version or a maker is refused."))
                 .Boundary("approveFailed", "approve", 0, Catch("approveFailed", "approve"))
-                .Node("reject", "serviceTask", 3, 2, Service("reject", "Reject", "jube.approval.reject", "Rejects the change through the ordinary approval service."))
+                .Node("reject", "serviceTask", 3, 2,
+                    Service("reject", "Reject", "jube.approval.reject",
+                        "Rejects the change through the ordinary approval service."))
                 .Boundary("rejectFailed", "reject", 0, Catch("rejectFailed", "reject"))
                 .Node("doneApproved", "endEvent", 4, 0, End("doneApproved", "Approved"))
                 .Node("doneRejected", "endEvent", 4, 2, End("doneRejected", "Rejected"))
@@ -329,15 +381,18 @@ namespace Jube.Service.Process.Library
         private static string EscalateOnBreach()
         {
             return new LibraryDiagram("escalate-on-breach", "Escalate on breach")
-                .Purpose("Purpose: Makes sure someone looks at a case checklist item that has missed its service level.\n" +
-                         "Starts when: A case checklist item breaches its service level and a hook starts this process.\n" +
-                         "Produces: A recorded review that either resolved the breach or escalated it to a supervisor.\n" +
-                         "Owner: People holding the Administrator or Process Reviewer role review it within four working hours.")
+                .Purpose(
+                    "Purpose: Makes sure someone looks at a case checklist item that has missed its service level.\n" +
+                    "Starts when: A case checklist item breaches its service level and a hook starts this process.\n" +
+                    "Produces: A recorded review that either resolved the breach or escalated it to a supervisor.\n" +
+                    "Owner: People holding the Administrator or Process Reviewer role review it within four working hours.")
                 .Node("start", "startEvent", 0, 0, "<bpmn:startEvent id=\"start\" name=\"Service level missed\"/>")
                 .Node("review", "userTask", 1, 0, Task("review", "Review the breach", "PT4H", false,
                     "A case checklist item has missed its service level. Find out why, then choose Breach resolved if it is dealt with, or Escalate and say why a supervisor must take over.",
                     "resolved:Breach resolved|escalate:Escalate to a supervisor", "escalate", true))
-                .Node("route", "exclusiveGateway", 2, 0, Gateway("route", "Escalate?", "toDone", "Decides whether the reviewer chose to escalate. Escalate goes to a supervisor, anything else ends as reviewed."))
+                .Node("route", "exclusiveGateway", 2, 0,
+                    Gateway("route", "Escalate?", "toDone",
+                        "Decides whether the reviewer chose to escalate. Escalate goes to a supervisor, anything else ends as reviewed."))
                 .Node("done", "endEvent", 3, 0, End("done", "Reviewed"))
                 .Node("escalated", "endEvent", 3, 1, End("escalated", "Escalated"))
                 .Flow("toReview", "start", "review")
@@ -350,21 +405,32 @@ namespace Jube.Service.Process.Library
         private static string RequestInformation()
         {
             return new LibraryDiagram("request-information", "Request information")
-                .Purpose("Purpose: Asks for information about a case and makes sure the reply is read, or chased if it never comes.\n" +
-                         "Starts when: A person starts it by hand on a case. A hook that correlates the message information-received delivers the reply.\n" +
-                         "Produces: A reviewed reply, or a chase task after three days of silence.\n" +
-                         "Owner: The person who started it asks, and anyone holding the Administrator or Process Reviewer role reviews.")
+                .Purpose(
+                    "Purpose: Asks for information about a case and makes sure the reply is read, or chased if it never comes.\n" +
+                    "Starts when: A person starts it by hand on a case. A hook that correlates the message information-received delivers the reply.\n" +
+                    "Produces: A reviewed reply, or a chase task after three days of silence.\n" +
+                    "Owner: The person who started it asks, and anyone holding the Administrator or Process Reviewer role reviews.")
                 .Extra("<bpmn:message id=\"informationReceived\" name=\"information-received\"/>")
                 .Node("start", "startEvent", 0, 0, "<bpmn:startEvent id=\"start\" name=\"Information needed\"/>")
                 .Node("ask", "userTask", 1, 0, Task("ask", "Ask for the information", "P1D", false,
                     "Contact the person who holds the information, record what you asked for and when in a case note, then press Done."))
-                .Node("wait", "eventBasedGateway", 2, 0, "<bpmn:eventBasedGateway id=\"wait\" name=\"Reply?\">" + Note("Waits for whichever happens first: the reply message arrives, or three days pass in silence.") + "</bpmn:eventBasedGateway>")
-                .Node("replied", "intermediateCatchEvent", 3, 0, "<bpmn:intermediateCatchEvent id=\"replied\" name=\"Reply received\"><bpmn:messageEventDefinition messageRef=\"informationReceived\"/></bpmn:intermediateCatchEvent>")
-                .Node("silence", "intermediateCatchEvent", 3, 1, "<bpmn:intermediateCatchEvent id=\"silence\" name=\"3 days\">" + Note("Waits three days for the reply. If none has arrived by then the information is chased.") + "<bpmn:timerEventDefinition><bpmn:timeDuration>P3D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:intermediateCatchEvent>")
+                .Node("wait", "eventBasedGateway", 2, 0,
+                    "<bpmn:eventBasedGateway id=\"wait\" name=\"Reply?\">" +
+                    Note(
+                        "Waits for whichever happens first: the reply message arrives, or three days pass in silence.") +
+                    "</bpmn:eventBasedGateway>")
+                .Node("replied", "intermediateCatchEvent", 3, 0,
+                    "<bpmn:intermediateCatchEvent id=\"replied\" name=\"Reply received\"><bpmn:messageEventDefinition messageRef=\"informationReceived\"/></bpmn:intermediateCatchEvent>")
+                .Node("silence", "intermediateCatchEvent", 3, 1,
+                    "<bpmn:intermediateCatchEvent id=\"silence\" name=\"3 days\">" +
+                    Note("Waits three days for the reply. If none has arrived by then the information is chased.") +
+                    "<bpmn:timerEventDefinition><bpmn:timeDuration>P3D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:intermediateCatchEvent>")
                 .Node("review", "userTask", 4, 0, Task("review", "Review the reply", "P2D", false,
                     "Read the reply that arrived as a case note and decide whether it answers the question, then choose one outcome.",
                     "satisfied:The reply answers the question|unsatisfied:It does not"))
-                .Node("reviewRoute", "exclusiveGateway", 5, 0, Gateway("reviewRoute", "Answered?", "repliedEnd", "Decides whether the reply answers the question. If it does not, the information is chased."))
+                .Node("reviewRoute", "exclusiveGateway", 5, 0,
+                    Gateway("reviewRoute", "Answered?", "repliedEnd",
+                        "Decides whether the reply answers the question. If it does not, the information is chased."))
                 .Node("chase", "userTask", 6, 1, Task("chase", "Chase the information", "P1D", false,
                     "The reply is overdue. Contact the person again and record it in a case note, then press Done."))
                 .Node("doneReplied", "endEvent", 6, 0, End("doneReplied", "Reviewed"))
@@ -377,7 +443,8 @@ namespace Jube.Service.Process.Library
                 .Flow("toChase", "silence", "chase")
                 .Flow("toReviewRoute", "review", "reviewRoute")
                 .Flow("repliedEnd", "reviewRoute", "doneReplied", null, "Answered")
-                .Flow("toChaseAgain", "reviewRoute", "chase", Condition(OutcomeIs("review", "unsatisfied")), "Not answered")
+                .Flow("toChaseAgain", "reviewRoute", "chase", Condition(OutcomeIs("review", "unsatisfied")),
+                    "Not answered")
                 .Flow("chasedEnd", "chase", "doneChased")
                 .Build();
         }
@@ -385,10 +452,11 @@ namespace Jube.Service.Process.Library
         private static string PlatformHealthReview()
         {
             return new LibraryDiagram(PlatformHealthReviewKey, "Platform health review")
-                .Purpose("Purpose: Asks an Ask Jooby agent for the health of the platform and makes sure a person sees any problem.\n" +
-                         "Starts when: A person starts it from a case with Start a process, naming who to tell if there is a problem.\n" +
-                         "Produces: No action needed, an acknowledged or false alarm review, or an escalation emailed to engineering.\n" +
-                         "Owner: People holding the Administrator or Process Reviewer role review any problem within thirty minutes.")
+                .Purpose(
+                    "Purpose: Asks an Ask Jooby agent for the health of the platform and makes sure a person sees any problem.\n" +
+                    "Starts when: A person starts it from a case with Start a process, naming who to tell if there is a problem.\n" +
+                    "Produces: No action needed, an acknowledged or false alarm review, or an escalation emailed to engineering.\n" +
+                    "Owner: People holding the Administrator or Process Reviewer role review any problem within thirty minutes.")
                 .ProcessProperty(ProcessStartForm.FormProperty, PlatformHealthStartFormGuid)
                 .ProcessProperty(ProcessStartForm.VariablesProperty, "to=to")
                 .Node("start", "startEvent", 0, 1, "<bpmn:startEvent id=\"start\" name=\"Health check requested\"/>")
@@ -396,25 +464,35 @@ namespace Jube.Service.Process.Library
                     "Asks the Process Observer agent to review the engine, its task backlog, event queue and step outcomes, and to begin its reply with a verdict of OK, DEGRADED or CRITICAL.",
                     ("prompt", PlatformHealthPrompt)))
                 .Boundary("assessFailed", "assess", 0, Catch("assessFailed", "assess"))
-                .Node("route", "exclusiveGateway", 2, 1, Gateway("route", "Verdict?", "toReview", "Decides from the agent's verdict. OK ends the process, CRITICAL emails engineering first, and anything else goes to a person to review."))
+                .Node("route", "exclusiveGateway", 2, 1,
+                    Gateway("route", "Verdict?", "toReview",
+                        "Decides from the agent's verdict. OK ends the process, CRITICAL emails engineering first, and anything else goes to a person to review."))
                 .Node("doneOk", "endEvent", 3, 0, End("doneOk", "No action needed"))
                 .Node("tellCritical", "serviceTask", 3, 1, Mapped("tellCritical", "Tell engineering it is critical",
-                    NotifyStepExecutor.EmailTopic, "Emails the people named when the process was started to say the platform review found a critical problem.",
+                    NotifyStepExecutor.EmailTopic,
+                    "Emails the people named when the process was started to say the platform review found a critical problem.",
                     ("subject", "Jube platform health review: CRITICAL"),
-                    ("body", "The platform health review found a critical problem. Open My process tasks in Jube and read the summary.")))
+                    ("body",
+                        "The platform health review found a critical problem. Open My process tasks in Jube and read the summary.")))
                 .Boundary("tellCriticalFailed", "tellCritical", 0, Catch("tellCriticalFailed", "tellCritical"))
                 .Node("review", "userTask", 4, 2, Task("review", "Review the platform summary", "PT30M", false,
                     "Read the evidence. Fix what you can, then say what you did.",
                     "acknowledged:Acknowledged|escalate:Escalate to engineering|falsealarm:False alarm",
                     "escalate,falsealarm"))
-                .Boundary("reviewTimeout", "review", 0, Timer("reviewTimeout", "review", "PT30M", "Waits thirty minutes for a person to review the summary. If nobody has, it is escalated."))
-                .Node("reviewRoute", "exclusiveGateway", 5, 2, Gateway("reviewRoute", "Escalate?", "toAcknowledged", "Decides from the reviewer's outcome. Escalate emails engineering, false alarm ends as a false alarm, and anything else ends as acknowledged."))
+                .Boundary("reviewTimeout", "review", 0,
+                    Timer("reviewTimeout", "review", "PT30M",
+                        "Waits thirty minutes for a person to review the summary. If nobody has, it is escalated."))
+                .Node("reviewRoute", "exclusiveGateway", 5, 2,
+                    Gateway("reviewRoute", "Escalate?", "toAcknowledged",
+                        "Decides from the reviewer's outcome. Escalate emails engineering, false alarm ends as a false alarm, and anything else ends as acknowledged."))
                 .Node("doneAcknowledged", "endEvent", 6, 2, End("doneAcknowledged", "Acknowledged"))
                 .Node("doneFalseAlarm", "endEvent", 6, 3, End("doneFalseAlarm", "False alarm"))
                 .Node("tellEscalated", "serviceTask", 6, 1, Mapped("tellEscalated", "Tell engineering it is escalated",
-                    NotifyStepExecutor.EmailTopic, "Emails the people named when the process was started to say the review was escalated or went unanswered.",
+                    NotifyStepExecutor.EmailTopic,
+                    "Emails the people named when the process was started to say the review was escalated or went unanswered.",
                     ("subject", "Jube platform health review escalated"),
-                    ("body", "A platform health review was escalated or went unanswered for thirty minutes. Open My process tasks in Jube and read the summary.")))
+                    ("body",
+                        "A platform health review was escalated or went unanswered for thirty minutes. Open My process tasks in Jube and read the summary.")))
                 .Boundary("tellEscalatedFailed", "tellEscalated", 0, Catch("tellEscalatedFailed", "tellEscalated"))
                 .Node("doneEscalated", "endEvent", 7, 1, End("doneEscalated", "Escalated"))
                 .Node("doneNotTold", "endEvent", 7, 0, End("doneNotTold", "Escalated but not emailed"))
@@ -422,14 +500,17 @@ namespace Jube.Service.Process.Library
                 .Flow("toRoute", "assess", "route")
                 .Flow("assessToReview", "assessFailed", "review")
                 .Flow("toOk", "route", "doneOk", Condition(VariableIs("assess_verdict", "OK")), "OK")
-                .Flow("toCritical", "route", "tellCritical", Condition(VariableIs("assess_verdict", "CRITICAL")), "Critical")
+                .Flow("toCritical", "route", "tellCritical", Condition(VariableIs("assess_verdict", "CRITICAL")),
+                    "Critical")
                 .Flow("toReview", "route", "review", null, "Degraded or unclear")
                 .Flow("criticalToReview", "tellCritical", "review")
                 .Flow("criticalFailedToReview", "tellCriticalFailed", "review")
                 .Flow("toTimeoutEscalation", "reviewTimeout", "tellEscalated")
                 .Flow("toReviewRoute", "review", "reviewRoute")
-                .Flow("toEscalate", "reviewRoute", "tellEscalated", Condition(OutcomeIs("review", "escalate")), "Escalate")
-                .Flow("toFalseAlarm", "reviewRoute", "doneFalseAlarm", Condition(OutcomeIs("review", "falsealarm")), "False alarm")
+                .Flow("toEscalate", "reviewRoute", "tellEscalated", Condition(OutcomeIs("review", "escalate")),
+                    "Escalate")
+                .Flow("toFalseAlarm", "reviewRoute", "doneFalseAlarm", Condition(OutcomeIs("review", "falsealarm")),
+                    "False alarm")
                 .Flow("toAcknowledged", "reviewRoute", "doneAcknowledged", null, "Acknowledged")
                 .Flow("escalatedEnd", "tellEscalated", "doneEscalated")
                 .Flow("escalatedFailedEnd", "tellEscalatedFailed", "doneNotTold")
@@ -447,7 +528,9 @@ namespace Jube.Service.Process.Library
                 .Node("route", "businessRuleTask", 1, 0,
                     "<bpmn:businessRuleTask id=\"route\" name=\"Find the queue\" camunda:decisionRef=\"review_routing\" " +
                     "camunda:decisionRefBinding=\"latest\" camunda:mapDecisionResult=\"singleEntry\" camunda:resultVariable=\"queue\"/>")
-                .Node("split", "exclusiveGateway", 2, 0, Gateway("split", "Senior?", "toStandard", "Decides from the review queue the routing table named. Senior goes to a senior review, anything else to a standard review."))
+                .Node("split", "exclusiveGateway", 2, 0,
+                    Gateway("split", "Senior?", "toStandard",
+                        "Decides from the review queue the routing table named. Senior goes to a senior review, anything else to a standard review."))
                 .Node("senior", "userTask", 3, 0, Task("senior", "Senior review", "PT2H", false,
                     "This is a senior case. Review it now, decide what happens next and record the decision in a case note, then press Done."))
                 .Node("standard", "userTask", 3, 1, Task("standard", "Review", "P1D", false,

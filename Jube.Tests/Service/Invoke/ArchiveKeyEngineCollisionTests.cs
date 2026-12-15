@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -73,7 +72,8 @@ namespace Jube.Test.Service.Invoke
         }
 
         [Fact]
-        public async Task AnInlineFunctionNamedLikeARequestFieldWritesNoKeyBecauseItsValueIsNotInTheArchivedPayloadAsync()
+        public async Task
+            AnInlineFunctionNamedLikeARequestFieldWritesNoKeyBecauseItsValueIsNotInTheArchivedPayloadAsync()
         {
             var response = await fixture.Api.InvokeAsync(Model, ArchiveKeyEngineProbe.Request(5000));
             response.Status.Should().Be(200, response.Body);

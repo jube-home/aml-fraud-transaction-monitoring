@@ -32,16 +32,22 @@ namespace Jube.Schema.Poco
         public static SchemaDescription Read(Assembly dataAssembly, string pocoNamespace)
         {
             var relations = dataAssembly.GetTypes()
-                .Where(t => t.Namespace == pocoNamespace && t.IsClass && t.GetCustomAttribute<TableAttribute>(false) != null)
+                .Where(t => t.Namespace == pocoNamespace && t.IsClass &&
+                            t.GetCustomAttribute<TableAttribute>(false) != null)
                 .SelectMany(t => Partitions(t).Prepend(Relation(t)))
                 .OrderBy(r => r.Schema, StringComparer.Ordinal).ThenBy(r => r.Name, StringComparer.Ordinal)
                 .ToImmutableArray();
 
             return new SchemaDescription(
-                [.. dataAssembly.GetCustomAttributes<DatabaseSchemaAttribute>().Select(a => a.Name).Distinct(StringComparer.Ordinal)
-                    .Order(StringComparer.Ordinal)],
-                [.. dataAssembly.GetCustomAttributes<DatabaseExtensionAttribute>().Select(a => a.Name)
-                    .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
+                [
+                    .. dataAssembly.GetCustomAttributes<DatabaseSchemaAttribute>().Select(a => a.Name)
+                        .Distinct(StringComparer.Ordinal)
+                        .Order(StringComparer.Ordinal)
+                ],
+                [
+                    .. dataAssembly.GetCustomAttributes<DatabaseExtensionAttribute>().Select(a => a.Name)
+                        .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
+                ],
                 relations, [], [], []);
         }
 
@@ -51,7 +57,8 @@ namespace Jube.Schema.Poco
             var partitioned = type.GetCustomAttribute<TablePartitionedByAttribute>(false);
             var properties = ColumnProperties(type);
             var primaryKey = PrimaryKeyColumns(properties);
-            var columns = ColumnOrder(properties).Select(p => Column(p.Property, p.Name, primaryKey.Contains(p.Name))).ToImmutableArray();
+            var columns = ColumnOrder(properties).Select(p => Column(p.Property, p.Name, primaryKey.Contains(p.Name)))
+                .ToImmutableArray();
             var constraints = ImmutableArray.CreateBuilder<ConstraintDescription>();
             var indexes = ImmutableArray.CreateBuilder<IndexDescription>();
 
@@ -59,7 +66,8 @@ namespace Jube.Schema.Poco
 
             if (primaryKeyName != null)
             {
-                var constraint = Key(primaryKeyName.Name, ConstraintKind.PrimaryKey, primaryKey, primaryKeyName.Deferrable,
+                var constraint = Key(primaryKeyName.Name, ConstraintKind.PrimaryKey, primaryKey,
+                    primaryKeyName.Deferrable,
                     primaryKeyName.InitiallyDeferred);
 
                 constraints.Add(constraint);
@@ -119,7 +127,8 @@ namespace Jube.Schema.Poco
             }
         }
 
-        private static List<(PropertyInfo Property, string Name, int Order, int Declaration)> ColumnProperties(Type type)
+        private static List<(PropertyInfo Property, string Name, int Order, int Declaration)>
+            ColumnProperties(Type type)
         {
             var found = new List<(PropertyInfo Property, string Name, int Order, int Declaration)>();
             var declaration = 0;
@@ -176,11 +185,12 @@ namespace Jube.Schema.Poco
         {
             var identity = property.GetCustomAttribute<ColumnIdentityAttribute>(true);
 
-            return new ColumnDescription(name, property.GetCustomAttribute<ColumnTypeAttribute>(true)?.Type ?? string.Empty,
+            return new ColumnDescription(name,
+                property.GetCustomAttribute<ColumnTypeAttribute>(true)?.Type ?? string.Empty,
                 primaryKey || property.GetCustomAttribute<NotNullAttribute>(true) != null,
                 property.GetCustomAttribute<ColumnDefaultAttribute>(true)?.Expression,
                 identity == null ? IdentityKind.None
-                    : identity.Generation == IdentityGeneration.Always ? IdentityKind.Always : IdentityKind.ByDefault,
+                : identity.Generation == IdentityGeneration.Always ? IdentityKind.Always : IdentityKind.ByDefault,
                 property.GetCustomAttribute<ColumnGeneratedAttribute>(true)?.Expression,
                 property.GetCustomAttribute<ColumnCommentAttribute>(true)?.Comment);
         }
@@ -221,7 +231,8 @@ namespace Jube.Schema.Poco
 
             return parsed.Error != null || parsed.Value == null
                 ? []
-                : ExpressionReferences.Columns(parsed.Value.Stmts[0].Stmt.SelectStmt?.TargetList.FirstOrDefault()?.ResTarget?.Val);
+                : ExpressionReferences.Columns(parsed.Value.Stmts[0].Stmt.SelectStmt?.TargetList.FirstOrDefault()
+                    ?.ResTarget?.Val);
         }
 
         private static ForeignKeyAction Action(ReferentialAction action)

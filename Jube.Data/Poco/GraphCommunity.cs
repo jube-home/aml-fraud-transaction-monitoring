@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A community found by the nightly community detection over the hub-pruned tenant graph, with its size, density and the confirmed-case rate of its members. GraphNode.CommunityId points here. Rows not produced by the latest run are marked deleted.")]
+    [TableComment(
+        "A community found by the nightly community detection over the hub-pruned tenant graph, with its size, density and the confirmed-case rate of its members. GraphNode.CommunityId points here. Rows not produced by the latest run are marked deleted.")]
     [PrimaryKeyConstraint("GraphCommunity_pkey")]
     [TableIndex("IX_GraphCommunity_Tenant", ["TenantRegistryId", "Deleted"])]
     public class GraphCommunity

@@ -30,54 +30,54 @@ namespace Jube.Data.Repository
         public const byte RequestXPathProcessingTypeId = (byte)ArchiveKeyProcessingType.Payload;
 
         private const string UpsertKeysSql = """
-            insert into "ArchiveKey" ("ProcessingTypeId", "Key", "KeyValueString", "KeyValueInteger", "KeyValueFloat",
-                                      "KeyValueBoolean", "KeyValueDate", "KeyValueLong",
-                                      "EntityAnalysisModelInstanceEntryGuid", "Version",
-                                      "EntityAnalysisModelsReprocessingRuleInstanceId")
-            select u."Type", u."Key", u."S", u."I", u."F", u."B", u."D", u."L", u."Guid", 1, @rule
-            from unnest(@types::smallint[], @keys::text[], @strings::text[], @integers::int[], @floats::float8[],
-                        @booleans::smallint[], @dates::timestamp[], @longs::bigint[], @guids::uuid[])
-                 as u("Type", "Key", "S", "I", "F", "B", "D", "L", "Guid")
-            on conflict ("EntityAnalysisModelInstanceEntryGuid", "ProcessingTypeId", "Key") where "Deleted" = 0 do update set
-                "KeyValueString" = excluded."KeyValueString",
-                "KeyValueInteger" = excluded."KeyValueInteger",
-                "KeyValueFloat" = excluded."KeyValueFloat",
-                "KeyValueBoolean" = excluded."KeyValueBoolean",
-                "KeyValueDate" = excluded."KeyValueDate",
-                "KeyValueLong" = excluded."KeyValueLong",
-                "Version" = coalesce("ArchiveKey"."Version", 1) + 1,
-                "EntityAnalysisModelsReprocessingRuleInstanceId" = excluded."EntityAnalysisModelsReprocessingRuleInstanceId"
-            where "ArchiveKey"."KeyValueString" is distinct from excluded."KeyValueString"
-               or "ArchiveKey"."KeyValueInteger" is distinct from excluded."KeyValueInteger"
-               or "ArchiveKey"."KeyValueFloat" is distinct from excluded."KeyValueFloat"
-               or "ArchiveKey"."KeyValueBoolean" is distinct from excluded."KeyValueBoolean"
-               or "ArchiveKey"."KeyValueDate" is distinct from excluded."KeyValueDate"
-               or "ArchiveKey"."KeyValueLong" is distinct from excluded."KeyValueLong"
-            """;
+                                             insert into "ArchiveKey" ("ProcessingTypeId", "Key", "KeyValueString", "KeyValueInteger", "KeyValueFloat",
+                                                                       "KeyValueBoolean", "KeyValueDate", "KeyValueLong",
+                                                                       "EntityAnalysisModelInstanceEntryGuid", "Version",
+                                                                       "EntityAnalysisModelsReprocessingRuleInstanceId")
+                                             select u."Type", u."Key", u."S", u."I", u."F", u."B", u."D", u."L", u."Guid", 1, @rule
+                                             from unnest(@types::smallint[], @keys::text[], @strings::text[], @integers::int[], @floats::float8[],
+                                                         @booleans::smallint[], @dates::timestamp[], @longs::bigint[], @guids::uuid[])
+                                                  as u("Type", "Key", "S", "I", "F", "B", "D", "L", "Guid")
+                                             on conflict ("EntityAnalysisModelInstanceEntryGuid", "ProcessingTypeId", "Key") where "Deleted" = 0 do update set
+                                                 "KeyValueString" = excluded."KeyValueString",
+                                                 "KeyValueInteger" = excluded."KeyValueInteger",
+                                                 "KeyValueFloat" = excluded."KeyValueFloat",
+                                                 "KeyValueBoolean" = excluded."KeyValueBoolean",
+                                                 "KeyValueDate" = excluded."KeyValueDate",
+                                                 "KeyValueLong" = excluded."KeyValueLong",
+                                                 "Version" = coalesce("ArchiveKey"."Version", 1) + 1,
+                                                 "EntityAnalysisModelsReprocessingRuleInstanceId" = excluded."EntityAnalysisModelsReprocessingRuleInstanceId"
+                                             where "ArchiveKey"."KeyValueString" is distinct from excluded."KeyValueString"
+                                                or "ArchiveKey"."KeyValueInteger" is distinct from excluded."KeyValueInteger"
+                                                or "ArchiveKey"."KeyValueFloat" is distinct from excluded."KeyValueFloat"
+                                                or "ArchiveKey"."KeyValueBoolean" is distinct from excluded."KeyValueBoolean"
+                                                or "ArchiveKey"."KeyValueDate" is distinct from excluded."KeyValueDate"
+                                                or "ArchiveKey"."KeyValueLong" is distinct from excluded."KeyValueLong"
+                                             """;
 
         private const string ReviveKeysSql = """
-            update "ArchiveKey" k set
-                "Deleted" = 0,
-                "DeletedDate" = null,
-                "DeletedUser" = null,
-                "KeyValueString" = u."S",
-                "KeyValueInteger" = u."I",
-                "KeyValueFloat" = u."F",
-                "KeyValueBoolean" = u."B",
-                "KeyValueDate" = u."D",
-                "KeyValueLong" = u."L",
-                "Version" = coalesce(k."Version", 1) + 1,
-                "EntityAnalysisModelsReprocessingRuleInstanceId" = @rule
-            from unnest(@types::smallint[], @keys::text[], @strings::text[], @integers::int[], @floats::float8[],
-                        @booleans::smallint[], @dates::timestamp[], @longs::bigint[], @guids::uuid[])
-                 as u("Type", "Key", "S", "I", "F", "B", "D", "L", "Guid")
-            where k."Id" = (select max(d."Id") from "ArchiveKey" d
-                            where d."EntityAnalysisModelInstanceEntryGuid" = u."Guid"
-                              and d."ProcessingTypeId" = u."Type" and d."Key" = u."Key" and d."Deleted" = 1)
-              and not exists (select 1 from "ArchiveKey" l
-                              where l."EntityAnalysisModelInstanceEntryGuid" = u."Guid"
-                                and l."ProcessingTypeId" = u."Type" and l."Key" = u."Key" and l."Deleted" = 0)
-            """;
+                                             update "ArchiveKey" k set
+                                                 "Deleted" = 0,
+                                                 "DeletedDate" = null,
+                                                 "DeletedUser" = null,
+                                                 "KeyValueString" = u."S",
+                                                 "KeyValueInteger" = u."I",
+                                                 "KeyValueFloat" = u."F",
+                                                 "KeyValueBoolean" = u."B",
+                                                 "KeyValueDate" = u."D",
+                                                 "KeyValueLong" = u."L",
+                                                 "Version" = coalesce(k."Version", 1) + 1,
+                                                 "EntityAnalysisModelsReprocessingRuleInstanceId" = @rule
+                                             from unnest(@types::smallint[], @keys::text[], @strings::text[], @integers::int[], @floats::float8[],
+                                                         @booleans::smallint[], @dates::timestamp[], @longs::bigint[], @guids::uuid[])
+                                                  as u("Type", "Key", "S", "I", "F", "B", "D", "L", "Guid")
+                                             where k."Id" = (select max(d."Id") from "ArchiveKey" d
+                                                             where d."EntityAnalysisModelInstanceEntryGuid" = u."Guid"
+                                                               and d."ProcessingTypeId" = u."Type" and d."Key" = u."Key" and d."Deleted" = 1)
+                                               and not exists (select 1 from "ArchiveKey" l
+                                                               where l."EntityAnalysisModelInstanceEntryGuid" = u."Guid"
+                                                                 and l."ProcessingTypeId" = u."Type" and l."Key" = u."Key" and l."Deleted" = 0)
+                                             """;
 
         public Task ReplaceAsync(Guid entityAnalysisModelInstanceEntryGuid, IReadOnlyList<ArchiveKey> archiveKeys,
             int? entityAnalysisModelsReprocessingRuleInstanceId, CancellationToken token = default)
@@ -218,7 +218,8 @@ namespace Jube.Data.Repository
                 entityAnalysisModelsReprocessingRuleInstanceId)).ConfigureAwait(false);
         }
 
-        private static DataParameter[] Parameters(List<ArchiveKey> keys, int? entityAnalysisModelsReprocessingRuleInstanceId)
+        private static DataParameter[] Parameters(List<ArchiveKey> keys,
+            int? entityAnalysisModelsReprocessingRuleInstanceId)
         {
             return
             [

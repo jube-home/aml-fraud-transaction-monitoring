@@ -32,11 +32,13 @@ namespace Jube.Dto.Query.AskJoobyConversationSearch
         [Key(1)]
         public Guid? Guid { get; set; }
 
-        [Description("The title of the conversation, or null when it never got one or the caller may not read conversations.")]
+        [Description(
+            "The title of the conversation, or null when it never got one or the caller may not read conversations.")]
         [Key(2)]
         public string? Title { get; set; }
 
-        [Description("The identity the conversation belongs to: the user who started it, or AskJooby for a conversation started by a job.")]
+        [Description(
+            "The identity the conversation belongs to: the user who started it, or AskJooby for a conversation started by a job.")]
         [Key(3)]
         public string? CreatedUser { get; set; }
 
@@ -80,7 +82,8 @@ namespace Jube.Dto.Query.AskJoobyConversationSearch
         [Key(13)]
         public bool GuardRejected { get; set; }
 
-        [Description("A short piece of the conversation: the words around the first match when text was searched for, with each match between [[ and ]], otherwise the start of the first question.")]
+        [Description(
+            "A short piece of the conversation: the words around the first match when text was searched for, with each match between [[ and ]], otherwise the start of the first question.")]
         [Key(14)]
         public string? Excerpt { get; set; }
 
@@ -92,7 +95,8 @@ namespace Jube.Dto.Query.AskJoobyConversationSearch
         [Key(16)]
         public long? ProcessInstanceId { get; set; }
 
-        [Description("For a conversation started by a job, the user the job ran as. Null for a conversation a person started.")]
+        [Description(
+            "For a conversation started by a job, the user the job ran as. Null for a conversation a person started.")]
         [Key(17)]
         public string? RunAsUser { get; set; }
 
@@ -100,15 +104,18 @@ namespace Jube.Dto.Query.AskJoobyConversationSearch
         [Key(18)]
         public int LiveTurns { get; set; }
 
-        [Description("The worst run health level any turn reached: OnTrack, Watching or OffTrack. Null when no turn has a stored grade or the caller may not read runs.")]
+        [Description(
+            "The worst run health level any turn reached: OnTrack, Watching or OffTrack. Null when no turn has a stored grade or the caller may not read runs.")]
         [Key(19)]
         public string? HealthLevel { get; set; }
 
-        [Description("The worst effort grade any turn reached: Proportionate, Heavy or Extreme. Null when no turn has a stored grade or the caller may not read runs.")]
+        [Description(
+            "The worst effort grade any turn reached: Proportionate, Heavy or Extreme. Null when no turn has a stored grade or the caller may not read runs.")]
         [Key(20)]
         public string? HealthEffort { get; set; }
 
-        [Description("The names of the health badges the turns earned between them, from the badges stored when each turn ended.")]
+        [Description(
+            "The names of the health badges the turns earned between them, from the badges stored when each turn ended.")]
         [Key(21)]
         public List<string> Health { get; set; } = [];
 

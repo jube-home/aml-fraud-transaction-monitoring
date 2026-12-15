@@ -108,28 +108,28 @@
     <data name="PreviewLimitInvalid" xml:space="preserve">
     <value>يجب أن يكون عدد صفوف المعاينة بين 1 و{0}.</value>
   </data>
-  <data name="CompositionKindInvalid" xml:space="preserve">
+    <data name="CompositionKindInvalid" xml:space="preserve">
     <value>نوع التركيب غير معروف.</value>
   </data>
-  <data name="CompositionRequired" xml:space="preserve">
+    <data name="CompositionRequired" xml:space="preserve">
     <value>يحتاج الاستخراج المركّب إلى تركيب.</value>
   </data>
-  <data name="CompositionInvalid" xml:space="preserve">
+    <data name="CompositionInvalid" xml:space="preserve">
     <value>التركيب ليس JSON صالحًا بالشكل المتوقع.</value>
   </data>
-  <data name="CompositionInputsInvalid" xml:space="preserve">
+    <data name="CompositionInputsInvalid" xml:space="preserve">
     <value>عدد المدخلات غير مسموح به لهذا النوع من التركيب: الحساب يأخذ واحدًا، والحالات لا تأخذ شيئًا، والبقية من 1 إلى 8.</value>
   </data>
-  <data name="CompositionStepInvalid" xml:space="preserve">
+    <data name="CompositionStepInvalid" xml:space="preserve">
     <value>الخطوة {0} غير مسموح بها هنا أو لا تناسب نوع القيمة أو ليس لها معامل صالح (0 تعني عدد الخطوات).</value>
   </data>
-  <data name="CompositionCaseInvalid" xml:space="preserve">
+    <data name="CompositionCaseInvalid" xml:space="preserve">
     <value>الحالة {0} ليس لها شرط صالح (0 تعني عدد الحالات).</value>
   </data>
-  <data name="CompositionFieldUnknown" xml:space="preserve">
+    <data name="CompositionFieldUnknown" xml:space="preserve">
     <value>العنصر {0} يسمي حقلًا ليس من حقول نموذج سير العمل.</value>
   </data>
-  <data name="CompositionTextInvalid" xml:space="preserve">
+    <data name="CompositionTextInvalid" xml:space="preserve">
     <value>تسمية أو قيمة وإلا أو الفاصل فارغ أو طويل جدًا أو يحتوي على أحرف تحكم أو غير مسموح به لهذا النوع (العنصر {0}).</value>
   </data>
 </root>

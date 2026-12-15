@@ -17,95 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchHarmonicMeanWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleHarmonicMeanWithOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleHarmonicMeanWithOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectHarmonicMeanWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleHarmonicMeanWithOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleHarmonicMeanWithOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakHarmonicMeanWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleHarmonicMeanWithOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleHarmonicMeanWithOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireHarmonicMeanWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleHarmonicMeanWithOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleHarmonicMeanWithOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureHarmonicMeanWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleHarmonicMeanWithOutsideRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleHarmonicMeanWithOutsideRange(flow.Value, other, lowerBound, upperBound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchHarmonicMeanWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().MatchHarmonicMeanWithOutsideRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectHarmonicMeanWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RejectHarmonicMeanWithOutsideRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakHarmonicMeanWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().BreakHarmonicMeanWithOutsideRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireHarmonicMeanWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RequireHarmonicMeanWithOutsideRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the harmonic mean of the value and another, for averaging rates is below the lower or above the upper bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureHarmonicMeanWithOutsideRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().EnsureHarmonicMeanWithOutsideRange(other, lowerBound, upperBound);
             }

@@ -34,7 +34,8 @@ namespace Jube.Validations.Repository.EntityRiskRating
 
             RuleFor(p => p.KeyName)
                 .MaximumLength(MaxKeyNameLength)
-                .WithMessage(_ => string.Format(localiser[EntityRiskRatingResources.KeyNameMaxLength], MaxKeyNameLength))
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityRiskRatingResources.KeyNameMaxLength], MaxKeyNameLength))
                 .WithErrorCode("KeyNameMaximumLength");
 
             RuleFor(p => p.KeyValue)
@@ -44,7 +45,8 @@ namespace Jube.Validations.Repository.EntityRiskRating
 
             RuleFor(p => p.KeyValue)
                 .MaximumLength(MaxKeyValueLength)
-                .WithMessage(_ => string.Format(localiser[EntityRiskRatingResources.KeyValueMaxLength], MaxKeyValueLength))
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityRiskRatingResources.KeyValueMaxLength], MaxKeyValueLength))
                 .WithErrorCode("KeyValueMaximumLength");
 
             RuleFor(p => p.TierId)

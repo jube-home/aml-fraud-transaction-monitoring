@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Audit history for EntityAnalysisModel. On update the superseded EntityAnalysisModel row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelId points back at the live row. See EntityAnalysisModel for what the columns mean.")]
+    [TableComment(
+        "Audit history for EntityAnalysisModel. On update the superseded EntityAnalysisModel row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelId points back at the live row. See EntityAnalysisModel for what the columns mean.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelVersion")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelVersion_EntityAnalysisModelId_EntityAnaly", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelVersion_EntityAnalysisModelId_EntityAnaly", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
     public class EntityAnalysisModelVersion
     {
         [Column(Order = 1)]
@@ -103,21 +105,24 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(12)]
         public byte? Active { get; set; }
 
         [Column(Order = 14)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(13)]
         public byte? Locked { get; set; }
 
         [Column(Order = 15)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(14)]
         public byte? Deleted { get; set; }
 
@@ -148,7 +153,8 @@ namespace Jube.Data.Poco
         [Column(Order = 20)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Where the transaction's reference date comes from. 1=Body, read from the payload at ReferenceDateXPath; 3=Now, the time of invocation, in which case ReferenceDateXPath is not used.")]
+        [ColumnComment(
+            "Where the transaction's reference date comes from. 1=Body, read from the payload at ReferenceDateXPath; 3=Now, the time of invocation, in which case ReferenceDateXPath is not used.")]
         [Key(19)]
         public byte? ReferenceDatePayloadLocationTypeId { get; set; }
 
@@ -300,7 +306,8 @@ namespace Jube.Data.Poco
         [Column(Order = 48)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Model carried at the moment this superseded version was copied out of the live row in EntityAnalysisModel.")]
+        [ColumnComment(
+            "The Description the Model carried at the moment this superseded version was copied out of the live row in EntityAnalysisModel.")]
         [Key(44)]
         public string Description { get; set; }
 
@@ -338,7 +345,8 @@ namespace Jube.Data.Poco
         [Column(Order = 53)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The approval requirement the Model carried at the moment this superseded version was copied out of the live row in EntityAnalysisModel.")]
+        [ColumnComment(
+            "The approval requirement the Model carried at the moment this superseded version was copied out of the live row in EntityAnalysisModel.")]
         [Key(51)]
         public string ApprovalRequirements { get; set; }
 

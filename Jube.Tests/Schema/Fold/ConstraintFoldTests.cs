@@ -24,7 +24,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void APrimaryKeyAppearsAsAConstraintAndAsItsOwnUniqueIndexAndMakesTheColumnNotNull()
         {
-            var relation = FoldSql.Fold("""CREATE TABLE "T" ("Id" integer, "Name" text, CONSTRAINT "PK_T" PRIMARY KEY ("Id"))""")
+            var relation = FoldSql
+                .Fold("""CREATE TABLE "T" ("Id" integer, "Name" text, CONSTRAINT "PK_T" PRIMARY KEY ("Id"))""")
                 .Relation("T");
 
             relation.Constraints.Should().ContainSingle().Which.Should().Match<ConstraintDescription>(c =>
@@ -60,14 +61,15 @@ namespace Jube.Test.Schema.Fold
                 """ALTER TABLE "T" ADD CONSTRAINT "UQ_T_ab" UNIQUE ("a", "b")""").Relation("T");
 
             relation.Constraints.Single().Kind.Should().Be(ConstraintKind.Unique);
-            relation.Indexes.Should().ContainSingle(i => i.Name == "UQ_T_ab" && i.Unique && i.BackingConstraint == "UQ_T_ab");
+            relation.Indexes.Should()
+                .ContainSingle(i => i.Name == "UQ_T_ab" && i.Unique && i.BackingConstraint == "UQ_T_ab");
         }
 
         [Fact]
         public void AnUnnamedConstraintGetsTheNamePostgresChooses()
         {
             var relation = FoldSql.Fold("""CREATE TABLE "P" ("Id" int PRIMARY KEY)""",
-                """CREATE TABLE "T" ("a" int UNIQUE, "b" int REFERENCES "P" ("Id"), "c" int CHECK ("c" > 0), "d" int, "e" int, PRIMARY KEY ("d"), UNIQUE ("d", "e"), CHECK ("d" < "e"))""")
+                    """CREATE TABLE "T" ("a" int UNIQUE, "b" int REFERENCES "P" ("Id"), "c" int CHECK ("c" > 0), "d" int, "e" int, PRIMARY KEY ("d"), UNIQUE ("d", "e"), CHECK ("d" < "e"))""")
                 .Relation("T");
 
             relation.Constraints.Select(c => c.Name).Should().BeEquivalentTo("T_pkey", "T_a_key", "T_d_e_key",
@@ -78,8 +80,8 @@ namespace Jube.Test.Schema.Fold
         public void AForeignKeyKeepsItsReferencedTableColumnsAndDeleteBehaviour()
         {
             var relation = FoldSql.Fold("""CREATE TABLE "P" ("Id" int PRIMARY KEY, "Other" int)""",
-                """CREATE TABLE "T" ("PId" int)""",
-                """ALTER TABLE "T" ADD CONSTRAINT "FK_T_P" FOREIGN KEY ("PId") REFERENCES "public"."P" ("Id") ON DELETE CASCADE ON UPDATE SET NULL""")
+                    """CREATE TABLE "T" ("PId" int)""",
+                    """ALTER TABLE "T" ADD CONSTRAINT "FK_T_P" FOREIGN KEY ("PId") REFERENCES "public"."P" ("Id") ON DELETE CASCADE ON UPDATE SET NULL""")
                 .Relation("T");
 
             var key = relation.Constraints.Single();
@@ -97,7 +99,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void AForeignKeyWithoutReferencedColumnsResolvesToThePrimaryKeyOfTheTarget()
         {
-            var key = FoldSql.Fold("""CREATE TABLE "P" ("Id" int PRIMARY KEY)""", """CREATE TABLE "T" ("PId" int REFERENCES "P")""")
+            var key = FoldSql.Fold("""CREATE TABLE "P" ("Id" int PRIMARY KEY)""",
+                    """CREATE TABLE "T" ("PId" int REFERENCES "P")""")
                 .Relation("T").Constraints.Single();
 
             key.ReferencedColumns.Should().Equal("Id");
@@ -107,7 +110,8 @@ namespace Jube.Test.Schema.Fold
         public void ACheckConstraintKeepsItsExpressionAndTheColumnsItReads()
         {
             var key = FoldSql.Fold("""CREATE TABLE "T" ("a" int, "b" int)""",
-                """ALTER TABLE "T" ADD CONSTRAINT "CK" CHECK (coalesce("a", 0) > "b")""").Relation("T").Constraints.Single();
+                    """ALTER TABLE "T" ADD CONSTRAINT "CK" CHECK (coalesce("a", 0) > "b")""").Relation("T").Constraints
+                .Single();
 
             key.Kind.Should().Be(ConstraintKind.Check);
             key.Expression.Should().Be("COALESCE(a, 0) > b");

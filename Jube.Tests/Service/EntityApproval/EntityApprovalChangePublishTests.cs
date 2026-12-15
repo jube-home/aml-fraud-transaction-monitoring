@@ -36,8 +36,11 @@ namespace Jube.Test.Service.EntityApproval
             EntityApprovalChangePublish.FireAndForget(bus, kind, 7, 11, 3, "checker", TestLog.NoOp);
 
             bus.Published.Should().ContainSingle().Which.Should().BeEquivalentTo(
-                new { Area = area, TenantRegistryId = 7, Kind = ServiceChangeKind.Updated, EntityId = 11,
-                    Version = 3, Actor = "checker" });
+                new
+                {
+                    Area = area, TenantRegistryId = 7, Kind = ServiceChangeKind.Updated, EntityId = 11,
+                    Version = 3, Actor = "checker"
+                });
         }
     }
 }

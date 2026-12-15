@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Packed datasets the Advanced Analytics tooling has materialised and may reuse, addressed by Guid and expiring at ExpiryDate. Data holds the packed rows rather than readable values, so read Rows, Columns and SizeBytes for shape and go to the owning run for meaning.")]
+    [TableComment(
+        "Packed datasets the Advanced Analytics tooling has materialised and may reuse, addressed by Guid and expiring at ExpiryDate. Data holds the packed rows rather than readable values, so read Rows, Columns and SizeBytes for shape and go to the owning run for meaning.")]
     [PrimaryKeyConstraint("PK_AdvancedAnalyticsCache")]
     [UniqueConstraint("UQ_AdvancedAnalyticsCache_Guid", ["Guid"])]
     [ForeignKeyConstraint("FK_AdvancedAnalyticsCache_TenantRegistry", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
@@ -102,7 +103,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(11)]
         public byte Deleted { get; set; }
 

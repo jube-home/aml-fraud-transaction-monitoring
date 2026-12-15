@@ -24,7 +24,8 @@ namespace Jube.Dictionary.Extensions
 
             [Description("Truncates with a suffix.")]
             public string? Truncate([Description("The maximum length.")] int maxLength,
-                [Description("The suffix to append when truncated.")] string suffix)
+                [Description("The suffix to append when truncated.")]
+                string suffix)
             {
                 if (@this == null || @this.Length <= maxLength)
                 {

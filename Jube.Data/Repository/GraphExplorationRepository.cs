@@ -34,11 +34,13 @@ namespace Jube.Data.Repository
 
         public Task<GraphExploration> GetByIdAsync(int id, CancellationToken token = default)
         {
-            return dbContext.GraphExploration.FirstOrDefaultAsync(e => e.Id == id && e.TenantRegistryId == tenantRegistryId
+            return dbContext.GraphExploration.FirstOrDefaultAsync(e => e.Id == id &&
+                                                                       e.TenantRegistryId == tenantRegistryId
                                                                        && e.User == userName && e.Deleted == 0, token);
         }
 
-        public Task<GraphExploration> GetByNameAsync(Guid graphRegistryGuid, string name, CancellationToken token = default)
+        public Task<GraphExploration> GetByNameAsync(Guid graphRegistryGuid, string name,
+            CancellationToken token = default)
         {
             return dbContext.GraphExploration.FirstOrDefaultAsync(e => e.TenantRegistryId == tenantRegistryId
                                                                        && e.User == userName && e.Deleted == 0
@@ -73,7 +75,8 @@ namespace Jube.Data.Repository
         public async Task DeleteAsync(int id, CancellationToken token = default)
         {
             var records = await dbContext.GraphExploration
-                .Where(e => e.Id == id && e.TenantRegistryId == tenantRegistryId && e.User == userName && e.Deleted == 0)
+                .Where(e => e.Id == id && e.TenantRegistryId == tenantRegistryId && e.User == userName &&
+                            e.Deleted == 0)
                 .Set(e => e.Deleted, (byte)1)
                 .Set(e => e.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);

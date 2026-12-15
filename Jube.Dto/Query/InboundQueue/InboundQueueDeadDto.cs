@@ -25,18 +25,28 @@ namespace Jube.Dto.Query.InboundQueue
     [MessagePackObject]
     public class InboundQueueDeadDto
     {
-        [Description("The row's identifier.")] [Key(0)] public long Id { get; set; }
+        [Description("The row's identifier.")]
+        [Key(0)]
+        public long Id { get; set; }
 
         [Description("The model the transaction was for.")]
         [Key(1)]
         public Guid EntityAnalysisModelGuid { get; set; }
 
-        [Description("How many times it was tried.")] [Key(2)] public int Attempts { get; set; }
+        [Description("How many times it was tried.")]
+        [Key(2)]
+        public int Attempts { get; set; }
 
-        [Description("A short plain reason it died.")] [Key(3)] public string? LastError { get; set; }
+        [Description("A short plain reason it died.")]
+        [Key(3)]
+        public string? LastError { get; set; }
 
-        [Description("The user whose key enqueued it.")] [Key(4)] public string EnqueuedBy { get; set; } = string.Empty;
+        [Description("The user whose key enqueued it.")]
+        [Key(4)]
+        public string EnqueuedBy { get; set; } = string.Empty;
 
-        [Description("When it was enqueued.")] [Key(5)] public DateTimeOffset CreatedDate { get; set; }
+        [Description("When it was enqueued.")]
+        [Key(5)]
+        public DateTimeOffset CreatedDate { get; set; }
     }
 }

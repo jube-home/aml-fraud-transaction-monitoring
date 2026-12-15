@@ -81,13 +81,13 @@
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>Frisläppningskroken svarade med status {0} i stället för 200.</value>
   </data>
-  <data name="NotificationDisabled" xml:space="preserve">
+    <data name="NotificationDisabled" xml:space="preserve">
     <value>Aviseringar är avstängda på plattformen, så inget skickades.</value>
   </data>
-  <data name="NotificationNoDestination" xml:space="preserve">
+    <data name="NotificationNoDestination" xml:space="preserve">
     <value>Mottagaren gav ingen adress eller nummer, så inget skickades.</value>
   </data>
-  <data name="NotificationFailed" xml:space="preserve">
+    <data name="NotificationFailed" xml:space="preserve">
     <value>Meddelandet kunde inte skickas. Beslutet gäller.</value>
   </data>
 </root>

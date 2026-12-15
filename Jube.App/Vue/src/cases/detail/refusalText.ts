@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { ApiError } from '../../api/useApi'
-import { serverMessage } from '../checklist/refusal'
+import {ApiError} from '../../api/useApi'
+import {serverMessage} from '../checklist/refusal'
 
 const explained = new Set([400, 409, 422])
 

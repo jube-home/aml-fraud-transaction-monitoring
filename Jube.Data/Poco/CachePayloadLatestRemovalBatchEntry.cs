@@ -22,8 +22,10 @@ namespace Jube.Data.Poco
     [MessagePackObject]
     [TableComment("The individual entries one latest payload removal batch expired.")]
     [PrimaryKeyConstraint("PK_CachePayloadLatestRemovalBatchEntry")]
-    [ForeignKeyConstraint("FK_CachePayloadLatestRemovalBatchEntry_CachePayloadLatestRemova", ["CachePayloadLatestRemovalBatchId"], "CachePayloadLatestRemovalBatch", ["Id"])]
-    [TableIndex("IX_CachePayloadLatestRemovalBatchEntry_CachePayloadLatestRemova", ["CachePayloadLatestRemovalBatchId"])]
+    [ForeignKeyConstraint("FK_CachePayloadLatestRemovalBatchEntry_CachePayloadLatestRemova",
+        ["CachePayloadLatestRemovalBatchId"], "CachePayloadLatestRemovalBatch", ["Id"])]
+    [TableIndex("IX_CachePayloadLatestRemovalBatchEntry_CachePayloadLatestRemova",
+        ["CachePayloadLatestRemovalBatchId"])]
     public class CachePayloadLatestRemovalBatchEntry
     {
         [Column(Order = 1)]

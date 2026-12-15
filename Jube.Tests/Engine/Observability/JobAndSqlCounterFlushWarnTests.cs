@@ -79,7 +79,11 @@ namespace Jube.Test.Engine.Observability
             JobAndSqlCounterFlush.Warn(log, "node-1", job.Sample(), registry.Options);
             capture.At(Level.Warn).Should().BeEmpty();
 
-            using (var run = job.Start()) { run.Failed(new Exception("db down")); }
+            using (var run = job.Start())
+            {
+                run.Failed(new Exception("db down"));
+            }
+
             JobAndSqlCounterFlush.Warn(log, "node-1", job.Sample(), registry.Options);
 
             capture.At(Level.Warn).Should().ContainSingle().Which.RenderedMessage
@@ -92,7 +96,9 @@ namespace Jube.Test.Engine.Observability
             using var capture = new Log4NetCapture(typeof(JobAndSqlCounterFlushWarnTests), Level.Warn);
             var healthy = registry.Register(Name());
             healthy.Started();
-            using (healthy.Start()) { }
+            using (healthy.Start())
+            {
+            }
 
             var oneShot = registry.Register(Name(), oneShot: true);
             oneShot.Started();

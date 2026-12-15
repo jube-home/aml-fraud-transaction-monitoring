@@ -19,7 +19,8 @@ namespace Jube.Analytics.Aggregation
     public static class TrendAggregations
     {
         [Aggregation(44, OrderSensitive = true)]
-        [Description("Least-squares slope of the values against their position in iteration order: the average change from one record to the next. Positive means the values are rising.")]
+        [Description(
+            "Least-squares slope of the values against their position in iteration order: the average change from one record to the next. Positive means the values are rising.")]
         public static double TrendSlope(double[] values)
         {
             if (values.Length < 2)
@@ -43,9 +44,12 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(45, OrderSensitive = true)]
-        [Description("Autocorrelation of the values with themselves a number of records earlier in iteration order, from -1 to 1. Values near 1 mean a repeating or persistent pattern.")]
+        [Description(
+            "Autocorrelation of the values with themselves a number of records earlier in iteration order, from -1 to 1. Values near 1 mean a repeating or persistent pattern.")]
         public static double Autocorrelation(double[] values,
-            [Range(1, int.MaxValue)] [Description("How many records back to compare each value with. 1 compares each value with the one before it.")]
+            [Range(1, int.MaxValue)]
+            [Description(
+                "How many records back to compare each value with. 1 compares each value with the one before it.")]
             int lag = 1)
         {
             if (values.Length <= lag)

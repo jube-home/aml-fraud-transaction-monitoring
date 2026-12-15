@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { lucideIcons } from '../lucideIcons.generated'
-import { iconComponent, iconNameForNodeKey, nodeIcon, nodeIconMap } from '../icons'
+import {describe, expect, it} from 'vitest'
+import {lucideIcons} from '../lucideIcons.generated'
+import {iconComponent, iconNameForNodeKey, nodeIcon, nodeIconMap} from '../icons'
 
 describe('graph icons', () => {
   it.each([
@@ -88,7 +88,7 @@ describe('graph icons', () => {
 
   it('ignores unknown configured names and falls back to the key name', () => {
     const map = nodeIconMap([
-      { fromNodeKey: 'Email', toNodeKey: 'x', fromNodeIcon: '<script>', toNodeIcon: null },
+      {fromNodeKey: 'Email', toNodeKey: 'x', fromNodeIcon: '<script>', toNodeIcon: null},
     ])
 
     expect(map.size).toBe(0)

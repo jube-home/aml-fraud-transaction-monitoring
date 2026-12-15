@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The append only history of every change made to the platform hold switch: one row per hold and per release, with who made it, when and why. The (platform hold, version) pair is unique, which is what stops two landlords saving over each other silently.")]
+    [TableComment(
+        "The append only history of every change made to the platform hold switch: one row per hold and per release, with who made it, when and why. The (platform hold, version) pair is unique, which is what stops two landlords saving over each other silently.")]
     [PrimaryKeyConstraint("PK_PlatformHoldVersion")]
-    [ForeignKeyConstraint("FK_PlatformHoldVersion_PlatformHoldId_PlatformHold_Id", ["PlatformHoldId"], "PlatformHold", ["Id"])]
+    [ForeignKeyConstraint("FK_PlatformHoldVersion_PlatformHoldId_PlatformHold_Id", ["PlatformHoldId"], "PlatformHold",
+        ["Id"])]
     [TableIndex("UX_PlatformHoldVersion_PlatformHoldId_Version", ["PlatformHoldId", "Version"], Unique = true)]
     public class PlatformHoldVersion
     {

@@ -111,19 +111,19 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
   </data>
-  <data name="NotificationTypeIdInvalid" xml:space="preserve">
+    <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>सूचना चैनल ईमेल या SMS होना चाहिए।</value>
   </data>
-  <data name="NotificationDestinationInvalid" xml:space="preserve">
+    <data name="NotificationDestinationInvalid" xml:space="preserve">
     <value>ईमेल पते या एक टेलीफ़ोन नंबर दें, या [@Payload.Email@] जैसा पूरा पेलोड टोकन दें।</value>
   </data>
-  <data name="NotificationBodyRequired" xml:space="preserve">
+    <data name="NotificationBodyRequired" xml:space="preserve">
     <value>रिलीज़ संदेश, अस्वीकृति संदेश या दोनों दें।</value>
   </data>
-  <data name="NotificationBodyTooLong" xml:space="preserve">
+    <data name="NotificationBodyTooLong" xml:space="preserve">
     <value>संदेश का मुख्य भाग 8000 अक्षरों या कम का होना चाहिए।</value>
   </data>
-  <data name="NotificationSubjectTooLong" xml:space="preserve">
+    <data name="NotificationSubjectTooLong" xml:space="preserve">
     <value>विषय 256 अक्षरों या कम का होना चाहिए।</value>
   </data>
 </root>

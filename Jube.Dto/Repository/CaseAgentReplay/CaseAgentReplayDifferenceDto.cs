@@ -25,11 +25,17 @@ namespace Jube.Dto.Repository.CaseAgentReplay
     [MessagePackObject]
     public class CaseAgentReplayDifferenceDto
     {
-        [Description("The closed case.")] [Key(0)] public int CaseId { get; set; }
+        [Description("The closed case.")]
+        [Key(0)]
+        public int CaseId { get; set; }
 
-        [Description("The key name of the case.")] [Key(1)] public string? CaseKey { get; set; }
+        [Description("The key name of the case.")]
+        [Key(1)]
+        public string? CaseKey { get; set; }
 
-        [Description("The key value of the case.")] [Key(2)] public string? CaseKeyValue { get; set; }
+        [Description("The key value of the case.")]
+        [Key(2)]
+        public string? CaseKeyValue { get; set; }
 
         [Description("The outcome people reached: 1 Confirmed, 2 Not confirmed.")]
         [Key(3)]
@@ -43,8 +49,12 @@ namespace Jube.Dto.Repository.CaseAgentReplay
         [Key(5)]
         public int SecondOutcomeId { get; set; }
 
-        [Description("The result of the first replay, to open it.")] [Key(6)] public long FirstResultId { get; set; }
+        [Description("The result of the first replay, to open it.")]
+        [Key(6)]
+        public long FirstResultId { get; set; }
 
-        [Description("The result of the second replay, to open it.")] [Key(7)] public long SecondResultId { get; set; }
+        [Description("The result of the second replay, to open it.")]
+        [Key(7)]
+        public long SecondResultId { get; set; }
     }
 }

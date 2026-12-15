@@ -22,7 +22,8 @@ namespace Jube.Test.Schema.Lookup
 {
     public static class SchemaLookupRealSchema
     {
-        public static readonly JoinedSchema Joined = SchemaConstitution.Join(typeof(Jube.Data.Poco.TenantRegistry).Assembly);
+        public static readonly JoinedSchema Joined =
+            SchemaConstitution.Join(typeof(Jube.Data.Poco.TenantRegistry).Assembly);
 
         public static readonly ImmutableArray<SchemaRelationship> Catalogue = RelationshipCatalogue.Build(Joined);
 

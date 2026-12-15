@@ -51,7 +51,8 @@ namespace Jube.Test.Audit.Workers.QueueWork
         }
 
         private ActivationWatcherQueueWork Work() => new(
-            TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString }),
+            TestDynamicEnvironment.Create(new Dictionary<string, string>
+                { ["ConnectionString"] = fx.ConnectionString }),
             QueueProbe.DeadLetters(fx.ConnectionString), TestLog.NoOp);
 
         private async Task<RespMessageQueueOwner> OwnerAsync()
@@ -123,7 +124,8 @@ namespace Jube.Test.Audit.Workers.QueueWork
 
             foreach (var index in Enumerable.Range(1, 5))
             {
-                await queue.EnqueueAsync(owner, Message(owner.TenantRegistryId, $"ZzTestWp3Aw2-{index}"), CancellationToken.None);
+                await queue.EnqueueAsync(owner, Message(owner.TenantRegistryId, $"ZzTestWp3Aw2-{index}"),
+                    CancellationToken.None);
             }
 
             var name = $"wp3_aw_transient_{Guid.NewGuid():N}";
@@ -142,7 +144,8 @@ namespace Jube.Test.Audit.Workers.QueueWork
             }
             finally
             {
-                await dbContext.ExecuteAsync($"DROP TRIGGER \"{name}\" ON \"ActivationWatcher\"; DROP FUNCTION \"{name}\"(); DROP SEQUENCE \"{name}\"");
+                await dbContext.ExecuteAsync(
+                    $"DROP TRIGGER \"{name}\" ON \"ActivationWatcher\"; DROP FUNCTION \"{name}\"(); DROP SEQUENCE \"{name}\"");
             }
 
             var keyValues = new List<string>();

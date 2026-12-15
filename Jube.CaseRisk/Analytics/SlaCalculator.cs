@@ -20,7 +20,8 @@ namespace Jube.CaseRisk.Analytics
     {
         public static SlaReport Compute(IReadOnlyCollection<CaseFact> facts, DateTime now, int watchTake = 15)
         {
-            var assessed = facts.Select(f => (Fact: f, Assessment: ServiceLevelCalculator.Assess(new ServiceLevelInputs(now,
+            var assessed = facts.Select(f => (Fact: f, Assessment: ServiceLevelCalculator.Assess(new ServiceLevelInputs(
+                now,
                 f.CreatedDate, f.Closed ? f.ClosedDate : null, f.FirstViewedDate, f.FirstOwnedDate,
                 f.Closed ? null : f.StayEnteredDate, f.FirstViewTargetMinutes, f.OwnershipTargetMinutes,
                 f.ResolutionTargetMinutes, f.MaxDwellMinutes)))).ToList();

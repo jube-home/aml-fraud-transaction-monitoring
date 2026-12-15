@@ -484,7 +484,8 @@ namespace Jube.Test.AdvancedAnalytics.Walkthrough
 
             if (auc is null or < MinimumTestAuc)
             {
-                reasons.Add($"held-out AUC {auc?.ToString("F3", CultureInfo.InvariantCulture) ?? "missing"} is below {MinimumTestAuc}");
+                reasons.Add(
+                    $"held-out AUC {auc?.ToString("F3", CultureInfo.InvariantCulture) ?? "missing"} is below {MinimumTestAuc}");
             }
 
             var predictors = evidence.Coefficients.Where(c => c.Kind == "Predictor").ToArray();
@@ -500,12 +501,14 @@ namespace Jube.Test.AdvancedAnalytics.Walkthrough
 
             if (error is null or > MaximumCalibrationError)
             {
-                reasons.Add($"calibration error {error?.ToString("F3", CultureInfo.InvariantCulture) ?? "missing"} is too high");
+                reasons.Add(
+                    $"calibration error {error?.ToString("F3", CultureInfo.InvariantCulture) ?? "missing"} is too high");
             }
 
             if (slope is null or < MinimumCalibrationSlope or > MaximumCalibrationSlope)
             {
-                reasons.Add($"calibration slope {slope?.ToString("F3", CultureInfo.InvariantCulture) ?? "missing"} is off");
+                reasons.Add(
+                    $"calibration slope {slope?.ToString("F3", CultureInfo.InvariantCulture) ?? "missing"} is off");
             }
 
             if (!evidence.Fit.Converged)

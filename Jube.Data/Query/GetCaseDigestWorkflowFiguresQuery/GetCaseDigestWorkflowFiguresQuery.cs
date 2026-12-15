@@ -23,25 +23,27 @@ namespace Jube.Data.Query.GetCaseDigestWorkflowFiguresQuery
     public class GetCaseDigestWorkflowFiguresQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT w."Guid" AS "WorkflowGuid", w."Name" AS "WorkflowName", m."TenantRegistryId",
-                count(*) FILTER (WHERE c."ClosedStatusId" = 0) AS "Open",
-                count(*) FILTER (WHERE c."ClosedStatusId" = 0 AND (c."Locked" IS NULL OR c."Locked" = 0)) AS "Unassigned",
-                count(*) FILTER (WHERE c."ClosedStatusId" = 0
-                    AND EXISTS (SELECT 1 FROM "CaseServiceLevelBreach" b WHERE b."CaseId" = c."Id")) AS "Overdue",
-                count(*) FILTER (WHERE c."ClosedStatusId" = 3 AND c."ClosedDate" >= @since) AS "Closed"
-            FROM "CaseWorkflow" w
-            JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId"
-                AND m."TenantRegistryId" IS NOT NULL AND (m."Deleted" IS NULL OR m."Deleted" = 0)
-            LEFT JOIN "Case" c ON c."CaseWorkflowGuid" = w."Guid"
-            WHERE (w."Deleted" IS NULL OR w."Deleted" = 0)
-            GROUP BY w."Guid", w."Name", m."TenantRegistryId"
-            HAVING count(*) FILTER (WHERE c."ClosedStatusId" = 0) > 0
-                OR count(*) FILTER (WHERE c."ClosedStatusId" = 3 AND c."ClosedDate" >= @since) > 0
-            """;
+                                   SELECT w."Guid" AS "WorkflowGuid", w."Name" AS "WorkflowName", m."TenantRegistryId",
+                                       count(*) FILTER (WHERE c."ClosedStatusId" = 0) AS "Open",
+                                       count(*) FILTER (WHERE c."ClosedStatusId" = 0 AND (c."Locked" IS NULL OR c."Locked" = 0)) AS "Unassigned",
+                                       count(*) FILTER (WHERE c."ClosedStatusId" = 0
+                                           AND EXISTS (SELECT 1 FROM "CaseServiceLevelBreach" b WHERE b."CaseId" = c."Id")) AS "Overdue",
+                                       count(*) FILTER (WHERE c."ClosedStatusId" = 3 AND c."ClosedDate" >= @since) AS "Closed"
+                                   FROM "CaseWorkflow" w
+                                   JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId"
+                                       AND m."TenantRegistryId" IS NOT NULL AND (m."Deleted" IS NULL OR m."Deleted" = 0)
+                                   LEFT JOIN "Case" c ON c."CaseWorkflowGuid" = w."Guid"
+                                   WHERE (w."Deleted" IS NULL OR w."Deleted" = 0)
+                                   GROUP BY w."Guid", w."Name", m."TenantRegistryId"
+                                   HAVING count(*) FILTER (WHERE c."ClosedStatusId" = 0) > 0
+                                       OR count(*) FILTER (WHERE c."ClosedStatusId" = 3 AND c."ClosedDate" >= @since) > 0
+                                   """;
 
-        public Task<List<GetCaseDigestWorkflowFiguresQueryDto>> ExecuteAsync(DateTime closedSince, CancellationToken token = default)
+        public Task<List<GetCaseDigestWorkflowFiguresQueryDto>> ExecuteAsync(DateTime closedSince,
+            CancellationToken token = default)
         {
-            return dbContext.QueryToListAsync<GetCaseDigestWorkflowFiguresQueryDto>(Sql, token, new DataParameter("since", closedSince));
+            return dbContext.QueryToListAsync<GetCaseDigestWorkflowFiguresQueryDto>(Sql, token,
+                new DataParameter("since", closedSince));
         }
     }
 }

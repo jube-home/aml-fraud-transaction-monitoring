@@ -16,6 +16,8 @@ using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.E
 
 namespace Jube.Sandbox.Harness.Models
 {
-    public sealed record CompiledExample(string File, EntityAnalysisModelInlineScript Script,
+    public sealed record CompiledExample(
+        string File,
+        EntityAnalysisModelInlineScript Script,
         IReadOnlyList<string> Errors);
 }

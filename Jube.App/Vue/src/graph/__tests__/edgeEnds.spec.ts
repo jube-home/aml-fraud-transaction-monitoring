@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { endIconName, fromNodeName, toNodeName } from '../edgeEnds'
+import {describe, expect, it} from 'vitest'
+import {endIconName, fromNodeName, toNodeName} from '../edgeEnds'
 
-const edge = { fromKey: 'AccountId', toKey: 'ToAccountId' }
+const edge = {fromKey: 'AccountId', toKey: 'ToAccountId'}
 
 describe('edgeEnds', () => {
   it('names each end after its field', () => {
@@ -23,24 +23,24 @@ describe('edgeEnds', () => {
   })
 
   it('files To under the From node when they are the same kind of thing', () => {
-    expect(toNodeName({ ...edge, toSameAsFrom: true })).toBe('AccountId')
-    expect(toNodeName({ ...edge, toSameAsFrom: true, joinNodes: true, fromNodeKey: 'Payer' })).toBe(
+    expect(toNodeName({...edge, toSameAsFrom: true})).toBe('AccountId')
+    expect(toNodeName({...edge, toSameAsFrom: true, joinNodes: true, fromNodeKey: 'Payer'})).toBe(
       'Payer',
     )
   })
 
   it('uses a joined node only while joining is not switched off', () => {
-    const joined = { ...edge, fromNodeKey: 'Customer', toNodeKey: 'Device' }
+    const joined = {...edge, fromNodeKey: 'Customer', toNodeKey: 'Device'}
 
     expect(fromNodeName(joined)).toBe('Customer')
     expect(toNodeName(joined)).toBe('Device')
-    expect(fromNodeName({ ...joined, joinNodes: false })).toBe('AccountId')
-    expect(toNodeName({ ...joined, joinNodes: false })).toBe('ToAccountId')
+    expect(fromNodeName({...joined, joinNodes: false})).toBe('AccountId')
+    expect(toNodeName({...joined, joinNodes: false})).toBe('ToAccountId')
   })
 
   it('has no node before a field is chosen', () => {
     expect(fromNodeName({})).toBeNull()
-    expect(toNodeName({ toSameAsFrom: true })).toBeNull()
+    expect(toNodeName({toSameAsFrom: true})).toBeNull()
   })
 
   it('draws the configured icon, else the one the node name suggests', () => {

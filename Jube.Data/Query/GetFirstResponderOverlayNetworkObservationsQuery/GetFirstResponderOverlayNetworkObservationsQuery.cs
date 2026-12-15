@@ -33,7 +33,8 @@ namespace Jube.Data.Query.GetFirstResponderOverlayNetworkObservationsQuery
                                    ORDER BY "ServiceName"
                                    """;
 
-        public Task<List<GetFirstResponderOverlayNetworkObservationsQueryDto>> ExecuteAsync(DateTime from, DateTime to, CancellationToken token = default)
+        public Task<List<GetFirstResponderOverlayNetworkObservationsQueryDto>> ExecuteAsync(DateTime from, DateTime to,
+            CancellationToken token = default)
         {
             return new CommandInfo(dbContext, Sql,
                     new DataParameter("From", from, DataType.DateTime2),

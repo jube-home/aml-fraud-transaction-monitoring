@@ -21,7 +21,8 @@ namespace Jube.Data.Poco
     [Table]
     [MessagePackObject]
     [PrimaryKeyConstraint("PK_AskJoobyAnalyticsInstanceVersion")]
-    [ForeignKeyConstraint("FK_AskJoobyAnalyticsInstanceVersion_AskJoobyAnalyticsInstance", ["AskJoobyAnalyticsInstanceId"], "AskJoobyAnalyticsInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyAnalyticsInstanceVersion_AskJoobyAnalyticsInstance",
+        ["AskJoobyAnalyticsInstanceId"], "AskJoobyAnalyticsInstance", ["Id"])]
     [TableIndex("IX_AskJoobyAnalyticsInstanceVersion_InstanceId", ["AskJoobyAnalyticsInstanceId"])]
     public class AskJoobyAnalyticsInstanceVersion
     {
@@ -73,21 +74,24 @@ namespace Jube.Data.Poco
         [Column(Order = 8)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(7)]
         public byte? Active { get; set; }
 
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
+        [ColumnComment(
+            "Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
         [Key(8)]
         public byte? ResponsePayload { get; set; }
 
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
+        [ColumnComment(
+            "Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
         [Key(9)]
         public byte? ReportTable { get; set; }
 
@@ -112,7 +116,8 @@ namespace Jube.Data.Poco
         [Column(Order = 14)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(13)]
         public byte? Deleted { get; set; }
 
@@ -131,7 +136,8 @@ namespace Jube.Data.Poco
         [Column(Order = 17)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Ask Jooby Analytics Instance carried at the moment this superseded version was copied out of the live row in AskJoobyAnalyticsInstance.")]
+        [ColumnComment(
+            "The Description the Ask Jooby Analytics Instance carried at the moment this superseded version was copied out of the live row in AskJoobyAnalyticsInstance.")]
         [Key(16)]
         public string Description { get; set; }
 

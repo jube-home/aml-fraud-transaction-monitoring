@@ -15,6 +15,11 @@ using System;
 
 namespace Jube.Test.Audit.Features.Support
 {
-    internal sealed record ModelServiceRow(string Label, Type ServiceType, string Table,
-        Func<ModelParent, string, object> NewDto, bool Versioned = true, bool VersionHasGuid = true);
+    internal sealed record ModelServiceRow(
+        string Label,
+        Type ServiceType,
+        string Table,
+        Func<ModelParent, string, object> NewDto,
+        bool Versioned = true,
+        bool VersionHasGuid = true);
 }

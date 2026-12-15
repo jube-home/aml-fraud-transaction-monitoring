@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Audit history for EntityAnalysisModelRequestXpath. On update the superseded EntityAnalysisModelRequestXpath row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelRequestXpathId points back at the live row. See EntityAnalysisModelRequestXpath for what the columns mean.")]
+    [TableComment(
+        "Audit history for EntityAnalysisModelRequestXpath. On update the superseded EntityAnalysisModelRequestXpath row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelRequestXpathId points back at the live row. See EntityAnalysisModelRequestXpath for what the columns mean.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelRequestXpathVersion")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelRequestXpathVersion_EntityAnalysisModelRe", ["EntityAnalysisModelRequestXpathId"], "EntityAnalysisModelRequestXpath", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelRequestXpathVersion_EntityAnalysisModelRe",
+        ["EntityAnalysisModelRequestXpathId"], "EntityAnalysisModelRequestXpath", ["Id"])]
     public class EntityAnalysisModelRequestXpathVersion
     {
         [Column(Order = 1)]
@@ -55,7 +57,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Datatype the value extracted from the request payload is treated as, which governs what rules may predicate on it. 1=String, 2=Integer, 3=Float, 4=Date, 5=Boolean, 6=Latitude, 7=Longitude, 8=IP. Latitude and Longitude are Float in effect; IP is String in effect and is looked up for IP intelligence when a Svirfd entry of the model names it.")]
+        [ColumnComment(
+            "Datatype the value extracted from the request payload is treated as, which governs what rules may predicate on it. 1=String, 2=Integer, 3=Float, 4=Date, 5=Boolean, 6=Latitude, 7=Longitude, 8=IP. Latitude and Longitude are Float in effect; IP is String in effect and is looked up for IP intelligence when a Svirfd entry of the model names it.")]
         [Key(4)]
         public int? DataTypeId { get; set; }
 
@@ -68,21 +71,24 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(6)]
         public byte? Active { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(7)]
         public byte? Locked { get; set; }
 
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this field is a search key, meaning values are indexed and cached for lookup by that key. Nullable smallint, not a boolean: 1 is a search key, 0 or NULL is not.")]
+        [ColumnComment(
+            "Whether this field is a search key, meaning values are indexed and cached for lookup by that key. Nullable smallint, not a boolean: 1 is a search key, 0 or NULL is not.")]
         [Key(8)]
         public byte? SearchKey { get; set; }
 
@@ -125,7 +131,8 @@ namespace Jube.Data.Poco
         [Column(Order = 16)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(15)]
         public byte? Deleted { get; set; }
 
@@ -150,7 +157,8 @@ namespace Jube.Data.Poco
         [Column(Order = 20)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
+        [ColumnComment(
+            "Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
         [Key(19)]
         public byte? ResponsePayload { get; set; }
 
@@ -187,7 +195,8 @@ namespace Jube.Data.Poco
         [Column(Order = 25)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
+        [ColumnComment(
+            "Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
         [Key(25)]
         public byte? ReportTable { get; set; }
 
@@ -224,7 +233,8 @@ namespace Jube.Data.Poco
         [Column(Order = 35)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether values for this field are cached. Nullable smallint, not a boolean: 1 caches, 0 or NULL does not.")]
+        [ColumnComment(
+            "Whether values for this field are cached. Nullable smallint, not a boolean: 1 caches, 0 or NULL does not.")]
         [Key(31)]
         public byte? Cache { get; set; }
 
@@ -237,21 +247,24 @@ namespace Jube.Data.Poco
         [Column(Order = 37)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Field level encryption applied before the value is stored and archived. 0=None, 1=Deterministic (equal plaintexts encrypt alike, so the value stays searchable and groupable), 2=Random (not searchable). NULL behaves as 0.")]
+        [ColumnComment(
+            "Field level encryption applied before the value is stored and archived. 0=None, 1=Deterministic (equal plaintexts encrypt alike, so the value stays searchable and groupable), 2=Random (not searchable). NULL behaves as 0.")]
         [Key(34)]
         public byte? EncryptionId { get; set; }
 
         [Column(Order = 38)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Request X Path carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelRequestXpath.")]
+        [ColumnComment(
+            "The Description the Request X Path carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelRequestXpath.")]
         [Key(35)]
         public string Description { get; set; }
 
         [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = 23)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Where in the request the value is taken from. 1=Body, the JSON post body. Shares its numbering with ReferenceDatePayloadLocationTypeId on EntityAnalysisModel.")]
+        [ColumnComment(
+            "Where in the request the value is taken from. 1=Body, the JSON post body. Shares its numbering with ReferenceDatePayloadLocationTypeId on EntityAnalysisModel.")]
         [IgnoreMember]
         public byte? PayloadLocationTypeId { get; set; }
 

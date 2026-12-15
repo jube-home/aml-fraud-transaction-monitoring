@@ -120,7 +120,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>La descripción debe tener {0} caracteres como máximo.</value>
   </data>
-  <data name="HoldPeriodHoursRange" xml:space="preserve">
+    <data name="HoldPeriodHoursRange" xml:space="preserve">
     <value>El periodo de retención debe estar entre 1 y {0} horas, o quedar vacío.</value>
   </data>
 </root>

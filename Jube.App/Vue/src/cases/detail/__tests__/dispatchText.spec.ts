@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { channelText, kindText, modeText, outcomeText, prettyRows } from '../dispatchText'
+import {describe, expect, it} from 'vitest'
+import {channelText, kindText, modeText, outcomeText, prettyRows} from '../dispatchText'
 
 const t = (key: string) => `t:${key}`
 

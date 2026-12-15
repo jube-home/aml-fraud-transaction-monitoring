@@ -53,8 +53,6 @@ namespace Jube.Dto.Repository.CaseReport
         [Key(6)]
         public string CreatedUser { get; set; } = string.Empty;
 
-        [Description("When.")]
-        [Key(7)]
-        public DateTimeOffset CreatedDate { get; set; }
+        [Description("When.")] [Key(7)] public DateTimeOffset CreatedDate { get; set; }
     }
 }

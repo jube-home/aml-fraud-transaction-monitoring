@@ -38,10 +38,14 @@ namespace Jube.Test.Schema.PocoSchema
 
         private static void AssertRelationRoundTrips(string schema, string name)
         {
-            var expected = folded with { Relations = [folded.Relations.Single(r => r.Schema == schema && r.Name == name)] };
+            var expected = folded with
+            {
+                Relations = [folded.Relations.Single(r => r.Schema == schema && r.Name == name)]
+            };
             var actual = read with { Relations = [read.Relations.Single(r => r.Schema == schema && r.Name == name)] };
 
-            SchemaComparer.Compare(expected with { Schemas = [], Extensions = [] }, actual with { Schemas = [], Extensions = [] })
+            SchemaComparer.Compare(expected with { Schemas = [], Extensions = [] },
+                    actual with { Schemas = [], Extensions = [] })
                 .Should().BeEmpty();
 
             CanonicalSchemaSerialiser.SerialiseRelations(CanonicalOrder.Of(actual)).Should().Be(
@@ -56,9 +60,11 @@ namespace Jube.Test.Schema.PocoSchema
             var relation = read.Relations.Single(r => r.Name == "RtColumns");
 
             relation.Columns.Select(c => c.Type).Should().Contain(
-                ["bigint", "character varying(255)", "numeric(18,4)", "timestamp without time zone",
-                    "timestamp with time zone", "vector(1024)", "text[]", "bigint[]", "jsonb", "character varying",
-                    "time without time zone"]);
+            [
+                "bigint", "character varying(255)", "numeric(18,4)", "timestamp without time zone",
+                "timestamp with time zone", "vector(1024)", "text[]", "bigint[]", "jsonb", "character varying",
+                "time without time zone"
+            ]);
 
             relation.Columns.Select(c => c.Identity).Should().Contain([IdentityKind.Always, IdentityKind.ByDefault]);
             relation.Comment.Should().Contain("{{").And.Contain("\n").And.Contain("\"table\"").And.Contain("it's");
@@ -71,7 +77,8 @@ namespace Jube.Test.Schema.PocoSchema
         {
             AssertRelationRoundTrips("public", "RtComposite");
 
-            var key = read.Relations.Single(r => r.Name == "RtComposite").Constraints.Single(c => c.Kind == ConstraintKind.PrimaryKey);
+            var key = read.Relations.Single(r => r.Name == "RtComposite").Constraints
+                .Single(c => c.Kind == ConstraintKind.PrimaryKey);
 
             key.Columns.Should().Equal("B", "A");
             key.Deferrable.Should().BeTrue();
@@ -83,7 +90,8 @@ namespace Jube.Test.Schema.PocoSchema
         {
             AssertRelationRoundTrips("public", "RtForeign");
 
-            var keys = read.Relations.Single(r => r.Name == "RtForeign").Constraints.Where(c => c.Kind == ConstraintKind.ForeignKey).ToList();
+            var keys = read.Relations.Single(r => r.Name == "RtForeign").Constraints
+                .Where(c => c.Kind == ConstraintKind.ForeignKey).ToList();
 
             keys.Should().HaveCount(4);
             keys.Single(k => k.Name == "FK_RtForeign_Parent").OnDelete.Should().Be(ForeignKeyAction.Cascade);
@@ -95,7 +103,8 @@ namespace Jube.Test.Schema.PocoSchema
         [Fact]
         public void CheckConstraintsIncludingOneWithAParenthesisInAStringAndANotValidOneRoundTrip()
         {
-            var checks = read.Relations.Single(r => r.Name == "RtForeign").Constraints.Where(c => c.Kind == ConstraintKind.Check).ToList();
+            var checks = read.Relations.Single(r => r.Name == "RtForeign").Constraints
+                .Where(c => c.Kind == ConstraintKind.Check).ToList();
 
             checks.Should().HaveCount(2);
             checks.Single(c => c.Name == "CK_RtForeign_Range").Columns.Should().Equal("A", "B");
@@ -107,12 +116,15 @@ namespace Jube.Test.Schema.PocoSchema
         {
             AssertRelationRoundTrips("public", "RtIndexes");
 
-            var indexes = read.Relations.Single(r => r.Name == "RtIndexes").Indexes.Where(i => i.BackingConstraint == null).ToList();
+            var indexes = read.Relations.Single(r => r.Name == "RtIndexes").Indexes
+                .Where(i => i.BackingConstraint == null).ToList();
 
             indexes.Single(i => i.Name == "UX_RtIndexes_Name").Predicate.Should().Contain("'a)b'");
             indexes.Single(i => i.Name == "UX_RtIndexes_Name").Include.Should().Equal("Created");
-            indexes.Single(i => i.Name == "IX_RtIndexes_Lower_Trgm").Keys.Single().Expression.Should().Be("lower(\"Name\")");
-            indexes.Single(i => i.Name == "IX_RtIndexes_Nulls").Keys.Select(k => k.NullsFirst).Should().Equal(true, false);
+            indexes.Single(i => i.Name == "IX_RtIndexes_Lower_Trgm").Keys.Single().Expression.Should()
+                .Be("lower(\"Name\")");
+            indexes.Single(i => i.Name == "IX_RtIndexes_Nulls").Keys.Select(k => k.NullsFirst).Should()
+                .Equal(true, false);
             indexes.Single(i => i.Name == "IX_RtIndexes_Collate").Keys.Single().Collation.Should().Be("C");
             indexes.Single(i => i.Name == "UX_RtIndexes_NullsNotDistinct").NullsNotDistinct.Should().BeTrue();
             indexes.Single(i => i.Name == "IX_RtIndexes_Created_Desc").Comment.Should().Contain("{{").And.Contain("\n");
@@ -131,7 +143,8 @@ namespace Jube.Test.Schema.PocoSchema
         }
 
         [Fact]
-        public void PartitionedParentsRangeAndHashAndStorageOptionsRoundTripAndTheirPartitionChildrenAreDescribedByTheParent()
+        public void
+            PartitionedParentsRangeAndHashAndStorageOptionsRoundTripAndTheirPartitionChildrenAreDescribedByTheParent()
         {
             AssertRelationRoundTrips("public", "RtPartitioned");
             AssertRelationRoundTrips("public", "RtRange");
@@ -139,9 +152,11 @@ namespace Jube.Test.Schema.PocoSchema
 
             read.Relations.Single(r => r.Name == "RtPartitioned").Kind.Should().Be(RelationKind.PartitionedTable);
             read.Relations.Single(r => r.Name == "RtPartitioned").PartitionKey.Should().Be("HASH (\"Key\")");
-            read.Relations.Single(r => r.Name == "RtStorage").StorageOptions.Should().Equal("fillfactor=70", "autovacuum_enabled=false");
+            read.Relations.Single(r => r.Name == "RtStorage").StorageOptions.Should()
+                .Equal("fillfactor=70", "autovacuum_enabled=false");
 
-            var children = read.Relations.Where(r => r.Kind == RelationKind.Partition).OrderBy(r => r.Name, StringComparer.Ordinal).ToList();
+            var children = read.Relations.Where(r => r.Kind == RelationKind.Partition)
+                .OrderBy(r => r.Name, StringComparer.Ordinal).ToList();
 
             children.Select(c => c.Name).Should().Equal("RtPartitioned_0", "RtPartitioned_1");
             children.Should().OnlyContain(c => c.PartitionOf == "RtPartitioned");

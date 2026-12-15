@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { CalendarDays, CalendarOff, Globe, Plus, Save, Trash2 } from 'lucide-vue-next'
-import { hasPermission, meQueryOptions } from '../auth/me'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {CalendarDays, CalendarOff, Globe, Plus, Save, Trash2} from 'lucide-vue-next'
+import {hasPermission, meQueryOptions} from '../auth/me'
 import PanelCard from '../components/PanelCard.vue'
-import { useDirtyGuard } from '../composables/useDirtyGuard'
-import { useToasts } from '../stores/toasts'
+import {useDirtyGuard} from '../composables/useDirtyGuard'
+import {useToasts} from '../stores/toasts'
 import {
   knownTimeZones,
   maximumHolidays,
@@ -37,7 +37,7 @@ import EmptyState from '../components/EmptyState.vue'
 import LoadingBlock from '../components/LoadingBlock.vue'
 import DefaultProvisionButton from '../defaults/DefaultProvisionButton.vue'
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -60,12 +60,12 @@ watch(
     if (value) {
       draft.value = {
         ...value,
-        days: value.days.map((d) => ({ ...d })),
-        holidays: value.holidays.map((h) => ({ ...h })),
+        days: value.days.map((d) => ({...d})),
+        holidays: value.holidays.map((h) => ({...h})),
       }
     }
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 const issues = computed(() => (draft.value ? workingHoursIssues(draft.value) : []))
@@ -82,7 +82,7 @@ const dirty = computed(
 useDirtyGuard(dirty, () => t('crud.leave'))
 
 function dayName(day: number): string {
-  return new Intl.DateTimeFormat(locale.value, { weekday: 'long', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat(locale.value, {weekday: 'long', timeZone: 'UTC'}).format(
     new Date(Date.UTC(2026, 0, 4 + day)),
   )
 }
@@ -101,7 +101,7 @@ function removePeriod(period: WorkingCalendar['days'][number]): void {
 
 function addHoliday(): void {
   if (draft.value && draft.value.holidays.length < maximumHolidays)
-    draft.value.holidays.push({ date: '', name: '' })
+    draft.value.holidays.push({date: '', name: ''})
 }
 
 function removeHoliday(holiday: WorkingCalendar['holidays'][number]): void {
@@ -112,7 +112,7 @@ const save = useMutation({
   mutationFn: () => workingHoursApi.save(draft.value!),
   onSuccess: () => {
     toasts.success(t('workingHours.saved'))
-    void client.invalidateQueries({ queryKey: workingHoursKey })
+    void client.invalidateQueries({queryKey: workingHoursKey})
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -166,11 +166,11 @@ function submit(): void {
         :level="2"
       >
         <template #icon>
-          <Globe class="size-4" />
+          <Globe class="size-4"/>
         </template>
         <template #actions>
           <span class="badge badge-sm font-mono">{{ draft.timeZoneId }}</span>
-          <span class="ms-auto"><DefaultProvisionButton :area-id="4" /></span>
+          <span class="ms-auto"><DefaultProvisionButton :area-id="4"/></span>
         </template>
         <label class="flex flex-col gap-1">
           <span class="label text-xs">{{ t('workingHours.timeZone') }}</span>
@@ -192,12 +192,12 @@ function submit(): void {
 
       <PanelCard :title="t('workingHours.periods')" compact :level="2" data-testid="hours-days">
         <template #icon>
-          <CalendarDays class="size-4" />
+          <CalendarDays class="size-4"/>
         </template>
         <template #actions>
           <span class="badge badge-primary badge-sm font-mono tabular-nums">{{
-            draft.days.length
-          }}</span>
+              draft.days.length
+            }}</span>
         </template>
         <div class="flex flex-col divide-y divide-base-300">
           <div
@@ -207,8 +207,8 @@ function submit(): void {
             :data-testid="`hours-day-${day}`"
           >
             <span class="flex h-8 w-28 items-center self-center text-sm font-medium">{{
-              dayName(day)
-            }}</span>
+                dayName(day)
+              }}</span>
             <div class="flex min-w-0 flex-col gap-2">
               <div v-if="periodsOf(day).length === 0" class="flex flex-col gap-1">
                 <span class="label invisible text-xs" aria-hidden="true">&nbsp;</span>
@@ -249,7 +249,7 @@ function submit(): void {
                   data-testid="hours-remove-period"
                   @click="removePeriod(period)"
                 >
-                  <Trash2 class="size-4" aria-hidden="true" />
+                  <Trash2 class="size-4" aria-hidden="true"/>
                   {{ t('workingHours.remove') }}
                 </button>
               </div>
@@ -260,7 +260,7 @@ function submit(): void {
               :data-testid="`hours-add-${day}`"
               @click="addPeriod(day)"
             >
-              <Plus class="size-4" aria-hidden="true" />
+              <Plus class="size-4" aria-hidden="true"/>
               {{ t('workingHours.addPeriod') }}
             </button>
           </div>
@@ -298,19 +298,19 @@ function submit(): void {
         data-testid="hours-holidays"
       >
         <template #icon>
-          <CalendarOff class="size-4" />
+          <CalendarOff class="size-4"/>
         </template>
         <template #actions>
           <span class="badge badge-primary badge-sm font-mono tabular-nums">{{
-            draft.holidays.length
-          }}</span>
+              draft.holidays.length
+            }}</span>
           <button
             type="button"
             class="btn btn-sm ms-auto"
             data-testid="hours-add-holiday"
             @click="addHoliday"
           >
-            <Plus class="size-4" aria-hidden="true" />
+            <Plus class="size-4" aria-hidden="true"/>
             {{ t('workingHours.addHoliday') }}
           </button>
         </template>
@@ -349,7 +349,7 @@ function submit(): void {
             data-testid="hours-remove-holiday"
             @click="removeHoliday(holiday)"
           >
-            <Trash2 class="size-4" aria-hidden="true" />
+            <Trash2 class="size-4" aria-hidden="true"/>
             {{ t('workingHours.remove') }}
           </button>
         </div>
@@ -388,7 +388,7 @@ function submit(): void {
           :disabled="save.isPending.value"
           data-testid="hours-save"
         >
-          <Save class="size-4" aria-hidden="true" />
+          <Save class="size-4" aria-hidden="true"/>
           {{ t('workingHours.save') }}
         </button>
       </footer>

@@ -79,7 +79,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("PreservationOperationCancel");
         }
 
-        private static Task<IResult> StartAsync([FromBody] PreservationOperationRequestDto model, HttpContext httpContext, ILog log,
+        private static Task<IResult> StartAsync([FromBody] PreservationOperationRequestDto model,
+            HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
@@ -92,7 +93,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return RunAsync("GET", async service => TypedResults.Ok(await service.GetAsync(guid, waitSeconds ?? 0, token)),
+            return RunAsync("GET",
+                async service => TypedResults.Ok(await service.GetAsync(guid, waitSeconds ?? 0, token)),
                 httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, token);
         }
 

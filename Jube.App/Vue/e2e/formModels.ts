@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type { Page } from '@playwright/test'
+import type {Page} from '@playwright/test'
 
 export type ModelField = { name: string; type: string } & Record<string, unknown>
 
@@ -78,7 +78,7 @@ export function formField(overrides: Record<string, unknown>) {
 }
 
 function fieldOf(field: ModelField, index: number) {
-  return formField({ label: field.name, group: '', order: (index + 1) * 10, ...field })
+  return formField({label: field.name, group: '', order: (index + 1) * 10, ...field})
 }
 
 export const identityGroup = {
@@ -105,7 +105,7 @@ export function modelOf(overrides: ModelOverrides) {
     approval: overrides.approval ?? null,
     roles: overrides.roles ?? null,
     values: overrides.values ?? null,
-    keys: overrides.keys ?? { id: 'id', parent: null, naturalKey: null },
+    keys: overrides.keys ?? {id: 'id', parent: null, naturalKey: null},
     children: overrides.children ?? [],
     editors: overrides.editors ?? [],
     lockFields: overrides.lockFields ?? [],
@@ -116,7 +116,7 @@ export function modelOf(overrides: ModelOverrides) {
 }
 
 export async function stubFormModels(page: Page, models: { area: string }[]) {
-  await page.route('**/api/FormModel', (route) => route.fulfill({ json: models }))
+  await page.route('**/api/FormModel', (route) => route.fulfill({json: models}))
 }
 
 export function identityModelOf(overrides: ModelOverrides) {
@@ -124,6 +124,6 @@ export function identityModelOf(overrides: ModelOverrides) {
     groups: [identityGroup],
     listColumns: [nameListColumn],
     ...overrides,
-    fields: (overrides.fields ?? []).map((field) => ({ group: 'Identity', ...field })),
+    fields: (overrides.fields ?? []).map((field) => ({group: 'Identity', ...field})),
   })
 }

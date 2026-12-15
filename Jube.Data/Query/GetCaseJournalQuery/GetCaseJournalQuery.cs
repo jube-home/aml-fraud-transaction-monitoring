@@ -32,7 +32,8 @@ namespace Jube.Data.Query.GetCaseJournalQuery
         ILog log,
         string reportConnectionString = null)
     {
-        public async Task<GetCaseJournalQueryResultDto> ExecuteAsync(ArchiveKeyPredicate key, int? entityAnalysisModelId,
+        public async Task<GetCaseJournalQueryResultDto> ExecuteAsync(ArchiveKeyPredicate key,
+            int? entityAnalysisModelId,
             Guid caseWorkflowGuid, int limit, int activationRuleCount, double responseElevation,
             CancellationToken token = default)
         {
@@ -45,7 +46,8 @@ namespace Jube.Data.Query.GetCaseJournalQuery
 
             var tokens = new List<object> { user };
             var sql = "select '(' || \"ActivationRuleCount\" || ') ' || r.\"Name\" as \"Activation\", a.* " +
-                      (ArchiveKeyLookupSql.From(key ?? ArchiveKeyPredicate.ForEntryKey(string.Empty), ArchiveKeyLookupSql.Ordered(tokens)) +
+                      (ArchiveKeyLookupSql.From(key ?? ArchiveKeyPredicate.ForEntryKey(string.Empty),
+                           ArchiveKeyLookupSql.Ordered(tokens)) +
                        $"and {ArchiveKeyLookupSql.TenantExists}(@1)) ").Replace(
                           "inner join \"EntityAnalysisModel\" m on m.\"Id\" = a.\"EntityAnalysisModelId\" ",
                           "inner join \"EntityAnalysisModel\" m on m.\"Id\" = a.\"EntityAnalysisModelId\" " +
@@ -65,7 +67,8 @@ namespace Jube.Data.Query.GetCaseJournalQuery
             tokens.Add(limit);
             sql += $"order by a.\"Id\" desc limit (@{tokens.Count})";
 
-            using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log, consumer: "CaseJournal");
+            using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log,
+                consumer: "CaseJournal");
 
             if (key is not null)
             {
@@ -174,7 +177,8 @@ namespace Jube.Data.Query.GetCaseJournalQuery
                                     try
                                     {
                                         var valueToken = jToken.Value<string>();
-                                        var regex = new Regex(xPath.RegularExpression, RegexOptions.None, TimeSpan.FromMilliseconds(100));
+                                        var regex = new Regex(xPath.RegularExpression, RegexOptions.None,
+                                            TimeSpan.FromMilliseconds(100));
                                         var match = regex.Match(valueToken);
 
                                         if (match.Success)

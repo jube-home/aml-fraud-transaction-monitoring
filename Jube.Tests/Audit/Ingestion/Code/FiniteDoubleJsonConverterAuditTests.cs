@@ -21,7 +21,8 @@ namespace Jube.Test.Audit.Ingestion.Code
     [Trait("Category", "Unit")]
     public sealed class FiniteDoubleJsonConverterAuditTests
     {
-        private static readonly JsonSerializerOptions options = new() { Converters = { new FiniteDoubleJsonConverter() } };
+        private static readonly JsonSerializerOptions options = new()
+            { Converters = { new FiniteDoubleJsonConverter() } };
 
         [Theory]
         [InlineData("1.5", 1.5)]

@@ -64,7 +64,8 @@ namespace Jube.Test.Rag
         [Fact]
         public void TheRagLibraryDoesNotReferenceTheMigrationsProject()
         {
-            var project = File.ReadAllText(Path.Combine(CommittedCorpus.RepositoryRoot(), "Jube.Rag", "Jube.Rag.csproj"));
+            var project =
+                File.ReadAllText(Path.Combine(CommittedCorpus.RepositoryRoot(), "Jube.Rag", "Jube.Rag.csproj"));
 
             project.Should().NotContain("Jube.Migrations");
         }

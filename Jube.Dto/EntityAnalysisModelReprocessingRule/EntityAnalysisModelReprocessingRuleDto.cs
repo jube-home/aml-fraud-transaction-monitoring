@@ -25,7 +25,8 @@ using MessagePack;
 namespace Jube.Dto.EntityAnalysisModelReprocessingRule
 {
     [FormEndpoint("EntityAnalysisModelReprocessingRule")]
-    [RuleEditor(RuleParseType.GatewayRule, ScriptType = nameof(RuleScriptTypeId), Builder = nameof(BuilderRuleScript), BuilderJson = nameof(Json), Coder = nameof(CoderRuleScript))]
+    [RuleEditor(RuleParseType.GatewayRule, ScriptType = nameof(RuleScriptTypeId), Builder = nameof(BuilderRuleScript),
+        BuilderJson = nameof(Json), Coder = nameof(CoderRuleScript))]
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityAnalysisModelId), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
@@ -47,7 +48,8 @@ namespace Jube.Dto.EntityAnalysisModelReprocessingRule
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Reprocessing Rule is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Reprocessing Rule is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(20)]
         public string? Description { get; set; }

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import StatCardHost from './StatCardHost.vue'
 
 let harness: Harness | undefined
@@ -21,39 +21,39 @@ afterEach(() => harness?.unmount())
 
 describe('StatCard', () => {
   it('shows the title and the value slot', async () => {
-    harness = await mountWith(StatCardHost, { title: 'Open cases' })
+    harness = await mountWith(StatCardHost, {title: 'Open cases'})
 
     expect(harness.root.querySelector('.stat-title')?.textContent).toContain('Open cases')
     expect(harness.byTestId('stat-value-body')?.textContent).toBe('42')
   })
 
   it('puts the test id on the value so a test can read it', async () => {
-    harness = await mountWith(StatCardHost, { title: 'Open cases', valueTestid: 'open-cases' })
+    harness = await mountWith(StatCardHost, {title: 'Open cases', valueTestid: 'open-cases'})
 
     expect(harness.byTestId('open-cases')?.textContent).toBe('42')
   })
 
   it('draws the value large by default and smaller when asked', async () => {
-    harness = await mountWith(StatCardHost, { title: 'x', valueTestid: 'v' })
+    harness = await mountWith(StatCardHost, {title: 'x', valueTestid: 'v'})
     expect(harness.byTestId('v')?.className).toContain('text-3xl')
     harness.unmount()
 
-    harness = await mountWith(StatCardHost, { title: 'x', valueTestid: 'v', small: true })
+    harness = await mountWith(StatCardHost, {title: 'x', valueTestid: 'v', small: true})
     expect(harness.byTestId('v')?.className).toContain('text-xl')
   })
 
   it('offers help only when help text is given', async () => {
-    harness = await mountWith(StatCardHost, { title: 'x' })
+    harness = await mountWith(StatCardHost, {title: 'x'})
     expect(harness.byTestId('field-help')).toBeNull()
     harness.unmount()
 
-    harness = await mountWith(StatCardHost, { title: 'x', help: 'Counts open cases' })
+    harness = await mountWith(StatCardHost, {title: 'x', help: 'Counts open cases'})
     expect(harness.byTestId('field-help')).not.toBeNull()
     expect(harness.byTestId('field-help-text')?.textContent).toContain('Counts open cases')
   })
 
   it('shows the more slot when it is supplied', async () => {
-    harness = await mountWith(StatCardHost, { title: 'x', more: true })
+    harness = await mountWith(StatCardHost, {title: 'x', more: true})
 
     expect(harness.byTestId('stat-more')?.textContent).toBe('trend')
   })

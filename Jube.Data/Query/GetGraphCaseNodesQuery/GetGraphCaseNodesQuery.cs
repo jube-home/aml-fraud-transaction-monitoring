@@ -23,15 +23,15 @@ namespace Jube.Data.Query.GetGraphCaseNodesQuery
     public class GetGraphCaseNodesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT c."Id" AS "CaseId", c."CaseKey", c."CaseKeyValue", COALESCE(c."CreatedDate", now()) AS "CreatedDate"
-            FROM "Case" c
-            JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid" AND COALESCE(w."Deleted", 0) = 0
-            JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId"
-            WHERE m."TenantRegistryId" = @tenant AND w."EnableGraph" = 1 AND c."Id" > @after
-              AND c."CaseKey" IS NOT NULL AND c."CaseKeyValue" IS NOT NULL
-            ORDER BY c."Id"
-            LIMIT @limit
-            """;
+                                   SELECT c."Id" AS "CaseId", c."CaseKey", c."CaseKeyValue", COALESCE(c."CreatedDate", now()) AS "CreatedDate"
+                                   FROM "Case" c
+                                   JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid" AND COALESCE(w."Deleted", 0) = 0
+                                   JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId"
+                                   WHERE m."TenantRegistryId" = @tenant AND w."EnableGraph" = 1 AND c."Id" > @after
+                                     AND c."CaseKey" IS NOT NULL AND c."CaseKeyValue" IS NOT NULL
+                                   ORDER BY c."Id"
+                                   LIMIT @limit
+                                   """;
 
         public Task<List<GetGraphCaseNodesQueryDto>> ExecuteAsync(int tenantRegistryId, long afterCaseId, int limit,
             CancellationToken token = default)

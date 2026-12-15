@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: a card expiry that has not elapsed. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a card expiry that has not elapsed. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchIsValidCardExpiry()
             {
                 return value.Start().MatchIsValidCardExpiry();
             }
 
-            [Description("Begins a pipeline from the value. True when: a card expiry that has not elapsed. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a card expiry that has not elapsed. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectIsValidCardExpiry()
             {
                 return value.Start().RejectIsValidCardExpiry();
             }
 
-            [Description("Begins a pipeline from the value. True when: a card expiry that has not elapsed. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a card expiry that has not elapsed. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakIsValidCardExpiry()
             {
                 return value.Start().BreakIsValidCardExpiry();
             }
 
-            [Description("Begins a pipeline from the value. True when: a card expiry that has not elapsed. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a card expiry that has not elapsed. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireIsValidCardExpiry()
             {
                 return value.Start().RequireIsValidCardExpiry();
             }
 
-            [Description("Begins a pipeline from the value. True when: a card expiry that has not elapsed. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a card expiry that has not elapsed. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureIsValidCardExpiry()
             {
                 return value.Start().EnsureIsValidCardExpiry();

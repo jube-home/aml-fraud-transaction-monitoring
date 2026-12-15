@@ -19,11 +19,15 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The input variables of a training run as the run itself saw them: the statistics used to normalise each one, what it imputed for a missing value, how often a value was missing, and how important the fitted model found it.")]
+    [TableComment(
+        "The input variables of a training run as the run itself saw them: the statistics used to normalise each one, what it imputed for a missing value, how often a value was missing, and how important the fitted model found it.")]
     [PrimaryKeyConstraint("PK_AdvancedAnalyticsTrainingRunVariable")]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunVariable_Instance", ["AskJoobyAnalyticsInstanceId"], "AskJoobyAnalyticsInstance", ["Id"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunVariable_Run", ["AdvancedAnalyticsTrainingRunId"], "AdvancedAnalyticsTrainingRun", ["Id"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunVariable_TenantRegistry", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunVariable_Instance", ["AskJoobyAnalyticsInstanceId"],
+        "AskJoobyAnalyticsInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunVariable_Run", ["AdvancedAnalyticsTrainingRunId"],
+        "AdvancedAnalyticsTrainingRun", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunVariable_TenantRegistry", ["TenantRegistryId"], "TenantRegistry",
+        ["Id"])]
     [TableIndex("IX_AdvancedAnalyticsRunVariable_Instance", ["AskJoobyAnalyticsInstanceId"])]
     [TableIndex("IX_AdvancedAnalyticsRunVariable_Tenant_Run", ["TenantRegistryId", "AdvancedAnalyticsTrainingRunId"])]
     public class AdvancedAnalyticsTrainingRunVariable

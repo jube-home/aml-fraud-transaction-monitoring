@@ -32,14 +32,14 @@ namespace Jube.Test.Audit.Pipeline.Replay
         }
 
         private const string Document = """
-            {"createdDate":"2025-12-31T00:00:00Z","entityAnalysisModelActivationRuleCount":4,
-             "responseElevation":{"value":9,"content":"c","redirect":"r","foreColor":"f","backColor":"b"},
-             "activation":{"A":{"visible":true,"forced":false},"B":{"visible":false,"forced":true}},
-             "shadowActivation":{"S":{"visible":true,"forced":true}},
-             "abstraction":{"Velocity":4,"Bad":"x"},"ttlCounter":{"T":2.5},"tag":["a",7,"b"],
-             "prevailingEntityAnalysisModelActivationRuleName":"A",
-             "payload":{"When":"2026-01-02T03:04:05Z"}}
-            """;
+                                        {"createdDate":"2025-12-31T00:00:00Z","entityAnalysisModelActivationRuleCount":4,
+                                         "responseElevation":{"value":9,"content":"c","redirect":"r","foreColor":"f","backColor":"b"},
+                                         "activation":{"A":{"visible":true,"forced":false},"B":{"visible":false,"forced":true}},
+                                         "shadowActivation":{"S":{"visible":true,"forced":true}},
+                                         "abstraction":{"Velocity":4,"Bad":"x"},"ttlCounter":{"T":2.5},"tag":["a",7,"b"],
+                                         "prevailingEntityAnalysisModelActivationRuleName":"A",
+                                         "payload":{"When":"2026-01-02T03:04:05Z"}}
+                                        """;
 
         [Fact]
         public void TheRowColumnsTakePrecedenceOverTheDocumentForElevationAndActivationCount()

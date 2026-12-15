@@ -30,7 +30,8 @@ namespace Jube.Data.Query.GetModelHoldTransactionsQuery
             int tenantRegistryId, int? stateId, DateTime? from, DateTime? to, long? afterId,
             Guid? entityAnalysisModelInstanceEntryGuid = null, bool? overdue = null, string entryKeyValue = null,
             int? rangeId = null, bool? requested = null, string awaitingApprovalBy = null, bool mayApproveOwn = false,
-            int approvalsRequired = ApprovalRequirements.Default, int limit = DefaultLimit, CancellationToken token = default)
+            int approvalsRequired = ApprovalRequirements.Default, int limit = DefaultLimit,
+            CancellationToken token = default)
         {
             var parameters = new List<DataParameter>
             {
@@ -121,7 +122,7 @@ namespace Jube.Data.Query.GetModelHoldTransactionsQuery
             {
                 const string due = "(a.\"Json\"->'hold'->>'dueDate')::timestamp";
                 const string isOverdue = "coalesce(a.\"Json\" @> '{\"hold\":{\"stateId\":1}}'::jsonb AND " + due +
-                                      " < @now, false)";
+                                         " < @now, false)";
                 conditions += overdue.Value ? $"AND {isOverdue} " : $"AND NOT {isOverdue} ";
                 parameters.Add(new DataParameter("now", DateTime.UtcNow, DataType.DateTime2));
             }

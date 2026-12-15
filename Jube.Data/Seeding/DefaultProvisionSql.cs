@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Data.Seeding
 {
     public static class DefaultProvisionSql

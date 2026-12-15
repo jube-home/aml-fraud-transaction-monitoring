@@ -24,7 +24,9 @@ namespace Jube.Dto.Options
         [Description("Webhook")] Webhook = 5,
         [Description("Process")] Process = 6,
         [Description("Tag")] Tag = 7,
-        [Description("Asynchronous invocation")] AsyncInvoke = 8,
+
+        [Description("Asynchronous invocation")]
+        AsyncInvoke = 8,
         [Description("Graph")] Graph = 9,
         [Description("Hold leg")] HoldLeg = 10
     }

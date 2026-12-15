@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
+import {computed, onMounted, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
 import StorySpine from '../components/StorySpine.vue'
-import { useDirtyScope } from '../composables/useDirtyScope'
-import { useDiscardAsk } from '../composables/useDiscardAsk'
-import { useFormat } from '../composables/useFormat'
-import type { Beat } from '../story/model'
+import {useDirtyScope} from '../composables/useDirtyScope'
+import {useDiscardAsk} from '../composables/useDiscardAsk'
+import {useFormat} from '../composables/useFormat'
+import type {Beat} from '../story/model'
 import {
   decodeReplayAddress,
   encodeReplayAddress,
@@ -39,12 +39,12 @@ const props = defineProps<{ path?: string }>()
 
 const emit = defineEmits<{ path: [text: string] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const childDirty = useDirtyScope()
 const discard = useDiscardAsk()
 const format = useFormat()
 
-const address = ref<ReplayAddress>({ kind: 'list' })
+const address = ref<ReplayAddress>({kind: 'list'})
 const shown = ref<number | undefined>(undefined)
 
 onMounted(() => {
@@ -72,14 +72,14 @@ const beats = computed<Beat[]>(() => {
       id: 'replays',
       title: t('replay.title'),
       facts:
-        shown.value === undefined ? [] : [{ text: t('hierarchy.shown', { count: shown.value }) }],
+        shown.value === undefined ? [] : [{text: t('hierarchy.shown', {count: shown.value})}],
     },
   ]
 
   if (now.kind === 'start')
-    result.push({ id: 'start', title: t('replay.start'), facts: [], unsaved: true })
+    result.push({id: 'start', title: t('replay.start'), facts: [], unsaved: true})
   if (now.kind === 'compare')
-    result.push({ id: 'compare', title: t('replay.comparing'), facts: [] })
+    result.push({id: 'compare', title: t('replay.comparing'), facts: []})
   if (now.kind !== 'replay' && now.kind !== 'result') return result
 
   const replay = loaded.data.value?.replay
@@ -89,7 +89,7 @@ const beats = computed<Beat[]>(() => {
     title: t('replay.one'),
     name: replay ? format.dateTime(replay.createdDate) : undefined,
     facts: replay
-      ? [{ text: t(`replay.states.${replay.statusId}`), tone: stateTone(replay.statusId) }]
+      ? [{text: t(`replay.states.${replay.statusId}`), tone: stateTone(replay.statusId)}]
       : [],
   })
 
@@ -102,7 +102,7 @@ const beats = computed<Beat[]>(() => {
     title: t('replay.result.title'),
     name: row?.caseKeyValue ?? String(now.id),
     facts: row
-      ? [{ text: t(`replay.verdicts.${row.verdictId}`), tone: verdictTone(row.verdictId) }]
+      ? [{text: t(`replay.verdicts.${row.verdictId}`), tone: verdictTone(row.verdictId)}]
       : [],
   })
 
@@ -119,9 +119,9 @@ async function reopen(index: number): Promise<void> {
 
   const beat = beats.value[index]
 
-  if (beat?.id === 'replays') show({ kind: 'list' })
+  if (beat?.id === 'replays') show({kind: 'list'})
   if (beat?.id === 'replay' && replayGuid.value !== undefined)
-    show({ kind: 'replay', guid: replayGuid.value })
+    show({kind: 'replay', guid: replayGuid.value})
 }
 </script>
 

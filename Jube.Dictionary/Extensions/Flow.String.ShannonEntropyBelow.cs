@@ -17,40 +17,55 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: non-empty and entropy below the threshold. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchShannonEntropyBelow([Description("The entropy in bits the value is tested against.")] double threshold)
+            [Description(
+                "True when: non-empty and entropy below the threshold. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchShannonEntropyBelow(
+                [Description("The entropy in bits the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Match, FlowPredicates.StringShannonEntropyBelow(flow.Value, threshold));
             }
 
-            [Description("True when: non-empty and entropy below the threshold. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectShannonEntropyBelow([Description("The entropy in bits the value is tested against.")] double threshold)
+            [Description(
+                "True when: non-empty and entropy below the threshold. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectShannonEntropyBelow(
+                [Description("The entropy in bits the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.StringShannonEntropyBelow(flow.Value, threshold));
             }
 
-            [Description("True when: non-empty and entropy below the threshold. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakShannonEntropyBelow([Description("The entropy in bits the value is tested against.")] double threshold)
+            [Description(
+                "True when: non-empty and entropy below the threshold. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakShannonEntropyBelow(
+                [Description("The entropy in bits the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Break, FlowPredicates.StringShannonEntropyBelow(flow.Value, threshold));
             }
 
-            [Description("True when: non-empty and entropy below the threshold. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireShannonEntropyBelow([Description("The entropy in bits the value is tested against.")] double threshold)
+            [Description(
+                "True when: non-empty and entropy below the threshold. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireShannonEntropyBelow(
+                [Description("The entropy in bits the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.StringShannonEntropyBelow(flow.Value, threshold));
             }
 
-            [Description("True when: non-empty and entropy below the threshold. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureShannonEntropyBelow([Description("The entropy in bits the value is tested against.")] double threshold)
+            [Description(
+                "True when: non-empty and entropy below the threshold. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureShannonEntropyBelow(
+                [Description("The entropy in bits the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
@@ -60,32 +75,47 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: non-empty and entropy below the threshold. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchShannonEntropyBelow([Description("The entropy in bits the value is tested against.")] double threshold)
+            [Description(
+                "Begins a pipeline from the value. True when: non-empty and entropy below the threshold. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchShannonEntropyBelow(
+                [Description("The entropy in bits the value is tested against.")]
+                double threshold)
             {
                 return value.Start().MatchShannonEntropyBelow(threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: non-empty and entropy below the threshold. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectShannonEntropyBelow([Description("The entropy in bits the value is tested against.")] double threshold)
+            [Description(
+                "Begins a pipeline from the value. True when: non-empty and entropy below the threshold. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectShannonEntropyBelow(
+                [Description("The entropy in bits the value is tested against.")]
+                double threshold)
             {
                 return value.Start().RejectShannonEntropyBelow(threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: non-empty and entropy below the threshold. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakShannonEntropyBelow([Description("The entropy in bits the value is tested against.")] double threshold)
+            [Description(
+                "Begins a pipeline from the value. True when: non-empty and entropy below the threshold. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakShannonEntropyBelow(
+                [Description("The entropy in bits the value is tested against.")]
+                double threshold)
             {
                 return value.Start().BreakShannonEntropyBelow(threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: non-empty and entropy below the threshold. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireShannonEntropyBelow([Description("The entropy in bits the value is tested against.")] double threshold)
+            [Description(
+                "Begins a pipeline from the value. True when: non-empty and entropy below the threshold. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireShannonEntropyBelow(
+                [Description("The entropy in bits the value is tested against.")]
+                double threshold)
             {
                 return value.Start().RequireShannonEntropyBelow(threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: non-empty and entropy below the threshold. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureShannonEntropyBelow([Description("The entropy in bits the value is tested against.")] double threshold)
+            [Description(
+                "Begins a pipeline from the value. True when: non-empty and entropy below the threshold. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureShannonEntropyBelow(
+                [Description("The entropy in bits the value is tested against.")]
+                double threshold)
             {
                 return value.Start().EnsureShannonEntropyBelow(threshold);
             }

@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { ApiError } from '../api/useApi'
-import { directionFor } from '../i18n'
-import { useFormat } from '../composables/useFormat'
-import { useDirtyGuard } from '../composables/useDirtyGuard'
-import { useToasts } from '../stores/toasts'
-import { entityApprovalSource, type ApprovalSource } from '../approval/source'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {ApiError} from '../api/useApi'
+import {directionFor} from '../i18n'
+import {useFormat} from '../composables/useFormat'
+import {useDirtyGuard} from '../composables/useDirtyGuard'
+import {useToasts} from '../stores/toasts'
+import {entityApprovalSource, type ApprovalSource} from '../approval/source'
 import {
   buildEntityHistoryRows,
   buildHistoryRows,
@@ -33,13 +33,13 @@ import {
   type ChangeKind,
   type HistoryRow,
 } from '../approval/model'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
 import ApprovalChanges from './ApprovalChanges.vue'
 import ApprovalDecisionCard from './ApprovalDecisionCard.vue'
 import DataGrid from './DataGrid.vue'
 import PanelCard from './PanelCard.vue'
 import ProblemAlert from './ProblemAlert.vue'
-import type { GridActionEvent, GridBadge, GridColumn, GridInputEvent } from './dataGridTypes'
+import type {GridActionEvent, GridBadge, GridColumn, GridInputEvent} from './dataGridTypes'
 
 const props = defineProps<{
   endpoint?: string
@@ -53,8 +53,8 @@ const emit = defineEmits<{
   status: [status: ApprovalStatus | undefined]
 }>()
 
-const { t, locale } = useI18n()
-const { dateTime } = useFormat()
+const {t, locale} = useI18n()
+const {dateTime} = useFormat()
 const toasts = useToasts()
 const queryClient = useQueryClient()
 
@@ -102,10 +102,11 @@ const versions = useQuery({
 watch(
   () => status.data.value,
   (value) => emit('status', value),
-  { immediate: true },
+  {immediate: true},
 )
 
-class MissingNote extends Error {}
+class MissingNote extends Error {
+}
 
 const checkerNote = ref('')
 const returnNote = ref('')
@@ -170,14 +171,14 @@ const facts = computed(() => {
   if (!value) return []
 
   return [
-    { id: 'current', label: t('approval.currentVersion'), text: String(value.currentVersion) },
+    {id: 'current', label: t('approval.currentVersion'), text: String(value.currentVersion)},
     {
       id: 'running',
       label: t('approval.runningVersion'),
       text:
         value.effectiveVersion === null ? t('approval.notRunning') : String(value.effectiveVersion),
     },
-    { id: 'maker', label: t('approval.madeBy'), text: value.makerUser ?? t('approval.unknown') },
+    {id: 'maker', label: t('approval.madeBy'), text: value.makerUser ?? t('approval.unknown')},
     {
       id: 'approvals',
       label: t('approval.approvals'),
@@ -198,7 +199,7 @@ const historyRows = computed<HistoryRow[]>(() => {
 })
 
 const expandableColumns = computed<GridColumn[]>(() => [
-  { field: 'version', title: t('approval.col.version'), mono: true, width: 105 },
+  {field: 'version', title: t('approval.col.version'), mono: true, width: 105},
   {
     field: 'change',
     title: t('approval.col.change'),
@@ -211,7 +212,7 @@ const expandableColumns = computed<GridColumn[]>(() => [
     width: 150,
     draw: (row) => decisionBadge(row as HistoryRow),
   },
-  { field: 'by', title: t('approval.col.by'), width: 150 },
+  {field: 'by', title: t('approval.col.by'), width: 150},
   {
     field: 'when',
     title: t('approval.col.when'),
@@ -219,8 +220,8 @@ const expandableColumns = computed<GridColumn[]>(() => [
     mono: true,
     format: (value) => (value ? dateTime(String(value)) : ''),
   },
-  { field: 'note', title: t('approval.col.checkerNote'), minWidth: 200 },
-  { field: 'returnNote', title: t('approval.col.returnNote'), minWidth: 200 },
+  {field: 'note', title: t('approval.col.checkerNote'), minWidth: 200},
+  {field: 'returnNote', title: t('approval.col.returnNote'), minWidth: 200},
 ])
 
 function decisionBadge(row: HistoryRow): Element {
@@ -244,7 +245,7 @@ function decisionBadge(row: HistoryRow): Element {
 }
 
 const historyColumns = computed<GridColumn[]>(() => [
-  { field: 'version', title: t('approval.col.version'), mono: true, width: 105 },
+  {field: 'version', title: t('approval.col.version'), mono: true, width: 105},
   {
     field: 'change',
     title: t('approval.col.change'),
@@ -257,10 +258,10 @@ const historyColumns = computed<GridColumn[]>(() => [
     width: 130,
     badge: (value): GridBadge =>
       value === ''
-        ? { label: t('approval.awaitingDecision'), tone: 'warning' }
-        : { label: String(value), tone: value === 'Rejected' ? 'error' : 'neutral' },
+        ? {label: t('approval.awaitingDecision'), tone: 'warning'}
+        : {label: String(value), tone: value === 'Rejected' ? 'error' : 'neutral'},
   },
-  { field: 'by', title: t('approval.col.by'), width: 150 },
+  {field: 'by', title: t('approval.col.by'), width: 150},
   {
     field: 'when',
     title: t('approval.col.when'),
@@ -275,10 +276,10 @@ const historyColumns = computed<GridColumn[]>(() => [
     input: (row) =>
       (row as HistoryRow).pending
         ? {
-            placeholder: t('approval.notePlaceholder'),
-            label: t('approval.col.checkerNote'),
-            value: checkerNote.value,
-          }
+          placeholder: t('approval.notePlaceholder'),
+          label: t('approval.col.checkerNote'),
+          value: checkerNote.value,
+        }
         : null,
   },
   {
@@ -288,11 +289,11 @@ const historyColumns = computed<GridColumn[]>(() => [
     input: (row) =>
       (row as HistoryRow).currentRejected
         ? {
-            placeholder: t('approval.notePlaceholder'),
-            label: t('approval.col.returnNote'),
-            value: returnNote.value,
-            prefix: (row as HistoryRow).returnNote || undefined,
-          }
+          placeholder: t('approval.notePlaceholder'),
+          label: t('approval.col.returnNote'),
+          value: returnNote.value,
+          prefix: (row as HistoryRow).returnNote || undefined,
+        }
         : null,
   },
   {
@@ -307,15 +308,15 @@ const historyColumns = computed<GridColumn[]>(() => [
 
       if (history.pending) {
         return [
-          { id: 'approve', label: t('approval.approve') },
-          { id: 'reject', label: t('approval.reject') },
+          {id: 'approve', label: t('approval.approve')},
+          {id: 'reject', label: t('approval.reject')},
         ]
       }
 
       if (history.currentRejected) {
         return [
-          { id: 'resubmit', label: t('approval.resubmit') },
-          ...(hasBaseline.value ? [{ id: 'retract', label: t('approval.retract') }] : []),
+          {id: 'resubmit', label: t('approval.resubmit')},
+          ...(hasBaseline.value ? [{id: 'retract', label: t('approval.retract')}] : []),
         ]
       }
 
@@ -348,9 +349,9 @@ const act = useMutation({
     returnNote.value = ''
     toasts.success(doneLabels[type])
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: base.value }),
-      queryClient.invalidateQueries({ queryKey: statusKey.value }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.integrityPendingAll() }),
+      queryClient.invalidateQueries({queryKey: base.value}),
+      queryClient.invalidateQueries({queryKey: statusKey.value}),
+      queryClient.invalidateQueries({queryKey: queryKeys.integrityPendingAll()}),
     ])
     emit('changed')
   },
@@ -362,7 +363,7 @@ const act = useMutation({
     }
 
     if (error instanceof ApiError && error.kind === 'validation') {
-      reasons.value = refusalReasons(error.body, t('approval.refused', { action: variables.type }))
+      reasons.value = refusalReasons(error.body, t('approval.refused', {action: variables.type}))
 
       return
     }
@@ -375,23 +376,23 @@ function onHistoryAction(event: GridActionEvent): void {
   if (source.value.custom?.(event.id, event.row as HistoryRow)) return
   if (act.isPending.value) return
 
-  if (event.id === 'approve') act.mutate({ type: 'Approve' })
-  else if (event.id === 'reject') act.mutate({ type: 'Reject' })
-  else if (event.id === 'resubmit') act.mutate({ type: 'Resubmit' })
-  else if (event.id === 'retract') act.mutate({ type: 'Retract' })
+  if (event.id === 'approve') act.mutate({type: 'Approve'})
+  else if (event.id === 'reject') act.mutate({type: 'Reject'})
+  else if (event.id === 'resubmit') act.mutate({type: 'Resubmit'})
+  else if (event.id === 'retract') act.mutate({type: 'Retract'})
 }
 
 function decideOn(action: 'approve' | 'reject' | 'values', note: string): void {
   if (action === 'values' || act.isPending.value) return
 
   checkerNote.value = note
-  act.mutate({ type: action === 'approve' ? 'Approve' : 'Reject' })
+  act.mutate({type: action === 'approve' ? 'Approve' : 'Reject'})
 }
 
 function returnOn(type: 'Resubmit' | 'Retract'): void {
   if (act.isPending.value) return
 
-  act.mutate({ type })
+  act.mutate({type})
 }
 
 function onHistoryInput(event: GridInputEvent): void {
@@ -426,7 +427,7 @@ function onHistoryInput(event: GridInputEvent): void {
       </div>
     </dl>
 
-    <ProblemAlert v-if="reasons.length > 0" :reasons="reasons" data-testid="approval-reasons" />
+    <ProblemAlert v-if="reasons.length > 0" :reasons="reasons" data-testid="approval-reasons"/>
 
     <section class="flex flex-col gap-2">
       <h4 class="text-sm heading-title">{{ t('approval.history') }}</h4>

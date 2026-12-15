@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { ChevronDown, Search } from 'lucide-vue-next'
-import { isChosen, sourceGroups, type SourceField } from './extractionSourceApi'
+import {computed, nextTick, ref, useId, useTemplateRef, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {ChevronDown, Search} from 'lucide-vue-next'
+import {isChosen, sourceGroups, type SourceField} from './extractionSourceApi'
 
 const props = defineProps<{
   name: string
@@ -29,7 +29,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ choose: [field: SourceField] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const popId = `source-${useId()}`
 const anchor = `anchor-name: --${popId}`
@@ -152,7 +152,7 @@ function step(event: KeyboardEvent, by: number): void {
       :data-testid="`field-${name}`"
     >
       <span class="truncate" dir="auto">{{ label }}</span>
-      <ChevronDown aria-hidden="true" class="size-4 shrink-0 text-secondary" />
+      <ChevronDown aria-hidden="true" class="size-4 shrink-0 text-secondary"/>
     </button>
     <div
       :id="popId"
@@ -165,7 +165,7 @@ function step(event: KeyboardEvent, by: number): void {
     >
       <div class="flex flex-col gap-2">
         <label class="input input-sm w-full">
-          <Search aria-hidden="true" class="size-4 text-secondary" />
+          <Search aria-hidden="true" class="size-4 text-secondary"/>
           <input
             ref="box"
             v-model="search"
@@ -178,7 +178,7 @@ function step(event: KeyboardEvent, by: number): void {
             @keydown.enter="first"
           />
           <span class="text-xs tabular-nums text-secondary" aria-live="polite">
-            {{ t('extractionSource.of', { count: total, total: fields.length }) }}
+            {{ t('extractionSource.of', {count: total, total: fields.length}) }}
           </span>
         </label>
 

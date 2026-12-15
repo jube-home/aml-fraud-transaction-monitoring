@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("What each node of the platform reports about the platform hold: one row per instance (the host name of the node). A node writes its row when its report changes and refreshes its date every thirty seconds as a heartbeat. A landlord waits for Quiesced on every live node before migrating a store; a node that is marked Stopped, or whose date is older than two minutes, is ignored. Rows of an instance that has stopped remain, with the date it last reported. Nothing in this table is ever removed physically.")]
+    [TableComment(
+        "What each node of the platform reports about the platform hold: one row per instance (the host name of the node). A node writes its row when its report changes and refreshes its date every thirty seconds as a heartbeat. A landlord waits for Quiesced on every live node before migrating a store; a node that is marked Stopped, or whose date is older than two minutes, is ignored. Rows of an instance that has stopped remain, with the date it last reported. Nothing in this table is ever removed physically.")]
     [PrimaryKeyConstraint("PK_PlatformHoldNode")]
     [TableIndex("UX_PlatformHoldNode_Instance", ["Instance"], Unique = true)]
     public class PlatformHoldNode
@@ -44,7 +45,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("timestamp without time zone")]
         [NotNull]
-        [ColumnComment("UTC. When the node last wrote this row. A node writes when its report changes and otherwise refreshes the date every thirty seconds, which is the heartbeat that tells a running node from one that crashed.")]
+        [ColumnComment(
+            "UTC. When the node last wrote this row. A node writes when its report changes and otherwise refreshes the date every thirty seconds, which is the heartbeat that tells a running node from one that crashed.")]
         [Key(2)]
         public DateTime ReportedDate { get; set; }
 
@@ -72,7 +74,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("The number of runs of background jobs in flight on the node, not counting the platform hold monitor and the environment settings refresh, which are exempt from the hold.")]
+        [ColumnComment(
+            "The number of runs of background jobs in flight on the node, not counting the platform hold monitor and the environment settings refresh, which are exempt from the hold.")]
         [Key(6)]
         public int JobsRunning { get; set; }
 
@@ -86,7 +89,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("boolean")]
         [NotNull]
-        [ColumnComment("True when the node is held and no transaction, background job run or interactive request is in flight on it, so it is safe to migrate a store underneath it.")]
+        [ColumnComment(
+            "True when the node is held and no transaction, background job run or interactive request is in flight on it, so it is safe to migrate a store underneath it.")]
         [Key(8)]
         public bool Quiesced { get; set; }
 
@@ -94,7 +98,8 @@ namespace Jube.Data.Poco
         [ColumnType("boolean")]
         [NotNull]
         [ColumnDefault("false")]
-        [ColumnComment("True when the node was stopped in an orderly way and marked its own row on the way out, so it is ignored when deciding whether it is safe to migrate a store. Cleared again when the node starts. A node that crashed cannot mark its row: it is ignored instead once ReportedDate is older than the same two minutes the model synchronisation page allows a node.")]
+        [ColumnComment(
+            "True when the node was stopped in an orderly way and marked its own row on the way out, so it is ignored when deciding whether it is safe to migrate a store. Cleared again when the node starts. A node that crashed cannot mark its row: it is ignored instead once ReportedDate is older than the same two minutes the model synchronisation page allows a node.")]
         [Key(9)]
         public bool Stopped { get; set; }
     }

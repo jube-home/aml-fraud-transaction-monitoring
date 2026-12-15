@@ -1676,33 +1676,33 @@
         <value>سرور کا مقرر کردہ ورژن نمبر، جو ہر اپ ڈیٹ پر بڑھتا ہے۔ صرف پڑھنے کے لیے۔</value>
         <comment>da32c3e6</comment>
     </data>
-  <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <data name="CaseWorkflow.riskKappa" xml:space="preserve">
     <value>شواہد پر اعتماد</value>
   </data>
-  <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
     <value>ماحول کی طے شدہ قدر</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <data name="CaseWorkflow.riskRho" xml:space="preserve">
     <value>اوورلیپ رعایت</value>
   </data>
-  <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
     <value>ماحول کی طے شدہ قدر</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
     <value>پیشگی کیسز</value>
   </data>
-  <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
     <value>ماحول کی طے شدہ قدر</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
     <value>پیشگی تصدیقی شرح</value>
   </data>
-  <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
     <value>ماحول کی طے شدہ قدر</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
     <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
         <value>فعال ہونے پر اس ہک کی سنبھالی ادائیگی کے اجرا یا انکار کے بعد پیغام بھیجا جاتا ہے۔ ادا کنندہ کو بتانے سے پہلے سوچیں: منی لانڈرنگ کے شبے میں روکی گئی ادائیگی کے بارے میں بتانا غیر قانونی ہو سکتا ہے، اس لیے اسے بند رکھیں یا غیر جانبدار الفاظ استعمال کریں۔</value>

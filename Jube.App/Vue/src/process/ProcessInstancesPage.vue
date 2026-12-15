@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, reactive, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
-import { useInfiniteQuery, useQuery } from '@tanstack/vue-query'
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, GitBranch, X } from 'lucide-vue-next'
-import { hasPermission, meQueryOptions } from '../auth/me'
+import {computed, reactive, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useRoute, useRouter} from 'vue-router'
+import {useInfiniteQuery, useQuery} from '@tanstack/vue-query'
+import {ArrowDownWideNarrow, ArrowUpNarrowWide, GitBranch, X} from 'lucide-vue-next'
+import {hasPermission, meQueryOptions} from '../auth/me'
 import ApiAlert from '../components/ApiAlert.vue'
 import LoadMoreButton from '../components/LoadMoreButton.vue'
 import DataGrid from '../components/DataGrid.vue'
@@ -26,13 +26,13 @@ import GridExportButtons from '../components/GridExportButtons.vue'
 import LoadingBlock from '../components/LoadingBlock.vue'
 import PanelCard from '../components/PanelCard.vue'
 import SearchCard from '../components/SearchCard.vue'
-import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { exportCap, saveText, toCsv } from '../cases/exportRows'
-import { buildWorkbook, saveBuffer, type SheetColumn } from '../export/xlsx'
-import { directionFor } from '../i18n'
-import { gridLink, gridText } from './gridLink'
-import { formatWhen } from './instanceApi'
+import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {exportCap, saveText, toCsv} from '../cases/exportRows'
+import {buildWorkbook, saveBuffer, type SheetColumn} from '../export/xlsx'
+import {directionFor} from '../i18n'
+import {gridLink, gridText} from './gridLink'
+import {formatWhen} from './instanceApi'
 import {
   instanceAge,
   instanceColumns,
@@ -56,7 +56,7 @@ import {
   type SearchState,
 } from './searchApi'
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const route = useRoute()
 const router = useRouter()
 const pagerLabels = usePagerLabels()
@@ -65,7 +65,7 @@ const me = useQuery(meQueryOptions)
 const allowed = computed(() => hasPermission(me.data.value, searchPermission))
 
 function spinePath(): Record<string, string> {
-  return typeof route.query.path === 'string' ? { path: route.query.path } : {}
+  return typeof route.query.path === 'string' ? {path: route.query.path} : {}
 }
 
 const filters = computed(() => filtersFromQuery(route.query))
@@ -95,14 +95,14 @@ watch(
     draft.waitMode = waitingMode(value.waitingOn)
     draft.waitName = waitingName(value.waitingOn)
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 const result = useInfiniteQuery({
   queryKey: computed(
     () => [...searchKey, 'list', queryFromFilters(filters.value), filters.value.state] as const,
   ),
-  queryFn: ({ pageParam }) => searchApi.search(requestOf(filters.value, pageParam || undefined)),
+  queryFn: ({pageParam}) => searchApi.search(requestOf(filters.value, pageParam || undefined)),
   initialPageParam: '',
   getNextPageParam: (last) => last.nextCursor ?? undefined,
   enabled: allowed,
@@ -121,7 +121,7 @@ const counts = computed(() => {
   const running = byState.get('RUNNING') ?? 0
   const completed = (byState.get('COMPLETED') ?? 0) + (byState.get('CANCELLED') ?? 0)
 
-  return { running, completed, all: running + completed }
+  return {running, completed, all: running + completed}
 })
 
 function options(facets: { name: string }[] | undefined, selected: string): string[] {
@@ -145,7 +145,7 @@ const waitNeedsName = computed(() => draft.waitMode === 'role' || draft.waitMode
 
 function apply(patch: Partial<SearchFilters>): void {
   void router.replace({
-    query: { ...spinePath(), ...queryFromFilters({ ...filters.value, ...patch }) },
+    query: {...spinePath(), ...queryFromFilters({...filters.value, ...patch})},
   })
 }
 
@@ -164,7 +164,7 @@ function submit(): void {
   }
 
   const unchanged =
-    JSON.stringify(queryFromFilters({ ...filters.value, ...patch })) ===
+    JSON.stringify(queryFromFilters({...filters.value, ...patch})) ===
     JSON.stringify(queryFromFilters(filters.value))
 
   if (unchanged) void result.refetch()
@@ -174,7 +174,7 @@ function submit(): void {
 function pickWaiting(event: Event): void {
   draft.waitMode = (event.target as HTMLSelectElement).value
 
-  if (!waitNeedsName.value) apply({ waitingOn: draft.waitMode })
+  if (!waitNeedsName.value) apply({waitingOn: draft.waitMode})
 }
 
 function pick(
@@ -188,15 +188,15 @@ function pick(
 
 function toggle(field: 'overdue' | 'hasIncident') {
   return (event: Event) =>
-    apply({ [field]: (event.target as HTMLInputElement).checked } as Partial<SearchFilters>)
+    apply({[field]: (event.target as HTMLInputElement).checked} as Partial<SearchFilters>)
 }
 
 function pickSort(event: Event): void {
-  apply({ sort: (event.target as HTMLSelectElement).value as SearchSort })
+  apply({sort: (event.target as HTMLSelectElement).value as SearchSort})
 }
 
 function clear(): void {
-  void router.replace({ query: spinePath() })
+  void router.replace({query: spinePath()})
 }
 
 const states: SearchState[] = ['running', 'completed', 'all']
@@ -204,13 +204,13 @@ const states: SearchState[] = ['running', 'completed', 'all']
 const pristine = computed(() => Object.keys(queryFromFilters(filters.value)).length === 0)
 
 function openInstance(instanceId: number): void {
-  void router.push({ name: 'adminProcessInstance', params: { id: instanceId } })
+  void router.push({name: 'adminProcessInstance', params: {id: instanceId}})
 }
 
 function processCell(row: InstanceGridRow): Element {
   return gridLink({
     text: row.process,
-    href: router.resolve({ name: 'adminProcessInstance', params: { id: row.instanceId } }).href,
+    href: router.resolve({name: 'adminProcessInstance', params: {id: row.instanceId}}).href,
     className: 'link link-hover',
     testId: `instance-open-${row.instanceId}`,
     open: () => openInstance(row.instanceId),
@@ -220,7 +220,7 @@ function processCell(row: InstanceGridRow): Element {
 function caseCell(row: InstanceGridRow): Element {
   if (row.caseId === null) return gridText(row.businessKey)
 
-  const to = { name: 'caseDetail', params: { caseId: row.caseId } }
+  const to = {name: 'caseDetail', params: {caseId: row.caseId}}
 
   return gridLink({
     text: row.about,
@@ -231,11 +231,11 @@ function caseCell(row: InstanceGridRow): Element {
   })
 }
 
-const gridContext = computed(() => ({ t, locale: locale.value }))
+const gridContext = computed(() => ({t, locale: locale.value}))
 const gridRows = computed(() => rows.value.map((row) => instanceRow(row, gridContext.value)))
 
 const gridColumns = computed<GridColumn[]>(() =>
-  instanceColumns(gridContext.value, { process: processCell, about: caseCell }),
+  instanceColumns(gridContext.value, {process: processCell, about: caseCell}),
 )
 
 function onAction(event: GridActionEvent): void {
@@ -243,19 +243,19 @@ function onAction(event: GridActionEvent): void {
 }
 
 const columns = computed<SheetColumn[]>(() => [
-  { title: t('processSearch.col.process'), field: 'process', type: 'text' },
-  { title: t('processSearch.col.case'), field: 'case', type: 'text' },
-  { title: t('processSearch.col.state'), field: 'state', type: 'text' },
-  { title: t('processSearch.col.step'), field: 'step', type: 'text' },
-  { title: t('processSearch.col.waiting'), field: 'waiting', type: 'text' },
-  { title: t('processSearch.col.started'), field: 'started', type: 'date' },
-  { title: t('processSearch.col.ended'), field: 'ended', type: 'date' },
-  { title: t('processSearch.col.age'), field: 'age', type: 'text' },
-  { title: t('processSearch.col.due'), field: 'due', type: 'date' },
-  { title: t('processSearch.col.overdue'), field: 'overdue', type: 'text' },
-  { title: t('processSearch.col.incident'), field: 'incident', type: 'text' },
-  { title: t('processSearch.col.startedBy'), field: 'startedBy', type: 'text' },
-  { title: t('processSearch.col.outcome'), field: 'outcome', type: 'text' },
+  {title: t('processSearch.col.process'), field: 'process', type: 'text'},
+  {title: t('processSearch.col.case'), field: 'case', type: 'text'},
+  {title: t('processSearch.col.state'), field: 'state', type: 'text'},
+  {title: t('processSearch.col.step'), field: 'step', type: 'text'},
+  {title: t('processSearch.col.waiting'), field: 'waiting', type: 'text'},
+  {title: t('processSearch.col.started'), field: 'started', type: 'date'},
+  {title: t('processSearch.col.ended'), field: 'ended', type: 'date'},
+  {title: t('processSearch.col.age'), field: 'age', type: 'text'},
+  {title: t('processSearch.col.due'), field: 'due', type: 'date'},
+  {title: t('processSearch.col.overdue'), field: 'overdue', type: 'text'},
+  {title: t('processSearch.col.incident'), field: 'incident', type: 'text'},
+  {title: t('processSearch.col.startedBy'), field: 'startedBy', type: 'text'},
+  {title: t('processSearch.col.outcome'), field: 'outcome', type: 'text'},
 ])
 
 function flat(row: SearchRow): Record<string, unknown> {
@@ -309,7 +309,7 @@ async function exportExcel(): Promise<void> {
       {{ t('processSearch.denied') }}
     </ApiAlert>
 
-    <LoadingBlock v-else-if="me.isPending.value" key="checking" :blocks="['h-10', 'h-48']" />
+    <LoadingBlock v-else-if="me.isPending.value" key="checking" :blocks="['h-10', 'h-48']"/>
 
     <template v-else-if="allowed">
       <SearchCard
@@ -465,8 +465,8 @@ async function exportExcel(): Promise<void> {
           data-testid="search-direction"
           @click="apply({ desc: !filters.desc })"
         >
-          <ArrowDownWideNarrow v-if="filters.desc" key="desc" class="size-4" aria-hidden="true" />
-          <ArrowUpNarrowWide v-else key="asc" class="size-4" aria-hidden="true" />
+          <ArrowDownWideNarrow v-if="filters.desc" key="desc" class="size-4" aria-hidden="true"/>
+          <ArrowUpNarrowWide v-else key="asc" class="size-4" aria-hidden="true"/>
           {{ filters.desc ? t('processSearch.descending') : t('processSearch.ascending') }}
         </button>
 
@@ -499,7 +499,7 @@ async function exportExcel(): Promise<void> {
             data-testid="search-clear"
             @click="clear"
           >
-            <X class="size-4" aria-hidden="true" />
+            <X class="size-4" aria-hidden="true"/>
             {{ t('processSearch.clear') }}
           </button>
         </template>
@@ -512,7 +512,7 @@ async function exportExcel(): Promise<void> {
         :level="2"
       >
         <template #icon>
-          <GitBranch class="size-4" />
+          <GitBranch class="size-4"/>
         </template>
         <template #actions>
           <span class="badge badge-primary badge-sm font-mono tabular-nums">{{ total }}</span>
@@ -536,7 +536,7 @@ async function exportExcel(): Promise<void> {
               <span
                 class="badge badge-ghost badge-xs font-mono tabular-nums"
                 :data-testid="`search-count-${state}`"
-                >{{ counts[state] }}</span
+              >{{ counts[state] }}</span
               >
             </button>
           </div>
@@ -553,7 +553,7 @@ async function exportExcel(): Promise<void> {
           {{ t('processSearch.failed') }}
         </ApiAlert>
 
-        <LoadingBlock v-else-if="result.isPending.value" key="loading" :blocks="['h-48']" />
+        <LoadingBlock v-else-if="result.isPending.value" key="loading" :blocks="['h-48']"/>
 
         <EmptyState v-else-if="rows.length === 0" key="empty" data-testid="search-empty">
           {{ t('processSearch.none') }}
@@ -561,9 +561,9 @@ async function exportExcel(): Promise<void> {
 
         <template v-if="rows.length > 0">
           <p class="text-xs text-secondary" data-testid="search-shown">
-            {{ t('processSearch.shown', { shown: rows.length, total }) }}
+            {{ t('processSearch.shown', {shown: rows.length, total}) }}
             <span v-if="asOf !== null" data-testid="search-as-of">
-              {{ t('processSearch.asOf', { when: formatWhen(asOf, locale) }) }}
+              {{ t('processSearch.asOf', {when: formatWhen(asOf, locale)}) }}
             </span>
           </p>
 

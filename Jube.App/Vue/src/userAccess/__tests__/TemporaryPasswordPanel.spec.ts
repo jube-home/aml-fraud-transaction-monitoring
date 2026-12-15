@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
-import { handleKeydown } from '../../hotkeys/dispatcher'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import {handleKeydown} from '../../hotkeys/dispatcher'
 import TemporaryPasswordPanel from '../TemporaryPasswordPanel.vue'
 
 let harness: Harness | undefined
@@ -32,7 +32,7 @@ const props = {
   returnTo: '[data-testid="launcher"]',
 }
 
-const escape = () => handleKeydown(new KeyboardEvent('keydown', { key: 'Escape' }))
+const escape = () => handleKeydown(new KeyboardEvent('keydown', {key: 'Escape'}))
 
 describe('TemporaryPasswordPanel', () => {
   it('asks inline first, with focus on cancel, and escape closes it before anything is issued', async () => {
@@ -51,7 +51,7 @@ describe('TemporaryPasswordPanel', () => {
 
   it('reveals the password once and holds it until done is pressed', async () => {
     api = stubApi([
-      ['POST', /SetPassword$/, () => ({ status: 200, body: { password: 'Fresh-Pass-1' } })],
+      ['POST', /SetPassword$/, () => ({status: 200, body: {password: 'Fresh-Pass-1'}})],
     ])
     harness = await mountWith(TemporaryPasswordPanel, props, ['close', 'issued'])
 

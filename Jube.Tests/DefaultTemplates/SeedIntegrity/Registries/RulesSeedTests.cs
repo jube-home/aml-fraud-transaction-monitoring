@@ -16,13 +16,13 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Registries;
 
 [Trait("Category", "Unit")]
 public sealed class RulesSeedTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
-
 
     [Fact]
     public void HitRateIsActivationOverEvaluationFromCounterHistoryWithANullGuard()
@@ -44,21 +44,24 @@ public sealed class RulesSeedTests
     public void TheSurvivingTileListsOfTheFourRulesRegistriesArePinned()
     {
         library.Registry("Rules: Activation Rule Performance").Datasources.Select(d => d.Name).Should().Equal(
-            "Activations and hit rate by day", "Hit rate by rule", "Hit rate by rule and week", "Alerts by rule and day",
+            "Activations and hit rate by day", "Hit rate by rule", "Hit rate by rule and week",
+            "Alerts by rule and day",
             "Prevailing rule against all firings", "Response elevation by rule", "Alerts by weekday and hour",
             "Entities with the most alerts", "Rules that did not fire", "Rule league table");
 
         library.Registry("Rules: Outcomes and Precision").Datasources.Select(d => d.Name).Should().Equal(
-            "Precision by rule", "Close reasons by rule", "Cases opened and closed by rule", "Median days to close by rule",
-            "Analyst hours spent on false positives by rule", "Confirmed value by rule", "Precision by month for one rule",
+            "Precision by rule", "Close reasons by rule", "Cases opened and closed by rule",
+            "Median days to close by rule",
+            "Analyst hours spent on false positives by rule", "Confirmed value by rule",
+            "Precision by month for one rule",
             "Cumulative gains by response elevation", "Outcomes by rule");
 
         library.Registry("Rules: Shadow and Tuning Evidence").Datasources.Select(d => d.Name).Should().Equal(
             "Shadow matches by day", "Shadow rules against live rules", "Shadow matches on entities later confirmed",
-            "Backtest register", "Backtest precision and recall for one rule", "Above the line: alert outcomes by rule");
+            "Backtest register", "Backtest precision and recall for one rule",
+            "Above the line: alert outcomes by rule");
 
         library.Registry("Rules: Gateway and Sampling").Datasources.Select(d => d.Name).Should().Equal(
             "Gateway rule inventory", "Gateway evaluations and matches by day", "Sample executions");
     }
-
 }

@@ -25,7 +25,9 @@ namespace Jube.Service.Query.Graph
     {
         public static GraphPatternDto ToPattern(GraphPattern pattern, GraphNodeDto? anchor, IStringLocalizer strings)
         {
-            var kind = Enum.IsDefined((GraphPatternKind)pattern.KindId) ? ((GraphPatternKind)pattern.KindId).ToString() : null;
+            var kind = Enum.IsDefined((GraphPatternKind)pattern.KindId)
+                ? ((GraphPatternKind)pattern.KindId).ToString()
+                : null;
             var dto = new GraphPatternDto
             {
                 Id = pattern.Id,
@@ -47,7 +49,8 @@ namespace Jube.Service.Query.Graph
                 DecidedUser = pattern.DecidedUser,
                 DecidedDate = pattern.DecidedDate.HasValue ? Offset(pattern.DecidedDate.Value) : null
             };
-            dto.Sentence = string.Format(CultureInfo.InvariantCulture, strings[GraphResources.SentencePattern], kind ?? "Pattern",
+            dto.Sentence = string.Format(CultureInfo.InvariantCulture, strings[GraphResources.SentencePattern],
+                kind ?? "Pattern",
                 anchor?.Key, anchor?.Value, pattern.MemberCount, pattern.Score, dto.WindowFrom, dto.WindowTo);
 
             return dto;

@@ -27,26 +27,26 @@ namespace Jube.Data.Repository
     public class GraphNodeTagRepository(DbContext dbContext, int tenantRegistryId)
     {
         private const string RetireSql = """
-            UPDATE "GraphNodeTag"
-            SET "Deleted" = 1, "DeletedDate" = @now, "DeletedUser" = @user
-            WHERE "TenantRegistryId" = @tenant AND "Tag" = @tag AND "Deleted" = 0 AND "ComputedDate" < @now
-            """;
+                                         UPDATE "GraphNodeTag"
+                                         SET "Deleted" = 1, "DeletedDate" = @now, "DeletedUser" = @user
+                                         WHERE "TenantRegistryId" = @tenant AND "Tag" = @tag AND "Deleted" = 0 AND "ComputedDate" < @now
+                                         """;
 
         private const string InsertSql = """
-            INSERT INTO "GraphNodeTag" ("TenantRegistryId", "GraphNodeId", "Tag", "Distance", "Within1", "Within2", "Within3", "ComputedDate")
-            SELECT @tenant, u."Node", @tag, u."Distance", u."Within1", u."Within2", u."Within3", @now
-            FROM unnest(@nodes::bigint[], @distances::smallint[], @within1::integer[], @within2::integer[], @within3::integer[])
-                 AS u("Node", "Distance", "Within1", "Within2", "Within3")
-            ON CONFLICT ("GraphNodeId", "Tag") DO UPDATE SET
-                "Distance" = EXCLUDED."Distance",
-                "Within1" = EXCLUDED."Within1",
-                "Within2" = EXCLUDED."Within2",
-                "Within3" = EXCLUDED."Within3",
-                "ComputedDate" = EXCLUDED."ComputedDate",
-                "Deleted" = 0,
-                "DeletedDate" = NULL,
-                "DeletedUser" = NULL
-            """;
+                                         INSERT INTO "GraphNodeTag" ("TenantRegistryId", "GraphNodeId", "Tag", "Distance", "Within1", "Within2", "Within3", "ComputedDate")
+                                         SELECT @tenant, u."Node", @tag, u."Distance", u."Within1", u."Within2", u."Within3", @now
+                                         FROM unnest(@nodes::bigint[], @distances::smallint[], @within1::integer[], @within2::integer[], @within3::integer[])
+                                              AS u("Node", "Distance", "Within1", "Within2", "Within3")
+                                         ON CONFLICT ("GraphNodeId", "Tag") DO UPDATE SET
+                                             "Distance" = EXCLUDED."Distance",
+                                             "Within1" = EXCLUDED."Within1",
+                                             "Within2" = EXCLUDED."Within2",
+                                             "Within3" = EXCLUDED."Within3",
+                                             "ComputedDate" = EXCLUDED."ComputedDate",
+                                             "Deleted" = 0,
+                                             "DeletedDate" = NULL,
+                                             "DeletedUser" = NULL
+                                         """;
 
         public async Task ReplaceTagAsync(string tag, IReadOnlyList<GraphNodeTag> rows,
             CancellationToken token = default)
@@ -68,7 +68,8 @@ namespace Jube.Data.Repository
                     new DataParameter("within3", slice.Select(r => r.Within3).ToArray())).ConfigureAwait(false);
             }
 
-            await dbContext.ExecuteAsync(RetireSql, token, tenant, name, new DataParameter("now", now, DataType.DateTime2),
+            await dbContext.ExecuteAsync(RetireSql, token, tenant, name,
+                new DataParameter("now", now, DataType.DateTime2),
                 new DataParameter("user", "GraphDistanceJob", DataType.Text)).ConfigureAwait(false);
         }
 
@@ -87,7 +88,7 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return dbContext.GraphNodeTag.Where(t => t.TenantRegistryId == tenantRegistryId && t.Deleted == 0
-                                                  && nodeIds.Contains(t.GraphNodeId))
+                    && nodeIds.Contains(t.GraphNodeId))
                 .OrderBy(t => t.Distance).ThenBy(t => t.Tag).ToListAsync(token);
         }
     }

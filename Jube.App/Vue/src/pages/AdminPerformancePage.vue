@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { ShieldAlert } from 'lucide-vue-next'
-import { meQueryOptions } from '../auth/me'
-import { useStoryPath } from '../composables/useStoryPath'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {ShieldAlert} from 'lucide-vue-next'
+import {meQueryOptions} from '../auth/me'
+import {useStoryPath} from '../composables/useStoryPath'
 import HubDeck from '../components/HubDeck.vue'
 import PayloadGrid from '../components/PayloadGrid.vue'
 import PerformanceCard from '../components/PerformanceCard.vue'
@@ -31,13 +31,13 @@ import {
   decodeAddress,
   type PerformanceAddress,
 } from '../performance/address'
-import { areaById, familyById, performanceFamilies } from '../performance/families'
-import type { Beat } from '../story/model'
-import { useJoobyPageContext } from '../composables/useJoobyPageContext'
+import {areaById, familyById, performanceFamilies} from '../performance/families'
+import type {Beat} from '../story/model'
+import {useJoobyPageContext} from '../composables/useJoobyPageContext'
 
-const { t } = useI18n()
+const {t} = useI18n()
 const me = useQuery(meQueryOptions)
-const { start, generation, remember } = useStoryPath()
+const {start, generation, remember} = useStoryPath()
 
 const address = ref<PerformanceAddress>(decodeAddress(start.value))
 let written = address.value
@@ -56,7 +56,7 @@ const beats = computed<Beat[]>(() =>
           {
             text: t(
               'perfHub.families',
-              { count: performanceFamilies.length },
+              {count: performanceFamilies.length},
               performanceFamilies.length,
             ),
           },
@@ -71,7 +71,7 @@ const beats = computed<Beat[]>(() =>
         id: `family:${address.value.family}`,
         title: t('perfHub.familyBeat'),
         name: family.value ? t(family.value.titleKey) : '',
-        facts: [{ text: t('perfHub.counters', { count }, count) }],
+        facts: [{text: t('perfHub.counters', {count}, count)}],
       }
     }
 
@@ -93,11 +93,11 @@ function go(next: PerformanceAddress): void {
 }
 
 function openFamily(id: string): void {
-  go({ family: id, area: '' })
+  go({family: id, area: ''})
 }
 
 function openArea(name: string): void {
-  go({ family: address.value.family, area: name })
+  go({family: address.value.family, area: name})
 }
 
 function onReopen(index: number): void {
@@ -113,7 +113,7 @@ watch(generation, () => {
   address.value = now
 })
 
-useJoobyPageContext(() => ({ pageName: 'Performance', state: 'readonly', record: undefined }))
+useJoobyPageContext(() => ({pageName: 'Performance', state: 'readonly', record: undefined}))
 </script>
 
 <template>
@@ -139,7 +139,7 @@ useJoobyPageContext(() => ({ pageName: 'Performance', state: 'readonly', record:
       class="alert alert-error"
       data-testid="perf-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
+      <ShieldAlert class="size-5" aria-hidden="true"/>
       <span>{{ t('perfHub.denied') }}</span>
     </div>
 
@@ -181,7 +181,7 @@ useJoobyPageContext(() => ({ pageName: 'Performance', state: 'readonly', record:
           </div>
         </HubDeck>
 
-        <PayloadGrid v-else-if="area" :key="address.area" :area="address.area" />
+        <PayloadGrid v-else-if="area" :key="address.area" :area="address.area"/>
       </template>
     </StorySpine>
   </section>

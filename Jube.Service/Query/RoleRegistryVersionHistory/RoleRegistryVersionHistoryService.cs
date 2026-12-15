@@ -33,6 +33,7 @@ namespace Jube.Service.Query.RoleRegistryVersionHistory
         RoleRegistryVersion>
     {
         private static readonly int[] permissions = [34];
+
         private static readonly IReadOnlySet<string> exposedFields =
             VersionHistoryProjection.ExposedFields(typeof(RoleRegistryDto), typeof(RoleRegistryVersion));
 

@@ -19,7 +19,10 @@ namespace Jube.CaseRisk.Analytics.Models
     public sealed record HandoffBucket([property: Key(0)] string Label, [property: Key(1)] int Cases);
 
     [MessagePackObject]
-    public sealed record HandoffCase([property: Key(0)] int CaseId, [property: Key(1)] int Handoffs, [property: Key(2)] int Reopens);
+    public sealed record HandoffCase(
+        [property: Key(0)] int CaseId,
+        [property: Key(1)] int Handoffs,
+        [property: Key(2)] int Reopens);
 
     [MessagePackObject]
     public sealed record HandoffReport(

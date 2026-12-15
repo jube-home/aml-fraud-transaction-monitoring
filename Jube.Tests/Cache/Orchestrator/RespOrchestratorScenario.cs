@@ -93,39 +93,45 @@ namespace Jube.Test.Cache.Orchestrator
                 Connected = node.Reachable
             }).ToList();
 
-            return Observation(RespOrchestratorTopologyKind.GarnetCluster, [.. nodes.Select(node => node.Reachable
-                ? node with
-                {
-                    KnownNodes = [.. table.Select(known => known with { IsSelf = known.NodeKey == node.NodeKey })]
-                }
-                : node)]);
+            return Observation(RespOrchestratorTopologyKind.GarnetCluster, [
+                .. nodes.Select(node => node.Reachable
+                    ? node with
+                    {
+                        KnownNodes = [.. table.Select(known => known with { IsSelf = known.NodeKey == node.NodeKey })]
+                    }
+                    : node)
+            ]);
         }
 
         public static RespTopologyObservation Unjoined(params RespNodeObservation[] nodes)
         {
-            return Observation(RespOrchestratorTopologyKind.GarnetCluster, [.. nodes.Select(node => node with
-            {
-                KnownNodes =
-                [
-                    new RespKnownNode
-                    {
-                        NodeKey = node.NodeKey, Endpoint = node.Endpoint, IsSelf = true, IsPrimary = node.IsPrimary,
-                        OwnsData = node.OwnsData
-                    }
-                ]
-            })]);
+            return Observation(RespOrchestratorTopologyKind.GarnetCluster, [
+                .. nodes.Select(node => node with
+                {
+                    KnownNodes =
+                    [
+                        new RespKnownNode
+                        {
+                            NodeKey = node.NodeKey, Endpoint = node.Endpoint, IsSelf = true, IsPrimary = node.IsPrimary,
+                            OwnsData = node.OwnsData
+                        }
+                    ]
+                })
+            ]);
         }
 
         public static RespTopologyObservation Redis(params RespNodeObservation[] nodes)
         {
-            return Observation(RespOrchestratorTopologyKind.RedisReplication, [.. nodes.Select(node => node with
-            {
-                NodeKey = node.Reachable ? node.Endpoint.ToString() : null,
-                PrimaryNodeKey = node.PrimaryNodeKey == null
-                    ? null
-                    : $"node{node.PrimaryNodeKey[2..]}:6379",
-                Generation = null
-            })]);
+            return Observation(RespOrchestratorTopologyKind.RedisReplication, [
+                .. nodes.Select(node => node with
+                {
+                    NodeKey = node.Reachable ? node.Endpoint.ToString() : null,
+                    PrimaryNodeKey = node.PrimaryNodeKey == null
+                        ? null
+                        : $"node{node.PrimaryNodeKey[2..]}:6379",
+                    Generation = null
+                })
+            ]);
         }
 
         public static RespTopologyObservation Observation(RespOrchestratorTopologyKind kind,

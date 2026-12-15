@@ -27,11 +27,11 @@ namespace Jube.Data.Repository
     public class DefaultProvisionRepository(DbContext dbContext, int tenantRegistryId)
     {
         private const string InsertSql = """
-            INSERT INTO "DefaultProvision" ("Guid", "TenantRegistryId", "DefaultAreaId", "ProvisionedDate", "ProvisionedUser",
-                "Generation", "Version", "CreatedDate", "CreatedUser", "Deleted")
-            VALUES (@guid, @tenant, @area, @now, @user, 0, 1, @now, @user, 0)
-            ON CONFLICT ("TenantRegistryId", "DefaultAreaId") WHERE "Deleted" = 0 DO NOTHING
-            """;
+                                         INSERT INTO "DefaultProvision" ("Guid", "TenantRegistryId", "DefaultAreaId", "ProvisionedDate", "ProvisionedUser",
+                                             "Generation", "Version", "CreatedDate", "CreatedUser", "Deleted")
+                                         VALUES (@guid, @tenant, @area, @now, @user, 0, 1, @now, @user, 0)
+                                         ON CONFLICT ("TenantRegistryId", "DefaultAreaId") WHERE "Deleted" = 0 DO NOTHING
+                                         """;
 
         public Task<DefaultProvision> GetByAreaAsync(short defaultAreaId, CancellationToken token = default)
         {

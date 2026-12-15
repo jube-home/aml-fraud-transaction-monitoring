@@ -62,9 +62,10 @@ namespace Jube.App.Middlewares
             response.Headers.ContentEncoding = encoding;
             response.Headers.ETag = variant.ETag;
             typed.LastModified = variant.LastModified;
-            response.Headers.CacheControl = request.Path.StartsWithSegments("/assets", StringComparison.OrdinalIgnoreCase)
-                ? "public, max-age=31536000, immutable"
-                : "no-cache";
+            response.Headers.CacheControl =
+                request.Path.StartsWithSegments("/assets", StringComparison.OrdinalIgnoreCase)
+                    ? "public, max-age=31536000, immutable"
+                    : "no-cache";
 
             if (NotModified(request, variant))
             {
@@ -101,8 +102,8 @@ namespace Jube.App.Middlewares
                 var quality = 1d;
 
                 if (parts.Length == 2 && parts[1].StartsWith("q=", StringComparison.OrdinalIgnoreCase)
-                    && !double.TryParse(parts[1][2..], System.Globalization.NumberStyles.Float,
-                        System.Globalization.CultureInfo.InvariantCulture, out quality))
+                                      && !double.TryParse(parts[1][2..], System.Globalization.NumberStyles.Float,
+                                          System.Globalization.CultureInfo.InvariantCulture, out quality))
                 {
                     continue;
                 }
@@ -152,7 +153,8 @@ namespace Jube.App.Middlewares
                                             || tag.Tag.Value == variant.ETag);
             }
 
-            return headers.IfModifiedSince is { } since && variant.LastModified.AddTicks(-(variant.LastModified.Ticks % TimeSpan.TicksPerSecond)) <= since;
+            return headers.IfModifiedSince is { } since &&
+                   variant.LastModified.AddTicks(-(variant.LastModified.Ticks % TimeSpan.TicksPerSecond)) <= since;
         }
     }
 }

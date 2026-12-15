@@ -298,7 +298,6 @@ namespace Jube.App.Endpoints.Query
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("CaseKeyJournalGet");
-
         }
 
         private static Task<IResult> GetAsync([FromBody] CaseKeyJournalRequestDto request, HttpContext httpContext,
@@ -309,7 +308,6 @@ namespace Jube.App.Endpoints.Query
             return ExecuteAsync("POST", Base, httpContext, log, dynamicEnvironment, stringLocalizerFactory,
                 serviceChangeBus, async service => TypedResults.Ok(await service.GetAsync(request, token)), token);
         }
-
 
         private static Task<IResult> TagJobPreviewAsync(
             [FromBody] CaseKeyJournalTagJobPreviewRequestDto request, HttpContext httpContext, ILog log,
@@ -327,7 +325,8 @@ namespace Jube.App.Endpoints.Query
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return ExecuteTagJobAsync("GET", $"{Base}/TagJobs/ByCaseWorkflowGuid/{caseWorkflowGuid}", httpContext, log, dynamicEnvironment,
+            return ExecuteTagJobAsync("GET", $"{Base}/TagJobs/ByCaseWorkflowGuid/{caseWorkflowGuid}", httpContext, log,
+                dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.ListAsync(caseWorkflowGuid, token)));
         }
@@ -457,7 +456,8 @@ namespace Jube.App.Endpoints.Query
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return ExecuteTagAsync("GET", $"{Base}/Tags/ByCaseWorkflowGuid/{caseWorkflowGuid}", httpContext, log, dynamicEnvironment,
+            return ExecuteTagAsync("GET", $"{Base}/Tags/ByCaseWorkflowGuid/{caseWorkflowGuid}", httpContext, log,
+                dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.GetOptionsAsync(caseWorkflowGuid, token)));
         }
@@ -515,7 +515,8 @@ namespace Jube.App.Endpoints.Query
             return ExecuteAsync("POST", $"{Base}/Svirfd", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.GetTransactionSvirfdAsync(request,
-                    httpContext.RequestServices.GetService<Svirfd.Interfaces.ISvirfdLookup>() ?? new Svirfd.SvirfdNullLookup(), token)),
+                    httpContext.RequestServices.GetService<Svirfd.Interfaces.ISvirfdLookup>() ??
+                    new Svirfd.SvirfdNullLookup(), token)),
                 token);
         }
 
@@ -559,7 +560,8 @@ namespace Jube.App.Endpoints.Query
                 {
                     var transaction = await service.GetTransactionAsync(request.Request, token);
                     var match = transaction.Adaptations.FirstOrDefault(item =>
-                        item.Name == request.Adaptation && (request.SourceId is null || item.SourceId == request.SourceId));
+                        item.Name == request.Adaptation &&
+                        (request.SourceId is null || item.SourceId == request.SourceId));
 
                     if (match is null)
                     {

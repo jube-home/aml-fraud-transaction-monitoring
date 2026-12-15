@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The platform hold switch: always exactly one row. While Held is true every node parks the transaction flow and every looping task at its next pause point, so that the database or the cache can be migrated underneath a running platform without losing a transaction. Pages and calls to the application programming interface other than those needed to release the hold are turned away with a maintenance response. The row is read by every node on a short timer and once at boot, so it is the one place the switch lives. Nothing in this table is ever removed physically.")]
+    [TableComment(
+        "The platform hold switch: always exactly one row. While Held is true every node parks the transaction flow and every looping task at its next pause point, so that the database or the cache can be migrated underneath a running platform without losing a transaction. Pages and calls to the application programming interface other than those needed to release the hold are turned away with a maintenance response. The row is read by every node on a short timer and once at boot, so it is the one place the switch lives. Nothing in this table is ever removed physically.")]
     [PrimaryKeyConstraint("PK_PlatformHold")]
     [TableIndex("UX_PlatformHold_Guid", ["Guid"], Unique = true)]
     public class PlatformHold
@@ -52,7 +53,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Why the platform was held, written by the landlord who held it. Required when Held is set to true. Kept when the hold is released, so the row shows the reason for the latest hold.")]
+        [ColumnComment(
+            "Why the platform was held, written by the landlord who held it. Required when Held is set to true. Kept when the hold is released, so the row shows the reason for the latest hold.")]
         [Key(3)]
         public string Reason { get; set; }
 
@@ -60,7 +62,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("The number of the latest change made to the switch, counting every hold and release. It is the guard that stops two landlords saving over each other.")]
+        [ColumnComment(
+            "The number of the latest change made to the switch, counting every hold and release. It is the guard that stops two landlords saving over each other.")]
         [Key(4)]
         public int Version { get; set; }
 

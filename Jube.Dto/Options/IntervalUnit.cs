@@ -18,11 +18,22 @@ namespace Jube.Dto.Options
 
     public enum IntervalUnit
     {
-        [Description("Seconds"), EnumMember(Value = "s")] Second = 1,
-        [Description("Minutes"), EnumMember(Value = "n")] Minute = 2,
-        [Description("Hours"), EnumMember(Value = "h")] Hour = 3,
-        [Description("Days"), EnumMember(Value = "d")] Day = 4,
-        [Description("Months"), EnumMember(Value = "m")] Month = 5,
-        [Description("Years"), EnumMember(Value = "y")] Year = 6
+        [Description("Seconds"), EnumMember(Value = "s")]
+        Second = 1,
+
+        [Description("Minutes"), EnumMember(Value = "n")]
+        Minute = 2,
+
+        [Description("Hours"), EnumMember(Value = "h")]
+        Hour = 3,
+
+        [Description("Days"), EnumMember(Value = "d")]
+        Day = 4,
+
+        [Description("Months"), EnumMember(Value = "m")]
+        Month = 5,
+
+        [Description("Years"), EnumMember(Value = "y")]
+        Year = 6
     }
 }

@@ -78,55 +78,55 @@
     <data name="AnswerFlagged" xml:space="preserve">
     <value>Merci. Cette réponse a été signalée comme ne correspondant pas à votre demande, afin qu’elle puisse être examinée.</value>
   </data>
-  <data name="FileNameRequired" xml:space="preserve">
+    <data name="FileNameRequired" xml:space="preserve">
     <value>Un nom de fichier est requis.</value>
   </data>
-  <data name="FileNameMaxLength" xml:space="preserve">
+    <data name="FileNameMaxLength" xml:space="preserve">
     <value>Le nom du fichier doit comporter au maximum {0} caractères.</value>
   </data>
-  <data name="FileEmpty" xml:space="preserve">
+    <data name="FileEmpty" xml:space="preserve">
     <value>Le fichier est vide.</value>
   </data>
-  <data name="FileContentMismatch" xml:space="preserve">
+    <data name="FileContentMismatch" xml:space="preserve">
     <value>Le contenu du fichier ne correspond pas à son nom, ou ce type de fichier n’est pas autorisé.</value>
   </data>
-  <data name="TooManyFiles" xml:space="preserve">
+    <data name="TooManyFiles" xml:space="preserve">
     <value>Un message peut contenir au maximum {0} fichiers.</value>
   </data>
-  <data name="ConversationFileBudgetReached" xml:space="preserve">
+    <data name="ConversationFileBudgetReached" xml:space="preserve">
     <value>Cette conversation contient déjà le maximum de pièces jointes : {0} Mo.</value>
   </data>
-  <data name="ImageUnreadable" xml:space="preserve">
+    <data name="ImageUnreadable" xml:space="preserve">
     <value>L’image n’a pas pu être lue.</value>
   </data>
-  <data name="ImageTooLarge" xml:space="preserve">
+    <data name="ImageTooLarge" xml:space="preserve">
     <value>L’image est trop grande : {0} millions de pixels au maximum.</value>
   </data>
-  <data name="ImagesSwitchedOff" xml:space="preserve">
+    <data name="ImagesSwitchedOff" xml:space="preserve">
     <value>Les pièces jointes de type image sont désactivées.</value>
   </data>
-  <data name="FileScanUnavailable" xml:space="preserve">
+    <data name="FileScanUnavailable" xml:space="preserve">
     <value>Le fichier n’a pas pu être analysé contre les logiciels malveillants. Réessayez plus tard.</value>
   </data>
-  <data name="FileRejectedByScanner" xml:space="preserve">
+    <data name="FileRejectedByScanner" xml:space="preserve">
     <value>Le fichier a été rejeté par l’analyseur de logiciels malveillants.</value>
   </data>
-  <data name="PdfEncrypted" xml:space="preserve">
+    <data name="PdfEncrypted" xml:space="preserve">
     <value>Le PDF est protégé par un mot de passe.</value>
   </data>
-  <data name="PdfTooManyPages" xml:space="preserve">
+    <data name="PdfTooManyPages" xml:space="preserve">
     <value>Le PDF comporte trop de pages : {0} au maximum.</value>
   </data>
-  <data name="PdfUnreadable" xml:space="preserve">
+    <data name="PdfUnreadable" xml:space="preserve">
     <value>Le PDF n’a pas pu être lu.</value>
   </data>
-  <data name="PdfEmpty" xml:space="preserve">
+    <data name="PdfEmpty" xml:space="preserve">
     <value>Le PDF ne contient ni texte ni image lisible.</value>
   </data>
-  <data name="PdfTimedOut" xml:space="preserve">
+    <data name="PdfTimedOut" xml:space="preserve">
     <value>La lecture du PDF a pris trop de temps.</value>
   </data>
-  <data name="PdfBusy" xml:space="preserve">
+    <data name="PdfBusy" xml:space="preserve">
     <value>Trop de fichiers sont en cours de lecture. Réessayez.</value>
   </data>
 </root>

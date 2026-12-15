@@ -416,7 +416,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdPars
                         Name = $"HTTPAdaptation.{s.Name}",
                         Value = $"HTTPAdaptation.{s.Name}",
                         ValueJsonPath = $"HttpAdaptation.{s.Name}",
-                        ValueSqlPath = $"(\"Json\" -> 'httpAdaptation' -> '{SqlLiteral(s.Name)}' ->> 'value')::double precision",
+                        ValueSqlPath =
+                            $"(\"Json\" -> 'httpAdaptation' -> '{SqlLiteral(s.Name)}' ->> 'value')::double precision",
                         DataTypeId = 3,
                         JQueryBuilderDataType = "double",
                         Group = "Adaptation",
@@ -522,7 +523,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdPars
                         Name = $"Activation.{s.Name}",
                         Value = $"Activation.{s.Name}",
                         ValueJsonPath = $"activation.{s.Name}",
-                        ValueSqlPath = $"coalesce(jsonb_exists(\"Json\" -> 'activation', '{SqlLiteral(s.Name)}'), false)",
+                        ValueSqlPath =
+                            $"coalesce(jsonb_exists(\"Json\" -> 'activation', '{SqlLiteral(s.Name)}'), false)",
                         DataTypeId = 5,
                         JQueryBuilderDataType = "boolean",
                         Group = "Activation"

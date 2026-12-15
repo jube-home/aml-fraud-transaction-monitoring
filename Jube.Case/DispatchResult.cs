@@ -13,7 +13,11 @@
 
 namespace Jube.Case
 {
-    public sealed record DispatchResult(bool Ok, int? Status, string? Error, Guid CorrelationId,
+    public sealed record DispatchResult(
+        bool Ok,
+        int? Status,
+        string? Error,
+        Guid CorrelationId,
         string? Refusal = null)
     {
         public static DispatchResult Success(int? status = null, Guid? correlationId = null)

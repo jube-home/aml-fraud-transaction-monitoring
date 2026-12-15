@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it, vi } from 'vitest'
+import {describe, expect, it, vi} from 'vitest'
 
 vi.mock('vue-i18n', () => ({
-  useI18n: () => ({ t: (key: string) => `t:${key}` }),
+  useI18n: () => ({t: (key: string) => `t:${key}`}),
 }))
 
-import { useGridExpandLabels } from '../useGridExpandLabels'
+import {useGridExpandLabels} from '../useGridExpandLabels'
 
 describe('useGridExpandLabels', () => {
   it('labels expand, collapse and reset from the grid summary messages', () => {

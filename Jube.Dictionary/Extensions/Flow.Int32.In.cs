@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: one of the listed integers. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: one of the listed integers. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchIn([Description("The value list to compare with the object.")] params int[] values)
             {
                 return value.Start().MatchIn(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: one of the listed integers. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: one of the listed integers. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectIn([Description("The value list to compare with the object.")] params int[] values)
             {
                 return value.Start().RejectIn(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: one of the listed integers. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: one of the listed integers. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakIn([Description("The value list to compare with the object.")] params int[] values)
             {
                 return value.Start().BreakIn(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: one of the listed integers. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: one of the listed integers. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireIn([Description("The value list to compare with the object.")] params int[] values)
             {
                 return value.Start().RequireIn(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: one of the listed integers. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: one of the listed integers. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureIn([Description("The value list to compare with the object.")] params int[] values)
             {
                 return value.Start().EnsureIn(values);

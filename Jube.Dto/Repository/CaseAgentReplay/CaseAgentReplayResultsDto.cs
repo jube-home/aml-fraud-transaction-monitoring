@@ -25,7 +25,9 @@ namespace Jube.Dto.Repository.CaseAgentReplay
     [MessagePackObject]
     public class CaseAgentReplayResultsDto
     {
-        [Description("The replay and its figures.")] [Key(0)] public CaseAgentReplayDto? Replay { get; set; }
+        [Description("The replay and its figures.")]
+        [Key(0)]
+        public CaseAgentReplayDto? Replay { get; set; }
 
         [Description("The results, one per case, in case order.")]
         [Key(1)]

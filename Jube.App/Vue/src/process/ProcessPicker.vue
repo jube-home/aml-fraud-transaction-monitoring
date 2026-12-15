@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { definitionLabel } from './definitionName'
-import { caseType } from './editor/processType'
-import { processApi } from './processApi'
-import { queryKeys } from '../api/queryKeys'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {definitionLabel} from './definitionName'
+import {caseType} from './editor/processType'
+import {processApi} from './processApi'
+import {queryKeys} from '../api/queryKeys'
 
 const props = defineProps<{ modelValue: string; label: string; exclude?: string[] }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const definitions = useQuery({
   queryKey: [...queryKeys.service('ProcessDefinition'), 'startable'],
@@ -49,7 +49,7 @@ const options = computed(() => {
   const saved = props.modelValue.trim()
 
   if (saved !== '' && !approved.some((option) => option.key === saved)) {
-    approved.unshift({ key: saved, label: saved })
+    approved.unshift({key: saved, label: saved})
   }
 
   return approved

@@ -53,7 +53,8 @@ namespace Jube.App.Endpoints.Repository
                 .Produces<List<CaseWorkflowChecklistItemDto>>()
                 .WithName("CaseWorkflowChecklistItemListByCaseWorkflowId");
 
-            group.MapGet("ByCaseWorkflowChecklistGuid/{caseWorkflowChecklistGuid:guid}", ListByCaseWorkflowChecklistGuidAsync)
+            group.MapGet("ByCaseWorkflowChecklistGuid/{caseWorkflowChecklistGuid:guid}",
+                    ListByCaseWorkflowChecklistGuidAsync)
                 .Produces<List<CaseWorkflowChecklistItemDto>>()
                 .WithName("CaseWorkflowChecklistItemListByCaseWorkflowChecklistGuid");
 
@@ -194,7 +195,8 @@ namespace Jube.App.Endpoints.Repository
             }
             catch (NotFoundException)
             {
-                return Refused(log, what, user, "204 (not found)", TypedResults.StatusCode((int)HttpStatusCode.NoContent));
+                return Refused(log, what, user, "204 (not found)",
+                    TypedResults.StatusCode((int)HttpStatusCode.NoContent));
             }
             catch (VersionConflictException ex)
             {

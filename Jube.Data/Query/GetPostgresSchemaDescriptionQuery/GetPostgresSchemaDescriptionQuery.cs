@@ -24,65 +24,65 @@ namespace Jube.Data.Query.GetPostgresSchemaDescriptionQuery
         public const string StorageOptionSeparator = "\u001f";
 
         public const string VisibleRelation = """
-            n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname NOT LIKE 'pg_toast%' AND n.nspname NOT LIKE 'pg_temp%'
-            AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.deptype = 'e')
-            """;
+                                              n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname NOT LIKE 'pg_toast%' AND n.nspname NOT LIKE 'pg_temp%'
+                                              AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.deptype = 'e')
+                                              """;
 
         public const string SchemasStatement = """
-            SELECT nspname FROM pg_namespace n
-            WHERE nspname NOT IN ('pg_catalog', 'information_schema') AND nspname NOT LIKE 'pg_toast%' AND nspname NOT LIKE 'pg_temp%'
-            ORDER BY 1
-            """;
+                                               SELECT nspname FROM pg_namespace n
+                                               WHERE nspname NOT IN ('pg_catalog', 'information_schema') AND nspname NOT LIKE 'pg_toast%' AND nspname NOT LIKE 'pg_temp%'
+                                               ORDER BY 1
+                                               """;
 
         public const string ExtensionsStatement = "SELECT extname FROM pg_extension ORDER BY 1";
 
         public const string RelationsStatement = $"""
-            SELECT n.nspname, c.relname, c.relkind::text, pn.nspname, parent.relname,
-                   CASE WHEN c.relispartition THEN pg_get_expr(c.relpartbound, c.oid) END,
-                   CASE WHEN c.relkind = 'p' THEN pg_get_partkeydef(c.oid) END,
-                   array_to_string(c.reloptions, chr(31)), obj_description(c.oid, 'pg_class')
-            FROM pg_class c
-            JOIN pg_namespace n ON n.oid = c.relnamespace
-            LEFT JOIN pg_inherits i ON i.inhrelid = c.oid AND c.relispartition
-            LEFT JOIN pg_class parent ON parent.oid = i.inhparent
-            LEFT JOIN pg_namespace pn ON pn.oid = parent.relnamespace
-            WHERE c.relkind IN ('r', 'p') AND {VisibleRelation}
-            ORDER BY n.nspname, c.relname
-            """;
+                                                  SELECT n.nspname, c.relname, c.relkind::text, pn.nspname, parent.relname,
+                                                         CASE WHEN c.relispartition THEN pg_get_expr(c.relpartbound, c.oid) END,
+                                                         CASE WHEN c.relkind = 'p' THEN pg_get_partkeydef(c.oid) END,
+                                                         array_to_string(c.reloptions, chr(31)), obj_description(c.oid, 'pg_class')
+                                                  FROM pg_class c
+                                                  JOIN pg_namespace n ON n.oid = c.relnamespace
+                                                  LEFT JOIN pg_inherits i ON i.inhrelid = c.oid AND c.relispartition
+                                                  LEFT JOIN pg_class parent ON parent.oid = i.inhparent
+                                                  LEFT JOIN pg_namespace pn ON pn.oid = parent.relnamespace
+                                                  WHERE c.relkind IN ('r', 'p') AND {VisibleRelation}
+                                                  ORDER BY n.nspname, c.relname
+                                                  """;
 
         public const string ColumnsStatement = $"""
-            SELECT n.nspname, c.relname, a.attnum::int, a.attname, format_type(a.atttypid, a.atttypmod), a.attnotnull,
-                   pg_get_expr(d.adbin, d.adrelid), a.attidentity::text, a.attgenerated::text,
-                   col_description(c.oid, a.attnum)
-            FROM pg_attribute a
-            JOIN pg_class c ON c.oid = a.attrelid
-            JOIN pg_namespace n ON n.oid = c.relnamespace
-            LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
-            WHERE a.attnum > 0 AND NOT a.attisdropped AND c.relkind IN ('r', 'p') AND {VisibleRelation}
-            ORDER BY n.nspname, c.relname, a.attnum
-            """;
+                                                SELECT n.nspname, c.relname, a.attnum::int, a.attname, format_type(a.atttypid, a.atttypmod), a.attnotnull,
+                                                       pg_get_expr(d.adbin, d.adrelid), a.attidentity::text, a.attgenerated::text,
+                                                       col_description(c.oid, a.attnum)
+                                                FROM pg_attribute a
+                                                JOIN pg_class c ON c.oid = a.attrelid
+                                                JOIN pg_namespace n ON n.oid = c.relnamespace
+                                                LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
+                                                WHERE a.attnum > 0 AND NOT a.attisdropped AND c.relkind IN ('r', 'p') AND {VisibleRelation}
+                                                ORDER BY n.nspname, c.relname, a.attnum
+                                                """;
 
         public const string ConstraintsStatement = $"""
-            SELECT n.nspname, c.relname, k.conname, pg_get_constraintdef(k.oid, true)
-            FROM pg_constraint k
-            JOIN pg_class c ON c.oid = k.conrelid
-            JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE k.contype IN ('p', 'u', 'f', 'c') AND c.relkind IN ('r', 'p') AND k.conparentid = 0 AND {VisibleRelation}
-            ORDER BY n.nspname, c.relname, k.conname
-            """;
+                                                    SELECT n.nspname, c.relname, k.conname, pg_get_constraintdef(k.oid, true)
+                                                    FROM pg_constraint k
+                                                    JOIN pg_class c ON c.oid = k.conrelid
+                                                    JOIN pg_namespace n ON n.oid = c.relnamespace
+                                                    WHERE k.contype IN ('p', 'u', 'f', 'c') AND c.relkind IN ('r', 'p') AND k.conparentid = 0 AND {VisibleRelation}
+                                                    ORDER BY n.nspname, c.relname, k.conname
+                                                    """;
 
         public const string IndexesStatement = $"""
-            SELECT n.nspname, c.relname, ic.relname, pg_get_indexdef(i.indexrelid), i.indisvalid,
-                   obj_description(i.indexrelid, 'pg_class')
-            FROM pg_index i
-            JOIN pg_class ic ON ic.oid = i.indexrelid
-            JOIN pg_class c ON c.oid = i.indrelid
-            JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE c.relkind IN ('r', 'p') AND {VisibleRelation}
-              AND NOT EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conindid = i.indexrelid AND k.contype IN ('p', 'u', 'x'))
-              AND NOT c.relispartition
-            ORDER BY n.nspname, ic.relname
-            """;
+                                                SELECT n.nspname, c.relname, ic.relname, pg_get_indexdef(i.indexrelid), i.indisvalid,
+                                                       obj_description(i.indexrelid, 'pg_class')
+                                                FROM pg_index i
+                                                JOIN pg_class ic ON ic.oid = i.indexrelid
+                                                JOIN pg_class c ON c.oid = i.indrelid
+                                                JOIN pg_namespace n ON n.oid = c.relnamespace
+                                                WHERE c.relkind IN ('r', 'p') AND {VisibleRelation}
+                                                  AND NOT EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conindid = i.indexrelid AND k.contype IN ('p', 'u', 'x'))
+                                                  AND NOT c.relispartition
+                                                ORDER BY n.nspname, ic.relname
+                                                """;
 
         public const string ApplicationSchemaStatement = "SELECT current_schema()::text";
 
@@ -107,8 +107,8 @@ namespace Jube.Data.Query.GetPostgresSchemaDescriptionQuery
                 .ConfigureAwait(false);
 
             var relations = await ReadAsync(connection, transaction, RelationsStatement,
-                r => new PostgresSchemaDescriptionRelationRow(r.GetString(0), r.GetString(1), r.GetString(2),
-                    Text(r, 3), Text(r, 4), Text(r, 5), Text(r, 6), Text(r, 7), Text(r, 8)), token)
+                    r => new PostgresSchemaDescriptionRelationRow(r.GetString(0), r.GetString(1), r.GetString(2),
+                        Text(r, 3), Text(r, 4), Text(r, 5), Text(r, 6), Text(r, 7), Text(r, 8)), token)
                 .ConfigureAwait(false);
 
             var columns = await ReadAsync(connection, transaction, ColumnsStatement,

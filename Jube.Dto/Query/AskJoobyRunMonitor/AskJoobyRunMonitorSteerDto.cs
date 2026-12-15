@@ -24,7 +24,8 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
     [MessagePackObject]
     public class AskJoobyRunMonitorSteerDto
     {
-        [Description("The guidance for the run's next model call, up to 2000 characters. It passes the same injection guard as a chat message.")]
+        [Description(
+            "The guidance for the run's next model call, up to 2000 characters. It passes the same injection guard as a chat message.")]
         [Key(0)]
         public string Text { get; set; } = string.Empty;
     }

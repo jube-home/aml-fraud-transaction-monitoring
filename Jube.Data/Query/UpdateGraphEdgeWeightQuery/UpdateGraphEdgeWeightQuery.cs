@@ -22,11 +22,11 @@ namespace Jube.Data.Query.UpdateGraphEdgeWeightQuery
     public class UpdateGraphEdgeWeightQuery(DbContext dbContext)
     {
         private const string Sql = """
-            UPDATE "GraphEdge" e SET "Weight" = COALESCE(d."KindPrior", 1) * e."Confidence" * e."Specificity"
-                * (1 + LN(1 + e."DecayedCount")) * (1 + e."DecayedAmount")
-            FROM "GraphRegistryEdge" d
-            WHERE e."TenantRegistryId" = @tenant AND d."Guid" = e."GraphRegistryEdgeGuid" AND COALESCE(d."Deleted", 0) = 0
-            """;
+                                   UPDATE "GraphEdge" e SET "Weight" = COALESCE(d."KindPrior", 1) * e."Confidence" * e."Specificity"
+                                       * (1 + LN(1 + e."DecayedCount")) * (1 + e."DecayedAmount")
+                                   FROM "GraphRegistryEdge" d
+                                   WHERE e."TenantRegistryId" = @tenant AND d."Guid" = e."GraphRegistryEdgeGuid" AND COALESCE(d."Deleted", 0) = 0
+                                   """;
 
         public Task<int> ExecuteAsync(int tenantRegistryId, CancellationToken token = default)
         {

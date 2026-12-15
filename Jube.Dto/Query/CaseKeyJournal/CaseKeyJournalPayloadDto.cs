@@ -29,9 +29,11 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Description("The archive id of the transaction.")]
         [Key(0)]
         public long Id { get; set; }
+
         [Description("Guid the engine gave the transaction when it was processed.")]
         [Key(1)]
         public Guid EntityAnalysisModelInstanceEntryGuid { get; set; }
+
         [Description("The payload fields the caller's roles may see, by name.")]
         [Key(2)]
         public Dictionary<string, object?> Fields { get; set; } = [];

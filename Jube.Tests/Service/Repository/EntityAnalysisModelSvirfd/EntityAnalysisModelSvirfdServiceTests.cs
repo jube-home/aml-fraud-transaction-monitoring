@@ -31,7 +31,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
-using EntityAnalysisModelSvirfdService = Jube.Service.Repository.EntityAnalysisModelSvirfd.EntityAnalysisModelSvirfdService;
+using EntityAnalysisModelSvirfdService =
+    Jube.Service.Repository.EntityAnalysisModelSvirfd.EntityAnalysisModelSvirfdService;
 using System.Threading;
 
 namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
@@ -41,9 +42,11 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
     public sealed class EntityAnalysisModelSvirfdServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
         private const int AuthorPermission = 15;
+
         private static readonly IStringLocalizerFactory localizers =
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
+
         private readonly List<int> createdSvirfdIds = [];
         private readonly List<int> createdModelIds = [];
         private readonly List<int> createdRoleRegistryIds = [];
@@ -69,23 +72,32 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
             modelId = model.Id;
             createdModelIds.Add(model.Id);
             ipField = $"{DatabaseFixture.Prefix}Ip{Guid.NewGuid():N}"[..30];
-            createdXpathIds.Add(await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelRequestXpath
-            {
-                EntityAnalysisModelId = modelId, Name = ipField, XPath = "$." + ipField, DataTypeId = 8, Active = 1,
-                Deleted = 0, ReportTable = 1, Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = authorA,
-                Guid = Guid.NewGuid()
-            }));
+            createdXpathIds.Add(await dbContext.InsertWithInt32IdentityAsync(
+                new Data.Poco.EntityAnalysisModelRequestXpath
+                {
+                    EntityAnalysisModelId = modelId, Name = ipField, XPath = "$." + ipField, DataTypeId = 8, Active = 1,
+                    Deleted = 0, ReportTable = 1, Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = authorA,
+                    Guid = Guid.NewGuid()
+                }));
         }
 
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
             await dbContext.EntityApproval.Where(w => w.EntityId != null && createdSvirfdIds.Contains(w.EntityId.Value)
-                                                      && w.EntityApprovalKindId == (int)EntityApprovalKind.EntityAnalysisModelSvirfd).DeleteAsync();
-            await dbContext.EntityAnalysisModelSvirfdVersion.Where(w => w.EntityAnalysisModelSvirfdId != null && createdSvirfdIds.Contains(w.EntityAnalysisModelSvirfdId.Value)).DeleteAsync();
-            await dbContext.EntityAnalysisModelSvirfd.Where(w => w.EntityAnalysisModelId != null && createdModelIds.Contains(w.EntityAnalysisModelId.Value)).DeleteAsync();
+                                                                         && w.EntityApprovalKindId ==
+                                                                         (int)EntityApprovalKind
+                                                                             .EntityAnalysisModelSvirfd).DeleteAsync();
+            await dbContext.EntityAnalysisModelSvirfdVersion.Where(w =>
+                    w.EntityAnalysisModelSvirfdId != null &&
+                    createdSvirfdIds.Contains(w.EntityAnalysisModelSvirfdId.Value))
+                .DeleteAsync();
+            await dbContext.EntityAnalysisModelSvirfd.Where(w =>
+                    w.EntityAnalysisModelId != null && createdModelIds.Contains(w.EntityAnalysisModelId.Value))
+                .DeleteAsync();
             await dbContext.GetTable<Data.Poco.EntityAnalysisModelRequestXpathVersion>()
-                .Where(w => w.EntityAnalysisModelRequestXpathId != null && createdXpathIds.Contains(w.EntityAnalysisModelRequestXpathId.Value)).DeleteAsync();
+                .Where(w => w.EntityAnalysisModelRequestXpathId != null &&
+                            createdXpathIds.Contains(w.EntityAnalysisModelRequestXpathId.Value)).DeleteAsync();
             await dbContext.EntityAnalysisModelRequestXpath.Where(w => createdXpathIds.Contains(w.Id)).DeleteAsync();
             await dbContext.EntityAnalysisModel.Where(w => createdModelIds.Contains(w.Id)).DeleteAsync();
             await CleanupActorsAsync(dbContext);
@@ -105,7 +117,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
             var updated = await service.UpdateAsync(created);
             updated.Version.Should().Be(2);
             updated.ResponsePayload.Should().BeTrue();
-            (await dbContext.EntityAnalysisModelSvirfdVersion.CountAsync(v => v.EntityAnalysisModelSvirfdId == created.Id)).Should().Be(1);
+            (await dbContext.EntityAnalysisModelSvirfdVersion.CountAsync(v =>
+                v.EntityAnalysisModelSvirfdId == created.Id)).Should().Be(1);
             (await service.GetByEntityAnalysisModelIdAsync(modelId)).Should().ContainSingle(e => e.Id == created.Id);
             await service.DeleteAsync(created.Id);
             (await service.GetByIdAsync(created.Id))!.DeletedUser.Should().Be(authorA);
@@ -116,12 +129,13 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
         public async Task TheIpFieldIsStoredAsTheTokenOfThePayloadFieldAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            createdXpathIds.Add(await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelRequestXpath
-            {
-                EntityAnalysisModelId = modelId, Name = ipField + "_b", XPath = "$.b", DataTypeId = 8, Active = 1,
-                Deleted = 0, ReportTable = 1, Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = authorA,
-                Guid = Guid.NewGuid()
-            }));
+            createdXpathIds.Add(await dbContext.InsertWithInt32IdentityAsync(
+                new Data.Poco.EntityAnalysisModelRequestXpath
+                {
+                    EntityAnalysisModelId = modelId, Name = ipField + "_b", XPath = "$.b", DataTypeId = 8, Active = 1,
+                    Deleted = 0, ReportTable = 1, Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = authorA,
+                    Guid = Guid.NewGuid()
+                }));
             var service = await BuildServiceAsync(dbContext, authorA);
 
             var created = await service.InsertAsync(ValidDto("Token", ipField + " b"));
@@ -171,7 +185,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
             (await service.ValidateAsync(bad)).Errors.Select(e => e.ErrorCode).Should()
                 .Contain("RequestXPathNameNotEmpty");
             var stringField = ValidDto("Device", "AccountId");
-            (await service.ValidateAsync(stringField)).Errors.Select(e => e.ErrorCode).Should().Contain("RequestXPathNotIp");
+            (await service.ValidateAsync(stringField)).Errors.Select(e => e.ErrorCode).Should()
+                .Contain("RequestXPathNotIp");
             var good = ValidDto("Device", ipField);
             (await service.ValidateAsync(good)).Errors.Should().BeEmpty();
             var duplicate = ValidDto("Customer", ipField);
@@ -185,12 +200,13 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
         {
             await using var dbContext = fx.GetDbContext();
             var plain = $"{DatabaseFixture.Prefix}Plain{Guid.NewGuid():N}"[..30];
-            createdXpathIds.Add(await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelRequestXpath
-            {
-                EntityAnalysisModelId = modelId, Name = plain, XPath = "$." + plain, DataTypeId = 1, Active = 1,
-                Deleted = 0, ReportTable = 1, Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = authorA,
-                Guid = Guid.NewGuid()
-            }));
+            createdXpathIds.Add(await dbContext.InsertWithInt32IdentityAsync(
+                new Data.Poco.EntityAnalysisModelRequestXpath
+                {
+                    EntityAnalysisModelId = modelId, Name = plain, XPath = "$." + plain, DataTypeId = 1, Active = 1,
+                    Deleted = 0, ReportTable = 1, Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = authorA,
+                    Guid = Guid.NewGuid()
+                }));
 
             var service = await BuildServiceAsync(dbContext, authorA);
             var fields = await service.FieldsAsync(modelId);
@@ -212,7 +228,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
             var row = await dbContext.EntityAnalysisModelSvirfd.FirstAsync(w => w.Id == created.Id);
             row.Deleted.Should().Be(1);
             row.Version.Should().Be(2);
-            (await dbContext.EntityAnalysisModelSvirfdVersion.CountAsync(v => v.EntityAnalysisModelSvirfdId == created.Id)).Should().Be(2);
+            (await dbContext.EntityAnalysisModelSvirfdVersion.CountAsync(v =>
+                v.EntityAnalysisModelSvirfdId == created.Id)).Should().Be(2);
             var again = () => service.DeleteAsync(created.Id);
             await again.Should().ThrowAsync<NotFoundException>();
         }
@@ -225,10 +242,14 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
             var created = await service.InsertAsync(ValidDto("Pending", ipField));
             createdSvirfdIds.Add(created.Id);
             var repository = new EntityAnalysisModelSvirfdRepository(dbContext, tenantAId);
-            (await repository.GetByEntityAnalysisModelIdOrderByIdAsync(modelId)).Should().Contain(e => e.Id == created.Id);
-            (await repository.GetApprovedByEntityAnalysisModelIdAsync(modelId)).Should().NotContain(e => e.Id == created.Id);
-            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, created.Id, 1, tenantAId);
-            (await repository.GetApprovedByEntityAnalysisModelIdAsync(modelId)).Should().ContainSingle(e => e.Id == created.Id);
+            (await repository.GetByEntityAnalysisModelIdOrderByIdAsync(modelId)).Should()
+                .Contain(e => e.Id == created.Id);
+            (await repository.GetApprovedByEntityAnalysisModelIdAsync(modelId)).Should()
+                .NotContain(e => e.Id == created.Id);
+            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, created.Id,
+                1, tenantAId);
+            (await repository.GetApprovedByEntityAnalysisModelIdAsync(modelId)).Should()
+                .ContainSingle(e => e.Id == created.Id);
         }
 
         [Fact]
@@ -238,11 +259,13 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
             var service = await BuildServiceAsync(dbContext, authorA);
             var created = await service.InsertAsync(ValidDto("Edited", ipField));
             createdSvirfdIds.Add(created.Id);
-            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, created.Id, 1, tenantAId);
+            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, created.Id,
+                1, tenantAId);
             created.ResponsePayload = true;
             await service.UpdateAsync(created);
             var repository = new EntityAnalysisModelSvirfdRepository(dbContext, tenantAId);
-            var approved = (await repository.GetApprovedByEntityAnalysisModelIdAsync(modelId)).Single(e => e.Id == created.Id);
+            var approved =
+                (await repository.GetApprovedByEntityAnalysisModelIdAsync(modelId)).Single(e => e.Id == created.Id);
             approved.Version.Should().Be(1);
             approved.ResponsePayload.Should().Be(0);
         }
@@ -265,11 +288,13 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
             var service = await BuildServiceAsync(dbContext, authorA);
             var saved = await service.InsertAsync(ValidDto("ResubmitRejected", ipField));
             createdSvirfdIds.Add(saved.Id);
-            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, saved.Id, 1, tenantAId);
+            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, saved.Id, 1,
+                tenantAId);
             var resubmitted = await service.ResubmitAsync(saved.Id);
             resubmitted.Version.Should().Be(2);
             resubmitted.Name.Should().Be(saved.Name);
-            (await dbContext.EntityAnalysisModelSvirfdVersion.CountAsync(v => v.EntityAnalysisModelSvirfdId == saved.Id)).Should().Be(1);
+            (await dbContext.EntityAnalysisModelSvirfdVersion.CountAsync(v =>
+                v.EntityAnalysisModelSvirfdId == saved.Id)).Should().Be(1);
         }
 
         [Fact]
@@ -280,10 +305,12 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
             var saved = await service.InsertAsync(ValidDto("ResubmitDelete", ipField));
             createdSvirfdIds.Add(saved.Id);
             await service.DeleteAsync(saved.Id);
-            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, saved.Id, 2, tenantAId);
+            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, saved.Id, 2,
+                tenantAId);
             var resubmitted = await service.ResubmitAsync(saved.Id);
             resubmitted.Version.Should().Be(3);
-            resubmitted.DeletedDate.Should().NotBeNull("resubmitting a rejected delete must re-open approval without un-deleting it");
+            resubmitted.DeletedDate.Should()
+                .NotBeNull("resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -303,7 +330,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
             var service = await BuildServiceAsync(dbContext, authorA);
             var saved = await service.InsertAsync(ValidDto("RetractNoBaseline", ipField));
             createdSvirfdIds.Add(saved.Id);
-            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, saved.Id, 1, tenantAId);
+            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, saved.Id, 1,
+                tenantAId);
             await Assert.ThrowsAsync<ApprovalRefusedException>(() => service.RetractAsync(saved.Id));
         }
 
@@ -314,13 +342,16 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
             var service = await BuildServiceAsync(dbContext, authorA);
             var saved = await service.InsertAsync(ValidDto("RetractEdit", ipField));
             createdSvirfdIds.Add(saved.Id);
-            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, saved.Id, 1, tenantAId);
+            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, saved.Id, 1,
+                tenantAId);
             saved.ResponsePayload = true;
             await service.UpdateAsync(saved);
-            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, saved.Id, 2, tenantAId);
+            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, saved.Id, 2,
+                tenantAId);
             var retracted = await service.RetractAsync(saved.Id);
             retracted.Version.Should().Be(3);
-            retracted.ResponsePayload.Should().BeFalse("retracting abandons the rejected edit and restores the last approved content");
+            retracted.ResponsePayload.Should()
+                .BeFalse("retracting abandons the rejected edit and restores the last approved content");
             retracted.Name.Should().Be(saved.Name);
             var rejectionRow = await dbContext.EntityApproval.FirstAsync(w =>
                 w.EntityApprovalKindId == (int)EntityApprovalKind.EntityAnalysisModelSvirfd
@@ -336,9 +367,11 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
             var service = await BuildServiceAsync(dbContext, authorA);
             var saved = await service.InsertAsync(ValidDto("RetractDelete", ipField));
             createdSvirfdIds.Add(saved.Id);
-            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, saved.Id, 1, tenantAId);
+            await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, saved.Id, 1,
+                tenantAId);
             await service.DeleteAsync(saved.Id);
-            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, saved.Id, 2, tenantAId);
+            await EntityApprovalSeed.RejectAsync(dbContext, EntityApprovalKind.EntityAnalysisModelSvirfd, saved.Id, 2,
+                tenantAId);
             var retracted = await service.RetractAsync(saved.Id);
             retracted.Version.Should().Be(3);
             retracted.DeletedDate.Should().BeNull("retracting a rejected delete undeletes the record");
@@ -426,7 +459,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
                 CreatedDate = DateTime.UtcNow,
                 CreatedUser = DatabaseFixture.Prefix
             });
-            await dbContext.InsertAsync(new Data.Poco.UserInTenant { User = userName, TenantRegistryId = tenantRegistryId });
+            await dbContext.InsertAsync(new Data.Poco.UserInTenant
+                { User = userName, TenantRegistryId = tenantRegistryId });
             createdUserNames.Add(userName);
 
             return userName;
@@ -459,8 +493,10 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
             await using var dbContext = fx.GetDbContext();
 
             await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, null));
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UnknownUser));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UnknownUser));
         }
     }
 }

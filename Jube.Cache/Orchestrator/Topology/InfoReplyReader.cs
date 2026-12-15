@@ -24,7 +24,8 @@ namespace Jube.Cache.Orchestrator.Topology
                 return values;
             }
 
-            foreach (var line in info.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            foreach (var line in info.Split('\n',
+                         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
                 var separator = line.IndexOf(':');
 

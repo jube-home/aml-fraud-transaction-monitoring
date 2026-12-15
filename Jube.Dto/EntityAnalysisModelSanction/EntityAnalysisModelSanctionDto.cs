@@ -42,15 +42,17 @@ namespace Jube.Dto.EntityAnalysisModelSanction
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Name of this Sanction check registration. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
-                     "every character other than a letter, a digit or _ becomes _, so OFAC SDN screening is stored as OFAC_SDN_screening. " +
-                     "Unique within the Model (case-insensitive).")]
+        [Description(
+            "Name of this Sanction check registration. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+            "every character other than a letter, a digit or _ becomes _, so OFAC SDN screening is stored as OFAC_SDN_screening. " +
+            "Unique within the Model (case-insensitive).")]
         [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. OFAC_SDN_screening", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Sanction is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Sanction is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(25)]
         public string? Description { get; set; }

@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {createMemoryHistory, createRouter} from 'vue-router'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import CaseSuppressionCard from '../CaseSuppressionCard.vue'
-import type { CaseSuppression } from '../types'
+import type {CaseSuppression} from '../types'
 
 let harness: Harness | undefined
 
@@ -28,8 +28,8 @@ async function router() {
   const made = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', component: { template: '<div></div>' } },
-      { path: '/models', name: 'models', component: { template: '<div></div>' } },
+      {path: '/', component: {template: '<div></div>'}},
+      {path: '/models', name: 'models', component: {template: '<div></div>'}},
     ],
   })
 
@@ -59,7 +59,7 @@ function suppression(patch: Partial<CaseSuppression>): CaseSuppression {
     canDecide: false,
     canRetract: false,
     canResubmit: false,
-    then: { countInCase: 3 },
+    then: {countInCase: 3},
     now: null,
     targets: [],
     transactions: [],
@@ -74,7 +74,7 @@ function suppression(patch: Partial<CaseSuppression>): CaseSuppression {
 async function mount(patch: Partial<CaseSuppression>): Promise<Harness> {
   harness = await mountWith(
     CaseSuppressionCard,
-    { suppression: suppression(patch) },
+    {suppression: suppression(patch)},
     [],
     [await router()],
   )
@@ -89,7 +89,7 @@ describe('CaseSuppressionCard', () => {
   ])(
     'links an applied request whose override is at standing %i (%s) to the Overrides tab for its key and value',
     async (standingId) => {
-      const mounted = await mount({ standingId })
+      const mounted = await mount({standingId})
       const link = mounted.byTestId('suppression-card-override')!
 
       expect(link.textContent!.trim()).toBe('Approval is on the Override page')
@@ -98,17 +98,17 @@ describe('CaseSuppressionCard', () => {
   )
 
   it('offers no link once the override is approved, and none for a request awaiting its own decision', async () => {
-    expect((await mount({ standingId: 2 })).byTestId('suppression-card-override')).toBeNull()
+    expect((await mount({standingId: 2})).byTestId('suppression-card-override')).toBeNull()
     harness!.unmount()
     expect(
-      (await mount({ stateId: 1, standingId: 1 })).byTestId('suppression-card-override'),
+      (await mount({stateId: 1, standingId: 1})).byTestId('suppression-card-override'),
     ).toBeNull()
   })
 
   it('shows approval progress only for a request awaiting its own decision', async () => {
     expect((await mount({})).root.textContent).not.toContain('approvals')
     harness!.unmount()
-    expect((await mount({ stateId: 1, approvalsRecorded: 0 })).root.textContent).toContain(
+    expect((await mount({stateId: 1, approvalsRecorded: 0})).root.textContent).toContain(
       '0 of 1 approvals',
     )
   })

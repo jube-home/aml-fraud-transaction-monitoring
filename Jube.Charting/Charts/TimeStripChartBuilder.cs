@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.Charting.Charts.Models;
 using Jube.Charting.Core;
 using Jube.Charting.Core.Models;
@@ -103,7 +104,11 @@ namespace Jube.Charting.Charts
                 counts[index]++;
             }
 
-            return [.. Enumerable.Range(0, count).Select(i => new TimeStripBin(min + width * i, min + width * (i + 1), counts[i]))];
+            return
+            [
+                .. Enumerable.Range(0, count)
+                    .Select(i => new TimeStripBin(min + width * i, min + width * (i + 1), counts[i]))
+            ];
         }
     }
 }

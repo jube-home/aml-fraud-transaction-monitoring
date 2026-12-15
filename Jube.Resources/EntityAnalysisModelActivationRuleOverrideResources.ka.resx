@@ -87,7 +87,7 @@
     <data name="ActivationRuleOverrideKeyMismatch" xml:space="preserve">
     <value>აქტივაციის წესი სხვა გადაფარვის გასაღებზეა მიბმული.</value>
   </data>
-  <data name="RemovalAwaitingApproval" xml:space="preserve">
+    <data name="RemovalAwaitingApproval" xml:space="preserve">
     <value>ეს გადაფარვა იშლება და წაშლა დამტკიცებას ელოდება, ამიტომ ის კვლავ მოქმედებს. ხელახლა დამატებამდე წაშლა დაამტკიცებინეთ, ან უარყოფინეთ და გაიწვიეთ.</value>
   </data>
 </root>

@@ -12,26 +12,26 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { Gauge, Plus } from 'lucide-vue-next'
+import {computed, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {Gauge, Plus} from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent } from '../components/dataGridTypes'
+import type {GridActionEvent} from '../components/dataGridTypes'
 import EmptyState from '../components/EmptyState.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
-import { useFormat } from '../composables/useFormat'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { directionFor } from '../i18n'
-import { profileColumns } from './modelBenchmarkGrid'
-import { modelBenchmarkApi, profilesKey, type ModelProfile } from './modelBenchmarkApi'
+import {useFormat} from '../composables/useFormat'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {directionFor} from '../i18n'
+import {profileColumns} from './modelBenchmarkGrid'
+import {modelBenchmarkApi, profilesKey, type ModelProfile} from './modelBenchmarkApi'
 
 const emit = defineEmits<{ open: [guid: string]; create: []; shown: [count: number] }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const format = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
@@ -60,7 +60,7 @@ watch(
   (count) => {
     if (count !== undefined) emit('shown', count)
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 function onAction(event: GridActionEvent): void {
@@ -71,10 +71,10 @@ function onAction(event: GridActionEvent): void {
 <template>
   <PanelCard :level="2" :flush="rows.length > 0">
     <template #icon>
-      <Gauge class="size-4" />
+      <Gauge class="size-4"/>
     </template>
     <template #actions>
-      <FieldHelp :label="t('askJoobyBenchmark.title')" :text="t('askJoobyBenchmark.hint')" />
+      <FieldHelp :label="t('askJoobyBenchmark.title')" :text="t('askJoobyBenchmark.hint')"/>
       <span class="badge badge-primary badge-sm font-mono tabular-nums">{{ rows.length }}</span>
       <button
         type="button"
@@ -82,7 +82,7 @@ function onAction(event: GridActionEvent): void {
         data-testid="model-profile-new"
         @click="emit('create')"
       >
-        <Plus class="size-4" aria-hidden="true" />
+        <Plus class="size-4" aria-hidden="true"/>
         {{ t('crud.new') }}
       </button>
     </template>

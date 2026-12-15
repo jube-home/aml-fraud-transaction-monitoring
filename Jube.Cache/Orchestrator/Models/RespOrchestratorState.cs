@@ -24,38 +24,28 @@ namespace Jube.Cache.Orchestrator.Models
 {
     public sealed record RespOrchestratorState
     {
-        [JsonProperty("schema")]
-        public int Schema { get; init; } = 1;
+        [JsonProperty("schema")] public int Schema { get; init; } = 1;
 
-        [JsonProperty("topologyKindId")]
-        public RespOrchestratorTopologyKind TopologyKindId { get; init; }
+        [JsonProperty("topologyKindId")] public RespOrchestratorTopologyKind TopologyKindId { get; init; }
 
-        [JsonProperty("formed")]
-        public bool Formed { get; init; }
+        [JsonProperty("formed")] public bool Formed { get; init; }
 
-        [JsonProperty("primaryNodeKey")]
-        public string PrimaryNodeKey { get; init; }
+        [JsonProperty("primaryNodeKey")] public string PrimaryNodeKey { get; init; }
 
-        [JsonProperty("primaryEndpoint")]
-        public string PrimaryEndpoint { get; init; }
+        [JsonProperty("primaryEndpoint")] public string PrimaryEndpoint { get; init; }
 
-        [JsonProperty("primaryGeneration")]
-        public long PrimaryGeneration { get; init; }
+        [JsonProperty("primaryGeneration")] public long PrimaryGeneration { get; init; }
 
-        [JsonProperty("lastFailoverUtc")]
-        public DateTime? LastFailoverUtc { get; init; }
+        [JsonProperty("lastFailoverUtc")] public DateTime? LastFailoverUtc { get; init; }
 
-        [JsonProperty("failoverCount")]
-        public int FailoverCount { get; init; }
+        [JsonProperty("failoverCount")] public int FailoverCount { get; init; }
 
-        [JsonProperty("intent")]
-        public RespFailoverIntent Intent { get; init; }
+        [JsonProperty("intent")] public RespFailoverIntent Intent { get; init; }
 
         [JsonProperty("roster")]
         public IReadOnlyDictionary<string, DateTime> Roster { get; init; } = new Dictionary<string, DateTime>();
 
-        [JsonProperty("updatedByInstance")]
-        public string UpdatedByInstance { get; init; }
+        [JsonProperty("updatedByInstance")] public string UpdatedByInstance { get; init; }
 
         [JsonProperty("abandonedTargetNodeKey")]
         public string AbandonedTargetNodeKey { get; init; }
@@ -63,8 +53,7 @@ namespace Jube.Cache.Orchestrator.Models
         [JsonProperty("abandonedTargetEndpoint")]
         public string AbandonedTargetEndpoint { get; init; }
 
-        [JsonProperty("abandonedUtc")]
-        public DateTime? AbandonedUtc { get; init; }
+        [JsonProperty("abandonedUtc")] public DateTime? AbandonedUtc { get; init; }
 
         [JsonIgnore]
         public string AbandonedEntry => AbandonedTargetNodeKey == null

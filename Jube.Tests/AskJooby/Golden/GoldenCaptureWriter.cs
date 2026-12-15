@@ -38,7 +38,8 @@ namespace Jube.Test.AskJooby.Golden
 
             var conversation = await db.AskJoobyConversation.FirstAsync(f => f.Id == conversationId);
             var tenant = await db.TenantRegistry.FirstAsync(f => f.Id == conversation.TenantRegistryId);
-            var runs = await db.AskJoobyRun.Where(w => w.AskJoobyConversationId == conversationId).OrderBy(o => o.Id).ToListAsync();
+            var runs = await db.AskJoobyRun.Where(w => w.AskJoobyConversationId == conversationId).OrderBy(o => o.Id)
+                .ToListAsync();
             var runIds = runs.Select(s => s.Id).ToList();
 
             conversation.Title = seed.Title;
@@ -60,19 +61,26 @@ namespace Jube.Test.AskJooby.Golden
                 ["conversation"] = JObject.FromObject(conversation, serializer),
                 ["runs"] = JArray.FromObject(runs, serializer),
                 ["messages"] = JArray.FromObject(
-                    await db.AskJoobyMessage.Where(w => w.AskJoobyConversationId == conversationId).OrderBy(o => o.Id).ToListAsync(), serializer),
+                    await db.AskJoobyMessage.Where(w => w.AskJoobyConversationId == conversationId).OrderBy(o => o.Id)
+                        .ToListAsync(), serializer),
                 ["files"] = JArray.FromObject(
-                    await db.AskJoobyFile.Where(w => w.AskJoobyConversationId == conversationId).OrderBy(o => o.Id).ToListAsync(), serializer),
+                    await db.AskJoobyFile.Where(w => w.AskJoobyConversationId == conversationId).OrderBy(o => o.Id)
+                        .ToListAsync(), serializer),
                 ["routings"] = JArray.FromObject(
-                    await db.AskJoobyRouting.Where(w => w.AskJoobyConversationId == conversationId).OrderBy(o => o.Id).ToListAsync(), serializer),
+                    await db.AskJoobyRouting.Where(w => w.AskJoobyConversationId == conversationId).OrderBy(o => o.Id)
+                        .ToListAsync(), serializer),
                 ["toolCalls"] = JArray.FromObject(
-                    await db.AskJoobyToolCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).OrderBy(o => o.Id).ToListAsync(), serializer),
+                    await db.AskJoobyToolCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).OrderBy(o => o.Id)
+                        .ToListAsync(), serializer),
                 ["modelCalls"] = JArray.FromObject(
-                    await db.AskJoobyModelCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).OrderBy(o => o.Id).ToListAsync(), serializer),
+                    await db.AskJoobyModelCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).OrderBy(o => o.Id)
+                        .ToListAsync(), serializer),
                 ["turnCosts"] = JArray.FromObject(
-                    await db.AskJoobyTurnCost.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).OrderBy(o => o.Id).ToListAsync(), serializer),
+                    await db.AskJoobyTurnCost.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).OrderBy(o => o.Id)
+                        .ToListAsync(), serializer),
                 ["turnEvents"] = JArray.FromObject(
-                    await db.AskJoobyTurnEvent.Where(w => runIds.Contains(w.AskJoobyRunId)).OrderBy(o => o.Id).ToListAsync(), serializer)
+                    await db.AskJoobyTurnEvent.Where(w => runIds.Contains(w.AskJoobyRunId)).OrderBy(o => o.Id)
+                        .ToListAsync(), serializer)
             };
         }
     }

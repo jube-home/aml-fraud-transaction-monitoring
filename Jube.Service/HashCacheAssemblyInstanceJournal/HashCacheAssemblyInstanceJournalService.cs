@@ -57,7 +57,8 @@ namespace Jube.Service.HashCacheAssemblyInstanceJournal
         public static IReadOnlyList<int> RequiredPermissions => permissions;
         public static bool RequiresLandlord => true;
 
-        public static Task<HashCacheAssemblyInstanceJournalService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        public static Task<HashCacheAssemblyInstanceJournalService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
         {
@@ -65,7 +66,8 @@ namespace Jube.Service.HashCacheAssemblyInstanceJournal
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<HashCacheAssemblyInstanceJournalService> CreateAsync(DbContext dbContext, string? userName,
+        internal static async Task<HashCacheAssemblyInstanceJournalService> CreateAsync(DbContext dbContext,
+            string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             ILog auditLog, CancellationToken token = default)
         {
@@ -78,7 +80,8 @@ namespace Jube.Service.HashCacheAssemblyInstanceJournal
                     log.Warn("HashCacheAssemblyInstanceJournal.Create: no authenticated user; refusing.");
                 }
 
-                throw new NotAuthenticatedException(strings[HashCacheAssemblyInstanceJournalResources.NotAuthenticated]);
+                throw new NotAuthenticatedException(
+                    strings[HashCacheAssemblyInstanceJournalResources.NotAuthenticated]);
             }
 
             var resolvedTenantRegistryId = await UserInTenantRepository
@@ -88,10 +91,12 @@ namespace Jube.Service.HashCacheAssemblyInstanceJournal
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"HashCacheAssemblyInstanceJournal.Create: user '{userName}' resolves to no tenant; refusing.");
+                    log.Warn(
+                        $"HashCacheAssemblyInstanceJournal.Create: user '{userName}' resolves to no tenant; refusing.");
                 }
 
-                throw new NotAuthenticatedException(strings[HashCacheAssemblyInstanceJournalResources.NotAuthenticated]);
+                throw new NotAuthenticatedException(
+                    strings[HashCacheAssemblyInstanceJournalResources.NotAuthenticated]);
             }
 
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
@@ -119,7 +124,8 @@ namespace Jube.Service.HashCacheAssemblyInstanceJournal
             [Description(
                 "Only include rows with CreatedDate on or before this UTC timestamp; defaults to the current time when omitted.")]
             DateTime? to = null,
-            [Description("Case-insensitive contains match against the hostname of the node; null or empty matches every row.")]
+            [Description(
+                "Case-insensitive contains match against the hostname of the node; null or empty matches every row.")]
             string? search = null,
             [Description(
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row. Omit for the normal most-recent-first behaviour.")]
@@ -127,11 +133,13 @@ namespace Jube.Service.HashCacheAssemblyInstanceJournal
             [Description(
                 "Column to sort by (e.g. 'createdDate', 'count', 'bytes'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("HashCacheAssemblyInstanceJournal", "List", userName, tenantRegistryId, auditLog,
+            using var op = OperationScope.Start("HashCacheAssemblyInstanceJournal", "List", userName, tenantRegistryId,
+                auditLog,
                 log, serviceChangeBus);
 
             var clampedTake = Math.Clamp(take, 1, MaxListTake);
@@ -155,7 +163,9 @@ namespace Jube.Service.HashCacheAssemblyInstanceJournal
                 var rows = await repository.GetLastAsync(clampedTake, from, to, search,
                     clampedSamplePercentage, sortField, sortDirection, token).ConfigureAwait(false);
 
-                var dtos = rows.Select(r => new HashCacheAssemblyInstanceJournalDto(r.Id, r.CreatedDate.GetValueOrDefault(), r.Instance, r.Count.GetValueOrDefault(), r.Bytes.GetValueOrDefault())).ToList();
+                var dtos = rows.Select(r => new HashCacheAssemblyInstanceJournalDto(r.Id,
+                    r.CreatedDate.GetValueOrDefault(), r.Instance, r.Count.GetValueOrDefault(),
+                    r.Bytes.GetValueOrDefault())).ToList();
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);
@@ -209,7 +219,8 @@ namespace Jube.Service.HashCacheAssemblyInstanceJournal
                 log.Warn($"{op}: permission denied (landlord only) user={userName}");
             }
 
-            throw new ForbiddenException(strings[HashCacheAssemblyInstanceJournalResources.PermissionDenied], permissions);
+            throw new ForbiddenException(strings[HashCacheAssemblyInstanceJournalResources.PermissionDenied],
+                permissions);
         }
     }
 }

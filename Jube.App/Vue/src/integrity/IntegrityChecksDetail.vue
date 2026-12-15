@@ -12,25 +12,25 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { directionFor } from '../i18n'
-import { sortedChecks } from './model'
-import type { IntegrityCheck, Severity } from './types'
-import { categoryLabel } from './labels'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {directionFor} from '../i18n'
+import {sortedChecks} from './model'
+import type {IntegrityCheck, Severity} from './types'
+import {categoryLabel} from './labels'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridBadge, GridColumn, GridTone } from '../components/dataGridTypes'
+import type {GridBadge, GridColumn, GridTone} from '../components/dataGridTypes'
 
 const props = defineProps<{ checks: IntegrityCheck[] }>()
 
-const { t, te, locale } = useI18n()
+const {t, te, locale} = useI18n()
 
 const direction = computed(() => directionFor(locale.value))
 const rows = computed(() =>
-  sortedChecks(props.checks).map((check, index) => ({ ...check, id: `${check.code}|${index}` })),
+  sortedChecks(props.checks).map((check, index) => ({...check, id: `${check.code}|${index}`})),
 )
 
-const tones: Record<Severity, GridTone> = { Error: 'error', Warning: 'warning', Info: 'info' }
+const tones: Record<Severity, GridTone> = {Error: 'error', Warning: 'warning', Info: 'info'}
 
 function severityBadge(value: unknown): GridBadge {
   const severity = value as Severity
@@ -53,14 +53,14 @@ const columns = computed<GridColumn[]>(() => [
     width: 120,
     badge: severityBadge,
   },
-  { field: 'title', title: t('integrity.findings.col.check'), minWidth: 220 },
+  {field: 'title', title: t('integrity.findings.col.check'), minWidth: 220},
   {
     field: 'category',
     title: t('integrity.findings.col.category'),
     width: 140,
     format: (value) => categoryLabel(t, te, String(value)),
   },
-  { field: 'message', title: t('integrity.findings.col.finding'), minWidth: 280 },
+  {field: 'message', title: t('integrity.findings.col.finding'), minWidth: 280},
 ])
 </script>
 

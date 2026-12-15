@@ -68,7 +68,6 @@ namespace Jube.Validations.Repository.Case
                 .InclusiveBetween((byte)0, (byte)5)
                 .WithMessage(_ => localiser[CaseResources.RatingRequired])
                 .WithErrorCode("RatingInclusiveBetween");
-
         }
     }
 }

@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { Gauge } from 'lucide-vue-next'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import type { AreaRoot } from '../../areaStory/types'
-import type { FormModel } from '../../formModel/types'
+import {Gauge} from 'lucide-vue-next'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import type {AreaRoot} from '../../areaStory/types'
+import type {FormModel} from '../../formModel/types'
 
 const models = vi.hoisted(() => vi.fn())
 const records = vi.hoisted(() => vi.fn())
 
-vi.mock('../../formModel/api', () => ({ formModelApi: { models, records } }))
+vi.mock('../../formModel/api', () => ({formModelApi: {models, records}}))
 
 import AreaRootCard from '../AreaRootCard.vue'
 
@@ -37,18 +37,18 @@ const root: AreaRoot = {
 beforeEach(() => {
   models.mockReset()
   records.mockReset()
-  models.mockResolvedValue([{ area: 'List' } as unknown as FormModel])
-  records.mockResolvedValue([{ id: 1 }, { id: 2 }])
+  models.mockResolvedValue([{area: 'List'} as unknown as FormModel])
+  records.mockResolvedValue([{id: 1}, {id: 2}])
 })
 
 afterEach(() => harness?.unmount())
 
 describe('AreaRootCard', () => {
   it('shows the title, the hint and how many records the area has', async () => {
-    harness = await mountWith(AreaRootCard, { root })
+    harness = await mountWith(AreaRootCard, {root})
 
     expect(models).toHaveBeenCalledTimes(1)
-    expect(records).toHaveBeenCalledWith({ area: 'List' }, undefined)
+    expect(records).toHaveBeenCalledWith({area: 'List'}, undefined)
     expect(harness.byTestId('hub-lists')?.textContent).toContain('Lists')
     expect(harness.byTestId('hub-lists')?.textContent).toContain('Reference data')
     expect(harness.byTestId('hub-total-lists')?.textContent).toBe('2')
@@ -57,13 +57,13 @@ describe('AreaRootCard', () => {
   it('shows a count of zero for an empty area', async () => {
     records.mockResolvedValue([])
 
-    harness = await mountWith(AreaRootCard, { root })
+    harness = await mountWith(AreaRootCard, {root})
 
     expect(harness.byTestId('hub-total-lists')?.textContent).toBe('0')
   })
 
   it('shows no count and asks for nothing when the root has no area', async () => {
-    harness = await mountWith(AreaRootCard, { root: { ...root, area: undefined } })
+    harness = await mountWith(AreaRootCard, {root: {...root, area: undefined}})
 
     expect(models).toHaveBeenCalledTimes(1)
     expect(records).not.toHaveBeenCalled()
@@ -73,20 +73,20 @@ describe('AreaRootCard', () => {
   it('says it could not load when the records request fails', async () => {
     records.mockRejectedValue(new Error('refused'))
 
-    harness = await mountWith(AreaRootCard, { root })
+    harness = await mountWith(AreaRootCard, {root})
 
     expect(harness.byTestId('hub-lists')?.textContent).toContain('Could not load')
     expect(harness.byTestId('hub-total-lists')).toBeNull()
   })
 
   it('draws the icon of the root when it has one', async () => {
-    harness = await mountWith(AreaRootCard, { root: { ...root, icon: Gauge } })
+    harness = await mountWith(AreaRootCard, {root: {...root, icon: Gauge}})
 
     expect(harness.byTestId('hub-lists')?.querySelector('svg')).not.toBeNull()
   })
 
   it('emits open when the card is opened', async () => {
-    harness = await mountWith(AreaRootCard, { root }, ['open'])
+    harness = await mountWith(AreaRootCard, {root}, ['open'])
 
     harness.byTestId('hub-open-lists')!.click()
 

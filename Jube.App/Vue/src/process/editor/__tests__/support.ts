@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { BpmnModdle } from 'bpmn-moddle'
+import {BpmnModdle} from 'bpmn-moddle'
 import camunda from 'camunda-bpmn-moddle/resources/camunda.json'
 import jube from '../jubeModdle.json'
-import type { Bo, ElementLike, Services } from '../moddleAccess'
+import type {Bo, ElementLike, Services} from '../moddleAccess'
 
 export const sampleXml = `<?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
@@ -50,8 +50,8 @@ function flowsOf(process: Bo): Bo[] {
 }
 
 export async function load(xml = sampleXml): Promise<Loaded> {
-  const moddle = new BpmnModdle({ camunda, jube })
-  const { rootElement } = await moddle.fromXML(xml)
+  const moddle = new BpmnModdle({camunda, jube})
+  const {rootElement} = await moddle.fromXML(xml)
   const definitions = rootElement as unknown as Bo
   const process = (definitions.rootElements as Bo[]).find((root) => root.$type === 'bpmn:Process')!
 
@@ -61,9 +61,9 @@ export async function load(xml = sampleXml): Promise<Loaded> {
     const bo = (process.flowElements as Bo[]).find((candidate) => candidate.id === id)!
     const outgoing = flowsOf(process)
       .filter((flow) => (flow.sourceRef as Bo).id === id)
-      .map((flow) => ({ id: flow.id!, type: 'bpmn:SequenceFlow', businessObject: flow }))
+      .map((flow) => ({id: flow.id!, type: 'bpmn:SequenceFlow', businessObject: flow}))
 
-    return { id, businessObject: bo, outgoing, attachers: [] }
+    return {id, businessObject: bo, outgoing, attachers: []}
   }
 
   const services: Services = {
@@ -94,6 +94,6 @@ export async function load(xml = sampleXml): Promise<Loaded> {
     process,
     element,
     services,
-    xml: async () => (await moddle.toXML(definitions, { format: true })).xml,
+    xml: async () => (await moddle.toXML(definitions, {format: true})).xml,
   }
 }

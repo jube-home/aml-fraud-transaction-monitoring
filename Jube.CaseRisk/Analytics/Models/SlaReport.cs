@@ -17,17 +17,34 @@ using MessagePack;
 namespace Jube.CaseRisk.Analytics.Models
 {
     [MessagePackObject]
-    public sealed record SlaDimensionSummary([property: Key(0)] ServiceLevelDimension Dimension, [property: Key(1)] int Met, [property: Key(2)] int Breached, [property: Key(3)] int AtRisk,
-        [property: Key(4)] int OnTrack, [property: Key(5)] double? Attainment);
+    public sealed record SlaDimensionSummary(
+        [property: Key(0)] ServiceLevelDimension Dimension,
+        [property: Key(1)] int Met,
+        [property: Key(2)] int Breached,
+        [property: Key(3)] int AtRisk,
+        [property: Key(4)] int OnTrack,
+        [property: Key(5)] double? Attainment);
 
     [MessagePackObject]
-    public sealed record SlaWeek([property: Key(0)] DateTime WeekStart, [property: Key(1)] ServiceLevelDimension Dimension, [property: Key(2)] int Met, [property: Key(3)] int Breached);
+    public sealed record SlaWeek(
+        [property: Key(0)] DateTime WeekStart,
+        [property: Key(1)] ServiceLevelDimension Dimension,
+        [property: Key(2)] int Met,
+        [property: Key(3)] int Breached);
 
     [MessagePackObject]
-    public sealed record SlaWatch([property: Key(0)] int CaseId, [property: Key(1)] ServiceLevelDimension Dimension, [property: Key(2)] ServiceLevelState State,
-        [property: Key(3)] double ElapsedFraction, [property: Key(4)] DateTime DueDate);
+    public sealed record SlaWatch(
+        [property: Key(0)] int CaseId,
+        [property: Key(1)] ServiceLevelDimension Dimension,
+        [property: Key(2)] ServiceLevelState State,
+        [property: Key(3)] double ElapsedFraction,
+        [property: Key(4)] DateTime DueDate);
 
     [MessagePackObject]
-    public sealed record SlaReport([property: Key(0)] List<SlaDimensionSummary> Dimensions, [property: Key(1)] List<SlaWeek> Weekly, [property: Key(2)] List<SlaWatch> Watch,
-        [property: Key(3)] int OpenBreached, [property: Key(4)] int OpenAtRisk);
+    public sealed record SlaReport(
+        [property: Key(0)] List<SlaDimensionSummary> Dimensions,
+        [property: Key(1)] List<SlaWeek> Weekly,
+        [property: Key(2)] List<SlaWatch> Watch,
+        [property: Key(3)] int OpenBreached,
+        [property: Key(4)] int OpenAtRisk);
 }

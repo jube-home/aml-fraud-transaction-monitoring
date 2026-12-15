@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Agent.Models;
 using Jube.Service.Repository.DynamicSqlQueryLog;
 
@@ -30,7 +29,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     + "database error message are deliberately not shown: they belong to the user's own conversation and "
                     + "can contain personal data. Not scoped to any tenant. Supports optional date-range and search "
                     + "filters, not scoped to any tenant. Also accepts samplePercentage (0-100) to draw an unbiased random "
-                    + "subset of matching rows instead of the most recent ones.", DynamicSqlQueryLogService.RequiredPermissions,
+                    + "subset of matching rows instead of the most recent ones.",
+                    DynamicSqlQueryLogService.RequiredPermissions,
                     DynamicSqlQueryLogService.RequiresLandlord));
         }
     }

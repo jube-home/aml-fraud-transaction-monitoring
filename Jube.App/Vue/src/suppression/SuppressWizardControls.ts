@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { ComputedRef } from 'vue'
+import type {ComputedRef} from 'vue'
 
 export interface SuppressWizardControls {
   showBack: ComputedRef<boolean>

@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using FluentAssertions;
@@ -32,8 +33,10 @@ namespace Jube.Test.Engine.GraphRecall
         {
             return GraphRecallPlan.Build(
             [
-                new EntityAnalysisModelGraphRecall { Id = 1, Name = "A", RequestXPathName = "A", Active = 1, Deleted = 0 },
-                new EntityAnalysisModelGraphRecall { Id = 2, Name = "B", RequestXPathName = "B", Active = 1, Deleted = 0 }
+                new EntityAnalysisModelGraphRecall
+                    { Id = 1, Name = "A", RequestXPathName = "A", Active = 1, Deleted = 0 },
+                new EntityAnalysisModelGraphRecall
+                    { Id = 2, Name = "B", RequestXPathName = "B", Active = 1, Deleted = 0 }
             ], 4);
         }
 

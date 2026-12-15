@@ -36,13 +36,13 @@ namespace Jube.Dto.Query.Graph
         [Key(2)]
         public List<GraphFlowTrancheDto> Tranches { get; set; } = [];
 
-        [Description("Identifiers of the nodes the money passed through on the way, the starting node excluded, ascending.")]
+        [Description(
+            "Identifiers of the nodes the money passed through on the way, the starting node excluded, ascending.")]
         [Key(3)]
         public List<long> PassThroughNodeIds { get; set; } = [];
 
         [Description("One-line readings of the flow in the caller's language.")]
         [Key(4)]
         public List<string> Sentences { get; set; } = [];
-
     }
 }

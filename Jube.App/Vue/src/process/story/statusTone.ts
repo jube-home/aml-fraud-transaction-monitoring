@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { GridTone } from '../../components/dataGridTypes'
-import { statusApproved, statusDraft, statusPending, statusRejected } from '../processApi'
+import type {GridTone} from '../../components/dataGridTypes'
+import {statusApproved, statusDraft, statusPending, statusRejected} from '../processApi'
 
 export function statusTone(status: number): GridTone {
   switch (status) {

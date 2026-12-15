@@ -10,8 +10,12 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.Service.Query.CaseNarrative.Models
 {
-    public sealed record CaseNarrativeAnswer(string Text, int? ConversationId, string? ModelName = null,
+    public sealed record CaseNarrativeAnswer(
+        string Text,
+        int? ConversationId,
+        string? ModelName = null,
         bool Incomplete = false);
 }

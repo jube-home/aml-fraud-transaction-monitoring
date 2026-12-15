@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using FluentValidation;
 using Jube.Dto.Repository.AskJoobyModelProfile;
 using Jube.Resources;

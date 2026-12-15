@@ -22,8 +22,10 @@ namespace Jube.Data.Poco
     [MessagePackObject]
     [TableComment("A request for the engines of a tenant to resynchronise their configuration at a given time.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelSynchronisationSchedule")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelSynchronisationSchedule_EntityAnalysisMod", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"], OnDelete = ReferentialAction.Cascade)]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelSynchronisationSchedule_TenantRegistryId_", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelSynchronisationSchedule_EntityAnalysisMod", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"], OnDelete = ReferentialAction.Cascade)]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelSynchronisationSchedule_TenantRegistryId_", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
     [TableIndex("IX_EntityAnalysisModelSynchronisationSchedule_ModelId", ["EntityAnalysisModelId"])]
     public class EntityAnalysisModelSynchronisationSchedule
     {
@@ -63,7 +65,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The single model this schedule row asks the engine to synchronise. Null means every model in the tenant, which is what every row meant before this column existed. A row for one model leaves the other models of the tenant loaded as they are; the row is removed with the model.")]
+        [ColumnComment(
+            "The single model this schedule row asks the engine to synchronise. Null means every model in the tenant, which is what every row meant before this column existed. A row for one model leaves the other models of the tenant loaded as they are; the row is removed with the model.")]
         [Key(6)]
         public int? EntityAnalysisModelId { get; set; }
 

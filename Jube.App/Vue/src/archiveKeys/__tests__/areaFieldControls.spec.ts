@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { areaFieldControls } from '../../formModel/areaFieldControls'
-import { archiveKeyAreaKinds } from '../archiveKeysApi'
+import {describe, expect, it} from 'vitest'
+import {areaFieldControls} from '../../formModel/areaFieldControls'
+import {archiveKeyAreaKinds} from '../archiveKeysApi'
 import ArchiveKeyFieldControl from '../ArchiveKeyFieldControl.vue'
 
 describe('the Archive Key switch controls', () => {
@@ -29,7 +29,7 @@ describe('the Archive Key switch controls', () => {
     ])
 
     for (const area of Object.keys(archiveKeyAreaKinds))
-      expect(areaFieldControls(area)).toEqual({ reportTable: ArchiveKeyFieldControl })
+      expect(areaFieldControls(area)).toEqual({reportTable: ArchiveKeyFieldControl})
   })
 
   it('leaves the areas that carry the switch but write no keys alone', () => {

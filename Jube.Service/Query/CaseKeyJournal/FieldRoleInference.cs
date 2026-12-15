@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Options;
 
 namespace Jube.Service.Query.CaseKeyJournal

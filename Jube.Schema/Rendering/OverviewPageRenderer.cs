@@ -22,7 +22,8 @@ namespace Jube.Schema.Rendering
     public static class OverviewPageRenderer
     {
         public static GeneratedPage Render(IReadOnlyList<(SchemaArea Area, IReadOnlyList<JoinedRelation> Tables)> areas,
-            IReadOnlyList<SchemaRelationship> relationships, IReadOnlyList<string> schemas, IReadOnlyList<string> extensions,
+            IReadOnlyList<SchemaRelationship> relationships, IReadOnlyList<string> schemas,
+            IReadOnlyList<string> extensions,
             int columns)
         {
             var body = new StringBuilder();
@@ -30,22 +31,25 @@ namespace Jube.Schema.Rendering
 
             body.Append("\n# Database Schema\n\n");
 
-            body.Append($"The Jube database schema has {MarkdownText.Plural(tableCount, "table")} and {MarkdownText.Plural(columns, "column")}, grouped into " +
-                        $"{MarkdownText.Plural(areas.Count, "area")}. Each table has its own page holding the table definition as SQL with " +
-                        "every column description beside its column, its indexes, the joins that connect it to other " +
-                        "tables and the class that maps it.\n\n");
+            body.Append(
+                $"The Jube database schema has {MarkdownText.Plural(tableCount, "table")} and {MarkdownText.Plural(columns, "column")}, grouped into " +
+                $"{MarkdownText.Plural(areas.Count, "area")}. Each table has its own page holding the table definition as SQL with " +
+                "every column description beside its column, its indexes, the joins that connect it to other " +
+                "tables and the class that maps it.\n\n");
 
-            body.Append("These pages are inferred from the mapped classes in `Jube.Data/Poco`, which state the schema exactly, when " +
-                        "Jube.App is built, and are never edited by hand. Join lines are labelled declared when a " +
-                        "foreign key states them, mapped in code when only an association on a mapped class does, and by name " +
-                        "when only the name of an integer column that matches a table does. A join whose direction the keys " +
-                        "do not show carries no cardinality.\n\n");
+            body.Append(
+                "These pages are inferred from the mapped classes in `Jube.Data/Poco`, which state the schema exactly, when " +
+                "Jube.App is built, and are never edited by hand. Join lines are labelled declared when a " +
+                "foreign key states them, mapped in code when only an association on a mapped class does, and by name " +
+                "when only the name of an integer column that matches a table does. A join whose direction the keys " +
+                "do not show carries no cardinality.\n\n");
 
             body.Append("## Database Schema areas\n\n");
 
             foreach (var (area, tables) in areas)
             {
-                body.Append($"- [{area.Title} Tables]({area.Directory}/index.md), {MarkdownText.Plural(tables.Count, "table")}: {area.Description}\n");
+                body.Append(
+                    $"- [{area.Title} Tables]({area.Directory}/index.md), {MarkdownText.Plural(tables.Count, "table")}: {area.Description}\n");
             }
 
             var areaOf = areas.SelectMany(a => a.Tables.Select(t => (t.Relation.Name, a.Area.Title)))
@@ -69,7 +73,8 @@ namespace Jube.Schema.Rendering
                 body.Append("The number of joins from a child table in one area to a parent table " +
                             "in another:\n\n");
                 body.Append(MarkdownText.Fence("text",
-                    string.Join("\n", crossing.Select(g => $"{g.Key.Child} to {g.Key.Parent}: {g.Count()}")))).Append("\n\n");
+                        string.Join("\n", crossing.Select(g => $"{g.Key.Child} to {g.Key.Parent}: {g.Count()}"))))
+                    .Append("\n\n");
             }
 
             var setup = schemas.Where(x => x != "public")

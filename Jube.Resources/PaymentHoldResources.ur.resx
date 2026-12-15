@@ -81,7 +81,7 @@
     <data name="NotRejected" xml:space="preserve">
         <value>صرف مسترد شدہ درخواست دوبارہ جمع کی جا سکتی ہے۔</value>
     </data>
-  <data name="FilterInvalid" xml:space="preserve">
+    <data name="FilterInvalid" xml:space="preserve">
     <value>فلٹر کی ایک قدر دستیاب اختیارات میں نہیں ہے۔</value>
   </data>
 </root>

@@ -24,21 +24,21 @@ namespace Jube.Data.Query.GetProcessCaseByIdQuery
         public Task<GetProcessCaseByIdQueryDto> ExecuteAsync(int caseId, CancellationToken token = default)
         {
             return (from c in dbContext.Case
-                    join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
-                    from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
-                        .DefaultIfEmpty()
-                    where c.Id == caseId && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                                         && (w.Deleted == 0 || w.Deleted == null)
-                    select new GetProcessCaseByIdQueryDto
-                    {
-                        CaseKey = c.CaseKey,
-                        CaseKeyValue = c.CaseKeyValue,
-                        CaseWorkflowGuid = c.CaseWorkflowGuid,
-                        CaseWorkflowStatusGuid = c.CaseWorkflowStatusGuid,
-                        ClosedStatusId = c.ClosedStatusId,
-                        Locked = c.Locked,
-                        LockedUser = c.LockedUser
-                    }).FirstOrDefaultAsync(token);
+                join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
+                from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
+                    .DefaultIfEmpty()
+                where c.Id == caseId && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
+                                     && (w.Deleted == 0 || w.Deleted == null)
+                select new GetProcessCaseByIdQueryDto
+                {
+                    CaseKey = c.CaseKey,
+                    CaseKeyValue = c.CaseKeyValue,
+                    CaseWorkflowGuid = c.CaseWorkflowGuid,
+                    CaseWorkflowStatusGuid = c.CaseWorkflowStatusGuid,
+                    ClosedStatusId = c.ClosedStatusId,
+                    Locked = c.Locked,
+                    LockedUser = c.LockedUser
+                }).FirstOrDefaultAsync(token);
         }
     }
 }

@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
 import GridSection from '../components/GridSection.vue'
-import type { GridColumn } from '../components/dataGridTypes'
-import { wrappedCell } from '../components/gridCells'
-import { directionFor } from '../i18n'
+import type {GridColumn} from '../components/dataGridTypes'
+import {wrappedCell} from '../components/gridCells'
+import {directionFor} from '../i18n'
 import StatCard from '../components/StatCard.vue'
-import { useFormat } from '../composables/useFormat'
-import { intlTag } from '../composables/useFormat'
-import { formatBytes } from '../preservation/state'
+import {useFormat} from '../composables/useFormat'
+import {intlTag} from '../composables/useFormat'
+import {formatBytes} from '../preservation/state'
 import {
   archiveKeysApi,
   archiveKeyStatisticsKey,
@@ -32,7 +32,7 @@ import {
   findingSeverityTone,
 } from './archiveKeysApi'
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const format = useFormat()
 
 const statistics = useQuery({

@@ -20,11 +20,15 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Points of an evaluation curve produced by a training run, such as a receiver operating characteristic, identified by Curve and Split and ordered by PointIndex. One row per plotted point.")]
+    [TableComment(
+        "Points of an evaluation curve produced by a training run, such as a receiver operating characteristic, identified by Curve and Split and ordered by PointIndex. One row per plotted point.")]
     [PrimaryKeyConstraint("PK_AdvancedAnalyticsTrainingRunCurvePoint")]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunCurvePoint_Instance", ["AskJoobyAnalyticsInstanceId"], "AskJoobyAnalyticsInstance", ["Id"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunCurvePoint_Run", ["AdvancedAnalyticsTrainingRunId"], "AdvancedAnalyticsTrainingRun", ["Id"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunCurvePoint_TenantRegistry", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunCurvePoint_Instance", ["AskJoobyAnalyticsInstanceId"],
+        "AskJoobyAnalyticsInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunCurvePoint_Run", ["AdvancedAnalyticsTrainingRunId"],
+        "AdvancedAnalyticsTrainingRun", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunCurvePoint_TenantRegistry", ["TenantRegistryId"], "TenantRegistry",
+        ["Id"])]
     [TableIndex("IX_AdvancedAnalyticsRunCurvePoint_Instance", ["AskJoobyAnalyticsInstanceId"])]
     [TableIndex("IX_AdvancedAnalyticsRunCurvePoint_Tenant_Run", ["TenantRegistryId", "AdvancedAnalyticsTrainingRunId"])]
     public class AdvancedAnalyticsTrainingRunCurvePoint

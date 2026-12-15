@@ -43,15 +43,18 @@ namespace Jube.Test.Schema.Poco
             joined.RelationsWithNoPoco.Should().BeEmpty(
                 "a table is never silently omitted: give it a class in Jube.Data/Poco");
 
-            joined.Relations.Where(r => r.Poco == null).Should().OnlyContain(r => r.Relation.Kind == RelationKind.Partition);
+            joined.Relations.Where(r => r.Poco == null).Should()
+                .OnlyContain(r => r.Relation.Kind == RelationKind.Partition);
         }
 
         [Fact]
         public void ANewTableWithNoClassIsReportedByName()
         {
-            var description = FoldSql.Fold("""CREATE TABLE "Mapped" ("Id" integer)""", """CREATE TABLE "Forgotten" ("Id" integer)""");
+            var description = FoldSql.Fold("""CREATE TABLE "Mapped" ("Id" integer)""",
+                """CREATE TABLE "Forgotten" ("Id" integer)""");
 
-            var pocos = ImmutableArray.Create(new PocoTable("Mapped", "Jube.Data.Poco", "Mapped", "Jube.Data/Poco/Mapped.cs", []));
+            var pocos = ImmutableArray.Create(new PocoTable("Mapped", "Jube.Data.Poco", "Mapped",
+                "Jube.Data/Poco/Mapped.cs", []));
 
             SchemaPocoJoin.Join(description, pocos).RelationsWithNoPoco.Should().Equal("Forgotten");
         }
@@ -82,12 +85,14 @@ namespace Jube.Test.Schema.Poco
         public void EveryOtherAssociationBecomesAMappedRelationshipBetweenDescribedColumns()
         {
             var joined = Real();
-            var columns = joined.Relations.ToDictionary(r => r.Relation.Name, r => r.Relation.Columns.Select(c => c.Name).ToHashSet(),
+            var columns = joined.Relations.ToDictionary(r => r.Relation.Name,
+                r => r.Relation.Columns.Select(c => c.Name).ToHashSet(),
                 StringComparer.Ordinal);
 
             joined.MappedRelationships.Should().NotBeEmpty();
             joined.MappedRelationships.Should().OnlyContain(m =>
-                m.FromColumns.All(c => columns[m.FromTable].Contains(c)) && m.ToColumns.All(c => columns[m.ToTable].Contains(c)) &&
+                m.FromColumns.All(c => columns[m.FromTable].Contains(c)) &&
+                m.ToColumns.All(c => columns[m.ToTable].Contains(c)) &&
                 m.FromColumns.Length == m.ToColumns.Length);
         }
 
@@ -96,7 +101,8 @@ namespace Jube.Test.Schema.Poco
         {
             var pocos = PocoReader.Read(typeof(Jube.Data.Poco.TenantRegistry).Assembly);
 
-            pocos.SelectMany(p => p.Associations.Where(a => a.AlsoDeclaredAsColumn).Select(a => $"{p.TypeName}.{a.Property}"))
+            pocos.SelectMany(p =>
+                    p.Associations.Where(a => a.AlsoDeclaredAsColumn).Select(a => $"{p.TypeName}.{a.Property}"))
                 .Should().Equal("UserRegistryApiKey.UserRegistry");
         }
 
@@ -105,7 +111,8 @@ namespace Jube.Test.Schema.Poco
         {
             var joined = Real();
 
-            joined.Relations.Should().OnlyContain(r => r.DeniedToDynamicSql == PostgresSqlValidator.IsDeniedRelation(r.Relation.Name));
+            joined.Relations.Should().OnlyContain(r =>
+                r.DeniedToDynamicSql == PostgresSqlValidator.IsDeniedRelation(r.Relation.Name));
             joined.Relations.Count(r => r.DeniedToDynamicSql).Should().BeGreaterThan(100);
             joined.Relations.Single(r => r.Relation.Name == "UserRegistry").DeniedToDynamicSql.Should().BeTrue();
             joined.Relations.Single(r => r.Relation.Name == "Case").DeniedToDynamicSql.Should().BeFalse();
@@ -118,10 +125,12 @@ namespace Jube.Test.Schema.Poco
             var directory = Path.Combine(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.Schema");
 
             var copies = Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories)
-                .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+                .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}",
+                    StringComparison.Ordinal))
                 .Where(f => File.ReadAllText(f).Contains("\"UserRegistryVersion\"", StringComparison.Ordinal)).ToList();
 
-            copies.Should().BeEmpty("the denied list is read from PostgresSqlValidator.IsDeniedRelation and nowhere else");
+            copies.Should()
+                .BeEmpty("the denied list is read from PostgresSqlValidator.IsDeniedRelation and nowhere else");
         }
     }
 }

@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { CaseNoteEntry } from './types'
+import type {CaseNoteEntry} from './types'
 
-export const noteSource = { user: 1, system: 2, askJooby: 3 } as const
-export const noteKind = { note: 1, narrative: 2, document: 4 } as const
+export const noteSource = {user: 1, system: 2, askJooby: 3} as const
+export const noteKind = {note: 1, narrative: 2, document: 4} as const
 
 export interface NarrativeChain {
   caseId: number

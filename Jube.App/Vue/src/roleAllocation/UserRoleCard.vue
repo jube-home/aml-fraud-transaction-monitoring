@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { UserRoundCog } from 'lucide-vue-next'
-import { queryKeys } from '../api/queryKeys'
-import { formModelApi } from '../formModel/api'
-import { useFormModel } from '../formModel/useFormModels'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {UserRoundCog} from 'lucide-vue-next'
+import {queryKeys} from '../api/queryKeys'
+import {formModelApi} from '../formModel/api'
+import {useFormModel} from '../formModel/useFormModels'
 import HubTile from '../components/HubTile.vue'
 
 const props = defineProps<{ roleGuid: string | undefined; canOpen: boolean }>()
 
 const emit = defineEmits<{ open: [roleId: number] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const model = useFormModel('RoleRegistry')
 

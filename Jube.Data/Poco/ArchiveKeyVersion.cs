@@ -20,11 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Superseded ArchiveKey rows, kept when an entry is replaced, for instance by reprocessing. The live projection is in ArchiveKey.")]
+    [TableComment(
+        "Superseded ArchiveKey rows, kept when an entry is replaced, for instance by reprocessing. The live projection is in ArchiveKey.")]
     [PrimaryKeyConstraint("PK_ArchiveKeyVersion")]
     [ForeignKeyConstraint("FK_ArchiveKeyVersion_ArchiveKeyId_ArchiveKey_Id", ["ArchiveKeyId"], "ArchiveKey", ["Id"])]
     [TableIndex("IX_ArchiveKeyVersion_ArchiveKeyId", ["ArchiveKeyId"])]
-    [TableIndex("IX_ArchiveKeyVersion_EntityAnalysisModelInstanceEntryGuid_Key_P", ["EntityAnalysisModelInstanceEntryGuid", "Key", "ProcessingTypeId"])]
+    [TableIndex("IX_ArchiveKeyVersion_EntityAnalysisModelInstanceEntryGuid_Key_P",
+        ["EntityAnalysisModelInstanceEntryGuid", "Key", "ProcessingTypeId"])]
     public class ArchiveKeyVersion
     {
         [Column(Order = 1)]
@@ -45,7 +47,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Which stage of model invocation produced the archived key, written only for elements marked for the report table. 1=request payload field, whether extracted by XPath or reflected off an inline script; 3=inline function; 5=abstraction rule, and also a TTL counter defaulted to zero; 6=abstraction calculation; 9=HTTP adaptation; 11=activation rule. This is NOT the same enumeration as ExhaustiveSearchInstanceVariable.ProcessingTypeId, which numbers the same concepts differently.")]
+        [ColumnComment(
+            "Which stage of model invocation produced the archived key, written only for elements marked for the report table. 1=request payload field, whether extracted by XPath or reflected off an inline script; 3=inline function; 5=abstraction rule, and also a TTL counter defaulted to zero; 6=abstraction calculation; 9=HTTP adaptation; 11=activation rule. This is NOT the same enumeration as ExhaustiveSearchInstanceVariable.ProcessingTypeId, which numbers the same concepts differently.")]
         [Key(2)]
         public byte? ProcessingTypeId { get; set; }
 

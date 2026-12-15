@@ -21,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.DefaultProvision
 {
-    [Description("What provisioning or resetting the defaults of one area did: how many defaults were copied or replaced, which of the tenant's changed defaults were kept as their own, and which defaults took a different name because theirs was already in use.")]
+    [Description(
+        "What provisioning or resetting the defaults of one area did: how many defaults were copied or replaced, which of the tenant's changed defaults were kept as their own, and which defaults took a different name because theirs was already in use.")]
     [MessagePackObject]
     public class DefaultProvisionResultDto
     {

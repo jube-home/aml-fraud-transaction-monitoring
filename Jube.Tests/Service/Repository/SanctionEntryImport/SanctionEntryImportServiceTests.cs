@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -166,7 +167,8 @@ namespace Jube.Test.Service.Repository.SanctionEntryImports
             await ImportAsync(dbContext, otherSourceId, SanctionEntryImportStatus.Succeeded);
             var service = await ServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            (await service.ListAsync(sourceId)).Select(s => s.Guid).Should().Equal(second.Guid!.Value, first.Guid!.Value);
+            (await service.ListAsync(sourceId)).Select(s => s.Guid).Should()
+                .Equal(second.Guid!.Value, first.Guid!.Value);
             (await service.ListAsync(sourceId, 1)).Select(s => s.Guid).Should().Equal(second.Guid!.Value);
             (await service.ListAsync()).Should().Contain(w => w.SanctionEntrySourceId == otherSourceId);
         }

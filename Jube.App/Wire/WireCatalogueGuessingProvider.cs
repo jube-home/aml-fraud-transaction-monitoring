@@ -17,7 +17,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Jube.App.Wire
 {
-    internal sealed class WireCatalogueGuessingProvider(ServiceProvider inner) : IServiceProvider, IDisposable, IAsyncDisposable
+    internal sealed class WireCatalogueGuessingProvider(ServiceProvider inner)
+        : IServiceProvider, IDisposable, IAsyncDisposable
     {
         private readonly WireCatalogueServiceGuess guess = new();
 

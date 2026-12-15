@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: null, malformed or elapsed. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null, malformed or elapsed. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchIsNotValidCardExpiry()
             {
                 return value.Start().MatchIsNotValidCardExpiry();
             }
 
-            [Description("Begins a pipeline from the value. True when: null, malformed or elapsed. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null, malformed or elapsed. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectIsNotValidCardExpiry()
             {
                 return value.Start().RejectIsNotValidCardExpiry();
             }
 
-            [Description("Begins a pipeline from the value. True when: null, malformed or elapsed. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null, malformed or elapsed. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakIsNotValidCardExpiry()
             {
                 return value.Start().BreakIsNotValidCardExpiry();
             }
 
-            [Description("Begins a pipeline from the value. True when: null, malformed or elapsed. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null, malformed or elapsed. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireIsNotValidCardExpiry()
             {
                 return value.Start().RequireIsNotValidCardExpiry();
             }
 
-            [Description("Begins a pipeline from the value. True when: null, malformed or elapsed. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null, malformed or elapsed. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureIsNotValidCardExpiry()
             {
                 return value.Start().EnsureIsNotValidCardExpiry();

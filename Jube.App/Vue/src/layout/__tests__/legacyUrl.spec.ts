@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { legacyUrl } from '../legacyUrl'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {legacyUrl} from '../legacyUrl'
 
 afterEach(() => {
   vi.unstubAllEnvs()

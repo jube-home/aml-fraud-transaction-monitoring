@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../../api/useApi'
+import {useApi} from '../../api/useApi'
 
 export interface CaseRecord {
   id: number
@@ -155,7 +155,7 @@ export interface HoldResult {
   version: number
 }
 
-export const holdState = { held: 1, declined: 2, released: 3, refused: 4 } as const
+export const holdState = {held: 1, declined: 2, released: 3, refused: 4} as const
 
 export interface FormSubmission {
   caseWorkflowFormId: number
@@ -165,15 +165,15 @@ export interface FormSubmission {
   payload: Record<string, string>
 }
 
-export const closedStatus = { open: 0, suspendedOpen: 1, suspendedClosed: 2, closed: 3 } as const
+export const closedStatus = {open: 0, suspendedOpen: 1, suspendedClosed: 2, closed: 3} as const
 
 export const operationsApi = {
   change: async (caseId: number, patch: Partial<CaseRecord>) => {
-    const { json, ...current } = await useApi<CaseRecord>(`/api/Case/${caseId}`)
+    const {json, ...current} = await useApi<CaseRecord>(`/api/Case/${caseId}`)
 
     void json
 
-    return useApi<CaseRecord>('/api/Case', { method: 'PUT', body: { ...current, ...patch } })
+    return useApi<CaseRecord>('/api/Case', {method: 'PUT', body: {...current, ...patch}})
   },
   actions: (workflow: string) =>
     useApi<Choice[]>(`/api/CaseWorkflowAction/ByCasesWorkflowGuidActiveOnly/${workflow}`),
@@ -184,14 +184,14 @@ export const operationsApi = {
   runMacro: (caseId: number, caseWorkflowMacroId: number) =>
     useApi<unknown>('/api/CaseWorkflowMacroExecution', {
       method: 'POST',
-      body: { caseId, caseWorkflowMacroId },
+      body: {caseId, caseWorkflowMacroId},
     }),
   displays: (workflow: string) =>
     useApi<Choice[]>(`/api/CaseWorkflowDisplay/ByCasesWorkflowGuidActiveOnly/${workflow}`),
   runDisplay: (caseId: number, caseWorkflowDisplayId: number) =>
     useApi<string>('/api/CaseWorkflowDisplayExecution', {
       method: 'POST',
-      body: { caseId, caseWorkflowDisplayId },
+      body: {caseId, caseWorkflowDisplayId},
     }),
   forms: (workflow: string) =>
     useApi<Choice[]>(`/api/CaseWorkflowForm/ByCasesWorkflowGuidActiveOnly/${workflow}`),
@@ -203,49 +203,49 @@ export const operationsApi = {
   ) =>
     useApi<FormRender>('/api/CaseWorkflowDisplayExecution/Form', {
       method: 'POST',
-      body: { caseId, caseWorkflowFormId, values, readOnly: false },
+      body: {caseId, caseWorkflowFormId, values, readOnly: false},
       signal,
     }),
   formEntries: (caseId: number) =>
     useApi<FormEntryView[]>('/api/CaseWorkflowDisplayExecution/FormEntries', {
       method: 'POST',
-      body: { caseId },
+      body: {caseId},
     }),
   dispatches: (caseId: number) =>
     useApi<DispatchView[]>('/api/CaseWorkflowDisplayExecution/Dispatches', {
       method: 'POST',
-      body: { caseId },
+      body: {caseId},
     }),
   holds: (caseId: number) => useApi<HoldView[]>(`/api/CaseHold/ByCaseId/${caseId}`),
   releaseHold: (caseId: number, entityAnalysisModelInstanceEntryGuid: string, reason: string) =>
     useApi<HoldResult>('/api/CaseHold/Release', {
       method: 'POST',
-      body: { caseId, entityAnalysisModelInstanceEntryGuid, reason },
+      body: {caseId, entityAnalysisModelInstanceEntryGuid, reason},
     }),
   refuseHold: (caseId: number, entityAnalysisModelInstanceEntryGuid: string, reason: string) =>
     useApi<HoldResult>('/api/CaseHold/Refuse', {
       method: 'POST',
-      body: { caseId, entityAnalysisModelInstanceEntryGuid, reason },
+      body: {caseId, entityAnalysisModelInstanceEntryGuid, reason},
     }),
   submitForm: (request: FormSubmission) =>
-    useApi<unknown>('/api/CaseWorkflowFormEntry', { method: 'POST', body: request }),
+    useApi<unknown>('/api/CaseWorkflowFormEntry', {method: 'POST', body: request}),
   addNote: (request: NoteRequest) =>
     useApi<{ id: number }>('/api/CaseNote', {
       method: 'POST',
-      body: { ...request, payload: '{}' },
+      body: {...request, payload: '{}'},
     }),
   setFinding: (id: number, isFinding: boolean) =>
-    useApi<unknown>('/api/CaseNote/Finding', { method: 'POST', body: { id, isFinding } }),
+    useApi<unknown>('/api/CaseNote/Finding', {method: 'POST', body: {id, isFinding}}),
   fixNarrative: (id: number, fixed: boolean) =>
-    useApi<unknown>('/api/CaseNote/NarrativeFix', { method: 'POST', body: { id, fixed } }),
+    useApi<unknown>('/api/CaseNote/NarrativeFix', {method: 'POST', body: {id, fixed}}),
   refreshNarrative: (caseId: number) =>
     useApi<NarrativeRefreshState>('/api/CaseNote/NarrativeRefresh', {
       method: 'POST',
-      body: { caseId },
+      body: {caseId},
     }),
   narrativeRefreshAvailable: () => useApi<NarrativeRefreshState>('/api/CaseNote/NarrativeRefresh'),
   addResearch: (request: ResearchRequest) =>
-    useApi<{ id: number }>('/api/CaseResearch', { method: 'POST', body: request }),
+    useApi<{ id: number }>('/api/CaseResearch', {method: 'POST', body: request}),
   attachFile: async (request: AttachRequest, file: File) =>
     useApi<unknown>('/api/CaseFile/Upload', {
       method: 'POST',

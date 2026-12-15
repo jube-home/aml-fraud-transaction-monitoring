@@ -169,14 +169,16 @@ namespace Jube.Data.Poco
         [Column(Order = 22)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(21)]
         public int? ImportId { get; set; }
 
         [Column(Order = 23)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Graph Registry carried at the moment this superseded version was copied out of the live row in GraphRegistry.")]
+        [ColumnComment(
+            "The Description the Graph Registry carried at the moment this superseded version was copied out of the live row in GraphRegistry.")]
         [Key(22)]
         public string Description { get; set; }
 

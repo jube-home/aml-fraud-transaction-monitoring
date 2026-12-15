@@ -24,7 +24,8 @@ namespace Jube.Dto.Repository.AskJoobySetting
     [MessagePackObject]
     public class AskJoobySettingChangeDto
     {
-        [Description("The new value as invariant culture text: a whole number, a decimal with a full stop, or True or False. Ignored for a reset.")]
+        [Description(
+            "The new value as invariant culture text: a whole number, a decimal with a full stop, or True or False. Ignored for a reset.")]
         [Key(0)]
         public string? Value { get; set; }
 
@@ -32,7 +33,8 @@ namespace Jube.Dto.Repository.AskJoobySetting
         [Key(1)]
         public string? ChangeNote { get; set; }
 
-        [Description("The latest version the editor saw. When another change has been made since, the save is refused so nothing is overwritten unseen. Optional.")]
+        [Description(
+            "The latest version the editor saw. When another change has been made since, the save is refused so nothing is overwritten unseen. Optional.")]
         [Key(2)]
         public int? ExpectedVersion { get; set; }
     }

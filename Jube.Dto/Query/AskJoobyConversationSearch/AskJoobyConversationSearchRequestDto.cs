@@ -56,7 +56,8 @@ namespace Jube.Dto.Query.AskJoobyConversationSearch
         [Key(7)]
         public bool GuardRejected { get; set; }
 
-        [Description("Cursor: the identifier of the last conversation of the previous page; the first page when omitted.")]
+        [Description(
+            "Cursor: the identifier of the last conversation of the previous page; the first page when omitted.")]
         [Key(8)]
         public int? AfterId { get; set; }
 
@@ -64,7 +65,8 @@ namespace Jube.Dto.Query.AskJoobyConversationSearch
         [Key(9)]
         public int? PageSize { get; set; }
 
-        [Description("Only conversations with a turn in this state: 1 Live, 2 Completed, 3 WrappedUp, 4 Stopped, 5 Failed, 6 Abandoned. The turn filters apply together to one turn.")]
+        [Description(
+            "Only conversations with a turn in this state: 1 Live, 2 Completed, 3 WrappedUp, 4 Stopped, 5 Failed, 6 Abandoned. The turn filters apply together to one turn.")]
         [Key(10)]
         public int? TurnStateId { get; set; }
 
@@ -72,7 +74,8 @@ namespace Jube.Dto.Query.AskJoobyConversationSearch
         [Key(11)]
         public int? StopReasonId { get; set; }
 
-        [Description("Only conversations with a turn that earned this health badge, by badge identifier; one badge at a time.")]
+        [Description(
+            "Only conversations with a turn that earned this health badge, by badge identifier; one badge at a time.")]
         [Key(12)]
         public int? HealthFlagId { get; set; }
 
@@ -80,7 +83,8 @@ namespace Jube.Dto.Query.AskJoobyConversationSearch
         [Key(13)]
         public string? Agent { get; set; }
 
-        [Description("Only conversations with a turn whose run health reached at least this level: 2 Watching, 3 OffTrack.")]
+        [Description(
+            "Only conversations with a turn whose run health reached at least this level: 2 Watching, 3 OffTrack.")]
         [Key(14)]
         public int? HealthLevelId { get; set; }
 

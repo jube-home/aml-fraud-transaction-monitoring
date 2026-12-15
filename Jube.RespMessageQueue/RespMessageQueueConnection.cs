@@ -60,7 +60,8 @@ namespace Jube.RespMessageQueue
             }
             catch (Exception ex)
             {
-                Log.Warn($"RESP message queue: the heartbeat key could not be removed on disposal ({ex.GetType().Name}); it expires by itself.");
+                Log.Warn(
+                    $"RESP message queue: the heartbeat key could not be removed on disposal ({ex.GetType().Name}); it expires by itself.");
             }
         }
 
@@ -95,7 +96,8 @@ namespace Jube.RespMessageQueue
 
                 if (returned > 0)
                 {
-                    Log.Warn($"RESP message queue: returned {returned} message(s) held by a consumer that is no longer alive to {listKey}.");
+                    Log.Warn(
+                        $"RESP message queue: returned {returned} message(s) held by a consumer that is no longer alive to {listKey}.");
                 }
             }
         }
@@ -162,7 +164,8 @@ namespace Jube.RespMessageQueue
             }
             catch (Exception ex)
             {
-                Log.Warn($"RESP message queue: the heartbeat or sweep failed ({ex.GetType().Name}) and runs again at the next interval.");
+                Log.Warn(
+                    $"RESP message queue: the heartbeat or sweep failed ({ex.GetType().Name}) and runs again at the next interval.");
             }
             finally
             {

@@ -49,7 +49,8 @@ namespace Jube.Dto.EntityAnalysisModelRequestXPath
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Request X Path is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Request X Path is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(35)]
         public string? Description { get; set; }

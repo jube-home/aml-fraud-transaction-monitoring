@@ -224,13 +224,13 @@ namespace Jube.Test.AskJooby
                 .Select(entry => entry.Key);
 
             conversationBound.Should().BeEquivalentTo(
-            [
-                "AskJoobyDataCache", "AskJoobyConversation", "AskJoobyMessage", "AskJoobyFile", "AskJoobyRun",
-                "AskJoobyToolCall", "AskJoobyModelCall", "AskJoobyEmbeddingCall", "AskJoobyRerankCall",
-                "AskJoobyWebSearchCall", "AskJoobyOpenCorporatesCall", "AskJoobyTurnCost", "AskJoobyCompaction",
-                "AskJoobyRouting", "AskJoobyWorkflowStep", "AskJoobyMemory", "DynamicSqlQueryLog"
-            ], "conversation-owned rows are visible only inside their own conversation, and no other table " +
-               "may narrow on the conversation silently");
+                [
+                    "AskJoobyDataCache", "AskJoobyConversation", "AskJoobyMessage", "AskJoobyFile", "AskJoobyRun",
+                    "AskJoobyToolCall", "AskJoobyModelCall", "AskJoobyEmbeddingCall", "AskJoobyRerankCall",
+                    "AskJoobyWebSearchCall", "AskJoobyOpenCorporatesCall", "AskJoobyTurnCost", "AskJoobyCompaction",
+                    "AskJoobyRouting", "AskJoobyWorkflowStep", "AskJoobyMemory", "DynamicSqlQueryLog"
+                ], "conversation-owned rows are visible only inside their own conversation, and no other table " +
+                   "may narrow on the conversation silently");
         }
 
         [Fact]

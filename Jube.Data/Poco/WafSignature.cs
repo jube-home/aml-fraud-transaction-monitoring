@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One web application firewall signature: the pattern, what it scans, how long it may spend matching, and whether a match drops the request or merely records it.")]
+    [TableComment(
+        "One web application firewall signature: the pattern, what it scans, how long it may spend matching, and whether a match drops the request or merely records it.")]
     [PrimaryKeyConstraint("PK_WafSignature")]
     public class WafSignature
     {
@@ -78,7 +79,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(8)]
         public byte? Active { get; set; }
 

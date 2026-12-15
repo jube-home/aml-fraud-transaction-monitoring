@@ -68,11 +68,13 @@ namespace Jube.Dto.Query.Graph
         [Key(10)]
         public string? Expanded { get; set; }
 
-        [Description("When true, nodes are ranked by interest propagated from the seed (confirmed cases and nearness to them boost, hubs damp) and the cap keeps the most relevant rather than the nearest; default false.")]
+        [Description(
+            "When true, nodes are ranked by interest propagated from the seed (confirmed cases and nearness to them boost, hubs damp) and the cap keeps the most relevant rather than the nearest; default false.")]
         [Key(11)]
         public bool? Relevance { get; set; }
 
-        [Description("Most nodes returned before the rest collapse into clusters; the registry render cap when omitted.")]
+        [Description(
+            "Most nodes returned before the rest collapse into clusters; the registry render cap when omitted.")]
         [Key(12)]
         public int? Cap { get; set; }
     }

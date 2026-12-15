@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Test.Service.Query.FormModel.Models
 {
     public enum FormModelOptionNumbers

@@ -130,28 +130,28 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Beskrivningen får vara högst {0} tecken.</value>
   </data>
-  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
     <value>Nyttolastens format måste vara JSON eller XML.</value>
   </data>
-  <data name="XPathInvalid" xml:space="preserve">
+    <data name="XPathInvalid" xml:space="preserve">
     <value>Sökvägen är inte ett giltigt XPath-uttryck.</value>
   </data>
-  <data name="JsonPathInvalid" xml:space="preserve">
+    <data name="JsonPathInvalid" xml:space="preserve">
     <value>Sökvägen är inte ett giltigt JSONPath-uttryck.</value>
   </data>
-  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
     <value>Nyttolastens format kan inte ändras så länge {0} aktiv(a) förfrågningssökväg(ar) inte är giltiga för det nya formatet: {1}. Inaktivera eller skriv om dem först.</value>
   </data>
-  <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
+    <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
     <value>Posttypen {0} omfattas inte av godkännanden.</value>
   </data>
-  <data name="ApprovalRequirementRange" xml:space="preserve">
+    <data name="ApprovalRequirementRange" xml:space="preserve">
     <value>Antalet godkännanden måste vara mellan {0} och {1}.</value>
   </data>
-  <data name="ApprovalRequirementDuplicate" xml:space="preserve">
+    <data name="ApprovalRequirementDuplicate" xml:space="preserve">
     <value>Varje posttyp kan bara tilldelas ett antal godkännanden en gång.</value>
   </data>
-  <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
+    <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
     <value>Antalet godkännanden för {0} kan inte sänkas medan {1} ändring(ar) av den typen väntar på godkännande i den här modellen. Godkänn eller avvisa dem först.</value>
   </data>
 </root>

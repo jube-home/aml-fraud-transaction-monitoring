@@ -112,7 +112,8 @@ namespace Jube.Test.RuleParser
         [Fact]
         public void ARestrictedTokenAfterLoopControlIsStillLocated()
         {
-            var result = Execute("If Payload.Amount > 100 Then Exit For\nMatched = Forbidden", RuleParse.AbstractionRule);
+            var result = Execute("If Payload.Amount > 100 Then Exit For\nMatched = Forbidden",
+                RuleParse.AbstractionRule);
 
             var span = result.ErrorSpans.Should()
                 .ContainSingle(e => e.Message.Contains("Security restricted token 'Forbidden'")).Subject;

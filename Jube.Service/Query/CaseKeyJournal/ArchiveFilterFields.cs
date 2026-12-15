@@ -40,13 +40,15 @@ namespace Jube.Service.Query.CaseKeyJournal
             foreach (var completion in completions)
             {
                 if (string.IsNullOrEmpty(completion.Name) || string.IsNullOrEmpty(completion.ValueSqlPath)
-                                                          || !types.Contains(completion.JQueryBuilderDataType ?? string.Empty))
+                                                          || !types.Contains(completion.JQueryBuilderDataType ??
+                                                                             string.Empty))
                 {
                     continue;
                 }
 
                 fields.TryAdd(completion.Name,
-                    new ArchiveFilterField(completion.Name, completion.ValueSqlPath, completion.JQueryBuilderDataType!));
+                    new ArchiveFilterField(completion.Name, completion.ValueSqlPath,
+                        completion.JQueryBuilderDataType!));
             }
 
             return fields;

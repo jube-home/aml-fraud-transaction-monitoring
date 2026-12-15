@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
 import DurationField from './DurationField.vue'
 import GatewayFields from './GatewayFields.vue'
 import ProcessDocFields from './ProcessDocFields.vue'
@@ -22,9 +22,9 @@ import ServiceTaskFields from './ServiceTaskFields.vue'
 import StartFormFields from './StartFormFields.vue'
 import TriggersPanel from './TriggersPanel.vue'
 import UserTaskFields from './UserTaskFields.vue'
-import { allowsCaseForms, allowsTriggers } from './processType'
-import type { ProcessCaseForm } from '../processApi'
-import type { ProcessTool } from '../toolApi'
+import {allowsCaseForms, allowsTriggers} from './processType'
+import type {ProcessCaseForm} from '../processApi'
+import type {ProcessTool} from '../toolApi'
 import {
   kindOf,
   processBoOf,
@@ -80,7 +80,7 @@ const props = withDefaults(
   },
 )
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const kind = computed(() => kindOf(props.element))
 
@@ -163,7 +163,7 @@ const historyStored = computed(() => {
   return process === undefined ? '' : readAttr(process, 'historyTimeToLive')
 })
 
-watch(historyStored, (value) => (history.value = value), { immediate: true })
+watch(historyStored, (value) => (history.value = value), {immediate: true})
 
 const historyText = computed(() => String(history.value ?? '').trim())
 
@@ -265,8 +265,8 @@ const resultInvalid = computed(
         />
         <span class="text-base-content/70 text-xs">{{ t('editor.historyHint') }}</span>
         <span v-if="historyInvalid" role="alert" class="text-error text-xs">{{
-          t('editor.historyInvalid')
-        }}</span>
+            t('editor.historyInvalid')
+          }}</span>
       </label>
       <StartFormFields
         v-if="allowsCaseForms(processType)"
@@ -275,7 +275,7 @@ const resultInvalid = computed(
         :revision="revision"
         :forms="forms"
       />
-      <ProcessVariablesField :services="services" :element="element" :revision="revision" />
+      <ProcessVariablesField :services="services" :element="element" :revision="revision"/>
       <ProcessDocFields
         :services="services"
         :element="element"
@@ -294,8 +294,8 @@ const resultInvalid = computed(
     <template v-else>
       <label class="flex flex-col gap-1 text-sm">
         <span class="font-semibold">{{
-          kind === 'SequenceFlow' ? t('editor.flowName') : t('editor.name')
-        }}</span>
+            kind === 'SequenceFlow' ? t('editor.flowName') : t('editor.name')
+          }}</span>
         <input
           v-model="name"
           type="text"
@@ -306,8 +306,8 @@ const resultInvalid = computed(
           @change="commitName"
         />
         <span v-if="kind === 'EndEvent'" class="text-base-content/70 text-xs">{{
-          t('editor.endHint')
-        }}</span>
+            t('editor.endHint')
+          }}</span>
       </label>
 
       <label v-if="kind !== 'UserTask'" class="flex flex-col gap-1 text-sm">

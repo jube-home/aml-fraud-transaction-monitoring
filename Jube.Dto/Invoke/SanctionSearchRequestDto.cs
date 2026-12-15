@@ -23,19 +23,12 @@ namespace Jube.Dto.Invoke
     [MessagePackObject]
     public class SanctionSearchRequestDto
     {
-        [Key(0)]
-        public string? MultiPartString { get; set; }
-        [Key(1)]
-        public string? Distance { get; set; }
-        [Key(2)]
-        public string? MaxDistanceRatio { get; set; }
-        [Key(3)]
-        public string? MaxCoverageRatio { get; set; }
-        [Key(4)]
-        public string? MatchAlgorithmId { get; set; }
-        [Key(5)]
-        public string? MinimumSimilarity { get; set; }
-        [Key(6)]
-        public string? Transliterate { get; set; }
+        [Key(0)] public string? MultiPartString { get; set; }
+        [Key(1)] public string? Distance { get; set; }
+        [Key(2)] public string? MaxDistanceRatio { get; set; }
+        [Key(3)] public string? MaxCoverageRatio { get; set; }
+        [Key(4)] public string? MatchAlgorithmId { get; set; }
+        [Key(5)] public string? MinimumSimilarity { get; set; }
+        [Key(6)] public string? Transliterate { get; set; }
     }
 }

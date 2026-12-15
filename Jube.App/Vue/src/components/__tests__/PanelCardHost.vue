@@ -44,10 +44,12 @@ const body = 'Body'
     :level="level"
   >
     <template v-if="icon" #icon
-      ><span data-testid="panel-icon">{{ iconText }}</span></template
+    ><span data-testid="panel-icon">{{ iconText }}</span></template
     >
     <template v-if="actions" #actions
-      ><button type="button" data-testid="panel-action">{{ actionText }}</button></template
+    >
+      <button type="button" data-testid="panel-action">{{ actionText }}</button>
+    </template
     >
     <p data-testid="panel-body">{{ body }}</p>
   </PanelCard>

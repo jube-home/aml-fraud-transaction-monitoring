@@ -25,20 +25,30 @@ namespace Jube.Dto.Repository.ProcessTool
 
     [MessagePackObject]
     public sealed record ProcessToolDto(
-        [property: Key(0)] [property: Description("The name a process step calls the tool by.")]
+        [property: Key(0)]
+        [property: Description("The name a process step calls the tool by.")]
         string Name,
-        [property: Key(1)] [property: Description("The group the tool is listed under.")]
+        [property: Key(1)]
+        [property: Description("The group the tool is listed under.")]
         string Group,
-        [property: Key(2)] [property: Description("Short title for display.")]
+        [property: Key(2)]
+        [property: Description("Short title for display.")]
         string Title,
-        [property: Key(3)] [property: Description("What the tool does.")]
+        [property: Key(3)]
+        [property: Description("What the tool does.")]
         string Description,
-        [property: Key(4)] [property: Description("What the tool does as an integer: 1 Read when the tool only reads, 2 Write when it changes data.")]
+        [property: Key(4)]
+        [property:
+            Description(
+                "What the tool does as an integer: 1 Read when the tool only reads, 2 Write when it changes data.")]
         int KindId,
-        [property: Key(5)] [property: Description("The permission identifiers the process needs for the tool to run.")]
+        [property: Key(5)]
+        [property: Description("The permission identifiers the process needs for the tool to run.")]
         IReadOnlyList<int> RequiredPermissions,
-        [property: Key(6)] [property: Description("The inputs the tool takes.")]
+        [property: Key(6)]
+        [property: Description("The inputs the tool takes.")]
         IReadOnlyList<ProcessToolParameterDto> Parameters,
-        [property: Key(7)] [property: Description("What the tool returns.")]
+        [property: Key(7)]
+        [property: Description("What the tool returns.")]
         string Output);
 }

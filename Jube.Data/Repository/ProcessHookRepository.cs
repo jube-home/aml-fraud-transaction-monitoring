@@ -46,7 +46,8 @@ namespace Jube.Data.Repository
 
         public Task<int> CountEnabledAsync(CancellationToken token = default)
         {
-            return dbContext.ProcessHook.CountAsync(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.Enabled, token);
+            return dbContext.ProcessHook.CountAsync(
+                w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.Enabled, token);
         }
 
         public Task<ProcessHook> GetByIdAsync(int id, CancellationToken token = default)
@@ -60,7 +61,8 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return dbContext.ProcessHook
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.Enabled && w.EventKindId == eventKindId
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.Enabled &&
+                            w.EventKindId == eventKindId
                             && (w.ScopeId == null || w.ScopeId == scopeId))
                 .OrderBy(o => o.Id)
                 .ToListAsync(token);

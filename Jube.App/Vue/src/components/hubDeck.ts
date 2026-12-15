@@ -11,11 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { InjectionKey, Ref } from 'vue'
+import type {InjectionKey, Ref} from 'vue'
 
 export interface HubDeckContext {
   query: Ref<string>
+
   report(key: symbol, visible: boolean): void
+
   forget(key: symbol): void
 }
 

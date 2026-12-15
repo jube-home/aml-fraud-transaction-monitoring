@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -37,7 +36,8 @@ namespace Jube.Test.Audit.Platform.Preservation
             await harness.CreateModelAsync(source, "AuditIf");
             await harness.CreateModelAsync(target, "AuditIfKeep");
 
-            var bytes = await harness.ExportAsync(source, PreservationHarness.ExportOptionsFor(advancedAnalytics: false));
+            var bytes = await harness.ExportAsync(source,
+                PreservationHarness.ExportOptionsFor(advancedAnalytics: false));
             bytes[^20] ^= 0x01;
 
             await using var before = fixture.GetDbContext();
@@ -50,7 +50,8 @@ namespace Jube.Test.Audit.Platform.Preservation
             await act.Should().ThrowAsync<Exception>();
 
             await using var after = fixture.GetDbContext();
-            (await after.EntityAnalysisModel.Where(w => w.TenantRegistryId == target.Id).Select(s => s.Name).ToListAsync())
+            (await after.EntityAnalysisModel.Where(w => w.TenantRegistryId == target.Id).Select(s => s.Name)
+                    .ToListAsync())
                 .Should().BeEquivalentTo(modelsBefore);
             (await after.RoleRegistry.CountAsync(w => w.TenantRegistryId == target.Id)).Should().Be(rolesBefore);
         }

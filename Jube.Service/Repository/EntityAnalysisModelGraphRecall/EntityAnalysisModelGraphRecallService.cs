@@ -76,7 +76,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
 
         public static IReadOnlyList<int> WritePermissions => writePermissions;
 
-        public static Task<EntityAnalysisModelGraphRecallService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        public static Task<EntityAnalysisModelGraphRecallService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
         {
@@ -84,7 +85,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<EntityAnalysisModelGraphRecallService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        internal static async Task<EntityAnalysisModelGraphRecallService> CreateAsync(DbContext dbContext,
+            string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
@@ -107,7 +109,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"EntityAnalysisModelGraphRecall.Create: user '{userName}' resolves to no tenant; refusing.");
+                    log.Warn(
+                        $"EntityAnalysisModelGraphRecall.Create: user '{userName}' resolves to no tenant; refusing.");
                 }
 
                 throw new NotAuthenticatedException(strings[EntityAnalysisModelGraphRecallResources.NotAuthenticated]);
@@ -116,21 +119,25 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new EntityAnalysisModelGraphRecallService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+            return new EntityAnalysisModelGraphRecallService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation,
                 log, auditLog, serviceChangeBus, strings);
         }
 
-        [Description("Lists every graph recall entity visible to the caller's tenant. Unbounded; prefer ListAsync for agent " +
-                     "and tool use.")]
+        [Description(
+            "Lists every graph recall entity visible to the caller's tenant. Unbounded; prefer ListAsync for agent " +
+            "and tool use.")]
         public async Task<List<EntityAnalysisModelGraphRecallDto>> GetAsync(CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "List", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "List", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
             {
                 EnsurePermitted("EntityAnalysisModelGraphRecall.List", listPermissions);
-                var dtos = EntityAnalysisModelGraphRecallMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false));
+                var dtos = EntityAnalysisModelGraphRecallMapper.ToDto(await repository.GetOrderByIdAsync(token)
+                    .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 return dtos;
@@ -153,8 +160,9 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             }
         }
 
-        [Description("Lists graph recall entities visible to the caller's tenant, Id-ascending, capped at 'take' rows. Call again " +
-                     "with 'afterId' set to the last Id returned to page further.")]
+        [Description(
+            "Lists graph recall entities visible to the caller's tenant, Id-ascending, capped at 'take' rows. Call again " +
+            "with 'afterId' set to the last Id returned to page further.")]
         [ServiceOperation("EntityAnalysisModelGraphRecallList", OperationKind.Read, Idempotent = true)]
         public async Task<PagedResult<EntityAnalysisModelGraphRecallDto>> ListAsync(
             [Description("Maximum rows to return, clamped to 200.")]
@@ -163,14 +171,16 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             int? afterId = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "List", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "List", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
             {
                 EnsurePermitted("EntityAnalysisModelGraphRecall.List", listPermissions);
                 var clampedTake = Math.Clamp(take, 1, 200);
-                var page = EntityAnalysisModelGraphRecallMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false))
+                var page = EntityAnalysisModelGraphRecallMapper
+                    .ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false))
                     .OrderBy(d => d.Id)
                     .Where(d => afterId == null || d.Id > afterId)
                     .Take(clampedTake)
@@ -197,12 +207,14 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             }
         }
 
-        [Description("Lists the fields a query builder JSON filter over graph recall entities may use, with each field's type, the " +
-                     "operators allowed for it and what it means. Use them as rule ids in EntityAnalysisModelGraphRecallFilter and EntityAnalysisModelGraphRecallCount.")]
+        [Description(
+            "Lists the fields a query builder JSON filter over graph recall entities may use, with each field's type, the " +
+            "operators allowed for it and what it means. Use them as rule ids in EntityAnalysisModelGraphRecallFilter and EntityAnalysisModelGraphRecallCount.")]
         [ServiceOperation("EntityAnalysisModelGraphRecallFilterFields", OperationKind.Read, Idempotent = true)]
         public async Task<List<FilterFieldDto>> FilterFieldsAsync(CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "FilterFields", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "FilterFields", userName,
+                tenantRegistryId, auditLog, log,
                 serviceChangeBus);
 
             try
@@ -232,13 +244,15 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             }
         }
 
-        [Description("Returns the graph recall entities in the caller's tenant matching query builder JSON (the same format as the rule " +
-                     "builder, over the fields from EntityAnalysisModelGraphRecallFilterFields), ordered by id and capped at 'take' rows " +
-                     "(max 200). If 'more' is true, call again with 'afterId' set to the last returned Id. Invalid " +
-                     "JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
+        [Description(
+            "Returns the graph recall entities in the caller's tenant matching query builder JSON (the same format as the rule " +
+            "builder, over the fields from EntityAnalysisModelGraphRecallFilterFields), ordered by id and capped at 'take' rows " +
+            "(max 200). If 'more' is true, call again with 'afterId' set to the last returned Id. Invalid " +
+            "JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
         [ServiceOperation("EntityAnalysisModelGraphRecallFilter", OperationKind.Read, Idempotent = true)]
         public async Task<FilterResultDto<EntityAnalysisModelGraphRecallDto>> FilterAsync(
-            [Description("Query builder JSON selecting the graph recall entities, using the fields from EntityAnalysisModelGraphRecallFilterFields; empty selects all.")]
+            [Description(
+                "Query builder JSON selecting the graph recall entities, using the fields from EntityAnalysisModelGraphRecallFilterFields; empty selects all.")]
             string? builderJson = null,
             [Description("Maximum number of rows to return; clamped to 200.")]
             int take = 50,
@@ -246,13 +260,15 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             int? afterId = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Filter", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Filter", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
             {
                 EnsurePermitted("EntityAnalysisModelGraphRecall.Filter", listPermissions);
-                var rows = EntityAnalysisModelGraphRecallMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false));
+                var rows = EntityAnalysisModelGraphRecallMapper.ToDto(await repository.GetOrderByIdAsync(token)
+                    .ConfigureAwait(false));
                 var result = DtoFilter.Filter(rows, builderJson, take, afterId, d => d.Id);
                 op.Rows(result.Items.Count);
 
@@ -276,24 +292,29 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             }
         }
 
-        [Description("Counts the graph recall entities in the caller's tenant matching query builder JSON (over the fields from " +
-                     "EntityAnalysisModelGraphRecallFilterFields; empty counts all), optionally broken down by the values of one field. " +
-                     "Invalid JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
+        [Description(
+            "Counts the graph recall entities in the caller's tenant matching query builder JSON (over the fields from " +
+            "EntityAnalysisModelGraphRecallFilterFields; empty counts all), optionally broken down by the values of one field. " +
+            "Invalid JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
         [ServiceOperation("EntityAnalysisModelGraphRecallCount", OperationKind.Read, Idempotent = true)]
         public async Task<FilterCountResultDto> CountAsync(
-            [Description("Query builder JSON selecting the graph recall entities, using the fields from EntityAnalysisModelGraphRecallFilterFields; empty selects all.")]
+            [Description(
+                "Query builder JSON selecting the graph recall entities, using the fields from EntityAnalysisModelGraphRecallFilterFields; empty selects all.")]
             string? builderJson = null,
-            [Description("A field from EntityAnalysisModelGraphRecallFilterFields to count the matching rows by, e.g. Active; empty for a single total.")]
+            [Description(
+                "A field from EntityAnalysisModelGraphRecallFilterFields to count the matching rows by, e.g. Active; empty for a single total.")]
             string? groupBy = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Count", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Count", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
             {
                 EnsurePermitted("EntityAnalysisModelGraphRecall.Count", listPermissions);
-                var rows = EntityAnalysisModelGraphRecallMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false));
+                var rows = EntityAnalysisModelGraphRecallMapper.ToDto(await repository.GetOrderByIdAsync(token)
+                    .ConfigureAwait(false));
                 var result = DtoFilter.Count(rows, builderJson, groupBy);
                 op.Rows(result.Count);
 
@@ -318,20 +339,23 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
         }
 
         [Description("Lists the graph recall entities of one model, Id-ascending, visible to the caller's tenant.")]
-        [ServiceOperation("EntityAnalysisModelGraphRecallListByEntityAnalysisModelId", OperationKind.Read, Idempotent = true)]
+        [ServiceOperation("EntityAnalysisModelGraphRecallListByEntityAnalysisModelId", OperationKind.Read,
+            Idempotent = true)]
         public async Task<List<EntityAnalysisModelGraphRecallDto>> GetByEntityAnalysisModelIdAsync(
             [Description("Server-assigned identifier of the parent model.")]
             int entityAnalysisModelId,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "ListByEntityAnalysisModelId", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "ListByEntityAnalysisModelId",
+                userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
 
             try
             {
                 EnsurePermitted("EntityAnalysisModelGraphRecall.ListByEntityAnalysisModelId", listPermissions);
                 var dtos = EntityAnalysisModelGraphRecallMapper.ToDto(
-                    await repository.GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false));
+                    await repository.GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token)
+                        .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 return dtos;
@@ -349,20 +373,24 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             catch (Exception ex)
             {
                 op.Error(ex);
-                log.Error($"EntityAnalysisModelGraphRecall.ListByEntityAnalysisModelId: unexpected failure user={userName}", ex);
+                log.Error(
+                    $"EntityAnalysisModelGraphRecall.ListByEntityAnalysisModelId: unexpected failure user={userName}",
+                    ex);
                 throw;
             }
         }
 
-        [Description("Returns a single graph recall entity by Id, or null if it does not exist or is not visible to the " +
-                     "caller's tenant.")]
+        [Description(
+            "Returns a single graph recall entity by Id, or null if it does not exist or is not visible to the " +
+            "caller's tenant.")]
         [ServiceOperation("EntityAnalysisModelGraphRecallGet", OperationKind.Read, Idempotent = true)]
         public async Task<EntityAnalysisModelGraphRecallDto?> GetByIdAsync(
             [Description("Server-assigned identifier of the graph recall entity.")]
             int id,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Get", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Get", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -449,12 +477,15 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             }
         }
 
-        [Description("Creates a graph recall entity: a payload field of the model whose value is read from the graph at " +
-                     "invocation as a typed object under Graph.{Name} in rules.")]
+        [Description(
+            "Creates a graph recall entity: a payload field of the model whose value is read from the graph at " +
+            "invocation as a typed object under Graph.{Name} in rules.")]
         [ServiceOperation("EntityAnalysisModelGraphRecallCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<EntityAnalysisModelGraphRecallDto> InsertAsync(EntityAnalysisModelGraphRecallDto? model, CancellationToken token = default)
+        public async Task<EntityAnalysisModelGraphRecallDto> InsertAsync(EntityAnalysisModelGraphRecallDto? model,
+            CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Insert", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Insert", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -462,7 +493,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("EntityAnalysisModelGraphRecall.Insert", writePermissions);
                 EscapeTokens(model);
-                using var nameGate = await NameGate.EnterAsync($"{tenantRegistryId}|EntityAnalysisModelGraphRecall|{model.Name}", token)
+                using var nameGate = await NameGate
+                    .EnterAsync($"{tenantRegistryId}|EntityAnalysisModelGraphRecall|{model.Name}", token)
                     .ConfigureAwait(false);
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -479,7 +511,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
 
                 var saved = await UniqueViolation.GuardAsync(
                         () => repository.InsertAsync(EntityAnalysisModelGraphRecallMapper.ToPoco(model), token),
-                        r => new DtoValidationException(r), strings[EntityAnalysisModelGraphRecallResources.NameAlreadyExists])
+                        r => new DtoValidationException(r),
+                        strings[EntityAnalysisModelGraphRecallResources.NameAlreadyExists])
                     .ConfigureAwait(false);
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -487,7 +520,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"EntityAnalysisModelGraphRecall.Insert: created Id={saved.Id} name={saved.Name} user={userName}");
+                    log.Info(
+                        $"EntityAnalysisModelGraphRecall.Insert: created Id={saved.Id} name={saved.Name} user={userName}");
                 }
 
                 return EntityAnalysisModelGraphRecallMapper.ToDto(saved);
@@ -510,20 +544,24 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             catch (Exception ex)
             {
                 op.Error(ex);
-                log.Error($"EntityAnalysisModelGraphRecall.Insert: unexpected failure user={userName} name={model?.Name}", ex);
+                log.Error(
+                    $"EntityAnalysisModelGraphRecall.Insert: unexpected failure user={userName} name={model?.Name}",
+                    ex);
                 throw;
             }
         }
 
-        [Description("Validates a graph recall entity without saving it, running every check a create (Id 0) or an update (any " +
-                     "other Id) would run, and returns each failure. Nothing is stored or changed.")]
+        [Description(
+            "Validates a graph recall entity without saving it, running every check a create (Id 0) or an update (any " +
+            "other Id) would run, and returns each failure. Nothing is stored or changed.")]
         [ServiceOperation("EntityAnalysisModelGraphRecallValidate", OperationKind.Read, Idempotent = true)]
         public async Task<ValidationResultDto> ValidateAsync(
             [Description("The graph recall entity to validate.")]
             EntityAnalysisModelGraphRecallDto? model,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Validate", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Validate", userName,
+                tenantRegistryId, auditLog, log,
                 serviceChangeBus);
 
             try
@@ -554,12 +592,15 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             }
         }
 
-        [Description("Updates an existing graph recall entity. The row must exist, be visible to the caller's tenant, and " +
-                     "not be locked. Changing the keys does not rebuild edges already derived.")]
+        [Description(
+            "Updates an existing graph recall entity. The row must exist, be visible to the caller's tenant, and " +
+            "not be locked. Changing the keys does not rebuild edges already derived.")]
         [ServiceOperation("EntityAnalysisModelGraphRecallUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<EntityAnalysisModelGraphRecallDto> UpdateAsync(EntityAnalysisModelGraphRecallDto? model, CancellationToken token = default)
+        public async Task<EntityAnalysisModelGraphRecallDto> UpdateAsync(EntityAnalysisModelGraphRecallDto? model,
+            CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Update", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Update", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -567,7 +608,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("EntityAnalysisModelGraphRecall.Update", writePermissions);
                 EscapeTokens(model);
-                using var nameGate = await NameGate.EnterAsync($"{tenantRegistryId}|EntityAnalysisModelGraphRecall|{model.Name}", token)
+                using var nameGate = await NameGate
+                    .EnterAsync($"{tenantRegistryId}|EntityAnalysisModelGraphRecall|{model.Name}", token)
                     .ConfigureAwait(false);
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -575,8 +617,9 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
                 {
                     if (log.IsWarnEnabled)
                     {
-                        log.Warn($"EntityAnalysisModelGraphRecall.Update: validation failed user={userName} id={model.Id} " +
-                                 $"props=[{string.Join(",", results.Errors.Select(e => e.PropertyName).Distinct())}]");
+                        log.Warn(
+                            $"EntityAnalysisModelGraphRecall.Update: validation failed user={userName} id={model.Id} " +
+                            $"props=[{string.Join(",", results.Errors.Select(e => e.PropertyName).Distinct())}]");
                     }
 
                     throw new DtoValidationException(results);
@@ -584,7 +627,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
 
                 var saved = await UniqueViolation.GuardAsync(
                         () => repository.UpdateAsync(EntityAnalysisModelGraphRecallMapper.ToPoco(model), token),
-                        r => new DtoValidationException(r), strings[EntityAnalysisModelGraphRecallResources.NameAlreadyExists])
+                        r => new DtoValidationException(r),
+                        strings[EntityAnalysisModelGraphRecallResources.NameAlreadyExists])
                     .ConfigureAwait(false);
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -592,7 +636,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"EntityAnalysisModelGraphRecall.Update: Id={saved.Id} version={saved.Version} user={userName}");
+                    log.Info(
+                        $"EntityAnalysisModelGraphRecall.Update: Id={saved.Id} version={saved.Version} user={userName}");
                 }
 
                 return EntityAnalysisModelGraphRecallMapper.ToDto(saved);
@@ -613,7 +658,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
 
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"EntityAnalysisModelGraphRecall.Update: id={model?.Id} not found, not visible, or locked user={userName}");
+                    log.Warn(
+                        $"EntityAnalysisModelGraphRecall.Update: id={model?.Id} not found, not visible, or locked user={userName}");
                 }
 
                 throw new NotFoundException(strings[EntityAnalysisModelGraphRecallResources.NotFound]);
@@ -631,20 +677,23 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             catch (Exception ex)
             {
                 op.Error(ex);
-                log.Error($"EntityAnalysisModelGraphRecall.Update: unexpected failure id={model?.Id} user={userName}", ex);
+                log.Error($"EntityAnalysisModelGraphRecall.Update: unexpected failure id={model?.Id} user={userName}",
+                    ex);
                 throw;
             }
         }
 
         [Description("Soft-deletes a graph recall entity. Edges already derived stay until the next retention run. " +
                      "Reversible only by direct database action.")]
-        [ServiceOperation("EntityAnalysisModelGraphRecallDelete", OperationKind.Delete, Idempotent = true, Destructive = true)]
+        [ServiceOperation("EntityAnalysisModelGraphRecallDelete", OperationKind.Delete, Idempotent = true,
+            Destructive = true)]
         public async Task DeleteAsync(
             [Description("Server-assigned identifier of the graph recall entity to delete.")]
             int id,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Delete", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Delete", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -670,7 +719,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
 
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"EntityAnalysisModelGraphRecall.Delete: id={id} not found, not visible, or locked user={userName}");
+                    log.Warn(
+                        $"EntityAnalysisModelGraphRecall.Delete: id={id} not found, not visible, or locked user={userName}");
                 }
 
                 throw new NotFoundException(strings[EntityAnalysisModelGraphRecallResources.NotFound]);
@@ -688,9 +738,10 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             }
         }
 
-        [Description("Resubmits a rejected graph recall entity for approval again, unchanged, opening a fresh approval " +
-                     "cycle without requiring an edit. Use after a rejection was explained and the maker still wants the " +
-                     "same change (including a delete) approved.")]
+        [Description(
+            "Resubmits a rejected graph recall entity for approval again, unchanged, opening a fresh approval " +
+            "cycle without requiring an edit. Use after a rejection was explained and the maker still wants the " +
+            "same change (including a delete) approved.")]
         [ServiceOperation("EntityAnalysisModelGraphRecallResubmit", OperationKind.Write, Idempotent = false)]
         public async Task<EntityAnalysisModelGraphRecallDto> ResubmitAsync(
             [Description("Server-assigned identifier of the graph recall entity to resubmit.")]
@@ -699,7 +750,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             string? note = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Resubmit", userName, tenantRegistryId,
+            using var op = OperationScope.Start("EntityAnalysisModelGraphRecall", "Resubmit", userName,
+                tenantRegistryId,
                 auditLog, log, serviceChangeBus);
 
             try
@@ -727,7 +779,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"EntityAnalysisModelGraphRecall.Resubmit: Id={saved.Id} version={saved.Version} user={userName}");
+                    log.Info(
+                        $"EntityAnalysisModelGraphRecall.Resubmit: Id={saved.Id} version={saved.Version} user={userName}");
                 }
 
                 return EntityAnalysisModelGraphRecallMapper.ToDto(saved);
@@ -799,7 +852,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"EntityAnalysisModelGraphRecall.Retract: Id={saved.Id} version={saved.Version} user={userName}");
+                    log.Info(
+                        $"EntityAnalysisModelGraphRecall.Retract: Id={saved.Id} version={saved.Version} user={userName}");
                 }
 
                 return EntityAnalysisModelGraphRecallMapper.ToDto(saved);

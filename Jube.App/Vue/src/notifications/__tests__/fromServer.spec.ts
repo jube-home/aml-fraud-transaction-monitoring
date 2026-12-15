@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { beforeEach, describe, expect, it } from 'vitest'
-import { createPinia, setActivePinia } from 'pinia'
-import { fromServer } from '../fromServer'
-import { useNotificationStore } from '../notifications'
-import type { ServerNotification } from '../api'
+import {beforeEach, describe, expect, it} from 'vitest'
+import {createPinia, setActivePinia} from 'pinia'
+import {fromServer} from '../fromServer'
+import {useNotificationStore} from '../notifications'
+import type {ServerNotification} from '../api'
 
 const t = (key: string, named?: Record<string, unknown>): string =>
   named ? `${key}:${JSON.stringify(named)}` : key
@@ -49,22 +49,22 @@ describe('fromServer', () => {
   })
 
   it('maps high priority to a warning and anything lower to info', () => {
-    expect(fromServer(item({ priorityId: 3 }), t).severity).toBe('warning')
-    expect(fromServer(item({ priorityId: 2 }), t).severity).toBe('info')
+    expect(fromServer(item({priorityId: 3}), t).severity).toBe('warning')
+    expect(fromServer(item({priorityId: 2}), t).severity).toBe('info')
   })
 
   it('tolerates missing or malformed arguments', () => {
-    expect(fromServer(item({ argumentsJson: null }), t).title).toContain(
+    expect(fromServer(item({argumentsJson: null}), t).title).toContain(
       'notifications.dimensions.0',
     )
-    expect(fromServer(item({ argumentsJson: '{nope' }), t).title).toContain(
+    expect(fromServer(item({argumentsJson: '{nope'}), t).title).toContain(
       'notifications.dimensions.0',
     )
   })
 
   it('renders a rescreen notification with its count and no case', () => {
     const mapped = fromServer(
-      item({ kindId: 2, caseId: null, priorityId: 3, argumentsJson: '{"count":4,"run":9}' }),
+      item({kindId: 2, caseId: null, priorityId: 3, argumentsJson: '{"count":4,"run":9}'}),
       t,
     )
 
@@ -101,7 +101,7 @@ describe('fromServer', () => {
       t,
     )
     const overdue = fromServer(
-      item({ kindId: 11, caseId: 5, argumentsJson: '{"task":"Review","taskId":"t1"}' }),
+      item({kindId: 11, caseId: 5, argumentsJson: '{"task":"Review","taskId":"t1"}'}),
       t,
     )
 
@@ -161,7 +161,7 @@ describe('fromServer', () => {
 
   it('turns a waiting process task into a notice that opens the tasks page', () => {
     const mapped = fromServer(
-      item({ kindId: 9, caseId: null, argumentsJson: '{"task":"Review the case","taskId":"t1"}' }),
+      item({kindId: 9, caseId: null, argumentsJson: '{"task":"Review the case","taskId":"t1"}'}),
       t,
     )
 
@@ -171,11 +171,11 @@ describe('fromServer', () => {
   })
 
   it('falls back for a kind it does not know', () => {
-    expect(fromServer(item({ kindId: 99 }), t).title).toBe('notifications.kinds.unknown')
+    expect(fromServer(item({kindId: 99}), t).title).toBe('notifications.kinds.unknown')
   })
 
   it('carries the read flag from the server', () => {
-    expect(fromServer(item({ read: true }), t).read).toBe(true)
+    expect(fromServer(item({read: true}), t).read).toBe(true)
   })
 })
 
@@ -183,23 +183,23 @@ describe('the store after a server load', () => {
   it('replaces its items so the server is the source of truth', () => {
     const store = useNotificationStore()
 
-    store.replace([fromServer(item(), t), fromServer(item({ guid: 'g-2', read: true }), t)])
+    store.replace([fromServer(item(), t), fromServer(item({guid: 'g-2', read: true}), t)])
     expect(store.items.map((n) => n.id)).toEqual(['g-1', 'g-2'])
     expect(store.unread).toBe(1)
 
-    store.replace([fromServer(item({ guid: 'g-3' }), t)])
+    store.replace([fromServer(item({guid: 'g-3'}), t)])
     expect(store.items.map((n) => n.id)).toEqual(['g-3'])
   })
 
   it('keeps a pushed notification the server has not listed yet and drops it once listed', () => {
     const store = useNotificationStore()
-    const pushed = { ...fromServer(item({ guid: 'g-9' }), t) }
+    const pushed = {...fromServer(item({guid: 'g-9'}), t)}
 
     store.receive(pushed)
-    store.replace([fromServer(item({ guid: 'g-3' }), t)])
+    store.replace([fromServer(item({guid: 'g-3'}), t)])
     expect(store.items.map((n) => n.id)).toEqual(['g-9', 'g-3'])
 
-    store.replace([fromServer(item({ guid: 'g-9', read: true }), t)])
+    store.replace([fromServer(item({guid: 'g-9', read: true}), t)])
     expect(store.items.map((n) => n.id)).toEqual(['g-9'])
     expect(store.unread).toBe(0)
 
@@ -211,7 +211,7 @@ describe('the store after a server load', () => {
 describe('report notifications', () => {
   it.each([6, 7, 8])('kind %i opens the case the report belongs to', (kindId) => {
     const shown = fromServer(
-      item({ kindId, caseId: null, argumentsJson: '{"caseId":77,"detail":"approved"}' }),
+      item({kindId, caseId: null, argumentsJson: '{"caseId":77,"detail":"approved"}'}),
       t,
     )
 
@@ -226,14 +226,14 @@ describe('report notifications', () => {
     [8, '{"caseId":77,"detail":"InformationRequested"}', 'caseDetail.reports.kinds.3'],
     [8, '{"caseId":77,"detail":"Rejected"}', 'caseDetail.reports.kinds.2'],
   ])('kind %i words the detail %s from the locale', (kindId, argumentsJson, key) => {
-    const shown = fromServer(item({ kindId, caseId: null, argumentsJson }), t)
+    const shown = fromServer(item({kindId, caseId: null, argumentsJson}), t)
 
     expect(shown.title).toContain(`"detail":"${key}"`)
   })
 
   it('opens nothing when the report names no case', () => {
     expect(
-      fromServer(item({ kindId: 6, caseId: null, argumentsJson: '{}' }), t).caseId,
+      fromServer(item({kindId: 6, caseId: null, argumentsJson: '{}'}), t).caseId,
     ).toBeUndefined()
   })
 

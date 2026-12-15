@@ -101,12 +101,14 @@ namespace Jube.Test.Convention
         [Fact]
         public void EveryAreaHasItsOwnThreeToolsCataloguedWithItsOwnPermissionsAndOnlyTheResetIsDestructive()
         {
-            var tools = ServiceToolCatalogue.All.Where(t => t.Name.StartsWith("DefaultProvision", StringComparison.Ordinal))
+            var tools = ServiceToolCatalogue.All
+                .Where(t => t.Name.StartsWith("DefaultProvision", StringComparison.Ordinal))
                 .ToDictionary(t => t.Name);
 
             tools.Keys.Should().BeEquivalentTo(
                 "DefaultProvisionVisualisationState", "DefaultProvisionVisualisationProvision",
-                "DefaultProvisionVisualisationReset", "DefaultProvisionProcessState", "DefaultProvisionProcessProvision",
+                "DefaultProvisionVisualisationReset", "DefaultProvisionProcessState",
+                "DefaultProvisionProcessProvision",
                 "DefaultProvisionProcessReset", "DefaultProvisionRoleState", "DefaultProvisionRoleProvision",
                 "DefaultProvisionRoleReset", "DefaultProvisionWorkingCalendarState",
                 "DefaultProvisionWorkingCalendarProvision", "DefaultProvisionWorkingCalendarReset");
@@ -132,18 +134,21 @@ namespace Jube.Test.Convention
             }
         }
 
-        private static readonly Regex destructiveStatement = new(@"\b(DELETE\s+FROM|TRUNCATE|DROP\s+(TABLE|SCHEMA|COLUMN))\b", RegexOptions.IgnoreCase);
+        private static readonly Regex destructiveStatement =
+            new(@"\b(DELETE\s+FROM|TRUNCATE|DROP\s+(TABLE|SCHEMA|COLUMN))\b", RegexOptions.IgnoreCase);
 
         private static readonly Regex nowCall = new(@"\bnow\(\)");
 
-        private static readonly Regex nowWithoutUtc = new(@"now\(\)(?!\s+at\s+time\s+zone\s+'utc')", RegexOptions.IgnoreCase);
+        private static readonly Regex nowWithoutUtc =
+            new(@"now\(\)(?!\s+at\s+time\s+zone\s+'utc')", RegexOptions.IgnoreCase);
 
         private static readonly Regex registryUpdate = new(
             """
             UPDATE\s+"VisualisationRegistry(Datasource|Parameter|Role|DatasourceRole|ParameterRole)?"
             """, RegexOptions.IgnoreCase);
 
-        private static readonly Regex registryUpdateStatement = new("""UPDATE\s+"VisualisationRegistry"\s+\w+[^;]*;""", RegexOptions.IgnoreCase);
+        private static readonly Regex registryUpdateStatement =
+            new("""UPDATE\s+"VisualisationRegistry"\s+\w+[^;]*;""", RegexOptions.IgnoreCase);
 
         private static readonly Regex antiforgeryCheck = new("ValidateAntiforgeryForCookieSessions");
 

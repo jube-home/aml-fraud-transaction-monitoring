@@ -12,26 +12,26 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery } from '@tanstack/vue-query'
-import { Funnel } from 'lucide-vue-next'
-import { ApiError } from '../api/useApi'
-import { roleAllocationApi } from '../roleAllocation/api'
-import { useToasts } from '../stores/toasts'
+import {computed, ref, shallowRef, useTemplateRef, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery} from '@tanstack/vue-query'
+import {Funnel} from 'lucide-vue-next'
+import {ApiError} from '../api/useApi'
+import {roleAllocationApi} from '../roleAllocation/api'
+import {useToasts} from '../stores/toasts'
 import CaseFilterBuilder from '../components/CaseFilterBuilder.vue'
-import type { CaseFilterValue } from '../components/caseFilterValue'
+import type {CaseFilterValue} from '../components/caseFilterValue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import DecideDialog from './detail/DecideDialog.vue'
-import { isolate } from './isolate'
-import { searchApi, type CaseSavedSearch } from './searchApi'
-import { queryKeys } from '../api/queryKeys'
+import {isolate} from './isolate'
+import {searchApi, type CaseSavedSearch} from './searchApi'
+import {queryKeys} from '../api/queryKeys'
 
 const props = defineProps<{ open: boolean; workflow: string; searchGuid: string | null }>()
 
 const emit = defineEmits<{ close: []; saved: [guid: string]; deleted: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 
 const builder = useTemplateRef<{ getValue: () => CaseFilterValue }>('builder')
@@ -129,7 +129,7 @@ const save = useMutation({
     }
 
     return seeded.value
-      ? searchApi.update({ ...body, guid: seeded.value.guid, version: seeded.value.version })
+      ? searchApi.update({...body, guid: seeded.value.guid, version: seeded.value.version})
       : searchApi.create(body)
   },
   onSuccess: (saved) => {
@@ -160,9 +160,9 @@ const saving = computed(() => save.isPending.value)
 const initial = computed(() =>
   seeded.value
     ? {
-        filterJson: seeded.value.filterJson ?? undefined,
-        selectJson: seeded.value.selectJson ?? undefined,
-      }
+      filterJson: seeded.value.filterJson ?? undefined,
+      selectJson: seeded.value.selectJson ?? undefined,
+    }
     : undefined,
 )
 </script>

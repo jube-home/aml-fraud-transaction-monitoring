@@ -20,12 +20,17 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The input values behind one predicted against actual row, so an individual prediction can be explained.")]
+    [TableComment(
+        "The input values behind one predicted against actual row, so an individual prediction can be explained.")]
     [PrimaryKeyConstraint("PK_ESIPromotedTrialInstancePAVariableValue")]
     [ForeignKeyConstraint("FK_ESIPromotedTrialInstancePAVariableValue_Import", ["ImportId"], "Import", ["Id"])]
-    [ForeignKeyConstraint("FK_ESIPromotedTrialInstancePAVariableValue_PredictedActual", ["ExhaustiveSearchInstancePromotedTrialInstancePredictedActualId"], "ExhaustiveSearchInstancePromotedTrialInstancePredictedActual", ["Id"])]
-    [ForeignKeyConstraint("FK_ESIPromotedTrialInstancePAVariableValue_Variable", ["ExhaustiveSearchInstanceVariableId"], "ExhaustiveSearchInstanceVariable", ["Id"])]
-    [TableIndex("IX_ESIPromotedTrialInstancePAVariableValue_PredictedActualId", ["ExhaustiveSearchInstancePromotedTrialInstancePredictedActualId"])]
+    [ForeignKeyConstraint("FK_ESIPromotedTrialInstancePAVariableValue_PredictedActual",
+        ["ExhaustiveSearchInstancePromotedTrialInstancePredictedActualId"],
+        "ExhaustiveSearchInstancePromotedTrialInstancePredictedActual", ["Id"])]
+    [ForeignKeyConstraint("FK_ESIPromotedTrialInstancePAVariableValue_Variable", ["ExhaustiveSearchInstanceVariableId"],
+        "ExhaustiveSearchInstanceVariable", ["Id"])]
+    [TableIndex("IX_ESIPromotedTrialInstancePAVariableValue_PredictedActualId",
+        ["ExhaustiveSearchInstancePromotedTrialInstancePredictedActualId"])]
     [TableIndex("IX_ESIPromotedTrialInstancePAVariableValue_VariableId", ["ExhaustiveSearchInstanceVariableId"])]
     [TableIndex("IX_ExhaustiveSearchInstancePromotedTrialInstancePredic_a45cb3a8", ["ImportId"])]
     public class ExhaustiveSearchInstancePromotedTrialInstancePredictedActualVariableValue
@@ -66,7 +71,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(5)]
         public byte? Deleted { get; set; }
 

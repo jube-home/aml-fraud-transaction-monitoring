@@ -32,8 +32,10 @@ namespace Jube.Service.Query.EntityAnalysisModelListValueVersionHistory
         EntityAnalysisModelListValueVersionHistoryService, EntityAnalysisModelListValueVersion>
     {
         private static readonly int[] permissions = [3];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelListValueDto), typeof(EntityAnalysisModelListValueVersion));
+            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelListValueDto),
+                typeof(EntityAnalysisModelListValueVersion));
 
         private readonly GetEntityVersionHistoryQuery<EntityAnalysisModelListValueVersion> query;
         private readonly EntityAnalysisModelListValueRepository parentRepository;
@@ -168,8 +170,9 @@ namespace Jube.Service.Query.EntityAnalysisModelListValueVersionHistory
                      + "show, such as stored secrets, are left out.")]
         [ServiceOperation("EntityAnalysisModelListValueListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the List Value whose versions are wanted, the List Value itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the List Value whose versions are wanted, the List Value itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

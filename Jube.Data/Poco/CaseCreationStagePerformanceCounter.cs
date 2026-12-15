@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Timing for each stage of case creation on one instance, aggregated per sampling period. StageId names the stage.")]
+    [TableComment(
+        "Timing for each stage of case creation on one instance, aggregated per sampling period. StageId names the stage.")]
     [PrimaryKeyConstraint("PK_CaseCreationStagePerformanceCounter")]
     [TableIndex("IX_CaseCreationStagePerformanceCounter_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_CaseCreationStagePerformanceCounter_StageId", ["StageId"])]
@@ -38,7 +39,8 @@ namespace Jube.Data.Poco
         [Column(Order = 2)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Stage of case creation the counter or warning belongs to. 1=Existing case priority lookup, 2=Workflow status lookup and persist, 3=Notification, 4=HTTP endpoint.")]
+        [ColumnComment(
+            "Stage of case creation the counter or warning belongs to. 1=Existing case priority lookup, 2=Workflow status lookup and persist, 3=Notification, 4=HTTP endpoint.")]
         [Key(1)]
         public int? StageId { get; set; }
 

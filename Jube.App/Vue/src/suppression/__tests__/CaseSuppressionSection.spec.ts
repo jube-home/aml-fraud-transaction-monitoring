@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import {afterEach, beforeEach, describe, expect, it} from 'vitest'
+import {createMemoryHistory, createRouter} from 'vue-router'
 import {
   installDialogStubs,
   mountWith,
@@ -22,8 +22,8 @@ import {
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
 import CanvasPlacementsHarness from '../../cases/detail/__tests__/CanvasPlacementsHarness.vue'
-import { record } from '../../cases/detail/__tests__/caseActionsSupport'
-import type { CaseDetail } from '../../cases/detail/types'
+import {record} from '../../cases/detail/__tests__/caseActionsSupport'
+import type {CaseDetail} from '../../cases/detail/types'
 import CaseSuppressionSection from '../CaseSuppressionSection.vue'
 
 let allowRequest = true
@@ -33,24 +33,24 @@ const routes = (): StubRoute[] => [
   [
     'GET',
     /^\/api\/Me$/,
-    () => ({ status: 200, body: { userName: 'alex', permissions: [2], landlord: false } }),
+    () => ({status: 200, body: {userName: 'alex', permissions: [2], landlord: false}}),
   ],
-  ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({ status: 200, body: view([]) })],
+  ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({status: 200, body: view([])})],
   [
     'GET',
     /^\/api\/CaseAnalystAssessment\/ByCaseId\/9041$/,
-    () => ({ status: 200, body: { current: null, history: [] } }),
+    () => ({status: 200, body: {current: null, history: []}}),
   ],
-  ['GET', /CaseWorkflowForm\//, () => ({ status: 200, body: [] })],
-  ['GET', /CaseWorkflowMacro\//, () => ({ status: 200, body: [] })],
-  ['GET', /^\/api\/ProcessOffer\/ForCase\/9041$/, () => ({ status: 200, body: [] })],
-  ['GET', /^\/api\/ProcessTask$/, () => ({ status: 200, body: [] })],
-  ['GET', /\/api\/ProcessInstance/, () => ({ status: 200, body: [] })],
-  ['GET', /\/api\/ProcessDecision/, () => ({ status: 200, body: [] })],
-  ['GET', /^\/api\/CaseSuppression\/ByCase\/9041$/, () => ({ status: 200, body: [] })],
-  ['POST', /^\/api\/CaseSuppressionCandidates\/InForce$/, () => ({ status: 200, body: [] })],
-  ['GET', /^\/api\/CaseSuppression\/Awaiting/, () => ({ status: 200, body: [] })],
-  ['POST', /^\/api\/CaseSuppression\/Awaiting/, () => ({ status: 200, body: [] })],
+  ['GET', /CaseWorkflowForm\//, () => ({status: 200, body: []})],
+  ['GET', /CaseWorkflowMacro\//, () => ({status: 200, body: []})],
+  ['GET', /^\/api\/ProcessOffer\/ForCase\/9041$/, () => ({status: 200, body: []})],
+  ['GET', /^\/api\/ProcessTask$/, () => ({status: 200, body: []})],
+  ['GET', /\/api\/ProcessInstance/, () => ({status: 200, body: []})],
+  ['GET', /\/api\/ProcessDecision/, () => ({status: 200, body: []})],
+  ['GET', /^\/api\/CaseSuppression\/ByCase\/9041$/, () => ({status: 200, body: []})],
+  ['POST', /^\/api\/CaseSuppressionCandidates\/InForce$/, () => ({status: 200, body: []})],
+  ['GET', /^\/api\/CaseSuppression\/Awaiting/, () => ({status: 200, body: []})],
+  ['POST', /^\/api\/CaseSuppression\/Awaiting/, () => ({status: 200, body: []})],
 ]
 
 let harness: Harness | undefined
@@ -70,7 +70,7 @@ afterEach(() => {
 async function pageRouter() {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', component: { template: '<div></div>' } }],
+    routes: [{path: '/', component: {template: '<div></div>'}}],
   })
 
   await router.push('/')
@@ -97,8 +97,8 @@ async function mount(): Promise<Harness> {
       row: null,
       userName: 'alex',
       target: CaseSuppressionSection,
-      targetProps: { caseId: 9041 },
-      allow: { canSuppress: allowRequest },
+      targetProps: {caseId: 9041},
+      allow: {canSuppress: allowRequest},
     },
     [],
     [router],
@@ -140,7 +140,7 @@ describe('overrides band launcher', () => {
 
   it('draws nothing and does not fail outside the Case page provider', async () => {
     stub = stubApi(routes())
-    harness = await mountWith(CaseSuppressionSection, { caseId: 9041 }, [], [await pageRouter()])
+    harness = await mountWith(CaseSuppressionSection, {caseId: 9041}, [], [await pageRouter()])
     await harness.settle()
 
     expect(launcher()).toBeNull()

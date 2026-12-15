@@ -26,17 +26,17 @@ namespace Jube.Data.Query.GetCaseWorkflowSupervisorUserNamesQuery
             int supervisionPermission, CancellationToken token = default)
         {
             const string sql = """
-                SELECT DISTINCT u."Name"
-                FROM "UserRegistry" u
-                JOIN "UserInTenant" t ON t."User" = u."Name" AND t."TenantRegistryId" = @tenant
-                JOIN "RoleRegistry" rr ON rr."Guid" = u."RoleRegistryGuid" AND (rr."Deleted" IS NULL OR rr."Deleted" = 0)
-                JOIN "RoleRegistryPermission" p ON p."RoleRegistryId" = rr."Id"
-                    AND p."PermissionSpecificationId" = @permission
-                    AND (p."Deleted" IS NULL OR p."Deleted" = 0)
-                JOIN "CaseWorkflowRole" cr ON cr."RoleRegistryGuid" = rr."Guid" AND cr."CaseWorkflowGuid" = @workflow
-                    AND (cr."Deleted" IS NULL OR cr."Deleted" = 0)
-                WHERE (u."Deleted" IS NULL OR u."Deleted" = 0) AND (u."Active" IS NULL OR u."Active" = 1)
-                """;
+                               SELECT DISTINCT u."Name"
+                               FROM "UserRegistry" u
+                               JOIN "UserInTenant" t ON t."User" = u."Name" AND t."TenantRegistryId" = @tenant
+                               JOIN "RoleRegistry" rr ON rr."Guid" = u."RoleRegistryGuid" AND (rr."Deleted" IS NULL OR rr."Deleted" = 0)
+                               JOIN "RoleRegistryPermission" p ON p."RoleRegistryId" = rr."Id"
+                                   AND p."PermissionSpecificationId" = @permission
+                                   AND (p."Deleted" IS NULL OR p."Deleted" = 0)
+                               JOIN "CaseWorkflowRole" cr ON cr."RoleRegistryGuid" = rr."Guid" AND cr."CaseWorkflowGuid" = @workflow
+                                   AND (cr."Deleted" IS NULL OR cr."Deleted" = 0)
+                               WHERE (u."Deleted" IS NULL OR u."Deleted" = 0) AND (u."Active" IS NULL OR u."Active" = 1)
+                               """;
 
             return dbContext.QueryToListAsync<string>(sql, token,
                 new DataParameter("tenant", tenantRegistryId),

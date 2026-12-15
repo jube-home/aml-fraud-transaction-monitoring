@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { RunDetail, RunRow } from '../askJoobyRunMonitorApi'
+import type {RunDetail, RunRow} from '../askJoobyRunMonitorApi'
 
 export function runRow(patch: Partial<RunRow> = {}): RunRow {
   return {

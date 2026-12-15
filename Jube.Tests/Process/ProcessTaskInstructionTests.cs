@@ -25,7 +25,8 @@ namespace Jube.Test.Process
     [Trait("Category", "Unit")]
     public sealed class ProcessTaskInstructionTests
     {
-        private static readonly ProcessDefinitionGuard guard = new(tools: Jube.Service.Process.Tools.ProcessToolRegistry.Default);
+        private static readonly ProcessDefinitionGuard guard =
+            new(tools: Jube.Service.Process.Tools.ProcessToolRegistry.Default);
 
         private static string Task(string inner, string properties = "")
         {
@@ -35,7 +36,7 @@ namespace Jube.Test.Process
                    + (properties.Length == 0
                        ? string.Empty
                        : "<bpmn:extensionElements><camunda:properties>" + properties
-                         + "</camunda:properties></bpmn:extensionElements>")
+                                                                        + "</camunda:properties></bpmn:extensionElements>")
                    + "</bpmn:userTask></bpmn:process>";
         }
 

@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import type { SourceField } from './extractionSourceApi'
+import {computed} from 'vue'
+import type {SourceField} from './extractionSourceApi'
 
 const props = defineProps<{
   fields: SourceField[]

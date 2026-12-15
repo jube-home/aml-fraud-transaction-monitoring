@@ -23,8 +23,10 @@ namespace Jube.Dto.Repository.ProcessDryRun
 {
     [MessagePackObject]
     public sealed record ProcessDryRunUnreachedDto(
-        [property: Key(0)] [property: Description("Identifier of the element in the drawing.")]
+        [property: Key(0)]
+        [property: Description("Identifier of the element in the drawing.")]
         string ElementId,
-        [property: Key(1)] [property: Description("Label of the element.")]
+        [property: Key(1)]
+        [property: Description("Label of the element.")]
         string Name);
 }

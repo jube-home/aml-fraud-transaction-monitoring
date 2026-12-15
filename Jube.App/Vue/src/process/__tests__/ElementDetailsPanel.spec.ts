@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import ElementDetailsPanel from '../ElementDetailsPanel.vue'
-import type { Explanation } from '../diagramExplain'
+import type {Explanation} from '../diagramExplain'
 
 let harness: Harness | undefined
 
@@ -24,19 +24,19 @@ afterEach(() => {
 })
 
 const explanation: Explanation = {
-  kind: { key: 'processDiagram.kinds.userTask' },
+  kind: {key: 'processDiagram.kinds.userTask'},
   instruction: 'Check the evidence.',
-  who: { key: 'processDiagram.who.group', params: { name: 'Reviewer' } },
-  due: { key: 'processDiagram.due', params: { duration: '4 hours' } },
+  who: {key: 'processDiagram.who.group', params: {name: 'Reviewer'}},
+  due: {key: 'processDiagram.due', params: {duration: '4 hours'}},
   next: [
-    { flow: 'Approved', target: 'Apply' },
-    { flow: null, target: 'Stop' },
+    {flow: 'Approved', target: 'Apply'},
+    {flow: null, target: 'Stop'},
   ],
 }
 
 describe('ElementDetailsPanel', () => {
   it('shows the title, kind, instruction, who, due and what happens next in a labelled region', async () => {
-    harness = await mountWith(ElementDetailsPanel, { title: 'Review', explanation })
+    harness = await mountWith(ElementDetailsPanel, {title: 'Review', explanation})
 
     const panel = harness.byTestId('element-details')!
 
@@ -79,7 +79,7 @@ describe('ElementDetailsPanel', () => {
   it('shows failure, attempts and the last outcome of an automatic step', async () => {
     harness = await mountWith(ElementDetailsPanel, {
       title: 'Apply',
-      explanation: { ...explanation, instruction: null },
+      explanation: {...explanation, instruction: null},
       detail: {
         state: 'failed',
         failure: 'boom',
@@ -99,7 +99,7 @@ describe('ElementDetailsPanel', () => {
     harness = await mountWith(ElementDetailsPanel, {
       title: 'x',
       explanation,
-      detail: { state: 'pending' },
+      detail: {state: 'pending'},
     })
     expect(harness.byTestId('element-details-state')?.textContent).toContain('Not reached yet')
     harness.unmount()
@@ -107,7 +107,7 @@ describe('ElementDetailsPanel', () => {
     harness = await mountWith(ElementDetailsPanel, {
       title: 'x',
       explanation,
-      detail: { state: 'skipped' },
+      detail: {state: 'skipped'},
     })
     expect(harness.byTestId('element-details-state')?.textContent).toContain('Skipped')
     harness.unmount()
@@ -115,14 +115,14 @@ describe('ElementDetailsPanel', () => {
     harness = await mountWith(ElementDetailsPanel, {
       title: 'x',
       explanation,
-      detail: { state: 'done', endedAt: new Date(Date.now() - 3 * 3_600_000).toISOString() },
+      detail: {state: 'done', endedAt: new Date(Date.now() - 3 * 3_600_000).toISOString()},
     })
     expect(harness.byTestId('element-details-state')?.textContent).toContain('Done')
     expect(harness.byTestId('element-details-state')?.textContent).toContain('ago')
   })
 
   it('closes from its button and from Escape', async () => {
-    harness = await mountWith(ElementDetailsPanel, { title: 'x', explanation }, ['close'])
+    harness = await mountWith(ElementDetailsPanel, {title: 'x', explanation}, ['close'])
     ;(harness.byTestId('element-details-close') as HTMLElement).click()
     await harness.settle()
 
@@ -130,7 +130,7 @@ describe('ElementDetailsPanel', () => {
 
     harness
       .byTestId('element-details')!
-      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      .dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))
     await harness.settle()
 
     expect(harness.mounted.emitted.close).toHaveLength(2)

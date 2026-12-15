@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import TabStrip from '../TabStrip.vue'
 
 let harness: Harness | undefined
@@ -20,13 +20,13 @@ let harness: Harness | undefined
 afterEach(() => harness?.unmount())
 
 const tabs = [
-  { key: 'queue', label: 'Queue' },
-  { key: 'health', label: 'Health' },
+  {key: 'queue', label: 'Queue'},
+  {key: 'health', label: 'Health'},
 ]
 
 describe('TabStrip', () => {
   it('is a tab list with the given accessible name and one tab per entry', async () => {
-    harness = await mountWith(TabStrip, { label: 'Cases views', current: 'queue', tabs })
+    harness = await mountWith(TabStrip, {label: 'Cases views', current: 'queue', tabs})
 
     const list = harness.root.querySelector('[role="tablist"]')!
 
@@ -37,7 +37,7 @@ describe('TabStrip', () => {
   })
 
   it('marks only the current tab as selected', async () => {
-    harness = await mountWith(TabStrip, { label: 'x', current: 'health', tabs })
+    harness = await mountWith(TabStrip, {label: 'x', current: 'health', tabs})
 
     expect(harness.byTestId('tab-queue')?.getAttribute('aria-selected')).toBe('false')
     expect(harness.byTestId('tab-health')?.getAttribute('aria-selected')).toBe('true')
@@ -46,7 +46,7 @@ describe('TabStrip', () => {
   })
 
   it('emits the key of the tab that is clicked', async () => {
-    harness = await mountWith(TabStrip, { label: 'x', current: 'queue', tabs }, ['choose'])
+    harness = await mountWith(TabStrip, {label: 'x', current: 'queue', tabs}, ['choose'])
 
     harness.byTestId('tab-health')!.click()
 
@@ -54,9 +54,9 @@ describe('TabStrip', () => {
   })
 
   it('moves the selection when the current tab changes', async () => {
-    harness = await mountWith(TabStrip, { label: 'x', current: 'queue', tabs })
+    harness = await mountWith(TabStrip, {label: 'x', current: 'queue', tabs})
 
-    harness.mounted.setProps({ current: 'health' })
+    harness.mounted.setProps({current: 'health'})
     await harness.settle()
 
     expect(harness.byTestId('tab-health')?.getAttribute('aria-selected')).toBe('true')

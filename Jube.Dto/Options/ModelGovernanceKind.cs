@@ -19,7 +19,9 @@ namespace Jube.Dto.Options
     {
         [Description("Entity analysis model")] EntityAnalysisModel = 1,
         [Description("Exhaustive adaptation")] ExhaustiveAdaptation = 2,
-        [Description("Advanced Analytics trained model")] AdvancedAnalyticsTrainedModel = 3,
+
+        [Description("Advanced Analytics trained model")]
+        AdvancedAnalyticsTrainedModel = 3,
         [Description("HTTP Adaptation")] HttpAdaptation = 4
     }
 }

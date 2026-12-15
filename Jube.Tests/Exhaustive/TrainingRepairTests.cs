@@ -29,7 +29,8 @@ namespace Jube.Test.Exhaustive
     [Trait("Category", "Unit")]
     public class TrainingRepairTests
     {
-        private static Training NewTraining(int seed = 1, Jube.DynamicEnvironment.DynamicEnvironment? environment = null)
+        private static Training NewTraining(int seed = 1,
+            Jube.DynamicEnvironment.DynamicEnvironment? environment = null)
         {
             return new Training(LogManager.GetLogger(typeof(TrainingRepairTests)), environment, null!)
             {

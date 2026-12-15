@@ -17,7 +17,8 @@ namespace Jube.Data.Repository
 
     internal static class EntityAnalysisModelActivationRuleOverrideVersionMapper
     {
-        public static EntityAnalysisModelActivationRuleOverrideVersion ToVersion(EntityAnalysisModelActivationRuleOverride source)
+        public static EntityAnalysisModelActivationRuleOverrideVersion ToVersion(
+            EntityAnalysisModelActivationRuleOverride source)
         {
             return new EntityAnalysisModelActivationRuleOverrideVersion
             {
@@ -38,7 +39,8 @@ namespace Jube.Data.Repository
             };
         }
 
-        public static EntityAnalysisModelActivationRuleOverride ToEntity(EntityAnalysisModelActivationRuleOverrideVersion version)
+        public static EntityAnalysisModelActivationRuleOverride ToEntity(
+            EntityAnalysisModelActivationRuleOverrideVersion version)
         {
             return new EntityAnalysisModelActivationRuleOverride
             {

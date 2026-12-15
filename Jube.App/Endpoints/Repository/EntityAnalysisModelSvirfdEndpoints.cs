@@ -113,20 +113,27 @@ namespace Jube.App.Endpoints.Repository
                 serviceChangeBus, async service => TypedResults.Ok(await service.GetAsync(token)), token);
         }
 
-        private static Task<IResult> GetByEntityAnalysisModelIdAsync(int entityAnalysisModelId, HttpContext httpContext, ILog log,
+        private static Task<IResult> GetByEntityAnalysisModelIdAsync(int entityAnalysisModelId, HttpContext httpContext,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/ByEntityAnalysisModelId/{entityAnalysisModelId}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                serviceChangeBus, async service => TypedResults.Ok(await service.GetByEntityAnalysisModelIdAsync(entityAnalysisModelId, token)), token);
+            return ExecuteAsync("GET", $"{Base}/ByEntityAnalysisModelId/{entityAnalysisModelId}", httpContext, log,
+                dynamicEnvironment, stringLocalizerFactory,
+                serviceChangeBus,
+                async service =>
+                    TypedResults.Ok(await service.GetByEntityAnalysisModelIdAsync(entityAnalysisModelId, token)),
+                token);
         }
 
         private static Task<IResult> FieldsAsync(int entityAnalysisModelId, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/Fields/{entityAnalysisModelId}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                serviceChangeBus, async service => TypedResults.Ok(await service.FieldsAsync(entityAnalysisModelId, token)), token);
+            return ExecuteAsync("GET", $"{Base}/Fields/{entityAnalysisModelId}", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory,
+                serviceChangeBus,
+                async service => TypedResults.Ok(await service.FieldsAsync(entityAnalysisModelId, token)), token);
         }
 
         private static Task<IResult> GetByIdAsync(int id, HttpContext httpContext, ILog log,
@@ -139,7 +146,8 @@ namespace Jube.App.Endpoints.Repository
                     : TypedResults.NotFound(), token);
         }
 
-        private static Task<IResult> InsertAsync([FromBody] EntityAnalysisModelSvirfdDto model, HttpContext httpContext, ILog log,
+        private static Task<IResult> InsertAsync([FromBody] EntityAnalysisModelSvirfdDto model, HttpContext httpContext,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
@@ -147,7 +155,8 @@ namespace Jube.App.Endpoints.Repository
                 serviceChangeBus, async service => TypedResults.Ok(await service.InsertAsync(model, token)), token);
         }
 
-        private static Task<IResult> UpdateAsync([FromBody] EntityAnalysisModelSvirfdDto model, HttpContext httpContext, ILog log,
+        private static Task<IResult> UpdateAsync([FromBody] EntityAnalysisModelSvirfdDto model, HttpContext httpContext,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
@@ -209,11 +218,13 @@ namespace Jube.App.Endpoints.Repository
 
         private static Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, Func<EntityAnalysisModelSvirfdService, Task<IResult>> action, CancellationToken token)
+            IServiceChangeBus serviceChangeBus, Func<EntityAnalysisModelSvirfdService, Task<IResult>> action,
+            CancellationToken token)
         {
             return GuardAsync(method, route, httpContext, log, dynamicEnvironment, async dbContext =>
             {
-                var service = await EntityAnalysisModelSvirfdService.CreateAsync(dbContext, httpContext.User.Identity?.Name, log,
+                var service = await EntityAnalysisModelSvirfdService.CreateAsync(dbContext,
+                    httpContext.User.Identity?.Name, log,
                     stringLocalizerFactory, serviceChangeBus, token);
 
                 return await action(service);

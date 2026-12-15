@@ -12,28 +12,28 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useEscapeLayer } from '../../hotkeys/useHotkey'
-import { isRangeType, sameLane, type LaneOperator } from './lanes'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery } from '@tanstack/vue-query'
-import { Lock, MapPin, X } from 'lucide-vue-next'
+import {computed, ref} from 'vue'
+import {useEscapeLayer} from '../../hotkeys/useHotkey'
+import {isRangeType, sameLane, type LaneOperator} from './lanes'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery} from '@tanstack/vue-query'
+import {Lock, MapPin, X} from 'lucide-vue-next'
 import GridRowSummary from '../../components/GridRowSummary.vue'
 import PanelCard from '../../components/PanelCard.vue'
 import TabStrip from '../../components/TabStrip.vue'
-import { useFormat } from '../../composables/useFormat'
+import {useFormat} from '../../composables/useFormat'
 import CaseActionLauncher from '../detail/CaseActionLauncher.vue'
 import HoldLegs from '../detail/HoldLegs.vue'
-import { holdState, operationsApi } from '../detail/operationsApi'
-import { stateClass, stateText } from '../detail/holdText'
-import { journalApi } from './api'
-import { meQueryOptions } from '../../auth/me'
+import {holdState, operationsApi} from '../detail/operationsApi'
+import {stateClass, stateText} from '../detail/holdText'
+import {journalApi} from './api'
+import {meQueryOptions} from '../../auth/me'
 import SvirfdPanel from './SvirfdPanel.vue'
 import TransactionFacts from './TransactionFacts.vue'
 import TransactionFired from './TransactionFired.vue'
-import type { NotableRow, TransactionKey, TransactionPayload } from './types'
-import type { JournalDrawer, Lane } from './state'
-import type { RowPaint } from './paint'
+import type {NotableRow, TransactionKey, TransactionPayload} from './types'
+import type {JournalDrawer, Lane} from './state'
+import type {RowPaint} from './paint'
 
 const props = defineProps<{
   workflow: string
@@ -57,8 +57,8 @@ const emit = defineEmits<{
   tab: [tab: JournalDrawer | null]
 }>()
 
-const { t } = useI18n()
-const { dateTime, fixed, number } = useFormat()
+const {t} = useI18n()
+const {dateTime, fixed, number} = useFormat()
 const me = useQuery(meQueryOptions)
 const svirfdKey = ref<string | null>(null)
 const svirfdEnabled = computed(() => me.data.value?.svirfd === true)
@@ -90,7 +90,7 @@ const actionable = computed(() =>
     (hold) =>
       hold.stateId === holdState.held &&
       hold.entityAnalysisModelInstanceEntryGuid ===
-        card.data.value?.entityAnalysisModelInstanceEntryGuid,
+      card.data.value?.entityAnalysisModelInstanceEntryGuid,
   ),
 )
 
@@ -132,7 +132,7 @@ const current = computed(() =>
 )
 
 const tabs = computed(() => [
-  { key: 'journal-transaction', label: t('journal.drawer.label') },
+  {key: 'journal-transaction', label: t('journal.drawer.label')},
   {
     key: 'journal-fired',
     label: `${t('journal.fired.label')} · ${number(data.value?.activations.length ?? 0)}`,
@@ -186,7 +186,7 @@ function rangeable(key: TransactionKey): boolean {
 }
 
 function inRangeLane(key: string, value: string, op: LaneOperator): boolean {
-  return props.lanes.some((lane) => sameLane(lane, { key, value, op }))
+  return props.lanes.some((lane) => sameLane(lane, {key, value, op}))
 }
 
 function inLane(key: string, value: string): boolean {
@@ -219,7 +219,7 @@ useEscapeLayer(escape, () => props.active)
             data-testid="journal-drawer-map"
             @click="emit('showOnMap', data.entityAnalysisModelInstanceEntryGuid)"
           >
-            <MapPin class="size-4" aria-hidden="true" />
+            <MapPin class="size-4" aria-hidden="true"/>
             {{ t('journal.drawer.map') }}
           </button>
           <button
@@ -229,7 +229,7 @@ useEscapeLayer(escape, () => props.active)
             data-testid="journal-drawer-close"
             @click="emit('close')"
           >
-            <X class="size-4" aria-hidden="true" />
+            <X class="size-4" aria-hidden="true"/>
           </button>
         </div>
       </template>
@@ -247,14 +247,14 @@ useEscapeLayer(escape, () => props.active)
       <template v-else-if="data">
         <p class="flex flex-wrap gap-x-3 font-mono text-xs text-base-content/70">
           <span v-if="data.referenceDate">{{ dateTime(data.referenceDate) }}</span>
-          <span>{{ t('journal.drawer.elevation', { n: fixed(data.responseElevation, 0) }) }}</span>
+          <span>{{ t('journal.drawer.elevation', {n: fixed(data.responseElevation, 0)}) }}</span>
           <span v-if="data.responseElevationName" data-testid="journal-drawer-range">{{
-            data.responseElevationName
-          }}</span>
+              data.responseElevationName
+            }}</span>
           <span v-if="data.modelName">{{ data.modelName }}</span>
           <span v-for="tag in data.tags" :key="tag" class="badge badge-soft badge-sm">{{
-            tag
-          }}</span>
+              tag
+            }}</span>
         </p>
 
         <div class="min-w-0" data-testid="journal-drawer-launch">
@@ -326,7 +326,7 @@ useEscapeLayer(escape, () => props.active)
                 class="badge badge-sm"
                 :class="stateClass(data.hold.stateId)"
                 data-testid="journal-drawer-hold-state"
-                >{{ stateText(t, data.hold.stateId) }}</span
+              >{{ stateText(t, data.hold.stateId) }}</span
               >
             </template>
             <p v-if="data.hold.decision" class="text-sm">
@@ -338,10 +338,10 @@ useEscapeLayer(escape, () => props.active)
                 })
               }}
               <span class="block text-xs text-base-content/70">{{
-                t('caseDetail.hold.decisionReason', { reason: data.hold.decision.reason ?? '' })
-              }}</span>
+                  t('caseDetail.hold.decisionReason', {reason: data.hold.decision.reason ?? ''})
+                }}</span>
             </p>
-            <HoldLegs :legs="data.hold.legs" testid="journal-drawer-hold-legs" />
+            <HoldLegs :legs="data.hold.legs" testid="journal-drawer-hold-legs"/>
             <div
               v-if="actionable && caseId !== undefined"
               :key="actionable.entityAnalysisModelInstanceEntryGuid"
@@ -517,7 +517,7 @@ useEscapeLayer(escape, () => props.active)
                   <span dir="auto" class="font-mono font-normal">{{ group.value }}</span>
                 </p>
                 <p v-if="group.truncated" key="more" class="text-xs text-base-content/70">
-                  {{ t('journal.around.truncated', { n: group.rows.length }) }}
+                  {{ t('journal.around.truncated', {n: group.rows.length}) }}
                 </p>
                 <ul class="flex flex-col gap-1">
                   <li
@@ -527,10 +527,10 @@ useEscapeLayer(escape, () => props.active)
                   >
                     <span class="flex flex-wrap items-center gap-x-3">
                       <span dir="ltr" class="font-mono">{{
-                        row.referenceDate ? dateTime(row.referenceDate) : ''
-                      }}</span>
+                          row.referenceDate ? dateTime(row.referenceDate) : ''
+                        }}</span>
                       <span class="font-mono tabular-nums">
-                        {{ t('journal.drawer.elevation', { n: fixed(row.responseElevation, 0) }) }}
+                        {{ t('journal.drawer.elevation', {n: fixed(row.responseElevation, 0)}) }}
                       </span>
                       <span v-if="row.activations" dir="auto">{{ row.activations }}</span>
                     </span>
@@ -556,7 +556,7 @@ useEscapeLayer(escape, () => props.active)
           >
             <template v-if="payload === null">
               <p class="flex items-center gap-1 text-xs text-base-content/70">
-                <Lock class="size-3" aria-hidden="true" />
+                <Lock class="size-3" aria-hidden="true"/>
                 {{ t('journal.drawer.payloadNote') }}
               </p>
               <button

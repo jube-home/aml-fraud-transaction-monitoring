@@ -11,20 +11,20 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { ref } from 'vue'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { runInQueryApp, settleQueries, type QueryApp } from '../../../test-support/runInQueryApp'
-import { item, view } from './support'
+import {ref} from 'vue'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {runInQueryApp, settleQueries, type QueryApp} from '../../../test-support/runInQueryApp'
+import {item, view} from './support'
 
 const get = vi.hoisted(() => vi.fn())
 const history = vi.hoisted(() => vi.fn())
 
 vi.mock('../api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api')>()),
-  checklistApi: { get, history },
+  checklistApi: {get, history},
 }))
 
-import { useCaseChecklist, useCaseChecklistHistory, useChecklistGate } from '../useCaseChecklist'
+import {useCaseChecklist, useCaseChecklistHistory, useChecklistGate} from '../useCaseChecklist'
 
 let mounted: QueryApp<unknown> | undefined
 
@@ -87,10 +87,10 @@ describe('useCaseChecklistHistory', () => {
 
 describe('useChecklistGate', () => {
   it('blocks and offers an override when an item is open and the viewer may override', async () => {
-    get.mockResolvedValue(view([item({ name: 'Record an investigation note' })]))
+    get.mockResolvedValue(view([item({name: 'Record an investigation note'})]))
 
     const app = runInQueryApp(() =>
-      useChecklistGate(ref(9041), ref({ open: true, mine: false, permitted: true })),
+      useChecklistGate(ref(9041), ref({open: true, mine: false, permitted: true})),
     )
     mounted = app
     await settleQueries()
@@ -104,7 +104,7 @@ describe('useChecklistGate', () => {
     get.mockResolvedValue(view([item()]))
 
     const app = runInQueryApp(() =>
-      useChecklistGate(ref(9041), ref({ open: false, mine: false, permitted: true })),
+      useChecklistGate(ref(9041), ref({open: false, mine: false, permitted: true})),
     )
     mounted = app
     await settleQueries()

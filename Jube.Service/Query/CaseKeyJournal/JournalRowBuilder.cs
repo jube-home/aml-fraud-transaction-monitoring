@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Data.Query.DynamicResultsSchema;
 using Jube.Data.Query.GetCaseKeyJournalRowsQuery;
 using Newtonsoft.Json.Linq;

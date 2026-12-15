@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { useFormat } from '../composables/useFormat'
-import { directionFor } from '../i18n'
-import { analyticsApi } from './api'
-import { comparable, differences, movementOf, type Movement } from './model'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {useFormat} from '../composables/useFormat'
+import {directionFor} from '../i18n'
+import {analyticsApi} from './api'
+import {comparable, differences, movementOf, type Movement} from './model'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridBadge, GridColumn } from '../components/dataGridTypes'
+import type {GridBadge, GridColumn} from '../components/dataGridTypes'
 import ProblemAlert from '../components/ProblemAlert.vue'
 
 const props = defineProps<{ liveId: number; otherId: number }>()
 
-const { t, locale } = useI18n()
-const { fixed } = useFormat()
+const {t, locale} = useI18n()
+const {fixed} = useFormat()
 
 const direction = computed(() => directionFor(locale.value))
 
@@ -41,7 +41,7 @@ const data = computed(() => comparison.data.value)
 const different = computed(() => (data.value ? differences(data.value) : []))
 
 const rows = computed(() =>
-  (data.value?.metrics ?? []).map((metric) => ({ ...metric, movement: movementOf(metric) })),
+  (data.value?.metrics ?? []).map((metric) => ({...metric, movement: movementOf(metric)})),
 )
 
 function metricLabel(name: string): string {
@@ -72,13 +72,13 @@ function metricLabel(name: string): string {
 function movementBadge(value: unknown): GridBadge {
   switch (value as Movement) {
     case 'better':
-      return { label: t('analytics.compare.better'), tone: 'success' }
+      return {label: t('analytics.compare.better'), tone: 'success'}
     case 'worse':
-      return { label: t('analytics.compare.worse'), tone: 'error' }
+      return {label: t('analytics.compare.worse'), tone: 'error'}
     case 'same':
-      return { label: t('analytics.compare.same'), tone: 'neutral' }
+      return {label: t('analytics.compare.same'), tone: 'neutral'}
     default:
-      return { label: t('analytics.compare.unknown'), tone: 'neutral' }
+      return {label: t('analytics.compare.unknown'), tone: 'neutral'}
   }
 }
 
@@ -93,7 +93,7 @@ const columns = computed<GridColumn[]>(() => [
   },
   {
     field: 'valueA',
-    title: t('analytics.compare.live', { version: data.value?.versionA.versionNumber ?? '' }),
+    title: t('analytics.compare.live', {version: data.value?.versionA.versionNumber ?? ''}),
     align: 'end',
     mono: true,
     width: 110,
@@ -101,7 +101,7 @@ const columns = computed<GridColumn[]>(() => [
   },
   {
     field: 'valueB',
-    title: t('analytics.compare.other', { version: data.value?.versionB.versionNumber ?? '' }),
+    title: t('analytics.compare.other', {version: data.value?.versionB.versionNumber ?? ''}),
     align: 'end',
     mono: true,
     width: 110,
@@ -116,7 +116,7 @@ const columns = computed<GridColumn[]>(() => [
     format: (value) =>
       typeof value === 'number' ? `${value > 0 ? '+' : ''}${fixed(value, 4)}` : '–',
   },
-  { field: 'movement', title: t('analytics.compare.verdict'), width: 130, badge: movementBadge },
+  {field: 'movement', title: t('analytics.compare.verdict'), width: 130, badge: movementBadge},
 ])
 </script>
 
@@ -185,10 +185,10 @@ const columns = computed<GridColumn[]>(() => [
       />
 
       <p v-if="data.warningsOnlyInA.length > 0" key="only-live" class="text-sm">
-        {{ t('analytics.compare.onlyLive', { codes: data.warningsOnlyInA.join(', ') }) }}
+        {{ t('analytics.compare.onlyLive', {codes: data.warningsOnlyInA.join(', ')}) }}
       </p>
       <p v-if="data.warningsOnlyInB.length > 0" key="only-other" class="text-sm">
-        {{ t('analytics.compare.onlyOther', { codes: data.warningsOnlyInB.join(', ') }) }}
+        {{ t('analytics.compare.onlyOther', {codes: data.warningsOnlyInB.join(', ')}) }}
       </p>
     </template>
   </div>

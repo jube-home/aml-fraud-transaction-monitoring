@@ -238,7 +238,8 @@ namespace Jube.Test.Repository
 
             await dbContext.ExecuteAsync(CaseData.BuildCaseStatusTransitionSql($"c.\"Id\" = {caseId}"));
 
-            var stay = (await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(caseId)).Single();
+            var stay = (await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(caseId))
+                .Single();
             stay.CaseWorkflowStatusGuid.Should().Be(status);
             stay.EnteredDate.Should().Be(start);
             stay.ExitedDate.Should().BeNull();

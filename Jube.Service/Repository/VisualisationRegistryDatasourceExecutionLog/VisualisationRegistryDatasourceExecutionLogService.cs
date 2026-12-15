@@ -40,7 +40,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasourceExecutionLog
         private readonly int tenantRegistryId;
         private readonly string userName;
 
-        private VisualisationRegistryDatasourceExecutionLogService(DbContext dbContext, string userName, int tenantRegistryId,
+        private VisualisationRegistryDatasourceExecutionLogService(DbContext dbContext, string userName,
+            int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
             IStringLocalizer strings)
         {
@@ -57,7 +58,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasourceExecutionLog
         public static IReadOnlyList<int> RequiredPermissions => permissions;
         public static bool RequiresLandlord => true;
 
-        public static Task<VisualisationRegistryDatasourceExecutionLogService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        public static Task<VisualisationRegistryDatasourceExecutionLogService> CreateAsync(DbContext dbContext,
+            string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
         {
@@ -65,7 +67,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasourceExecutionLog
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<VisualisationRegistryDatasourceExecutionLogService> CreateAsync(DbContext dbContext, string? userName,
+        internal static async Task<VisualisationRegistryDatasourceExecutionLogService> CreateAsync(DbContext dbContext,
+            string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             ILog auditLog, CancellationToken token = default)
         {
@@ -78,7 +81,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasourceExecutionLog
                     log.Warn("VisualisationRegistryDatasourceExecutionLog.Create: no authenticated user; refusing.");
                 }
 
-                throw new NotAuthenticatedException(strings[VisualisationRegistryDatasourceExecutionLogResources.NotAuthenticated]);
+                throw new NotAuthenticatedException(
+                    strings[VisualisationRegistryDatasourceExecutionLogResources.NotAuthenticated]);
             }
 
             var resolvedTenantRegistryId = await UserInTenantRepository
@@ -88,16 +92,19 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasourceExecutionLog
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"VisualisationRegistryDatasourceExecutionLog.Create: user '{userName}' resolves to no tenant; refusing.");
+                    log.Warn(
+                        $"VisualisationRegistryDatasourceExecutionLog.Create: user '{userName}' resolves to no tenant; refusing.");
                 }
 
-                throw new NotAuthenticatedException(strings[VisualisationRegistryDatasourceExecutionLogResources.NotAuthenticated]);
+                throw new NotAuthenticatedException(
+                    strings[VisualisationRegistryDatasourceExecutionLogResources.NotAuthenticated]);
             }
 
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new VisualisationRegistryDatasourceExecutionLogService(dbContext, userName, resolvedTenantRegistryId.Value,
+            return new VisualisationRegistryDatasourceExecutionLogService(dbContext, userName,
+                resolvedTenantRegistryId.Value,
                 permissionValidation, log, auditLog, serviceChangeBus, strings);
         }
 
@@ -121,7 +128,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasourceExecutionLog
             [Description(
                 "Only include rows with CreatedDate on or before this UTC timestamp; defaults to the current time when omitted.")]
             DateTime? to = null,
-            [Description("Case-insensitive contains match against the datasource name, the dashboard name or the user; null or empty matches every row.")]
+            [Description(
+                "Case-insensitive contains match against the datasource name, the dashboard name or the user; null or empty matches every row.")]
             string? search = null,
             [Description(
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row. Omit for the normal most-recent-first behaviour.")]
@@ -129,11 +137,13 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasourceExecutionLog
             [Description(
                 "Column to sort by (e.g. 'createdDate', 'responseTime', 'records', 'outcome'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("VisualisationRegistryDatasourceExecutionLog", "List", userName, tenantRegistryId, auditLog,
+            using var op = OperationScope.Start("VisualisationRegistryDatasourceExecutionLog", "List", userName,
+                tenantRegistryId, auditLog,
                 log, serviceChangeBus);
 
             var clampedTake = Math.Clamp(take, 1, MaxListTake);
@@ -147,7 +157,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasourceExecutionLog
 
             if (log.IsDebugEnabled)
             {
-                log.Debug($"VisualisationRegistryDatasourceExecutionLog.List: entry take={clampedTake} user={userName}");
+                log.Debug(
+                    $"VisualisationRegistryDatasourceExecutionLog.List: entry take={clampedTake} user={userName}");
             }
 
             try
@@ -157,7 +168,10 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasourceExecutionLog
                 var rows = await repository.GetLastAsync(clampedTake, from, to, search,
                     clampedSamplePercentage, sortField, sortDirection, token).ConfigureAwait(false);
 
-                var dtos = rows.Select(r => new VisualisationRegistryDatasourceExecutionLogDto(r.Id, r.CreatedDate.GetValueOrDefault(), r.DatasourceName, r.DashboardName, r.CreatedUser, Outcome(r.Outcome), r.Records.GetValueOrDefault(), r.ResponseTime.GetValueOrDefault(), ErrorCategory(r.Error))).ToList();
+                var dtos = rows.Select(r => new VisualisationRegistryDatasourceExecutionLogDto(r.Id,
+                    r.CreatedDate.GetValueOrDefault(), r.DatasourceName, r.DashboardName, r.CreatedUser,
+                    Outcome(r.Outcome), r.Records.GetValueOrDefault(), r.ResponseTime.GetValueOrDefault(),
+                    ErrorCategory(r.Error))).ToList();
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);
@@ -237,7 +251,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasourceExecutionLog
                 log.Warn($"{op}: permission denied (landlord only) user={userName}");
             }
 
-            throw new ForbiddenException(strings[VisualisationRegistryDatasourceExecutionLogResources.PermissionDenied], permissions);
+            throw new ForbiddenException(strings[VisualisationRegistryDatasourceExecutionLogResources.PermissionDenied],
+                permissions);
         }
     }
 }

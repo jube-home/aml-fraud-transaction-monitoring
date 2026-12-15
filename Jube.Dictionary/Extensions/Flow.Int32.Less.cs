@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: less than the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: less than the argument. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchLess([Description("The other integer.")] int other)
             {
                 return value.Start().MatchLess(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: less than the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: less than the argument. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectLess([Description("The other integer.")] int other)
             {
                 return value.Start().RejectLess(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: less than the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: less than the argument. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakLess([Description("The other integer.")] int other)
             {
                 return value.Start().BreakLess(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: less than the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: less than the argument. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireLess([Description("The other integer.")] int other)
             {
                 return value.Start().RequireLess(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: less than the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: less than the argument. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureLess([Description("The other integer.")] int other)
             {
                 return value.Start().EnsureLess(other);

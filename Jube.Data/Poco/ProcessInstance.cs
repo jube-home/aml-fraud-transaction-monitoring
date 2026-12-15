@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One process Jube started on the process engine, for a business key such as a case id. StateId is 1 running, 2 completed, 3 terminated, 4 cancelled. The columns from CurrentStepKey to MirroredDate are a searchable copy of what the engine knows, refreshed about every 30 seconds while the instance runs, so it can be filtered and sorted without asking the engine; they can lag the engine by that long.")]
+    [TableComment(
+        "One process Jube started on the process engine, for a business key such as a case id. StateId is 1 running, 2 completed, 3 terminated, 4 cancelled. The columns from CurrentStepKey to MirroredDate are a searchable copy of what the engine knows, refreshed about every 30 seconds while the instance runs, so it can be filtered and sorted without asking the engine; they can lag the engine by that long.")]
     [PrimaryKeyConstraint("PK_ProcessInstance")]
-    [ForeignKeyConstraint("FK_ProcessInstance_DefinitionVersionId_ProcessDefinitionVersion", ["DefinitionVersionId"], "ProcessDefinitionVersion", ["Id"])]
+    [ForeignKeyConstraint("FK_ProcessInstance_DefinitionVersionId_ProcessDefinitionVersion", ["DefinitionVersionId"],
+        "ProcessDefinitionVersion", ["Id"])]
     [TableIndex("IX_ProcessInstance_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_ProcessInstance_DefinitionVersionId", ["DefinitionVersionId"])]
     [TableIndex("IX_ProcessInstance_EndedDate_Ended", ["EndedDate"], Predicate = "\"EndedDate\" IS NOT NULL")]
@@ -64,7 +66,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("The approved version of the definition the instance was started on, matching ProcessDefinitionVersion.Id.")]
+        [ColumnComment(
+            "The approved version of the definition the instance was started on, matching ProcessDefinitionVersion.Id.")]
         [Key(4)]
         public int DefinitionVersionId { get; set; }
 
@@ -78,7 +81,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("character varying(200)")]
         [NotNull]
-        [ColumnComment("Idempotency key for the start. Null engine instance id means the start was recorded but the engine has not yet confirmed it; a retry looks the instance up by business key before starting again.")]
+        [ColumnComment(
+            "Idempotency key for the start. Null engine instance id means the start was recorded but the engine has not yet confirmed it; a retry looks the instance up by business key before starting again.")]
         [Key(6)]
         public string DedupKey { get; set; }
 
@@ -92,14 +96,16 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("character varying(255)")]
         [NotNull]
-        [ColumnComment("The user a manual start was made by, or the run-as account for a start made by a hook. Agent steps run as this user.")]
+        [ColumnComment(
+            "The user a manual start was made by, or the run-as account for a start made by a hook. Agent steps run as this user.")]
         [Key(8)]
         public string StartedUser { get; set; }
 
         [Column(Order = 10)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("The Jube user the service tasks of the instance run as, copied from the definition version it was started on.")]
+        [ColumnComment(
+            "The Jube user the service tasks of the instance run as, copied from the definition version it was started on.")]
         [Key(9)]
         public string RunAsUser { get; set; }
 
@@ -113,7 +119,8 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("bigint")]
         [Nullable]
-        [ColumnComment("The outbox event that started the instance, matching ProcessOutbox.Id. Null for a manual start.")]
+        [ColumnComment(
+            "The outbox event that started the instance, matching ProcessOutbox.Id. Null for a manual start.")]
         [Key(11)]
         public long? OutboxId { get; set; }
 
@@ -127,7 +134,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("1")]
-        [ColumnComment("1 running, 2 completed, 3 terminated by the engine, 4 cancelled by a person. Refreshed from the engine when a completion policy is checked.")]
+        [ColumnComment(
+            "1 running, 2 completed, 3 terminated by the engine, 4 cancelled by a person. Refreshed from the engine when a completion policy is checked.")]
         [Key(13)]
         public short StateId { get; set; }
 
@@ -155,21 +163,24 @@ namespace Jube.Data.Poco
         [Column(Order = 18)]
         [ColumnType("character varying(100)")]
         [Nullable]
-        [ColumnComment("The BPMN element id of the step the instance is at now, from the open task or the engine's open activity. Null before the first refresh.")]
+        [ColumnComment(
+            "The BPMN element id of the step the instance is at now, from the open task or the engine's open activity. Null before the first refresh.")]
         [Key(17)]
         public string CurrentStepKey { get; set; }
 
         [Column(Order = 19)]
         [ColumnType("character varying(200)")]
         [Nullable]
-        [ColumnComment("The name of the step the instance is at now, as shown to people. Falls back to the element id when the diagram gives no name.")]
+        [ColumnComment(
+            "The name of the step the instance is at now, as shown to people. Falls back to the element id when the diagram gives no name.")]
         [Key(18)]
         public string CurrentStepName { get; set; }
 
         [Column(Order = 20)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("What the instance waits for: 1 a role (an unclaimed task for a candidate group), 2 a person (a claimed task), 3 a timer, 4 a message or reply, 5 nothing (the engine or a Jube step is working). Null before the first refresh.")]
+        [ColumnComment(
+            "What the instance waits for: 1 a role (an unclaimed task for a candidate group), 2 a person (a claimed task), 3 a timer, 4 a message or reply, 5 nothing (the engine or a Jube step is working). Null before the first refresh.")]
         [Key(19)]
         public short? WaitingOnKindId { get; set; }
 
@@ -190,7 +201,8 @@ namespace Jube.Data.Poco
         [Column(Order = 23)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When the open task falls due, from the due period on the task in the diagram. Null when the step has no due period.")]
+        [ColumnComment(
+            "When the open task falls due, from the due period on the task in the diagram. Null when the step has no due period.")]
         [Key(22)]
         public DateTime? DueDate { get; set; }
 
@@ -206,14 +218,16 @@ namespace Jube.Data.Poco
         [ColumnType("boolean")]
         [NotNull]
         [ColumnDefault("false")]
-        [ColumnComment("True when a step of the instance failed and has not been put right, taken from the step ledger at the last refresh.")]
+        [ColumnComment(
+            "True when a step of the instance failed and has not been put right, taken from the step ledger at the last refresh.")]
         [Key(24)]
         public bool HasIncident { get; set; }
 
         [Column(Order = 26)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When the instance last moved to a different step or a different wait. Falls back to CreatedDate when never changed.")]
+        [ColumnComment(
+            "When the instance last moved to a different step or a different wait. Falls back to CreatedDate when never changed.")]
         [Key(25)]
         public DateTime? LastChangeDate { get; set; }
 
@@ -227,14 +241,16 @@ namespace Jube.Data.Poco
         [Column(Order = 28)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When the searchable columns were last refreshed from the engine. Show it as the as of time of any list built on them.")]
+        [ColumnComment(
+            "When the searchable columns were last refreshed from the engine. Show it as the as of time of any list built on them.")]
         [Key(27)]
         public DateTime? MirroredDate { get; set; }
 
         [Column(Order = 29)]
         [ColumnType("character varying(50)")]
         [Nullable]
-        [ColumnComment("How the instance was started: ui, api or ask-jooby by a person, or activation-rule when an Activation Rule match started it. Null for a start made by a hook, a binding or a demonstration seed.")]
+        [ColumnComment(
+            "How the instance was started: ui, api or ask-jooby by a person, or activation-rule when an Activation Rule match started it. Null for a start made by a hook, a binding or a demonstration seed.")]
         [Key(28)]
         public string StartedVia { get; set; }
     }

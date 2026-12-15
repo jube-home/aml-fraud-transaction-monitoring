@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The headline throughput counters for one model on one instance per sampling period: invocations, gateway matches, elevations and the limits that were hit, the implicit asynchronous outcomes, and the fastest and slowest response. This is the table a throughput or latency question should start from.")]
+    [TableComment(
+        "The headline throughput counters for one model on one instance per sampling period: invocations, gateway matches, elevations and the limits that were hit, the implicit asynchronous outcomes, and the fastest and slowest response. This is the table a throughput or latency question should start from.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelProcessingCounter")]
     [TableIndex("IX_EntityAnalysisModelProcessingCounter_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_EntityAnalysisModelProcessingCounter_EntityAnalysisModelGuid", ["EntityAnalysisModelGuid"])]

@@ -205,7 +205,8 @@ namespace Jube.Test.Service.Reprocessing
             var services = fixture.Engine.Engine.Context.Tasks.EntityAnalysisModelManager.Context.Services;
             var original = services.ReportConnectionString;
 
-            services.ReportConnectionString = "Host=127.0.0.1;Port=1;Database=nothing;Username=nobody;Password=nothing;Timeout=2";
+            services.ReportConnectionString =
+                "Host=127.0.0.1;Port=1;Database=nothing;Username=nobody;Password=nothing;Timeout=2";
 
             ReprocessingRunResult result;
 

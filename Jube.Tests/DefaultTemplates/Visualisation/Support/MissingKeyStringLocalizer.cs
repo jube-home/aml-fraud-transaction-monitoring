@@ -18,7 +18,8 @@ namespace Jube.Test.DefaultTemplates.Visualisation.Support
 {
     internal sealed class MissingKeyStringLocalizer(IStringLocalizer inner, string missing) : IStringLocalizer
     {
-        public LocalizedString this[string name] => name == missing ? new LocalizedString(name, name, true) : inner[name];
+        public LocalizedString this[string name] =>
+            name == missing ? new LocalizedString(name, name, true) : inner[name];
 
         public LocalizedString this[string name, params object[] arguments] => this[name];
 

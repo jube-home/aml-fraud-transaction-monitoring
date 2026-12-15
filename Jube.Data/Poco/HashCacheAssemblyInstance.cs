@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The compiled assembly cache held by one engine instance, with how many entries it holds and how many bytes they occupy.")]
+    [TableComment(
+        "The compiled assembly cache held by one engine instance, with how many entries it holds and how many bytes they occupy.")]
     [PrimaryKeyConstraint("PK_HashCacheAssemblyInstance")]
     public class HashCacheAssemblyInstance
     {

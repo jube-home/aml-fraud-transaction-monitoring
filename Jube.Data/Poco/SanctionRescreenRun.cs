@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One pass of the rescreen that checks names already screened in recent transactions against the sanction entries added or revived by a list import. UpToImportId is the watermark: entries from imports up to it have been rescreened.")]
+    [TableComment(
+        "One pass of the rescreen that checks names already screened in recent transactions against the sanction entries added or revived by a list import. UpToImportId is the watermark: entries from imports up to it have been rescreened.")]
     [PrimaryKeyConstraint("PK_SanctionRescreenRun")]
     [TableIndex("IX_SanctionRescreenRun_StartDate", ["StartDate"])]
     public class SanctionRescreenRun
@@ -37,7 +38,8 @@ namespace Jube.Data.Poco
         [Column(Order = 2)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("The watermark of the run: sanction entries from list imports up to this one have been rescreened.")]
+        [ColumnComment(
+            "The watermark of the run: sanction entries from list imports up to this one have been rescreened.")]
         [Key(1)]
         public int UpToImportId { get; set; }
 

@@ -66,7 +66,7 @@
     <data name="CaseWorkflowNotFound" xml:space="preserve">
     <value>Det finns inget sådant ärendearbetsflöde.</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>Processen {0} har en typ som inte kan användas här.</value>
   </data>
 </root>

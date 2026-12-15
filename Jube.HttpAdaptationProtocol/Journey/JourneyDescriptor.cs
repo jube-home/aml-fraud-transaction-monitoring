@@ -19,7 +19,6 @@ namespace Jube.HttpAdaptationProtocol.Journey
     [MessagePackObject]
     public sealed record JourneyDescriptor
     {
-        [Key(0)]
-        public List<JourneyNode> Path { get; init; }
+        [Key(0)] public List<JourneyNode> Path { get; init; }
     }
 }

@@ -245,7 +245,8 @@ namespace Jube.App.Endpoints.Repository
                     stringLocalizerFactory, serviceChangeBus, engine, tenants, token);
 
                 return TypedResults.Ok(await service.ReassignAsync(taskId, model?.User, model?.Reason,
-                    ProcessTaskCaseLock.Create(dbContext, user, log, stringLocalizerFactory, serviceChangeBus, dynamicEnvironment,
+                    ProcessTaskCaseLock.Create(dbContext, user, log, stringLocalizerFactory, serviceChangeBus,
+                        dynamicEnvironment,
                         jsonSerializationHelper, token), token));
             }
             catch (Exception e) when (e is not OperationCanceledException)
@@ -283,7 +284,8 @@ namespace Jube.App.Endpoints.Repository
                         stringLocalizerFactory, serviceChangeBus, dynamicEnvironment, jsonSerializationHelper, token);
 
                     return await forms.InsertAsync(entry, token);
-                }, ProcessTaskCaseLock.Create(dbContext, user, log, stringLocalizerFactory, serviceChangeBus, dynamicEnvironment,
+                }, ProcessTaskCaseLock.Create(dbContext, user, log, stringLocalizerFactory, serviceChangeBus,
+                    dynamicEnvironment,
                     jsonSerializationHelper, token), model?.Outcome, model?.Reason, token);
 
                 return TypedResults.Ok(result);

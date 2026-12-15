@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { allowsCaseForms, allowsTriggers, processTypes } from '../processType'
+import {describe, expect, it} from 'vitest'
+import {allowsCaseForms, allowsTriggers, processTypes} from '../processType'
 
 describe('processType', () => {
   it('allows case forms and triggers only on a case process or one with no type', () => {

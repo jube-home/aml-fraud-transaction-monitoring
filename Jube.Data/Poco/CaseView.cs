@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The last time each user looked at each Case, and what they saw: the newest case event and the risk assessment in force. It is what lets the Cases page say what has changed on a case since the user last looked, which is how a case that has come back to someone reads as new work and not noise. One row per user and case; peeking or opening a case refreshes it.")]
+    [TableComment(
+        "The last time each user looked at each Case, and what they saw: the newest case event and the risk assessment in force. It is what lets the Cases page say what has changed on a case since the user last looked, which is how a case that has come back to someone reads as new work and not noise. One row per user and case; peeking or opening a case refreshes it.")]
     [PrimaryKeyConstraint("PK_CaseView")]
-    [ForeignKeyConstraint("FK_CaseView_CaseId_Case_Id", ["CaseId"], "Case", ["Id"], OnDelete = ReferentialAction.Cascade)]
+    [ForeignKeyConstraint("FK_CaseView_CaseId_Case_Id", ["CaseId"], "Case", ["Id"],
+        OnDelete = ReferentialAction.Cascade)]
     [TableIndex("IX_CaseView_CaseId_User", ["CaseId", "User"], Unique = true)]
     [TableIndex("IX_CaseView_User", ["User"])]
     public class CaseView
@@ -61,14 +63,16 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Identity of the newest case event that existed when the user last looked; events with a higher identity are what is new to them. Null when the case had no events.")]
+        [ColumnComment(
+            "Identity of the newest case event that existed when the user last looked; events with a higher identity are what is new to them. Null when the case had no events.")]
         [Key(4)]
         public int? LastViewedCaseEventId { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Sequence of the risk assessment in force when the user last looked; a higher current sequence means the risk has been recomputed since. Null when the case had no assessment.")]
+        [ColumnComment(
+            "Sequence of the risk assessment in force when the user last looked; a higher current sequence means the risk has been recomputed since. Null when the case had no assessment.")]
         [Key(5)]
         public int? LastViewedRiskSequence { get; set; }
     }

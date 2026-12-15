@@ -75,7 +75,8 @@ namespace Jube.App.Endpoints.Query
                 var service = await CaseSummaryService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
                     serviceChangeBus, dynamicEnvironment, token);
 
-                return ChartResponse.Svg(httpContext, await service.WaterfallAsync(request.CaseId, request.Dark, token));
+                return ChartResponse.Svg(httpContext,
+                    await service.WaterfallAsync(request.CaseId, request.Dark, token));
             }
             catch (NotAuthenticatedException)
             {

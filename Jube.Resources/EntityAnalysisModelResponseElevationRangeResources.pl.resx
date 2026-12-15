@@ -120,7 +120,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Opis może mieć co najwyżej {0} znaków.</value>
   </data>
-  <data name="HoldPeriodHoursRange" xml:space="preserve">
+    <data name="HoldPeriodHoursRange" xml:space="preserve">
     <value>Okres wstrzymania musi wynosić od 1 do {0} godzin albo być pusty.</value>
   </data>
 </root>

@@ -47,7 +47,8 @@ namespace Jube.Test.Process
         }
 
         [Theory]
-        [InlineData("<bpmn:scriptTask id=\"t\" scriptFormat=\"groovy\"><bpmn:script>1+1</bpmn:script></bpmn:scriptTask>",
+        [InlineData(
+            "<bpmn:scriptTask id=\"t\" scriptFormat=\"groovy\"><bpmn:script>1+1</bpmn:script></bpmn:scriptTask>",
             "ElementNotAllowed")]
         [InlineData("<bpmn:serviceTask id=\"t\" camunda:class=\"java.lang.Object\"/>", "AttributeNotAllowed")]
         [InlineData("<bpmn:serviceTask id=\"t\" camunda:delegateExpression=\"bean\"/>", "AttributeNotAllowed")]
@@ -101,7 +102,7 @@ namespace Jube.Test.Process
         public void AnExpansionBombIsRefusedWithoutBeingExpanded()
         {
             const string xml = "<?xml version=\"1.0\"?><!DOCTYPE lolz [<!ENTITY a \"aaaaaaaaaa\">"
-                      + "<!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\">]><lolz>&b;&b;&b;&b;</lolz>";
+                               + "<!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\">]><lolz>&b;&b;&b;&b;</lolz>";
 
             var result = guard.Inspect(ProcessDocuments.Bpmn(xml));
 
@@ -167,8 +168,9 @@ namespace Jube.Test.Process
         public void ExactlyOneProcessIsRequired()
         {
             const string two = ProcessDocuments.BpmnHeader
-                      + "<bpmn:process id=\"a\" camunda:historyTimeToLive=\"7\"/>"
-                      + "<bpmn:process id=\"b\" camunda:historyTimeToLive=\"7\"/>" + ProcessDocuments.BpmnFooter;
+                               + "<bpmn:process id=\"a\" camunda:historyTimeToLive=\"7\"/>"
+                               + "<bpmn:process id=\"b\" camunda:historyTimeToLive=\"7\"/>" +
+                               ProcessDocuments.BpmnFooter;
 
             guard.Inspect(ProcessDocuments.Bpmn(two)).Findings.Select(f => f.Code)
                 .Should().Contain("OneProcessPerDefinition");
@@ -222,7 +224,8 @@ namespace Jube.Test.Process
         [Fact]
         public void ADecisionTableMayNotUseAnotherExpressionLanguage()
         {
-            var xml = ProcessDocuments.Dmn.Replace("<inputExpression ", "<inputExpression expressionLanguage=\"groovy\" ");
+            var xml = ProcessDocuments.Dmn.Replace("<inputExpression ",
+                "<inputExpression expressionLanguage=\"groovy\" ");
 
             guard.Inspect(ProcessDocuments.DmnSubmission(xml)).Findings.Select(f => f.Code)
                 .Should().Contain("AttributeNotAllowed");

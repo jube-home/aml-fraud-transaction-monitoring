@@ -39,151 +39,151 @@
     <data name="NotAuthenticated" xml:space="preserve">
     <value>आप प्रमाणित नहीं हैं।</value>
   </data>
-<data name="PermissionDenied" xml:space="preserve">
+    <data name="PermissionDenied" xml:space="preserve">
     <value>केवल लैंडलॉर्ड (landlord) ही मॉडल जाँच और बेंचमार्क चला सकता है।</value>
   </data>
-<data name="InstanceNotFound" xml:space="preserve">
+    <data name="InstanceNotFound" xml:space="preserve">
     <value>रन नहीं मिला।</value>
   </data>
-<data name="ProfileNotFound" xml:space="preserve">
+    <data name="ProfileNotFound" xml:space="preserve">
     <value>मॉडल प्रोफ़ाइल नहीं मिली।</value>
   </data>
-<data name="ProfileInactive" xml:space="preserve">
+    <data name="ProfileInactive" xml:space="preserve">
     <value>मॉडल प्रोफ़ाइल सक्रिय नहीं है।</value>
   </data>
-<data name="InstanceStillActive" xml:space="preserve">
+    <data name="InstanceStillActive" xml:space="preserve">
     <value>रन प्रतीक्षा में है या चल रहा है, इसलिए उसे हटाया नहीं जा सकता। पहले उसे रोकें।</value>
   </data>
-<data name="QueueFull" xml:space="preserve">
+    <data name="QueueFull" xml:space="preserve">
     <value>बहुत से रन पहले से प्रतीक्षा में हैं। किसी एक के पूरा होने तक प्रतीक्षा करें।</value>
   </data>
-<data name="EgressNotConfirmed" xml:space="preserve">
+    <data name="EgressNotConfirmed" xml:space="preserve">
     <value>पुष्टि करें कि रन के प्रॉम्प्ट प्रोफ़ाइल के एंडपॉइंट पर भेजे जाते हैं।</value>
   </data>
-<data name="KindInvalid" xml:space="preserve">
+    <data name="KindInvalid" xml:space="preserve">
     <value>प्रकार 1, यानी संगतता जाँच, या 2, यानी बेंचमार्क, होना चाहिए।</value>
   </data>
-<data name="RepeatsOutOfRange" xml:space="preserve">
+    <data name="RepeatsOutOfRange" xml:space="preserve">
     <value>दोहराव 1 से {0} के बीच होने चाहिए।</value>
   </data>
-<data name="AreaUnknown" xml:space="preserve">
+    <data name="AreaUnknown" xml:space="preserve">
     <value>क्षमता क्षेत्रों में से एक अज्ञात है।</value>
   </data>
-<data name="AskUnknown" xml:space="preserve">
+    <data name="AskUnknown" xml:space="preserve">
     <value>अनुरोध आईडी में से एक कॉर्पस में नहीं है।</value>
   </data>
-<data name="CompatibilityRequired" xml:space="preserve">
+    <data name="CompatibilityRequired" xml:space="preserve">
     <value>पहले इस प्रोफ़ाइल की संगतता जाँच चलाएँ। बेंचमार्क के लिए पूरी हो चुकी जाँच चाहिए।</value>
   </data>
-<data name="CompatibilityBlocked" xml:space="preserve">
+    <data name="CompatibilityBlocked" xml:space="preserve">
     <value>इस प्रोफ़ाइल की सबसे हाल की संगतता जाँच एक अवरोधक प्रोब पर विफल रही। उसे ठीक करें और बेंचमार्क से पहले जाँच दोबारा चलाएँ।</value>
   </data>
-<data name="TooManyToCompare" xml:space="preserve">
+    <data name="TooManyToCompare" xml:space="preserve">
     <value>एक बार में अधिकतम 20 रन की तुलना की जा सकती है।</value>
   </data>
-<data name="NothingToCompare" xml:space="preserve">
+    <data name="NothingToCompare" xml:space="preserve">
     <value>तुलना के लिए कम से कम एक रन चुनें।</value>
   </data>
-<data name="StopCauseCompleted" xml:space="preserve">
+    <data name="StopCauseCompleted" xml:space="preserve">
     <value>रन पूरा हुआ।</value>
   </data>
-<data name="StopCauseBudgetExhausted" xml:space="preserve">
+    <data name="StopCauseBudgetExhausted" xml:space="preserve">
     <value>रन अपनी टोकन सीमा तक पहुँच गया और आंशिक परिणाम के साथ रुक गया।</value>
   </data>
-<data name="StopCauseCancelled" xml:space="preserve">
+    <data name="StopCauseCancelled" xml:space="preserve">
     <value>रन रोका गया।</value>
   </data>
-<data name="StopCauseEndpointUnavailable" xml:space="preserve">
+    <data name="StopCauseEndpointUnavailable" xml:space="preserve">
     <value>एंडपॉइंट लगातार बहुत बार विफल रहा।</value>
   </data>
-<data name="StopCauseStale" xml:space="preserve">
+    <data name="StopCauseStale" xml:space="preserve">
     <value>इसे चलाने वाला नोड पूरा होने से पहले रुक गया।</value>
   </data>
-<data name="StopCauseShutdown" xml:space="preserve">
+    <data name="StopCauseShutdown" xml:space="preserve">
     <value>इसे चलाने वाला नोड बंद कर दिया गया।</value>
   </data>
-<data name="StopCauseFailed" xml:space="preserve">
+    <data name="StopCauseFailed" xml:space="preserve">
     <value>रन पूरा नहीं हो सका।</value>
   </data>
-<data name="ErrorEndpointUnavailable" xml:space="preserve">
+    <data name="ErrorEndpointUnavailable" xml:space="preserve">
     <value>एंडपॉइंट ने लगातार कई बार सही उत्तर नहीं दिया।</value>
   </data>
-<data name="ErrorUnauthorised" xml:space="preserve">
+    <data name="ErrorUnauthorised" xml:space="preserve">
     <value>एंडपॉइंट ने कुंजी अस्वीकार कर दी।</value>
   </data>
-<data name="ErrorHostBlocked" xml:space="preserve">
+    <data name="ErrorHostBlocked" xml:space="preserve">
     <value>एंडपॉइंट का पता अनुमत नहीं है।</value>
   </data>
-<data name="ErrorResolvesToBlockedAddress" xml:space="preserve">
+    <data name="ErrorResolvesToBlockedAddress" xml:space="preserve">
     <value>एंडपॉइंट एक अनुमत न किए गए पते पर हल होता है।</value>
   </data>
-<data name="ErrorHostNotResolved" xml:space="preserve">
+    <data name="ErrorHostNotResolved" xml:space="preserve">
     <value>एंडपॉइंट का होस्टनाम हल नहीं हो सका।</value>
   </data>
-<data name="ErrorRedirectRefused" xml:space="preserve">
+    <data name="ErrorRedirectRefused" xml:space="preserve">
     <value>एंडपॉइंट ने रीडायरेक्ट से उत्तर दिया, जिसका अनुसरण नहीं किया जाता।</value>
   </data>
-<data name="ErrorKeyUnreadable" xml:space="preserve">
+    <data name="ErrorKeyUnreadable" xml:space="preserve">
     <value>संग्रहीत कुंजी पढ़ी नहीं जा सकी। कुंजी फिर से सेट करें।</value>
   </data>
-<data name="ErrorDemonstrationDataMissing" xml:space="preserve">
+    <data name="ErrorDemonstrationDataMissing" xml:space="preserve">
     <value>डेमो डेटा स्थापित नहीं है, इसलिए मापने के लिए कुछ नहीं है।</value>
   </data>
-<data name="ErrorStarterNotInDemonstrationTenant" xml:space="preserve">
+    <data name="ErrorStarterNotInDemonstrationTenant" xml:space="preserve">
     <value>रन डेमो टेनेंट के किसी उपयोगकर्ता द्वारा शुरू किया जाना चाहिए।</value>
   </data>
-<data name="ErrorProfileDeleted" xml:space="preserve">
+    <data name="ErrorProfileDeleted" xml:space="preserve">
     <value>रन के प्रतीक्षा में रहते मॉडल प्रोफ़ाइल हटा दी गई।</value>
   </data>
-<data name="ErrorStale" xml:space="preserve">
+    <data name="ErrorStale" xml:space="preserve">
     <value>इसे चलाने वाला नोड पूरा होने से पहले रुक गया।</value>
   </data>
-<data name="ErrorUnexpected" xml:space="preserve">
+    <data name="ErrorUnexpected" xml:space="preserve">
     <value>रन पूरा नहीं हो सका।</value>
   </data>
-<data name="AskErrorNone" xml:space="preserve">
+    <data name="AskErrorNone" xml:space="preserve">
     <value>कोई त्रुटि नहीं।</value>
   </data>
-<data name="AskErrorRateLimited" xml:space="preserve">
+    <data name="AskErrorRateLimited" xml:space="preserve">
     <value>एंडपॉइंट ने अनुरोध की दर सीमित कर दी।</value>
   </data>
-<data name="AskErrorTimeout" xml:space="preserve">
+    <data name="AskErrorTimeout" xml:space="preserve">
     <value>अनुरोध का समय समाप्त हो गया।</value>
   </data>
-<data name="AskErrorTransport" xml:space="preserve">
+    <data name="AskErrorTransport" xml:space="preserve">
     <value>एंडपॉइंट से कनेक्शन विफल रहा।</value>
   </data>
-<data name="AskErrorProviderRejected" xml:space="preserve">
+    <data name="AskErrorProviderRejected" xml:space="preserve">
     <value>एंडपॉइंट ने अनुरोध अस्वीकार कर दिया।</value>
   </data>
-<data name="AskErrorBudgetStop" xml:space="preserve">
+    <data name="AskErrorBudgetStop" xml:space="preserve">
     <value>रन अपनी टोकन सीमा तक पहुँच गया।</value>
   </data>
-<data name="AskErrorCancelled" xml:space="preserve">
+    <data name="AskErrorCancelled" xml:space="preserve">
     <value>अनुरोध के दौरान रन रोक दिया गया।</value>
   </data>
-<data name="FailureStopReason" xml:space="preserve">
+    <data name="FailureStopReason" xml:space="preserve">
     <value>टर्न ऐसे कारण से रुका जिसे अनुरोध स्वीकार नहीं करता।</value>
   </data>
-<data name="FailureExpectedToolMissing" xml:space="preserve">
+    <data name="FailureExpectedToolMissing" xml:space="preserve">
     <value>अपेक्षित टूल नहीं बुलाया गया।</value>
   </data>
-<data name="FailureToolCallBudget" xml:space="preserve">
+    <data name="FailureToolCallBudget" xml:space="preserve">
     <value>अनुरोध की अनुमति से अधिक टूल कॉल किए गए।</value>
   </data>
-<data name="FailureDelegationBudget" xml:space="preserve">
+    <data name="FailureDelegationBudget" xml:space="preserve">
     <value>अनुरोध की अनुमति से अधिक प्रत्यायोजन किए गए।</value>
   </data>
-<data name="FailureRagSearchBudget" xml:space="preserve">
+    <data name="FailureRagSearchBudget" xml:space="preserve">
     <value>अनुरोध की अनुमति से अधिक दस्तावेज़ीकरण खोजें की गईं।</value>
   </data>
-<data name="FailureModelCallBudget" xml:space="preserve">
+    <data name="FailureModelCallBudget" xml:space="preserve">
     <value>अनुरोध की अनुमति से अधिक मॉडल कॉल किए गए।</value>
   </data>
-<data name="FailureEffortTarget" xml:space="preserve">
+    <data name="FailureEffortTarget" xml:space="preserve">
     <value>टर्न का प्रयास वह अनुपातिक प्रयास नहीं था जिसे अनुरोध लक्षित करता है।</value>
   </data>
-<data name="FailureNoRootRun" xml:space="preserve">
+    <data name="FailureNoRootRun" xml:space="preserve">
     <value>टर्न ने कोई रन दर्ज नहीं किया।</value>
   </data>
 </root>

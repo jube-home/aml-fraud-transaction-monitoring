@@ -105,7 +105,8 @@ namespace Jube.Test.RuleParser
         [Fact]
         public void ExitForInsideAStringIsOnlyText()
         {
-            var result = RuleLanguageRunner.Parse("Matched = Payload.Country = \"Exit For\"", RuleParse.AbstractionRule);
+            var result =
+                RuleLanguageRunner.Parse("Matched = Payload.Country = \"Exit For\"", RuleParse.AbstractionRule);
 
             result.Message.Should().Be("Compiled");
             result.UsesCursor.Should().BeFalse();

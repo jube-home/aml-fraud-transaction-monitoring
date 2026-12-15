@@ -21,7 +21,8 @@ namespace Jube.Data.Poco
     [Table]
     [MessagePackObject]
     [PrimaryKeyConstraint("PK_CacheReferenceDate")]
-    [TableIndex("IX_CacheReferenceDate_EntityAnalysisModelId_EntityAnalysisModel", ["EntityAnalysisModelId", "EntityAnalysisModelId"], Unique = true, Include = ["ReferenceDate"])]
+    [TableIndex("IX_CacheReferenceDate_EntityAnalysisModelId_EntityAnalysisModel",
+        ["EntityAnalysisModelId", "EntityAnalysisModelId"], Unique = true, Include = ["ReferenceDate"])]
     public class CacheReferenceDate
     {
         [Column(Order = 1)]

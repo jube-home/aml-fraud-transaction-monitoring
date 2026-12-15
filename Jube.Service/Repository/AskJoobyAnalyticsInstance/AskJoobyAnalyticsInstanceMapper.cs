@@ -47,7 +47,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance
         public static List<AskJoobyAnalyticsInstanceDto> ToDto(
             IEnumerable<Jube.Data.Poco.AskJoobyAnalyticsInstance>? source)
         {
-            return [..(source ?? []).Select(p => ToDto(p))];
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static Jube.Data.Poco.AskJoobyAnalyticsInstance ToPoco(AskJoobyAnalyticsInstanceDto dto,

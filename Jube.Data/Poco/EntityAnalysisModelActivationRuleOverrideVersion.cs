@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Audit history for EntityAnalysisModelActivationRuleOverride. On update the superseded EntityAnalysisModelActivationRuleOverride row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelActivationRuleOverrideId points back at the live row. See EntityAnalysisModelActivationRuleOverride for what the columns mean.")]
+    [TableComment(
+        "Audit history for EntityAnalysisModelActivationRuleOverride. On update the superseded EntityAnalysisModelActivationRuleOverride row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelActivationRuleOverrideId points back at the live row. See EntityAnalysisModelActivationRuleOverride for what the columns mean.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelActivationRuleSuppressionVersion")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelActivationRuleSuppressionVersion_EntityAn", ["EntityAnalysisModelActivationRuleOverrideId"], "EntityAnalysisModelActivationRuleOverride", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelActivationRuleSuppressionVersion_EntityAn",
+        ["EntityAnalysisModelActivationRuleOverrideId"], "EntityAnalysisModelActivationRuleOverride", ["Id"])]
     public class EntityAnalysisModelActivationRuleOverrideVersion
     {
         [Column(Order = 1)]
@@ -79,7 +81,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(8)]
         public byte? Deleted { get; set; }
 
@@ -116,7 +119,8 @@ namespace Jube.Data.Poco
         [Column(Order = 15)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Direction of the override. 0=Suppress, preventing the rule from activating; 1=Force, activating it regardless. Force is only available on a rule that opted into it.")]
+        [ColumnComment(
+            "Direction of the override. 0=Suppress, preventing the rule from activating; 1=Force, activating it regardless. Force is only available on a rule that opted into it.")]
         [Key(14)]
         public byte? OverrideKind { get; set; }
     }

@@ -45,7 +45,8 @@ namespace Jube.Data.Query.GetFirstResponderHaProxyServerObservationsQuery
                                    ORDER BY "PxName", "SvName"
                                    """;
 
-        public Task<List<GetFirstResponderHaProxyServerObservationsQueryDto>> ExecuteAsync(DateTime from, DateTime to, CancellationToken token = default)
+        public Task<List<GetFirstResponderHaProxyServerObservationsQueryDto>> ExecuteAsync(DateTime from, DateTime to,
+            CancellationToken token = default)
         {
             return new CommandInfo(dbContext, Sql,
                     new DataParameter("From", from, DataType.DateTime2),

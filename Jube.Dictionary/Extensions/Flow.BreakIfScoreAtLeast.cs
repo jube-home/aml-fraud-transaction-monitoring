@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Decides broken when the accumulated score is at least the threshold; otherwise continues.")]
         public static Flow<T> BreakIfScoreAtLeast<T>(this Flow<T> flow,
-            [Description("The score the pipeline must have reached.")] double threshold)
+            [Description("The score the pipeline must have reached.")]
+            double threshold)
         {
             return flow.Apply(FlowKind.Break, flow.Score >= threshold);
         }

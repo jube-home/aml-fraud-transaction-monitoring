@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { QueryBuilderTemplates } from './queryBuilderTemplates'
-import type { BuilderGroup } from './types'
+import type {QueryBuilderTemplates} from './queryBuilderTemplates'
+import type {BuilderGroup} from './types'
 
 export interface QueryBuilderRule {
   id: string
@@ -85,7 +85,7 @@ function loadScript(src: string): Promise<void> {
 
 export function loadQueryBuilder(): Promise<JQueryStatic> {
   loading ??= (async () => {
-    const { default: jquery } = await import('jquery')
+    const {default: jquery} = await import('jquery')
     const global = window as unknown as { jQuery?: JQueryStatic; $?: JQueryStatic }
 
     global.jQuery = jquery

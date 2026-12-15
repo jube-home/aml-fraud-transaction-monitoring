@@ -175,9 +175,11 @@ namespace Jube.Test.Migrations
             await running.WaitAsync(TimeSpan.FromSeconds(30));
             left.Should().BeFalse();
             (await ReadAsync()).Held.Should().BeFalse();
-            announcements.Should().Contain(message => message.StartsWith("waiting on drain", StringComparison.Ordinal) &&
-                                                      message.Contains(instance));
-            announcements.Should().NotContain(message => message.StartsWith("still not drained", StringComparison.Ordinal));
+            announcements.Should().Contain(message =>
+                message.StartsWith("waiting on drain", StringComparison.Ordinal) &&
+                message.Contains(instance));
+            announcements.Should()
+                .NotContain(message => message.StartsWith("still not drained", StringComparison.Ordinal));
         }
 
         [Fact]
@@ -199,7 +201,8 @@ namespace Jube.Test.Migrations
             (await ReadAsync()).Held.Should().BeFalse();
             announcements.Should().Contain(message =>
                 message.StartsWith("still not drained", StringComparison.Ordinal) &&
-                message.Contains($"{instance} (held True, applied version 0 of {version}, invocations 1, jobs 2, requests 4)"));
+                message.Contains(
+                    $"{instance} (held True, applied version 0 of {version}, invocations 1, jobs 2, requests 4)"));
         }
     }
 }

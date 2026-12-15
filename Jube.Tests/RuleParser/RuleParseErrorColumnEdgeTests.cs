@@ -42,8 +42,10 @@ namespace Jube.Test.RuleParser
             {
                 ("I-15", "If Payload.Amount > 0 Then\n   Return Tru\nEnd If"),
                 ("I-16", "If Payload.Amount > 0 Then\n   Return Payload.Amount > 1 AND Tru\nEnd If"),
-                ("I-17", "If Payload.Amount > 0 Then\n   Return Payload.Amount > 1 AND Payload.Country = \"GB\" AND Payload.Count > 1 AND Tru\nEnd If"),
-                ("I-18", "If Payload.Amount > 0 Then\n   Return Payload.Amount > 1 AND Payload.Amount < 5 AND Tru\nEnd If"),
+                ("I-17",
+                    "If Payload.Amount > 0 Then\n   Return Payload.Amount > 1 AND Payload.Country = \"GB\" AND Payload.Count > 1 AND Tru\nEnd If"),
+                ("I-18",
+                    "If Payload.Amount > 0 Then\n   Return Payload.Amount > 1 AND Payload.Amount < 5 AND Tru\nEnd If"),
                 ("I-19", "If Payload.Country = “G” Then\n   Return Payload.Country = “G” AND Tru\nEnd If"),
                 ("I-20", "If Payload.Country = \"💳\" Then\n   Return Payload.Country = \"💳\" AND Tru\nEnd If"),
                 ("I-21", "If Payload.Country = \"żółć\" Then\n   Return Payload.Country = \"żółć\" AND Tru\nEnd If"),
@@ -51,7 +53,8 @@ namespace Jube.Test.RuleParser
                 ("I-23", "If Payload.Amount > 0 Then\r   Return Payload.Amount > 1 AND Tru\rEnd If"),
                 ("I-24", "If Payload.Amount > 0 AND _\n   Payload.Count > 1 AND Tru Then\n   Return True\nEnd If"),
                 ("I-25", "If Payload.Amount > 0 Then\n        Return Payload.Amount > 1 AND Tru\nEnd If"),
-                ("I-25b", "If Payload.Country = \"see Payload.Amount now\" Then\n   Return Payload.Amount > 1 AND Tru\nEnd If")
+                ("I-25b",
+                    "If Payload.Country = \"see Payload.Amount now\" Then\n   Return Payload.Amount > 1 AND Tru\nEnd If")
             }.Select(c => new object[] { c.Id, c.Text });
         }
 

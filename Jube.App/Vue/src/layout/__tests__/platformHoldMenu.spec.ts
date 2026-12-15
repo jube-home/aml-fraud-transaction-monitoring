@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import type { Me } from '../../auth/me'
-import { notePlatformHold } from '../../platformHold/platformHoldState'
-import { adminHubs } from '../adminHubs'
-import { visibleCards, visibleMenu } from '../menu'
-import { navigationTargets } from '../navigationTargets'
-import type { MenuNode } from '../menuTree'
+import {afterEach, describe, expect, it} from 'vitest'
+import type {Me} from '../../auth/me'
+import {notePlatformHold} from '../../platformHold/platformHoldState'
+import {adminHubs} from '../adminHubs'
+import {visibleCards, visibleMenu} from '../menu'
+import {navigationTargets} from '../navigationTargets'
+import type {MenuNode} from '../menuTree'
 
 function me(overrides: Partial<Me>): Me {
   return {
@@ -34,7 +34,7 @@ function me(overrides: Partial<Me>): Me {
   }
 }
 
-const everything = Array.from({ length: 95 }, (_, index) => index + 1)
+const everything = Array.from({length: 95}, (_, index) => index + 1)
 
 function flatten(nodes: MenuNode[]): MenuNode[] {
   return nodes.flatMap((node) => [node, ...flatten(node.children ?? [])])
@@ -46,7 +46,7 @@ afterEach(() => notePlatformHold(false))
 
 describe('the menu of a platform that is not held', () => {
   it('offers the landlord the two pages beside the rest of the platform cards', () => {
-    const keys = visibleCards(platform, me({ landlord: true })).map((card) => card.key)
+    const keys = visibleCards(platform, me({landlord: true})).map((card) => card.key)
 
     expect(keys).toContain('platformHold')
     expect(keys).toContain('environmentSettings')
@@ -54,14 +54,14 @@ describe('the menu of a platform that is not held', () => {
   })
 
   it('does not offer them to anyone else', () => {
-    const keys = visibleCards(platform, me({ permissions: everything })).map((card) => card.key)
+    const keys = visibleCards(platform, me({permissions: everything})).map((card) => card.key)
 
     expect(keys).not.toContain('platformHold')
     expect(keys).not.toContain('environmentSettings')
   })
 
   it('keeps the full menu', () => {
-    const keys = visibleMenu(me({ landlord: true, permissions: everything })).map(
+    const keys = visibleMenu(me({landlord: true, permissions: everything})).map(
       (node) => node.key,
     )
 
@@ -73,7 +73,7 @@ describe('the menu of a platform that is not held', () => {
 
 describe('the menu of a held platform', () => {
   it('cuts the cards of every hub to the two pages', () => {
-    const landlord = me({ landlord: true, permissions: everything })
+    const landlord = me({landlord: true, permissions: everything})
 
     for (const hub of adminHubs) {
       const keys = visibleCards(hub, landlord, true).map((card) => card.key)
@@ -83,18 +83,18 @@ describe('the menu of a held platform', () => {
   })
 
   it('cuts the menu to Administration and the Platform hub, and nothing else', () => {
-    const items = visibleMenu(me({ landlord: true, permissions: everything }), true)
+    const items = visibleMenu(me({landlord: true, permissions: everything}), true)
 
     expect(items.map((node) => node.key)).toEqual(['admin'])
     expect(items[0]!.children!.map((node) => node.routeName)).toEqual(['adminHubPlatform'])
   })
 
   it('shows a user who is not the landlord no menu at all, even with every permission', () => {
-    expect(visibleMenu(me({ permissions: everything }), true)).toEqual([])
+    expect(visibleMenu(me({permissions: everything}), true)).toEqual([])
   })
 
   it('reads the held state of the client when none is given', () => {
-    const landlord = me({ landlord: true, permissions: everything })
+    const landlord = me({landlord: true, permissions: everything})
 
     notePlatformHold(true)
 
@@ -106,7 +106,7 @@ describe('the menu of a held platform', () => {
   })
 
   it('offers the command palette and the page targets only the two pages and the hub', () => {
-    const landlord = me({ landlord: true, permissions: everything })
+    const landlord = me({landlord: true, permissions: everything})
 
     notePlatformHold(true)
 

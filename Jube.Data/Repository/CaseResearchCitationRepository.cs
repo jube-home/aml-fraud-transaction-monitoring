@@ -23,7 +23,8 @@ namespace Jube.Data.Repository
 {
     public class CaseResearchCitationRepository(DbContext dbContext)
     {
-        public Task<List<CaseResearchCitation>> GetByCaseResearchIdsOrderByIdAsync(IReadOnlyCollection<int> caseResearchIds,
+        public Task<List<CaseResearchCitation>> GetByCaseResearchIdsOrderByIdAsync(
+            IReadOnlyCollection<int> caseResearchIds,
             CancellationToken token = default)
         {
             return dbContext.CaseResearchCitation.Where(w => caseResearchIds.Contains(w.CaseResearchId))

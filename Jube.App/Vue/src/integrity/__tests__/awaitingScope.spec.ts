@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { awaitingInList, awaitingValuesOf } from '../model'
-import type { PendingRow } from '../types'
+import {describe, expect, it} from 'vitest'
+import {awaitingInList, awaitingValuesOf} from '../model'
+import type {PendingRow} from '../types'
 
 function row(kind: number, entityId: number, parentId: number | null): PendingRow {
   return {

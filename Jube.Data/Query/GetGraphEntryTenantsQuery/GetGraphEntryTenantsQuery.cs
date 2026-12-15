@@ -23,16 +23,18 @@ namespace Jube.Data.Query.GetGraphEntryTenantsQuery
     public class GetGraphEntryTenantsQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT a."EntityAnalysisModelInstanceEntryGuid", m."TenantRegistryId"
-            FROM unnest(@guids::uuid[]) AS g("Guid")
-            JOIN "Archive" a ON a."EntityAnalysisModelInstanceEntryGuid" = g."Guid"
-            JOIN "EntityAnalysisModel" m ON m."Id" = a."EntityAnalysisModelId"
-            WHERE m."TenantRegistryId" IS NOT NULL
-            """;
+                                   SELECT a."EntityAnalysisModelInstanceEntryGuid", m."TenantRegistryId"
+                                   FROM unnest(@guids::uuid[]) AS g("Guid")
+                                   JOIN "Archive" a ON a."EntityAnalysisModelInstanceEntryGuid" = g."Guid"
+                                   JOIN "EntityAnalysisModel" m ON m."Id" = a."EntityAnalysisModelId"
+                                   WHERE m."TenantRegistryId" IS NOT NULL
+                                   """;
 
-        public Task<List<GetGraphEntryTenantsQueryDto>> ExecuteAsync(Guid[] entryGuids, CancellationToken token = default)
+        public Task<List<GetGraphEntryTenantsQueryDto>> ExecuteAsync(Guid[] entryGuids,
+            CancellationToken token = default)
         {
-            return dbContext.QueryToListAsync<GetGraphEntryTenantsQueryDto>(Sql, token, new DataParameter("guids", entryGuids));
+            return dbContext.QueryToListAsync<GetGraphEntryTenantsQueryDto>(Sql, token,
+                new DataParameter("guids", entryGuids));
         }
     }
 }

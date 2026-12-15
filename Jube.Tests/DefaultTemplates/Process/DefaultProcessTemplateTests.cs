@@ -51,8 +51,11 @@ namespace Jube.Test.DefaultTemplates.Process
         {
             await using var dbContext = fx.GetDbContext();
 
-            return [.. (await new DefaultProcessDefinitionRepository(dbContext).GetAsync())
-                .Where(w => !w.Key.StartsWith("zz-default-process-", StringComparison.Ordinal))];
+            return
+            [
+                .. (await new DefaultProcessDefinitionRepository(dbContext).GetAsync())
+                .Where(w => !w.Key.StartsWith("zz-default-process-", StringComparison.Ordinal))
+            ];
         }
 
         [Fact]
@@ -72,7 +75,8 @@ namespace Jube.Test.DefaultTemplates.Process
         {
             foreach (var template in await TemplatesAsync())
             {
-                template.Guid.Should().Be(DefaultProcessTemplateSource.TemplateGuid((byte)template.KindId, template.Key));
+                template.Guid.Should()
+                    .Be(DefaultProcessTemplateSource.TemplateGuid((byte)template.KindId, template.Key));
                 template.Key.Length.Should().BeLessThanOrEqualTo(64);
                 template.Name.Length.Should().BeInRange(1, 100);
                 template.Description.Length.Should().BeInRange(1, 900);
@@ -96,9 +100,16 @@ namespace Jube.Test.DefaultTemplates.Process
                 template.ContentHash.Should().Be(guarded.ContentHash, template.Key);
                 template.GuardVersion.Should().Be(guarded.GuardVersion, template.Key);
                 template.HistoryTimeToLiveDays.Should().Be(guarded.HistoryTimeToLiveDays, template.Key);
-                template.TopicsJson.Should().Be(Jube.Service.Repository.ProcessDefinition.ProcessDefinitionMapper.ToJson(guarded.Topics), template.Key);
-                template.CalledKeysJson.Should().Be(Jube.Service.Repository.ProcessDefinition.ProcessDefinitionMapper.ToJson(guarded.CalledDefinitionKeys), template.Key);
-                template.DecisionKeysJson.Should().Be(Jube.Service.Repository.ProcessDefinition.ProcessDefinitionMapper.ToJson(guarded.DecisionKeys), template.Key);
+                template.TopicsJson.Should()
+                    .Be(Jube.Service.Repository.ProcessDefinition.ProcessDefinitionMapper.ToJson(guarded.Topics),
+                        template.Key);
+                template.CalledKeysJson.Should()
+                    .Be(
+                        Jube.Service.Repository.ProcessDefinition.ProcessDefinitionMapper.ToJson(
+                            guarded.CalledDefinitionKeys), template.Key);
+                template.DecisionKeysJson.Should()
+                    .Be(Jube.Service.Repository.ProcessDefinition.ProcessDefinitionMapper.ToJson(guarded.DecisionKeys),
+                        template.Key);
             }
         }
 
@@ -135,7 +146,8 @@ namespace Jube.Test.DefaultTemplates.Process
             {
                 foreach (Match match in Regex.Matches(template.Content, "candidateGroups=\"([^\"]*)\""))
                 {
-                    foreach (var group in match.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+                    foreach (var group in match.Groups[1].Value.Split(',',
+                                 StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
                     {
                         roles.Should().Contain(group, $"{template.Key} routes a task to {group}");
                     }
@@ -160,7 +172,8 @@ namespace Jube.Test.DefaultTemplates.Process
                 }
             }
 
-            needingForms.Should().BeEquivalentTo(ProcessLibrary.PlatformHealthReviewKey, ProcessScenarioLibrary.IntakeFormKey);
+            needingForms.Should()
+                .BeEquivalentTo(ProcessLibrary.PlatformHealthReviewKey, ProcessScenarioLibrary.IntakeFormKey);
         }
 
         private static IEnumerable<string> Json(string? json)

@@ -56,7 +56,8 @@ namespace Jube.Dto.Repository.ProcessSearch
         [Key(7)]
         public string? StepName { get; set; }
 
-        [Description("What it waits for as an integer: 1 Role, 2 Person, 3 Timer, 4 Message, 5 Nothing. Empty when it is not waiting. Read-only.")]
+        [Description(
+            "What it waits for as an integer: 1 Role, 2 Person, 3 Timer, 4 Message, 5 Nothing. Empty when it is not waiting. Read-only.")]
         [Key(8)]
         public int? WaitingOnKindId { get; set; }
 
@@ -100,7 +101,8 @@ namespace Jube.Dto.Repository.ProcessSearch
         [Key(18)]
         public DateTime? MirroredDate { get; set; }
 
-        [Description("How a person started the instance: ui, api or ask-jooby, or null when a hook, a binding or a seed started it. Read-only.")]
+        [Description(
+            "How a person started the instance: ui, api or ask-jooby, or null when a hook, a binding or a seed started it. Read-only.")]
         [Key(19)]
         public string? StartedVia { get; set; }
     }

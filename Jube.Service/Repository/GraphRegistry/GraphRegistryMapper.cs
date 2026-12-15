@@ -35,9 +35,11 @@ namespace Jube.Service.Repository.GraphRegistry
                 DefaultHops = registryPoco.DefaultHops ?? 2,
                 DefaultWindowDays = registryPoco.DefaultWindowDays ?? 30,
                 DefaultWindowInterval = registryPoco.DefaultWindowValue is null
-                    ? IntervalDuration.FromDays(registryPoco.DefaultWindowDays ?? 30)?.Interval ?? registryPoco.DefaultWindowInterval ?? "d"
+                    ? IntervalDuration.FromDays(registryPoco.DefaultWindowDays ?? 30)?.Interval ??
+                      registryPoco.DefaultWindowInterval ?? "d"
                     : registryPoco.DefaultWindowInterval,
-                DefaultWindowValue = registryPoco.DefaultWindowValue ?? IntervalDuration.FromDays(registryPoco.DefaultWindowDays ?? 30)?.Value,
+                DefaultWindowValue = registryPoco.DefaultWindowValue ??
+                                     IntervalDuration.FromDays(registryPoco.DefaultWindowDays ?? 30)?.Value,
                 RenderCap = registryPoco.RenderCap ?? 150,
                 HubPolicyId = registryPoco.HubPolicyId ?? 1,
                 Guid = registryPoco.Guid,

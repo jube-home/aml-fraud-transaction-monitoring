@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: null or zero length. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or zero length. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchIsNullOrEmpty()
             {
                 return value.Start().MatchIsNullOrEmpty();
             }
 
-            [Description("Begins a pipeline from the value. True when: null or zero length. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or zero length. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectIsNullOrEmpty()
             {
                 return value.Start().RejectIsNullOrEmpty();
             }
 
-            [Description("Begins a pipeline from the value. True when: null or zero length. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or zero length. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakIsNullOrEmpty()
             {
                 return value.Start().BreakIsNullOrEmpty();
             }
 
-            [Description("Begins a pipeline from the value. True when: null or zero length. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or zero length. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireIsNullOrEmpty()
             {
                 return value.Start().RequireIsNullOrEmpty();
             }
 
-            [Description("Begins a pipeline from the value. True when: null or zero length. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or zero length. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureIsNullOrEmpty()
             {
                 return value.Start().EnsureIsNullOrEmpty();

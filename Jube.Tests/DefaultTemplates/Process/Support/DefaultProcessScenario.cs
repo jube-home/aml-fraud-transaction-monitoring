@@ -51,12 +51,12 @@ namespace Jube.Test.DefaultTemplates.Process.Support
                                         """;
 
         private const string WipeSql = """
-                                     DELETE FROM "ProcessBinding" WHERE "TenantRegistryId" = ANY(@tenants);
-                                     DELETE FROM "ProcessDefinitionVersion" WHERE "ProcessDefinitionId" IN
-                                         (SELECT "Id" FROM "ProcessDefinition" WHERE "TenantRegistryId" = ANY(@tenants));
-                                     DELETE FROM "ProcessDefinition" WHERE "TenantRegistryId" = ANY(@tenants);
-                                     DELETE FROM "DefaultProvision" WHERE "TenantRegistryId" = ANY(@tenants);
-                                     """;
+                                       DELETE FROM "ProcessBinding" WHERE "TenantRegistryId" = ANY(@tenants);
+                                       DELETE FROM "ProcessDefinitionVersion" WHERE "ProcessDefinitionId" IN
+                                           (SELECT "Id" FROM "ProcessDefinition" WHERE "TenantRegistryId" = ANY(@tenants));
+                                       DELETE FROM "ProcessDefinition" WHERE "TenantRegistryId" = ANY(@tenants);
+                                       DELETE FROM "DefaultProvision" WHERE "TenantRegistryId" = ANY(@tenants);
+                                       """;
 
         private static readonly IStringLocalizerFactory localizers =
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
@@ -91,7 +91,8 @@ namespace Jube.Test.DefaultTemplates.Process.Support
             scenario.B = await PartyAsync(dbContext, fx.Seed.UserTenantB);
             scenario.TemplateCount = await dbContext.DefaultProcessDefinition.CountAsync(c => c.Deleted == 0);
 
-            await scenario.ExecuteAsync("DELETE FROM \"DefaultProcessDefinition\" WHERE \"Key\" LIKE 'zz-default-process-%'");
+            await scenario.ExecuteAsync(
+                "DELETE FROM \"DefaultProcessDefinition\" WHERE \"Key\" LIKE 'zz-default-process-%'");
             await scenario.ClearAsync();
 
             return scenario;
@@ -273,7 +274,11 @@ namespace Jube.Test.DefaultTemplates.Process.Support
 
             fixtureKeys.Add(key);
 
-            return source with { Guid = guid, Key = key, Name = $"Fixture {suffix}", Description = "A fixture template.", SortOrder = 1000 };
+            return source with
+            {
+                Guid = guid, Key = key, Name = $"Fixture {suffix}", Description = "A fixture template.",
+                SortOrder = 1000
+            };
         }
 
         public Task ClearAsync()

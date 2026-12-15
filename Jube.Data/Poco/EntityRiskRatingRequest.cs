@@ -21,7 +21,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A proposed manual change to an entity risk rating. A second person approves it, and only then is a new EntityRiskRating version written. Imports and computed ratings do not need approval.")]
+    [TableComment(
+        "A proposed manual change to an entity risk rating. A second person approves it, and only then is a new EntityRiskRating version written. Imports and computed ratings do not need approval.")]
     [PrimaryKeyConstraint("PK_EntityRiskRatingRequest")]
     [TableIndex("IX_EntityRiskRatingRequest_Guid", ["Guid"], Unique = true)]
     [TableIndex("IX_EntityRiskRatingRequest_State", ["TenantRegistryId", "StateId"])]
@@ -94,7 +95,8 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("The current rating version when the change was proposed, 0 when none. Approval is refused if the rating has changed since.")]
+        [ColumnComment(
+            "The current rating version when the change was proposed, 0 when none. Approval is refused if the rating has changed since.")]
         [Key(9)]
         public int BasedOnVersion { get; set; }
 
@@ -150,14 +152,16 @@ namespace Jube.Data.Poco
         [Column(Order = 18)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Enumeration (EntityRiskTier): 1 Low, 2 Medium, 3 High. The tier the evidence suggested when the change was proposed. Null when nothing was known about the key.")]
+        [ColumnComment(
+            "Enumeration (EntityRiskTier): 1 Low, 2 Medium, 3 High. The tier the evidence suggested when the change was proposed. Null when nothing was known about the key.")]
         [Key(17)]
         public short? SuggestedTierId { get; set; }
 
         [Column(Order = 19)]
         [ColumnType("jsonb")]
         [Nullable]
-        [ColumnComment("The evidence held about the key when the change was proposed, with the factors behind the suggested tier, as shown to the approver.")]
+        [ColumnComment(
+            "The evidence held about the key when the change was proposed, with the factors behind the suggested tier, as shown to the approver.")]
         [DataType(DataType.BinaryJson)]
         [Key(18)]
         public string EvidenceJson { get; set; }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Agent.Models;
 using Jube.Service.CacheTtlCounterEntryRemovalBatch;
 
@@ -30,7 +29,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     + "oldest and newest reference date among them, when it finished and how long it took. Child entry and "
                     + "response-time detail is not shown. Not scoped to any tenant. Supports optional date-range and search "
                     + "filters, not scoped to any tenant. Also accepts samplePercentage (0-100) to draw an unbiased random "
-                    + "subset of matching rows instead of the most recent ones.", CacheTtlCounterEntryRemovalBatchService.RequiredPermissions,
+                    + "subset of matching rows instead of the most recent ones.",
+                    CacheTtlCounterEntryRemovalBatchService.RequiredPermissions,
                     CacheTtlCounterEntryRemovalBatchService.RequiresLandlord));
         }
     }

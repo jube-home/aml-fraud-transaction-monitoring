@@ -405,7 +405,8 @@ namespace Jube.Service.Invoke
                     return InvokeResult.Empty(429);
                 }
 
-                var validationResult = await new SanctionSearchRequestDtoValidator(localiser).ValidateAsync(request, token)
+                var validationResult = await new SanctionSearchRequestDtoValidator(localiser)
+                    .ValidateAsync(request, token)
                     .ConfigureAwait(false);
 
                 if (!validationResult.IsValid)
@@ -559,15 +560,15 @@ namespace Jube.Service.Invoke
             var allowed = await AuthorisedAsync(
                 state => state.ActiveUser && state.Permissions.Contains(SanctionPermissionSpecificationId),
                 async factory =>
-            {
-                await using var dbContext = factory();
+                {
+                    await using var dbContext = factory();
 
-                var permissions = await new PermissionValidation()
-                    .GetPermissionsAsync(dbContext, userName, log).ConfigureAwait(false);
+                    var permissions = await new PermissionValidation()
+                        .GetPermissionsAsync(dbContext, userName, log).ConfigureAwait(false);
 
-                return permissions.ActiveUser &&
-                       permissions.Permissions.Contains(SanctionPermissionSpecificationId);
-            }).ConfigureAwait(false);
+                    return permissions.ActiveUser &&
+                           permissions.Permissions.Contains(SanctionPermissionSpecificationId);
+                }).ConfigureAwait(false);
 
             token.ThrowIfCancellationRequested();
 
@@ -665,7 +666,9 @@ namespace Jube.Service.Invoke
             return model != null ? ModelError(model, statusCode, message) : InvokeResult.Json(statusCode, message);
         }
 
-        private static InvokeResult ModelError(Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel model, int statusCode, string message)
+        private static InvokeResult ModelError(
+            Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel model, int statusCode,
+            string message)
         {
             return model.Flags.PayloadFormat == PayloadFormat.Xml
                 ? InvokeResult.Content(statusCode, ResponseTranscoder.ValueToXml(message),

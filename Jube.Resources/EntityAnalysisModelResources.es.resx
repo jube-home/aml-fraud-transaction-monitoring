@@ -129,28 +129,28 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>La descripción debe tener {0} caracteres como máximo.</value>
   </data>
-  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
     <value>El formato de la carga útil debe ser JSON o XML.</value>
   </data>
-  <data name="XPathInvalid" xml:space="preserve">
+    <data name="XPathInvalid" xml:space="preserve">
     <value>La ruta no es una expresión XPath válida.</value>
   </data>
-  <data name="JsonPathInvalid" xml:space="preserve">
+    <data name="JsonPathInvalid" xml:space="preserve">
     <value>La ruta no es una expresión JSONPath válida.</value>
   </data>
-  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
     <value>El formato de la carga útil no se puede cambiar mientras {0} ruta(s) de solicitud activa(s) no sean válidas para el nuevo formato: {1}. Desactívelas o reescríbalas primero.</value>
   </data>
-  <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
+    <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
     <value>El tipo de registro {0} no admite aprobaciones.</value>
   </data>
-  <data name="ApprovalRequirementRange" xml:space="preserve">
+    <data name="ApprovalRequirementRange" xml:space="preserve">
     <value>El número de aprobaciones debe estar entre {0} y {1}.</value>
   </data>
-  <data name="ApprovalRequirementDuplicate" xml:space="preserve">
+    <data name="ApprovalRequirementDuplicate" xml:space="preserve">
     <value>A cada tipo de registro solo se le puede asignar un número de aprobaciones una vez.</value>
   </data>
-  <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
+    <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
     <value>El número de aprobaciones de {0} no se puede reducir mientras {1} cambio(s) de ese tipo estén pendientes de aprobación en este modelo. Apruébelos o rechácelos primero.</value>
   </data>
 </root>

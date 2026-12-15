@@ -68,10 +68,12 @@ namespace Jube.Validations.Repository.VisualisationRegistryDatasource
                 .Must(t => Maybe(t) is null || t.RowSpan >= 0)
                 .WithMessage(_ => localiser[VisualisationRegistryDatasourceResources.RowSpanRange])
                 .WithErrorCode("RowSpanRange")
-                .Must(t => Maybe(t) is null || t.ColumnStart is >= 0 and <= VisualisationRegistryDatasourceDtoValidator.MaxPlacement)
+                .Must(t => Maybe(t) is null ||
+                           t.ColumnStart is >= 0 and <= VisualisationRegistryDatasourceDtoValidator.MaxPlacement)
                 .WithMessage(_ => localiser[VisualisationRegistryDatasourceResources.ColumnStartRange])
                 .WithErrorCode("ColumnStartRange")
-                .Must(t => Maybe(t) is null || t.RowStart is >= 0 and <= VisualisationRegistryDatasourceDtoValidator.MaxPlacement)
+                .Must(t => Maybe(t) is null ||
+                           t.RowStart is >= 0 and <= VisualisationRegistryDatasourceDtoValidator.MaxPlacement)
                 .WithMessage(_ => localiser[VisualisationRegistryDatasourceResources.RowStartRange])
                 .WithErrorCode("RowStartRange");
         }

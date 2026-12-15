@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { expect, password, signIn, test } from './stack'
+import {expect, password, signIn, test} from './stack'
 
 test.describe('the server answers the client shell for the routes of the client only', () => {
-  test('a deep link opens the page it names', async ({ page }) => {
+  test('a deep link opens the page it names', async ({page}) => {
     await signIn(page, 'Administrator', password)
 
     const response = await page.goto('/administration/hubs/platform')
@@ -25,8 +25,8 @@ test.describe('the server answers the client shell for the routes of the client 
   })
 
   test('a deep link with a parameter reaches the client, which signs an anonymous visitor in first', async ({
-    page,
-  }) => {
+                                                                                                              page,
+                                                                                                            }) => {
     const response = await page.goto('/cases/42')
 
     expect(response?.status()).toBe(200)
@@ -34,10 +34,10 @@ test.describe('the server answers the client shell for the routes of the client 
   })
 
   test('an address that is not a client route is a plain 404, whatever the Referer', async ({
-    request,
-  }) => {
+                                                                                              request,
+                                                                                            }) => {
     for (const path of ['/anything', '/cases/not-a-number']) {
-      const response = await request.get(path, { headers: { Referer: '/api/CaseWorkflow' } })
+      const response = await request.get(path, {headers: {Referer: '/api/CaseWorkflow'}})
 
       expect(response.status(), path).toBe(404)
       expect(await response.text(), path).not.toContain('<html')
@@ -45,8 +45,8 @@ test.describe('the server answers the client shell for the routes of the client 
   })
 
   test('an address the client does not know, reached inside the application, shows its not found page', async ({
-    page,
-  }) => {
+                                                                                                                 page,
+                                                                                                               }) => {
     await signIn(page, 'Administrator', password)
     await page.evaluate(() => {
       window.history.pushState({}, '', '/no-such-deep/path')
@@ -54,6 +54,6 @@ test.describe('the server answers the client shell for the routes of the client 
     })
 
     await expect(page).toHaveURL(/\/no-such-deep\/path$/)
-    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+    await expect(page.getByRole('heading', {name: 'Page not found'})).toBeVisible()
   })
 })

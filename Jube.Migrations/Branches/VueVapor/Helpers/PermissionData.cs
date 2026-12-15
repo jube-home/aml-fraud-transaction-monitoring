@@ -27,28 +27,28 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
         public const string StopName = "Stop or Delete Reprocessing Run";
 
         public const string GrantCaseSupervisionToAdministratorsSql = """
-                                  INSERT INTO "RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId",
-                                      "Active", "CreatedDate", "CreatedUser", "Version", "Guid")
-                                  SELECT r."Id", 18, 1, now() at time zone 'utc', 'Administrator', 1,
-                                         md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM "TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/18')::uuid
-                                  FROM "RoleRegistry" r
-                                  WHERE r."Name" = 'Administrator'
-                                    AND (r."Deleted" = 0 OR r."Deleted" IS NULL)
-                                    AND NOT EXISTS (SELECT 1 FROM "RoleRegistryPermission" x
-                                                    WHERE x."RoleRegistryId" = r."Id"
-                                                      AND x."PermissionSpecificationId" = 18);
-                                  """;
+                                                                      INSERT INTO "RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId",
+                                                                          "Active", "CreatedDate", "CreatedUser", "Version", "Guid")
+                                                                      SELECT r."Id", 18, 1, now() at time zone 'utc', 'Administrator', 1,
+                                                                             md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM "TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/18')::uuid
+                                                                      FROM "RoleRegistry" r
+                                                                      WHERE r."Name" = 'Administrator'
+                                                                        AND (r."Deleted" = 0 OR r."Deleted" IS NULL)
+                                                                        AND NOT EXISTS (SELECT 1 FROM "RoleRegistryPermission" x
+                                                                                        WHERE x."RoleRegistryId" = r."Id"
+                                                                                          AND x."PermissionSpecificationId" = 18);
+                                                                      """;
 
         public const string HoldsEveryVersionOnePermissionSql = """
-                                  NOT EXISTS (SELECT 1 FROM "PermissionSpecification" s
-                                              WHERE (s."Id" BETWEEN 1 AND 26 OR s."Id" BETWEEN 28 AND 40
-                                                     OR s."Id" BETWEEN 42 AND 48 OR s."Id" BETWEEN 60 AND 66)
-                                                AND NOT EXISTS (SELECT 1 FROM "RoleRegistryPermission" h
-                                                                WHERE h."RoleRegistryId" = r."Id"
-                                                                  AND h."PermissionSpecificationId" = s."Id"
-                                                                  AND coalesce(h."Active", 1) = 1
-                                                                  AND (h."Deleted" = 0 OR h."Deleted" IS NULL)))
-                                  """;
+                                                                NOT EXISTS (SELECT 1 FROM "PermissionSpecification" s
+                                                                            WHERE (s."Id" BETWEEN 1 AND 26 OR s."Id" BETWEEN 28 AND 40
+                                                                                   OR s."Id" BETWEEN 42 AND 48 OR s."Id" BETWEEN 60 AND 66)
+                                                                              AND NOT EXISTS (SELECT 1 FROM "RoleRegistryPermission" h
+                                                                                              WHERE h."RoleRegistryId" = r."Id"
+                                                                                                AND h."PermissionSpecificationId" = s."Id"
+                                                                                                AND coalesce(h."Active", 1) = 1
+                                                                                                AND (h."Deleted" = 0 OR h."Deleted" IS NULL)))
+                                                                """;
 
         public static readonly IReadOnlyList<(int Id, string Name)> AddedPermissions =
         [
@@ -121,7 +121,8 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
                 .Set(new { Name = EditRuleName })
                 .Where(new { Id = EditRulePermissionId });
 
-            migration.Insert.IntoTable("PermissionSpecification").Row(new { Id = TriggerPermissionId, Name = TriggerName });
+            migration.Insert.IntoTable("PermissionSpecification")
+                .Row(new { Id = TriggerPermissionId, Name = TriggerName });
             migration.Insert.IntoTable("PermissionSpecification").Row(new { Id = StopPermissionId, Name = StopName });
 
             migration.Execute.Sql(BuildReprocessingBackfillSql(TriggerPermissionId));

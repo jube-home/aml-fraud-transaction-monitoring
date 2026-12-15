@@ -54,7 +54,8 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelReleaseHookVersionHistory
             await using var dbContext = fx.GetDbContext();
 
             await dbContext.EntityAnalysisModelReleaseHookVersion
-                .Where(w => w.EntityAnalysisModelReleaseHookId != null && hookIds.Contains(w.EntityAnalysisModelReleaseHookId.Value))
+                .Where(w => w.EntityAnalysisModelReleaseHookId != null &&
+                            hookIds.Contains(w.EntityAnalysisModelReleaseHookId.Value))
                 .DeleteAsync();
             await dbContext.EntityAnalysisModelReleaseHook.Where(w => hookIds.Contains(w.Id)).DeleteAsync();
             await dbContext.GetTable<Data.Poco.EntityAnalysisModelVersion>()
@@ -65,7 +66,8 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelReleaseHookVersionHistory
         private static Task<EntityAnalysisModelReleaseHookVersionHistoryService> HistoryAsync(DbContext dbContext,
             string? user)
         {
-            return EntityAnalysisModelReleaseHookVersionHistoryService.CreateAsync(dbContext, user, TestLog.NoOp, localizers);
+            return EntityAnalysisModelReleaseHookVersionHistoryService.CreateAsync(dbContext, user, TestLog.NoOp,
+                localizers);
         }
 
         private async Task<EntityAnalysisModelReleaseHookDto> SeedAsync(DbContext dbContext, string user)
@@ -78,7 +80,8 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelReleaseHookVersionHistory
                 });
             modelIds.Add(model.Id);
 
-            var service = await EntityAnalysisModelReleaseHookService.CreateAsync(dbContext, user, TestLog.NoOp, localizers,
+            var service = await EntityAnalysisModelReleaseHookService.CreateAsync(dbContext, user, TestLog.NoOp,
+                localizers,
                 new NullServiceChangeBus(), TestLog.NoOp, TestDynamicEnvironment.Create());
 
             var saved = await service.InsertAsync(new EntityAnalysisModelReleaseHookDto
@@ -161,7 +164,8 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelReleaseHookVersionHistory
             using var cancellation = new CancellationTokenSource();
             await cancellation.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetByIdAsync(int.MaxValue, cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                service.GetByIdAsync(int.MaxValue, cancellation.Token));
         }
     }
 }

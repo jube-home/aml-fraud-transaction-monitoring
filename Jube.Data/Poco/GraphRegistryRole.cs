@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Role grants on a GraphRegistry: which roles may see it in the directory, on a case, and may see its restricted edges.")]
+    [TableComment(
+        "Role grants on a GraphRegistry: which roles may see it in the directory, on a case, and may see its restricted edges.")]
     [PrimaryKeyConstraint("PK_GraphRegistryRole")]
     [TableIndex("IX_GraphRegistryRole_GraphRegistryGuid_Deleted", ["GraphRegistryGuid", "Deleted"])]
     public class GraphRegistryRole
@@ -93,7 +94,8 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(10)]
         public int? ImportId { get; set; }
 

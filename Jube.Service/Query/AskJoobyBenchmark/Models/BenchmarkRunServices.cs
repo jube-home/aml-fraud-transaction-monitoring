@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Data.Context;
 using Jube.Service.AskJoobyRagChunk.Interfaces;
 using Jube.Service.Reactivity.Interfaces;

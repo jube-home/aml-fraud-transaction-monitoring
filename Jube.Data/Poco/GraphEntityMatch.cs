@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A candidate that two graph nodes are the same real-world entity, with the evidence for it. An analyst confirms or rejects it; confirmed matches are merged into one resolved entity by setting GraphNode.ResolvedEntityId, and undoing a decision takes the merge away again. Nothing is ever merged without a confirmation unless auto-confirm of hard identifiers is switched on.")]
+    [TableComment(
+        "A candidate that two graph nodes are the same real-world entity, with the evidence for it. An analyst confirms or rejects it; confirmed matches are merged into one resolved entity by setting GraphNode.ResolvedEntityId, and undoing a decision takes the merge away again. Nothing is ever merged without a confirmation unless auto-confirm of hard identifiers is switched on.")]
     [PrimaryKeyConstraint("PK_GraphEntityMatch")]
     [TableIndex("IX_GraphEntityMatch_Pair", ["TenantRegistryId", "NodeIdA", "NodeIdB"], Unique = true)]
     [TableIndex("IX_GraphEntityMatch_Queue", ["TenantRegistryId", "DecisionId", "Posterior DESC"])]
@@ -66,14 +67,16 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("double precision")]
         [NotNull]
-        [ColumnComment("Estimated probability the nodes are the same entity, from the Fellegi-Sunter weights; a shared hard identifier is near certain. Evidence, not a decision.")]
+        [ColumnComment(
+            "Estimated probability the nodes are the same entity, from the Fellegi-Sunter weights; a shared hard identifier is near certain. Evidence, not a decision.")]
         [Key(5)]
         public double Posterior { get; set; }
 
         [Column(DataType = LinqToDB.DataType.BinaryJson, Order = 7)]
         [ColumnType("jsonb")]
         [Nullable]
-        [ColumnComment("JSON: what agreed and how much it weighed, for example the shared identifier and how many records share it, or the folded values, the similarity and the weights.")]
+        [ColumnComment(
+            "JSON: what agreed and how much it weighed, for example the shared identifier and how many records share it, or the folded values, the similarity and the weights.")]
         [Key(6)]
         public string Evidence { get; set; }
 
@@ -114,7 +117,8 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("bigint")]
         [Nullable]
-        [ColumnComment("For a confirmed match, the id of the resolved entity both nodes now belong to (the lowest node id in the merged group); empty otherwise.")]
+        [ColumnComment(
+            "For a confirmed match, the id of the resolved entity both nodes now belong to (the lowest node id in the merged group); empty otherwise.")]
         [Key(12)]
         public long? ResolvedEntityId { get; set; }
     }

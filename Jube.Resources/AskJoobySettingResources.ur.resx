@@ -36,7 +36,7 @@
             PublicKeyToken=b77a5c561934e089
         </value>
     </resheader>
-        <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
+    <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
         <value>ایک رن کے لیے اجازت شدہ وقت</value>
     </data>
     <data name="AskJoobyRootWallClockSeconds.Description" xml:space="preserve">

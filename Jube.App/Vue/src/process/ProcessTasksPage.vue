@@ -12,29 +12,29 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { ClipboardCheck, Hand, ListTodo, ShieldAlert, Undo2, UserRoundCog } from 'lucide-vue-next'
-import { hasPermission, meQueryOptions } from '../auth/me'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useRouter} from 'vue-router'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {ClipboardCheck, Hand, ListTodo, ShieldAlert, Undo2, UserRoundCog} from 'lucide-vue-next'
+import {hasPermission, meQueryOptions} from '../auth/me'
 import DataGrid from '../components/DataGrid.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
 import RefreshButton from '../components/RefreshButton.vue'
-import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
-import { useDirtyGuard } from '../composables/useDirtyGuard'
-import { useDirtyScope } from '../composables/useDirtyScope'
-import { useDiscardAsk } from '../composables/useDiscardAsk'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { directionFor } from '../i18n'
-import { useToasts } from '../stores/toasts'
+import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
+import {useDirtyGuard} from '../composables/useDirtyGuard'
+import {useDirtyScope} from '../composables/useDirtyScope'
+import {useDiscardAsk} from '../composables/useDiscardAsk'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {directionFor} from '../i18n'
+import {useToasts} from '../stores/toasts'
 import BpmnPreview from './BpmnPreview.vue'
 import TaskActions from './TaskActions.vue'
-import { gridLink, gridText } from './gridLink'
-import { instanceApi, instanceDetailKey, startPermission } from './instanceApi'
-import { taskColumns, taskRow, type TaskGridRow } from './taskGrid'
-import { buildInstanceDetails, taskDetails } from './useDiagramDetails'
+import {gridLink, gridText} from './gridLink'
+import {instanceApi, instanceDetailKey, startPermission} from './instanceApi'
+import {taskColumns, taskRow, type TaskGridRow} from './taskGrid'
+import {buildInstanceDetails, taskDetails} from './useDiagramDetails'
 import {
   completePermission,
   reassignPermission,
@@ -45,9 +45,9 @@ import {
 } from './taskApi'
 import ApiAlert from '../components/ApiAlert.vue'
 import EmptyState from '../components/EmptyState.vue'
-import { queryKeys } from '../api/queryKeys'
+import {queryKeys} from '../api/queryKeys'
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const router = useRouter()
 const pagerLabels = usePagerLabels()
 const direction = computed(() => directionFor(locale.value))
@@ -88,7 +88,7 @@ function select(task: ProcessTask | null): void {
 }
 
 function caseLink(row: TaskGridRow, text: string, className: string, testId?: string): Element {
-  const to = { name: 'caseDetail', params: { caseId: row.caseId } }
+  const to = {name: 'caseDetail', params: {caseId: row.caseId}}
 
   return gridLink({
     text,
@@ -104,7 +104,7 @@ function taskCell(row: TaskGridRow): Element {
 
   return caseLink(
     row,
-    t('processTasks.openCaseTask', { task: row.name, key: row.caseKeyValue ?? row.caseId }),
+    t('processTasks.openCaseTask', {task: row.name, key: row.caseKeyValue ?? row.caseId}),
     'link link-hover text-start',
     `task-case-${row.taskId}`,
   )
@@ -114,10 +114,10 @@ function aboutCell(row: TaskGridRow): Element {
   return row.caseId === null ? gridText(row.about) : caseLink(row, row.about, 'link')
 }
 
-const gridContext = computed(() => ({ t, locale: locale.value }))
+const gridContext = computed(() => ({t, locale: locale.value}))
 const gridRows = computed(() => rows.value.map((row) => taskRow(row, gridContext.value)))
 const gridColumns = computed<GridColumn[]>(() =>
-  taskColumns(gridContext.value, { task: taskCell, about: aboutCell }),
+  taskColumns(gridContext.value, {task: taskCell, about: aboutCell}),
 )
 const mark = computed(() => ({
   field: 'taskId',
@@ -145,6 +145,7 @@ async function cancelSelected(): Promise<void> {
 
   select(null)
 }
+
 const diagram = useQuery({
   queryKey: computed(() => [...taskKey, 'diagram', selected.value?.taskId] as const),
   queryFn: () => taskApi.diagram(selected.value!.taskId),
@@ -187,12 +188,12 @@ const claim = useMutation({
   onSuccess: (task, taskId) => {
     toasts.success(t('processTasks.claimedToast'))
     settled(taskId, task)
-    void client.invalidateQueries({ queryKey: taskKey })
-    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+    void client.invalidateQueries({queryKey: taskKey})
+    void client.invalidateQueries({queryKey: queryKeys.service('Case')})
   },
   onError: (error) => {
     toasts.apiError(error)
-    void client.invalidateQueries({ queryKey: taskKey })
+    void client.invalidateQueries({queryKey: taskKey})
   },
 })
 
@@ -201,8 +202,8 @@ const release = useMutation({
   onSuccess: (task, taskId) => {
     toasts.success(t('processTasks.releasedToast'))
     settled(taskId, task)
-    void client.invalidateQueries({ queryKey: taskKey })
-    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+    void client.invalidateQueries({queryKey: taskKey})
+    void client.invalidateQueries({queryKey: queryKeys.service('Case')})
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -222,8 +223,8 @@ const reassign = useMutation({
       reassignReason.value = ''
     }
 
-    void client.invalidateQueries({ queryKey: taskKey })
-    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+    void client.invalidateQueries({queryKey: taskKey})
+    void client.invalidateQueries({queryKey: queryKeys.service('Case')})
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -247,10 +248,10 @@ function finished(): void {
   <section class="flex min-w-0 flex-col gap-4" data-testid="processTasks-page">
     <div class="flex items-center gap-2">
       <h1 class="flex items-center gap-2 text-lg heading-title">
-        <ListTodo class="size-4" aria-hidden="true" />
+        <ListTodo class="size-4" aria-hidden="true"/>
         {{ t('processTasks.title') }}
       </h1>
-      <FieldHelp :label="t('processTasks.title')" :text="t('processTasks.hint')" />
+      <FieldHelp :label="t('processTasks.title')" :text="t('processTasks.hint')"/>
     </div>
 
     <div
@@ -272,14 +273,14 @@ function finished(): void {
       class="alert alert-error"
       data-testid="tasks-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
+      <ShieldAlert class="size-5" aria-hidden="true"/>
       <span>{{ t('processTasks.denied') }}</span>
     </div>
 
     <template v-else>
       <PanelCard :title="t('processTasks.title')" :level="2" data-testid="tasks-panel">
         <template #icon>
-          <ListTodo class="size-4" />
+          <ListTodo class="size-4"/>
         </template>
         <template #actions>
           <span
@@ -331,7 +332,7 @@ function finished(): void {
 
       <PanelCard v-if="selected" :title="selected.name" :level="2" data-testid="task-panel">
         <template #icon>
-          <ClipboardCheck class="size-4" />
+          <ClipboardCheck class="size-4"/>
         </template>
         <template #actions>
           <div class="ms-auto flex flex-wrap items-center gap-2" data-testid="task-holder">
@@ -340,7 +341,7 @@ function finished(): void {
                 selected.claimedByMe
                   ? t('processTasks.youHold')
                   : selected.assignee !== null
-                    ? t('processTasks.heldByOther', { name: selected.assignee })
+                    ? t('processTasks.heldByOther', {name: selected.assignee})
                     : t('processTasks.unclaimed')
               }}
             </span>
@@ -353,7 +354,7 @@ function finished(): void {
               data-testid="task-claim"
               @click="claim.mutate(selected.taskId)"
             >
-              <Hand class="size-3" aria-hidden="true" />
+              <Hand class="size-3" aria-hidden="true"/>
               {{ t('processTasks.claim') }}
             </button>
             <button
@@ -365,7 +366,7 @@ function finished(): void {
               data-testid="task-release"
               @click="release.mutate(selected.taskId)"
             >
-              <Undo2 class="size-3" aria-hidden="true" />
+              <Undo2 class="size-3" aria-hidden="true"/>
               {{ t('processTasks.release') }}
             </button>
           </div>
@@ -381,7 +382,7 @@ function finished(): void {
 
         <PanelCard v-if="canReassign" :title="t('processTasks.reassign')" compact>
           <template #icon>
-            <UserRoundCog class="size-4" />
+            <UserRoundCog class="size-4"/>
           </template>
           <form
             class="flex flex-wrap items-end gap-3"
@@ -418,7 +419,7 @@ function finished(): void {
               "
               data-testid="task-reassign-submit"
             >
-              <UserRoundCog class="size-4" aria-hidden="true" />
+              <UserRoundCog class="size-4" aria-hidden="true"/>
               {{ t('processTasks.reassign') }}
             </button>
           </form>

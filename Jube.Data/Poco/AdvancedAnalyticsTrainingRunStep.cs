@@ -21,10 +21,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The pipeline steps of a training run in order, each with its own status, timing and error, which is what the progress display reads to say what the run is doing now.")]
+    [TableComment(
+        "The pipeline steps of a training run in order, each with its own status, timing and error, which is what the progress display reads to say what the run is doing now.")]
     [PrimaryKeyConstraint("PK_AdvancedAnalyticsTrainingRunStep")]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunStep_Instance", ["AskJoobyAnalyticsInstanceId"], "AskJoobyAnalyticsInstance", ["Id"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunStep_Run", ["AdvancedAnalyticsTrainingRunId"], "AdvancedAnalyticsTrainingRun", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunStep_Instance", ["AskJoobyAnalyticsInstanceId"],
+        "AskJoobyAnalyticsInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunStep_Run", ["AdvancedAnalyticsTrainingRunId"],
+        "AdvancedAnalyticsTrainingRun", ["Id"])]
     [ForeignKeyConstraint("FK_AdvancedAnalyticsRunStep_TenantRegistry", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
     [TableIndex("IX_AdvancedAnalyticsRunStep_Instance", ["AskJoobyAnalyticsInstanceId"])]
     [TableIndex("IX_AdvancedAnalyticsRunStep_Tenant_Run", ["TenantRegistryId", "AdvancedAnalyticsTrainingRunId"])]

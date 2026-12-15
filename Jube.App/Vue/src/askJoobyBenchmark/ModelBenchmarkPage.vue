@@ -12,33 +12,33 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { useRoute, useRouter } from 'vue-router'
-import { meQueryOptions } from '../auth/me'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {useRoute, useRouter} from 'vue-router'
+import {meQueryOptions} from '../auth/me'
 import ApiAlert from '../components/ApiAlert.vue'
 import TabStrip from '../components/TabStrip.vue'
-import { joinHubPath, splitHubPath } from '../composables/hubStoryKey'
-import { useDirtyScope } from '../composables/useDirtyScope'
-import { useDiscardAsk } from '../composables/useDiscardAsk'
-import { useStoryPath } from '../composables/useStoryPath'
+import {joinHubPath, splitHubPath} from '../composables/hubStoryKey'
+import {useDirtyScope} from '../composables/useDirtyScope'
+import {useDiscardAsk} from '../composables/useDiscardAsk'
+import {useStoryPath} from '../composables/useStoryPath'
 import BenchmarkCompare from './BenchmarkCompare.vue'
 import ModelProfilesStory from './ModelProfilesStory.vue'
 
 const keys = ['models', 'compare'] as const
 
-const { t } = useI18n()
+const {t} = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
 const childDirty = useDirtyScope()
 const discard = useDiscardAsk()
-const { start, generation, remember } = useStoryPath()
+const {start, generation, remember} = useStoryPath()
 
 const tabs = computed(() => [
-  { key: keys[0], label: t('askJoobyBenchmark.tabModels') },
-  { key: keys[1], label: t('askJoobyBenchmark.tabCompare') },
+  {key: keys[0], label: t('askJoobyBenchmark.tabModels')},
+  {key: keys[1], label: t('askJoobyBenchmark.tabCompare')},
 ])
 
 const rawPath = computed(() =>
@@ -64,7 +64,7 @@ async function choose(key: string): Promise<void> {
 
   if (!inStory.value && childDirty.value && !(await discard())) return
 
-  void router.replace({ query: { ...route.query, path: pathFor(undefined), tab: key } })
+  void router.replace({query: {...route.query, path: pathFor(undefined), tab: key}})
 }
 </script>
 
@@ -107,7 +107,7 @@ async function choose(key: string): Promise<void> {
         :path="start"
         @path="remember"
       />
-      <BenchmarkCompare v-else :key="`compare-${generation}`" />
+      <BenchmarkCompare v-else :key="`compare-${generation}`"/>
     </template>
   </section>
 </template>

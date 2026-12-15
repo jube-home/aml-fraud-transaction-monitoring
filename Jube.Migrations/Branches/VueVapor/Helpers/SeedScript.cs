@@ -59,7 +59,8 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
 
         public static string ExampleModel()
         {
-            return Compose(ExampleModelDefinition.Sql + "\nSELECT pg_temp.seed_bring_in();\n" + SeedAnchors.Done("EnsureExampleModel"));
+            return Compose(ExampleModelDefinition.Sql + "\nSELECT pg_temp.seed_bring_in();\n" +
+                           SeedAnchors.Done("EnsureExampleModel"));
         }
 
         public static void Run(Migration migration, string name)

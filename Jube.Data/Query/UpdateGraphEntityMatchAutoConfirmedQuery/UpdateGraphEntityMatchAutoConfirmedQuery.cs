@@ -21,10 +21,10 @@ namespace Jube.Data.Query.UpdateGraphEntityMatchAutoConfirmedQuery
     public class UpdateGraphEntityMatchAutoConfirmedQuery(DbContext dbContext)
     {
         private const string Sql = """
-            UPDATE "GraphEntityMatch" SET "DecisionId" = 2, "DecidedUser" = 'System',
-                "DecidedDate" = (now() at time zone 'utc'), "DecisionNote" = 'Shared hard identifier (automatic).'
-            WHERE "TenantRegistryId" = @tenant AND "SourceId" = 1 AND "DecisionId" = 1
-            """;
+                                   UPDATE "GraphEntityMatch" SET "DecisionId" = 2, "DecidedUser" = 'System',
+                                       "DecidedDate" = (now() at time zone 'utc'), "DecisionNote" = 'Shared hard identifier (automatic).'
+                                   WHERE "TenantRegistryId" = @tenant AND "SourceId" = 1 AND "DecisionId" = 1
+                                   """;
 
         public Task<int> ExecuteAsync(int tenantRegistryId, CancellationToken token = default)
         {

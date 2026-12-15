@@ -17,8 +17,10 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Returns the number of standard deviations this value is from the mean.")]
         public static double ZScore(this double @this,
-            [Description("The mean of the population.")] double mean,
-            [Description("The standard deviation of the population.")] double standardDeviation)
+            [Description("The mean of the population.")]
+            double mean,
+            [Description("The standard deviation of the population.")]
+            double standardDeviation)
         {
             return (@this - mean) / standardDeviation;
         }

@@ -59,7 +59,8 @@ namespace Jube.Dto.Repository.PreservationSnapshot
                      "very large and is kept as text; a rollback to a snapshot without it restores the instances " +
                      "and their promotions without that detail.")]
         [Key(7)]
-        public bool ExhaustiveTrainingDetail { get; set; } = Preservation.PreservationExportDefaults.ExhaustiveTrainingDetail;
+        public bool ExhaustiveTrainingDetail { get; set; } =
+            Preservation.PreservationExportDefaults.ExhaustiveTrainingDetail;
 
         [Description("Include the bytes of dataset uploads that are still waiting or being read. On by default.")]
         [Key(8)]

@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row per case and service level dimension that has been found in breach, so the breach is recorded and notified once however many sweeps see it.")]
+    [TableComment(
+        "One row per case and service level dimension that has been found in breach, so the breach is recorded and notified once however many sweeps see it.")]
     [PrimaryKeyConstraint("PK_CaseServiceLevelBreach")]
     [TableIndex("IX_CaseServiceLevelBreach_BreachedDate", ["BreachedDate"])]
     [TableIndex("IX_CaseServiceLevelBreach_CaseDimension", ["CaseId", "DimensionId"], Unique = true)]

@@ -12,12 +12,12 @@
  */
 
 import ExtractionSourceControl from '../cases/ExtractionSourceControl.vue'
-import { archiveKeyAreaKinds } from '../archiveKeys/archiveKeysApi'
+import {archiveKeyAreaKinds} from '../archiveKeys/archiveKeysApi'
 import ArchiveKeyFieldControl from '../archiveKeys/ArchiveKeyFieldControl.vue'
 import GraphEdgePreviewControl from '../graph/GraphEdgePreviewControl.vue'
 import GraphIconControl from '../graph/GraphIconControl.vue'
 import HookMappingControl from '../process/HookMappingControl.vue'
-import type { FieldControls } from './fieldControlsKey'
+import type {FieldControls} from './fieldControlsKey'
 import FormTemplateFieldControl from './FormTemplateFieldControl.vue'
 
 const controls: Record<string, FieldControls> = {
@@ -26,8 +26,8 @@ const controls: Record<string, FieldControls> = {
     argument1: FormTemplateFieldControl,
     argument2: FormTemplateFieldControl,
   },
-  CaseWorkflowXPath: { sourceGuid: ExtractionSourceControl },
-  ProcessHook: { variableMapping: HookMappingControl },
+  CaseWorkflowXPath: {sourceGuid: ExtractionSourceControl},
+  ProcessHook: {variableMapping: HookMappingControl},
   GraphRegistryEdge: {
     iconName: GraphIconControl,
     fromNodeIcon: GraphIconControl,
@@ -35,7 +35,7 @@ const controls: Record<string, FieldControls> = {
     toSameAsFrom: GraphEdgePreviewControl,
   },
   ...Object.fromEntries(
-    Object.keys(archiveKeyAreaKinds).map((area) => [area, { reportTable: ArchiveKeyFieldControl }]),
+    Object.keys(archiveKeyAreaKinds).map((area) => [area, {reportTable: ArchiveKeyFieldControl}]),
   ),
 }
 

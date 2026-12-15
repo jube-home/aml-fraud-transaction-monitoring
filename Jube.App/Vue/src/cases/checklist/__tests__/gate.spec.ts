@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { deriveGate, openItemNames, progressOf } from '../gate'
-import { itemState, type ChecklistOverride } from '../types'
-import { item, view } from './support'
+import {describe, expect, it} from 'vitest'
+import {deriveGate, openItemNames, progressOf} from '../gate'
+import {itemState, type ChecklistOverride} from '../types'
+import {item, view} from './support'
 
 const override: ChecklistOverride = {
   id: 5,
@@ -28,9 +28,9 @@ const override: ChecklistOverride = {
 describe('openItemNames', () => {
   it('lists the shown items in order and leaves out done ones', () => {
     const current = view([
-      item({ id: 1, name: 'First', stateId: itemState.done }),
-      item({ id: 2, name: 'Second' }),
-      item({ id: 3, name: 'Third' }),
+      item({id: 1, name: 'First', stateId: itemState.done}),
+      item({id: 2, name: 'Second'}),
+      item({id: 3, name: 'Third'}),
     ])
 
     expect(openItemNames(current)).toEqual(['Second', 'Third'])
@@ -42,7 +42,7 @@ describe('openItemNames', () => {
 })
 
 describe('deriveGate', () => {
-  const context = { open: true, mine: true, permitted: false }
+  const context = {open: true, mine: true, permitted: false}
   const step = {
     taskId: 't1',
     stepName: 'Review the alert',
@@ -51,7 +51,7 @@ describe('deriveGate', () => {
   }
 
   it('adds nothing and blocks nothing for a case with no process and no checklist items', () => {
-    const gate = deriveGate(view([]), { open: true, mine: false, permitted: true })
+    const gate = deriveGate(view([]), {open: true, mine: false, permitted: true})
 
     expect(gate).toEqual({
       names: [],
@@ -64,11 +64,11 @@ describe('deriveGate', () => {
   })
 
   it('treats a view from a server that sends no open steps as having none', () => {
-    expect(deriveGate(view([item({ stateId: itemState.done })]), context).steps).toEqual([])
+    expect(deriveGate(view([item({stateId: itemState.done})]), context).steps).toEqual([])
   })
 
   it('blocks on an open process step alone and offers the override to a permitted non-holder', () => {
-    const gate = deriveGate(view([], { openSteps: [step] }), {
+    const gate = deriveGate(view([], {openSteps: [step]}), {
       open: true,
       mine: false,
       permitted: true,
@@ -81,7 +81,7 @@ describe('deriveGate', () => {
   })
 
   it('lets an override cover open steps as it covers open items', () => {
-    const gate = deriveGate(view([], { openSteps: [step], override }), {
+    const gate = deriveGate(view([], {openSteps: [step], override}), {
       ...context,
       userName: 'alex',
     })
@@ -98,18 +98,18 @@ describe('deriveGate', () => {
   })
 
   it('does not block when everything required is done', () => {
-    const gate = deriveGate(view([item({ stateId: itemState.done })]), context)
+    const gate = deriveGate(view([item({stateId: itemState.done})]), context)
 
     expect(gate.blocked).toBe(false)
     expect(gate.names).toEqual([])
   })
 
   it('does not block a closed case', () => {
-    expect(deriveGate(view([item()]), { ...context, open: false }).blocked).toBe(false)
+    expect(deriveGate(view([item()]), {...context, open: false}).blocked).toBe(false)
   })
 
   it('does not block when an override is in place and reports it', () => {
-    const gate = deriveGate(view([item()], { override }), context)
+    const gate = deriveGate(view([item()], {override}), context)
 
     expect(gate.blocked).toBe(false)
     expect(gate.override?.grantedUser).toBe('sam')
@@ -118,7 +118,7 @@ describe('deriveGate', () => {
   })
 
   it('still blocks the user who granted the override, whom the server refuses', () => {
-    const gate = deriveGate(view([item()], { override }), { ...context, userName: 'sam' })
+    const gate = deriveGate(view([item()], {override}), {...context, userName: 'sam'})
 
     expect(gate.blocked).toBe(true)
     expect(gate.own).toBe(true)
@@ -126,32 +126,32 @@ describe('deriveGate', () => {
   })
 
   it('lets another user move under the override', () => {
-    const gate = deriveGate(view([item()], { override }), { ...context, userName: 'alex' })
+    const gate = deriveGate(view([item()], {override}), {...context, userName: 'alex'})
 
     expect(gate.blocked).toBe(false)
     expect(gate.own).toBe(false)
   })
 
   it('offers the override to a permitted user who is not the holder', () => {
-    const gate = deriveGate(view([item()]), { open: true, mine: false, permitted: true })
+    const gate = deriveGate(view([item()]), {open: true, mine: false, permitted: true})
 
     expect(gate.canOverride).toBe(true)
   })
 
   it('never offers the override to the holder, even with the permission', () => {
-    const gate = deriveGate(view([item()]), { open: true, mine: true, permitted: true })
+    const gate = deriveGate(view([item()]), {open: true, mine: true, permitted: true})
 
     expect(gate.canOverride).toBe(false)
   })
 
   it('never offers the override without the permission', () => {
-    const gate = deriveGate(view([item()]), { open: true, mine: false, permitted: false })
+    const gate = deriveGate(view([item()]), {open: true, mine: false, permitted: false})
 
     expect(gate.canOverride).toBe(false)
   })
 
   it('offers nothing when there is nothing open', () => {
-    const gate = deriveGate(view([item({ stateId: itemState.done })]), {
+    const gate = deriveGate(view([item({stateId: itemState.done})]), {
       open: true,
       mine: false,
       permitted: true,
@@ -163,10 +163,10 @@ describe('deriveGate', () => {
 
 describe('progressOf', () => {
   it('reports done over required, zero without a checklist', () => {
-    expect(progressOf(view([item({ stateId: itemState.done }), item({ id: 2 })]))).toEqual({
+    expect(progressOf(view([item({stateId: itemState.done}), item({id: 2})]))).toEqual({
       done: 1,
       required: 2,
     })
-    expect(progressOf(undefined)).toEqual({ done: 0, required: 0 })
+    expect(progressOf(undefined)).toEqual({done: 0, required: 0})
   })
 })

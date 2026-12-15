@@ -21,9 +21,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Audit history for CaseWorkflowFilter. On update the superseded CaseWorkflowFilter row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. CaseWorkflowFilterId points back at the live row. See CaseWorkflowFilter for what the columns mean.")]
+    [TableComment(
+        "Audit history for CaseWorkflowFilter. On update the superseded CaseWorkflowFilter row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. CaseWorkflowFilterId points back at the live row. See CaseWorkflowFilter for what the columns mean.")]
     [PrimaryKeyConstraint("PK_CaseWorkflowFilterVersion")]
-    [ForeignKeyConstraint("FK_CaseWorkflowFilterVersion_CaseWorkflowFilterId_CaseWorkflowF", ["CaseWorkflowFilterId"], "CaseWorkflowFilter", ["Id"])]
+    [ForeignKeyConstraint("FK_CaseWorkflowFilterVersion_CaseWorkflowFilterId_CaseWorkflowF", ["CaseWorkflowFilterId"],
+        "CaseWorkflowFilter", ["Id"])]
     [TableIndex("IX_CaseWorkflowFilterVersion_CaseWorkflowFilterId", ["CaseWorkflowFilterId"])]
     public class CaseWorkflowFilterVersion
     {
@@ -83,14 +85,16 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(8)]
         public byte? Active { get; set; }
 
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(9)]
         public byte? Locked { get; set; }
 
@@ -121,7 +125,8 @@ namespace Jube.Data.Poco
         [Column(Order = 15)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(14)]
         public byte? Deleted { get; set; }
 
@@ -164,7 +169,8 @@ namespace Jube.Data.Poco
         [Column(Order = 22)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Case Workflow Filter carried at the moment this superseded version was copied out of the live row in CaseWorkflowFilter.")]
+        [ColumnComment(
+            "The Description the Case Workflow Filter carried at the moment this superseded version was copied out of the live row in CaseWorkflowFilter.")]
         [Key(21)]
         public string Description { get; set; }
     }

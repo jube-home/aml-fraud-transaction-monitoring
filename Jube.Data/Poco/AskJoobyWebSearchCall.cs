@@ -21,9 +21,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One SearchWeb tool call made against the configured web search provider (see IWebSearchClient, EnableWebSearch) -- Query is exactly what was sent, ResponseJson is the provider's own response verbatim, kept for audit and for replaying what the caller actually saw without a second live call against a result that may since have changed on the open web. Distinct from AskJoobyToolCall, which already logs every tool call's formatted text result generically: this table exists specifically so the raw provider payload survives AgentGuard screening and the tool's own prose summary, neither of which is the verbatim response.")]
+    [TableComment(
+        "One SearchWeb tool call made against the configured web search provider (see IWebSearchClient, EnableWebSearch) -- Query is exactly what was sent, ResponseJson is the provider's own response verbatim, kept for audit and for replaying what the caller actually saw without a second live call against a result that may since have changed on the open web. Distinct from AskJoobyToolCall, which already logs every tool call's formatted text result generically: this table exists specifically so the raw provider payload survives AgentGuard screening and the tool's own prose summary, neither of which is the verbatim response.")]
     [PrimaryKeyConstraint("PK_AskJoobyWebSearchCall")]
-    [ForeignKeyConstraint("FK_AskJoobyWebSearchCall_AskJoobyRunId_AskJoobyRun_Id", ["AskJoobyRunId"], "AskJoobyRun", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyWebSearchCall_AskJoobyRunId_AskJoobyRun_Id", ["AskJoobyRunId"], "AskJoobyRun",
+        ["Id"])]
     [TableIndex("IX_AskJoobyWebSearchCall_AskJoobyRunId", ["AskJoobyRunId"])]
     public class AskJoobyWebSearchCall
     {
@@ -45,7 +47,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The search string exactly as sent to the provider, after AgentGuard's own tool-call and input-injection screening has already run against it -- see WebSearchTool.SearchWeb and ToolCallAndResultGuardChatClient.")]
+        [ColumnComment(
+            "The search string exactly as sent to the provider, after AgentGuard's own tool-call and input-injection screening has already run against it -- see WebSearchTool.SearchWeb and ToolCallAndResultGuardChatClient.")]
         [Key(2)]
         public string Query { get; set; }
 

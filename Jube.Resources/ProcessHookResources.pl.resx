@@ -90,25 +90,25 @@
     <data name="HookNotFound" xml:space="preserve">
     <value>Nie ma zdarzenia sprawy {0}.</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>Proces {0} ma typ, którego nie można tu użyć.</value>
   </data>
-  <data name="CaseWorkflowRequired" xml:space="preserve">
+    <data name="CaseWorkflowRequired" xml:space="preserve">
     <value>Zdarzenie sprawy należy do przepływu spraw: utwórz je na przepływie.</value>
   </data>
-  <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <data name="CaseWorkflowNotFound" xml:space="preserve">
     <value>Przepływ spraw nie istnieje.</value>
   </data>
-  <data name="EventSetOnActivationRule" xml:space="preserve">
+    <data name="EventSetOnActivationRule" xml:space="preserve">
     <value>Dopasowanie reguły aktywacji ustawia się w regule, a nie jako zdarzenie sprawy.</value>
   </data>
-  <data name="EventKindFixed" xml:space="preserve">
+    <data name="EventKindFixed" xml:space="preserve">
     <value>Zdarzenia nie można zmienić. Utwórz nowe zdarzenie sprawy.</value>
   </data>
-  <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
+    <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
     <value>Każdy przepływ spraw</value>
   </data>
-  <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
+    <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
     <value>Ten przepływ spraw</value>
   </data>
 </root>

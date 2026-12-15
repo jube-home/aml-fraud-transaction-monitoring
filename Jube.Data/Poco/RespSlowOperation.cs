@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Entries from the Redis slow log, with the command, how long it took and which client issued it, broken out by command and key name so a slow pattern can be grouped.")]
+    [TableComment(
+        "Entries from the Redis slow log, with the command, how long it took and which client issued it, broken out by command and key name so a slow pattern can be grouped.")]
     [PrimaryKeyConstraint("PK_RespSlowOperation")]
     [TableIndex("IX_RespSlowOperation_ClientAddress_Trgm", ["(lower(\"ClientAddress\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_RespSlowOperation_ClientName_Trgm", ["(lower(\"ClientName\")) gin_trgm_ops"], Method = "gin")]

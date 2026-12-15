@@ -90,25 +90,25 @@
     <data name="HookNotFound" xml:space="preserve">
     <value>کیس واقعہ {0} موجود نہیں۔</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>عمل {0} ایسی قسم کا ہے جو یہاں استعمال نہیں ہو سکتی۔</value>
   </data>
-  <data name="CaseWorkflowRequired" xml:space="preserve">
+    <data name="CaseWorkflowRequired" xml:space="preserve">
     <value>کیس واقعہ کیس ورک فلو سے تعلق رکھتا ہے: اسے ورک فلو پر بنائیں۔</value>
   </data>
-  <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <data name="CaseWorkflowNotFound" xml:space="preserve">
     <value>کیس ورک فلو موجود نہیں۔</value>
   </data>
-  <data name="EventSetOnActivationRule" xml:space="preserve">
+    <data name="EventSetOnActivationRule" xml:space="preserve">
     <value>ایکٹیویشن قاعدے کا ملاپ قاعدے پر طے ہوتا ہے، کیس واقعے کے طور پر نہیں۔</value>
   </data>
-  <data name="EventKindFixed" xml:space="preserve">
+    <data name="EventKindFixed" xml:space="preserve">
     <value>واقعہ تبدیل نہیں کیا جا سکتا۔ نیا کیس واقعہ بنائیں۔</value>
   </data>
-  <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
+    <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
     <value>ہر کیس ورک فلو</value>
   </data>
-  <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
+    <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
     <value>یہ کیس ورک فلو</value>
   </data>
 </root>

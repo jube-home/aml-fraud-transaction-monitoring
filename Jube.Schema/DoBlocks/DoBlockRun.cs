@@ -365,7 +365,9 @@ namespace Jube.Schema.DoBlocks
                 throw new NotEvaluableException("The text is not a query");
             }
 
-            return expression ? select.GetProperty("targetList")[0].GetProperty("ResTarget").GetProperty("val") : select;
+            return expression
+                ? select.GetProperty("targetList")[0].GetProperty("ResTarget").GetProperty("val")
+                : select;
         }
 
         private enum FlowSignal

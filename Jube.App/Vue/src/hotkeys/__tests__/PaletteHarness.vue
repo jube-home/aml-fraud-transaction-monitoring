@@ -18,7 +18,7 @@ import HotkeyHost from '../HotkeyHost.vue'
 
 <template>
   <div>
-    <CommandPalette />
-    <HotkeyHost />
+    <CommandPalette/>
+    <HotkeyHost/>
   </div>
 </template>

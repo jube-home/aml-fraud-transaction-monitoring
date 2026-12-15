@@ -21,7 +21,11 @@ namespace Jube.Dto.Options
         [Description("Not pending")] NotPending = 1,
         [Description("Lapsed or expired")] Lapsed = 2,
         [Description("Own request")] OwnRequest = 3,
-        [Description("Already approved by the caller")] AlreadyApproved = 4,
-        [Description("The caller lacks the approval permission")] NoPermission = 5
+
+        [Description("Already approved by the caller")]
+        AlreadyApproved = 4,
+
+        [Description("The caller lacks the approval permission")]
+        NoPermission = 5
     }
 }

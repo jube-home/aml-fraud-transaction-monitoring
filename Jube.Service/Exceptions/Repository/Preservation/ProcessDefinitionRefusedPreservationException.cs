@@ -13,8 +13,11 @@
 
 namespace Jube.Service.Exceptions.Repository.Preservation
 {
-    public sealed class ProcessDefinitionRefusedPreservationException(string message, string definitionKey,
-        IReadOnlyList<string> findingCodes, Exception inner) : ServiceException(message, inner)
+    public sealed class ProcessDefinitionRefusedPreservationException(
+        string message,
+        string definitionKey,
+        IReadOnlyList<string> findingCodes,
+        Exception inner) : ServiceException(message, inner)
     {
         public override string Code => "ProcessDefinitionRefused";
         public string DefinitionKey { get; } = definitionKey;

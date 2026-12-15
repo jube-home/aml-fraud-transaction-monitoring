@@ -24,7 +24,8 @@ namespace Jube.Service.Query.CaseSearch
             var lastEventId = await new CaseEventRepository(dbContext).GetLastIdByCaseIdAsync(caseId, token)
                 .ConfigureAwait(false);
 
-            var riskSequence = await new CaseRiskAssessmentRepository(dbContext).GetLastSequenceByCaseIdAsync(caseId, token)
+            var riskSequence = await new CaseRiskAssessmentRepository(dbContext)
+                .GetLastSequenceByCaseIdAsync(caseId, token)
                 .ConfigureAwait(false);
 
             await new CaseViewRepository(dbContext, userName).UpsertAsync(caseId, lastEventId, riskSequence, token)

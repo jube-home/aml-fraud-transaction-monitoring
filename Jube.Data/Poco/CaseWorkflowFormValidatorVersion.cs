@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The earlier state of a CaseWorkflowFormValidator recorded each time it is updated; the live row is in CaseWorkflowFormValidator.")]
+    [TableComment(
+        "The earlier state of a CaseWorkflowFormValidator recorded each time it is updated; the live row is in CaseWorkflowFormValidator.")]
     [PrimaryKeyConstraint("PK_CaseWorkflowFormValidatorVersion")]
     [TableIndex("IX_CaseWorkflowFormValidatorVersion_CaseWorkflowFormValidatorId", ["CaseWorkflowFormValidatorId"])]
     public class CaseWorkflowFormValidatorVersion
@@ -63,14 +64,16 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The name attribute of the form element the rule validates, matched ignoring case. A rule whose field is no longer in the template is ignored when the form is submitted.")]
+        [ColumnComment(
+            "The name attribute of the form element the rule validates, matched ignoring case. A rule whose field is no longer in the template is ignored when the form is submitted.")]
         [Key(5)]
         public string FieldName { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("The kind of rule: 1 Required, the field must have a value; 2 Required When, the field must have a value when the field named in Argument1 equals Argument2; 3 Range, the value must be between the minimum in Argument1 and the maximum in Argument2 (numbers or ISO dates, either may be blank); 4 Length, the value must be between Argument1 and Argument2 characters (either may be blank); 5 Pattern, the value must match the regular expression in Argument1; 6 Compare, the value must stand in the relation in Argument1 (eq, ne, lt, le, gt, ge) to the field named in Argument2; 7 In List, the value must be in the model list named in Argument1; 8 In Dictionary, the value must be a key of the model dictionary named in Argument1; 9 SQL, the scalar in Sql must be boolean true.")]
+        [ColumnComment(
+            "The kind of rule: 1 Required, the field must have a value; 2 Required When, the field must have a value when the field named in Argument1 equals Argument2; 3 Range, the value must be between the minimum in Argument1 and the maximum in Argument2 (numbers or ISO dates, either may be blank); 4 Length, the value must be between Argument1 and Argument2 characters (either may be blank); 5 Pattern, the value must match the regular expression in Argument1; 6 Compare, the value must stand in the relation in Argument1 (eq, ne, lt, le, gt, ge) to the field named in Argument2; 7 In List, the value must be in the model list named in Argument1; 8 In Dictionary, the value must be a key of the model dictionary named in Argument1; 9 SQL, the scalar in Sql must be boolean true.")]
         [Key(6)]
         public byte? KindId { get; set; }
 
@@ -91,14 +94,16 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("For KindId 9, a single SELECT that returns one boolean. It may use the bound parameters @value, the value of the field, @CaseId, @CaseKeyValue and @ followed by the name of any other field of the form. It runs read only, against the tenant's own rows, with a short timeout; any failure counts as a failed validation.")]
+        [ColumnComment(
+            "For KindId 9, a single SELECT that returns one boolean. It may use the bound parameters @value, the value of the field, @CaseId, @CaseKeyValue and @ followed by the name of any other field of the form. It runs read only, against the tenant's own rows, with a short timeout; any failure counts as a failed validation.")]
         [Key(9)]
         public string Sql { get; set; }
 
         [Column(Order = 11)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Optional text shown to the investigator when the rule fails, in place of the standard message for the kind.")]
+        [ColumnComment(
+            "Optional text shown to the investigator when the rule fails, in place of the standard message for the kind.")]
         [Key(10)]
         public string Message { get; set; }
 
@@ -159,14 +164,16 @@ namespace Jube.Data.Poco
         [Column(Order = 21)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(20)]
         public int? ImportId { get; set; }
 
         [Column(Order = 22)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Case Workflow Form Validator carried at the moment this superseded version was copied out of the live row in CaseWorkflowFormValidator.")]
+        [ColumnComment(
+            "The Description the Case Workflow Form Validator carried at the moment this superseded version was copied out of the live row in CaseWorkflowFormValidator.")]
         [Key(21)]
         public string Description { get; set; }
     }

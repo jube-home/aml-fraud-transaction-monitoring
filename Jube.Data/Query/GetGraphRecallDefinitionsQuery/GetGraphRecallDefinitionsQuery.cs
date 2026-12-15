@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,16 +23,16 @@ namespace Jube.Data.Query.GetGraphRecallDefinitionsQuery
     public class GetGraphRecallDefinitionsQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT r."Guid" AS "RegistryGuid",
-                   COALESCE(d."FromNodeKey", d."FromKey") AS "FromNodeKey",
-                   COALESCE(d."ToNodeKey", d."ToKey") AS "ToNodeKey",
-                   d."FromKey", d."ToKey", d."EntityAnalysisModelGuid"
-            FROM "GraphRegistryEdge" d
-            JOIN "GraphRegistry" r ON r."Id" = d."GraphRegistryId"
-            WHERE r."TenantRegistryId" = @tenant AND r."Active" = 1 AND COALESCE(r."Deleted", 0) = 0
-              AND d."Active" = 1 AND COALESCE(d."Deleted", 0) = 0 AND d."KindId" <> 5
-            ORDER BY d."Id"
-            """;
+                                   SELECT r."Guid" AS "RegistryGuid",
+                                          COALESCE(d."FromNodeKey", d."FromKey") AS "FromNodeKey",
+                                          COALESCE(d."ToNodeKey", d."ToKey") AS "ToNodeKey",
+                                          d."FromKey", d."ToKey", d."EntityAnalysisModelGuid"
+                                   FROM "GraphRegistryEdge" d
+                                   JOIN "GraphRegistry" r ON r."Id" = d."GraphRegistryId"
+                                   WHERE r."TenantRegistryId" = @tenant AND r."Active" = 1 AND COALESCE(r."Deleted", 0) = 0
+                                     AND d."Active" = 1 AND COALESCE(d."Deleted", 0) = 0 AND d."KindId" <> 5
+                                   ORDER BY d."Id"
+                                   """;
 
         public Task<List<GetGraphRecallDefinitionsQueryDto>> ExecuteAsync(int tenantRegistryId,
             CancellationToken token = default)

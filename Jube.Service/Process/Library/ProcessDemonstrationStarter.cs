@@ -22,7 +22,10 @@ using log4net;
 namespace Jube.Service.Process.Library
 {
     public sealed class ProcessDemonstrationStarter(
-        DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog log)
+        DbContext dbContext,
+        IProcessEngine engine,
+        IProcessTenantMapper tenantMapper,
+        ILog log)
     {
         public const string StartedBy = "Administrator";
 
@@ -57,7 +60,8 @@ namespace Jube.Service.Process.Library
             foreach (var (caseKeyValue, process, variables) in demonstrations)
             {
                 var found = await new CaseRepository(dbContext)
-                    .GetByCaseWorkflowGuidCaseKeyValueOrderByIdAsync(workflowGuid, caseKeyValue, token).ConfigureAwait(false);
+                    .GetByCaseWorkflowGuidCaseKeyValueOrderByIdAsync(workflowGuid, caseKeyValue, token)
+                    .ConfigureAwait(false);
 
                 if (found is null)
                 {
@@ -74,8 +78,9 @@ namespace Jube.Service.Process.Library
                 }
 
                 await new ProcessStarter(dbContext, tenant, engine, tenantMapper).StartAsync(
-                    new StartProcessCommand(process, businessKey, $"demonstration:{process}:{businessKey}",
-                        new Dictionary<string, object?>(variables) { ["caseId"] = businessKey }, StartedBy, null), token)
+                        new StartProcessCommand(process, businessKey, $"demonstration:{process}:{businessKey}",
+                            new Dictionary<string, object?>(variables) { ["caseId"] = businessKey }, StartedBy, null),
+                        token)
                     .ConfigureAwait(false);
 
                 log.Info($"ProcessDemonstration: started '{process}' for case {caseKeyValue}.");

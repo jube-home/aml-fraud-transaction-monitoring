@@ -126,7 +126,8 @@ namespace Jube.Test.Engine.Helpers
             {
             }
 
-            await RespHashSnapshot.DeleteAsync(host.CacheService.ConnectionMultiplexer, $"Mq:{{{owner.TenantRegistryId}:");
+            await RespHashSnapshot.DeleteAsync(host.CacheService.ConnectionMultiplexer,
+                $"Mq:{{{owner.TenantRegistryId}:");
         }
     }
 }

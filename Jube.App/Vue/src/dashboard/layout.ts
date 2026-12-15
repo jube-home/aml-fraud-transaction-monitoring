@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { Layout, Placement, TileDefinition } from './types'
+import type {Layout, Placement, TileDefinition} from './types'
 
 export const priorityStep = 10
 
@@ -37,9 +37,9 @@ function order(a: TileDefinition, b: TileDefinition): number {
 }
 
 function flow(candidate: Placement, taken: Placement[], width: number): Placement {
-  const placed = { ...candidate, col: 1, row: 1 }
+  const placed = {...candidate, col: 1, row: 1}
 
-  for (;;) {
+  for (; ;) {
     if (!taken.some((other) => overlaps(placed, other))) return placed
 
     if (placed.col + placed.colSpan <= width) {
@@ -126,10 +126,10 @@ export function settle(
   const width = Math.max(columns, 1)
   const anchors = all
     .filter((placement) => !placement.floating && (placement.fixed || placement.id === anchorId))
-    .map((placement) => ({ ...placement }))
+    .map((placement) => ({...placement}))
   const movable = all
     .filter((placement) => !placement.fixed && placement.id !== anchorId)
-    .map((placement) => ({ ...placement }))
+    .map((placement) => ({...placement}))
     .sort((a, b) => a.row - b.row || a.col - b.col || a.id - b.id)
   const settled = [...anchors]
 
@@ -140,20 +140,20 @@ export function settle(
   }
 
   for (const floating of all.filter((placement) => placement.floating))
-    settled.push(flow({ ...floating }, settled, width))
+    settled.push(flow({...floating}, settled, width))
 
   return all.map((placement) => settled.find((other) => other.id === placement.id)!)
 }
 
 function clearOfFixed(all: Placement[], placement: Placement): Placement {
-  const candidate = { ...placement }
+  const candidate = {...placement}
 
   while (
     all.some(
       (other) =>
         other.fixed && !other.floating && other.id !== candidate.id && overlaps(candidate, other),
     )
-  )
+    )
     candidate.row += 1
 
   return candidate
@@ -172,10 +172,10 @@ export function move(
     all.map((placement) =>
       placement.id === id && !placement.fixed
         ? clearOfFixed(all, {
-            ...placement,
-            col: Math.min(Math.max(Math.round(col), 1), width - placement.colSpan + 1),
-            row: Math.max(Math.round(row), 1),
-          })
+          ...placement,
+          col: Math.min(Math.max(Math.round(col), 1), width - placement.colSpan + 1),
+          row: Math.max(Math.round(row), 1),
+        })
         : placement,
     ),
     id,

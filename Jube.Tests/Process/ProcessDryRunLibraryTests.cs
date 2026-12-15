@@ -80,7 +80,8 @@ namespace Jube.Test.Process
             });
 
             silent.Outcome.Should().Be("Chased");
-            silent.Steps.Select(s => s.ElementId).Should().Equal("start", "ask", "wait", "silence", "chase", "doneChased");
+            silent.Steps.Select(s => s.ElementId).Should()
+                .Equal("start", "ask", "wait", "silence", "chase", "doneChased");
             silent.Unreached.Select(u => u.ElementId).Should().Contain(["replied", "review", "doneReplied"]);
 
             var unsatisfied = runner.Run(xml, ProcessDryRunInput.Empty with

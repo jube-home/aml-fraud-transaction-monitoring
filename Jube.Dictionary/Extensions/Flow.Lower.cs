@@ -21,7 +21,8 @@ namespace Jube.Dictionary.Extensions
             return flow.Carry(flow.Value?.ToLowerInvariant());
         }
 
-        [Description("Begins a pipeline from the value. Replaces the value being tested with the text in lower case, invariant; null stays null.")]
+        [Description(
+            "Begins a pipeline from the value. Replaces the value being tested with the text in lower case, invariant; null stays null.")]
         public static Flow<string?> Lower(this string? value)
         {
             return value.Start().Lower();

@@ -22,13 +22,18 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One execution of Advanced Analytics training, claimed by a server and heartbeating while it works. Arguments and InputPointer say what it was asked to do and where its data came from, Status and Progress say how far it got, and Error says why it stopped if it did.")]
+    [TableComment(
+        "One execution of Advanced Analytics training, claimed by a server and heartbeating while it works. Arguments and InputPointer say what it was asked to do and where its data came from, Status and Progress say how far it got, and Error says why it stopped if it did.")]
     [PrimaryKeyConstraint("PK_AdvancedAnalyticsTrainingRun")]
     [UniqueConstraint("UQ_AdvancedAnalyticsTrainingRun_Guid", ["Guid"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsTrainingRun_Instance", ["AskJoobyAnalyticsInstanceId"], "AskJoobyAnalyticsInstance", ["Id"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsTrainingRun_TenantRegistry", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
-    [TableIndex("IX_AdvancedAnalyticsTrainingRun_Active", ["TenantRegistryId", "HeartbeatDate"], Predicate = "\"StatusId\" IN (2, 5) AND \"Deleted\" = 0")]
-    [TableIndex("IX_AdvancedAnalyticsTrainingRun_Pending", ["CreatedDate", "Id"], Predicate = "\"StatusId\" = 1 AND \"Deleted\" = 0")]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsTrainingRun_Instance", ["AskJoobyAnalyticsInstanceId"],
+        "AskJoobyAnalyticsInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsTrainingRun_TenantRegistry", ["TenantRegistryId"], "TenantRegistry",
+        ["Id"])]
+    [TableIndex("IX_AdvancedAnalyticsTrainingRun_Active", ["TenantRegistryId", "HeartbeatDate"],
+        Predicate = "\"StatusId\" IN (2, 5) AND \"Deleted\" = 0")]
+    [TableIndex("IX_AdvancedAnalyticsTrainingRun_Pending", ["CreatedDate", "Id"],
+        Predicate = "\"StatusId\" = 1 AND \"Deleted\" = 0")]
     [TableIndex("IX_AdvancedAnalyticsTrainingRun_Tenant_Instance", ["TenantRegistryId", "AskJoobyAnalyticsInstanceId"])]
     [TableIndex("IX_AdvancedAnalyticsTrainingRun_Tenant_Started", ["TenantRegistryId", "StartedDate DESC"])]
     [TableIndex("IX_AdvancedAnalyticsTrainingRun_Tenant_Status", ["TenantRegistryId", "StatusId"])]
@@ -151,7 +156,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(18)]
         public byte Deleted { get; set; }
 

@@ -44,7 +44,8 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(4)]
         public int? ToolCallId { get; set; }
 
-        [Description("How the item went as an integer: 1 Completed, 2 Failed, 3 Running, 4 Cancelled, 5 Refused, 6 DuplicateSpawn, 7 SpawnCap, 8 OffPlanSpawn.")]
+        [Description(
+            "How the item went as an integer: 1 Completed, 2 Failed, 3 Running, 4 Cancelled, 5 Refused, 6 DuplicateSpawn, 7 SpawnCap, 8 OffPlanSpawn.")]
         [Key(5)]
         public int StatusId { get; set; }
 

@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -58,7 +59,8 @@ namespace Jube.Test.Process
 
             await dbContext.InsertAsync(new CaseWorkflowStatusRole
             {
-                Guid = Guid.NewGuid(), CaseWorkflowStatusGuid = world.StatusGuid, RoleRegistryGuid = supervisor.RoleGuid,
+                Guid = Guid.NewGuid(), CaseWorkflowStatusGuid = world.StatusGuid,
+                RoleRegistryGuid = supervisor.RoleGuid,
                 Deleted = 0, CreatedDate = DateTime.UtcNow, CreatedUser = DatabaseFixture.Prefix
             });
 

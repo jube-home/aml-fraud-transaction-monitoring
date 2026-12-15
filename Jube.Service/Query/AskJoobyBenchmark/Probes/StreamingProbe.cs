@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
 using Microsoft.Extensions.AI;
@@ -28,7 +27,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
         {
             var options = ProbeSupport.Options(context, thinking: false, maxOutputTokens: 256);
             var reply = await ProbeSupport.StreamAsync(context,
-                ProbeSupport.User("Count from one to twelve in words, separated by commas."), options, token)
+                    ProbeSupport.User("Count from one to twelve in words, separated by commas."), options, token)
                 .ConfigureAwait(false);
 
             if (reply.ContentDeltas < 2 || reply.FinishReason != ChatFinishReason.Stop)

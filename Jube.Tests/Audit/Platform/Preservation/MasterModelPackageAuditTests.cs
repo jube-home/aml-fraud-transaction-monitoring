@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using FluentAssertions;
 using Jube.Data.Poco;
 using Jube.Test.Audit.Platform.Support;

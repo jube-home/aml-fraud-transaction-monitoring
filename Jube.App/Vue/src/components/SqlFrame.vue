@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import { ShieldAlert } from 'lucide-vue-next'
+import {ShieldAlert} from 'lucide-vue-next'
 import PanelCard from './PanelCard.vue'
 
 defineProps<{
@@ -27,7 +27,7 @@ defineProps<{
   <PanelCard :title="label" :hint="hint" compact>
     <template #actions>
       <div class="ms-auto flex flex-wrap items-center gap-2">
-        <slot name="actions" />
+        <slot name="actions"/>
       </div>
     </template>
     <p
@@ -35,7 +35,7 @@ defineProps<{
       class="alert alert-warning alert-soft text-xs"
       data-testid="case-sql-author-access"
     >
-      <ShieldAlert aria-hidden="true" class="size-4 shrink-0" />
+      <ShieldAlert aria-hidden="true" class="size-4 shrink-0"/>
       <span>{{ notice }}</span>
     </p>
     <ul v-if="parameters.length > 0" class="flex flex-wrap gap-2" data-testid="sql-parameters">
@@ -43,7 +43,7 @@ defineProps<{
         <kbd class="kbd kbd-sm font-mono" dir="ltr">{{ parameter }}</kbd>
       </li>
     </ul>
-    <slot />
-    <slot name="result" />
+    <slot/>
+    <slot name="result"/>
   </PanelCard>
 </template>

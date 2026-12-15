@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A sample of one Patroni member: its role and state, its timeline, its replication lag, and whether it is waiting on a restart.")]
+    [TableComment(
+        "A sample of one Patroni member: its role and state, its timeline, its replication lag, and whether it is waiting on a restart.")]
     [PrimaryKeyConstraint("PK_PatroniMemberStatus")]
     [TableIndex("IX_PatroniMemberStatus_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_PatroniMemberStatus_Host_Trgm", ["(lower(\"Host\")) gin_trgm_ops"], Method = "gin")]

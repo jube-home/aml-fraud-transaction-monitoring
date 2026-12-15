@@ -64,7 +64,8 @@ namespace Jube.Dto.Query.Graph
         [Key(9)]
         public int? FanOut { get; set; }
 
-        [Description("Comma-separated Guids of the money-flow edge definitions to follow; all active ones when omitted.")]
+        [Description(
+            "Comma-separated Guids of the money-flow edge definitions to follow; all active ones when omitted.")]
         [Key(10)]
         public string? Edges { get; set; }
 
@@ -75,6 +76,5 @@ namespace Jube.Dto.Query.Graph
         [Description("End of the window (UTC); now when omitted.")]
         [Key(12)]
         public DateTime? To { get; set; }
-
     }
 }

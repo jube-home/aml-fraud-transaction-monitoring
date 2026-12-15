@@ -116,28 +116,32 @@ namespace Jube.Data.Poco
         [Column(Order = 14)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(13)]
         public byte? Deleted { get; set; }
 
         [Column(Order = 15)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The CaseNote the file is attached to. Exactly one of CaseNoteId and CaseResearchId is set, enforced by a check constraint.")]
+        [ColumnComment(
+            "The CaseNote the file is attached to. Exactly one of CaseNoteId and CaseResearchId is set, enforced by a check constraint.")]
         [Key(15)]
         public int? CaseNoteId { get; set; }
 
         [Column(Order = 16)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The CaseResearch the file is attached to. Exactly one of CaseNoteId and CaseResearchId is set, enforced by a check constraint.")]
+        [ColumnComment(
+            "The CaseResearch the file is attached to. Exactly one of CaseNoteId and CaseResearchId is set, enforced by a check constraint.")]
         [Key(16)]
         public int? CaseResearchId { get; set; }
 
         [Column(Order = 17)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Lower-case hex SHA-256 of Object, set on upload from the graph capture change onwards; null for older files.")]
+        [ColumnComment(
+            "Lower-case hex SHA-256 of Object, set on upload from the graph capture change onwards; null for older files.")]
         [Key(17)]
         public string Hash { get; set; }
 

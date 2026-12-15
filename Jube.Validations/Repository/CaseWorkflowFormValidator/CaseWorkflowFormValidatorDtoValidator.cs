@@ -40,7 +40,8 @@ namespace Jube.Validations.Repository.CaseWorkflowFormValidator
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
                 .WithMessage(_ =>
-                    string.Format(localiser[CaseWorkflowFormValidatorResources.DescriptionMaxLength], MaxDescriptionLength))
+                    string.Format(localiser[CaseWorkflowFormValidatorResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.CaseWorkflowFormGuid)

@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, toRef } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
-import { useInfiniteQuery } from '@tanstack/vue-query'
-import { SlidersHorizontal } from 'lucide-vue-next'
+import {computed, toRef} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {RouterLink} from 'vue-router'
+import {useInfiniteQuery} from '@tanstack/vue-query'
+import {SlidersHorizontal} from 'lucide-vue-next'
 import LoadMoreButton from '../../components/LoadMoreButton.vue'
 import DataGrid from '../../components/DataGrid.vue'
-import type { GridActionEvent, GridColumn } from '../../components/dataGridTypes'
-import { usePagerLabels } from '../../composables/usePagerLabels'
-import { directionFor } from '../../i18n'
-import { useBeatBack } from '../../story/beatBack'
-import { definitionLabel } from '../definitionName'
-import { instanceColumns, instanceRow } from '../instanceGrid'
-import type { ProcessDefinition } from '../processApi'
+import type {GridActionEvent, GridColumn} from '../../components/dataGridTypes'
+import {usePagerLabels} from '../../composables/usePagerLabels'
+import {directionFor} from '../../i18n'
+import {useBeatBack} from '../../story/beatBack'
+import {definitionLabel} from '../definitionName'
+import {instanceColumns, instanceRow} from '../instanceGrid'
+import type {ProcessDefinition} from '../processApi'
 import {
   defaultFilters,
   requestOf,
@@ -35,13 +35,13 @@ import {
   type SearchRow,
   type SearchState,
 } from '../searchApi'
-import { useBeatContext } from '../../story/beatContext'
+import {useBeatContext} from '../../story/beatContext'
 
 const props = defineProps<{ definition: ProcessDefinition }>()
 
 const emit = defineEmits<{ open: [instanceId: number]; back: [] }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const pagerLabels = usePagerLabels()
 const direction = computed(() => directionFor(locale.value))
 
@@ -52,7 +52,7 @@ useBeatBack(() => ({
 }))
 
 const states: SearchState[] = ['running', 'completed', 'all']
-const kept = useBeatContext<{ state: SearchState }>('instanceFilters', () => ({ state: 'running' }))
+const kept = useBeatContext<{ state: SearchState }>('instanceFilters', () => ({state: 'running'}))
 const state = toRef(kept, 'state')
 
 const filters = computed(() => ({
@@ -65,7 +65,7 @@ const result = useInfiniteQuery({
   queryKey: computed(
     () => [...searchKey, 'story', props.definition.definitionKey, state.value] as const,
   ),
-  queryFn: ({ pageParam }) => searchApi.search(requestOf(filters.value, pageParam || undefined)),
+  queryFn: ({pageParam}) => searchApi.search(requestOf(filters.value, pageParam || undefined)),
   initialPageParam: '',
   getNextPageParam: (last) => last.nextCursor ?? undefined,
   staleTime: 0,
@@ -79,10 +79,10 @@ const counts = computed(() => {
   const running = byState.get('RUNNING') ?? 0
   const completed = (byState.get('COMPLETED') ?? 0) + (byState.get('CANCELLED') ?? 0)
 
-  return { running, completed, all: running + completed }
+  return {running, completed, all: running + completed}
 })
 
-const context = computed(() => ({ t, locale: locale.value }))
+const context = computed(() => ({t, locale: locale.value}))
 
 const rows = computed(() =>
   (result.data.value?.pages ?? [])
@@ -113,8 +113,8 @@ function onAction(event: GridActionEvent): void {
         >
           {{ t(`processSearch.state.${candidate}`) }}
           <span class="badge badge-ghost badge-xs font-mono tabular-nums">{{
-            counts[candidate]
-          }}</span>
+              counts[candidate]
+            }}</span>
         </button>
       </div>
       <RouterLink
@@ -122,7 +122,7 @@ function onAction(event: GridActionEvent): void {
         :to="searchLink({ state, definitionKey: definition.definitionKey })"
         data-testid="process-instances-search"
       >
-        <SlidersHorizontal class="size-4" aria-hidden="true" />
+        <SlidersHorizontal class="size-4" aria-hidden="true"/>
         {{ t('processSearch.search') }}
       </RouterLink>
     </div>

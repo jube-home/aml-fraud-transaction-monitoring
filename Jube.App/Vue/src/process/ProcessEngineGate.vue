@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, defineAsyncComponent, type Component } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
-import { useQuery } from '@tanstack/vue-query'
-import { Workflow } from 'lucide-vue-next'
-import { meQueryOptions } from '../auth/me'
+import {computed, defineAsyncComponent, type Component} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useRoute} from 'vue-router'
+import {useQuery} from '@tanstack/vue-query'
+import {Workflow} from 'lucide-vue-next'
+import {meQueryOptions} from '../auth/me'
 import ProcessEngineOff from './ProcessEngineOff.vue'
 
 const props = defineProps<{ page: () => Promise<{ default: Component }> }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const route = useRoute()
 const me = useQuery(meQueryOptions)
 const Page = computed(() => defineAsyncComponent(props.page))
@@ -35,10 +35,10 @@ const Page = computed(() => defineAsyncComponent(props.page))
     data-testid="process-engine-gate"
   >
     <h1 class="flex items-center gap-2 text-lg heading-title">
-      <Workflow class="size-4" aria-hidden="true" />
+      <Workflow class="size-4" aria-hidden="true"/>
       {{ t(String(route.meta.titleKey)) }}
     </h1>
-    <ProcessEngineOff />
+    <ProcessEngineOff/>
   </section>
-  <component :is="Page" v-else-if="me.data.value !== undefined" />
+  <component :is="Page" v-else-if="me.data.value !== undefined"/>
 </template>

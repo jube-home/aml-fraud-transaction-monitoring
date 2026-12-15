@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { RecordValues } from '../formModel/types'
+import type {RecordValues} from '../formModel/types'
 
 export interface ApprovalRequirement {
   entityApprovalKindId: number
@@ -24,7 +24,7 @@ export const requirementMaximum = 10
 export const requirementStart = 1
 
 export const requirementKinds: readonly number[] = Array.from(
-  { length: 25 },
+  {length: 25},
   (_, index) => index + 1,
 )
 

@@ -110,15 +110,18 @@ namespace Jube.Test.Migrations
         {
             await using var db = fx.GetDbContext();
 
-            await db.EntityApproval.Where(w => w.EntityApprovalKindId == 22 && modelOverrideIds.Contains(w.EntityId ?? 0))
+            await db.EntityApproval
+                .Where(w => w.EntityApprovalKindId == 22 && modelOverrideIds.Contains(w.EntityId ?? 0))
                 .DeleteAsync();
 
-            await db.EntityApproval.Where(w => w.EntityApprovalKindId == 23 && ruleOverrideIds.Contains(w.EntityId ?? 0))
+            await db.EntityApproval
+                .Where(w => w.EntityApprovalKindId == 23 && ruleOverrideIds.Contains(w.EntityId ?? 0))
                 .DeleteAsync();
 
             await db.EntityAnalysisModelOverride.Where(w => modelOverrideIds.Contains(w.Id)).DeleteAsync();
             await db.EntityAnalysisModelActivationRuleOverride.Where(w => ruleOverrideIds.Contains(w.Id)).DeleteAsync();
-            await db.GetTable<EntityAnalysisModelVersion>().Where(w => w.EntityAnalysisModelId == modelId).DeleteAsync();
+            await db.GetTable<EntityAnalysisModelVersion>().Where(w => w.EntityAnalysisModelId == modelId)
+                .DeleteAsync();
             await db.EntityAnalysisModel.Where(w => w.Id == modelId).DeleteAsync();
         }
 
@@ -139,7 +142,7 @@ namespace Jube.Test.Migrations
                 .GetApprovedByEntityAnalysisModelIdAsync(modelId)).Select(s => s.Id).ToList();
 
             var rules = (await new EntityAnalysisModelActivationRuleOverrideRepository(db, tenantRegistryId)
-                .GetApprovedByEntityAnalysisModelGuidOrderByIdAsync(modelGuid))
+                    .GetApprovedByEntityAnalysisModelGuidOrderByIdAsync(modelGuid))
                 .Select(s => s.Id).ToList();
 
             models.Should().Contain(liveForce).And.Contain(suppress).And.NotContain(removedForce);
@@ -229,7 +232,8 @@ namespace Jube.Test.Migrations
             await BackfillAsync();
 
             var approvals = await db.EntityApproval
-                .Where(w => w.EntityApprovalKindId == 22 && (w.EntityId == liveForce || w.EntityId == second) && w.Deleted == 0)
+                .Where(w => w.EntityApprovalKindId == 22 && (w.EntityId == liveForce || w.EntityId == second) &&
+                            w.Deleted == 0)
                 .Select(s => s.Guid).ToListAsync();
 
             approvals.Should().HaveCount(2);

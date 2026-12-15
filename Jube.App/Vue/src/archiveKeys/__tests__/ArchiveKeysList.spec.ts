@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {
   installDialogStubs,
   mountWith,
@@ -124,7 +124,7 @@ const statistics = {
     },
   ],
   findings: [] as object[],
-  keyEstimates: [{ key: 'Amount', frequency: 0.2, estimatedRows: 300000 }],
+  keyEstimates: [{key: 'Amount', frequency: 0.2, estimatedRows: 300000}],
   fields: [],
 }
 
@@ -132,7 +132,7 @@ function routes(
   patch: { statistics?: object; request?: () => { status: number; body?: unknown } } = {},
 ): StubRoute[] {
   return [
-    ['GET', /^\/api\/ArchiveKeyReindex\?/, () => ({ status: 200, body: rows })],
+    ['GET', /^\/api\/ArchiveKeyReindex\?/, () => ({status: 200, body: rows})],
     [
       'GET',
       /^\/api\/ArchiveKeyReindex\/ByGuid\/([0-9a-f-]+)/,
@@ -145,27 +145,27 @@ function routes(
       'POST',
       /\/Request$/,
       patch.request ??
-        (() => {
-          rows = [row(writtenGuid, 2), ...rows.slice(1)]
+      (() => {
+        rows = [row(writtenGuid, 2), ...rows.slice(1)]
 
-          return { status: 200, body: rows[0] }
-        }),
+        return {status: 200, body: rows[0]}
+      }),
     ],
     [
       'GET',
       /^\/api\/ArchiveKeyStatistics/,
-      () => ({ status: 200, body: patch.statistics ?? statistics }),
+      () => ({status: 200, body: patch.statistics ?? statistics}),
     ],
   ]
 }
 
 async function mountList(guid = modelGuid): Promise<void> {
-  harness = await mountWith(ArchiveKeysList, { modelGuid: guid })
+  harness = await mountWith(ArchiveKeysList, {modelGuid: guid})
   await harness.settle()
 }
 
 async function mountField(guid: string): Promise<void> {
-  harness = await mountWith(ArchiveKeyRecord, { guid })
+  harness = await mountWith(ArchiveKeyRecord, {guid})
   await harness.settle()
 }
 
@@ -203,7 +203,7 @@ describe('Archive keys of a model', () => {
     harness!.unmount()
     api.restore()
 
-    rows = Array.from({ length: 2000 }, (_, index) =>
+    rows = Array.from({length: 2000}, (_, index) =>
       row(`0a000000-0000-4000-8000-${String(index).padStart(12, '0')}`, 4),
     )
     api = stubApi(routes())
@@ -326,7 +326,7 @@ describe('Archive keys of a model', () => {
   })
 
   it('reports a refused request and leaves the field as it was', async () => {
-    api = stubApi(routes({ request: () => ({ status: 409 }) }))
+    api = stubApi(routes({request: () => ({status: 409})}))
     await mountField(writtenGuid)
     await click('archive-key-request')
     await click('archive-key-request-confirm')

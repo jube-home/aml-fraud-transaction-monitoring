@@ -42,7 +42,8 @@ namespace Jube.Validations.Repository.CaseAnalystAssessment
 
             RuleFor(p => p.Reason)
                 .MaximumLength(MaxReasonLength)
-                .WithMessage(_ => string.Format(localiser[CaseAnalystAssessmentResources.ReasonMaxLength], MaxReasonLength))
+                .WithMessage(_ =>
+                    string.Format(localiser[CaseAnalystAssessmentResources.ReasonMaxLength], MaxReasonLength))
                 .WithErrorCode("ReasonMaximumLength");
         }
     }

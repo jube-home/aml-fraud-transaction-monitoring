@@ -20,7 +20,8 @@ namespace Jube.Dictionary.Extensions
 
             [Description("Searches for all regex matches with options; matching is limited to 250 ms.")]
             public MatchCollection Matches([Description("The regular expression pattern to match.")] String pattern,
-                [Description("A bitwise combination of the enumeration values that specify options for matching.")] RegexOptions options)
+                [Description("A bitwise combination of the enumeration values that specify options for matching.")]
+                RegexOptions options)
             {
                 return Regex.Matches(input, pattern, options, RegexSupport.matchTimeout);
             }

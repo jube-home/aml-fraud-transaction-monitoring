@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,16 +23,16 @@ namespace Jube.Data.Query.GetCurrentEntityRiskRatingsQuery
     public class GetCurrentEntityRiskRatingsQuery(DbContext dbContext, int tenantRegistryId)
     {
         private const string Sql = """
-            SELECT c.* FROM "EntityRiskRating" c
-            WHERE c."TenantRegistryId" = @tenant
-              AND (@name = '' OR c."KeyName" = @name)
-              AND (@value = '' OR position(lower(@value) in lower(c."KeyValue")) > 0)
-              AND NOT EXISTS (SELECT 1 FROM "EntityRiskRating" n
-                              WHERE n."TenantRegistryId" = c."TenantRegistryId" AND n."KeyName" = c."KeyName"
-                                AND n."KeyValue" = c."KeyValue" AND n."Version" > c."Version")
-            ORDER BY c."KeyName", c."KeyValue"
-            LIMIT @take
-            """;
+                                   SELECT c.* FROM "EntityRiskRating" c
+                                   WHERE c."TenantRegistryId" = @tenant
+                                     AND (@name = '' OR c."KeyName" = @name)
+                                     AND (@value = '' OR position(lower(@value) in lower(c."KeyValue")) > 0)
+                                     AND NOT EXISTS (SELECT 1 FROM "EntityRiskRating" n
+                                                     WHERE n."TenantRegistryId" = c."TenantRegistryId" AND n."KeyName" = c."KeyName"
+                                                       AND n."KeyValue" = c."KeyValue" AND n."Version" > c."Version")
+                                   ORDER BY c."KeyName", c."KeyValue"
+                                   LIMIT @take
+                                   """;
 
         public Task<List<EntityRiskRating>> ExecuteAsync(string keyName, string keyValue, int take,
             CancellationToken token = default)

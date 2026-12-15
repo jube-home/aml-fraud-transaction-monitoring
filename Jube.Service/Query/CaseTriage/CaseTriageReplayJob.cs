@@ -86,7 +86,8 @@ namespace Jube.Service.Query.CaseTriage
 
             var candidates = accessible.Length == 0
                 ? []
-                : await new GetCaseAgentReplayClosedCasesQuery(dbContext, replay.TenantRegistryId).ExecuteAsync(replay.FromDate,
+                : await new GetCaseAgentReplayClosedCasesQuery(dbContext, replay.TenantRegistryId).ExecuteAsync(
+                    replay.FromDate,
                     replay.ToDate, accessible, replay.MaximumCases, token).ConfigureAwait(false);
 
             var resolver = new ArchiveKeyFieldResolver(dbContext,
@@ -111,17 +112,20 @@ namespace Jube.Service.Query.CaseTriage
 
                 var archive = key.Predicate is null
                     ? []
-                    : await new GetCaseAgentReplayArchiveBeforeQuery(dbContext).ExecuteAsync(candidate.EntityAnalysisModelId, key.Predicate, asOf,
+                    : await new GetCaseAgentReplayArchiveBeforeQuery(dbContext).ExecuteAsync(
+                        candidate.EntityAnalysisModelId, key.Predicate, asOf,
                         ArchiveRows, token).ConfigureAwait(false);
 
-                var notes = await new GetCaseAgentReplayNotesBeforeQuery(dbContext, replay.TenantRegistryId).ExecuteAsync(candidate.CaseKey, candidate.CaseKeyValue, asOf,
-                    NoteRows, token).ConfigureAwait(false);
+                var notes = await new GetCaseAgentReplayNotesBeforeQuery(dbContext, replay.TenantRegistryId)
+                    .ExecuteAsync(candidate.CaseKey, candidate.CaseKeyValue, asOf,
+                        NoteRows, token).ConfigureAwait(false);
 
-                var prior = await new GetCaseAgentReplayPriorOutcomesBeforeQuery(dbContext, replay.TenantRegistryId).ExecuteAsync(candidate.CaseKey,
-                    candidate.CaseKeyValue, candidate.CaseId, asOf, token).ConfigureAwait(false);
+                var prior = await new GetCaseAgentReplayPriorOutcomesBeforeQuery(dbContext, replay.TenantRegistryId)
+                    .ExecuteAsync(candidate.CaseKey,
+                        candidate.CaseKeyValue, candidate.CaseId, asOf, token).ConfigureAwait(false);
 
                 var answer = await agent.AskAsync(prompt,
-                    CaseTriageReplayBundle.Build(candidate, asOf, archive, notes, prior), token)
+                        CaseTriageReplayBundle.Build(candidate, asOf, archive, notes, prior), token)
                     .ConfigureAwait(false);
 
                 modelName ??= answer?.ModelName;

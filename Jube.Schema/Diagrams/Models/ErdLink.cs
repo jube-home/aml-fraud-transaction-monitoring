@@ -13,5 +13,11 @@
 
 namespace Jube.Schema.Diagrams.Models
 {
-    public sealed record ErdLink(string LeftId, string LeftMarker, string Line, string RightMarker, string RightId, string Label);
+    public sealed record ErdLink(
+        string LeftId,
+        string LeftMarker,
+        string Line,
+        string RightMarker,
+        string RightId,
+        string Label);
 }

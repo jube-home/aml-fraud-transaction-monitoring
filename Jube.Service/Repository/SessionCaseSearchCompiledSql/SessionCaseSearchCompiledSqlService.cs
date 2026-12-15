@@ -66,7 +66,8 @@ namespace Jube.Service.Repository.SessionCaseSearchCompiledSql
 
             reportConnectionString = dynamicEnvironment.AppSettings("ReportConnectionString")
                                      ?? dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString")
-                                     ?? throw new InvalidOperationException("No report or primary connection string is available.");
+                                     ?? throw new InvalidOperationException(
+                                         "No report or primary connection string is available.");
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;

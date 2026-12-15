@@ -30,7 +30,8 @@ namespace Jube.Data.Query.GetCaseWorkflowFormEntryByCaseKeyValueQuery
             string value, CancellationToken token = default)
         {
             var query = from c in dbContext.Case
-                from n in dbContext.CaseWorkflowFormEntry.InnerJoin(w => w.CaseId == c.Id && w.CaseKey == key && w.CaseKeyValue == value)
+                from n in dbContext.CaseWorkflowFormEntry.InnerJoin(w =>
+                    w.CaseId == c.Id && w.CaseKey == key && w.CaseKeyValue == value)
                 from a in dbContext.CaseWorkflowForm.InnerJoin(w => w.Id == n.CaseWorkflowFormId)
                 from i in dbContext.CaseWorkflow.InnerJoin(w =>
                     w.Guid == c.CaseWorkflowGuid && (w.Deleted == 0 || w.Deleted == null))

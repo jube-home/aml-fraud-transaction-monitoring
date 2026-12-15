@@ -69,7 +69,7 @@
     <data name="ForceOverridePermissionDenied" xml:space="preserve">
     <value>Force გადაფარვის გამოსაყენებლად უფლება არ გაქვთ.</value>
   </data>
-  <data name="RemovalAwaitingApproval" xml:space="preserve">
+    <data name="RemovalAwaitingApproval" xml:space="preserve">
     <value>ეს გადაფარვა იშლება და წაშლა დამტკიცებას ელოდება, ამიტომ ის კვლავ მოქმედებს. ხელახლა დამატებამდე წაშლა დაამტკიცებინეთ, ან უარყოფინეთ და გაიწვიეთ.</value>
   </data>
 </root>

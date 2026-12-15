@@ -155,7 +155,8 @@ namespace Jube.App.Endpoints.Query
                         {
                             if (log.IsWarnEnabled)
                             {
-                                log.Warn($"GET {Base}/Stream: connection {connectionId} no longer authorised user={user}");
+                                log.Warn(
+                                    $"GET {Base}/Stream: connection {connectionId} no longer authorised user={user}");
                             }
 
                             registry.Abort(connectionId);
@@ -210,7 +211,8 @@ namespace Jube.App.Endpoints.Query
                         {
                             if (log.IsWarnEnabled)
                             {
-                                log.Warn($"GET {Base}/Stream: dropped an empty or oversize message for connection {connectionId}");
+                                log.Warn(
+                                    $"GET {Base}/Stream: dropped an empty or oversize message for connection {connectionId}");
                             }
 
                             continue;

@@ -24,46 +24,46 @@ namespace Jube.Data.Query.GetSimilarCaseComponentsQuery
     public class GetSimilarCaseComponentsQuery(DbContext dbContext)
     {
         public const string Statement = """
-            WITH total AS (
-                SELECT COALESCE(MAX(f."CaseCount"), 0) AS "TotalCases"
-                FROM "CaseSimilarityComponentFrequency" f
-                WHERE f."CaseWorkflowGuid" = @workflow AND f."KindId" = 0 AND f."Component" = ''),
-            mine AS (
-                SELECT c."KindId", c."Component", f."CaseCount"
-                FROM "CaseSimilarityComponent" c
-                JOIN "CaseSimilarityComponentFrequency" f
-                  ON f."CaseWorkflowGuid" = c."CaseWorkflowGuid" AND f."KindId" = c."KindId"
-                 AND f."Component" = c."Component"
-                WHERE c."CaseId" = @case AND c."CaseWorkflowGuid" = @workflow AND c."Deleted" = 0),
-            seeds AS (
-                SELECT m."KindId", m."Component"
-                FROM mine m
-                WHERE m."CaseCount" BETWEEN 2 AND @seedCap
-                ORDER BY m."CaseCount", m."KindId", m."Component"
-                LIMIT @seeds),
-            candidates AS (
-                SELECT o."CaseId"
-                FROM seeds s
-                CROSS JOIN LATERAL (
-                    SELECT x."CaseId"
-                    FROM "CaseSimilarityComponent" x
-                    WHERE x."CaseWorkflowGuid" = @workflow AND x."KindId" = s."KindId"
-                      AND x."Component" = s."Component" AND x."CaseId" <> @case AND x."Deleted" = 0
-                    LIMIT @seedCap) o
-                GROUP BY o."CaseId"
-                ORDER BY COUNT(*) DESC, o."CaseId" DESC
-                LIMIT @candidates)
-            SELECT @case AS "CaseId", m."KindId", m."Component", m."CaseCount", t."TotalCases"
-            FROM mine m CROSS JOIN total t
-            UNION ALL
-            SELECT c."CaseId", c."KindId", c."Component", f."CaseCount", t."TotalCases"
-            FROM candidates k
-            JOIN "CaseSimilarityComponent" c ON c."CaseId" = k."CaseId" AND c."Deleted" = 0
-            JOIN "CaseSimilarityComponentFrequency" f
-              ON f."CaseWorkflowGuid" = c."CaseWorkflowGuid" AND f."KindId" = c."KindId"
-             AND f."Component" = c."Component"
-            CROSS JOIN total t
-            """;
+                                        WITH total AS (
+                                            SELECT COALESCE(MAX(f."CaseCount"), 0) AS "TotalCases"
+                                            FROM "CaseSimilarityComponentFrequency" f
+                                            WHERE f."CaseWorkflowGuid" = @workflow AND f."KindId" = 0 AND f."Component" = ''),
+                                        mine AS (
+                                            SELECT c."KindId", c."Component", f."CaseCount"
+                                            FROM "CaseSimilarityComponent" c
+                                            JOIN "CaseSimilarityComponentFrequency" f
+                                              ON f."CaseWorkflowGuid" = c."CaseWorkflowGuid" AND f."KindId" = c."KindId"
+                                             AND f."Component" = c."Component"
+                                            WHERE c."CaseId" = @case AND c."CaseWorkflowGuid" = @workflow AND c."Deleted" = 0),
+                                        seeds AS (
+                                            SELECT m."KindId", m."Component"
+                                            FROM mine m
+                                            WHERE m."CaseCount" BETWEEN 2 AND @seedCap
+                                            ORDER BY m."CaseCount", m."KindId", m."Component"
+                                            LIMIT @seeds),
+                                        candidates AS (
+                                            SELECT o."CaseId"
+                                            FROM seeds s
+                                            CROSS JOIN LATERAL (
+                                                SELECT x."CaseId"
+                                                FROM "CaseSimilarityComponent" x
+                                                WHERE x."CaseWorkflowGuid" = @workflow AND x."KindId" = s."KindId"
+                                                  AND x."Component" = s."Component" AND x."CaseId" <> @case AND x."Deleted" = 0
+                                                LIMIT @seedCap) o
+                                            GROUP BY o."CaseId"
+                                            ORDER BY COUNT(*) DESC, o."CaseId" DESC
+                                            LIMIT @candidates)
+                                        SELECT @case AS "CaseId", m."KindId", m."Component", m."CaseCount", t."TotalCases"
+                                        FROM mine m CROSS JOIN total t
+                                        UNION ALL
+                                        SELECT c."CaseId", c."KindId", c."Component", f."CaseCount", t."TotalCases"
+                                        FROM candidates k
+                                        JOIN "CaseSimilarityComponent" c ON c."CaseId" = k."CaseId" AND c."Deleted" = 0
+                                        JOIN "CaseSimilarityComponentFrequency" f
+                                          ON f."CaseWorkflowGuid" = c."CaseWorkflowGuid" AND f."KindId" = c."KindId"
+                                         AND f."Component" = c."Component"
+                                        CROSS JOIN total t
+                                        """;
 
         public Task<List<GetSimilarCaseComponentsQueryDto>> ExecuteAsync(int caseId, Guid caseWorkflowGuid,
             int seeds, int seedCap, int candidates, CancellationToken token = default)

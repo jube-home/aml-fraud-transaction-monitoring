@@ -41,9 +41,11 @@ namespace Jube.Test.Service.Repository.GraphRegistry
     {
         private const int AuthorPermission = 50;
         private const int ViewPermission = 49;
+
         private static readonly IStringLocalizerFactory localizers =
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
+
         private readonly List<int> createdRegistryIds = [];
         private readonly List<int> createdRoleRegistryIds = [];
         private readonly List<string> createdUserNames = [];
@@ -68,7 +70,8 @@ namespace Jube.Test.Service.Repository.GraphRegistry
             await using var dbContext = fx.GetDbContext();
             var guids = dbContext.GraphRegistry.Where(s => createdRegistryIds.Contains(s.Id)).Select(s => s.Guid);
             await dbContext.GraphRegistryRole.Where(w => guids.Contains(w.GraphRegistryGuid)).DeleteAsync();
-            await dbContext.GraphRegistryVersion.Where(w => createdRegistryIds.Contains(w.GraphRegistryId)).DeleteAsync();
+            await dbContext.GraphRegistryVersion.Where(w => createdRegistryIds.Contains(w.GraphRegistryId))
+                .DeleteAsync();
             await dbContext.GraphRegistry.Where(w => createdRegistryIds.Contains(w.Id)).DeleteAsync();
             await CleanupActorsAsync(dbContext);
         }
@@ -94,7 +97,8 @@ namespace Jube.Test.Service.Repository.GraphRegistry
             var updated = await service.UpdateAsync(fetched);
             updated.Version.Should().Be(2);
             updated.DefaultHops.Should().Be(3);
-            var versions = await dbContext.GraphRegistryVersion.Where(v => v.GraphRegistryId == created.Id).ToListAsync();
+            var versions = await dbContext.GraphRegistryVersion.Where(v => v.GraphRegistryId == created.Id)
+                .ToListAsync();
             versions.Should().ContainSingle(v => v.Version == 1 && v.DefaultHops == 2);
 
             await service.DeleteAsync(created.Id);
@@ -253,7 +257,8 @@ namespace Jube.Test.Service.Repository.GraphRegistry
                 CreatedDate = DateTime.UtcNow,
                 CreatedUser = DatabaseFixture.Prefix
             });
-            await dbContext.InsertAsync(new Data.Poco.UserInTenant { User = userName, TenantRegistryId = tenantRegistryId });
+            await dbContext.InsertAsync(new Data.Poco.UserInTenant
+                { User = userName, TenantRegistryId = tenantRegistryId });
             createdUserNames.Add(userName);
 
             return userName;
@@ -288,7 +293,8 @@ namespace Jube.Test.Service.Repository.GraphRegistry
             fetched.Description = "Second description.";
             (await service.UpdateAsync(fetched)).Description.Should().Be("Second description.");
 
-            var version = await dbContext.GraphRegistryVersion.Where(v => v.GraphRegistryId == created.Id).SingleAsync();
+            var version = await dbContext.GraphRegistryVersion.Where(v => v.GraphRegistryId == created.Id)
+                .SingleAsync();
             version.Description.Should().Be("Payments between accounts that share a device.");
         }
 
@@ -341,8 +347,10 @@ namespace Jube.Test.Service.Repository.GraphRegistry
             await using var dbContext = fx.GetDbContext();
 
             await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, null));
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UnknownUser));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UnknownUser));
         }
     }
 }

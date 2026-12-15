@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { ref } from 'vue'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { runInQueryApp, settleQueries, type QueryApp } from '../../test-support/runInQueryApp'
+import {ref} from 'vue'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {runInQueryApp, settleQueries, type QueryApp} from '../../test-support/runInQueryApp'
 
 const status = vi.hoisted(() => vi.fn())
 
-vi.mock('../../approval/api', () => ({ approvalApi: { status } }))
+vi.mock('../../approval/api', () => ({approvalApi: {status}}))
 
-import { approvalKey, useRecordApprovals, type ApprovalTarget } from '../useRecordApprovals'
+import {approvalKey, useRecordApprovals, type ApprovalTarget} from '../useRecordApprovals'
 
 let mounted: QueryApp<unknown> | undefined
 
@@ -42,25 +42,25 @@ describe('approvalKey', () => {
 describe('useRecordApprovals', () => {
   it('keys each status by kind and id', async () => {
     status.mockImplementation((target: { kind: { kind: number }; entityId: number }) =>
-      Promise.resolve({ state: `${target.kind.kind}-${target.entityId}` }),
+      Promise.resolve({state: `${target.kind.kind}-${target.entityId}`}),
     )
     const targets = ref<ApprovalTarget[]>([
-      { kind: 1, id: 10 },
-      { kind: 2, id: 10 },
+      {kind: 1, id: 10},
+      {kind: 2, id: 10},
     ])
 
     const app = runInQueryApp(() => useRecordApprovals(targets))
     mounted = app
     await settleQueries()
 
-    expect(app.result.value.get('1:10')).toEqual({ state: '1-10' })
-    expect(app.result.value.get('2:10')).toEqual({ state: '2-10' })
+    expect(app.result.value.get('1:10')).toEqual({state: '1-10'})
+    expect(app.result.value.get('2:10')).toEqual({state: '2-10'})
   })
 
   it('reports undefined for a target whose request failed', async () => {
     status.mockRejectedValue(new Error('refused'))
 
-    const app = runInQueryApp(() => useRecordApprovals(ref([{ kind: 1, id: 3 }])))
+    const app = runInQueryApp(() => useRecordApprovals(ref([{kind: 1, id: 3}])))
     mounted = app
     await settleQueries()
 

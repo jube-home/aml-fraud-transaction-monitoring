@@ -97,7 +97,8 @@ namespace Jube.Test.Service.Query.FirstResponder
         public async Task AnOverrideDecidesTheMatchAndAMutedCheckNeverMatchesAsync()
         {
             var value = known.DefaultThreshold + 1;
-            var raised = new FirstResponderThresholdSet([new FirstResponderThresholdOverride(known.Key, value + 1, true)]);
+            var raised =
+                new FirstResponderThresholdSet([new FirstResponderThresholdOverride(known.Key, value + 1, true)]);
             var muted = new FirstResponderThresholdSet([new FirstResponderThresholdOverride(known.Key, null, false)]);
 
             var byDefault = await evaluator.EvaluateAsync(new KnownCheckSource(known, value), null!, window,

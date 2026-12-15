@@ -90,19 +90,22 @@ namespace Jube.Test.Migrations
 
         private static string Granted(string status, string roleGuid)
         {
-            return "select count(*)::int from \"CaseWorkflowStatusRole\" g join \"CaseWorkflowStatus\" s on s.\"Guid\" = g.\"CaseWorkflowStatusGuid\" " +
-                   $"where s.\"Name\" = '{status}' and g.\"RoleRegistryGuid\" = {roleGuid} and coalesce(g.\"Deleted\", 0) = 0";
+            return
+                "select count(*)::int from \"CaseWorkflowStatusRole\" g join \"CaseWorkflowStatus\" s on s.\"Guid\" = g.\"CaseWorkflowStatusGuid\" " +
+                $"where s.\"Name\" = '{status}' and g.\"RoleRegistryGuid\" = {roleGuid} and coalesce(g.\"Deleted\", 0) = 0";
         }
 
         private static string WorkflowGrant(string roleGuid)
         {
-            return "select count(*)::int from \"CaseWorkflowRole\" g join \"CaseWorkflow\" w on w.\"Guid\" = g.\"CaseWorkflowGuid\" " +
-                   $"where w.\"Name\" = 'Smoke: Role Gated' and g.\"RoleRegistryGuid\" = {roleGuid} and coalesce(g.\"Deleted\", 0) = 0";
+            return
+                "select count(*)::int from \"CaseWorkflowRole\" g join \"CaseWorkflow\" w on w.\"Guid\" = g.\"CaseWorkflowGuid\" " +
+                $"where w.\"Name\" = 'Smoke: Role Gated' and g.\"RoleRegistryGuid\" = {roleGuid} and coalesce(g.\"Deleted\", 0) = 0";
         }
 
         private static string Override(string condition)
         {
-            return $"not exists (select 1 from \"CaseChecklistOverride\" o where o.\"CaseId\" = k.\"Id\" and {condition})";
+            return
+                $"not exists (select 1 from \"CaseChecklistOverride\" o where o.\"CaseId\" = k.\"Id\" and {condition})";
         }
 
         private async Task ExpectAsync(string sql, string sqlState)
@@ -192,8 +195,10 @@ namespace Jube.Test.Migrations
                 }
             }
 
-            var documented = catalogue.Keys.Select(c => exactKeys.GetValueOrDefault(c, c)).ToHashSet(StringComparer.Ordinal);
-            var unknown = byCode.Keys.Where(k => !documented.Contains(k)).OrderBy(k => k, StringComparer.Ordinal).ToList();
+            var documented = catalogue.Keys.Select(c => exactKeys.GetValueOrDefault(c, c))
+                .ToHashSet(StringComparer.Ordinal);
+            var unknown = byCode.Keys.Where(k => !documented.Contains(k)).OrderBy(k => k, StringComparer.Ordinal)
+                .ToList();
 
             problems.AddRange(unknown.Select(k => $"{k}: seeded cases that the catalogue does not list"));
 
@@ -201,10 +206,11 @@ namespace Jube.Test.Migrations
             (await CountAsync("\"CaseKeyValue\" like 'SMK-💳🚨-__'")).Should().Be(catalogue["ED-KEY-EMOJI"]);
             (await CountAsync("\"CaseKeyValue\" = ''")).Should().Be(catalogue["ED-KEY-EMPTY"]);
             (await Db.ExecuteAsync<int>(
-                "select count(*)::int from \"Case\" where \"CaseKeyValue\" is null and \"CaseKey\" = 'AccountId'"))
+                    "select count(*)::int from \"Case\" where \"CaseKeyValue\" is null and \"CaseKey\" = 'AccountId'"))
                 .Should().BeGreaterThanOrEqualTo(catalogue["ED-KEY-NULL"]);
 
-            problems.Should().BeEmpty("the seed and docs/Developers/Testing/SmokeTestSeedData.md must describe the same cases");
+            problems.Should()
+                .BeEmpty("the seed and docs/Developers/Testing/SmokeTestSeedData.md must describe the same cases");
         }
 
         [Fact]
@@ -227,7 +233,8 @@ namespace Jube.Test.Migrations
                 "and exists (select 1 from \"Archive\" a where a.\"EntityAnalysisModelInstanceEntryGuid\" = k.\"EntityAnalysisModelInstanceEntryGuid\") " +
                 "and not exists (select 1 from \"ArchiveKey\" a where a.\"EntityAnalysisModelInstanceEntryGuid\" = k.\"EntityAnalysisModelInstanceEntryGuid\" and a.\"Key\" = 'AccountId')");
 
-            withoutKeys.Should().Be(0, "the case key journal reads the archive key table, so every case needs its keys");
+            withoutKeys.Should().Be(0,
+                "the case key journal reads the archive key table, so every case needs its keys");
         }
 
         [Fact]
@@ -242,16 +249,16 @@ namespace Jube.Test.Migrations
                 "select count(*)::int from \"RoleRegistry\" where \"Name\" = 'Smoke: Case Analyst'")).Should().Be(1);
             (await Db.ExecuteAsync<int>(Granted("Smoke: Ungranted", role))).Should().Be(0);
             (await Db.ExecuteAsync<int>(
-                "select count(*)::int from \"CaseWorkflowStatusRole\" g join \"CaseWorkflowStatus\" s on s.\"Guid\" = g.\"CaseWorkflowStatusGuid\" where s.\"Name\" = 'Smoke: Ungranted' and coalesce(g.\"Deleted\", 0) = 0"))
+                    "select count(*)::int from \"CaseWorkflowStatusRole\" g join \"CaseWorkflowStatus\" s on s.\"Guid\" = g.\"CaseWorkflowStatusGuid\" where s.\"Name\" = 'Smoke: Ungranted' and coalesce(g.\"Deleted\", 0) = 0"))
                 .Should().Be(0, "an ungranted status is granted to no role at all");
             (await Db.ExecuteAsync<int>(Granted("Smoke: Admin Only", role))).Should().Be(1);
             (await Db.ExecuteAsync<int>(Granted("Smoke: Admin Only", analyst))).Should().Be(0);
             (await Db.ExecuteAsync<int>(Granted("Smoke: Inactive", role))).Should().Be(1);
             (await Db.ExecuteAsync<int>(
-                "select count(*)::int from \"CaseWorkflowStatus\" where \"Name\" = 'Smoke: Inactive' and \"Active\" = 0"))
+                    "select count(*)::int from \"CaseWorkflowStatus\" where \"Name\" = 'Smoke: Inactive' and \"Active\" = 0"))
                 .Should().Be(1);
             (await Db.ExecuteAsync<int>(
-                "select count(*)::int from \"CaseWorkflowStatus\" where \"Name\" = 'Smoke: Deleted' and \"Deleted\" = 1"))
+                    "select count(*)::int from \"CaseWorkflowStatus\" where \"Name\" = 'Smoke: Deleted' and \"Deleted\" = 1"))
                 .Should().Be(1);
 
             (await Db.ExecuteAsync<int>(WorkflowGrant(role))).Should().Be(0);
@@ -266,28 +273,43 @@ namespace Jube.Test.Migrations
             const string definitions =
                 "(select count(*) from \"CaseWorkflowChecklistItem\" i join \"CaseWorkflowChecklist\" c on c.\"Guid\" = i.\"CaseWorkflowChecklistGuid\" " +
                 "where c.\"CaseWorkflowStatusGuid\" = k.\"CaseWorkflowStatusGuid\" and c.\"Active\" = 1 and i.\"Active\" = 1 and coalesce(c.\"Deleted\", 0) = 0 and coalesce(i.\"Deleted\", 0) = 0)";
-            const string items = "(select count(*) from \"CaseChecklistItem\" x where x.\"CaseId\" = k.\"Id\" and x.\"CaseWorkflowStatusGuid\" = k.\"CaseWorkflowStatusGuid\"";
+            const string items =
+                "(select count(*) from \"CaseChecklistItem\" x where x.\"CaseId\" = k.\"Id\" and x.\"CaseWorkflowStatusGuid\" = k.\"CaseWorkflowStatusGuid\"";
 
-            (await ViolationsAsync("CL-ALL-OPEN", $"{items} and x.\"StateId\" in (1, 2)) <> {definitions} or {items} and x.\"StateId\" = 1) = 0 or {items} and x.\"StateId\" = 3) > 0")).Should().Be(0,
-                "the reconciler may hide an item whose show condition is false, but never completes one");
+            (await ViolationsAsync("CL-ALL-OPEN",
+                    $"{items} and x.\"StateId\" in (1, 2)) <> {definitions} or {items} and x.\"StateId\" = 1) = 0 or {items} and x.\"StateId\" = 3) > 0"))
+                .Should().Be(0,
+                    "the reconciler may hide an item whose show condition is false, but never completes one");
             (await ViolationsAsync("CL-ALL-DONE", $"{items} and x.\"StateId\" = 3) <> {definitions}")).Should().Be(0);
-            (await ViolationsAsync("CL-PARTIAL", $"{items} and x.\"StateId\" = 1) = 0 or {items} and x.\"StateId\" = 3) = 0")).Should().Be(0);
+            (await ViolationsAsync("CL-PARTIAL",
+                $"{items} and x.\"StateId\" = 1) = 0 or {items} and x.\"StateId\" = 3) = 0")).Should().Be(0);
             (await ViolationsAsync("CL-NONE-DEFINED", $"{items}) <> 0")).Should().Be(0);
             (await ViolationsAsync("CL-SLA-BREACHED",
-                "not exists (select 1 from \"CaseChecklistItem\" x where x.\"CaseId\" = k.\"Id\" and x.\"StateId\" = 1 and x.\"SlaBreachedDate\" is not null)")).Should().Be(0);
+                    "not exists (select 1 from \"CaseChecklistItem\" x where x.\"CaseId\" = k.\"Id\" and x.\"StateId\" = 1 and x.\"SlaBreachedDate\" is not null)"))
+                .Should().Be(0);
             (await ViolationsAsync("CL-NULL-DUE",
-                "not exists (select 1 from \"CaseChecklistItem\" x where x.\"CaseId\" = k.\"Id\" and x.\"StateId\" = 1 and x.\"DueDate\" is null)")).Should().Be(0);
+                    "not exists (select 1 from \"CaseChecklistItem\" x where x.\"CaseId\" = k.\"Id\" and x.\"StateId\" = 1 and x.\"DueDate\" is null)"))
+                .Should().Be(0);
             (await ViolationsAsync("CL-ORPHAN-ITEM",
-                "not exists (select 1 from \"CaseChecklistItem\" x where x.\"CaseId\" = k.\"Id\" and x.\"StateId\" = 1 and not exists (select 1 from \"CaseWorkflowChecklistItem\" d where d.\"Guid\" = x.\"CaseWorkflowChecklistItemGuid\"))")).Should().Be(0);
+                    "not exists (select 1 from \"CaseChecklistItem\" x where x.\"CaseId\" = k.\"Id\" and x.\"StateId\" = 1 and not exists (select 1 from \"CaseWorkflowChecklistItem\" d where d.\"Guid\" = x.\"CaseWorkflowChecklistItemGuid\"))"))
+                .Should().Be(0);
 
             const string current = "o.\"CaseWorkflowStatusGuid\" = k.\"CaseWorkflowStatusGuid\"";
 
-            (await ViolationsAsync("CL-OVERRIDE-LIVE", Override($"{current} and o.\"ConsumedDate\" is null and o.\"GrantedUser\" <> 'Administrator'"))).Should().Be(0);
-            (await ViolationsAsync("CL-OVERRIDE-OWN", Override($"{current} and o.\"ConsumedDate\" is null and o.\"GrantedUser\" = 'Administrator'"))).Should().Be(0);
-            (await ViolationsAsync("CL-OVERRIDE-CONSUMED", Override($"{current} and o.\"ConsumedDate\" is not null"))).Should().Be(0);
-            (await ViolationsAsync("CL-OVERRIDE-WRONG-STATUS", Override("o.\"CaseWorkflowStatusGuid\" <> k.\"CaseWorkflowStatusGuid\""))).Should().Be(0);
+            (await ViolationsAsync("CL-OVERRIDE-LIVE",
+                    Override($"{current} and o.\"ConsumedDate\" is null and o.\"GrantedUser\" <> 'Administrator'")))
+                .Should().Be(0);
+            (await ViolationsAsync("CL-OVERRIDE-OWN",
+                    Override($"{current} and o.\"ConsumedDate\" is null and o.\"GrantedUser\" = 'Administrator'")))
+                .Should()
+                .Be(0);
+            (await ViolationsAsync("CL-OVERRIDE-CONSUMED", Override($"{current} and o.\"ConsumedDate\" is not null")))
+                .Should().Be(0);
+            (await ViolationsAsync("CL-OVERRIDE-WRONG-STATUS",
+                Override("o.\"CaseWorkflowStatusGuid\" <> k.\"CaseWorkflowStatusGuid\""))).Should().Be(0);
             (await ViolationsAsync("CL-OVERRIDE-STALE", Override(
-                $"{current} and o.\"GrantedDate\" < (select max(t.\"EnteredDate\") from \"CaseStatusTransition\" t where t.\"CaseId\" = k.\"Id\")"))).Should().Be(0);
+                    $"{current} and o.\"GrantedDate\" < (select max(t.\"EnteredDate\") from \"CaseStatusTransition\" t where t.\"CaseId\" = k.\"Id\")")))
+                .Should().Be(0);
         }
 
         [Fact]
@@ -295,48 +317,66 @@ namespace Jube.Test.Migrations
         {
             seeded.Should().BeTrue("SeedSmokeTestConfiguration seeds the smoke workflows on every database");
 
-            (await ViolationsAsync("LOCK-ORPHAN", "k.\"Locked\" is distinct from 1 or coalesce(k.\"LockedUser\", '') <> ''")).Should().Be(0);
+            (await ViolationsAsync("LOCK-ORPHAN",
+                "k.\"Locked\" is distinct from 1 or coalesce(k.\"LockedUser\", '') <> ''")).Should().Be(0);
             (await ViolationsAsync("LOCK-NULL", "k.\"Locked\" is not null")).Should().Be(0);
-            (await ViolationsAsync("LOCK-NOBODY", "k.\"Locked\" is distinct from 0 or coalesce(k.\"LockedUser\", '') = ''")).Should().Be(0);
-            (await ViolationsAsync("LOCK-MINE", "k.\"Locked\" is distinct from 1 or k.\"LockedUser\" is distinct from 'Administrator'")).Should().Be(0);
-            (await ViolationsAsync("LOCK-ON-CLOSED", "k.\"ClosedStatusId\" is distinct from 3 or k.\"Locked\" is distinct from 1")).Should().Be(0);
-            (await ViolationsAsync("LOCK-STUCK-3H", "k.\"LockedDate\" > (now() at time zone 'utc') - interval '2 hours'")).Should().Be(0);
+            (await ViolationsAsync("LOCK-NOBODY",
+                "k.\"Locked\" is distinct from 0 or coalesce(k.\"LockedUser\", '') = ''")).Should().Be(0);
+            (await ViolationsAsync("LOCK-MINE",
+                "k.\"Locked\" is distinct from 1 or k.\"LockedUser\" is distinct from 'Administrator'")).Should().Be(0);
+            (await ViolationsAsync("LOCK-ON-CLOSED",
+                "k.\"ClosedStatusId\" is distinct from 3 or k.\"Locked\" is distinct from 1")).Should().Be(0);
+            (await ViolationsAsync("LOCK-STUCK-3H",
+                "k.\"LockedDate\" > (now() at time zone 'utc') - interval '2 hours'")).Should().Be(0);
 
             (await ViolationsAsync("CLOSED-STATUS-NULL", "k.\"ClosedStatusId\" is not null")).Should().Be(0);
             (await ViolationsAsync("SUSPEND-OPEN", "k.\"ClosedStatusId\" is distinct from 1")).Should().Be(0);
             (await ViolationsAsync("SUSPEND-CLOSED", "k.\"ClosedStatusId\" is distinct from 2")).Should().Be(0);
             (await ViolationsAsync("SUSPEND-BYPASS", "k.\"ClosedStatusId\" is distinct from 4")).Should().Be(0);
-            (await ViolationsAsync("CLOSED-NO-REASON", "k.\"ClosedStatusId\" is distinct from 3 or k.\"ClosedReasonId\" is not null")).Should().Be(0);
+            (await ViolationsAsync("CLOSED-NO-REASON",
+                "k.\"ClosedStatusId\" is distinct from 3 or k.\"ClosedReasonId\" is not null")).Should().Be(0);
 
             for (var reason = 1; reason <= 8; reason++)
             {
                 (await ViolationsAsync($"CLOSED-R{reason}",
-                    $"k.\"ClosedStatusId\" is distinct from 3 or k.\"ClosedReasonId\" is distinct from {reason} or k.\"ClosedDate\" is null")).Should().Be(0);
+                        $"k.\"ClosedStatusId\" is distinct from 3 or k.\"ClosedReasonId\" is distinct from {reason} or k.\"ClosedDate\" is null"))
+                    .Should().Be(0);
             }
 
             (await ViolationsAsync("CLOSED-NOTE-1000", "length(k.\"ClosedReasonNote\") <> 1000")).Should().Be(0);
-            (await ViolationsAsync("CLOSED-NULL-DATES", "k.\"ClosedDate\" is not null or k.\"ClosedUser\" is not null")).Should().Be(0);
+            (await ViolationsAsync("CLOSED-NULL-DATES", "k.\"ClosedDate\" is not null or k.\"ClosedUser\" is not null"))
+                .Should().Be(0);
 
-            (await ViolationsAsync("LH-NORMAL", "k.\"LegalHold\" is distinct from 1 or coalesce(k.\"LegalHoldReason\", '') = ''")).Should().Be(0);
-            (await ViolationsAsync("LH-NO-DETAIL", "k.\"LegalHold\" is distinct from 1 or k.\"LegalHoldReason\" is not null or k.\"LegalHoldUser\" is not null")).Should().Be(0);
-            (await ViolationsAsync("LH-FILING", "k.\"LegalHoldReason\" is distinct from 'Regulatory report filed'")).Should().Be(0);
+            (await ViolationsAsync("LH-NORMAL",
+                "k.\"LegalHold\" is distinct from 1 or coalesce(k.\"LegalHoldReason\", '') = ''")).Should().Be(0);
+            (await ViolationsAsync("LH-NO-DETAIL",
+                    "k.\"LegalHold\" is distinct from 1 or k.\"LegalHoldReason\" is not null or k.\"LegalHoldUser\" is not null"))
+                .Should().Be(0);
+            (await ViolationsAsync("LH-FILING", "k.\"LegalHoldReason\" is distinct from 'Regulatory report filed'"))
+                .Should().Be(0);
 
             for (var type = 1; type <= 4; type++)
             {
                 foreach (var when in new[] { "PAST", "SOON", "FAR" })
                 {
-                    (await ViolationsAsync($"DI-T{type}-{when}", $"k.\"Diary\" is distinct from 1 or k.\"DiaryTypeId\" is distinct from {type} or k.\"DiaryDate\" is null")).Should().Be(0);
+                    (await ViolationsAsync($"DI-T{type}-{when}",
+                            $"k.\"Diary\" is distinct from 1 or k.\"DiaryTypeId\" is distinct from {type} or k.\"DiaryDate\" is null"))
+                        .Should().Be(0);
                 }
             }
 
-            (await ViolationsAsync("DI-NULL-DATE", "k.\"Diary\" is distinct from 1 or k.\"DiaryDate\" is not null")).Should().Be(0);
-            (await ViolationsAsync("DI-DATE-NO-FLAG", "k.\"Diary\" is distinct from 0 or k.\"DiaryDate\" is null")).Should().Be(0);
+            (await ViolationsAsync("DI-NULL-DATE", "k.\"Diary\" is distinct from 1 or k.\"DiaryDate\" is not null"))
+                .Should().Be(0);
+            (await ViolationsAsync("DI-DATE-NO-FLAG", "k.\"Diary\" is distinct from 0 or k.\"DiaryDate\" is null"))
+                .Should().Be(0);
             (await ViolationsAsync("DI-TYPE-INVALID", "k.\"DiaryTypeId\" is distinct from 9")).Should().Be(0);
 
-            foreach (var (code, state) in new[] { ("PH-HELD", 1), ("PH-DECLINED", 2), ("PH-RELEASED", 3), ("PH-REFUSED", 4) })
+            foreach (var (code, state) in new[]
+                         { ("PH-HELD", 1), ("PH-DECLINED", 2), ("PH-RELEASED", 3), ("PH-REFUSED", 4) })
             {
                 (await ViolationsAsync(code,
-                    $"not exists (select 1 from \"Archive\" a where a.\"EntityAnalysisModelInstanceEntryGuid\" = k.\"EntityAnalysisModelInstanceEntryGuid\" and (a.\"Json\"->'hold'->>'stateId')::int = {state})")).Should().Be(0);
+                        $"not exists (select 1 from \"Archive\" a where a.\"EntityAnalysisModelInstanceEntryGuid\" = k.\"EntityAnalysisModelInstanceEntryGuid\" and (a.\"Json\"->'hold'->>'stateId')::int = {state})"))
+                    .Should().Be(0);
             }
         }
 
@@ -366,6 +406,5 @@ namespace Jube.Test.Migrations
                 $"select \"CaseEventTypeId\", \"Before\", \"After\", \"CreatedUser\", \"CreatedDate\", \"CaseKey\", \"CaseKeyValue\", 2147483000 from \"CaseEvent\" where \"CaseId\" = {checklist} limit 1",
                 PostgresErrorCodes.ForeignKeyViolation);
         }
-
     }
 }

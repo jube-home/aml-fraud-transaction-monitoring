@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { adoptStylesheet, knownStylesheetVersion, resetStylesheet } from '../chartStylesheet'
-import { styleMode } from '../types'
+import {afterEach, describe, expect, it} from 'vitest'
+import {adoptStylesheet, knownStylesheetVersion, resetStylesheet} from '../chartStylesheet'
+import {styleMode} from '../types'
 
 afterEach(resetStylesheet)
 
@@ -25,7 +25,7 @@ function adoptedCss(): string[] {
 
 describe('adoptStylesheet', () => {
   it('adopts the css as a constructed stylesheet and remembers the version', () => {
-    adoptStylesheet({ modeId: styleMode.external, version: 'v1', css: '.a{color:red}' })
+    adoptStylesheet({modeId: styleMode.external, version: 'v1', css: '.a{color:red}'})
 
     expect(knownStylesheetVersion()).toBe('v1')
     expect(adoptedCss()).toEqual(['.a { color: red; }'])
@@ -33,37 +33,37 @@ describe('adoptStylesheet', () => {
   })
 
   it('keeps the installed css when the server omits it for the same version', () => {
-    adoptStylesheet({ modeId: styleMode.external, version: 'v1', css: '.a{color:red}' })
-    adoptStylesheet({ modeId: styleMode.external, version: 'v1', css: null })
+    adoptStylesheet({modeId: styleMode.external, version: 'v1', css: '.a{color:red}'})
+    adoptStylesheet({modeId: styleMode.external, version: 'v1', css: null})
 
     expect(adoptedCss()).toEqual(['.a { color: red; }'])
     expect(knownStylesheetVersion()).toBe('v1')
   })
 
   it('replaces the css in the same sheet when the version changes', () => {
-    adoptStylesheet({ modeId: styleMode.external, version: 'v1', css: '.a{color:red}' })
-    adoptStylesheet({ modeId: styleMode.external, version: 'v2', css: '.b{color:blue}' })
+    adoptStylesheet({modeId: styleMode.external, version: 'v1', css: '.a{color:red}'})
+    adoptStylesheet({modeId: styleMode.external, version: 'v2', css: '.b{color:blue}'})
 
     expect(adoptedCss()).toEqual(['.b { color: blue; }'])
     expect(knownStylesheetVersion()).toBe('v2')
   })
 
   it('does not claim a version it never installed', () => {
-    adoptStylesheet({ modeId: styleMode.external, version: 'v1', css: null })
+    adoptStylesheet({modeId: styleMode.external, version: 'v1', css: null})
 
     expect(knownStylesheetVersion()).toBeNull()
     expect(document.adoptedStyleSheets).toEqual([])
   })
 
   it('ignores inline styles', () => {
-    adoptStylesheet({ modeId: styleMode.inline, version: 'v1', css: null })
+    adoptStylesheet({modeId: styleMode.inline, version: 'v1', css: null})
 
     expect(knownStylesheetVersion()).toBeNull()
     expect(document.adoptedStyleSheets).toEqual([])
   })
 
   it('withdraws the sheet on reset', () => {
-    adoptStylesheet({ modeId: styleMode.external, version: 'v1', css: '.a{color:red}' })
+    adoptStylesheet({modeId: styleMode.external, version: 'v1', css: '.a{color:red}'})
     resetStylesheet()
 
     expect(document.adoptedStyleSheets).toEqual([])

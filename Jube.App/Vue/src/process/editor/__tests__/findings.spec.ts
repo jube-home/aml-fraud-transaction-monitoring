@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { elementIdFromMessage, lintElements, mapFindings, orderFindings } from '../findings'
-import { writeDocumentation, writeInputs, writeProperties, writeStep } from '../moddleAccess'
-import { load } from './support'
+import {describe, expect, it} from 'vitest'
+import {elementIdFromMessage, lintElements, mapFindings, orderFindings} from '../findings'
+import {writeDocumentation, writeInputs, writeProperties, writeStep} from '../moddleAccess'
+import {load} from './support'
 
 describe('findings', () => {
   it('finds the element a guard finding is about from the id in its message', () => {
@@ -51,7 +51,7 @@ describe('findings', () => {
           line: null,
           column: null,
         },
-        { code: 'Malformed', message: 'Not XML.', line: 1, column: 1 },
+        {code: 'Malformed', message: 'Not XML.', line: 1, column: 1},
       ],
       (id) => id === 'review',
     )
@@ -115,8 +115,8 @@ describe('findings', () => {
     const close = loaded.element('close')
 
     writeDocumentation(loaded.services, review, 'Decide.')
-    writeProperties(loaded.services, review, { 'jube.due': 'PT1H' })
-    loaded.services.modeling.updateProperties(review, { 'camunda:candidateGroups': 'Reviewer' })
+    writeProperties(loaded.services, review, {'jube.due': 'PT1H'})
+    loaded.services.modeling.updateProperties(review, {'camunda:candidateGroups': 'Reviewer'})
     writeStep(loaded.services, close, 'jube.notify.email')
     writeDocumentation(loaded.services, close, 'Emails the team.')
 
@@ -139,7 +139,7 @@ describe('findings', () => {
 
   it('checks the history time to live of the whole process', async () => {
     const loaded = await load()
-    const process = { id: 'review-alert', businessObject: loaded.process }
+    const process = {id: 'review-alert', businessObject: loaded.process}
 
     writeDocumentation(loaded.services, process, 'Purpose: Review an alert.')
 
@@ -157,7 +157,7 @@ describe('findings', () => {
     const everything = ['start', 'review', 'route', 'close', 'end', 'timer', 'reply'].map((id) =>
       loaded.element(id),
     )
-    const process = { id: 'review-alert', businessObject: loaded.process }
+    const process = {id: 'review-alert', businessObject: loaded.process}
     const flows = loaded.element('route').outgoing!
 
     const found = lintElements([process, ...everything, ...flows]).filter(
@@ -196,8 +196,8 @@ describe('findings', () => {
     writeStep(loaded.services, close, 'jube.tool.LlmPrompt')
     writeDocumentation(loaded.services, close, 'Asks.')
     writeInputs(loaded.services, close, [
-      { name: 'prompt', value: 'Case [@caseKeyValue@] is [@status@]' },
-      { name: 'caseKeyValue', value: '', variable: 'caseKeyValue' },
+      {name: 'prompt', value: 'Case [@caseKeyValue@] is [@status@]'},
+      {name: 'caseKeyValue', value: '', variable: 'caseKeyValue'},
     ])
 
     const found = lintElements([close]).find((finding) => finding.code === 'PromptTokenUnknown')
@@ -206,8 +206,8 @@ describe('findings', () => {
     expect(found?.params.tokens).toBe('[@status@]')
 
     writeInputs(loaded.services, close, [
-      { name: 'prompt', value: 'Case [@caseKeyValue@]' },
-      { name: 'caseKeyValue', value: '', variable: 'caseKeyValue' },
+      {name: 'prompt', value: 'Case [@caseKeyValue@]'},
+      {name: 'caseKeyValue', value: '', variable: 'caseKeyValue'},
     ])
 
     expect(lintElements([close]).map((finding) => finding.code)).not.toContain('PromptTokenUnknown')

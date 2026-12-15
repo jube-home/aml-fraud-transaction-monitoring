@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type { GridColumn } from '../components/dataGridTypes'
-import { importStatusLabelKey, importStatusTone, sanctionImportCountFields } from './api'
+import type {GridColumn} from '../components/dataGridTypes'
+import {importStatusLabelKey, importStatusTone, sanctionImportCountFields} from './api'
 
 export interface SanctionImportGridContext {
   t: (key: string, named?: Record<string, unknown>) => string
@@ -20,7 +20,7 @@ export interface SanctionImportGridContext {
 }
 
 export function importColumns(context: SanctionImportGridContext): GridColumn[] {
-  const { t, dateTime, number } = context
+  const {t, dateTime, number} = context
 
   const when = (value: unknown): string => (value ? dateTime(String(value)) : '–')
   const count = (value: unknown): string =>
@@ -54,7 +54,7 @@ export function importColumns(context: SanctionImportGridContext): GridColumn[] 
         tone: importStatusTone(Number(value)),
       }),
     },
-    ...sanctionImportCountFields.map(({ field, labelKey }): GridColumn => ({
+    ...sanctionImportCountFields.map(({field, labelKey}): GridColumn => ({
       field,
       title: t(labelKey),
       type: 'number',

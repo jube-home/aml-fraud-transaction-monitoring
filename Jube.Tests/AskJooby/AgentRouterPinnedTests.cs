@@ -57,7 +57,8 @@ namespace Jube.Test.AskJooby
         {
             var available = AgentDefinitions.Available(_ => true, true);
 
-            var agentType = await AgentRouter.RouteAsync("anything at all", new AgentRouterPinnedCountingChatClient(), null, available,
+            var agentType = await AgentRouter.RouteAsync("anything at all", new AgentRouterPinnedCountingChatClient(),
+                null, available,
                 pinnedAgentType: "validator");
 
             agentType.Should().NotBe("validator");

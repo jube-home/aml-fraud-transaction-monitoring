@@ -39,151 +39,151 @@
     <data name="NotAuthenticated" xml:space="preserve">
     <value>Du är inte autentiserad.</value>
   </data>
-<data name="PermissionDenied" xml:space="preserve">
+    <data name="PermissionDenied" xml:space="preserve">
     <value>Endast en landlord kan köra modellkontroller och benchmarks.</value>
   </data>
-<data name="InstanceNotFound" xml:space="preserve">
+    <data name="InstanceNotFound" xml:space="preserve">
     <value>Körningen hittades inte.</value>
   </data>
-<data name="ProfileNotFound" xml:space="preserve">
+    <data name="ProfileNotFound" xml:space="preserve">
     <value>Modellprofilen hittades inte.</value>
   </data>
-<data name="ProfileInactive" xml:space="preserve">
+    <data name="ProfileInactive" xml:space="preserve">
     <value>Modellprofilen är inte aktiv.</value>
   </data>
-<data name="InstanceStillActive" xml:space="preserve">
+    <data name="InstanceStillActive" xml:space="preserve">
     <value>Körningen väntar eller pågår och kan därför inte tas bort. Stoppa den först.</value>
   </data>
-<data name="QueueFull" xml:space="preserve">
+    <data name="QueueFull" xml:space="preserve">
     <value>För många körningar väntar redan. Vänta tills en är klar.</value>
   </data>
-<data name="EgressNotConfirmed" xml:space="preserve">
+    <data name="EgressNotConfirmed" xml:space="preserve">
     <value>Bekräfta att körningens prompter skickas till profilens slutpunkt.</value>
   </data>
-<data name="KindInvalid" xml:space="preserve">
+    <data name="KindInvalid" xml:space="preserve">
     <value>Typen måste vara 1, en kompatibilitetskontroll, eller 2, en benchmark.</value>
   </data>
-<data name="RepeatsOutOfRange" xml:space="preserve">
+    <data name="RepeatsOutOfRange" xml:space="preserve">
     <value>Upprepningarna måste vara från 1 till {0}.</value>
   </data>
-<data name="AreaUnknown" xml:space="preserve">
+    <data name="AreaUnknown" xml:space="preserve">
     <value>Ett av förmågeområdena är okänt.</value>
   </data>
-<data name="AskUnknown" xml:space="preserve">
+    <data name="AskUnknown" xml:space="preserve">
     <value>Ett av fråge-id:n finns inte i korpusen.</value>
   </data>
-<data name="CompatibilityRequired" xml:space="preserve">
+    <data name="CompatibilityRequired" xml:space="preserve">
     <value>Kör först en kompatibilitetskontroll av den här profilen. En benchmark kräver en som har slutförts.</value>
   </data>
-<data name="CompatibilityBlocked" xml:space="preserve">
+    <data name="CompatibilityBlocked" xml:space="preserve">
     <value>Den senaste kompatibilitetskontrollen av den här profilen misslyckades på en blockerande probe. Åtgärda det och kör kontrollen igen före en benchmark.</value>
   </data>
-<data name="TooManyToCompare" xml:space="preserve">
+    <data name="TooManyToCompare" xml:space="preserve">
     <value>Högst 20 körningar kan jämföras samtidigt.</value>
   </data>
-<data name="NothingToCompare" xml:space="preserve">
+    <data name="NothingToCompare" xml:space="preserve">
     <value>Välj minst en körning att jämföra.</value>
   </data>
-<data name="StopCauseCompleted" xml:space="preserve">
+    <data name="StopCauseCompleted" xml:space="preserve">
     <value>Körningen slutfördes.</value>
   </data>
-<data name="StopCauseBudgetExhausted" xml:space="preserve">
+    <data name="StopCauseBudgetExhausted" xml:space="preserve">
     <value>Körningen nådde sitt tokentak och stoppade med ett partiellt resultat.</value>
   </data>
-<data name="StopCauseCancelled" xml:space="preserve">
+    <data name="StopCauseCancelled" xml:space="preserve">
     <value>Körningen stoppades.</value>
   </data>
-<data name="StopCauseEndpointUnavailable" xml:space="preserve">
+    <data name="StopCauseEndpointUnavailable" xml:space="preserve">
     <value>Slutpunkten misslyckades för många gånger i rad.</value>
   </data>
-<data name="StopCauseStale" xml:space="preserve">
+    <data name="StopCauseStale" xml:space="preserve">
     <value>Noden som körde den stoppade innan den blev klar.</value>
   </data>
-<data name="StopCauseShutdown" xml:space="preserve">
+    <data name="StopCauseShutdown" xml:space="preserve">
     <value>Noden som körde den stängdes av.</value>
   </data>
-<data name="StopCauseFailed" xml:space="preserve">
+    <data name="StopCauseFailed" xml:space="preserve">
     <value>Körningen kunde inte slutföras.</value>
   </data>
-<data name="ErrorEndpointUnavailable" xml:space="preserve">
+    <data name="ErrorEndpointUnavailable" xml:space="preserve">
     <value>Slutpunkten svarade inte korrekt flera gånger i rad.</value>
   </data>
-<data name="ErrorUnauthorised" xml:space="preserve">
+    <data name="ErrorUnauthorised" xml:space="preserve">
     <value>Slutpunkten nekade nyckeln.</value>
   </data>
-<data name="ErrorHostBlocked" xml:space="preserve">
+    <data name="ErrorHostBlocked" xml:space="preserve">
     <value>Slutpunktens adress är inte tillåten.</value>
   </data>
-<data name="ErrorResolvesToBlockedAddress" xml:space="preserve">
+    <data name="ErrorResolvesToBlockedAddress" xml:space="preserve">
     <value>Slutpunkten matchar en adress som inte är tillåten.</value>
   </data>
-<data name="ErrorHostNotResolved" xml:space="preserve">
+    <data name="ErrorHostNotResolved" xml:space="preserve">
     <value>Slutpunktens värdnamn kunde inte slås upp.</value>
   </data>
-<data name="ErrorRedirectRefused" xml:space="preserve">
+    <data name="ErrorRedirectRefused" xml:space="preserve">
     <value>Slutpunkten svarade med en omdirigering, som inte följs.</value>
   </data>
-<data name="ErrorKeyUnreadable" xml:space="preserve">
+    <data name="ErrorKeyUnreadable" xml:space="preserve">
     <value>Den lagrade nyckeln kunde inte läsas. Ange nyckeln igen.</value>
   </data>
-<data name="ErrorDemonstrationDataMissing" xml:space="preserve">
+    <data name="ErrorDemonstrationDataMissing" xml:space="preserve">
     <value>Demonstrationsdata är inte installerad, så det finns inget att mäta mot.</value>
   </data>
-<data name="ErrorStarterNotInDemonstrationTenant" xml:space="preserve">
+    <data name="ErrorStarterNotInDemonstrationTenant" xml:space="preserve">
     <value>Körningen måste startas av en användare i demonstrationstenanten.</value>
   </data>
-<data name="ErrorProfileDeleted" xml:space="preserve">
+    <data name="ErrorProfileDeleted" xml:space="preserve">
     <value>Modellprofilen togs bort medan körningen väntade.</value>
   </data>
-<data name="ErrorStale" xml:space="preserve">
+    <data name="ErrorStale" xml:space="preserve">
     <value>Noden som körde den stoppade innan den blev klar.</value>
   </data>
-<data name="ErrorUnexpected" xml:space="preserve">
+    <data name="ErrorUnexpected" xml:space="preserve">
     <value>Körningen kunde inte slutföras.</value>
   </data>
-<data name="AskErrorNone" xml:space="preserve">
+    <data name="AskErrorNone" xml:space="preserve">
     <value>Inget fel.</value>
   </data>
-<data name="AskErrorRateLimited" xml:space="preserve">
+    <data name="AskErrorRateLimited" xml:space="preserve">
     <value>Slutpunkten begränsade frågans takt.</value>
   </data>
-<data name="AskErrorTimeout" xml:space="preserve">
+    <data name="AskErrorTimeout" xml:space="preserve">
     <value>Frågan översteg tidsgränsen.</value>
   </data>
-<data name="AskErrorTransport" xml:space="preserve">
+    <data name="AskErrorTransport" xml:space="preserve">
     <value>Anslutningen till slutpunkten misslyckades.</value>
   </data>
-<data name="AskErrorProviderRejected" xml:space="preserve">
+    <data name="AskErrorProviderRejected" xml:space="preserve">
     <value>Slutpunkten avvisade begäran.</value>
   </data>
-<data name="AskErrorBudgetStop" xml:space="preserve">
+    <data name="AskErrorBudgetStop" xml:space="preserve">
     <value>Körningen nådde sitt tokentak.</value>
   </data>
-<data name="AskErrorCancelled" xml:space="preserve">
+    <data name="AskErrorCancelled" xml:space="preserve">
     <value>Körningen stoppades under frågan.</value>
   </data>
-<data name="FailureStopReason" xml:space="preserve">
+    <data name="FailureStopReason" xml:space="preserve">
     <value>Turen stoppade av en orsak som frågan inte accepterar.</value>
   </data>
-<data name="FailureExpectedToolMissing" xml:space="preserve">
+    <data name="FailureExpectedToolMissing" xml:space="preserve">
     <value>Ett förväntat verktyg anropades inte.</value>
   </data>
-<data name="FailureToolCallBudget" xml:space="preserve">
+    <data name="FailureToolCallBudget" xml:space="preserve">
     <value>Fler verktygsanrop gjordes än frågan tillåter.</value>
   </data>
-<data name="FailureDelegationBudget" xml:space="preserve">
+    <data name="FailureDelegationBudget" xml:space="preserve">
     <value>Fler delegeringar gjordes än frågan tillåter.</value>
   </data>
-<data name="FailureRagSearchBudget" xml:space="preserve">
+    <data name="FailureRagSearchBudget" xml:space="preserve">
     <value>Fler dokumentationssökningar gjordes än frågan tillåter.</value>
   </data>
-<data name="FailureModelCallBudget" xml:space="preserve">
+    <data name="FailureModelCallBudget" xml:space="preserve">
     <value>Fler modellanrop gjordes än frågan tillåter.</value>
   </data>
-<data name="FailureEffortTarget" xml:space="preserve">
+    <data name="FailureEffortTarget" xml:space="preserve">
     <value>Turens ansträngning var inte den proportionerliga som frågan siktar på.</value>
   </data>
-<data name="FailureNoRootRun" xml:space="preserve">
+    <data name="FailureNoRootRun" xml:space="preserve">
     <value>Turen registrerade ingen körning.</value>
   </data>
 </root>

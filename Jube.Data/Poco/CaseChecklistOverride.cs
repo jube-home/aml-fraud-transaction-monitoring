@@ -20,10 +20,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A supervisor's recorded grant that lets the holder of a case leave its current status, or close it, while checklist items that are shown are still not ticked. The grant is consumed by the move that uses it. Joins Case by CaseId. A grant is valid only while the case is still in CaseWorkflowStatusGuid; once the case has left that status the grant is dead and is never consumed. The override does not tick any item. The case holder can never grant one, and the user who granted it can never be the user who consumes it.")]
+    [TableComment(
+        "A supervisor's recorded grant that lets the holder of a case leave its current status, or close it, while checklist items that are shown are still not ticked. The grant is consumed by the move that uses it. Joins Case by CaseId. A grant is valid only while the case is still in CaseWorkflowStatusGuid; once the case has left that status the grant is dead and is never consumed. The override does not tick any item. The case holder can never grant one, and the user who granted it can never be the user who consumes it.")]
     [PrimaryKeyConstraint("PK_CaseChecklistOverride")]
     [TableIndex("IX_CaseChecklistOverride_CaseId", ["CaseId"])]
-    [TableIndex("UX_CaseChecklistOverride_OpenGrant", ["CaseId", "CaseWorkflowStatusGuid"], Unique = true, Predicate = "\"ConsumedDate\" IS NULL")]
+    [TableIndex("UX_CaseChecklistOverride_OpenGrant", ["CaseId", "CaseWorkflowStatusGuid"], Unique = true,
+        Predicate = "\"ConsumedDate\" IS NULL")]
     public class CaseChecklistOverride
     {
         [Column(Order = 1)]
@@ -45,7 +47,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("uuid")]
         [NotNull]
-        [ColumnComment("The status the case was in when the grant was made; the grant is valid only while the case remains in it.")]
+        [ColumnComment(
+            "The status the case was in when the grant was made; the grant is valid only while the case remains in it.")]
         [Key(2)]
         public Guid CaseWorkflowStatusGuid { get; set; }
 
@@ -59,14 +62,16 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("JSON array of the items, with CaseChecklistItem Id and name, that were shown and not ticked when the grant was made.")]
+        [ColumnComment(
+            "JSON array of the items, with CaseChecklistItem Id and name, that were shown and not ticked when the grant was made.")]
         [Key(4)]
         public string OpenItemsJson { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("text")]
         [NotNull]
-        [ColumnComment("The supervisor who granted the override; needs permission 71 and must not be the holder of the case.")]
+        [ColumnComment(
+            "The supervisor who granted the override; needs permission 71 and must not be the holder of the case.")]
         [Key(5)]
         public string GrantedUser { get; set; }
 
@@ -80,7 +85,8 @@ namespace Jube.Data.Poco
         [Column(Order = 8)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When the move that used the grant took place; null while the grant is still open. At most one grant per case and status is open at a time.")]
+        [ColumnComment(
+            "When the move that used the grant took place; null while the grant is still open. At most one grant per case and status is open at a time.")]
         [Key(7)]
         public DateTime? ConsumedDate { get; set; }
 

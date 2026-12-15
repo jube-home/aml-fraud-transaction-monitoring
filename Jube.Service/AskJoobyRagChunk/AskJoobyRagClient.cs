@@ -48,7 +48,8 @@ namespace Jube.Service.AskJoobyRagChunk
             return corpusNotice is null ? Task.FromResult<string?>(null) : corpusNotice.GetAsync(token);
         }
 
-        public Task<IReadOnlyList<RagChunk>> SearchAsync(string queryText, int topK = RagDefaults.TopK, double minScore = 0,
+        public Task<IReadOnlyList<RagChunk>> SearchAsync(string queryText, int topK = RagDefaults.TopK,
+            double minScore = 0,
             int requested = 0, CancellationToken token = default)
         {
             return SearchAsync(queryText, topK, minScore, requested, null, null, token);

@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useFormat } from '../composables/useFormat'
-import { claimKey, confidenceTone, rpkiTone, toneClass } from './format'
-import { isChanged } from './drift'
-import { facts, valueAt, type FactSpec } from './sections'
-import type { IpRecord } from './types'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useFormat} from '../composables/useFormat'
+import {claimKey, confidenceTone, rpkiTone, toneClass} from './format'
+import {isChanged} from './drift'
+import {facts, valueAt, type FactSpec} from './sections'
+import type {IpRecord} from './types'
 
 const props = defineProps<{ record: IpRecord; section: string; changed: Set<string> }>()
 
-const { t } = useI18n()
-const { dateTime } = useFormat()
+const {t} = useI18n()
+const {dateTime} = useFormat()
 
 interface Row {
   spec: FactSpec
@@ -33,7 +33,7 @@ interface Row {
 const rows = computed<Row[]>(() =>
   facts
     .filter((spec) => spec.section === props.section)
-    .map((spec) => ({ spec, value: valueAt(props.record, spec.path) }))
+    .map((spec) => ({spec, value: valueAt(props.record, spec.path)}))
     .filter((row) => row.spec.kind === 'claim' || (row.value !== null && row.value !== '')),
 )
 
@@ -72,36 +72,36 @@ function text(value: unknown): string {
         <span
           v-if="row.spec.kind === 'claim'"
           :class="['badge badge-sm', toneClass(row.value === true ? 'warning' : 'neutral')]"
-          >{{ claimText(row.value as boolean | null) }}</span
+        >{{ claimText(row.value as boolean | null) }}</span
         >
         <span
           v-else-if="row.spec.kind === 'bool'"
           :class="['badge badge-sm', toneClass(row.value === true ? 'info' : 'neutral')]"
-          >{{ row.value === true ? t('svirfd.yes') : t('svirfd.no') }}</span
+        >{{ row.value === true ? t('svirfd.yes') : t('svirfd.no') }}</span
         >
         <span
           v-else-if="row.spec.kind === 'rpki'"
           :class="['badge badge-sm', toneClass(rpkiTone(row.value as string))]"
-          >{{ row.value }}</span
+        >{{ row.value }}</span
         >
         <span
           v-else-if="row.spec.kind === 'confidence'"
           :class="['badge badge-sm', toneClass(confidenceTone(row.value as string))]"
-          >{{ row.value }}</span
+        >{{ row.value }}</span
         >
         <span v-else-if="row.spec.kind === 'date'" dir="ltr" class="font-mono">{{
-          dateTime(row.value as string)
-        }}</span>
+            dateTime(row.value as string)
+          }}</span>
         <span v-else-if="row.spec.kind === 'number'" dir="ltr" class="font-mono">{{
-          row.value
-        }}</span>
+            row.value
+          }}</span>
         <span v-else-if="row.spec.kind === 'list'" class="flex flex-wrap gap-1">
           <span
             v-for="item in row.value as string[]"
             :key="item"
             dir="auto"
             class="badge badge-ghost badge-sm"
-            >{{ item }}</span
+          >{{ item }}</span
           >
         </span>
         <span v-else dir="auto">{{ text(row.value) }}</span>

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { hasPermission, type Me } from '../me'
+import {describe, expect, it} from 'vitest'
+import {hasPermission, type Me} from '../me'
 
 const me = (permissions: number[]): Me => ({
   userName: 'alex',

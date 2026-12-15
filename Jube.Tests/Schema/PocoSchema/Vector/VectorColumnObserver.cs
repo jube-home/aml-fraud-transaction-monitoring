@@ -29,11 +29,13 @@ namespace Jube.Test.Schema.PocoSchema.Vector
     public static class VectorColumnObserver
     {
         private static readonly MethodInfo observeMethod =
-            typeof(VectorColumnObserver).GetMethod(nameof(ObserveTypedAsync), BindingFlags.NonPublic | BindingFlags.Static)!;
+            typeof(VectorColumnObserver).GetMethod(nameof(ObserveTypedAsync),
+                BindingFlags.NonPublic | BindingFlags.Static)!;
 
         public static string VectorText()
         {
-            return "[" + string.Join(",", Enumerable.Range(0, 1024).Select(i => (i / 1024d).ToString("R", CultureInfo.InvariantCulture))) + "]";
+            return "[" + string.Join(",",
+                Enumerable.Range(0, 1024).Select(i => (i / 1024d).ToString("R", CultureInfo.InvariantCulture))) + "]";
         }
 
         public static Task<VectorColumnProbe> ObserveAsync(DbContext db, Type type)
@@ -56,7 +58,8 @@ namespace Jube.Test.Schema.PocoSchema.Vector
                 PocoRowFiller.Fill(entity);
                 embedding.SetValue(entity, VectorText());
 
-                var id = Convert.ToInt64(await db.InsertWithIdentityAsync(entity).ConfigureAwait(false), CultureInfo.InvariantCulture);
+                var id = Convert.ToInt64(await db.InsertWithIdentityAsync(entity).ConfigureAwait(false),
+                    CultureInfo.InvariantCulture);
 
                 var nullAfterInsert = await db.ExecuteAsync<bool>(
                     $"SELECT \"Embedding\" IS NULL FROM \"{table}\" WHERE \"Id\" = {id}").ConfigureAwait(false);
@@ -68,7 +71,8 @@ namespace Jube.Test.Schema.PocoSchema.Vector
                 var key = typeof(T).GetProperty("Id")!;
                 var idValue = Convert.ChangeType(id, key.PropertyType, CultureInfo.InvariantCulture);
                 var byId = Expression.Lambda<Func<T, bool>>(
-                    Expression.Equal(Expression.Property(parameter, key), Expression.Constant(idValue, key.PropertyType)), parameter);
+                    Expression.Equal(Expression.Property(parameter, key),
+                        Expression.Constant(idValue, key.PropertyType)), parameter);
 
                 var worked = true;
                 string? read = null;
@@ -101,7 +105,8 @@ namespace Jube.Test.Schema.PocoSchema.Vector
 
                 try
                 {
-                    var select = Expression.Lambda<Func<T, string?>>(Expression.Property(parameter, embedding), parameter);
+                    var select =
+                        Expression.Lambda<Func<T, string?>>(Expression.Property(parameter, embedding), parameter);
                     var value = await db.GetTable<T>().Where(byId).Select(select).FirstAsync().ConfigureAwait(false);
                     projection = value == null ? "null" : "string of " + value.Length + " characters";
                 }

@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { History } from 'lucide-vue-next'
-import { useFormat } from '../composables/useFormat'
-import { useCollapsedCards } from '../preferences/useCollapsedCards'
-import { fieldState } from '../formModel/conditions'
-import { groupTree } from '../formModel/groups'
-import type { FormModel, RecordValues } from '../formModel/types'
-import { bodyOf, featureBody, groupFeature } from '../formModel/features'
-import type { GroupNode } from '../formModel/groups'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {History} from 'lucide-vue-next'
+import {useFormat} from '../composables/useFormat'
+import {useCollapsedCards} from '../preferences/useCollapsedCards'
+import {fieldState} from '../formModel/conditions'
+import {groupTree} from '../formModel/groups'
+import type {FormModel, RecordValues} from '../formModel/types'
+import {bodyOf, featureBody, groupFeature} from '../formModel/features'
+import type {GroupNode} from '../formModel/groups'
 import FeatureSwitch from './FeatureSwitch.vue'
 import PanelCard from './PanelCard.vue'
 import SchemaGroupBody from './SchemaGroupBody.vue'
@@ -37,8 +37,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ change: [name: string, value: unknown] }>()
 
-const { t } = useI18n()
-const { dateTime } = useFormat()
+const {t} = useI18n()
+const {dateTime} = useFormat()
 const cards = useCollapsedCards()
 
 const cardOf = (node: GroupNode): string => `form:${props.model.area}:${node.path}`
@@ -63,7 +63,7 @@ function stamp(user: string, date: string): { user: string; date: string } | und
   const when = props.values[date]
 
   return typeof who === 'string' && who !== '' && typeof when === 'string' && when !== ''
-    ? { user: who, date: dateTime(when) }
+    ? {user: who, date: dateTime(when)}
     : undefined
 }
 
@@ -138,7 +138,7 @@ function auditLine(node: GroupNode): string {
             aria-hidden="true"
             class="grid size-6 shrink-0 place-items-center rounded-full bg-primary font-mono text-xs font-normal text-primary-content"
           >
-            <History v-if="isAudit(node)" key="audit" class="size-3.5" />
+            <History v-if="isAudit(node)" key="audit" class="size-3.5"/>
             <template v-else>{{ index + 1 }}</template>
           </span>
           <h3 class="heading-title">{{ node.label }}</h3>
@@ -146,7 +146,7 @@ function auditLine(node: GroupNode): string {
             v-if="auditLine(node)"
             class="font-mono text-xs font-normal text-secondary"
             :data-testid="`audit-line-${node.path}`"
-            >{{ auditLine(node) }}</span
+          >{{ auditLine(node) }}</span
           >
         </summary>
         <div class="collapse-content flex flex-col gap-4 p-5">

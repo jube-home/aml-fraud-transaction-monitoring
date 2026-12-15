@@ -86,7 +86,8 @@ namespace Jube.Test.RuleParser
         public void TheServerTranslatesEachRowExactlyAsTheBrowserDoes(string id)
         {
             var row = Case(id);
-            var parsed = BuilderProfile.Parse(row["rules"]!.ToString(Formatting.None), Fields(), BuilderTarget.RuleText);
+            var parsed =
+                BuilderProfile.Parse(row["rules"]!.ToString(Formatting.None), Fields(), BuilderTarget.RuleText);
 
             if (!row.Value<bool>("valid"))
             {

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { GridColumn } from '../components/dataGridTypes'
-import { statusLabelKey, statusTone } from './firstResponderApi'
+import type {GridColumn} from '../components/dataGridTypes'
+import {statusLabelKey, statusTone} from './firstResponderApi'
 
 export interface FirstResponderListContext {
   t: (key: string, named?: Record<string, unknown>) => string
@@ -21,7 +21,7 @@ export interface FirstResponderListContext {
 }
 
 export function instanceColumns(context: FirstResponderListContext): GridColumn[] {
-  const { t, dateTime, number } = context
+  const {t, dateTime, number} = context
 
   const when = (value: unknown): string => (value ? dateTime(String(value)) : '–')
   const count = (value: unknown): string => number(Number(value ?? 0))
@@ -97,7 +97,7 @@ export function instanceColumns(context: FirstResponderListContext): GridColumn[
       hiddenTitle: t('crud.actions'),
       width: 110,
       pinned: true,
-      actions: () => [{ id: 'open', label: t('crud.open') }],
+      actions: () => [{id: 'open', label: t('crud.open')}],
     },
   ]
 }

@@ -90,8 +90,10 @@ namespace Jube.Test.RuleParser
         [Theory]
         [InlineData(ThirdAndFifth)]
         [InlineData("Static total As Double\ntotal += Payload.Amount\nMatched = True\nIf total >= 10000 Then Exit For")]
-        [InlineData("Static previous As String = \"\"\nMatched = previous <> \"\" AND previous <> Payload.Country\nprevious = Payload.Country")]
-        [InlineData("Static limit As Double = 10000.5\nStatic total As Double\ntotal = total + Payload.Amount\nMatched = total >= limit")]
+        [InlineData(
+            "Static previous As String = \"\"\nMatched = previous <> \"\" AND previous <> Payload.Country\nprevious = Payload.Country")]
+        [InlineData(
+            "Static limit As Double = 10000.5\nStatic total As Double\ntotal = total + Payload.Amount\nMatched = total >= limit")]
         [InlineData("Static seen As Boolean = False\nMatched = Not (seen)\nseen = True")]
         [InlineData("Static seen As Boolean\nIf seen Then Matched = True\nseen = True")]
         [InlineData("Static n As Integer = -1\nn += 1\nSelect Case n\n  Case 3, 5\n    Matched = True\nEnd Select")]
@@ -111,7 +113,8 @@ namespace Jube.Test.RuleParser
         [InlineData("Dim doubled As Double = Payload.Amount * 2\nMatched = doubled > 100")]
         [InlineData("Dim big As Boolean\nbig = Payload.Amount > 100\nReturn big")]
         [InlineData("Dim amount As Double = Payload.Amount\nMatched = amount.Start().MatchGreater(100).ToBoolean()")]
-        [InlineData("Dim country As String = Payload.Country\nMatched = country.StartsWith(\"G\") AND Payload.Country.Contains(country)")]
+        [InlineData(
+            "Dim country As String = Payload.Country\nMatched = country.StartsWith(\"G\") AND Payload.Country.Contains(country)")]
         [InlineData("Dim amount As Double = Payload.Amount\nMatched = If(amount > 1, True, False)")]
         [InlineData("If Payload.Amount > 1 Then\n  Dim inner As Integer = 2\n  Matched = inner = 2\nEnd If")]
         [InlineData("Dim value As Double = Payload.Amount\nMatched = value > 1")]
@@ -248,7 +251,8 @@ namespace Jube.Test.RuleParser
         [InlineData("Dim File As Integer\nMatched = GetType(File) Is Nothing", "GetType", "Is", "Nothing")]
         [InlineData("Dim File As Integer\nMatched = CType(Payload.Amount, File) > 1", "CType")]
         [InlineData("Dim File As Integer\nMatched = TypeOf Payload.Amount Is File", "TypeOf", "Is")]
-        [InlineData("Dim File As Integer\nMatched = DirectCast(Payload.Country, File) Is Nothing", "DirectCast", "Is", "Nothing")]
+        [InlineData("Dim File As Integer\nMatched = DirectCast(Payload.Country, File) Is Nothing", "DirectCast", "Is",
+            "Nothing")]
         [InlineData("Dim File As Integer\nFor File = 1 To 2\nMatched = True\nNext", "For", "To", "Next")]
         public void ADeclaredNameCannotStandWhereATypeOrANameIsExpectedEvenWhenTheInstallationAllowsTheKeyword(
             string rule, params string[] tokens)
@@ -382,7 +386,9 @@ namespace Jube.Test.RuleParser
         [Fact]
         public void TheDeclarationsBecomeFieldsAndLocalsOfTheWrapperAndTheirLinesAreBlanked()
         {
-            var parsed = Parse(NewParser(), "Static declines As Integer = 2\nDim doubled As Double = Payload.Amount * 2\nMatched = doubled > declines", true);
+            var parsed = Parse(NewParser(),
+                "Static declines As Integer = 2\nDim doubled As Double = Payload.Amount * 2\nMatched = doubled > declines",
+                true);
 
             parsed.ErrorSpans.Should().BeEmpty();
 

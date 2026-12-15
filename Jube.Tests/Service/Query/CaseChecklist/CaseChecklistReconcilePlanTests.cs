@@ -82,7 +82,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
             var item = Guid.NewGuid();
 
             var operations = CaseChecklistReconcilePlan.Compute(status,
-                [Definition(item, ChecklistShowOutcome.NotShown)], [Existing(item, CaseChecklistItemState.Shown, id: 7)],
+                [Definition(item, ChecklistShowOutcome.NotShown)],
+                [Existing(item, CaseChecklistItemState.Shown, id: 7)],
                 now);
 
             var operation = operations.Should().ContainSingle().Subject;
@@ -197,7 +198,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
             var item = Guid.NewGuid();
 
             CaseChecklistReconcilePlan.Compute(status,
-                [Definition(item, ChecklistShowOutcome.Shown), Definition(item, ChecklistShowOutcome.Shown)], [], now)
+                    [Definition(item, ChecklistShowOutcome.Shown), Definition(item, ChecklistShowOutcome.Shown)], [],
+                    now)
                 .Should().ContainSingle();
         }
 
@@ -251,7 +253,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         public void ADoneItemIsCompletedOnTimeOrLateAgainstItsDueDate()
         {
             CaseChecklistMapper.ToDto(
-                Row(CaseChecklistItemState.Done, now.AddMinutes(10), now.AddMinutes(-5)), now).SlaStateId
+                    Row(CaseChecklistItemState.Done, now.AddMinutes(10), now.AddMinutes(-5)), now).SlaStateId
                 .Should().Be((int)CaseChecklistSlaState.CompletedOnTime);
 
             var late = CaseChecklistMapper.ToDto(

@@ -75,7 +75,8 @@ namespace Jube.Test.Process
             var workflowGuids = await dbContext.CaseWorkflow.Where(w => workflowIds.Contains(w.Id))
                 .Select(s => s.Guid).ToListAsync();
 
-            await dbContext.CaseWorkflowStatusRole.Where(w => statusGuids.Contains(w.CaseWorkflowStatusGuid)).DeleteAsync();
+            await dbContext.CaseWorkflowStatusRole.Where(w => statusGuids.Contains(w.CaseWorkflowStatusGuid))
+                .DeleteAsync();
             await dbContext.CaseWorkflowRole.Where(w => workflowGuids.Contains(w.CaseWorkflowGuid)).DeleteAsync();
             await dbContext.CaseWorkflowStatus.Where(w => statusIds.Contains(w.Id)).DeleteAsync();
             await dbContext.CaseWorkflow.Where(w => workflowIds.Contains(w.Id)).DeleteAsync();
@@ -128,7 +129,8 @@ namespace Jube.Test.Process
             (await service.CreatePendingAsync(Create(world, CaseDecisionKind.Reopen, "{}"))).Id
                 .Should().NotBe(first.Id);
 
-            await service.WithdrawAsync(new CaseDecisionRequestWithdrawDto { Id = first.Id, Reason = "changed my mind" });
+            await service.WithdrawAsync(
+                new CaseDecisionRequestWithdrawDto { Id = first.Id, Reason = "changed my mind" });
 
             (await service.CreatePendingAsync(Create(world, CaseDecisionKind.Close, "{}"))).State
                 .Should().Be((int)CaseDecisionState.Pending, "a settled request no longer blocks a new one");
@@ -141,16 +143,18 @@ namespace Jube.Test.Process
             var service = await ServiceAsync(world.Requester);
 
             (await Record.ExceptionAsync(() => service.CreatePendingAsync(new CaseDecisionRequestCreateDto
-            { CaseId = world.CaseId, Kind = 99, PayloadJson = "{}" }))).Should().BeOfType<DtoValidationException>();
+                { CaseId = world.CaseId, Kind = 99, PayloadJson = "{}" }))).Should().BeOfType<DtoValidationException>();
 
             foreach (var payload in new[] { "", "not json", "[1,2]", new string('x', 70_000) })
             {
-                (await Record.ExceptionAsync(() => service.CreatePendingAsync(Create(world, CaseDecisionKind.Close, payload))))
+                (await Record.ExceptionAsync(() =>
+                        service.CreatePendingAsync(Create(world, CaseDecisionKind.Close, payload))))
                     .Should().BeOfType<DtoValidationException>(payload.Length > 20 ? "oversize" : payload);
             }
 
             (await Record.ExceptionAsync(() => service.CreatePendingAsync(new CaseDecisionRequestCreateDto
-            { CaseId = world.CaseId + 100_000, Kind = 1, PayloadJson = "{}" }))).Should().BeOfType<NotFoundException>();
+                    { CaseId = world.CaseId + 100_000, Kind = 1, PayloadJson = "{}" }))).Should()
+                .BeOfType<NotFoundException>();
 
             (await service.ListAsync(world.CaseId, null, null)).Should().BeEmpty();
         }
@@ -167,7 +171,7 @@ namespace Jube.Test.Process
             }
 
             (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester)
-).CreatePendingAsync(Create(world, CaseDecisionKind.Close, "{}"))))
+                    ).CreatePendingAsync(Create(world, CaseDecisionKind.Close, "{}"))))
                 .Should().BeOfType<ConflictException>();
         }
 
@@ -176,10 +180,11 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync();
             var requester = await ServiceAsync(world.Requester);
-            var created = await requester.CreatePendingAsync(Create(world, CaseDecisionKind.StatusMove, "{\"to\":\"Review\"}"));
+            var created =
+                await requester.CreatePendingAsync(Create(world, CaseDecisionKind.StatusMove, "{\"to\":\"Review\"}"));
 
             (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Colleague)
-).WithdrawAsync(new CaseDecisionRequestWithdrawDto { Id = created.Id })))
+                    ).WithdrawAsync(new CaseDecisionRequestWithdrawDto { Id = created.Id })))
                 .Should().BeOfType<ForbiddenException>();
 
             var withdrawn = await (await ServiceAsync(world.Administrator))
@@ -189,7 +194,8 @@ namespace Jube.Test.Process
             withdrawn.DecidedUser.Should().Be(world.Administrator);
             withdrawn.DecisionReason.Should().Be("no longer needed");
 
-            (await Record.ExceptionAsync(() => requester.WithdrawAsync(new CaseDecisionRequestWithdrawDto { Id = created.Id })))
+            (await Record.ExceptionAsync(() =>
+                    requester.WithdrawAsync(new CaseDecisionRequestWithdrawDto { Id = created.Id })))
                 .Should().BeOfType<ConflictException>("a settled request never changes again");
         }
 
@@ -203,9 +209,12 @@ namespace Jube.Test.Process
             await using var dbContext = fx.GetDbContext();
             var repository = new CaseDecisionRequestRepository(dbContext, world.Requester);
 
-            (await repository.TransitionAsync(created.Id, CaseDecisionState.Applied, "process", null, null)).Should().BeTrue();
-            (await repository.TransitionAsync(created.Id, CaseDecisionState.Rejected, "process", "late", null)).Should().BeFalse();
-            (await repository.TransitionAsync(created.Id, CaseDecisionState.Failed, "process", null, "StaleCase")).Should().BeFalse();
+            (await repository.TransitionAsync(created.Id, CaseDecisionState.Applied, "process", null, null)).Should()
+                .BeTrue();
+            (await repository.TransitionAsync(created.Id, CaseDecisionState.Rejected, "process", "late", null)).Should()
+                .BeFalse();
+            (await repository.TransitionAsync(created.Id, CaseDecisionState.Failed, "process", null, "StaleCase"))
+                .Should().BeFalse();
 
             (await repository.GetByIdAsync(created.Id))!.StateId.Should().Be((short)CaseDecisionState.Applied);
         }
@@ -225,19 +234,23 @@ namespace Jube.Test.Process
                 .Which.Kind.Should().Be((int)CaseDecisionKind.Reopen);
             (await service.ListAsync(null, null, (int)CaseDecisionKind.Close)).Should().ContainSingle()
                 .Which.State.Should().Be((int)CaseDecisionState.Withdrawn);
-            (await Record.ExceptionAsync(() => service.ListAsync(null, 9, null))).Should().BeOfType<DtoValidationException>();
+            (await Record.ExceptionAsync(() => service.ListAsync(null, 9, null))).Should()
+                .BeOfType<DtoValidationException>();
 
             var outsider = await ServiceAsync(world.Outsider);
 
-            (await outsider.ListAsync(world.CaseId, null, null)).Should().BeEmpty("the outsider's roles are not granted the workflow");
+            (await outsider.ListAsync(world.CaseId, null, null)).Should()
+                .BeEmpty("the outsider's roles are not granted the workflow");
             (await Record.ExceptionAsync(() => outsider.GetAsync(close.Id))).Should().BeOfType<NotFoundException>();
 
             var nobody = await ServiceAsync(world.NoPermission);
 
-            (await Record.ExceptionAsync(() => nobody.ListAsync(null, null, null))).Should().BeOfType<ForbiddenException>();
+            (await Record.ExceptionAsync(() => nobody.ListAsync(null, null, null))).Should()
+                .BeOfType<ForbiddenException>();
         }
 
-        private static CaseDecisionRequestCreateDto Create(CaseDecisionRequestWorld world, CaseDecisionKind kind, string payload)
+        private static CaseDecisionRequestCreateDto Create(CaseDecisionRequestWorld world, CaseDecisionKind kind,
+            string payload)
         {
             return new CaseDecisionRequestCreateDto { CaseId = world.CaseId, Kind = (int)kind, PayloadJson = payload };
         }
@@ -426,7 +439,8 @@ namespace Jube.Test.Process
 
             caseIds.Add(caseId);
 
-            return new CaseDecisionRequestWorld(caseId, worker.User, colleague.User, admin.User, outsider.User, none.User);
+            return new CaseDecisionRequestWorld(caseId, worker.User, colleague.User, admin.User, outsider.User,
+                none.User);
         }
     }
 }

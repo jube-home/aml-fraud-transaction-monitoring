@@ -111,13 +111,13 @@
     <data name="ModeStarting" xml:space="preserve">
     <value>Mode 1 adalah satu-satunya mode untuk proses yang dimulai saat entitas digunakan.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>Pilih salah satu satuan yang tersedia.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>Masukkan bilangan bulat dari {0} sampai {1}.</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>Proses {0} bertipe yang tidak dapat digunakan di sini.</value>
   </data>
 </root>

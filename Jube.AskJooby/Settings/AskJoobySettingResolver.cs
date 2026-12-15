@@ -57,9 +57,10 @@ namespace Jube.AskJooby.Settings
             }
 
             if (tenantValue is not null && definition is { IsLimit: true, IsNumeric: true }
-                && AskJoobySettingValues.TryNumber(tenantValue, out var tenantNumber)
-                && AskJoobySettingValues.TryNumber(environment ?? definition.Default, out var ceiling)
-                && tenantNumber > ceiling)
+                                        && AskJoobySettingValues.TryNumber(tenantValue, out var tenantNumber)
+                                        && AskJoobySettingValues.TryNumber(environment ?? definition.Default,
+                                            out var ceiling)
+                                        && tenantNumber > ceiling)
             {
                 tenantValue = null;
                 note = AskJoobySettingNote.AboveCeilingIgnored;

@@ -20,10 +20,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The binned distribution of one variable within one class label, which is what a class separation plot is drawn from.")]
+    [TableComment(
+        "The binned distribution of one variable within one class label, which is what a class separation plot is drawn from.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstanceVariableHistogramClass")]
     [ForeignKeyConstraint("FK_ESIVariableHistogramClass_Import", ["ImportId"], "Import", ["Id"])]
-    [ForeignKeyConstraint("FK_ESIVariableHistogramClass_Variable", ["ExhaustiveSearchInstanceVariableId"], "ExhaustiveSearchInstanceVariable", ["Id"])]
+    [ForeignKeyConstraint("FK_ESIVariableHistogramClass_Variable", ["ExhaustiveSearchInstanceVariableId"],
+        "ExhaustiveSearchInstanceVariable", ["Id"])]
     [TableIndex("IX_ESIVariableHistogramClass_VariableId", ["ExhaustiveSearchInstanceVariableId"])]
     [TableIndex("IX_ExhaustiveSearchInstanceVariableHistogramClass_ImportId", ["ImportId"])]
     public class ExhaustiveSearchInstanceVariableHistogramClass
@@ -76,7 +78,8 @@ namespace Jube.Data.Poco
         [Column(Order = 8)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(7)]
         public byte? Deleted { get; set; }
 

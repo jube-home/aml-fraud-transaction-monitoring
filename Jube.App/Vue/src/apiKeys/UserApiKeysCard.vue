@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { KeyRound } from 'lucide-vue-next'
-import { queryKeys } from '../api/queryKeys'
-import { apiKeyApi } from './api'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {KeyRound} from 'lucide-vue-next'
+import {queryKeys} from '../api/queryKeys'
+import {apiKeyApi} from './api'
 import HubTile from '../components/HubTile.vue'
 
 const props = defineProps<{ userRegistryId: number }>()
 
 const emit = defineEmits<{ open: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const keys = useQuery({
   queryKey: computed(() => queryKeys.apiKeys(props.userRegistryId)),

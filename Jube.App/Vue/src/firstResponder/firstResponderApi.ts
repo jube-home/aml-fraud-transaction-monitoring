@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
-import type { GridTone } from '../components/dataGridTypes'
+import {useApi} from '../api/useApi'
+import type {GridTone} from '../components/dataGridTypes'
 
 export interface FirstResponderInstance {
   guid: string
@@ -95,7 +95,7 @@ export const firstResponderStatus = {
   failed: 4,
   cancelled: 5,
 } as const
-export const firstResponderSeverity = { alert: 1, note: 2 } as const
+export const firstResponderSeverity = {alert: 1, note: 2} as const
 export const firstResponderSeverities = [1, 2] as const
 export const firstResponderFamilies = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
@@ -117,10 +117,10 @@ export const firstResponderApi = {
   get: (guid: string) => useApi<FirstResponderInstance>(`${base}/ByGuid/${guid}`),
   results: (guid: string) => useApi<FirstResponderResult[]>(`${base}/ByGuid/${guid}/Results`),
   start: (window: FirstResponderWindow) =>
-    useApi<FirstResponderInstance>(base, { method: 'POST', body: window }),
+    useApi<FirstResponderInstance>(base, {method: 'POST', body: window}),
   cancel: (guid: string) =>
-    useApi<FirstResponderInstance>(`${base}/ByGuid/${guid}/Cancel`, { method: 'POST' }),
-  remove: (guid: string) => useApi<void>(`${base}/ByGuid/${guid}`, { method: 'DELETE' }),
+    useApi<FirstResponderInstance>(`${base}/ByGuid/${guid}/Cancel`, {method: 'POST'}),
+  remove: (guid: string) => useApi<void>(`${base}/ByGuid/${guid}`, {method: 'DELETE'}),
 }
 
 export function isActive(statusId: number | undefined): boolean {
@@ -199,7 +199,7 @@ export function unitText(unit: string | null, t: (key: string) => string): strin
 }
 
 export function comparisonSymbol(comparisonId: number): string {
-  return { 1: '>', 2: '<', 3: '≥', 4: '≤' }[comparisonId] ?? '?'
+  return {1: '>', 2: '<', 3: '≥', 4: '≤'}[comparisonId] ?? '?'
 }
 
 export function orderResults(results: FirstResponderResult[]): FirstResponderResult[] {
@@ -287,7 +287,7 @@ export function windowRequest(
     }
   }
 
-  return { windowFromDate: null, windowToDate: null }
+  return {windowFromDate: null, windowToDate: null}
 }
 
 const day = 86_400_000
@@ -306,9 +306,9 @@ export function windowBounds(
   from: string,
   to: string,
 ): { from: Date; to: Date } {
-  if (choice === 'custom') return { from: new Date(from), to: new Date(to) }
+  if (choice === 'custom') return {from: new Date(from), to: new Date(to)}
 
-  return { from: new Date(now.getTime() - (choice === 'hour' ? 3_600_000 : 900_000)), to: now }
+  return {from: new Date(now.getTime() - (choice === 'hour' ? 3_600_000 : 900_000)), to: now}
 }
 
 export function contrastRequest(
@@ -346,18 +346,18 @@ export function encodeFirstResponderAddress(address: FirstResponderAddress): str
 }
 
 export function decodeFirstResponderAddress(text: string | undefined): FirstResponderAddress {
-  if (!text) return { kind: 'list' }
-  if (text === 'start') return { kind: 'start' }
+  if (!text) return {kind: 'list'}
+  if (text === 'start') return {kind: 'start'}
 
   const [head, tail] = text.split('/')
   const [kind, value] = (head ?? '').split(':')
 
-  if (kind !== 'instance' || value === undefined || !guid.test(value)) return { kind: 'list' }
-  if (tail === undefined) return { kind: 'instance', guid: value }
+  if (kind !== 'instance' || value === undefined || !guid.test(value)) return {kind: 'list'}
+  if (tail === undefined) return {kind: 'instance', guid: value}
 
   const [part, id] = tail.split(':')
 
   return part === 'result' && id !== undefined && identifier.test(id)
-    ? { kind: 'result', guid: value, id: Number(id) }
-    : { kind: 'instance', guid: value }
+    ? {kind: 'result', guid: value, id: Number(id)}
+    : {kind: 'instance', guid: value}
 }

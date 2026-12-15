@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Depth of the archive and activation watcher queues for one model on one instance at a point in time.")]
+    [TableComment(
+        "Depth of the archive and activation watcher queues for one model on one instance at a point in time.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelAsynchronousQueueBalance")]
     [TableIndex("IX_EntityAnalysisModelAsynchronousQueueBalance_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_EntityAnalysisModelAsynchronousQueueBalance_EntityAnalysisMo", ["EntityAnalysisModelGuid"])]

@@ -22,7 +22,8 @@ using MessagePack;
 
 namespace Jube.Dto.Query.CaseKeyJournal
 {
-    [Description("The IP intelligence record archived with a transaction beside a fresh lookup of the same address, with the members that changed.")]
+    [Description(
+        "The IP intelligence record archived with a transaction beside a fresh lookup of the same address, with the members that changed.")]
     [MessagePackObject]
     public class CaseKeyJournalSvirfdDto
     {

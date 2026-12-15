@@ -57,7 +57,8 @@ namespace Jube.Service.BackgroundJobPerformanceCounter
         public static IReadOnlyList<int> RequiredPermissions => permissions;
         public static bool RequiresLandlord => true;
 
-        public static Task<BackgroundJobPerformanceCounterService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        public static Task<BackgroundJobPerformanceCounterService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
         {
@@ -65,7 +66,8 @@ namespace Jube.Service.BackgroundJobPerformanceCounter
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<BackgroundJobPerformanceCounterService> CreateAsync(DbContext dbContext, string? userName,
+        internal static async Task<BackgroundJobPerformanceCounterService> CreateAsync(DbContext dbContext,
+            string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             ILog auditLog, CancellationToken token = default)
         {
@@ -88,7 +90,8 @@ namespace Jube.Service.BackgroundJobPerformanceCounter
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"BackgroundJobPerformanceCounter.Create: user '{userName}' resolves to no tenant; refusing.");
+                    log.Warn(
+                        $"BackgroundJobPerformanceCounter.Create: user '{userName}' resolves to no tenant; refusing.");
                 }
 
                 throw new NotAuthenticatedException(strings[BackgroundJobPerformanceCounterResources.NotAuthenticated]);
@@ -101,16 +104,17 @@ namespace Jube.Service.BackgroundJobPerformanceCounter
                 permissionValidation, log, auditLog, serviceChangeBus, strings);
         }
 
-        [Description("Lists per-minute background job performance rows -- one row per registered background job per node per minute, " +
-                     "written even when the job did nothing so a dead or stuck job is visible instead of absent -- most recent " +
-                     "first when no sort is given, capped at 'take' rows (max 100000, default 100000). Each row carries Alive " +
-                     "(1 while the loop or service is running, 0 once it has ended or faulted), Workers, Runs/Failures/Skipped/Items " +
-                     "and Total/MaximumMilliseconds for that minute, RunningMilliseconds (how long the cycle in flight had been " +
-                     "running at sample time, the stuck detector), ConsecutiveFailures, the last started/completed/failed times and " +
-                     "the LastError (a failure category and a log reference, never the exception text). Each of from/to defaults independently to the " +
-                     "last hour when omitted. Not scoped to any Model or tenant. Optionally restrict to a date range (by CreatedDate), " +
-                     "a case-insensitive search matching the job name or the instance. The response also carries the true Total row count " +
-                     "(ignoring 'take') and summary Statistics for this DTO's continuous measured columns over the full filtered set.")]
+        [Description(
+            "Lists per-minute background job performance rows -- one row per registered background job per node per minute, " +
+            "written even when the job did nothing so a dead or stuck job is visible instead of absent -- most recent " +
+            "first when no sort is given, capped at 'take' rows (max 100000, default 100000). Each row carries Alive " +
+            "(1 while the loop or service is running, 0 once it has ended or faulted), Workers, Runs/Failures/Skipped/Items " +
+            "and Total/MaximumMilliseconds for that minute, RunningMilliseconds (how long the cycle in flight had been " +
+            "running at sample time, the stuck detector), ConsecutiveFailures, the last started/completed/failed times and " +
+            "the LastError (a failure category and a log reference, never the exception text). Each of from/to defaults independently to the " +
+            "last hour when omitted. Not scoped to any Model or tenant. Optionally restrict to a date range (by CreatedDate), " +
+            "a case-insensitive search matching the job name or the instance. The response also carries the true Total row count " +
+            "(ignoring 'take') and summary Statistics for this DTO's continuous measured columns over the full filtered set.")]
         [ServiceOperation("BackgroundJobPerformanceCounterList", OperationKind.Read, Idempotent = true)]
         public async Task<PayloadResult<BackgroundJobPerformanceCounterDto>> ListAsync(
             [Description(
@@ -122,7 +126,8 @@ namespace Jube.Service.BackgroundJobPerformanceCounter
             [Description(
                 "Only include rows with CreatedDate on or before this UTC timestamp; defaults to the current time when omitted.")]
             DateTime? to = null,
-            [Description("Case-insensitive contains match against the job name or the hostname of the node that wrote the row; null or empty matches every row.")]
+            [Description(
+                "Case-insensitive contains match against the job name or the hostname of the node that wrote the row; null or empty matches every row.")]
             string? search = null,
             [Description(
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row. Omit for the normal most-recent-first behaviour.")]
@@ -130,11 +135,13 @@ namespace Jube.Service.BackgroundJobPerformanceCounter
             [Description(
                 "Column to sort by (e.g. 'createdDate', 'runs', 'job'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("BackgroundJobPerformanceCounter", "List", userName, tenantRegistryId, auditLog,
+            using var op = OperationScope.Start("BackgroundJobPerformanceCounter", "List", userName, tenantRegistryId,
+                auditLog,
                 log, serviceChangeBus);
 
             var clampedTake = Math.Clamp(take, 1, MaxListTake);
@@ -158,7 +165,13 @@ namespace Jube.Service.BackgroundJobPerformanceCounter
                 var rows = await repository.GetLastAsync(clampedTake, from, to, search,
                     clampedSamplePercentage, sortField, sortDirection, token).ConfigureAwait(false);
 
-                var dtos = rows.Select(r => new BackgroundJobPerformanceCounterDto(r.Id, r.CreatedDate.GetValueOrDefault(), r.Job, r.Instance, r.Alive.GetValueOrDefault(), r.Workers.GetValueOrDefault(), r.Runs.GetValueOrDefault(), r.Failures.GetValueOrDefault(), r.Skipped.GetValueOrDefault(), r.Items.GetValueOrDefault(), r.TotalMilliseconds.GetValueOrDefault(), r.MaximumMilliseconds.GetValueOrDefault(), r.RunningMilliseconds.GetValueOrDefault(), r.ConsecutiveFailures.GetValueOrDefault(), r.LastStartedDate, r.LastCompletedDate, r.LastFailedDate, r.LastError)).ToList();
+                var dtos = rows.Select(r => new BackgroundJobPerformanceCounterDto(r.Id,
+                    r.CreatedDate.GetValueOrDefault(), r.Job, r.Instance, r.Alive.GetValueOrDefault(),
+                    r.Workers.GetValueOrDefault(), r.Runs.GetValueOrDefault(), r.Failures.GetValueOrDefault(),
+                    r.Skipped.GetValueOrDefault(), r.Items.GetValueOrDefault(), r.TotalMilliseconds.GetValueOrDefault(),
+                    r.MaximumMilliseconds.GetValueOrDefault(), r.RunningMilliseconds.GetValueOrDefault(),
+                    r.ConsecutiveFailures.GetValueOrDefault(), r.LastStartedDate, r.LastCompletedDate, r.LastFailedDate,
+                    r.LastError)).ToList();
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);
@@ -212,7 +225,8 @@ namespace Jube.Service.BackgroundJobPerformanceCounter
                 log.Warn($"{op}: permission denied (landlord only) user={userName}");
             }
 
-            throw new ForbiddenException(strings[BackgroundJobPerformanceCounterResources.PermissionDenied], permissions);
+            throw new ForbiddenException(strings[BackgroundJobPerformanceCounterResources.PermissionDenied],
+                permissions);
         }
     }
 }

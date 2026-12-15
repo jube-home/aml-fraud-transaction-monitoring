@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using System.IO;
 using FluentAssertions;
@@ -60,7 +59,8 @@ namespace Jube.Test.DynamicEnvironment
         [Fact]
         public void ExplicitEmbeddingSettingsWinOverTheChatSettings()
         {
-            var engine = Resolve(With(("AskJoobyApiKey", "chat-key"), ("AskJoobyApiEndpoint", "https://chat.example/v1"),
+            var engine = Resolve(With(("AskJoobyApiKey", "chat-key"),
+                ("AskJoobyApiEndpoint", "https://chat.example/v1"),
                 ("AskJoobyEmbeddingApiKey", "embedding-key"),
                 ("AskJoobyEmbeddingApiEndpoint", "https://openrouter.ai/api/v1"),
                 ("AskJoobyEmbeddingModel", "baai/bge-m3")));

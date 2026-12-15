@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using MessagePack;
 
 namespace Jube.CaseRisk.Analytics.Models

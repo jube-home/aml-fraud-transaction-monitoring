@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
-import type { GridTone } from '../components/dataGridTypes'
+import {useApi} from '../api/useApi'
+import type {GridTone} from '../components/dataGridTypes'
 
 export const readSettingsPermission = 87
 export const writeSettingsPermission = 88
@@ -44,7 +44,7 @@ export const settingCategoryIds: Record<SettingCategory, number> = {
   StayingOnTrail: 10,
 }
 
-export const settingType = { int: 1, decimal: 2, bool: 3, string: 4 } as const
+export const settingType = {int: 1, decimal: 2, bool: 3, string: 4} as const
 
 export const settingActionKeys: Record<number, string> = {
   1: 'askJoobySettings.actions.Set',
@@ -109,17 +109,17 @@ export const askJoobySettingsApi = {
   set: (key: string, value: string, changeNote: string, expectedVersion: number) =>
     useApi<AskJoobySetting>(`${base}/${key}`, {
       method: 'PUT',
-      body: { value, changeNote, expectedVersion },
+      body: {value, changeNote, expectedVersion},
     }),
   reset: (key: string, changeNote: string, expectedVersion: number) =>
     useApi<AskJoobySetting>(`${base}/${key}/Reset`, {
       method: 'POST',
-      body: { changeNote, expectedVersion },
+      body: {changeNote, expectedVersion},
     }),
   revert: (key: string, version: number, changeNote: string, expectedVersion: number) =>
     useApi<AskJoobySetting>(`${base}/${key}/Revert`, {
       method: 'POST',
-      body: { version, changeNote, expectedVersion },
+      body: {version, changeNote, expectedVersion},
     }),
 }
 
@@ -162,12 +162,12 @@ export function encodeSettingAddress(address: AskJoobySettingAddress): string {
 export function decodeSettingAddress(text: string | undefined): AskJoobySettingAddress {
   const [kind, key] = (text ?? '').split(':')
 
-  if (kind !== 'setting' || !key) return { kind: 'list' }
+  if (kind !== 'setting' || !key) return {kind: 'list'}
 
   try {
-    return { kind: 'setting', key: decodeURIComponent(key) }
+    return {kind: 'setting', key: decodeURIComponent(key)}
   } catch {
-    return { kind: 'list' }
+    return {kind: 'list'}
   }
 }
 

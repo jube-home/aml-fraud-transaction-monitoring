@@ -62,14 +62,14 @@ export const sanctionDefaults = {
 } as const
 
 export const sanctionLimits = {
-  distance: { min: 0, max: 5, step: 1 },
-  maxDistanceRatio: { min: 0, max: 1, step: 0.1 },
-  maxCoverageRatio: { min: 0, max: 5, step: 1 },
-  minimumSimilarity: { min: 0, max: 1, step: 0.05 },
+  distance: {min: 0, max: 5, step: 1},
+  maxDistanceRatio: {min: 0, max: 1, step: 0.1},
+  maxCoverageRatio: {min: 0, max: 5, step: 1},
+  minimumSimilarity: {min: 0, max: 1, step: 0.05},
 } as const
 
 export const sanctionMatchAlgorithms = [
-  { id: 1, labelKey: 'sanction.matchAlgorithms.levenshtein' },
-  { id: 2, labelKey: 'sanction.matchAlgorithms.jaroWinkler' },
-  { id: 3, labelKey: 'sanction.matchAlgorithms.tokenSet' },
+  {id: 1, labelKey: 'sanction.matchAlgorithms.levenshtein'},
+  {id: 2, labelKey: 'sanction.matchAlgorithms.jaroWinkler'},
+  {id: 3, labelKey: 'sanction.matchAlgorithms.tokenSet'},
 ] as const

@@ -26,7 +26,8 @@ namespace Jube.Data.Repository
 {
     public class ProcessTaskCompletionRepository(DbContext dbContext, int tenantRegistryId)
     {
-        public Task<ProcessTaskCompletion> GetByEngineTaskIdAsync(string engineTaskId, CancellationToken token = default)
+        public Task<ProcessTaskCompletion> GetByEngineTaskIdAsync(string engineTaskId,
+            CancellationToken token = default)
         {
             return dbContext.ProcessTaskCompletion
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.EngineTaskId == engineTaskId && w.Deleted == 0)
@@ -101,8 +102,10 @@ namespace Jube.Data.Repository
         {
             return dbContext.ProcessTaskCompletion
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
-                            && w.ProcessInstanceId == processInstanceId && w.CompletedUser == completedUser
-                            && (w.TaskDefinitionKey == null || w.TaskDefinitionKey != taskDefinitionKey))
+                                                                   && w.ProcessInstanceId == processInstanceId &&
+                                                                   w.CompletedUser == completedUser
+                                                                   && (w.TaskDefinitionKey == null ||
+                                                                       w.TaskDefinitionKey != taskDefinitionKey))
                 .AnyAsync(token);
         }
     }

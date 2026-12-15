@@ -52,7 +52,8 @@ namespace Jube.Schema.Diagrams
                 .Concat(linked.SelectMany(l => l.ParentTable == table ? l.ParentColumns : []))
                 .ToHashSet(StringComparer.Ordinal);
 
-            var foreign = graph.Relationships.Where(r => r.ChildTable == table && r.Origin == RelationshipOrigin.Declared)
+            var foreign = graph.Relationships
+                .Where(r => r.ChildTable == table && r.Origin == RelationshipOrigin.Declared)
                 .SelectMany(r => r.ChildColumns).ToHashSet(StringComparer.Ordinal);
 
             var attributes = relation.Columns

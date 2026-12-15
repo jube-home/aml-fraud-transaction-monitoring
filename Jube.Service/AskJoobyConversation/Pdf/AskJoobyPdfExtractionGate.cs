@@ -45,11 +45,11 @@ namespace Jube.Service.AskJoobyConversation.Pdf
                 CancellationToken.None);
 
             _ = work.ContinueWith(finished =>
-                {
-                    _ = finished.Exception;
-                    slots.Release();
-                    cancellation.Dispose();
-                }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            {
+                _ = finished.Exception;
+                slots.Release();
+                cancellation.Dispose();
+            }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
 
             try
             {

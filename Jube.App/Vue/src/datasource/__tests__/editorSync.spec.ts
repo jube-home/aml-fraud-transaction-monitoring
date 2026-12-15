@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { EditorState } from '@codemirror/state'
-import { EditorView, keymap } from '@codemirror/view'
-import { afterEach, describe, expect, it } from 'vitest'
-import { readOnlyGate, replaceDocument } from '../editorSync'
+import {EditorState} from '@codemirror/state'
+import {EditorView, keymap} from '@codemirror/view'
+import {afterEach, describe, expect, it} from 'vitest'
+import {readOnlyGate, replaceDocument} from '../editorSync'
 
 let view: EditorView | undefined
 
@@ -25,7 +25,7 @@ afterEach(() => {
 
 function mount(doc: string, gate = readOnlyGate(false)) {
   view = new EditorView({
-    state: EditorState.create({ doc, extensions: [gate.extension] }),
+    state: EditorState.create({doc, extensions: [gate.extension]}),
     parent: document.body,
   })
 
@@ -44,7 +44,7 @@ describe('readOnlyGate', () => {
     const gate = readOnlyGate(false)
     const editor = mount('abcdef', gate)
 
-    editor.dispatch({ selection: { anchor: 1, head: 4 } })
+    editor.dispatch({selection: {anchor: 1, head: 4}})
     gate.set(editor, true)
 
     expect(editor.state.readOnly).toBe(true)
@@ -58,7 +58,7 @@ describe('readOnlyGate', () => {
   })
 
   it('holds the editing extensions only while the editor is editable', () => {
-    const bound = keymap.of([{ key: 'F9', run: () => true }])
+    const bound = keymap.of([{key: 'F9', run: () => true}])
     const gate = readOnlyGate(true, () => bound)
     const editor = mount('abc', gate)
     const bindings = () =>
@@ -92,7 +92,7 @@ describe('replaceDocument', () => {
   it('replaces the text and keeps the selection where it was, clamped to the new length', () => {
     const editor = mount('abcdef')
 
-    editor.dispatch({ selection: { anchor: 2, head: 5 } })
+    editor.dispatch({selection: {anchor: 2, head: 5}})
     replaceDocument(editor, 'abcdefgh')
 
     expect(editor.state.doc.toString()).toBe('abcdefgh')

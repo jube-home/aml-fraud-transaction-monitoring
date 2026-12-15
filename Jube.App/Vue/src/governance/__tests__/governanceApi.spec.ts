@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { maximumText, statementReady, statementChanged } from '../governanceApi'
+import {describe, expect, it} from 'vitest'
+import {maximumText, statementReady, statementChanged} from '../governanceApi'
 
 describe('governance statement', () => {
   it('needs an owner, a purpose, an oversight statement and a tier', () => {

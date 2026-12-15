@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { FlaskConical } from 'lucide-vue-next'
+import {onBeforeUnmount, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {FlaskConical} from 'lucide-vue-next'
 import PanelCard from '../../components/PanelCard.vue'
-import { createMarkers } from './tryItMarkers'
+import {createMarkers} from './tryItMarkers'
 import TryItBacktest from './TryItBacktest.vue'
 import TryItDryRun from './TryItDryRun.vue'
-import type { TryItTarget } from './tryItApi'
-import type { ModelerHandle } from './useBpmnModeler'
+import type {TryItTarget} from './tryItApi'
+import type {ModelerHandle} from './useBpmnModeler'
 
 const props = defineProps<{ handle: ModelerHandle; target: TryItTarget }>()
 const emit = defineEmits<{ close: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const mode = ref<'dry' | 'back'>('dry')
 const markers = createMarkers(props.handle)
@@ -53,7 +53,7 @@ onBeforeUnmount(() => markers.clear())
     data-testid="editor-try-it"
   >
     <template #icon>
-      <FlaskConical class="size-4" />
+      <FlaskConical class="size-4"/>
     </template>
     <template #actions>
       <div class="join" role="group" :aria-label="t('editor.tryIt.heading')">
@@ -89,7 +89,7 @@ onBeforeUnmount(() => markers.clear())
     </template>
     <p class="text-base-content/70 text-xs">{{ t('editor.tryIt.hint') }}</p>
 
-    <TryItDryRun v-if="mode === 'dry'" :handle="handle" :markers="markers" :target="target" />
-    <TryItBacktest v-else :handle="handle" :markers="markers" :target="target" />
+    <TryItDryRun v-if="mode === 'dry'" :handle="handle" :markers="markers" :target="target"/>
+    <TryItBacktest v-else :handle="handle" :markers="markers" :target="target"/>
   </PanelCard>
 </template>

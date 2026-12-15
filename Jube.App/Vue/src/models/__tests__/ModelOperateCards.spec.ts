@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
 import ModelOperateCards from '../ModelOperateCards.vue'
 
 let harness: Harness | undefined
@@ -44,12 +44,12 @@ const instance = (patch: object) => ({
 
 function server(integrity = report(0, 0), instances: object[] = []) {
   api = stubApi([
-    ['GET', /^\/api\/EntityAnalysisModelIntegrity\/41$/, () => ({ status: 200, body: integrity })],
-    ['GET', /^\/api\/AskJoobyAnalyticsInstance/, () => ({ status: 200, body: instances })],
+    ['GET', /^\/api\/EntityAnalysisModelIntegrity\/41$/, () => ({status: 200, body: integrity})],
+    ['GET', /^\/api\/AskJoobyAnalyticsInstance/, () => ({status: 200, body: instances})],
   ])
 }
 
-const base = { modelId: 41, canSample: true, canIntegrity: true, canAnalytics: true }
+const base = {modelId: 41, canSample: true, canIntegrity: true, canAnalytics: true}
 
 describe('ModelOperateCards', () => {
   it('offers sample and integrity for an ordinary model, and not analytics', async () => {
@@ -63,7 +63,7 @@ describe('ModelOperateCards', () => {
 
   it('offers only analytics for a pipeline model', async () => {
     server()
-    harness = await mountWith(ModelOperateCards, { ...base, pipeline: true })
+    harness = await mountWith(ModelOperateCards, {...base, pipeline: true})
 
     expect(harness.byTestId('hub-analytics')).not.toBeNull()
     expect(harness.byTestId('hub-sample')).toBeNull()
@@ -72,14 +72,14 @@ describe('ModelOperateCards', () => {
 
   it('draws analytics between the exhaustive and HTTP adaptations, where the engine runs it', async () => {
     server()
-    harness = await mountWith(ModelOperateCards, { ...base, pipeline: true })
+    harness = await mountWith(ModelOperateCards, {...base, pipeline: true})
 
     expect((harness.byTestId('hub-analytics') as HTMLElement).style.order).toBe('135')
   })
 
   it('leaves out each card the user may not use', async () => {
     server()
-    harness = await mountWith(ModelOperateCards, { ...base, canSample: false, canIntegrity: false })
+    harness = await mountWith(ModelOperateCards, {...base, canSample: false, canIntegrity: false})
 
     expect(harness.byTestId('hub-sample')).toBeNull()
     expect(harness.byTestId('hub-integrity')).toBeNull()
@@ -95,7 +95,7 @@ describe('ModelOperateCards', () => {
     expect(harness.byTestId('hub-approvals')).toBeNull()
 
     harness.unmount()
-    harness = await mountWith(ModelOperateCards, { ...base, canApprovals: true }, ['operate'])
+    harness = await mountWith(ModelOperateCards, {...base, canApprovals: true}, ['operate'])
 
     expect(harness.byTestId('hub-approvals')!.textContent).toContain('Approvals required')
 
@@ -106,7 +106,7 @@ describe('ModelOperateCards', () => {
 
   it('never offers approvals required on the pipeline cards', async () => {
     server()
-    harness = await mountWith(ModelOperateCards, { ...base, canApprovals: true, pipeline: true })
+    harness = await mountWith(ModelOperateCards, {...base, canApprovals: true, pipeline: true})
 
     expect(harness.byTestId('hub-approvals')).toBeNull()
   })
@@ -135,12 +135,12 @@ describe('ModelOperateCards', () => {
 
   it('counts the live analytics instances of this model and of no model, and says how many are active', async () => {
     server(report(0, 0), [
-      instance({ id: 1 }),
-      instance({ id: 2, entityAnalysisModelId: null, active: false }),
-      instance({ id: 3, entityAnalysisModelId: 99 }),
-      instance({ id: 4, deletedUser: 'ada' }),
+      instance({id: 1}),
+      instance({id: 2, entityAnalysisModelId: null, active: false}),
+      instance({id: 3, entityAnalysisModelId: 99}),
+      instance({id: 4, deletedUser: 'ada'}),
     ])
-    harness = await mountWith(ModelOperateCards, { ...base, pipeline: true }, ['operate'])
+    harness = await mountWith(ModelOperateCards, {...base, pipeline: true}, ['operate'])
     await harness.settle()
 
     expect(harness.byTestId('hub-total-analytics')!.textContent).toBe('2')
@@ -175,9 +175,9 @@ describe('ModelOperateCards', () => {
         [
           'GET',
           /^\/api\/EntityAnalysisModelIntegrity\/41$/,
-          () => ({ status: 200, body: report(0, 0) }),
+          () => ({status: 200, body: report(0, 0)}),
         ],
-        ['GET', /^\/api\/ArchiveKeyReindex\/ByModel\//, () => ({ status, body })],
+        ['GET', /^\/api\/ArchiveKeyReindex\/ByModel\//, () => ({status, body})],
       ])
     }
 
@@ -191,8 +191,8 @@ describe('ModelOperateCards', () => {
     })
 
     it('counts the fields and says how many have their history written, with an all-written pill', async () => {
-      serverWith(summary({ total: 5, indexed: 4, indexing: 0, failed: 0 }))
-      harness = await mountWith(ModelOperateCards, { ...base, modelGuid })
+      serverWith(summary({total: 5, indexed: 4, indexing: 0, failed: 0}))
+      harness = await mountWith(ModelOperateCards, {...base, modelGuid})
       await harness.settle()
 
       expect(api!.calls.map((call) => call.path)).toContain(
@@ -204,30 +204,30 @@ describe('ModelOperateCards', () => {
     })
 
     it('pills the fields in progress and then the failed ones, which win', async () => {
-      serverWith(summary({ indexed: 2, indexing: 3 }))
-      harness = await mountWith(ModelOperateCards, { ...base, modelGuid })
+      serverWith(summary({indexed: 2, indexing: 3}))
+      harness = await mountWith(ModelOperateCards, {...base, modelGuid})
       await harness.settle()
 
       expect(harness.byTestId('hub-pill-archive-keys')!.textContent).toBe('3 in progress')
       harness.unmount()
 
-      serverWith(summary({ indexed: 1, indexing: 3, failed: 1 }))
-      harness = await mountWith(ModelOperateCards, { ...base, modelGuid })
+      serverWith(summary({indexed: 1, indexing: 3, failed: 1}))
+      harness = await mountWith(ModelOperateCards, {...base, modelGuid})
       await harness.settle()
 
       expect(harness.byTestId('hub-pill-archive-keys')!.textContent).toBe('1 failed')
     })
 
     it('leaves the tile out when the model has no field that writes keys, or the request fails', async () => {
-      serverWith(summary({ total: 0, indexed: 0 }))
-      harness = await mountWith(ModelOperateCards, { ...base, modelGuid })
+      serverWith(summary({total: 0, indexed: 0}))
+      harness = await mountWith(ModelOperateCards, {...base, modelGuid})
       await harness.settle()
 
       expect(harness.byTestId('hub-archive-keys')).toBeNull()
       harness.unmount()
 
       serverWith({}, 403)
-      harness = await mountWith(ModelOperateCards, { ...base, modelGuid })
+      harness = await mountWith(ModelOperateCards, {...base, modelGuid})
       await harness.settle()
 
       expect(harness.byTestId('hub-archive-keys')).toBeNull()
@@ -235,7 +235,7 @@ describe('ModelOperateCards', () => {
 
     it('opens the Administration page for a landlord and is only a readout for anyone else', async () => {
       serverWith(summary({}))
-      harness = await mountWith(ModelOperateCards, { ...base, modelGuid, landlord: true }, [
+      harness = await mountWith(ModelOperateCards, {...base, modelGuid, landlord: true}, [
         'archiveKeys',
       ])
       await harness.settle()
@@ -246,7 +246,7 @@ describe('ModelOperateCards', () => {
       harness.unmount()
 
       serverWith(summary({}))
-      harness = await mountWith(ModelOperateCards, { ...base, modelGuid })
+      harness = await mountWith(ModelOperateCards, {...base, modelGuid})
       await harness.settle()
 
       expect(harness.byTestId('hub-archive-keys')).not.toBeNull()
@@ -255,7 +255,7 @@ describe('ModelOperateCards', () => {
 
     it('does not draw the tile on the pipeline side', async () => {
       serverWith(summary({}))
-      harness = await mountWith(ModelOperateCards, { ...base, modelGuid, pipeline: true })
+      harness = await mountWith(ModelOperateCards, {...base, modelGuid, pipeline: true})
       await harness.settle()
 
       expect(harness.byTestId('hub-archive-keys')).toBeNull()

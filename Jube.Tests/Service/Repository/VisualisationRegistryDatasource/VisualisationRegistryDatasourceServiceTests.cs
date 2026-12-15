@@ -443,7 +443,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         }
 
         [Fact]
-        public async Task GetByVisualisationRegistryIdShowsAViewerEveryActiveRowOfAVisualisationTheirRoleIsGrantedAsync()
+        public async Task
+            GetByVisualisationRegistryIdShowsAViewerEveryActiveRowOfAVisualisationTheirRoleIsGrantedAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -881,7 +882,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             nothing.DisplayKindId = 0;
             var refused = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(nothing));
             refused.Result.Errors.Should().Contain(e => e.ErrorCode == "DisplayRequired" &&
-                                                       e.PropertyName == "DisplayKindId");
+                                                        e.PropertyName == "DisplayKindId");
 
             var gridOnly = NewDto(registryId, UniqueName("ShowGrid"));
             gridOnly.IncludeGrid = true;

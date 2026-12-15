@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { StickyNote } from 'lucide-vue-next'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {StickyNote} from 'lucide-vue-next'
 import ApiAlert from '../../components/ApiAlert.vue'
 import CaseActionLauncher from './CaseActionLauncher.vue'
 import TallySection from '../../components/TallySection.vue'
 import CaseNoteItem from './CaseNoteItem.vue'
-import { narrativeChains, timelineNotes } from './noteGroups'
-import type { CaseNoteEntry } from './types'
+import {narrativeChains, timelineNotes} from './noteGroups'
+import type {CaseNoteEntry} from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -31,10 +31,10 @@ const props = withDefaults(
     closed?: boolean
     narrativeEnabled?: boolean
   }>(),
-  { caseId: undefined, closed: undefined, narrativeEnabled: undefined },
+  {caseId: undefined, closed: undefined, narrativeEnabled: undefined},
 )
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const chains = computed(() => narrativeChains(props.notes))
 
@@ -75,17 +75,17 @@ const timeline = computed(() => timelineNotes(props.notes))
       testid="case-notes"
     >
       <template #icon>
-        <StickyNote class="size-4" />
+        <StickyNote class="size-4"/>
       </template>
       <template #actions>
-        <CaseActionLauncher action="note" density="button" place="notes" />
+        <CaseActionLauncher action="note" density="button" place="notes"/>
       </template>
       <ul
         v-if="timeline.length > 0"
         key="list"
         class="list rounded-box border border-base-300 bg-base-100"
       >
-        <CaseNoteItem v-for="note in timeline" :key="note.id" :note="note" />
+        <CaseNoteItem v-for="note in timeline" :key="note.id" :note="note"/>
       </ul>
     </TallySection>
   </div>

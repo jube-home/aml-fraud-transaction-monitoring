@@ -20,14 +20,20 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The correlation between one pair of Exhaustive variables, which is what the multicollinearity stage uses to drop redundant inputs.")]
+    [TableComment(
+        "The correlation between one pair of Exhaustive variables, which is what the multicollinearity stage uses to drop redundant inputs.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstanceVariableMultiCollinearity")]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariableMultiCollinearity_Exhaustive", ["ExhaustiveSearchInstanceVariableId"], "ExhaustiveSearchInstanceVariable", ["Id"])]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariableMultiCollinearity_ImportId_I", ["ImportId"], "Import", ["Id"])]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariableMultiCollinearity_TestExhaus", ["TestExhaustiveSearchInstanceVariableId"], "ExhaustiveSearchInstanceVariable", ["Id"])]
-    [TableIndex("IX_ExhaustiveSearchInstanceVariableMultiCollinearity_Exhaustive", ["ExhaustiveSearchInstanceVariableId"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariableMultiCollinearity_Exhaustive",
+        ["ExhaustiveSearchInstanceVariableId"], "ExhaustiveSearchInstanceVariable", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariableMultiCollinearity_ImportId_I", ["ImportId"], "Import",
+        ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceVariableMultiCollinearity_TestExhaus",
+        ["TestExhaustiveSearchInstanceVariableId"], "ExhaustiveSearchInstanceVariable", ["Id"])]
+    [TableIndex("IX_ExhaustiveSearchInstanceVariableMultiCollinearity_Exhaustive",
+        ["ExhaustiveSearchInstanceVariableId"])]
     [TableIndex("IX_ExhaustiveSearchInstanceVariableMultiCollinearity_ImportId", ["ImportId"])]
-    [TableIndex("IX_ExhaustiveSearchInstanceVariableMultiCollinearity_T_741a1103", ["TestExhaustiveSearchInstanceVariableId"])]
+    [TableIndex("IX_ExhaustiveSearchInstanceVariableMultiCollinearity_T_741a1103",
+        ["TestExhaustiveSearchInstanceVariableId"])]
     public class ExhaustiveSearchInstanceVariableMultiCollinearity
     {
         [Column(Order = 1)]
@@ -72,7 +78,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(6)]
         public byte? Deleted { get; set; }
 

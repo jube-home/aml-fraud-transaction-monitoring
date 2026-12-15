@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: starts with the prefix. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: starts with the prefix. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchStartsWith([Description("The text the value must start with.")] string? prefix)
             {
                 return value.Start().MatchStartsWith(prefix);
             }
 
-            [Description("Begins a pipeline from the value. True when: starts with the prefix. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: starts with the prefix. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectStartsWith([Description("The text the value must start with.")] string? prefix)
             {
                 return value.Start().RejectStartsWith(prefix);
             }
 
-            [Description("Begins a pipeline from the value. True when: starts with the prefix. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: starts with the prefix. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakStartsWith([Description("The text the value must start with.")] string? prefix)
             {
                 return value.Start().BreakStartsWith(prefix);
             }
 
-            [Description("Begins a pipeline from the value. True when: starts with the prefix. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: starts with the prefix. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireStartsWith([Description("The text the value must start with.")] string? prefix)
             {
                 return value.Start().RequireStartsWith(prefix);
             }
 
-            [Description("Begins a pipeline from the value. True when: starts with the prefix. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: starts with the prefix. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureStartsWith([Description("The text the value must start with.")] string? prefix)
             {
                 return value.Start().EnsureStartsWith(prefix);

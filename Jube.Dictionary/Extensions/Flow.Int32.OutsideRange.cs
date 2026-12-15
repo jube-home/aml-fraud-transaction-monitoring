@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<int> flow)
         {
-            [Description("True when: below the minimum or above the maximum. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: below the minimum or above the maximum. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchOutsideRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
@@ -26,7 +27,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.Int32OutsideRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: below the minimum or above the maximum. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: below the minimum or above the maximum. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectOutsideRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
@@ -35,7 +37,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.Int32OutsideRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: below the minimum or above the maximum. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: below the minimum or above the maximum. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakOutsideRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
@@ -44,7 +47,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.Int32OutsideRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: below the minimum or above the maximum. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: below the minimum or above the maximum. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireOutsideRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
@@ -53,7 +57,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.Int32OutsideRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: below the minimum or above the maximum. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: below the minimum or above the maximum. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureOutsideRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
@@ -65,35 +70,40 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: below the minimum or above the maximum. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: below the minimum or above the maximum. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchOutsideRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().MatchOutsideRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: below the minimum or above the maximum. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: below the minimum or above the maximum. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectOutsideRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().RejectOutsideRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: below the minimum or above the maximum. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: below the minimum or above the maximum. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakOutsideRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().BreakOutsideRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: below the minimum or above the maximum. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: below the minimum or above the maximum. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireOutsideRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().RequireOutsideRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: below the minimum or above the maximum. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: below the minimum or above the maximum. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureOutsideRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {

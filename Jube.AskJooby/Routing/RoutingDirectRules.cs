@@ -20,16 +20,16 @@ namespace Jube.AskJooby.Routing
     {
         public static readonly IReadOnlyList<RoutingDirectRule> All =
         [
-            ..ProcessRoutingRules.All,
-            ..CaseRoutingRules.All,
-            ..CaseWorkflowRoutingRules.All,
-            ..GraphRoutingRules.All,
-            ..SanctionsRoutingRules.All,
-            ..AdministrationRoutingRules.All,
-            ..ModelRoutingRules.All,
-            ..VisualisationRoutingRules.All,
-            ..ObservabilityRoutingRules.All,
-            ..AssistantRoutingRules.All
+            .. ProcessRoutingRules.All,
+            .. CaseRoutingRules.All,
+            .. CaseWorkflowRoutingRules.All,
+            .. GraphRoutingRules.All,
+            .. SanctionsRoutingRules.All,
+            .. AdministrationRoutingRules.All,
+            .. ModelRoutingRules.All,
+            .. VisualisationRoutingRules.All,
+            .. ObservabilityRoutingRules.All,
+            .. AssistantRoutingRules.All
         ];
     }
 }

@@ -38,7 +38,7 @@ namespace Jube.Service.Repository.AskJoobySetting
             CancellationToken token = default)
         {
             return serviceChangeBus.PublishAsync(new ServiceChangeEvent(SettingChangeArea, tenantRegistryId,
-                ServiceChangeKind.Updated, null, null, actor, DateTimeOffset.UtcNow, Guid.NewGuid().ToString("N")),
+                    ServiceChangeKind.Updated, null, null, actor, DateTimeOffset.UtcNow, Guid.NewGuid().ToString("N")),
                 token);
         }
     }

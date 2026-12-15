@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(bool value)
         {
-            [Description("Begins a pipeline from the value. True when: the value is true. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is true. Decides matched if so; otherwise continues.")]
             public Flow<bool> MatchIsTrue()
             {
                 return value.Start().MatchIsTrue();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is true. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is true. Decides rejected if so; otherwise continues.")]
             public Flow<bool> RejectIsTrue()
             {
                 return value.Start().RejectIsTrue();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is true. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is true. Decides broken if so; otherwise continues.")]
             public Flow<bool> BreakIsTrue()
             {
                 return value.Start().BreakIsTrue();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is true. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is true. Continues if so; otherwise decides rejected.")]
             public Flow<bool> RequireIsTrue()
             {
                 return value.Start().RequireIsTrue();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is true. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is true. Continues if so; otherwise decides broken.")]
             public Flow<bool> EnsureIsTrue()
             {
                 return value.Start().EnsureIsTrue();

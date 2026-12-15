@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useConfirmStore } from '../../../stores/confirm'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {useConfirmStore} from '../../../stores/confirm'
 import {
   installDialogStubs,
   type Harness,
   type StubRoute,
   type stubApi,
 } from '../../checklist/__tests__/support'
-import { mountActions } from './caseActionsSupport'
+import {mountActions} from './caseActionsSupport'
 
-const keyed = { caseKey: 'AccountId', caseKeyValue: 'A-1' }
+const keyed = {caseKey: 'AccountId', caseKeyValue: 'A-1'}
 const guid = 'f0000000-0000-0000-0000-000000000001'
 const other = 'f0000000-0000-0000-0000-000000000002'
 const heldGuid = '33333333-3333-3333-3333-333333333333'
@@ -75,29 +75,29 @@ let refuse = false
 let closeRefusal = false
 
 function reply(body: unknown): { status: number; body?: unknown } {
-  return refuse ? { status: 400, body: { title: 'No' } } : { status: 200, body }
+  return refuse ? {status: 400, body: {title: 'No'}} : {status: 200, body}
 }
 
 const routes: StubRoute[] = [
-  ['GET', /^\/api\/CaseLink\/ByCaseId\/9041$/, () => ({ status: 200, body: links })],
+  ['GET', /^\/api\/CaseLink\/ByCaseId\/9041$/, () => ({status: 200, body: links})],
   ['POST', /^\/api\/CaseLink\/Link$/, () => reply(null)],
-  ['GET', /^\/api\/CaseReport\/ByCaseId\/9041$/, () => ({ status: 200, body: reports })],
+  ['GET', /^\/api\/CaseReport\/ByCaseId\/9041$/, () => ({status: 200, body: reports})],
   [
     'GET',
     /^\/api\/CaseReportProfile$/,
-    () => ({ status: 200, body: [{ name: 'STR', version: 1, description: null }] }),
+    () => ({status: 200, body: [{name: 'STR', version: 1, description: null}]}),
   ],
   ['POST', /^\/api\/CaseReport\/Save$/, () => reply(report())],
-  ['POST', /^\/api\/CaseReport\/Approve$/, () => reply(report({ stateId: 4 }))],
-  ['POST', /^\/api\/CaseReport\/Reject$/, () => reply(report({ stateId: 7 }))],
-  ['GET', /^\/api\/CaseHold\/ByCaseId\/9041$/, () => ({ status: 200, body: holds })],
+  ['POST', /^\/api\/CaseReport\/Approve$/, () => reply(report({stateId: 4}))],
+  ['POST', /^\/api\/CaseReport\/Reject$/, () => reply(report({stateId: 7}))],
+  ['GET', /^\/api\/CaseHold\/ByCaseId\/9041$/, () => ({status: 200, body: holds})],
   [
     'PUT',
     /^\/api\/Case$/,
     () =>
       closeRefusal
-        ? { status: 409, body: { message: 'The case cannot be closed yet.' } }
-        : { status: 200, body: {} },
+        ? {status: 409, body: {message: 'The case cannot be closed yet.'}}
+        : {status: 200, body: {}},
   ],
 ]
 
@@ -129,7 +129,7 @@ async function mount(
   const mounted = await mountActions(options.props ?? {}, {
     routes,
     permissions: options.permissions ?? [1, 18, 68, 75, 76],
-    detail: { ...keyed, ...options.detail },
+    detail: {...keyed, ...options.detail},
     url: options.url,
   })
 
@@ -153,7 +153,7 @@ async function type(testid: string, value: string): Promise<void> {
   const field = harness!.byTestId(testid) as HTMLInputElement | HTMLTextAreaElement
 
   field.value = value
-  field.dispatchEvent(new Event('input', { bubbles: true }))
+  field.dispatchEvent(new Event('input', {bubbles: true}))
   await harness!.settle()
 }
 
@@ -170,7 +170,7 @@ async function refetch(): Promise<void> {
 function escape(testid: string): void {
   harness!
     .byTestId(testid)!
-    .dispatchEvent(new Event('cancel', { bubbles: false, cancelable: true }))
+    .dispatchEvent(new Event('cancel', {bubbles: false, cancelable: true}))
 }
 
 function ask(): ReturnType<typeof vi.spyOn> {
@@ -204,7 +204,7 @@ describe('Close lightbox', () => {
 
     harness!.unmount()
     stub!.restore()
-    await mount({ url: '/?action=close' })
+    await mount({url: '/?action=close'})
 
     expect(isOpen('case-close-dialog')).toBe(true)
   })
@@ -216,7 +216,7 @@ describe('Close lightbox', () => {
     const select = harness!.byTestId('case-close-reason-select') as HTMLSelectElement
 
     select.value = '4'
-    select.dispatchEvent(new Event('change', { bubbles: true }))
+    select.dispatchEvent(new Event('change', {bubbles: true}))
     await type('case-close-note', '  Nothing found  ')
     await press('case-close-confirm')
 
@@ -241,7 +241,7 @@ describe('Close lightbox', () => {
     )
     await harness!.settle()
 
-    expect(posted('/api/Case')).toMatchObject({ closedStatusId: 3 })
+    expect(posted('/api/Case')).toMatchObject({closedStatusId: 3})
   })
 
   it('stays open with what was typed and the problem line when the server refuses', async () => {
@@ -296,7 +296,7 @@ describe('Close lightbox', () => {
   })
 
   it('does not open for a closed case', async () => {
-    await mount({ detail: { closedStatusId: 3 } })
+    await mount({detail: {closedStatusId: 3}})
 
     expect(harness!.byTestId('case-close')).toBeNull()
     expect(isOpen('case-close-dialog')).toBe(false)
@@ -328,7 +328,7 @@ describe('Linked cases lightbox', () => {
 
     harness!.unmount()
     stub!.restore()
-    await mount({ url: '/?action=links' })
+    await mount({url: '/?action=links'})
 
     expect(isOpen('case-links-dialog')).toBe(true)
   })
@@ -393,26 +393,26 @@ describe('Linked cases lightbox', () => {
 
 describe('Regulatory reports lightbox', () => {
   it('is hidden without a report permission and shown with one', async () => {
-    await mount({ permissions: [1] })
+    await mount({permissions: [1]})
 
     expect(tile('reports')).toBeNull()
 
     harness!.unmount()
     stub!.restore()
-    await mount({ permissions: [1, 77] })
+    await mount({permissions: [1, 77]})
 
     expect(tile('reports')).not.toBeNull()
   })
 
   it('states the reports and those awaiting approval on the tile', async () => {
-    reports = [report({ stateId: 3 }), report({ guid: other, stateId: 1 })]
+    reports = [report({stateId: 3}), report({guid: other, stateId: 1})]
     await mount()
 
     expect(tile('reports')!.textContent).toContain('1 awaiting approval')
   })
 
   it('opens from the tile and from a deep link, the referenced report first', async () => {
-    reports = [report({ guid: other, reportCode: 'STR-2' }), report()]
+    reports = [report({guid: other, reportCode: 'STR-2'}), report()]
     await mount()
     tile('reports')!.click()
     await harness!.settle()
@@ -421,7 +421,7 @@ describe('Regulatory reports lightbox', () => {
 
     harness!.unmount()
     stub!.restore()
-    await mount({ url: `/?action=reports&ref=${guid}` })
+    await mount({url: `/?action=reports&ref=${guid}`})
 
     expect(isOpen('case-reports-dialog')).toBe(true)
 
@@ -434,7 +434,7 @@ describe('Regulatory reports lightbox', () => {
 
   it('does not open for a reference that does not exist', async () => {
     reports = [report()]
-    await mount({ url: `/?action=reports&ref=${other}` })
+    await mount({url: `/?action=reports&ref=${other}`})
 
     expect(isOpen('case-reports-dialog')).toBe(false)
   })
@@ -447,7 +447,7 @@ describe('Regulatory reports lightbox', () => {
     await type(`case-report-fields-${guid}`, '{"a":2}')
     await press(`case-report-save-${guid}`)
 
-    expect(posted('/api/CaseReport/Save')).toEqual({ guid, fieldsJson: '{"a":2}' })
+    expect(posted('/api/CaseReport/Save')).toEqual({guid, fieldsJson: '{"a":2}'})
     expect(isOpen('case-reports-dialog')).toBe(true)
   })
 
@@ -460,7 +460,7 @@ describe('Regulatory reports lightbox', () => {
     const asked = ask()
 
     await type(`case-report-fields-${guid}`, '{"a":3}')
-    reports = [report({ fieldsJson: '{"a":9}' })]
+    reports = [report({fieldsJson: '{"a":9}'})]
     await refetch()
 
     expect((harness!.byTestId(`case-report-fields-${guid}`) as HTMLTextAreaElement).value).toBe(
@@ -491,27 +491,27 @@ describe('Regulatory reports lightbox', () => {
   })
 
   it('draws the shared Decision card for an approver and approves with the note', async () => {
-    reports = [report({ stateId: 3 })]
+    reports = [report({stateId: 3})]
     await mount()
     tile('reports')!.click()
     await harness!.settle()
     await type(`case-report-note-${guid}`, 'Looks right')
     await press(`case-report-approve-${guid}`)
 
-    expect(posted('/api/CaseReport/Approve')).toEqual({ guid, note: 'Looks right' })
+    expect(posted('/api/CaseReport/Approve')).toEqual({guid, note: 'Looks right'})
     expect(isOpen('case-reports-dialog')).toBe(true)
   })
 
   it('closes after a decision when opened on one report by a deep link', async () => {
-    reports = [report({ stateId: 3 })]
-    await mount({ url: `/?action=reports&ref=${guid}` })
+    reports = [report({stateId: 3})]
+    await mount({url: `/?action=reports&ref=${guid}`})
     await press(`case-report-approve-${guid}`)
 
     expect(isOpen('case-reports-dialog')).toBe(false)
   })
 
   it('refuses to reject without a note on the problem line and sends nothing', async () => {
-    reports = [report({ stateId: 3 })]
+    reports = [report({stateId: 3})]
     await mount()
     tile('reports')!.click()
     await harness!.settle()
@@ -523,12 +523,12 @@ describe('Regulatory reports lightbox', () => {
     await type(`case-report-note-${guid}`, 'Wrong profile')
     await press(`case-report-reject-${guid}`)
 
-    expect(posted('/api/CaseReport/Reject')).toEqual({ guid, note: 'Wrong profile' })
+    expect(posted('/api/CaseReport/Reject')).toEqual({guid, note: 'Wrong profile'})
   })
 
   it('draws no Decision card without the approval permission and no editor without 75', async () => {
-    reports = [report({ stateId: 3 }), report({ guid: other, stateId: 1 })]
-    await mount({ permissions: [1, 77] })
+    reports = [report({stateId: 3}), report({guid: other, stateId: 1})]
+    await mount({permissions: [1, 77]})
     tile('reports')!.click()
     await harness!.settle()
 
@@ -542,7 +542,7 @@ describe('Held payment lightbox', () => {
   it('opens from the tile and from the launcher beside the payment with the same lightbox', async () => {
     holds = [held(otherHeld), held(heldGuid)]
     await mount({
-      props: { launcher: 'hold', launcherArgs: { guid: heldGuid }, density: 'button' },
+      props: {launcher: 'hold', launcherArgs: {guid: heldGuid}, density: 'button'},
     })
 
     const launcher = harness!.byTestId('case-launch-hold-test') as HTMLButtonElement
@@ -570,7 +570,7 @@ describe('Held payment lightbox', () => {
 
   it('opens from a deep link on that payment and ignores a payment that is not there', async () => {
     holds = [held(otherHeld), held(heldGuid)]
-    await mount({ url: `/?action=hold&ref=${heldGuid}` })
+    await mount({url: `/?action=hold&ref=${heldGuid}`})
 
     expect(isOpen('case-hold-dialog')).toBe(true)
 
@@ -582,7 +582,7 @@ describe('Held payment lightbox', () => {
 
     harness!.unmount()
     stub!.restore()
-    await mount({ url: '/?action=hold&ref=99999999-9999-9999-9999-999999999999' })
+    await mount({url: '/?action=hold&ref=99999999-9999-9999-9999-999999999999'})
 
     expect(isOpen('case-hold-dialog')).toBe(false)
   })

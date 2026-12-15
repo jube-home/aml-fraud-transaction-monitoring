@@ -17,115 +17,165 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the weighted average of the value and another value is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the weighted average of the value and another value is between the bounds, both included. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchWeightedMeanWithInRange([Description("The weight of the value.")] double weight,
                 [Description("The other number.")] double other,
-                [Description("The weight of the other value.")] double otherWeight,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The weight of the other value.")]
+                double otherWeight,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleWeightedMeanWithInRange(flow.Value, weight, other, otherWeight, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleWeightedMeanWithInRange(flow.Value, weight, other, otherWeight, lowerBound,
+                            upperBound));
             }
 
-            [Description("True when: the weighted average of the value and another value is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the weighted average of the value and another value is between the bounds, both included. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectWeightedMeanWithInRange([Description("The weight of the value.")] double weight,
                 [Description("The other number.")] double other,
-                [Description("The weight of the other value.")] double otherWeight,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The weight of the other value.")]
+                double otherWeight,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleWeightedMeanWithInRange(flow.Value, weight, other, otherWeight, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleWeightedMeanWithInRange(flow.Value, weight, other, otherWeight, lowerBound,
+                            upperBound));
             }
 
-            [Description("True when: the weighted average of the value and another value is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the weighted average of the value and another value is between the bounds, both included. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakWeightedMeanWithInRange([Description("The weight of the value.")] double weight,
                 [Description("The other number.")] double other,
-                [Description("The weight of the other value.")] double otherWeight,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The weight of the other value.")]
+                double otherWeight,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleWeightedMeanWithInRange(flow.Value, weight, other, otherWeight, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleWeightedMeanWithInRange(flow.Value, weight, other, otherWeight, lowerBound,
+                            upperBound));
             }
 
-            [Description("True when: the weighted average of the value and another value is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the weighted average of the value and another value is between the bounds, both included. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireWeightedMeanWithInRange([Description("The weight of the value.")] double weight,
                 [Description("The other number.")] double other,
-                [Description("The weight of the other value.")] double otherWeight,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The weight of the other value.")]
+                double otherWeight,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleWeightedMeanWithInRange(flow.Value, weight, other, otherWeight, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleWeightedMeanWithInRange(flow.Value, weight, other, otherWeight, lowerBound,
+                            upperBound));
             }
 
-            [Description("True when: the weighted average of the value and another value is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the weighted average of the value and another value is between the bounds, both included. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureWeightedMeanWithInRange([Description("The weight of the value.")] double weight,
                 [Description("The other number.")] double other,
-                [Description("The weight of the other value.")] double otherWeight,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The weight of the other value.")]
+                double otherWeight,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleWeightedMeanWithInRange(flow.Value, weight, other, otherWeight, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleWeightedMeanWithInRange(flow.Value, weight, other, otherWeight, lowerBound,
+                            upperBound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the weighted average of the value and another value is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the weighted average of the value and another value is between the bounds, both included. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchWeightedMeanWithInRange([Description("The weight of the value.")] double weight,
                 [Description("The other number.")] double other,
-                [Description("The weight of the other value.")] double otherWeight,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The weight of the other value.")]
+                double otherWeight,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().MatchWeightedMeanWithInRange(weight, other, otherWeight, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the weighted average of the value and another value is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the weighted average of the value and another value is between the bounds, both included. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectWeightedMeanWithInRange([Description("The weight of the value.")] double weight,
                 [Description("The other number.")] double other,
-                [Description("The weight of the other value.")] double otherWeight,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The weight of the other value.")]
+                double otherWeight,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RejectWeightedMeanWithInRange(weight, other, otherWeight, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the weighted average of the value and another value is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the weighted average of the value and another value is between the bounds, both included. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakWeightedMeanWithInRange([Description("The weight of the value.")] double weight,
                 [Description("The other number.")] double other,
-                [Description("The weight of the other value.")] double otherWeight,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The weight of the other value.")]
+                double otherWeight,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().BreakWeightedMeanWithInRange(weight, other, otherWeight, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the weighted average of the value and another value is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the weighted average of the value and another value is between the bounds, both included. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireWeightedMeanWithInRange([Description("The weight of the value.")] double weight,
                 [Description("The other number.")] double other,
-                [Description("The weight of the other value.")] double otherWeight,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The weight of the other value.")]
+                double otherWeight,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RequireWeightedMeanWithInRange(weight, other, otherWeight, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the weighted average of the value and another value is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the weighted average of the value and another value is between the bounds, both included. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureWeightedMeanWithInRange([Description("The weight of the value.")] double weight,
                 [Description("The other number.")] double other,
-                [Description("The weight of the other value.")] double otherWeight,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The weight of the other value.")]
+                double otherWeight,
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().EnsureWeightedMeanWithInRange(weight, other, otherWeight, lowerBound, upperBound);
             }

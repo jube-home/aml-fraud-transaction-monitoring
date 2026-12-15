@@ -111,19 +111,19 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
   </data>
-  <data name="NotificationTypeIdInvalid" xml:space="preserve">
+    <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>اطلاع کا ذریعہ ای میل یا SMS ہونا چاہیے۔</value>
   </data>
-  <data name="NotificationDestinationInvalid" xml:space="preserve">
+    <data name="NotificationDestinationInvalid" xml:space="preserve">
     <value>ای میل پتے یا ایک ٹیلی فون نمبر دیں، یا [@Payload.Email@] جیسا مکمل پے لوڈ ٹوکن دیں۔</value>
   </data>
-  <data name="NotificationBodyRequired" xml:space="preserve">
+    <data name="NotificationBodyRequired" xml:space="preserve">
     <value>اجرا کا پیغام، انکار کا پیغام یا دونوں دیں۔</value>
   </data>
-  <data name="NotificationBodyTooLong" xml:space="preserve">
+    <data name="NotificationBodyTooLong" xml:space="preserve">
     <value>پیغام کا متن 8000 حروف یا کم ہونا چاہیے۔</value>
   </data>
-  <data name="NotificationSubjectTooLong" xml:space="preserve">
+    <data name="NotificationSubjectTooLong" xml:space="preserve">
     <value>موضوع 256 حروف یا کم ہونا چاہیے۔</value>
   </data>
 </root>

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
+import {describe, expect, it} from 'vitest'
 import {
   auditOrder,
   awaitingAudit,
@@ -107,21 +107,21 @@ describe('agent replay', () => {
 
   it('shows the figures of a recommendation as a count for too few and as rates otherwise', () => {
     expect(
-      recommendationFigures({ recommendationId: 1, cases: 12, value: 12, threshold: 30 }),
+      recommendationFigures({recommendationId: 1, cases: 12, value: 12, threshold: 30}),
     ).toEqual({
       cases: 12,
       value: '12',
       threshold: '30',
     })
     expect(
-      recommendationFigures({ recommendationId: 3, cases: 2, value: 0.05, threshold: 0 }),
+      recommendationFigures({recommendationId: 3, cases: 2, value: 0.05, threshold: 0}),
     ).toEqual({
       cases: 2,
       value: '5.0%',
       threshold: '0.0%',
     })
     expect(
-      recommendationFigures({ recommendationId: 8, cases: 4, value: null, threshold: null }),
+      recommendationFigures({recommendationId: 8, cases: 4, value: null, threshold: null}),
     ).toEqual({
       cases: 4,
       value: '–',
@@ -168,31 +168,31 @@ describe('agent replay', () => {
 
   it('round trips every address of the story', () => {
     const addresses: ReplayAddress[] = [
-      { kind: 'list' },
-      { kind: 'start' },
-      { kind: 'replay', guid: first },
-      { kind: 'result', guid: first, id: 42 },
-      { kind: 'compare', first, second },
+      {kind: 'list'},
+      {kind: 'start'},
+      {kind: 'replay', guid: first},
+      {kind: 'result', guid: first, id: 42},
+      {kind: 'compare', first, second},
     ]
 
     for (const address of addresses) {
       expect(decodeReplayAddress(encodeReplayAddress(address))).toEqual(address)
     }
 
-    expect(encodeReplayAddress({ kind: 'list' })).toBe('')
+    expect(encodeReplayAddress({kind: 'list'})).toBe('')
   })
 
   it('falls back to the nearest valid address for text that is not one', () => {
-    expect(decodeReplayAddress(undefined)).toEqual({ kind: 'list' })
-    expect(decodeReplayAddress('replay:not-a-guid')).toEqual({ kind: 'list' })
-    expect(decodeReplayAddress(`replay:${first}/result:0`)).toEqual({ kind: 'replay', guid: first })
+    expect(decodeReplayAddress(undefined)).toEqual({kind: 'list'})
+    expect(decodeReplayAddress('replay:not-a-guid')).toEqual({kind: 'list'})
+    expect(decodeReplayAddress(`replay:${first}/result:0`)).toEqual({kind: 'replay', guid: first})
     expect(decodeReplayAddress(`replay:${first}/result:1e3`)).toEqual({
       kind: 'replay',
       guid: first,
     })
-    expect(decodeReplayAddress(`replay:${first}/other:1`)).toEqual({ kind: 'replay', guid: first })
-    expect(decodeReplayAddress(`compare:${first}+${first}`)).toEqual({ kind: 'list' })
-    expect(decodeReplayAddress(`compare:${first}`)).toEqual({ kind: 'list' })
-    expect(decodeReplayAddress('<script>')).toEqual({ kind: 'list' })
+    expect(decodeReplayAddress(`replay:${first}/other:1`)).toEqual({kind: 'replay', guid: first})
+    expect(decodeReplayAddress(`compare:${first}+${first}`)).toEqual({kind: 'list'})
+    expect(decodeReplayAddress(`compare:${first}`)).toEqual({kind: 'list'})
+    expect(decodeReplayAddress('<script>')).toEqual({kind: 'list'})
   })
 })

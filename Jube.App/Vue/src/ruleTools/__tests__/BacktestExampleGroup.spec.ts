@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import type { RecordedGrid } from '../../test-support/recordingGrid'
-import type { BacktestRequest, BacktestSample } from '../types'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import type {RecordedGrid} from '../../test-support/recordingGrid'
+import type {BacktestRequest, BacktestSample} from '../types'
 import BacktestExampleGroup from '../BacktestExampleGroup.vue'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
@@ -23,12 +23,12 @@ vi.mock('../../components/DataGrid.vue', async () => ({
 }))
 
 vi.mock('../BacktestExplain.vue', async () => {
-  const { defineComponent, h } = await import('vue')
+  const {defineComponent, h} = await import('vue')
 
   return {
     default: defineComponent({
       props: ['request', 'guid'],
-      setup: (props) => () => h('div', { 'data-testid': `explain-${props.guid}` }),
+      setup: (props) => () => h('div', {'data-testid': `explain-${props.guid}`}),
     }),
   }
 })
@@ -41,7 +41,7 @@ afterEach(() => {
   grids.length = 0
 })
 
-const request = { entityAnalysisModelId: 41, ruleType: 'Activation', ruleId: 5 } as BacktestRequest
+const request = {entityAnalysisModelId: 41, ruleType: 'Activation', ruleId: 5} as BacktestRequest
 
 const sample = (guid: string, patch: Partial<BacktestSample> = {}): BacktestSample => ({
   entityAnalysisModelInstanceEntryGuid: guid,
@@ -83,7 +83,7 @@ describe('BacktestExampleGroup', () => {
   })
 
   it('says yes or no for fired and positive and blanks a missing reference date', async () => {
-    harness = await mountWith(BacktestExampleGroup, { title: 'Errors', samples: [], request })
+    harness = await mountWith(BacktestExampleGroup, {title: 'Errors', samples: [], request})
 
     const column = (field: string) =>
       grids[0]!.columns.find((candidate) => candidate.field === field)!

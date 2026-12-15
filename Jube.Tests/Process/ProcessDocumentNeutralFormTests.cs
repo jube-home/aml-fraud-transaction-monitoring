@@ -246,7 +246,9 @@ namespace Jube.Test.Process
                     Encoding.UTF8.GetBytes(definition.Xml)));
 
                 result.IsAccepted.Should().BeTrue(definition.Key + ": "
-                    + string.Join("; ", result.Findings.Where(f => !f.IsWarning).Select(f => f.Message)));
+                                                                 + string.Join("; ",
+                                                                     result.Findings.Where(f => !f.IsWarning)
+                                                                         .Select(f => f.Message)));
             }
         }
     }

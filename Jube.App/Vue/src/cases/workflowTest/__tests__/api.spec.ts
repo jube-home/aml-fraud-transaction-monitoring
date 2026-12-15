@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { stubApi } from '../../checklist/__tests__/support'
-import { valuesOf, workflowTestApi } from '../api'
+import {afterEach, describe, expect, it} from 'vitest'
+import {stubApi} from '../../checklist/__tests__/support'
+import {valuesOf, workflowTestApi} from '../api'
 
 let stub: ReturnType<typeof stubApi> | undefined
 
@@ -25,11 +25,11 @@ describe('workflowTestApi', () => {
       [
         'POST',
         /\/api\/CaseWorkflowFormValidator\/Test$/,
-        () => ({ status: 200, body: { passed: true, code: null, message: null, milliseconds: 1 } }),
+        () => ({status: 200, body: {passed: true, code: null, message: null, milliseconds: 1}}),
       ],
     ])
 
-    const result = await workflowTestApi.validator(12, 'AccountId', 'A1', { last: 'x' })
+    const result = await workflowTestApi.validator(12, 'AccountId', 'A1', {last: 'x'})
 
     expect(result.passed).toBe(true)
     expect(stub.calls).toHaveLength(1)
@@ -37,7 +37,7 @@ describe('workflowTestApi', () => {
       id: 12,
       caseKey: 'AccountId',
       caseKeyValue: 'A1',
-      values: { last: 'x' },
+      values: {last: 'x'},
     })
   })
 
@@ -48,7 +48,7 @@ describe('workflowTestApi', () => {
         /\/api\/CaseWorkflowChecklistItem\/Test$/,
         () => ({
           status: 200,
-          body: { passed: false, code: 'sql', message: 'No.', milliseconds: 4 },
+          body: {passed: false, code: 'sql', message: 'No.', milliseconds: 4},
         }),
       ],
     ])
@@ -69,19 +69,19 @@ describe('valuesOf', () => {
   it('keeps the rows that carry a name, trimmed, and drops blank names', () => {
     expect(
       valuesOf([
-        { name: ' last ', value: 'a' },
-        { name: '', value: 'b' },
-        { name: ' ', value: 'c' },
+        {name: ' last ', value: 'a'},
+        {name: '', value: 'b'},
+        {name: ' ', value: 'c'},
       ]),
-    ).toEqual({ last: 'a' })
+    ).toEqual({last: 'a'})
   })
 
   it('lets a later row replace an earlier one of the same name', () => {
     expect(
       valuesOf([
-        { name: 'x', value: '1' },
-        { name: 'x', value: '2' },
+        {name: 'x', value: '1'},
+        {name: 'x', value: '2'},
       ]),
-    ).toEqual({ x: '2' })
+    ).toEqual({x: '2'})
   })
 })

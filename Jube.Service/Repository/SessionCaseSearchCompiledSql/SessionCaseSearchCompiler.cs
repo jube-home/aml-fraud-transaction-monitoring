@@ -176,7 +176,8 @@ namespace Jube.Service.Repository.SessionCaseSearchCompiledSql
                                                             findings[0].English);
                     }
 
-                    using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log, consumer: "SessionCaseSearch");
+                    using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log,
+                        consumer: "SessionCaseSearch");
 
                     await postgres.IntrospectAsync(model.SelectSqlSearch + " " + model.WhereSql + " " + model.OrderSql,
                         filterRule.Tokens, token).ConfigureAwait(false);

@@ -74,8 +74,10 @@ namespace Jube.Test.Schema.DoBlocks
         [Fact]
         public void TheTildeOperatorMatchesAnywhereInTheText()
         {
-            PostgresRegex.IsMatch("xxAdvancedAnalyticsInstancexx", "AdvancedAnalytics(Instance|TrainedModel)").Should().BeTrue();
-            PostgresRegex.IsMatch("AdvancedAnalyticsOther", "AdvancedAnalytics(Instance|TrainedModel)").Should().BeFalse();
+            PostgresRegex.IsMatch("xxAdvancedAnalyticsInstancexx", "AdvancedAnalytics(Instance|TrainedModel)").Should()
+                .BeTrue();
+            PostgresRegex.IsMatch("AdvancedAnalyticsOther", "AdvancedAnalytics(Instance|TrainedModel)").Should()
+                .BeFalse();
         }
 
         [Theory]

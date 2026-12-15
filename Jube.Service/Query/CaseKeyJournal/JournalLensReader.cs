@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Data.Query.DynamicResultsSchema;
 using Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery;
 using Jube.Service.Query.CaseKeyJournal.Models;
@@ -238,7 +237,11 @@ namespace Jube.Service.Query.CaseKeyJournal
                     yield return ($"{path}.count", new JValue(array.Count));
 
                     break;
-                case JValue { Type: JTokenType.Integer or JTokenType.Float or JTokenType.Boolean or JTokenType.String or JTokenType.Date } value:
+                case JValue
+                {
+                    Type: JTokenType.Integer or JTokenType.Float or JTokenType.Boolean or JTokenType.String
+                    or JTokenType.Date
+                } value:
                     yield return (path, value);
 
                     break;
@@ -285,7 +288,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             return value is null ? "string" : DynamicResultsSchema.ClrTypeToSchemaType(value);
         }
 
-        private static void ReadPayload(JObject json, IReadOnlyList<GetCaseWorkflowXPathByCaseWorkflowIdQueryDto> xPaths,
+        private static void ReadPayload(JObject json,
+            IReadOnlyList<GetCaseWorkflowXPathByCaseWorkflowIdQueryDto> xPaths,
             Dictionary<string, object?> row, JournalColumnSet columns)
         {
             foreach (var xPath in xPaths)

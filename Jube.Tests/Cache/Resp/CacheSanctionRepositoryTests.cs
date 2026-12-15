@@ -32,7 +32,8 @@ namespace Jube.Test.Cache.Resp
             var modelGuid = Guid.NewGuid();
 
             await repository.InsertAsync(1, modelGuid, "v", "Robert Mugabe", 2, 0.87);
-            var result = await repository.GetByMultiPartStringDistanceThresholdAsync(1, modelGuid, "v", "Robert Mugabe", 2);
+            var result =
+                await repository.GetByMultiPartStringDistanceThresholdAsync(1, modelGuid, "v", "Robert Mugabe", 2);
 
             result.Should().NotBeNull();
             result!.Value.Should().Be(0.87);
@@ -88,8 +89,10 @@ namespace Jube.Test.Cache.Resp
             await repository.InsertAsync(1, modelGuid, "v", "Jane Doe", 1, 0.1);
             await repository.InsertAsync(1, modelGuid, "v", "Jane Doe", 2, 0.2);
 
-            var distanceOne = await repository.GetByMultiPartStringDistanceThresholdAsync(1, modelGuid, "v", "Jane Doe", 1);
-            var distanceTwo = await repository.GetByMultiPartStringDistanceThresholdAsync(1, modelGuid, "v", "Jane Doe", 2);
+            var distanceOne =
+                await repository.GetByMultiPartStringDistanceThresholdAsync(1, modelGuid, "v", "Jane Doe", 1);
+            var distanceTwo =
+                await repository.GetByMultiPartStringDistanceThresholdAsync(1, modelGuid, "v", "Jane Doe", 2);
 
             distanceOne!.Value.Should().Be(0.1);
             distanceTwo!.Value.Should().Be(0.2);
@@ -122,7 +125,8 @@ namespace Jube.Test.Cache.Resp
             var modelGuid = Guid.NewGuid();
 
             await repository.InsertAsync(1, modelGuid, "v", "Jane Doe", 1, 0.5, "[{\"Id\":1}]");
-            var withDetail = await repository.GetByMultiPartStringDistanceThresholdAsync(1, modelGuid, "v", "Jane Doe", 1);
+            var withDetail =
+                await repository.GetByMultiPartStringDistanceThresholdAsync(1, modelGuid, "v", "Jane Doe", 1);
 
             await repository.InsertAsync(1, modelGuid, "v", "John Doe", 1, 0.5);
             var without = await repository.GetByMultiPartStringDistanceThresholdAsync(1, modelGuid, "v", "John Doe", 1);

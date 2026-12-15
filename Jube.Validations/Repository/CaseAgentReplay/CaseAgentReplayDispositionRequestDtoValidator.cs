@@ -19,7 +19,8 @@ using Microsoft.Extensions.Localization;
 
 namespace Jube.Validations.Repository.CaseAgentReplay
 {
-    public sealed class CaseAgentReplayDispositionRequestDtoValidator : AbstractValidator<CaseAgentReplayDispositionRequestDto>
+    public sealed class
+        CaseAgentReplayDispositionRequestDtoValidator : AbstractValidator<CaseAgentReplayDispositionRequestDto>
     {
         public CaseAgentReplayDispositionRequestDtoValidator(IStringLocalizer localiser)
         {

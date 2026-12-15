@@ -89,21 +89,21 @@ namespace Jube.App.Code.AskJooby
             var openCorporatesMaxResults = settings.Int32("AskJoobyOpenCorporatesMaxResults");
 
             return await AskJoobyConversationService.CreateAsync(dbContext, userName, log, stringLocalizerFactory,
-                serviceChangeBus, chatClient, embeddingGenerator, enableValidation,
-                maxToolResultCharacters, maxSearchesPerTurn,
-                enableSuggestions,
-                validationChatClient, embedAllMessages, ragTopK, ragMinScore, validationRagMinScore,
-                temperature, validationTemperature, maxFanOut, connectionString,
-                serviceToolsReadOnly, dynamicEnvironment, maxConcurrentToolCalls,
-                enableReranking ? serviceProvider.GetService<IRagReranker>() : null,
-                memoryDecayHalfLifeDays, serviceProvider.GetService<IAgentGuidanceExchange>(),
-                serviceProvider.GetService<IAskJoobyTurnTracker>(),
-                serviceProvider.GetService<IAgentRoutingLedger>(),
-                serviceProvider.GetService<IWebSearchClient>(), webSearchMaxResults, webSearchDepth,
-                webSearchAnswerMode, webSearchRawContentMode,
-                serviceProvider.GetService<IOpenCorporatesClient>(), openCorporatesMaxResults,
-                serviceProvider.GetService<Jube.Svirfd.Interfaces.ISvirfdLookup>(), settings,
-                serviceProvider.GetService<Jube.AskJooby.Control.Interfaces.ILiveTurnRegistry>(), token)
+                    serviceChangeBus, chatClient, embeddingGenerator, enableValidation,
+                    maxToolResultCharacters, maxSearchesPerTurn,
+                    enableSuggestions,
+                    validationChatClient, embedAllMessages, ragTopK, ragMinScore, validationRagMinScore,
+                    temperature, validationTemperature, maxFanOut, connectionString,
+                    serviceToolsReadOnly, dynamicEnvironment, maxConcurrentToolCalls,
+                    enableReranking ? serviceProvider.GetService<IRagReranker>() : null,
+                    memoryDecayHalfLifeDays, serviceProvider.GetService<IAgentGuidanceExchange>(),
+                    serviceProvider.GetService<IAskJoobyTurnTracker>(),
+                    serviceProvider.GetService<IAgentRoutingLedger>(),
+                    serviceProvider.GetService<IWebSearchClient>(), webSearchMaxResults, webSearchDepth,
+                    webSearchAnswerMode, webSearchRawContentMode,
+                    serviceProvider.GetService<IOpenCorporatesClient>(), openCorporatesMaxResults,
+                    serviceProvider.GetService<Jube.Svirfd.Interfaces.ISvirfdLookup>(), settings,
+                    serviceProvider.GetService<Jube.AskJooby.Control.Interfaces.ILiveTurnRegistry>(), token)
                 .ConfigureAwait(false);
         }
 

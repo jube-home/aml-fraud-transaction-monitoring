@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The heartbeat and last synchronised time of each engine node for a tenant, which is how a node that has stopped taking configuration changes is spotted.")]
+    [TableComment(
+        "The heartbeat and last synchronised time of each engine node for a tenant, which is how a node that has stopped taking configuration changes is spotted.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelSynchronisationNodeStatusEntry")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelSynchronisationNodeStatusEntry_TenantRegi", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelSynchronisationNodeStatusEntry_TenantRegi", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
     public class EntityAnalysisModelSynchronisationNodeStatusEntry
     {
         [Column(Order = 1)]
@@ -62,7 +64,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(5)]
         public byte Deleted { get; set; }
 

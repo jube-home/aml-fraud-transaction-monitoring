@@ -23,25 +23,26 @@ namespace Jube.Test.Schema.Fold
     public sealed class DoBlockPendingFoldTests
     {
         private const string CommentBlock = """
-            DO $$
-            BEGIN
-                IF to_regclass('public."T"') IS NOT NULL THEN
-                    EXECUTE format('COMMENT ON TABLE %I IS %L', 'T', 'from a block');
-                END IF;
-            END $$
-            """;
+                                            DO $$
+                                            BEGIN
+                                                IF to_regclass('public."T"') IS NOT NULL THEN
+                                                    EXECUTE format('COMMENT ON TABLE %I IS %L', 'T', 'from a block');
+                                                END IF;
+                                            END $$
+                                            """;
 
         private const string RenameBlock = """
-            DO $$
-            BEGIN
-                EXECUTE 'ALTER TABLE "T" RENAME TO "U"';
-            END $$
-            """;
+                                           DO $$
+                                           BEGIN
+                                               EXECUTE 'ALTER TABLE "T" RENAME TO "U"';
+                                           END $$
+                                           """;
 
         [Fact]
         public void ADoBlockIsPassedOverAndRecordedAsAPendingInputWithItsFeaturesAndBody()
         {
-            var description = FoldSql.FoldMigrations((7, "WithBlock", ["""CREATE TABLE "T" ("a" int)""", CommentBlock]));
+            var description =
+                FoldSql.FoldMigrations((7, "WithBlock", ["""CREATE TABLE "T" ("a" int)""", CommentBlock]));
 
             description.Relation("T").Comment.Should().BeNull("the fold does not interpret DO blocks itself");
 

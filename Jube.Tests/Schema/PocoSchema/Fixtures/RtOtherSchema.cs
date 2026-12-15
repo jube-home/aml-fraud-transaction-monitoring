@@ -22,6 +22,9 @@ namespace Jube.Test.Schema.PocoSchema.Fixtures
     [PrimaryKeyConstraint("PK_RtOtherSchema")]
     public class RtOtherSchema
     {
-        [Column(Order = 1)] [ColumnType("integer")] [PrimaryKey] public int Id { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [PrimaryKey]
+        public int Id { get; set; }
     }
 }

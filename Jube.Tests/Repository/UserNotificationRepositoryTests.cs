@@ -77,7 +77,8 @@ namespace Jube.Test.Repository
             (await repository.InsertIfNewAsync(Row(1, "alice", "r", caseId))).Should().BeTrue();
             await repository.ResolveForCaseAsync(caseId);
 
-            (await repository.GetByRecipientUserOrderByCreatedDateDescActiveOnlyAsync("alice", 50)).Where(n => n.CaseId == caseId).Should().BeEmpty();
+            (await repository.GetByRecipientUserOrderByCreatedDateDescActiveOnlyAsync("alice", 50))
+                .Where(n => n.CaseId == caseId).Should().BeEmpty();
             (await repository.InsertIfNewAsync(Row(1, "alice", "r", caseId))).Should().BeTrue();
         }
 
@@ -108,8 +109,10 @@ namespace Jube.Test.Repository
             await repository.InsertIfNewAsync(mine);
             await repository.InsertIfNewAsync(theirs);
 
-            (await new UserNotificationRepository(dbContext, 1).MarkReadAsync("alice", theirs.Guid)).Should().Be(0, "another user's row is untouchable");
-            (await new UserNotificationRepository(dbContext, 2).MarkReadAsync("alice", mine.Guid)).Should().Be(0, "another tenant's row is untouchable");
+            (await new UserNotificationRepository(dbContext, 1).MarkReadAsync("alice", theirs.Guid)).Should()
+                .Be(0, "another user's row is untouchable");
+            (await new UserNotificationRepository(dbContext, 2).MarkReadAsync("alice", mine.Guid)).Should()
+                .Be(0, "another tenant's row is untouchable");
             (await new UserNotificationRepository(dbContext, 1).MarkReadAsync("alice", mine.Guid)).Should().Be(1);
 
             (await dbContext.UserNotification.SingleAsync(w => w.Guid == mine.Guid)).ReadDate.Should().NotBeNull();

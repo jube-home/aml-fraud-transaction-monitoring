@@ -20,12 +20,16 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("How sensitive the promoted model is to each of its variables, with the rank that orders them, which is the closest thing the model has to a variable importance.")]
+    [TableComment(
+        "How sensitive the promoted model is to each of its variables, with the rank that orders them, which is the closest thing the model has to a variable importance.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstancePromotedTrialInstanceSensitivity")]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstancePromotedTrialInstanceSensitivity_Imp", ["ImportId"], "Import", ["Id"])]
-    [ForeignKeyConstraint("FK_Truncated_ESIPTIS_ESITIV", ["ExhaustiveSearchInstanceTrialInstanceVariableId"], "ExhaustiveSearchInstanceTrialInstanceVariable", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstancePromotedTrialInstanceSensitivity_Imp", ["ImportId"], "Import",
+        ["Id"])]
+    [ForeignKeyConstraint("FK_Truncated_ESIPTIS_ESITIV", ["ExhaustiveSearchInstanceTrialInstanceVariableId"],
+        "ExhaustiveSearchInstanceTrialInstanceVariable", ["Id"])]
     [TableIndex("IX_ExhaustiveSearchInstancePromotedTrialInstanceSensit_d9683aa2", ["ImportId"])]
-    [TableIndex("IX_ExhaustiveSearchInstancePromotedTrialInstanceSensitivity_Exh", ["ExhaustiveSearchInstanceTrialInstanceVariableId"])]
+    [TableIndex("IX_ExhaustiveSearchInstancePromotedTrialInstanceSensitivity_Exh",
+        ["ExhaustiveSearchInstanceTrialInstanceVariableId"])]
     public class ExhaustiveSearchInstancePromotedTrialInstanceSensitivity
     {
         [Column(Order = 1)]
@@ -64,7 +68,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(5)]
         public byte? Deleted { get; set; }
 

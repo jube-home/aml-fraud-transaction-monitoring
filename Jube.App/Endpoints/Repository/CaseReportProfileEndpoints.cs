@@ -65,7 +65,6 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportProfileImport");
-
         }
 
         private static Task<IResult> ListAsync(HttpContext httpContext, ILog log,
@@ -84,14 +83,14 @@ namespace Jube.App.Endpoints.Repository
                 async service => TypedResults.Ok(await service.GetAsync(name, token)), token);
         }
 
-        private static Task<IResult> ImportAsync([FromBody] CaseReportProfileDto model, HttpContext httpContext, ILog log,
+        private static Task<IResult> ImportAsync([FromBody] CaseReportProfileDto model, HttpContext httpContext,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus, CancellationToken token)
         {
             return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ImportAsync(model, token)), token);
         }
-
 
         private static async Task<IResult> ExecuteAsync(HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,

@@ -68,13 +68,13 @@ namespace Jube.Test.Engine.InlineScriptEvents
         {
             var context = InlineScriptEventTestHost.NewContext(null,
                 InlineScriptEventTestHost.Script("Faulty", """
-                        [AbstractionRuleEvent]
-                        public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = 1; throw new InvalidOperationException("broken"); }
-                    """),
+                                                               [AbstractionRuleEvent]
+                                                               public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = 1; throw new InvalidOperationException("broken"); }
+                                                           """),
                 InlineScriptEventTestHost.Script("Healthy", """
-                        [AbstractionRuleEvent]
-                        public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value += 5; return Task.FromResult(true); }
-                    """));
+                                                                [AbstractionRuleEvent]
+                                                                public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value += 5; return Task.FromResult(true); }
+                                                            """));
 
             var outcome = await context.RaiseAfterAsync(InlineScriptEventKind.AbstractionRule, 1, null, "Volume", 75d);
 
@@ -86,17 +86,17 @@ namespace Jube.Test.Engine.InlineScriptEvents
         {
             var context = InlineScriptEventTestHost.NewContext(null,
                 InlineScriptEventTestHost.Script("Last", """
-                        [AbstractionRuleEvent(Priority = 5)]
-                        public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = e.Value * 10 + 3; return Task.FromResult(true); }
-                    """),
+                                                             [AbstractionRuleEvent(Priority = 5)]
+                                                             public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = e.Value * 10 + 3; return Task.FromResult(true); }
+                                                         """),
                 InlineScriptEventTestHost.Script("First", """
-                        [AbstractionRuleEvent]
-                        public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = e.Value * 10 + 1; return Task.FromResult(true); }
-                    """),
+                                                              [AbstractionRuleEvent]
+                                                              public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = e.Value * 10 + 1; return Task.FromResult(true); }
+                                                          """),
                 InlineScriptEventTestHost.Script("Second", """
-                        [AbstractionRuleEvent]
-                        public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = e.Value * 10 + 2; return Task.FromResult(true); }
-                    """));
+                                                               [AbstractionRuleEvent]
+                                                               public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = e.Value * 10 + 2; return Task.FromResult(true); }
+                                                           """));
 
             var outcome = await context.RaiseAfterAsync(InlineScriptEventKind.AbstractionRule, 1, null, "Volume", 0d);
 
@@ -128,7 +128,8 @@ namespace Jube.Test.Engine.InlineScriptEvents
                     public Task<bool> Run(Context context, InlineScriptEvent<bool> e) { e.Value = false; return Task.FromResult(true); }
                 """));
 
-            var other = await context.RaiseAfterAsync(InlineScriptEventKind.ActivationRule, 1, Guid.NewGuid(), "A", true);
+            var other = await context.RaiseAfterAsync(InlineScriptEventKind.ActivationRule, 1, Guid.NewGuid(), "A",
+                true);
             var matched = await context.RaiseAfterAsync(InlineScriptEventKind.ActivationRule, 1, guid, "A", true);
 
             other.Value.Should().BeTrue();
@@ -232,9 +233,9 @@ namespace Jube.Test.Engine.InlineScriptEvents
             var context = InlineScriptEventTestHost.NewContext(
                 new Dictionary<string, string> { ["EnableInlineScriptEvents"] = "False" },
                 InlineScriptEventTestHost.Script("Cap", """
-                        [AbstractionRuleEvent]
-                        public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = 1; return Task.FromResult(true); }
-                    """));
+                                                            [AbstractionRuleEvent]
+                                                            public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = 1; return Task.FromResult(true); }
+                                                        """));
 
             var outcome = await context.RaiseAfterAsync(InlineScriptEventKind.AbstractionRule, 1, null, "Volume", 75d);
 

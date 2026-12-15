@@ -50,7 +50,8 @@ namespace Jube.Test.Schema.Rendering
                 i++;
             }
 
-            throw new Exception($"first difference at line {i}: expected [{(i < a.Length ? a[i] : "<end>")}] actual [{(i < b.Length ? b[i] : "<end>")}]");
+            throw new Exception(
+                $"first difference at line {i}: expected [{(i < a.Length ? a[i] : "<end>")}] actual [{(i < b.Length ? b[i] : "<end>")}]");
         }
     }
 }

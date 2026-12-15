@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.AskJoobyConversation;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,12 +26,15 @@ namespace Jube.Test.AskJooby.RoutingAndContext
     {
         private static List<AskJoobyMessage> Conversation(int count)
         {
-            return [.. Enumerable.Range(1, count).Select(i => new AskJoobyMessage
-            {
-                Id = i,
-                RoleId = i % 2 == 1 ? (byte)AskJoobyMessageRole.User : (byte)AskJoobyMessageRole.Assistant,
-                Content = i % 2 == 1 ? $"ask {i}" : $"reply {i}"
-            })];
+            return
+            [
+                .. Enumerable.Range(1, count).Select(i => new AskJoobyMessage
+                {
+                    Id = i,
+                    RoleId = i % 2 == 1 ? (byte)AskJoobyMessageRole.User : (byte)AskJoobyMessageRole.Assistant,
+                    Content = i % 2 == 1 ? $"ask {i}" : $"reply {i}"
+                })
+            ];
         }
 
         [Fact]

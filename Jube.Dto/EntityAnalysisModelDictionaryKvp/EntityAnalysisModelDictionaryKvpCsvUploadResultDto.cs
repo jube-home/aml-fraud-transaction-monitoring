@@ -29,7 +29,9 @@ namespace Jube.Dto.EntityAnalysisModelDictionaryKvp
         [Key(0)]
         public int Id { get; set; }
 
-        [Description("Original file name.")] [Key(1)] public string? FileName { get; set; }
+        [Description("Original file name.")]
+        [Key(1)]
+        public string? FileName { get; set; }
 
         [Description("Lines processed without error.")]
         [Key(2)]

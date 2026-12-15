@@ -36,7 +36,8 @@ namespace Jube.Data.Query.GetAskJoobyBenchmarkSeedTenantQuery
         {
             var ids = await new CommandInfo(dbContext, Sql).QueryToListAsync<int>(token).ConfigureAwait(false);
 
-            return new GetAskJoobyBenchmarkSeedTenantQueryDto { TenantRegistryId = ids.Count == 0 ? null : ids.First() };
+            return new GetAskJoobyBenchmarkSeedTenantQueryDto
+                { TenantRegistryId = ids.Count == 0 ? null : ids.First() };
         }
     }
 }

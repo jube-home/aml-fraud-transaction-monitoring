@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value has no fractional part. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value has no fractional part. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchIsWholeNumber()
             {
                 return value.Start().MatchIsWholeNumber();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value has no fractional part. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value has no fractional part. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectIsWholeNumber()
             {
                 return value.Start().RejectIsWholeNumber();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value has no fractional part. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value has no fractional part. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakIsWholeNumber()
             {
                 return value.Start().BreakIsWholeNumber();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value has no fractional part. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value has no fractional part. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireIsWholeNumber()
             {
                 return value.Start().RequireIsWholeNumber();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value has no fractional part. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value has no fractional part. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureIsWholeNumber()
             {
                 return value.Start().EnsureIsWholeNumber();

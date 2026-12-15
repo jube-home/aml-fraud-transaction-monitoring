@@ -96,7 +96,8 @@ namespace Jube.Test.Service.Query.FirstResponder
         [Fact]
         public void FreshnessIsTheGapToTheEndOfTheWindowAndASourceNeverSampledAlertsOnlyWhenItIsAlwaysSampled()
         {
-            var window = new FirstResponderWindow(new DateTime(2026, 11, 20, 10, 0, 0), new DateTime(2026, 11, 20, 10, 15, 0));
+            var window = new FirstResponderWindow(new DateTime(2026, 11, 20, 10, 0, 0),
+                new DateTime(2026, 11, 20, 10, 15, 0));
 
             FirstResponderSourceChecks.FreshnessObservation("Runtime", window.To.AddSeconds(-45), window, true)!
                 .Value.Should().Be(45);

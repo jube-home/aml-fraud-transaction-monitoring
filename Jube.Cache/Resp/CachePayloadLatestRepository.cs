@@ -328,7 +328,7 @@ namespace Jube.Cache.Resp
                             TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
                                 TaskType.SortedSetRemoveReferenceDateLatest,
                                 async () => await BatchSortedSetRemoveAsync(resilientRespResilientRespDatabase,
-                                    respKey, [..respValuesToDelete])),
+                                    respKey, [.. respValuesToDelete])),
                             TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(TaskType.HashDeletePayloadLatest,
                                 async () => await BatchHashDeleteAsync(resilientRespResilientRespDatabase,
                                     $"PayloadLatest:{tenantRegistryId.ToString()}:{entityAnalysisModelGuid:N}:{latestCount.Name}",

@@ -48,7 +48,8 @@ namespace Jube.App.Middlewares
             inFlight[number] = (context.Request.Method, context.GetEndpoint(), context.Request.Path);
 
             var holdRelevant = context.Request.Path.StartsWithSegments("/api")
-                               && context.GetEndpoint()?.Metadata.GetMetadata<AllowDuringPlatformHoldMetadata>() is null;
+                               && context.GetEndpoint()?.Metadata
+                                   .GetMetadata<AllowDuringPlatformHoldMetadata>() is null;
 
             if (holdRelevant)
             {

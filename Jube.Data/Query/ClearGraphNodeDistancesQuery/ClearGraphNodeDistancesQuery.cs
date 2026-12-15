@@ -22,11 +22,11 @@ namespace Jube.Data.Query.ClearGraphNodeDistancesQuery
     public class ClearGraphNodeDistancesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            UPDATE "GraphNode" SET "DistanceToConfirmed" = NULL, "ConfirmedWithin1" = NULL, "ConfirmedWithin2" = NULL,
-                "ConfirmedWithin3" = NULL, "DistanceToNotConfirmed" = NULL, "PropagationScore" = NULL
-            WHERE "TenantRegistryId" = @tenant AND ("DistanceToConfirmed" IS NOT NULL OR "DistanceToNotConfirmed" IS NOT NULL
-                OR "PropagationScore" IS NOT NULL)
-            """;
+                                   UPDATE "GraphNode" SET "DistanceToConfirmed" = NULL, "ConfirmedWithin1" = NULL, "ConfirmedWithin2" = NULL,
+                                       "ConfirmedWithin3" = NULL, "DistanceToNotConfirmed" = NULL, "PropagationScore" = NULL
+                                   WHERE "TenantRegistryId" = @tenant AND ("DistanceToConfirmed" IS NOT NULL OR "DistanceToNotConfirmed" IS NOT NULL
+                                       OR "PropagationScore" IS NOT NULL)
+                                   """;
 
         public Task<int> ExecuteAsync(int tenantRegistryId, CancellationToken token = default)
         {

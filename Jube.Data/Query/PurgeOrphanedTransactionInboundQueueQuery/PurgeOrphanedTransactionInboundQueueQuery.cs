@@ -24,10 +24,10 @@ namespace Jube.Data.Query.PurgeOrphanedTransactionInboundQueueQuery
         public async Task<long> ExecuteAsync(int chunkSize, CancellationToken token = default)
         {
             var sql = $"""
-                DELETE FROM "TransactionInboundQueue"
-                WHERE "Id" IN (SELECT q."Id" {RetentionPurgeSql.OrphanedQueue} ORDER BY q."Id" LIMIT {chunkSize})
-                RETURNING 1
-                """;
+                       DELETE FROM "TransactionInboundQueue"
+                       WHERE "Id" IN (SELECT q."Id" {RetentionPurgeSql.OrphanedQueue} ORDER BY q."Id" LIMIT {chunkSize})
+                       RETURNING 1
+                       """;
 
             var deleted = await dbContext.QueryToListAsync<int>(sql, token).ConfigureAwait(false);
 

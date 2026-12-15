@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.Service.Process
 {
     public sealed record ProcessUnconfirmedSweepResult(int Settled, int Examined, long LastId, bool Exhausted);

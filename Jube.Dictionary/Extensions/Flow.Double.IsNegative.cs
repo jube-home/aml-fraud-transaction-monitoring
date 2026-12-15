@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value is less than zero. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is less than zero. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchIsNegative()
             {
                 return value.Start().MatchIsNegative();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is less than zero. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is less than zero. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectIsNegative()
             {
                 return value.Start().RejectIsNegative();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is less than zero. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is less than zero. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakIsNegative()
             {
                 return value.Start().BreakIsNegative();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is less than zero. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is less than zero. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireIsNegative()
             {
                 return value.Start().RequireIsNegative();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is less than zero. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is less than zero. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureIsNegative()
             {
                 return value.Start().EnsureIsNegative();

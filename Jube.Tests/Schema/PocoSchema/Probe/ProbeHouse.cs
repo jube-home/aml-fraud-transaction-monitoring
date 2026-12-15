@@ -26,20 +26,49 @@ namespace Jube.Test.Schema.PocoSchema.Probe
     [TableIndex("IX_Probe_Name", ["Name"])]
     public class ProbeHouse
     {
-        [Column(Order = 1)] [ColumnType("integer")] [PrimaryKey] [Identity] [ColumnIdentity(IdentityGeneration.Always)] [ColumnComment("the id")] public int Id { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [PrimaryKey]
+        [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
+        [ColumnComment("the id")]
+        public int Id { get; set; }
 
-        [Column(Order = 2)] [ColumnType("character varying(255)")] [NotNull] [ColumnDefault("'x'")] public string Name { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("character varying(255)")]
+        [NotNull]
+        [ColumnDefault("'x'")]
+        public string Name { get; set; }
 
-        [Column(Order = 3)] [ColumnType("text")] [Nullable] public string Note { get; set; }
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        public string Note { get; set; }
 
-        [Column(Order = 4)] [ColumnType("double precision")] [Nullable] public double? Amount { get; set; }
+        [Column(Order = 4)]
+        [ColumnType("double precision")]
+        [Nullable]
+        public double? Amount { get; set; }
 
-        [Column(Order = 5)] [ColumnType("timestamp without time zone")] [NotNull] public DateTime CreatedDate { get; set; }
+        [Column(Order = 5)]
+        [ColumnType("timestamp without time zone")]
+        [NotNull]
+        public DateTime CreatedDate { get; set; }
 
-        [Column(Order = 6)] [ColumnType("uuid")] [NotNull] public Guid RowGuid { get; set; }
+        [Column(Order = 6)]
+        [ColumnType("uuid")]
+        [NotNull]
+        public Guid RowGuid { get; set; }
 
-        [Column(Order = 7)] [ColumnType("smallint")] [NotNull] public short Flag { get; set; }
+        [Column(Order = 7)]
+        [ColumnType("smallint")]
+        [NotNull]
+        public short Flag { get; set; }
 
-        [Column(Order = 8)] [ColumnType("jsonb")] [DataType(DataType.BinaryJson)] [Nullable] public string Payload { get; set; }
+        [Column(Order = 8)]
+        [ColumnType("jsonb")]
+        [DataType(DataType.BinaryJson)]
+        [Nullable]
+        public string Payload { get; set; }
     }
 }

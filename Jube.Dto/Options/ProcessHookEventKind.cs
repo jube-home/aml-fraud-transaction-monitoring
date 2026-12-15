@@ -24,15 +24,25 @@ namespace Jube.Dto.Options
         [Description("Case form submitted")] CaseFormSubmitted = 5,
         [Description("Case assigned")] CaseAssigned = 6,
         [Description("Case escalated")] CaseEscalated = 7,
-        [Description("Case checklist SLA breached")] CaseChecklistBreached = 8,
-        [Description("Case research recorded")] CaseResearchRecorded = 9,
+
+        [Description("Case checklist SLA breached")]
+        CaseChecklistBreached = 8,
+
+        [Description("Case research recorded")]
+        CaseResearchRecorded = 9,
         [Description("Case diary changed")] CaseDiaryChanged = 10,
-        [Description("Case payment hold decided")] CaseHoldDecided = 11,
+
+        [Description("Case payment hold decided")]
+        CaseHoldDecided = 11,
         [Description("Case macro run")] CaseMacroRun = 12,
-        [Description("Case override requested")] CaseOverrideRequested = 13,
+
+        [Description("Case override requested")]
+        CaseOverrideRequested = 13,
         [Description("Case reopened")] CaseReopened = 14,
         [Description("Case override decided")] CaseOverrideDecided = 15,
         [Description("Process task overdue")] ProcessTaskOverdue = 16,
-        [Description("Activation rule matched")] ActivationRuleMatched = 17
+
+        [Description("Activation rule matched")]
+        ActivationRuleMatched = 17
     }
 }

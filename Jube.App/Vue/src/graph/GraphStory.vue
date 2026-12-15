@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { ApiError } from '../api/useApi'
-import { hasPermission, meQueryOptions } from '../auth/me'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useRoute, useRouter} from 'vue-router'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {ApiError} from '../api/useApi'
+import {hasPermission, meQueryOptions} from '../auth/me'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import PaneToggles from '../components/PaneToggles.vue'
 import RefreshButton from '../components/RefreshButton.vue'
 import StorySpine from '../components/StorySpine.vue'
-import { useFormat } from '../composables/useFormat'
-import { usePanes } from '../composables/usePanes'
-import { parseGraphAddress } from './address'
-import { graphApi } from './api'
+import {useFormat} from '../composables/useFormat'
+import {usePanes} from '../composables/usePanes'
+import {parseGraphAddress} from './address'
+import {graphApi} from './api'
 import GraphContextBand from './GraphContextBand.vue'
 import GraphDecide from './GraphDecide.vue'
 import GraphExplorationSaveDialog from './GraphExplorationSaveDialog.vue'
@@ -35,15 +35,15 @@ import GraphDirectory from './GraphDirectory.vue'
 import GraphFindings from './GraphFindings.vue'
 import GraphHubPolicyDialog from './GraphHubPolicyDialog.vue'
 import GraphPatternDecideDialog from './GraphPatternDecideDialog.vue'
-import { patternKind } from './patternKinds'
-import { patternStateKey, resolvePermission, seedKeyChoices } from './state'
-import type { Beat, FactTone } from '../story/model'
-import { cappedCount, provideGraphFindings, useGraphFindings } from './useGraphFindings'
+import {patternKind} from './patternKinds'
+import {patternStateKey, resolvePermission, seedKeyChoices} from './state'
+import type {Beat, FactTone} from '../story/model'
+import {cappedCount, provideGraphFindings, useGraphFindings} from './useGraphFindings'
 
-const props = withDefaults(defineProps<{ guid?: string }>(), { guid: '' })
+const props = withDefaults(defineProps<{ guid?: string }>(), {guid: ''})
 
-const { t } = useI18n()
-const { number } = useFormat()
+const {t} = useI18n()
+const {number} = useFormat()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
@@ -114,10 +114,10 @@ const stateTones: Record<'new' | 'seen' | 'dismissed' | 'cased', FactTone> = {
 
 function countFact(label: string, count: { count: number; capped: boolean }, tone: FactTone) {
   const shown = count.capped
-    ? t('graph.findings.capped', { count: number(count.count) })
+    ? t('graph.findings.capped', {count: number(count.count)})
     : number(count.count)
 
-  return { text: `${label} ${shown}`, tone: count.count > 0 ? tone : ('neutral' as const) }
+  return {text: `${label} ${shown}`, tone: count.count > 0 ? tone : ('neutral' as const)}
 }
 
 const graphFacts = computed<Beat['facts']>(() => {
@@ -136,7 +136,7 @@ const graphFacts = computed<Beat['facts']>(() => {
     facts.push(
       countFact(
         t('graph.findings.band.atRisk'),
-        { count: findings.atRisk.value.length, capped: false },
+        {count: findings.atRisk.value.length, capped: false},
         'error',
       ),
     )
@@ -156,7 +156,7 @@ const findingBeat = computed<Beat>(() => {
       id: 'finding',
       title: t('graph.band.subject.pattern'),
       name: kind ? t(kind.nameKey) : (pattern.kind ?? undefined),
-      facts: state ? [{ text: t(`graph.pattern.state.${state}`), tone: stateTones[state] }] : [],
+      facts: state ? [{text: t(`graph.pattern.state.${state}`), tone: stateTones[state]}] : [],
     }
   }
 
@@ -164,15 +164,15 @@ const findingBeat = computed<Beat>(() => {
     return {
       id: 'finding',
       title: t('graph.band.subject.community'),
-      name: community.label ?? t('graph.band.communityName', { id: community.id }),
+      name: community.label ?? t('graph.band.communityName', {id: community.id}),
       facts: [],
     }
 
-  return { id: 'finding', title: t('graph.band.subject.entity'), name: seedText.value, facts: [] }
+  return {id: 'finding', title: t('graph.band.subject.entity'), name: seedText.value, facts: []}
 })
 
 const beats = computed<Beat[]>(() => {
-  const result: Beat[] = [{ id: 'directory', title: t('graph.directory.title'), facts: [] }]
+  const result: Beat[] = [{id: 'directory', title: t('graph.directory.title'), facts: []}]
 
   if (guid.value === '') return result
 
@@ -191,19 +191,19 @@ const beats = computed<Beat[]>(() => {
 function reopen(index: number): void {
   const beat = beats.value[index]?.id
 
-  if (beat === 'directory') void router.push({ name: 'graph' })
+  if (beat === 'directory') void router.push({name: 'graph'})
   else if (beat === 'graph') findings.toFindings()
 }
 
 function open(target: string): void {
-  void router.push({ name: 'graphView', params: { guid: target } })
+  void router.push({name: 'graphView', params: {guid: target}})
 }
 </script>
 
 <template>
   <StorySpine :beats="beats" @reopen="reopen">
     <template #default="{ beat }">
-      <GraphDirectory v-if="beat.id === 'directory'" key="directory" @open="open" />
+      <GraphDirectory v-if="beat.id === 'directory'" key="directory" @open="open"/>
 
       <div
         v-else-if="registryError !== null"
@@ -213,8 +213,8 @@ function open(target: string): void {
         data-testid="graph-registry-failed"
       >
         <span>{{
-          registryError === 'forbidden' ? t('graph.explorer.forbidden') : t('graph.page.notFound')
-        }}</span>
+            registryError === 'forbidden' ? t('graph.explorer.forbidden') : t('graph.page.notFound')
+          }}</span>
       </div>
 
       <div v-else-if="beat.id === 'graph'" key="findings" class="flex min-w-0 flex-col gap-4">
@@ -225,7 +225,7 @@ function open(target: string): void {
             @refresh="findings.refresh()"
           />
         </div>
-        <GraphFindings :key-choices="keyChoices" />
+        <GraphFindings :key-choices="keyChoices"/>
       </div>
 
       <div
@@ -273,7 +273,7 @@ function open(target: string): void {
             @open-community="findings.openCommunity($event)"
             @pivot="findings.reseed($event.key, $event.value)"
           />
-          <GraphDecide v-if="panes.right.value" key="decide" />
+          <GraphDecide v-if="panes.right.value" key="decide"/>
         </div>
       </div>
     </template>

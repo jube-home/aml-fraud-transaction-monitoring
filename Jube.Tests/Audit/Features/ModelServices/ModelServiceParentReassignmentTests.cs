@@ -68,11 +68,11 @@ namespace Jube.Test.Audit.Features.ModelServices
             var foreignValue = byGuid ? $"'{foreign.Guid}'" : foreign.Id.ToString();
 
             (await ModelServiceHarness.ScalarAsync(dbContext,
-                $"select count(*)::int from \"{row.Table}\" where \"Id\" = {(int)saved.Id} and \"{parentColumn}\" = {ownValue}"))
+                    $"select count(*)::int from \"{row.Table}\" where \"Id\" = {(int)saved.Id} and \"{parentColumn}\" = {ownValue}"))
                 .Should().Be(1);
             (await ModelServiceHarness.TableStringAsync(dbContext, row, (int)saved.Id, "Name")).Should().Be(original);
             (await ModelServiceHarness.ScalarAsync(dbContext,
-                $"select count(*)::int from \"{row.Table}\" where \"{parentColumn}\" = {foreignValue}"))
+                    $"select count(*)::int from \"{row.Table}\" where \"{parentColumn}\" = {foreignValue}"))
                 .Should().Be(0);
         }
     }

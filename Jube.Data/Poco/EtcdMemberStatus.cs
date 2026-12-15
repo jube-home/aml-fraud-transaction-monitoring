@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A sample of one etcd member: its health, its raft state and indexes, proposal counts, fsync and commit latency, and any alarms raised.")]
+    [TableComment(
+        "A sample of one etcd member: its health, its raft state and indexes, proposal counts, fsync and commit latency, and any alarms raised.")]
     [PrimaryKeyConstraint("PK_EtcdMemberStatus")]
     [TableIndex("IX_EtcdMemberStatus_Alarms_Trgm", ["(lower(\"Alarms\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_EtcdMemberStatus_CreatedDate", ["CreatedDate"])]

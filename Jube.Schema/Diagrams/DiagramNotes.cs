@@ -18,9 +18,10 @@ namespace Jube.Schema.Diagrams
 {
     public static class DiagramNotes
     {
-        public const string LineStyles = "A solid line is a foreign key that the database declares and a dotted line is " +
-                                         "a join that it does not declare. Each line is labelled with the columns joined " +
-                                         "and where the join comes from.";
+        public const string LineStyles =
+            "A solid line is a foreign key that the database declares and a dotted line is " +
+            "a join that it does not declare. Each line is labelled with the columns joined " +
+            "and where the join comes from.";
 
         public static string For(IEnumerable<string> tables, RelationshipGraph graph)
         {
@@ -35,8 +36,9 @@ namespace Jube.Schema.Diagrams
             }
             else
             {
-                builder.Append("Entity names in the diagram are plain identifiers, so these entities stand for tables " +
-                               "whose names are not:\n\n");
+                builder.Append(
+                    "Entity names in the diagram are plain identifiers, so these entities stand for tables " +
+                    "whose names are not:\n\n");
 
                 builder.Append(MarkdownText.Fence("text",
                     string.Join("\n", renamed.Select(t => $"{graph.Names.Id(t)} = {SqlSyntax.Identifier(t)}"))));

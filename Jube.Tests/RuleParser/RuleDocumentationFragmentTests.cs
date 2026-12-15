@@ -19,7 +19,8 @@ namespace Jube.Test.RuleParser
         {
             var docs = Path.Combine(RepositoryRoot(), "docs");
 
-            foreach (var path in Directory.EnumerateFiles(docs, "*.md", SearchOption.AllDirectories).OrderBy(p => p, StringComparer.Ordinal))
+            foreach (var path in Directory.EnumerateFiles(docs, "*.md", SearchOption.AllDirectories)
+                         .OrderBy(p => p, StringComparer.Ordinal))
             {
                 var lines = File.ReadAllLines(path);
 

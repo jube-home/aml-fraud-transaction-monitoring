@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: a well formed email address. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a well formed email address. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchIsValidEmail()
             {
                 return value.Start().MatchIsValidEmail();
             }
 
-            [Description("Begins a pipeline from the value. True when: a well formed email address. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a well formed email address. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectIsValidEmail()
             {
                 return value.Start().RejectIsValidEmail();
             }
 
-            [Description("Begins a pipeline from the value. True when: a well formed email address. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a well formed email address. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakIsValidEmail()
             {
                 return value.Start().BreakIsValidEmail();
             }
 
-            [Description("Begins a pipeline from the value. True when: a well formed email address. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a well formed email address. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireIsValidEmail()
             {
                 return value.Start().RequireIsValidEmail();
             }
 
-            [Description("Begins a pipeline from the value. True when: a well formed email address. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a well formed email address. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureIsValidEmail()
             {
                 return value.Start().EnsureIsValidEmail();

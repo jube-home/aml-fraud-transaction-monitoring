@@ -26,27 +26,33 @@ namespace Jube.Dto.RespSentinelEvent
     [GridSearch(Label = "Channel or message contains")]
     [MessagePackObject]
     public sealed record RespSentinelEventDto(
-        [property: Key(0)] [property: Description("Server-assigned identifier of the row, most recent first when listed.")]
+        [property: Key(0)]
+        [property: Description("Server-assigned identifier of the row, most recent first when listed.")]
         [property: ListColumn(Hidden = true)]
         int Id,
-        [property: Key(1)] [property: Description("UTC timestamp the event was received from Sentinel's pub/sub.")]
+        [property: Key(1)]
+        [property: Description("UTC timestamp the event was received from Sentinel's pub/sub.")]
         [property: ListColumn(Order = 10)]
         [property: GridTimeRange]
         DateTime OccurredDate,
-        [property: Key(2)] [property:
+        [property: Key(2)]
+        [property:
             Description(
                 "The Sentinel pub/sub channel the event was published on (e.g. '+sdown', '-sdown', '+odown', '+switch-master', '+failover-state', '+slave', '+sentinel').")]
         [property: ListColumn(Order = 20)]
         string Channel,
-        [property: Key(3)] [property:
+        [property: Key(3)]
+        [property:
             Description(
                 "Sentinel's raw event payload for this channel -- format varies by channel, typically space-separated fields describing the entity involved.")]
         [property: ListColumn(Order = 30)]
         string Message,
-        [property: Key(4)] [property: Description("UTC timestamp this row was flushed to the database.")]
+        [property: Key(4)]
+        [property: Description("UTC timestamp this row was flushed to the database.")]
         [property: ListColumn(Order = 50, Title = "Flushed Date")]
         DateTime CreatedDate,
-        [property: Key(5)] [property: Description("Hostname of the Jube node that captured this event.")]
+        [property: Key(5)]
+        [property: Description("Hostname of the Jube node that captured this event.")]
         [property: ListColumn(Order = 40)]
         string Instance);
 }

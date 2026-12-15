@@ -23,7 +23,6 @@ namespace Jube.Test.AskJooby.Settings
     [Trait("Category", "Unit")]
     public sealed class AskJoobySettingsCacheTests
     {
-
         [Fact]
         public async Task ASecondCallWithinThirtySecondsReusesTheResolvedValuesAsync()
         {
@@ -64,7 +63,8 @@ namespace Jube.Test.AskJooby.Settings
         public async Task InvalidatingMakesTheNextCallReadAgainOnTheWritingNodeAsync()
         {
             var store = new AskJoobySettingsCacheCountingStore();
-            var settings = new AskJoobySettings(store, new AskJoobySettingsCacheNoEnvironment(), new SettableTimeProvider());
+            var settings = new AskJoobySettings(store, new AskJoobySettingsCacheNoEnvironment(),
+                new SettableTimeProvider());
 
             await settings.SnapshotAsync(3);
 
@@ -78,7 +78,8 @@ namespace Jube.Test.AskJooby.Settings
         public async Task ASnapshotAlreadyTakenIsNotChangedByALaterWriteAsync()
         {
             var store = new AskJoobySettingsCacheCountingStore();
-            var settings = new AskJoobySettings(store, new AskJoobySettingsCacheNoEnvironment(), new SettableTimeProvider());
+            var settings = new AskJoobySettings(store, new AskJoobySettingsCacheNoEnvironment(),
+                new SettableTimeProvider());
 
             var held = await settings.SnapshotAsync(3);
 
@@ -93,7 +94,8 @@ namespace Jube.Test.AskJooby.Settings
         public async Task EachTenantIsCachedSeparatelyAsync()
         {
             var store = new AskJoobySettingsCacheCountingStore();
-            var settings = new AskJoobySettings(store, new AskJoobySettingsCacheNoEnvironment(), new SettableTimeProvider());
+            var settings = new AskJoobySettings(store, new AskJoobySettingsCacheNoEnvironment(),
+                new SettableTimeProvider());
 
             await settings.SnapshotAsync(3);
             await settings.SnapshotAsync(4);

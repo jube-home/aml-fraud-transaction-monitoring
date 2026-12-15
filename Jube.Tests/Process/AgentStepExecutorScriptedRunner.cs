@@ -19,7 +19,8 @@ using Jube.Process.Abstractions.Models;
 
 namespace Jube.Test.Process
 {
-    internal sealed class AgentStepExecutorScriptedRunner(Func<AgentTurnRequest, AgentTurnResult> body) : IAgentTurnRunner
+    internal sealed class AgentStepExecutorScriptedRunner(Func<AgentTurnRequest, AgentTurnResult> body)
+        : IAgentTurnRunner
     {
         private int runs;
 

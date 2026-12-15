@@ -21,9 +21,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One OpenCorporatesTool call made against the configured KYB/UBO provider (see IOpenCorporatesClient, EnableOpenCorporates) -- Query is exactly what was sent (a name, a jurisdiction/company number pair, or a UBO search term), ResponseJson is the provider's own response verbatim. Distinct from AskJoobyToolCall, which already logs every tool call's formatted text result generically: this table exists specifically so the raw provider payload survives AgentGuard screening and the tool's own prose summary, neither of which is the verbatim response.")]
+    [TableComment(
+        "One OpenCorporatesTool call made against the configured KYB/UBO provider (see IOpenCorporatesClient, EnableOpenCorporates) -- Query is exactly what was sent (a name, a jurisdiction/company number pair, or a UBO search term), ResponseJson is the provider's own response verbatim. Distinct from AskJoobyToolCall, which already logs every tool call's formatted text result generically: this table exists specifically so the raw provider payload survives AgentGuard screening and the tool's own prose summary, neither of which is the verbatim response.")]
     [PrimaryKeyConstraint("PK_AskJoobyOpenCorporatesCall")]
-    [ForeignKeyConstraint("FK_AskJoobyOpenCorporatesCall_AskJoobyRunId_AskJoobyRun_Id", ["AskJoobyRunId"], "AskJoobyRun", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyOpenCorporatesCall_AskJoobyRunId_AskJoobyRun_Id", ["AskJoobyRunId"],
+        "AskJoobyRun", ["Id"])]
     [TableIndex("IX_AskJoobyOpenCorporatesCall_AskJoobyRunId", ["AskJoobyRunId"])]
     public class AskJoobyOpenCorporatesCall
     {
@@ -45,14 +47,16 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("Which of OpenCorporatesTool's three methods made this call: SearchCompany, GetCompanyDetails, or SearchBeneficialOwners.")]
+        [ColumnComment(
+            "Which of OpenCorporatesTool's three methods made this call: SearchCompany, GetCompanyDetails, or SearchBeneficialOwners.")]
         [Key(2)]
         public string Operation { get; set; }
 
         [Column(Order = 4)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The identifying input exactly as sent to the provider, after AgentGuard's own tool-call and input-injection screening has already run against it -- see OpenCorporatesTool and ToolCallAndResultGuardChatClient.")]
+        [ColumnComment(
+            "The identifying input exactly as sent to the provider, after AgentGuard's own tool-call and input-injection screening has already run against it -- see OpenCorporatesTool and ToolCallAndResultGuardChatClient.")]
         [Key(3)]
         public string Query { get; set; }
 

@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { sparkPaths } from './pulse'
+import {computed} from 'vue'
+import {sparkPaths} from './pulse'
 
 const props = defineProps<{ values: readonly number[]; label: string }>()
 
@@ -28,7 +28,7 @@ const paths = computed(() => sparkPaths(props.values))
     role="img"
     :aria-label="label"
   >
-    <path v-if="paths.area" :d="paths.area" fill="currentColor" fill-opacity="0.12" />
+    <path v-if="paths.area" :d="paths.area" fill="currentColor" fill-opacity="0.12"/>
     <path
       :d="paths.line"
       fill="none"

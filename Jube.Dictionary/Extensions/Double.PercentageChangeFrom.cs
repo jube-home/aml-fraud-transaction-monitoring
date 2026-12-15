@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Returns the percentage change from a previous value to this value.")]
         public static double PercentageChangeFrom(this double @this,
-            [Description("The value to compare against.")] double previousValue)
+            [Description("The value to compare against.")]
+            double previousValue)
         {
             return (@this - previousValue) / previousValue * 100.0;
         }

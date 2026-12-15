@@ -98,9 +98,11 @@ namespace Jube.Test.DefaultTemplates.Visualisation
                     offenders.Add(r.Key);
                 }
 
-                offenders.AddRange(r.Parameters.Where(p => neutral[p.Key + ".Description"] != p.Description).Select(p => p.Key));
+                offenders.AddRange(r.Parameters.Where(p => neutral[p.Key + ".Description"] != p.Description)
+                    .Select(p => p.Key));
                 offenders.AddRange(r.Datasources.Where(d => neutral[d.Key + ".Name"] != d.Name ||
-                                                            neutral[d.Key + ".Description"] != d.Description).Select(d => d.Key));
+                                                            neutral[d.Key + ".Description"] != d.Description)
+                    .Select(d => d.Key));
             }
 
             offenders.Should().BeEmpty();
@@ -132,14 +134,17 @@ namespace Jube.Test.DefaultTemplates.Visualisation
                 var names = new List<string> { translated[r.Key + ".Name"] };
                 var tiles = r.Datasources.Select(d => translated[d.Key + ".Name"]).ToList();
 
-                offenders.AddRange(names.Concat(tiles).Where(n => n.Length > 255 || n != n.Trim()).Select(n => r.Key + " " + n));
+                offenders.AddRange(names.Concat(tiles).Where(n => n.Length > 255 || n != n.Trim())
+                    .Select(n => r.Key + " " + n));
                 offenders.AddRange(tiles.GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1)
                     .Select(g => r.Key + " repeated " + g.Key));
-                offenders.AddRange(r.Datasources.Where(d => translated[d.Key + ".Description"].Length > 500).Select(d => d.Key));
+                offenders.AddRange(r.Datasources.Where(d => translated[d.Key + ".Description"].Length > 500)
+                    .Select(d => d.Key));
             }
 
             offenders.AddRange(library.Registries.Select(r => translated[r.Key + ".Name"])
-                .GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => "registry " + g.Key));
+                .GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1)
+                .Select(g => "registry " + g.Key));
 
             offenders.Should().BeEmpty();
         }

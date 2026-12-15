@@ -32,7 +32,9 @@ namespace Jube.Cache.Orchestrator.Topology
             }
 
             var named = configuredEndpoints.FirstOrDefault(configured => configured.Port == reported.Port
-                && string.Equals(configured.Host, reported.Host, StringComparison.OrdinalIgnoreCase));
+                                                                         && string.Equals(configured.Host,
+                                                                             reported.Host,
+                                                                             StringComparison.OrdinalIgnoreCase));
 
             if (named != null)
             {

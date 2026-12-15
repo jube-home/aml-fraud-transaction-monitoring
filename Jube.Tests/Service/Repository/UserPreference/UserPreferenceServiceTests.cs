@@ -192,8 +192,8 @@ namespace Jube.Test.Service.Repository.UserPreference
             (await mine.GetAsync(Slots)).Required().Json.Should().Contain("mine");
             (await theirs.GetAsync(Slots)).Required().Json.Should().Contain("theirs");
             (await dbContext.UserPreference.CountAsync(w => w.Key == Slots
-                                                          && (w.UserName == fx.Seed.UserWithPermission
-                                                              || w.UserName == fx.Seed.UserWithoutPermission)))
+                                                            && (w.UserName == fx.Seed.UserWithPermission
+                                                                || w.UserName == fx.Seed.UserWithoutPermission)))
                 .Should().Be(2);
         }
 
@@ -288,7 +288,8 @@ namespace Jube.Test.Service.Repository.UserPreference
 
             exactly.Length.Should().Be(UserPreferenceService.MaxJsonLength);
 
-            (await service.SaveAsync(Slots, Body(exactly))).Json.Should().HaveLength(UserPreferenceService.MaxJsonLength);
+            (await service.SaveAsync(Slots, Body(exactly))).Json.Should()
+                .HaveLength(UserPreferenceService.MaxJsonLength);
 
             var act = () => service.SaveAsync(Slots, Body(tooMuch));
 
@@ -336,7 +337,8 @@ namespace Jube.Test.Service.Repository.UserPreference
 
             var token = cts.Token;
 
-            await ((Func<Task>)(() => service.GetAsync(Slots, token))).Should().ThrowAsync<OperationCanceledException>();
+            await ((Func<Task>)(() => service.GetAsync(Slots, token))).Should()
+                .ThrowAsync<OperationCanceledException>();
             await ((Func<Task>)(() => service.SaveAsync(Slots, Body("{}"), token))).Should()
                 .ThrowAsync<OperationCanceledException>();
 

@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("An override a landlord has made to one check of the first responder catalogue, for the whole installation. A row exists only for a check that has been overridden; a check with no live row uses the threshold in the code catalogue. The meaning, comparison, unit and default threshold of each key are held in the code catalogue, not in this table. Resetting a check to its default logically deletes the row; nothing is removed physically.")]
+    [TableComment(
+        "An override a landlord has made to one check of the first responder catalogue, for the whole installation. A row exists only for a check that has been overridden; a check with no live row uses the threshold in the code catalogue. The meaning, comparison, unit and default threshold of each key are held in the code catalogue, not in this table. Resetting a check to its default logically deletes the row; nothing is removed physically.")]
     [PrimaryKeyConstraint("PK_FirstResponderThreshold")]
     [TableIndex("UX_FirstResponderThreshold_Guid", ["Guid"], Unique = true)]
     [TableIndex("UX_FirstResponderThreshold_Key", ["Key"], Unique = true, Predicate = "\"Deleted\" = 0")]
@@ -45,14 +46,16 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("character varying(200)")]
         [NotNull]
-        [ColumnComment("The stable key of the check in the code catalogue, for example Runtime.CpuShare, matching FirstResponderResult.CheckKey. A key the catalogue no longer knows is ignored.")]
+        [ColumnComment(
+            "The stable key of the check in the code catalogue, for example Runtime.CpuShare, matching FirstResponderResult.CheckKey. A key the catalogue no longer knows is ignored.")]
         [Key(2)]
         public string Key { get; set; }
 
         [Column(Order = 4)]
         [ColumnType("double precision")]
         [Nullable]
-        [ColumnComment("The threshold a landlord has asked the check to use instead of the default in the code, in the unit of the check. Null when the override only switches the check off.")]
+        [ColumnComment(
+            "The threshold a landlord has asked the check to use instead of the default in the code, in the unit of the check. Null when the override only switches the check off.")]
         [Key(3)]
         public double? OverrideValue { get; set; }
 
@@ -60,7 +63,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("1")]
-        [ColumnComment("1 when the check is evaluated; 0 when a landlord has switched it off, so it is never compared and never matches.")]
+        [ColumnComment(
+            "1 when the check is evaluated; 0 when a landlord has switched it off, so it is never compared and never matches.")]
         [Key(4)]
         public byte Active { get; set; }
 
@@ -68,7 +72,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("The number of the latest change made to this check, counting every set, reset and revert. It continues to increase after a reset, and is what stops two landlords saving over each other.")]
+        [ColumnComment(
+            "The number of the latest change made to this check, counting every set, reset and revert. It continues to increase after a reset, and is what stops two landlords saving over each other.")]
         [Key(5)]
         public int Version { get; set; }
 

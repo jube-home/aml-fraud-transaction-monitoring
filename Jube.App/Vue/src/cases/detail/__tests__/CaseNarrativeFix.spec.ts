@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../checklist/__tests__/support'
 import CaseNarrativeBand from '../CaseNarrativeBand.vue'
-import type { CaseNoteEntry } from '../types'
+import type {CaseNoteEntry} from '../types'
 
 let harness: Harness | undefined
 let stub: ReturnType<typeof stubApi> | undefined
@@ -42,21 +42,21 @@ function narrative(overrides: Partial<CaseNoteEntry> = {}): CaseNoteEntry {
   }
 }
 
-const me = { userName: 'sam', permissions: [1] }
+const me = {userName: 'sam', permissions: [1]}
 
 function routes(available = true, permissions = [1]) {
   return stubApi([
-    ['GET', /^\/api\/Me/, () => ({ status: 200, body: { ...me, permissions } })],
+    ['GET', /^\/api\/Me/, () => ({status: 200, body: {...me, permissions}})],
     [
       'GET',
       /^\/api\/CaseNote\/NarrativeRefresh$/,
-      () => ({ status: 200, body: { available, queued: false, outcome: '' } }),
+      () => ({status: 200, body: {available, queued: false, outcome: ''}}),
     ],
-    ['POST', /^\/api\/CaseNote\/NarrativeFix$/, () => ({ status: 200, body: {} })],
+    ['POST', /^\/api\/CaseNote\/NarrativeFix$/, () => ({status: 200, body: {}})],
     [
       'POST',
       /^\/api\/CaseNote\/NarrativeRefresh$/,
-      () => ({ status: 200, body: { available: true, queued: true, outcome: '' } }),
+      () => ({status: 200, body: {available: true, queued: true, outcome: ''}}),
     ],
   ])
 }
@@ -64,7 +64,7 @@ function routes(available = true, permissions = [1]) {
 describe('approving and fixing a narrative', () => {
   it('offers Approve and fix on an unapproved narrative and posts the fix', async () => {
     stub = routes()
-    harness = await mountWith(CaseNarrativeBand, { notes: [narrative()], caseId: 7 })
+    harness = await mountWith(CaseNarrativeBand, {notes: [narrative()], caseId: 7})
 
     expect(harness.byTestId('case-narrative-unapproved')).not.toBeNull()
     expect(harness.byTestId('case-narrative-unfix')).toBeNull()
@@ -74,13 +74,13 @@ describe('approving and fixing a narrative', () => {
 
     const call = stub.calls.find((c) => c.path === '/api/CaseNote/NarrativeFix')
 
-    expect(call?.body).toEqual({ id: 1, fixed: true })
+    expect(call?.body).toEqual({id: 1, fixed: true})
   })
 
   it('shows the fixed badge and Unfix on a fixed narrative and posts the unfix', async () => {
     stub = routes()
     harness = await mountWith(CaseNarrativeBand, {
-      notes: [narrative({ fixedUser: 'ann', fixedDate: '2026-11-19T10:00:00Z' })],
+      notes: [narrative({fixedUser: 'ann', fixedDate: '2026-11-19T10:00:00Z'})],
       caseId: 7,
     })
 
@@ -99,7 +99,7 @@ describe('approving and fixing a narrative', () => {
   it('lets an earlier version be fixed', async () => {
     stub = routes()
     harness = await mountWith(CaseNarrativeBand, {
-      notes: [narrative({ id: 1 }), narrative({ id: 2, version: 2 })],
+      notes: [narrative({id: 1}), narrative({id: 2, version: 2})],
       caseId: 7,
     })
 
@@ -114,7 +114,7 @@ describe('approving and fixing a narrative', () => {
 
   it('hides the fix and refresh buttons from someone without the case permission', async () => {
     stub = routes(true, [])
-    harness = await mountWith(CaseNarrativeBand, { notes: [narrative()], caseId: 7 })
+    harness = await mountWith(CaseNarrativeBand, {notes: [narrative()], caseId: 7})
 
     expect(harness.byTestId('case-narrative')).not.toBeNull()
     expect(harness.byTestId('case-narrative-fix')).toBeNull()
@@ -135,7 +135,7 @@ describe('the headline narrative band', () => {
           fixedUser: 'ann',
           fixedDate: '2026-11-19T10:00:00Z',
         }),
-        narrative({ id: 2, version: 2, note: 'Newer text.' }),
+        narrative({id: 2, version: 2, note: 'Newer text.'}),
       ],
     })
 
@@ -156,7 +156,7 @@ describe('the headline narrative band', () => {
 
   it('says nothing at all when the Workflow has narrative off and the case has none', async () => {
     stub = routes()
-    harness = await mountWith(CaseNarrativeBand, { caseId: 7, narrativeEnabled: false, notes: [] })
+    harness = await mountWith(CaseNarrativeBand, {caseId: 7, narrativeEnabled: false, notes: []})
 
     expect(harness.root.querySelector('[data-testid^="case-narrative"]')).toBeNull()
   })
@@ -224,7 +224,7 @@ describe('the headline narrative band', () => {
     harness = await mountWith(CaseNarrativeBand, {
       caseId: 7,
       narrativeEnabled: true,
-      notes: [narrative({ id: 1 }), narrative({ id: 2, version: 2, askJoobyConversationId: 4 })],
+      notes: [narrative({id: 1}), narrative({id: 2, version: 2, askJoobyConversationId: 4})],
     })
 
     expect(harness.byTestId('case-narrative-earlier')).not.toBeNull()
@@ -239,7 +239,7 @@ describe('the headline narrative band', () => {
     harness = await mountWith(CaseNarrativeBand, {
       caseId: 7,
       narrativeEnabled: true,
-      notes: [narrative({ sourceId: 2 })],
+      notes: [narrative({sourceId: 2})],
     })
 
     expect(harness.byTestId('case-narrative-source')?.textContent).toContain('Demonstration text')
@@ -257,7 +257,7 @@ describe('the headline narrative band', () => {
       caseId: 7,
       narrativeEnabled: true,
       closed: true,
-      notes: [narrative({ caseId: 9 })],
+      notes: [narrative({caseId: 9})],
     })
 
     expect(harness.byTestId('case-narrative')).toBeNull()

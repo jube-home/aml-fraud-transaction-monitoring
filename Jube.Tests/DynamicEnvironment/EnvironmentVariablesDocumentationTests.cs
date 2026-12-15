@@ -40,7 +40,8 @@ namespace Jube.Test.DynamicEnvironment
             new(StringComparer.OrdinalIgnoreCase) { "CacheConnectionString" };
 
         private static readonly HashSet<string> suppliedByTheTestHost =
-            new(StringComparer.OrdinalIgnoreCase) { "ConnectionString", "JWTKey", "PasswordHashingKey", "ApiHmacKey", "HttpAdaptationUrl" };
+            new(StringComparer.OrdinalIgnoreCase)
+                { "ConnectionString", "JWTKey", "PasswordHashingKey", "ApiHmacKey", "HttpAdaptationUrl" };
 
         private static string DocumentPath(params string[] relative)
         {

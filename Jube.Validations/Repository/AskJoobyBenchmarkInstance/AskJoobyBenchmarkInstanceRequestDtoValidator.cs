@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using FluentValidation;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.AskJoobyBenchmarkInstance;
@@ -41,7 +40,8 @@ namespace Jube.Validations.Repository.AskJoobyBenchmarkInstance
             RuleFor(p => p.Repeats)
                 .InclusiveBetween(1, Math.Max(1, maxRepeats))
                 .When(p => p.KindId == (int)AskJoobyBenchmarkKind.Benchmark)
-                .WithMessage(_ => string.Format(localiser[AskJoobyBenchmarkInstanceResources.RepeatsOutOfRange], maxRepeats))
+                .WithMessage(_ =>
+                    string.Format(localiser[AskJoobyBenchmarkInstanceResources.RepeatsOutOfRange], maxRepeats))
                 .WithErrorCode("RepeatsRange");
 
             RuleFor(p => p.AreaIds)

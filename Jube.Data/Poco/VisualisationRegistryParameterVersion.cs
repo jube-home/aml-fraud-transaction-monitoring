@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Audit history for VisualisationRegistryParameter. On update the superseded VisualisationRegistryParameter row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. VisualisationRegistryParameterId points back at the live row. See VisualisationRegistryParameter for what the columns mean.")]
+    [TableComment(
+        "Audit history for VisualisationRegistryParameter. On update the superseded VisualisationRegistryParameter row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. VisualisationRegistryParameterId points back at the live row. See VisualisationRegistryParameter for what the columns mean.")]
     [PrimaryKeyConstraint("PK_VisualisationRegistryParameterVersion")]
-    [ForeignKeyConstraint("FK_VisualisationRegistryParameterVersion_VisualisationRegistryP", ["VisualisationRegistryParameterId"], "VisualisationRegistryParameter", ["Id"])]
+    [ForeignKeyConstraint("FK_VisualisationRegistryParameterVersion_VisualisationRegistryP",
+        ["VisualisationRegistryParameterId"], "VisualisationRegistryParameter", ["Id"])]
     public class VisualisationRegistryParameterVersion
     {
         [Column(Order = 1)]
@@ -55,14 +57,16 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(4)]
         public byte? Active { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(5)]
         public byte? Locked { get; set; }
 
@@ -93,7 +97,8 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(10)]
         public byte? Deleted { get; set; }
 
@@ -148,7 +153,8 @@ namespace Jube.Data.Poco
         [Column(Order = 20)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Visualisation Registry Parameter carried at the moment this superseded version was copied out of the live row in VisualisationRegistryParameter.")]
+        [ColumnComment(
+            "The Description the Visualisation Registry Parameter carried at the moment this superseded version was copied out of the live row in VisualisationRegistryParameter.")]
         [Key(19)]
         public string Description { get; set; }
     }

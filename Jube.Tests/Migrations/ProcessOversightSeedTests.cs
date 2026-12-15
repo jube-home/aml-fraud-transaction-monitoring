@@ -29,22 +29,23 @@ namespace Jube.Test.Migrations
     public sealed class ProcessOversightSeedTests(DatabaseFixture fx)
     {
         private const string Summary = """
-            select concat_ws(',',
-                (select count(distinct "ProcessTypeId") from "ProcessDefinition" where "Deleted" = 0 and "ProcessTypeId" is not null),
-                (select count(*) from "ProcessHook" where "Name" = 'Summarise new cases' and not "Enabled" and "VariableMappingJson" like '%caseId%'),
-                (select count(*) > 0 from "ProcessHook" where "Description" is not null and "Deleted" = 0),
-                (select count(*) from "ProcessBinding" where "EntityKindId" = 7 and not "Enabled" and "Deleted" = 0),
-                (select count(*) from "ProcessBinding" where "EntityKindId" = 4 and "DecisionKindId" = 1 and "ExpireAfterValue" = 2
-                 and "ExpireAfterInterval" = 'd' and "ExpireAfterHours" = 48 and "Deleted" = 0),
-                (select count(*) from "ProcessBinding"),
-                (select count(*) from "ProcessHook"),
-                (select count(*) from "ProcessDefinition"),
-                (select count(*) from "ProcessDefinitionVersion"))
-            """;
+                                       select concat_ws(',',
+                                           (select count(distinct "ProcessTypeId") from "ProcessDefinition" where "Deleted" = 0 and "ProcessTypeId" is not null),
+                                           (select count(*) from "ProcessHook" where "Name" = 'Summarise new cases' and not "Enabled" and "VariableMappingJson" like '%caseId%'),
+                                           (select count(*) > 0 from "ProcessHook" where "Description" is not null and "Deleted" = 0),
+                                           (select count(*) from "ProcessBinding" where "EntityKindId" = 7 and not "Enabled" and "Deleted" = 0),
+                                           (select count(*) from "ProcessBinding" where "EntityKindId" = 4 and "DecisionKindId" = 1 and "ExpireAfterValue" = 2
+                                            and "ExpireAfterInterval" = 'd' and "ExpireAfterHours" = 48 and "Deleted" = 0),
+                                           (select count(*) from "ProcessBinding"),
+                                           (select count(*) from "ProcessHook"),
+                                           (select count(*) from "ProcessDefinition"),
+                                           (select count(*) from "ProcessDefinitionVersion"))
+                                       """;
 
         private static async Task SeedAsync(DbContext db, int tenant)
         {
-            await new ProcessLibraryInstaller(db, new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default), TestLog.NoOp)
+            await new ProcessLibraryInstaller(db, new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default),
+                    TestLog.NoOp)
                 .InstallTenantAsync(tenant);
 
             await new ProcessDemonstrationSeeder(db).SeedAsync();
@@ -56,9 +57,9 @@ namespace Jube.Test.Migrations
             await using var db = fx.GetDbContext();
 
             var tenant = await db.ExecuteAsync<int>("""
-                select m."TenantRegistryId" from "EntityAnalysisModel" m
-                where m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc'::uuid and coalesce(m."Deleted", 0) = 0
-                """);
+                                                    select m."TenantRegistryId" from "EntityAnalysisModel" m
+                                                    where m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc'::uuid and coalesce(m."Deleted", 0) = 0
+                                                    """);
 
             await SeedAsync(db, tenant);
 

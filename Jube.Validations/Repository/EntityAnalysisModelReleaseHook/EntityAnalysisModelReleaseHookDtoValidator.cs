@@ -23,7 +23,8 @@ using Microsoft.Extensions.Localization;
 
 namespace Jube.Validations.Repository.EntityAnalysisModelReleaseHook
 {
-    public sealed class EntityAnalysisModelReleaseHookDtoValidator : AbstractValidator<EntityAnalysisModelReleaseHookDto>
+    public sealed class
+        EntityAnalysisModelReleaseHookDtoValidator : AbstractValidator<EntityAnalysisModelReleaseHookDto>
     {
         private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
@@ -46,7 +47,8 @@ namespace Jube.Validations.Repository.EntityAnalysisModelReleaseHook
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
                 .WithMessage(_ =>
-                    string.Format(localiser[EntityAnalysisModelReleaseHookResources.DescriptionMaxLength], MaxDescriptionLength))
+                    string.Format(localiser[EntityAnalysisModelReleaseHookResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.EntityAnalysisModelId)

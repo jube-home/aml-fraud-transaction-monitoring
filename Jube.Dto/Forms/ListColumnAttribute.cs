@@ -14,6 +14,7 @@
 // ReSharper disable RedundantAttributeUsageProperty
 // ReSharper disable UnusedMember.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
+
 namespace Jube.Dto.Forms
 {
     using System;
@@ -23,6 +24,7 @@ namespace Jube.Dto.Forms
     public sealed class ListColumnAttribute : Attribute
     {
         public int Order { get; init; }
+
         // ReSharper disable once UnusedAutoPropertyAccessor.Global
         public string? Title { get; init; }
         public bool Sortable { get; init; } = true;

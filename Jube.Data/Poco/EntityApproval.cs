@@ -21,10 +21,13 @@ namespace Jube.Data.Poco
     [Table]
     [MessagePackObject]
     [PrimaryKeyConstraint("PK_EntityApproval")]
-    [ForeignKeyConstraint("FK_EntityApproval_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
-    [TableIndex("IX_EntityApproval_Entity", ["EntityApprovalKindId", "EntityId", "EntityVersion", "CreatedUser"], Unique = true, Predicate = "\"Deleted\" = 0")]
+    [ForeignKeyConstraint("FK_EntityApproval_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
+    [TableIndex("IX_EntityApproval_Entity", ["EntityApprovalKindId", "EntityId", "EntityVersion", "CreatedUser"],
+        Unique = true, Predicate = "\"Deleted\" = 0")]
     [TableIndex("IX_EntityApproval_TenantId", ["TenantRegistryId", "Id"])]
-    [TableIndex("IX_EntityApproval_TenantKind", ["TenantRegistryId", "EntityApprovalKindId", "EntityId", "EntityVersion"])]
+    [TableIndex("IX_EntityApproval_TenantKind",
+        ["TenantRegistryId", "EntityApprovalKindId", "EntityId", "EntityVersion"])]
     public class EntityApproval
     {
         [Column(Order = 1)]
@@ -124,7 +127,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(15)]
         public byte Deleted { get; set; }
 
@@ -145,14 +149,16 @@ namespace Jube.Data.Poco
         [Column(Order = 19)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that logically deleted the approval as the first step of replacing the tenant's approval history, or that created it, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that logically deleted the approval as the first step of replacing the tenant's approval history, or that created it, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(18)]
         public int? ImportId { get; set; }
 
         [Column(Order = 20)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("How many approvals by different people this version needed when the decision was recorded, taken from the model's approval requirement for the kind of record. The version is in effect once that many people have approved it, so a later change to the requirement never withdraws or grants a version that was already decided. 0 marks the row written when a change was saved under a requirement of no approval. Null on a row written before the requirement was recorded, which is read as 1.")]
+        [ColumnComment(
+            "How many approvals by different people this version needed when the decision was recorded, taken from the model's approval requirement for the kind of record. The version is in effect once that many people have approved it, so a later change to the requirement never withdraws or grants a version that was already decided. 0 marks the row written when a change was saved under a requirement of no approval. Null on a row written before the requirement was recorded, which is read as 1.")]
         [Key(19)]
         public int? RequiredApprovals { get; set; }
     }

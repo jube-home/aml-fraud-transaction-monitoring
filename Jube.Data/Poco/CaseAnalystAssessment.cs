@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using Jube.Data.Schema;
 using LinqToDB.Mapping;
@@ -19,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("An analyst's own view of how likely a case is to be confirmed, kept beside the computed likelihood. It never replaces the computed value and never feeds the ranking. Append only; the latest row of a case that is not withdrawn is current.")]
+    [TableComment(
+        "An analyst's own view of how likely a case is to be confirmed, kept beside the computed likelihood. It never replaces the computed value and never feeds the ranking. Append only; the latest row of a case that is not withdrawn is current.")]
     [PrimaryKeyConstraint("PK_CaseAnalystAssessment")]
     [TableIndex("IX_CaseAnalystAssessment_Case", ["CaseId", "Id DESC"])]
     [TableIndex("IX_CaseAnalystAssessment_Guid", ["Guid"], Unique = true)]
@@ -71,14 +73,16 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Sequence of the CaseRiskAssessment in force when the view was recorded. Empty when the case had not been assessed.")]
+        [ColumnComment(
+            "The Sequence of the CaseRiskAssessment in force when the view was recorded. Empty when the case had not been assessed.")]
         [Key(6)]
         public int? ComputedSequence { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("double precision")]
         [Nullable]
-        [ColumnComment("The computed likelihood in force when the view was recorded, 0 to 1, so the two can be compared later.")]
+        [ColumnComment(
+            "The computed likelihood in force when the view was recorded, 0 to 1, so the two can be compared later.")]
         [Key(7)]
         public double? ComputedLikelihoodProbability { get; set; }
 

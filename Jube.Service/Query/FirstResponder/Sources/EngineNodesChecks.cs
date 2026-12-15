@@ -26,7 +26,8 @@ namespace Jube.Service.Query.FirstResponder.Sources
             return new AggregateCheckSource(Source, FirstResponderFamily.EngineNodes, "engine nodes", false,
             [
                 new FirstResponderAggregateBinding(
-                    new FirstResponderAggregate("EntityAnalysisModelSynchronisationNodeStatusEntry", "HeartbeatDate", ["\"Instance\""],
+                    new FirstResponderAggregate("EntityAnalysisModelSynchronisationNodeStatusEntry", "HeartbeatDate",
+                        ["\"Instance\""],
                         [
                             new FirstResponderMeasure("age", FirstResponderMeasureKind.AgeSeconds, "\"HeartbeatDate\"")
                         ], "\"Deleted\" IS NULL OR \"Deleted\" = 0", false),
@@ -40,12 +41,13 @@ namespace Jube.Service.Query.FirstResponder.Sources
                     ], true),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("EntityAnalysisModelSynchronisationError", "CreatedDate", [],
-                        [
-                            new FirstResponderMeasure("errors", FirstResponderMeasureKind.Count)
-                        ]),
+                    [
+                        new FirstResponderMeasure("errors", FirstResponderMeasureKind.Count)
+                    ]),
                     [
                         new FirstResponderCheckBinding(
-                            new FirstResponderCheck("EngineNodes.SynchronisationErrors", FirstResponderFamily.EngineNodes,
+                            new FirstResponderCheck("EngineNodes.SynchronisationErrors",
+                                FirstResponderFamily.EngineNodes,
                                 FirstResponderSeverity.Alert, FirstResponderComparison.Above, 0, "count",
                                 "Model synchronisation recorded errors",
                                 "The number of errors recorded while engine nodes were loading or compiling model configuration in the window."),

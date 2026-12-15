@@ -24,11 +24,11 @@ namespace Jube.Data.Query.GetRoleNameByUserNameQuery
         public Task<string> ExecuteAsync(string userName, int? tenantRegistryId, CancellationToken token = default)
         {
             return (from u in dbContext.UserRegistry
-                    join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
-                    where u.Name == userName
-                          && (tenantRegistryId == null || r.TenantRegistryId == tenantRegistryId)
-                          && (r.Deleted == 0 || r.Deleted == null)
-                    select r.Name).FirstOrDefaultAsync(token);
+                join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
+                where u.Name == userName
+                      && (tenantRegistryId == null || r.TenantRegistryId == tenantRegistryId)
+                      && (r.Deleted == 0 || r.Deleted == null)
+                select r.Name).FirstOrDefaultAsync(token);
         }
     }
 }

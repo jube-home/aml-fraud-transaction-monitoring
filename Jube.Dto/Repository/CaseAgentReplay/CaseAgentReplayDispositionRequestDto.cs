@@ -25,7 +25,9 @@ namespace Jube.Dto.Repository.CaseAgentReplay
     [MessagePackObject]
     public class CaseAgentReplayDispositionRequestDto
     {
-        [Description("The result audited. Required.")] [Key(0)] public long ResultId { get; set; }
+        [Description("The result audited. Required.")]
+        [Key(0)]
+        public long ResultId { get; set; }
 
         [Description("1 The agent was right, 2 The analyst was right, 3 Unclear. Required.")]
         [Key(1)]

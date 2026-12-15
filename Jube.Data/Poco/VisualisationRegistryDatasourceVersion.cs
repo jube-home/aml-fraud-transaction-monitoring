@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Audit history for VisualisationRegistryDatasource. On update the superseded VisualisationRegistryDatasource row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. VisualisationRegistryDatasourceId points back at the live row. See VisualisationRegistryDatasource for what the columns mean.")]
+    [TableComment(
+        "Audit history for VisualisationRegistryDatasource. On update the superseded VisualisationRegistryDatasource row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. VisualisationRegistryDatasourceId points back at the live row. See VisualisationRegistryDatasource for what the columns mean.")]
     [PrimaryKeyConstraint("PK_VisualisationRegistryDatasourceVersion")]
-    [ForeignKeyConstraint("FK_VisualisationRegistryDatasourceVersion_VisualisationRegistry", ["VisualisationRegistryDatasourceId"], "VisualisationRegistryDatasource", ["Id"])]
+    [ForeignKeyConstraint("FK_VisualisationRegistryDatasourceVersion_VisualisationRegistry",
+        ["VisualisationRegistryDatasourceId"], "VisualisationRegistryDatasource", ["Id"])]
     public class VisualisationRegistryDatasourceVersion
     {
         [Column(Order = 1)]
@@ -55,14 +57,16 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(4)]
         public byte? Active { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(5)]
         public byte? Locked { get; set; }
 
@@ -93,7 +97,8 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(10)]
         public byte? Deleted { get; set; }
 
@@ -160,42 +165,48 @@ namespace Jube.Data.Poco
         [Column(Order = 25)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The DisplayKindId the Datasource held at this version. See the same column on VisualisationRegistryDatasource.")]
+        [ColumnComment(
+            "The DisplayKindId the Datasource held at this version. See the same column on VisualisationRegistryDatasource.")]
         [Key(24)]
         public int? DisplayKindId { get; set; }
 
         [Column(Order = 26)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The TemplateText the Datasource held at this version. See the same column on VisualisationRegistryDatasource.")]
+        [ColumnComment(
+            "The TemplateText the Datasource held at this version. See the same column on VisualisationRegistryDatasource.")]
         [Key(25)]
         public string TemplateText { get; set; }
 
         [Column(Order = 27)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Visualisation Registry Datasource carried at the moment this superseded version was copied out of the live row in VisualisationRegistryDatasource.")]
+        [ColumnComment(
+            "The Description the Visualisation Registry Datasource carried at the moment this superseded version was copied out of the live row in VisualisationRegistryDatasource.")]
         [Key(26)]
         public string Description { get; set; }
 
         [Column(Order = 28)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The ColumnStart the Datasource held at this version. See the same column on VisualisationRegistryDatasource.")]
+        [ColumnComment(
+            "The ColumnStart the Datasource held at this version. See the same column on VisualisationRegistryDatasource.")]
         [Key(27)]
         public int? ColumnStart { get; set; }
 
         [Column(Order = 29)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The RowStart the Datasource held at this version. See the same column on VisualisationRegistryDatasource.")]
+        [ColumnComment(
+            "The RowStart the Datasource held at this version. See the same column on VisualisationRegistryDatasource.")]
         [Key(28)]
         public int? RowStart { get; set; }
 
         [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = 16)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("How VisualisationText is rendered for this datasource. 1=Kendo chart built from the Javascript configuration in VisualisationText, 2=map Javascript, 3=HTML. Only validated when IncludeDisplay is set, so a datasource that feeds a grid rather than a display may hold 0.")]
+        [ColumnComment(
+            "How VisualisationText is rendered for this datasource. 1=Kendo chart built from the Javascript configuration in VisualisationText, 2=map Javascript, 3=HTML. Only validated when IncludeDisplay is set, so a datasource that feeds a grid rather than a display may hold 0.")]
         [IgnoreMember]
         public byte? VisualisationTypeId { get; set; }
 

@@ -23,8 +23,14 @@ namespace Jube.Test.Schema.PocoSchema.Fixtures
     [TablePartitionedBy("RANGE (\"At\")")]
     public class RtRange
     {
-        [Column(Order = 1)] [ColumnType("timestamp without time zone")] [NotNull] public DateTime At { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("timestamp without time zone")]
+        [NotNull]
+        public DateTime At { get; set; }
 
-        [Column(Order = 2)] [ColumnType("text")] [Nullable] public string Value { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        public string Value { get; set; }
     }
 }

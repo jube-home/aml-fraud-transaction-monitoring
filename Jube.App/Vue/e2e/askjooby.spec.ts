@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { expect, type Page } from '@playwright/test'
-import { test } from './fixtures'
-import { settleAnimations, setTheme, stubRuleBuilder } from './support'
+import {expect, type Page} from '@playwright/test'
+import {test} from './fixtures'
+import {settleAnimations, setTheme, stubRuleBuilder} from './support'
 
 const me = {
   userName: 'alex',
@@ -47,14 +47,14 @@ async function stubJooby(
     delayMs?: number
   } = {},
 ): Promise<Stubs> {
-  const stubs: Stubs = { sent: [], guidance: [], started: 0 }
+  const stubs: Stubs = {sent: [], guidance: [], started: 0}
 
   await stubRuleBuilder(page)
-  await page.route('**/api/Me', (route) => route.fulfill({ json: { ...me, ...options.me } }))
+  await page.route('**/api/Me', (route) => route.fulfill({json: {...me, ...options.me}}))
   await page.route(/\/api\/AskJoobyConversation(\?.*)?$/, (route) => {
     if (route.request().method() === 'POST') {
       return route.fulfill({
-        json: { id: 1, title: null, createdDate: new Date().toISOString(), updatedDate: null },
+        json: {id: 1, title: null, createdDate: new Date().toISOString(), updatedDate: null},
       })
     }
 
@@ -73,7 +73,7 @@ async function stubJooby(
       },
     })
   })
-  await page.route('**/api/AskJoobyConversation/1/Messages', (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/AskJoobyConversation/1/Messages', (route) => route.fulfill({json: []}))
   await page.route('**/api/AskJoobyConversation/1/Summary', (route) =>
     route.fulfill({
       json: {
@@ -112,8 +112,8 @@ async function stubJooby(
       contentType: 'text/event-stream',
       body: frames(
         ...(options.greeting ?? [
-          { kind: 'Text', text: 'Hello, I am Jooby.', messageId: 10 },
-          { kind: 'Stats', inputTokens: 10, outputTokens: 5, durationMs: 1200 },
+          {kind: 'Text', text: 'Hello, I am Jooby.', messageId: 10},
+          {kind: 'Stats', inputTokens: 10, outputTokens: 5, durationMs: 1200},
         ]),
       ),
     })
@@ -129,9 +129,9 @@ async function stubJooby(
         ...((typeof options.reply === 'function'
           ? options.reply(stubs.sent.length)
           : options.reply) ?? [
-          { kind: 'Step', text: 'Searching the pasture', detail: 'query: velocity', iconId: 3 },
-          { kind: 'Text', text: 'Three ' },
-          { kind: 'Text', text: 'rules found.', messageId: 11 },
+          {kind: 'Step', text: 'Searching the pasture', detail: 'query: velocity', iconId: 3},
+          {kind: 'Text', text: 'Three '},
+          {kind: 'Text', text: 'rules found.', messageId: 11},
         ]),
       ),
     })
@@ -139,23 +139,23 @@ async function stubJooby(
   await page.route('**/api/AskJoobyConversation/1/Guidance', (route) => {
     stubs.guidance.push(route.request().postDataJSON())
 
-    return route.fulfill({ status: 204 })
+    return route.fulfill({status: 204})
   })
-  await page.route('**/api/AskJoobyConversation/1/Stop', (route) => route.fulfill({ status: 204 }))
+  await page.route('**/api/AskJoobyConversation/1/Stop', (route) => route.fulfill({status: 204}))
   await page.route('**/api/AskJoobyConversation/1/Approvals', (route) =>
-    route.fulfill({ json: [] }),
+    route.fulfill({json: []}),
   )
   await page.route('**/api/AskJoobyConversation/1/Messages/*/Feedback', (route) =>
-    route.fulfill({ json: 'Noted, thank you.' }),
+    route.fulfill({json: 'Noted, thank you.'}),
   )
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
+    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
   )
   await page.route('**/api/AskJoobyConversation/StartupStats', (route) =>
-    route.fulfill({ json: { bites: 12, trails: 3, saltlicks: 4, joobriks: 5, yokes: 6 } }),
+    route.fulfill({json: {bites: 12, trails: 3, saltlicks: 4, joobriks: 5, yokes: 6}}),
   )
   await page.route('**/api/AntiforgeryToken', (route) =>
-    route.fulfill({ json: { token: 'a'.repeat(40) } }),
+    route.fulfill({json: {token: 'a'.repeat(40)}}),
   )
 
   return stubs
@@ -168,11 +168,11 @@ async function type(page: Page, text: string): Promise<void> {
 }
 
 test.describe('Ask Jooby page', () => {
-  test.use({ viewport: { width: 1440, height: 900 } })
+  test.use({viewport: {width: 1440, height: 900}})
 
   test('starts a conversation with the static welcome and no model call, then streams a reply', async ({
-    page,
-  }) => {
+                                                                                                         page,
+                                                                                                       }) => {
     const stubs = await stubJooby(page)
     await page.goto('/ask-jooby')
 
@@ -187,34 +187,34 @@ test.describe('Ask Jooby page', () => {
     await expect(page.locator('deep-chat')).toContainText('Searching the pasture')
     await expect(page.getByTestId('empty-welcome')).toHaveCount(0)
 
-    expect(stubs.sent[0]).toMatchObject({ text: 'show velocity rules', attachmentFileIds: [] })
+    expect(stubs.sent[0]).toMatchObject({text: 'show velocity rules', attachmentFileIds: []})
     expect(stubs.started).toBe(0)
   })
 
   test('holds a write back for approval, posts the decision and then asks Jooby to go ahead', async ({
-    page,
-  }) => {
+                                                                                                       page,
+                                                                                                     }) => {
     const stubs = await stubJooby(page, {
       reply: (call: number) =>
         call === 1
           ? [
-              { kind: 'Text', text: 'I need your approval.', messageId: 11 },
-              {
-                kind: 'Approval',
-                approvalId: 'abc123',
-                text: 'Jooby wants to make a change using ListUpdate.',
-                agentLabel: 'ListUpdate',
-                detail: '{"name":"watch"}',
-              },
-            ]
-          : [{ kind: 'Text', text: 'Done.', messageId: 12 }],
+            {kind: 'Text', text: 'I need your approval.', messageId: 11},
+            {
+              kind: 'Approval',
+              approvalId: 'abc123',
+              text: 'Jooby wants to make a change using ListUpdate.',
+              agentLabel: 'ListUpdate',
+              detail: '{"name":"watch"}',
+            },
+          ]
+          : [{kind: 'Text', text: 'Done.', messageId: 12}],
     })
     const decisions: unknown[] = []
 
     await page.route('**/api/AskJoobyConversation/1/Approvals/abc123', (route) => {
       decisions.push(route.request().postDataJSON())
 
-      return route.fulfill({ status: 204 })
+      return route.fulfill({status: 204})
     })
     await page.goto('/ask-jooby')
     await type(page, 'update the watch list')
@@ -228,14 +228,14 @@ test.describe('Ask Jooby page', () => {
     await page.getByTestId('approve').click()
 
     await expect(card).toHaveCount(0)
-    expect(decisions).toEqual([{ approve: true }])
+    expect(decisions).toEqual([{approve: true}])
     expect(stubs.sent).toHaveLength(2)
   })
 
   test('brings the Approve and Decline card back when a conversation with a change still waiting is reopened', async ({
-    page,
-  }) => {
-    const stubs = await stubJooby(page, { reply: [{ kind: 'Text', text: 'Done.', messageId: 12 }] })
+                                                                                                                        page,
+                                                                                                                      }) => {
+    const stubs = await stubJooby(page, {reply: [{kind: 'Text', text: 'Done.', messageId: 12}]})
     const decisions: unknown[] = []
 
     await page.route('**/api/AskJoobyConversation/1/Approvals', (route) =>
@@ -253,13 +253,13 @@ test.describe('Ask Jooby page', () => {
     await page.route('**/api/AskJoobyConversation/1/Approvals/abc123', (route) => {
       decisions.push(route.request().postDataJSON())
 
-      return route.fulfill({ status: 204 })
+      return route.fulfill({status: 204})
     })
     await page.goto('/ask-jooby')
     await page.getByTestId('pane-toggle-right').click()
     await page
       .getByTestId('conversations')
-      .getByRole('button', { name: /Velocity rules/ })
+      .getByRole('button', {name: /Velocity rules/})
       .click()
 
     const card = page.getByTestId('approvals')
@@ -273,12 +273,12 @@ test.describe('Ask Jooby page', () => {
     await page.getByTestId('approve').click()
 
     await expect(card).toHaveCount(0)
-    expect(decisions).toEqual([{ approve: true }])
+    expect(decisions).toEqual([{approve: true}])
     expect(stubs.sent).toHaveLength(1)
-    expect(stubs.sent[0]).toMatchObject({ text: expect.stringContaining('{"name":"watch"}') })
+    expect(stubs.sent[0]).toMatchObject({text: expect.stringContaining('{"name":"watch"}')})
   })
 
-  test('never loads a remote image a reply asks for', async ({ page }) => {
+  test('never loads a remote image a reply asks for', async ({page}) => {
     const remote: string[] = []
 
     await page.route('https://evil.example/**', (route) => {
@@ -288,7 +288,7 @@ test.describe('Ask Jooby page', () => {
     })
     await stubJooby(page, {
       reply: [
-        { kind: 'Text', text: 'See ![chart](https://evil.example/p.png?d=secret)', messageId: 11 },
+        {kind: 'Text', text: 'See ![chart](https://evil.example/p.png?d=secret)', messageId: 11},
       ],
     })
     await page.goto('/ask-jooby')
@@ -298,16 +298,16 @@ test.describe('Ask Jooby page', () => {
     expect(remote).toEqual([])
   })
 
-  test('draws agent boundaries as bright one-line pills', async ({ page }, testInfo) => {
+  test('draws agent boundaries as bright one-line pills', async ({page}, testInfo) => {
     await stubJooby(page, {
       reply: [
-        { kind: 'Step', text: 'Searching the pasture', detail: 'query: velocity', iconId: 3 },
-        { kind: 'Delegation', text: 'Calling in Zubr to read the rules', detail: 'task: rules' },
-        { kind: 'Handoff', text: 'Handing the turn to Kozioł' },
-        { kind: 'Validation', text: 'Jadek is checking the draft' },
-        { kind: 'Revision', text: 'Jadek asked for a revision' },
-        { kind: 'Guard', text: 'Guard refused this message' },
-        { kind: 'Text', text: 'Done.', messageId: 11 },
+        {kind: 'Step', text: 'Searching the pasture', detail: 'query: velocity', iconId: 3},
+        {kind: 'Delegation', text: 'Calling in Zubr to read the rules', detail: 'task: rules'},
+        {kind: 'Handoff', text: 'Handing the turn to Kozioł'},
+        {kind: 'Validation', text: 'Jadek is checking the draft'},
+        {kind: 'Revision', text: 'Jadek asked for a revision'},
+        {kind: 'Guard', text: 'Guard refused this message'},
+        {kind: 'Text', text: 'Done.', messageId: 11},
       ],
     })
     await page.goto('/ask-jooby')
@@ -324,13 +324,13 @@ test.describe('Ask Jooby page', () => {
       const pill = page
         .locator('deep-chat')
         .locator(`.jooby-activity-${kind}`)
-        .filter({ hasText: text })
+        .filter({hasText: text})
         .first()
       const look = await pill.evaluate((element) => {
         const target = element.tagName === 'DETAILS' ? element.querySelector('summary')! : element
         const style = getComputedStyle(target)
 
-        return { image: style.backgroundImage, height: style.height, radius: style.borderRadius }
+        return {image: style.backgroundImage, height: style.height, radius: style.borderRadius}
       })
 
       expect(look.image).toContain('linear-gradient')
@@ -338,16 +338,16 @@ test.describe('Ask Jooby page', () => {
       expect(parseFloat(look.radius)).toBeGreaterThan(12)
     }
 
-    await page.screenshot({ path: testInfo.outputPath('banners.png') })
+    await page.screenshot({path: testInfo.outputPath('banners.png')})
   })
 
-  test('lists conversations, opens one, and deletes with confirmation', async ({ page }) => {
+  test('lists conversations, opens one, and deletes with confirmation', async ({page}) => {
     await stubJooby(page)
     let deleted = false
     await page.route('**/api/AskJoobyConversation/1', (route) => {
       deleted = route.request().method() === 'DELETE'
 
-      return route.fulfill({ status: 204 })
+      return route.fulfill({status: 204})
     })
     await page.goto('/ask-jooby')
     await page.getByTestId('pane-toggle-right').click()
@@ -355,15 +355,15 @@ test.describe('Ask Jooby page', () => {
     const list = page.getByTestId('conversations')
 
     await expect(list).toContainText('Velocity rules')
-    await list.getByRole('button', { name: /Velocity rules/ }).click()
+    await list.getByRole('button', {name: /Velocity rules/}).click()
     await expect(page.getByTestId('empty-welcome')).toContainText('What brings you in?')
 
-    await list.getByRole('button', { name: 'Delete conversation' }).click()
+    await list.getByRole('button', {name: 'Delete conversation'}).click()
     await page.getByTestId('confirm-host-confirm').click()
     await expect.poll(() => deleted).toBe(true)
   })
 
-  test('saves feedback on a reply and locks the buttons', async ({ page }) => {
+  test('saves feedback on a reply and locks the buttons', async ({page}) => {
     await stubJooby(page)
     await page.goto('/ask-jooby')
     await type(page, 'hello')
@@ -377,15 +377,15 @@ test.describe('Ask Jooby page', () => {
     await expect(thumbs.last()).toBeDisabled()
   })
 
-  test('offers choices from a clarification and sends the ticked ones', async ({ page }) => {
+  test('offers choices from a clarification and sends the ticked ones', async ({page}) => {
     const stubs = await stubJooby(page, {
       reply: (call) =>
         call === 1
           ? [
-              { kind: 'Text', text: 'Which one?', messageId: 12 },
-              { kind: 'Clarification', options: ['Velocity', 'Geography'], allowFreeText: true },
-            ]
-          : [{ kind: 'Text', text: 'Done.', messageId: 13 }],
+            {kind: 'Text', text: 'Which one?', messageId: 12},
+            {kind: 'Clarification', options: ['Velocity', 'Geography'], allowFreeText: true},
+          ]
+          : [{kind: 'Text', text: 'Done.', messageId: 13}],
     })
     await page.goto('/ask-jooby')
     await type(page, 'which rules')
@@ -393,36 +393,36 @@ test.describe('Ask Jooby page', () => {
     const options = page.getByTestId('options')
 
     await expect(options).toBeVisible()
-    await expect(options.getByRole('button', { name: 'Go' })).toBeDisabled()
+    await expect(options.getByRole('button', {name: 'Go'})).toBeDisabled()
     await options.getByLabel('Velocity').check()
     await options.getByLabel('Geography').check()
-    await options.getByRole('button', { name: 'Go' }).click()
+    await options.getByRole('button', {name: 'Go'}).click()
 
     await expect.poll(() => stubs.sent.length).toBe(2)
-    expect(stubs.sent[1]).toMatchObject({ text: 'Velocity and Geography' })
+    expect(stubs.sent[1]).toMatchObject({text: 'Velocity and Geography'})
     await expect(options).toBeHidden()
   })
 
-  test('sends a second message as guidance while a reply is running', async ({ page }) => {
-    const stubs = await stubJooby(page, { delayMs: 1500 })
+  test('sends a second message as guidance while a reply is running', async ({page}) => {
+    const stubs = await stubJooby(page, {delayMs: 1500})
     await page.goto('/ask-jooby')
     await type(page, 'first')
     await expect(page.getByTestId('stop')).toBeVisible()
     await type(page, 'second thought')
 
     await expect.poll(() => stubs.guidance.length).toBe(1)
-    expect(stubs.guidance[0]).toEqual({ guidance: 'second thought' })
+    expect(stubs.guidance[0]).toEqual({guidance: 'second thought'})
     expect(stubs.sent).toHaveLength(1)
   })
 
   test('reports a conversation that could not be started instead of failing silently', async ({
-    page,
-  }) => {
+                                                                                                page,
+                                                                                              }) => {
     await stubJooby(page)
     await page.route(/\/api\/AskJoobyConversation(\?.*)?$/, (route) =>
       route.request().method() === 'POST'
-        ? route.fulfill({ status: 500 })
-        : route.fulfill({ json: { rows: [], hasMore: false, nextCursor: null } }),
+        ? route.fulfill({status: 500})
+        : route.fulfill({json: {rows: [], hasMore: false, nextCursor: null}}),
     )
     await page.goto('/ask-jooby')
     await type(page, 'hello')
@@ -431,8 +431,8 @@ test.describe('Ask Jooby page', () => {
   })
 
   test('keeps New conversation for a conversation with content, not an empty one', async ({
-    page,
-  }) => {
+                                                                                            page,
+                                                                                          }) => {
     await stubJooby(page)
     await page.goto('/ask-jooby')
 
@@ -451,8 +451,8 @@ test.describe('Ask Jooby page', () => {
     await expect(create).toBeDisabled()
   })
 
-  test('stops a running reply', async ({ page }) => {
-    await stubJooby(page, { delayMs: 8000 })
+  test('stops a running reply', async ({page}) => {
+    await stubJooby(page, {delayMs: 8000})
     await page.goto('/ask-jooby')
     await type(page, 'slow one')
 
@@ -464,8 +464,8 @@ test.describe('Ask Jooby page', () => {
     await expect(page.getByTestId('thinking')).toBeHidden()
   })
 
-  test('explains itself when no inference backend is configured', async ({ page }) => {
-    await stubJooby(page, { me: { askJoobyInference: false } })
+  test('explains itself when no inference backend is configured', async ({page}) => {
+    await stubJooby(page, {me: {askJoobyInference: false}})
     await page.goto('/ask-jooby')
 
     await expect(page.getByTestId('offline')).toBeVisible()
@@ -474,7 +474,7 @@ test.describe('Ask Jooby page', () => {
   })
 
   for (const theme of ['light', 'dark'] as const) {
-    test(`no axe violations on the page in ${theme}`, async ({ page }) => {
+    test(`no axe violations on the page in ${theme}`, async ({page}) => {
       await stubJooby(page)
       await page.goto('/ask-jooby')
       await page.getByTestId('account-button').click()
@@ -483,19 +483,19 @@ test.describe('Ask Jooby page', () => {
       await expect(page.getByTestId('empty-welcome')).toContainText('What brings you in?')
       await settleAnimations(page)
 
-      const { default: AxeBuilder } = await import('@axe-core/playwright')
+      const {default: AxeBuilder} = await import('@axe-core/playwright')
 
-      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+      expect((await new AxeBuilder({page}).analyze()).violations).toEqual([])
     })
   }
 })
 
 test.describe('Ask Jooby widget', () => {
-  test.use({ viewport: { width: 1440, height: 900 } })
+  test.use({viewport: {width: 1440, height: 900}})
 
   test('opens from the launcher, greets with the model, remembers the conversation and closes on Escape', async ({
-    page,
-  }) => {
+                                                                                                                   page,
+                                                                                                                 }) => {
     const stubs = await stubJooby(page)
     await page.goto('/sanctions')
 
@@ -509,7 +509,7 @@ test.describe('Ask Jooby widget', () => {
     expect(stubs.started).toBe(1)
     await expect(launcher).toHaveAttribute('aria-expanded', 'true')
     await expect(page.getByTestId('widget-launcher-active')).toBeVisible()
-    await expect(panel.getByRole('button', { name: 'Close chat' })).toHaveCount(0)
+    await expect(panel.getByRole('button', {name: 'Close chat'})).toHaveCount(0)
     const main = await page.locator('#main').boundingBox()
     const header = await page.locator('header.navbar').boundingBox()
 
@@ -522,7 +522,7 @@ test.describe('Ask Jooby widget', () => {
     expect(await page.evaluate(() => Object.values(localStorage))).toContain('1')
   })
 
-  test('sends the page context with each message', async ({ page }) => {
+  test('sends the page context with each message', async ({page}) => {
     const stubs = await stubJooby(page)
     await page.goto('/sanctions')
     await page.getByTestId('widget-launcher').click()
@@ -540,22 +540,22 @@ test.describe('Ask Jooby widget', () => {
     )
   })
 
-  test('is not offered on the Ask Jooby page itself', async ({ page }) => {
+  test('is not offered on the Ask Jooby page itself', async ({page}) => {
     await stubJooby(page)
     await page.goto('/ask-jooby')
 
     await expect(page.getByTestId('widget-launcher')).toHaveCount(0)
   })
 
-  test('no axe violations with the panel open', async ({ page }) => {
+  test('no axe violations with the panel open', async ({page}) => {
     await stubJooby(page)
     await page.goto('/sanctions')
     await page.getByTestId('widget-launcher').click()
     await expect(page.getByTestId('widget-panel').locator('deep-chat')).toContainText('Hello')
     await settleAnimations(page)
 
-    const { default: AxeBuilder } = await import('@axe-core/playwright')
+    const {default: AxeBuilder} = await import('@axe-core/playwright')
 
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    expect((await new AxeBuilder({page}).analyze()).violations).toEqual([])
   })
 })

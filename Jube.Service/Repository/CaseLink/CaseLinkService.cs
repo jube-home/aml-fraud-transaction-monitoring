@@ -166,7 +166,8 @@ namespace Jube.Service.Repository.CaseLink
                      "visible to the caller, or when both are the same case.")]
         [ServiceOperation("CaseLinkLink", OperationKind.Write)]
         public async Task LinkAsync(
-            [Description("The link request: the numeric id of the case being viewed, the numeric id of the other case, and an optional reason of at most 500 characters.")]
+            [Description(
+                "The link request: the numeric id of the case being viewed, the numeric id of the other case, and an optional reason of at most 500 characters.")]
             CaseLinkRequestDto? model,
             CancellationToken token = default)
         {

@@ -24,24 +24,24 @@ namespace Jube.Test.Schema.DoBlocks
         public void AnIfThatGuardsAFormattedExecuteIsTheGuardedDynamicStatementTemplate()
         {
             DoBlockHarness.Evaluate("""
-                BEGIN
-                    IF to_regclass('public."T"') IS NOT NULL THEN
-                        EXECUTE format('COMMENT ON TABLE public."T" IS %L', 'x');
-                    END IF;
-                END
-                """, out _).Template.Should().Be(DoBlockTemplate.GuardedDynamicStatement);
+                                    BEGIN
+                                        IF to_regclass('public."T"') IS NOT NULL THEN
+                                            EXECUTE format('COMMENT ON TABLE public."T" IS %L', 'x');
+                                        END IF;
+                                    END
+                                    """, out _).Template.Should().Be(DoBlockTemplate.GuardedDynamicStatement);
         }
 
         [Fact]
         public void AnIfThatGuardsLiteralDdlIsTheGuardedLiteralStatementTemplate()
         {
             DoBlockHarness.Evaluate("""
-                BEGIN
-                    IF to_regclass('public."T"') IS NOT NULL THEN
-                        COMMENT ON TABLE public."T" IS 'x';
-                    END IF;
-                END
-                """, out _).Template.Should().Be(DoBlockTemplate.GuardedLiteralStatement);
+                                    BEGIN
+                                        IF to_regclass('public."T"') IS NOT NULL THEN
+                                            COMMENT ON TABLE public."T" IS 'x';
+                                        END IF;
+                                    END
+                                    """, out _).Template.Should().Be(DoBlockTemplate.GuardedLiteralStatement);
         }
 
         [Fact]
@@ -55,37 +55,38 @@ namespace Jube.Test.Schema.DoBlocks
         public void AnyLoopIsTheCatalogueLoopTemplate()
         {
             DoBlockHarness.Evaluate("""
-                DECLARE r record;
-                BEGIN
-                    FOR r IN SELECT table_name FROM information_schema.columns WHERE column_name = 'Deleted' LOOP
-                        EXECUTE format('COMMENT ON COLUMN public.%I."Deleted" IS %L', r.table_name, 'x');
-                    END LOOP;
-                END
-                """, out _).Template.Should().Be(DoBlockTemplate.CatalogueLoop);
+                                    DECLARE r record;
+                                    BEGIN
+                                        FOR r IN SELECT table_name FROM information_schema.columns WHERE column_name = 'Deleted' LOOP
+                                            EXECUTE format('COMMENT ON COLUMN public.%I."Deleted" IS %L', r.table_name, 'x');
+                                        END LOOP;
+                                    END
+                                    """, out _).Template.Should().Be(DoBlockTemplate.CatalogueLoop);
 
             DoBlockHarness.Evaluate("""
-                DECLARE known text[] := ARRAY['a']; item text;
-                BEGIN
-                    FOREACH item IN ARRAY known LOOP
-                        EXECUTE item;
-                    END LOOP;
-                END
-                """, out _).Template.Should().Be(DoBlockTemplate.CatalogueLoop);
+                                    DECLARE known text[] := ARRAY['a']; item text;
+                                    BEGIN
+                                        FOREACH item IN ARRAY known LOOP
+                                            EXECUTE item;
+                                        END LOOP;
+                                    END
+                                    """, out _).Template.Should().Be(DoBlockTemplate.CatalogueLoop);
         }
 
         [Fact]
         public void ASelectIntoAVariableIsTheScalarLookupTemplate()
         {
             DoBlockHarness.Evaluate("""
-                DECLARE existing text;
-                BEGIN
-                    SELECT col_description('public."T"'::regclass, a.attnum) INTO existing
-                    FROM pg_attribute a WHERE a.attrelid = 'public."T"'::regclass AND a.attname = 'A';
-                    IF existing IS NOT NULL THEN
-                        EXECUTE format('COMMENT ON COLUMN public."T"."A" IS %L', existing || '!');
-                    END IF;
-                END
-                """, out _, """CREATE TABLE "T" ("A" int)""", """COMMENT ON COLUMN "T"."A" IS 'x'""")
+                                    DECLARE existing text;
+                                    BEGIN
+                                        SELECT col_description('public."T"'::regclass, a.attnum) INTO existing
+                                        FROM pg_attribute a WHERE a.attrelid = 'public."T"'::regclass AND a.attname = 'A';
+                                        IF existing IS NOT NULL THEN
+                                            EXECUTE format('COMMENT ON COLUMN public."T"."A" IS %L', existing || '!');
+                                        END IF;
+                                    END
+                                    """, out _, """CREATE TABLE "T" ("A" int)""",
+                    """COMMENT ON COLUMN "T"."A" IS 'x'""")
                 .Template.Should().Be(DoBlockTemplate.ScalarLookup);
         }
 
@@ -93,12 +94,12 @@ namespace Jube.Test.Schema.DoBlocks
         public void TheTemplateIsDecidedByTheShapeOfTheBlockNotByWhetherTheGuardHeld()
         {
             const string body = """
-                BEGIN
-                    IF to_regclass('public."T"') IS NOT NULL THEN
-                        EXECUTE format('COMMENT ON TABLE public."T" IS %L', 'x');
-                    END IF;
-                END
-                """;
+                                BEGIN
+                                    IF to_regclass('public."T"') IS NOT NULL THEN
+                                        EXECUTE format('COMMENT ON TABLE public."T" IS %L', 'x');
+                                    END IF;
+                                END
+                                """;
 
             DoBlockHarness.Evaluate(body, out var executed, """CREATE TABLE "T" ("A" int)""").Template
                 .Should().Be(DoBlockTemplate.GuardedDynamicStatement);

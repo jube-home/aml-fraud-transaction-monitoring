@@ -49,6 +49,7 @@ namespace Jube.Resources
 
         public const string EntityAnalysisModelTtlCounterGuidRequired =
             nameof(EntityAnalysisModelTtlCounterGuidRequired);
+
         public const string EntityAnalysisModelTtlCounterGuidNotFound =
             nameof(EntityAnalysisModelTtlCounterGuidNotFound);
 

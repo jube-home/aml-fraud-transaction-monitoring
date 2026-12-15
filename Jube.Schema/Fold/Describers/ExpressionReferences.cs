@@ -31,7 +31,7 @@ namespace Jube.Schema.Fold.Describers
 
             Walk(document.RootElement, found);
 
-            return [..found.Distinct(StringComparer.Ordinal)];
+            return [.. found.Distinct(StringComparer.Ordinal)];
         }
 
         private static void Walk(JsonElement element, List<string> found)
@@ -52,7 +52,8 @@ namespace Jube.Schema.Fold.Describers
                         if (property.Name == "ColumnRef" && property.Value.TryGetProperty("fields", out var fields))
                         {
                             var last = fields.EnumerateArray()
-                                .Select(f => f.TryGetProperty("String", out var s) ? s.GetProperty("sval").GetString() : null)
+                                .Select(f =>
+                                    f.TryGetProperty("String", out var s) ? s.GetProperty("sval").GetString() : null)
                                 .LastOrDefault(v => v != null);
 
                             if (last != null)

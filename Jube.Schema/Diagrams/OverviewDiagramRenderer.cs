@@ -31,7 +31,8 @@ namespace Jube.Schema.Diagrams
                 .Where(r => areaOf.ContainsKey(r.ChildTable) && areaOf.ContainsKey(r.ParentTable) &&
                             areaOf[r.ChildTable] != areaOf[r.ParentTable])
                 .GroupBy(r => (Child: areaOf[r.ChildTable], Parent: areaOf[r.ParentTable]))
-                .OrderBy(g => g.Key.Child.Title, StringComparer.Ordinal).ThenBy(g => g.Key.Parent.Title, StringComparer.Ordinal)
+                .OrderBy(g => g.Key.Child.Title, StringComparer.Ordinal)
+                .ThenBy(g => g.Key.Parent.Title, StringComparer.Ordinal)
                 .ToList();
 
             var entities = areas.Select(a =>
@@ -48,18 +49,20 @@ namespace Jube.Schema.Diagrams
 
             var body = new StringBuilder();
 
-            body.Append("The diagram of the database schema shows each area as one entity and each pair of areas that " +
-                        "are joined as one line, labelled with the number of joins and drawn from the area that holds " +
-                        "the child tables to the area that holds the parent tables. The lines state no cardinality because " +
-                        "an area holds many tables. The counts are the same as in the list of joins between areas above.\n\n");
+            body.Append(
+                "The diagram of the database schema shows each area as one entity and each pair of areas that " +
+                "are joined as one line, labelled with the number of joins and drawn from the area that holds " +
+                "the child tables to the area that holds the parent tables. The lines state no cardinality because " +
+                "an area holds many tables. The counts are the same as in the list of joins between areas above.\n\n");
 
             body.Append(MermaidWriter.Write(new ErdDiagram([.. entities], [.. links]))).Append("\n\n");
 
             var renamed = areas.Where(a => MermaidIdentifiers.Entity(a.Area.Directory) != a.Area.Title).ToList();
 
             body.Append("Entity names in the diagram are the area folder names, shown with the area title: ");
-            body.Append(string.Join(", ", renamed.Select(a => $"{TablePageRenderer.N(MermaidIdentifiers.Entity(a.Area.Directory))} is " +
-                                                              $"the {MarkdownText.Escape(a.Area.Title)} area")));
+            body.Append(string.Join(", ", renamed.Select(a =>
+                $"{TablePageRenderer.N(MermaidIdentifiers.Entity(a.Area.Directory))} is " +
+                $"the {MarkdownText.Escape(a.Area.Title)} area")));
             body.Append(".\n");
 
             return body.ToString();

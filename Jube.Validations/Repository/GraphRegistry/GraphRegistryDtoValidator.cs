@@ -76,7 +76,8 @@ namespace Jube.Validations.Repository.GraphRegistry
                 Interval = p => p.DefaultWindowInterval,
                 Value = p => p.DefaultWindowValue,
                 Letters = ["d", "m", "y"],
-                WithinBounds = dto => IntervalDuration.WholeDays(dto.DefaultWindowInterval, dto.DefaultWindowValue) is >= 1 and <= 3650,
+                WithinBounds = dto =>
+                    IntervalDuration.WholeDays(dto.DefaultWindowInterval, dto.DefaultWindowValue) is >= 1 and <= 3650,
                 BoundsCode = "DefaultWindowDaysOutOfRange",
                 BoundsMessage = () => localiser[GraphRegistryResources.DefaultWindowDaysOutOfRange],
                 IntervalMessage = () => localiser[GraphRegistryResources.DurationIntervalInvalid],

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
@@ -60,7 +59,11 @@ namespace Jube.Test.App.Code
 
         private static List<string> Choices(OpenApiOperation operation, string name)
         {
-            return [.. operation.Parameters.Single(p => p.Name == name).Schema.Enum.Cast<OpenApiString>().Select(v => v.Value)];
+            return
+            [
+                .. operation.Parameters.Single(p => p.Name == name).Schema.Enum.Cast<OpenApiString>()
+                    .Select(v => v.Value)
+            ];
         }
 
         private static string Example(OpenApiOperation operation, string name)
@@ -77,7 +80,8 @@ namespace Jube.Test.App.Code
             var fields = Choices(operation, "sortField");
 
             fields[0].Should().Be(model!.SortField);
-            fields.Should().BeEquivalentTo(model.Columns.Where(column => column.Sortable).Select(column => column.Field));
+            fields.Should()
+                .BeEquivalentTo(model.Columns.Where(column => column.Sortable).Select(column => column.Field));
             Choices(operation, "sortDirection").Should().Equal("desc", "asc");
             Example(operation, "sortField").Should().Be(model.SortField);
             Example(operation, "sortDirection").Should().Be("desc");

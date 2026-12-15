@@ -49,7 +49,7 @@ namespace Jube.Data.Extraction
                 "right" => $"right(s.v, {first}::int)",
                 "keep_last" => $"case when length(s.v) <= {first}::int then s.v " +
                                $"else regexp_replace(left(s.v, length(s.v) - {first}::int), '.', '*', 'g') || " +
-                           $"right(s.v, {first}::int) end",
+                               $"right(s.v, {first}::int) end",
                 "replace" => $"replace(s.v, {first}, {second})",
                 "length" => "length(s.v)::numeric",
                 "start_of_day" => "date_trunc('day', s.v)",

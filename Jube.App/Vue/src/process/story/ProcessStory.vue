@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
-import { useQuery } from '@tanstack/vue-query'
-import { Activity, Clock, GitBranch, Map, Workflow } from 'lucide-vue-next'
-import { hasPermission, meQueryOptions } from '../../auth/me'
+import {computed, onMounted, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useRoute, useRouter} from 'vue-router'
+import {useQuery} from '@tanstack/vue-query'
+import {Activity, Clock, GitBranch, Map, Workflow} from 'lucide-vue-next'
+import {hasPermission, meQueryOptions} from '../../auth/me'
 import HubDeck from '../../components/HubDeck.vue'
 import HubTile from '../../components/HubTile.vue'
 import StorySpine from '../../components/StorySpine.vue'
-import { useDirtyScope } from '../../composables/useDirtyScope'
-import { useDiscardAsk } from '../../composables/useDiscardAsk'
-import type { Beat, StoryFact } from '../../story/model'
-import { definitionLabel } from '../definitionName'
+import {useDirtyScope} from '../../composables/useDirtyScope'
+import {useDiscardAsk} from '../../composables/useDiscardAsk'
+import type {Beat, StoryFact} from '../../story/model'
+import {definitionLabel} from '../definitionName'
 import {
   processApi,
   processListKey,
@@ -35,7 +35,7 @@ import {
 import ProcessEditorPage from '../ProcessEditorPage.vue'
 import ProcessInstancePage from '../ProcessInstancePage.vue'
 import ProcessInstancesPage from '../ProcessInstancesPage.vue'
-import type { ProcessMapLink } from '../mapApi'
+import type {ProcessMapLink} from '../mapApi'
 import ProcessMapPage from '../ProcessMapPage.vue'
 import ProcessStatusPage from '../ProcessStatusPage.vue'
 import WorkingHoursPage from '../WorkingHoursPage.vue'
@@ -49,13 +49,13 @@ import {
   type ProcessSection,
 } from './processStoryPath'
 import ProcessVersionBeat from './ProcessVersionBeat.vue'
-import { statusTone } from './statusTone'
+import {statusTone} from './statusTone'
 
 const props = defineProps<{ path?: string }>()
 
 const emit = defineEmits<{ path: [text: string] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const route = useRoute()
 const router = useRouter()
 
@@ -162,23 +162,23 @@ const beats = computed<Beat[]>(() => {
   const pending = list.value.filter((candidate) => candidate.latestStatus === statusPending).length
   const listFacts: StoryFact[] = definitions.isSuccess.value
     ? [
-        { text: t('hierarchy.total', { count: list.value.length }) },
-        ...(pending > 0
-          ? [{ text: t('models.awaitingFact', { count: pending }), tone: 'warning' as const }]
-          : []),
-      ]
+      {text: t('hierarchy.total', {count: list.value.length})},
+      ...(pending > 0
+        ? [{text: t('models.awaitingFact', {count: pending}), tone: 'warning' as const}]
+        : []),
+    ]
     : []
-  const entry: Beat = { id: 'entry', title: t('nav.adminHubProcesses'), facts: [] }
+  const entry: Beat = {id: 'entry', title: t('nav.adminHubProcesses'), facts: []}
 
   if (section.value === undefined) return [entry]
 
   if (section.value !== 'definitions')
     return [
       entry,
-      { id: `section:${section.value}`, title: sectionTitles.value[section.value], facts: [] },
+      {id: `section:${section.value}`, title: sectionTitles.value[section.value], facts: []},
     ]
 
-  const result: Beat[] = [entry, { id: 'definitions', title: t('process.title'), facts: listFacts }]
+  const result: Beat[] = [entry, {id: 'definitions', title: t('process.title'), facts: listFacts}]
 
   if (creating.value) {
     result.push({
@@ -200,9 +200,9 @@ const beats = computed<Beat[]>(() => {
     title: t(`process.kinds.${chosen.kind}`),
     name: definitionLabel(chosen.name, chosen.definitionKey),
     facts: [
-      { text: chosen.definitionKey },
+      {text: chosen.definitionKey},
       {
-        text: `${t('process.versionLabel', { version: chosen.latestVersionNumber })} ${t(`process.statuses.${chosen.latestStatus}`)}`,
+        text: `${t('process.versionLabel', {version: chosen.latestVersionNumber})} ${t(`process.statuses.${chosen.latestStatus}`)}`,
         tone: statusTone(chosen.latestStatus),
       },
     ],
@@ -211,7 +211,7 @@ const beats = computed<Beat[]>(() => {
   if (branch.value === undefined) return result
 
   if (branch.value === 'instances')
-    result.push({ id: 'instances', title: branchTitles.value.instances, facts: [] })
+    result.push({id: 'instances', title: branchTitles.value.instances, facts: []})
 
   if (branch.value === 'instances' && instanceId.value !== undefined) {
     result.push({
@@ -230,15 +230,15 @@ const beats = computed<Beat[]>(() => {
     id: 'version',
     title: t('process.version'),
     name: version.value
-      ? t('process.versionLabel', { version: version.value.versionNumber })
+      ? t('process.versionLabel', {version: version.value.versionNumber})
       : undefined,
     facts: version.value
       ? [
-          {
-            text: t(`process.statuses.${version.value.status}`),
-            tone: statusTone(version.value.status),
-          },
-        ]
+        {
+          text: t(`process.statuses.${version.value.status}`),
+          tone: statusTone(version.value.status),
+        },
+      ]
       : [],
   })
 
@@ -290,13 +290,13 @@ function mapLink(processKey: string): ProcessMapLink | null {
   })
 
   return {
-    href: router.resolve({ path: route.path, query: { ...route.query, path } }).href,
+    href: router.resolve({path: route.path, query: {...route.query, path}}).href,
     open: () => show(found.id),
   }
 }
 
 const instancesLink = computed<ProcessMapLink>(() => ({
-  href: router.resolve({ path: route.path, query: { ...route.query, path: 'section:search' } })
+  href: router.resolve({path: route.path, query: {...route.query, path: 'section:search'}})
     .href,
   open: () => chooseSection('search'),
 }))
@@ -374,9 +374,9 @@ function reopen(index: number): void {
         </div>
       </HubDeck>
 
-      <ProcessInstancesPage v-else-if="beat.id === 'section:search'" key="search" />
+      <ProcessInstancesPage v-else-if="beat.id === 'section:search'" key="search"/>
 
-      <WorkingHoursPage v-else-if="beat.id === 'section:hours'" key="hours" />
+      <WorkingHoursPage v-else-if="beat.id === 'section:hours'" key="hours"/>
 
       <ProcessStatusPage
         v-else-if="beat.id === 'section:status'"
@@ -384,7 +384,7 @@ function reopen(index: number): void {
         :instances="instancesLink"
       />
 
-      <ProcessMapPage v-else-if="beat.id === 'section:map'" key="map" :link="mapLink" />
+      <ProcessMapPage v-else-if="beat.id === 'section:map'" key="map" :link="mapLink"/>
 
       <ProcessDefinitionsTable
         v-else-if="beat.id === 'definitions'"

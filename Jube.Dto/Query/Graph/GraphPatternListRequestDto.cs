@@ -28,7 +28,8 @@ namespace Jube.Dto.Query.Graph
         [Key(0)]
         public int? StateId { get; set; }
 
-        [Description("Kind to list: 1 FanOut, 2 FanIn, 3 GatherScatter, 4 ScatterGather, 5 TemporalCycle, 6 PassThrough, 7 SmurfTypeOne, 8 SmurfTypeTwo, 9 StructuringWindow, 10 DenseBlock; all kinds when omitted.")]
+        [Description(
+            "Kind to list: 1 FanOut, 2 FanIn, 3 GatherScatter, 4 ScatterGather, 5 TemporalCycle, 6 PassThrough, 7 SmurfTypeOne, 8 SmurfTypeTwo, 9 StructuringWindow, 10 DenseBlock; all kinds when omitted.")]
         [Key(1)]
         public int? KindId { get; set; }
 
@@ -39,6 +40,5 @@ namespace Jube.Dto.Query.Graph
         [Description("Only patterns last detected at or after this UTC time; no lower bound when omitted.")]
         [Key(3)]
         public DateTime? From { get; set; }
-
     }
 }

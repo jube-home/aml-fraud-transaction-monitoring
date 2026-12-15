@@ -53,7 +53,8 @@ namespace Jube.Dto.Repository.EntityAnalysisModelGraphRecall
         [Key(2)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Graph Recall is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Graph Recall is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(19)]
         public string? Description { get; set; }
@@ -76,7 +77,8 @@ namespace Jube.Dto.Repository.EntityAnalysisModelGraphRecall
                      "when the graph's edges file it under another name.")]
         [FormField(Group = "Node", Order = 10, Widget = "select", Token = true)]
         [ListColumn(Order = 30, Title = "Field")]
-        [Lookup("/api/EntityAnalysisModelGraphRecall/Fields", TextField = "label", ValueField = "key", ParentField = nameof(EntityAnalysisModelId))]
+        [Lookup("/api/EntityAnalysisModelGraphRecall/Fields", TextField = "label", ValueField = "key",
+            ParentField = nameof(EntityAnalysisModelId))]
         [Key(5)]
         public string? RequestXPathName { get; set; }
 
@@ -89,7 +91,8 @@ namespace Jube.Dto.Repository.EntityAnalysisModelGraphRecall
                      "name of another entity of this model, such as a Payer paired with its Payee. Leave empty for none.")]
         [FormField(Group = "Pair", Order = 10, Label = "Paired with", Widget = "select", Token = true)]
         [ListColumn(Order = 40, Title = "Paired with")]
-        [Lookup("/api/EntityAnalysisModelGraphRecall/ByEntityAnalysisModelId", TextField = "name", ValueField = "name", ParentField = nameof(EntityAnalysisModelId), AllowEmpty = true)]
+        [Lookup("/api/EntityAnalysisModelGraphRecall/ByEntityAnalysisModelId", TextField = "name", ValueField = "name",
+            ParentField = nameof(EntityAnalysisModelId), AllowEmpty = true)]
         [Key(7)]
         public string? CounterpartName { get; set; }
 

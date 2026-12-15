@@ -78,7 +78,8 @@ namespace Jube.Test.Service.RoleGrantAccess
                 case "CaseWorkflowXPath":
                     await db.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflowXPath
                     {
-                        Name = name, Guid = childGuid, CaseWorkflowId = workflowId, XPath = "/Case/Field", SourceKindId = 6,
+                        Name = name, Guid = childGuid, CaseWorkflowId = workflowId, XPath = "/Case/Field",
+                        SourceKindId = 6,
                         SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(db, workflowId, "Field"), Active = 1,
                         Locked = 0, Deleted = 0, CreatedUser = createdUser, CreatedDate = now
                     });

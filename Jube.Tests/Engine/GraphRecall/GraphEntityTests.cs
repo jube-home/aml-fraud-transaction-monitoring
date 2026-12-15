@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
@@ -106,7 +107,9 @@ namespace Jube.Test.Engine.GraphRecall
             GraphEntityMembers.IsMember("Tag").Should().BeTrue();
             GraphEntityMembers.IsMember("pattern").Should().BeTrue();
             GraphEntityMembers.IsMember("Edge.Nope").Should().BeFalse();
-            GraphEntityMembers.Tokens.Should().Contain(["Tag", "Pattern", "Edge", "Distance", "Within3", "DistanceToConfirmed", "Kind"]);
+            GraphEntityMembers.Tokens.Should().Contain([
+                "Tag", "Pattern", "Edge", "Distance", "Within3", "DistanceToConfirmed", "Kind"
+            ]);
             GraphEntityMembers.Scalars.Select(s => s.Name).Should().OnlyHaveUniqueItems();
 
             var graph = new PooledDictionary<string, GraphEntity> { ["AccountId"] = entity };
@@ -167,7 +170,8 @@ namespace Jube.Test.Engine.GraphRecall
                 Converters = [new GraphArchiveJsonConverter()]
             };
 
-            var json = JObject.Parse(JsonConvert.SerializeObject(new Dictionary<string, object> { ["graph"] = graph }, settings));
+            var json = JObject.Parse(JsonConvert.SerializeObject(new Dictionary<string, object> { ["graph"] = graph },
+                settings));
 
             var entities = (JObject)json["graph"]!;
             entities.Properties().Select(p => p.Name).Should().Equal("AccountId");

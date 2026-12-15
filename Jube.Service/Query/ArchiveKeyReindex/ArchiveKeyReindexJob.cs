@@ -27,7 +27,10 @@ using log4net;
 
 namespace Jube.Service.Query.ArchiveKeyReindex
 {
-    public sealed class ArchiveKeyReindexJob(ConnectionStringSource connectionString, ILog log, ArchiveKeyReindexOptions options)
+    public sealed class ArchiveKeyReindexJob(
+        ConnectionStringSource connectionString,
+        ILog log,
+        ArchiveKeyReindexOptions options)
     {
         public const long AdvisoryLockKey = 7304012;
         public const int SampleSize = 500;
@@ -93,7 +96,8 @@ namespace Jube.Service.Query.ArchiveKeyReindex
             var repository = new ArchiveKeyReindexRepository(dbContext);
             var now = DateTime.UtcNow;
 
-            var claimable = await repository.GetClaimableAsync(now, PlatformHoldStale.Cutoff(now, StaleAfter), token).ConfigureAwait(false);
+            var claimable = await repository.GetClaimableAsync(now, PlatformHoldStale.Cutoff(now, StaleAfter), token)
+                .ConfigureAwait(false);
 
             if (claimable.Count == 0)
             {
@@ -130,7 +134,8 @@ namespace Jube.Service.Query.ArchiveKeyReindex
                 while (lo < highWaterMark)
                 {
                     token.ThrowIfCancellationRequested();
-                    await PlatformHoldGate.WaitWithinRunAsync("ArchiveKeyReindexJob:Batch", token).ConfigureAwait(false);
+                    await PlatformHoldGate.WaitWithinRunAsync("ArchiveKeyReindexJob:Batch", token)
+                        .ConfigureAwait(false);
 
                     var hi = await boundary.ExecuteAsync(lo, highWaterMark, models, options.BatchSize, token)
                         .ConfigureAwait(false);
@@ -213,7 +218,8 @@ namespace Jube.Service.Query.ArchiveKeyReindex
 
                 if (sample.Mismatched > 0 && log.IsWarnEnabled)
                 {
-                    log.Warn($"ArchiveKeyReindexJob: {sample.Mismatched} of {sample.Compared} sampled keys of field {row.Id} disagree with the archived JSON.");
+                    log.Warn(
+                        $"ArchiveKeyReindexJob: {sample.Mismatched} of {sample.Compared} sampled keys of field {row.Id} disagree with the archived JSON.");
                 }
             }
 
@@ -229,12 +235,15 @@ namespace Jube.Service.Query.ArchiveKeyReindex
         {
             try
             {
-                await new ReleaseAdvisoryLockByKeyQuery(lockContext).ExecuteAsync(AdvisoryLockKey, CancellationToken.None)
+                await new ReleaseAdvisoryLockByKeyQuery(lockContext)
+                    .ExecuteAsync(AdvisoryLockKey, CancellationToken.None)
                     .ConfigureAwait(false);
             }
             catch (Exception ex)
             {
-                log.Warn("ArchiveKeyReindexJob: releasing the advisory lock failed; it is released when the connection closes.", ex);
+                log.Warn(
+                    "ArchiveKeyReindexJob: releasing the advisory lock failed; it is released when the connection closes.",
+                    ex);
             }
         }
     }

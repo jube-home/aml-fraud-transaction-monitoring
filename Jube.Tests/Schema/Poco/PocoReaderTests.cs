@@ -38,7 +38,8 @@ namespace Jube.Test.Schema.Poco
 
             read.Length.Should().Be(expected).And.BeGreaterThan(380);
             read.Select(p => p.TypeName).Should().OnlyHaveUniqueItems();
-            read.Select(p => p.SourceFile).Should().OnlyContain(f => f.StartsWith("Jube.Data/Poco/", System.StringComparison.Ordinal));
+            read.Select(p => p.SourceFile).Should()
+                .OnlyContain(f => f.StartsWith("Jube.Data/Poco/", System.StringComparison.Ordinal));
         }
 
         [Fact]
@@ -68,7 +69,8 @@ namespace Jube.Test.Schema.Poco
         public void AnAssociationRecordsItsKeysItsTargetAndWhetherItIsOneOrMany()
         {
             var parent = synthetic.Single(p => p.TypeName == nameof(SyntheticParent)).Associations.Single();
-            var child = synthetic.Single(p => p.TypeName == nameof(SyntheticChild)).Associations.First(a => a.Property == "Parent");
+            var child = synthetic.Single(p => p.TypeName == nameof(SyntheticChild)).Associations
+                .First(a => a.Property == "Parent");
 
             parent.Cardinality.Should().Be(AssociationCardinality.ToMany);
             parent.TargetTable.Should().Be("SyntheticChildTable");

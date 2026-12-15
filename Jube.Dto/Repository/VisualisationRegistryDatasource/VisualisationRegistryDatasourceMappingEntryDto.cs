@@ -24,11 +24,13 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasource
     [MessagePackObject]
     public class VisualisationRegistryDatasourceMappingEntryDto
     {
-        [Description("Which chart role this entry assigns, from DatasourceChartRole: 1=category, 2=value, 3=series and so on. Roles are listed with the chart kinds.")]
+        [Description(
+            "Which chart role this entry assigns, from DatasourceChartRole: 1=category, 2=value, 3=series and so on. Roles are listed with the chart kinds.")]
         [Key(0)]
         public int RoleId { get; set; }
 
-        [Description("The result columns that fill the role, in order. Left out, the role takes its columns from the result by position.")]
+        [Description(
+            "The result columns that fill the role, in order. Left out, the role takes its columns from the result by position.")]
         [Key(1)]
         public List<string> Columns { get; set; } = [];
     }

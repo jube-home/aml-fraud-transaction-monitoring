@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Wire;
 using MessagePack;
 using MessagePack.Formatters;

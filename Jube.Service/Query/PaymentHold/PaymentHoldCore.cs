@@ -72,7 +72,8 @@ namespace Jube.Service.Query.PaymentHold
         public async Task<PaymentHoldOutcome> DecideAsync(PaymentHoldCommand command, CancellationToken token)
         {
             var owned = await new GetModelHoldTransactionsQuery(dbContext).ExecuteAsync(command.EntityAnalysisModelId,
-                    tenantRegistryId, null, null, null, null, command.EntityAnalysisModelInstanceEntryGuid, token: token)
+                    tenantRegistryId, null, null, null, null, command.EntityAnalysisModelInstanceEntryGuid,
+                    token: token)
                 .ConfigureAwait(false);
 
             if (owned.Count == 0)

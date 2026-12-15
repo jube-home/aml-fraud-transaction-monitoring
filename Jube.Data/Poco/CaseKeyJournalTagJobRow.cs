@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using Jube.Data.Schema;
 using LinqToDB.Mapping;
@@ -21,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The Tags a transaction had before a job changed it, kept so that the job can be undone. One row for each transaction the job changed.")]
+    [TableComment(
+        "The Tags a transaction had before a job changed it, kept so that the job can be undone. One row for each transaction the job changed.")]
     [PrimaryKeyConstraint("PK_CaseKeyJournalTagJobRow")]
-    [ForeignKeyConstraint("FK_CaseKeyJournalTagJobRow_CaseKeyJournalTagJobId_CaseKeyJourna", ["CaseKeyJournalTagJobId"], "CaseKeyJournalTagJob", ["Id"], OnDelete = ReferentialAction.Cascade)]
+    [ForeignKeyConstraint("FK_CaseKeyJournalTagJobRow_CaseKeyJournalTagJobId_CaseKeyJourna", ["CaseKeyJournalTagJobId"],
+        "CaseKeyJournalTagJob", ["Id"], OnDelete = ReferentialAction.Cascade)]
     [TableIndex("IX_CaseKeyJournalTagJobRow_Job", ["CaseKeyJournalTagJobId", "Id"])]
     public class CaseKeyJournalTagJobRow
     {

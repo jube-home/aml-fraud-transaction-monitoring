@@ -11,19 +11,19 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { exportColumns, exportName, flattenRow, toCsv } from '../exportRows'
-import type { CaseColumn } from '../types'
-import { row } from './fixtures'
+import {describe, expect, it} from 'vitest'
+import {exportColumns, exportName, flattenRow, toCsv} from '../exportRows'
+import type {CaseColumn} from '../types'
+import {row} from './fixtures'
 
 const t = (key: string) => key
 
 const extra: CaseColumn[] = [
-  { field: 'CreatedDate', label: 'CreatedDate', kindId: 3 },
-  { field: 'ClosedStatusId', label: 'ClosedStatusId', kindId: 5 },
-  { field: 'Locked', label: 'Locked', kindId: 4 },
-  { field: 'Payload.Amount', label: 'Payload.Amount', kindId: 2 },
-  { field: 'Payload.Name', label: 'Payload.Name', kindId: 1 },
+  {field: 'CreatedDate', label: 'CreatedDate', kindId: 3},
+  {field: 'ClosedStatusId', label: 'ClosedStatusId', kindId: 5},
+  {field: 'Locked', label: 'Locked', kindId: 4},
+  {field: 'Payload.Amount', label: 'Payload.Amount', kindId: 2},
+  {field: 'Payload.Name', label: 'Payload.Name', kindId: 1},
 ]
 
 describe('exportRows', () => {
@@ -43,7 +43,7 @@ describe('exportRows', () => {
 
   it('exports the filter values as the list shows them: words for ids, raw numbers, dates and text', () => {
     const flat = flattenRow(
-      row({ columnValues: ['2026-10-20T09:30:00Z', 3, 1, 1250.5, 'Alice'] }),
+      row({columnValues: ['2026-10-20T09:30:00Z', 3, 1, 1250.5, 'Alice']}),
       t,
       extra,
     )
@@ -65,14 +65,14 @@ describe('exportRows', () => {
   })
 
   it('has a cell for every column and no cell without a column', () => {
-    const flat = flattenRow(row({ caseId: 9041 }), t)
+    const flat = flattenRow(row({caseId: 9041}), t)
     const fields = exportColumns(t).map((column) => column.field)
 
     expect(Object.keys(flat).sort()).toEqual([...fields].sort())
   })
 
   it('flattens the nested risk, attention and service level into plain values', () => {
-    const flat = flattenRow(row({ caseId: 9041 }), t)
+    const flat = flattenRow(row({caseId: 9041}), t)
 
     expect(flat.case).toBe('C-9041')
     expect(typeof flat.priority).toBe('number')
@@ -85,11 +85,11 @@ describe('exportRows', () => {
   it('writes a byte order mark, a header and quotes anything that needs it', () => {
     const csv = toCsv(
       [
-        { title: 'Name', field: 'name', type: 'text' },
-        { title: 'Count', field: 'count', type: 'number' },
-        { title: 'When', field: 'when', type: 'date' },
+        {title: 'Name', field: 'name', type: 'text'},
+        {title: 'Count', field: 'count', type: 'number'},
+        {title: 'When', field: 'when', type: 'date'},
       ],
-      [{ name: 'He said "hi", twice', count: 3, when: '2026-10-24T09:30:00Z' }, { name: null }],
+      [{name: 'He said "hi", twice', count: 3, when: '2026-10-24T09:30:00Z'}, {name: null}],
     )
 
     expect(csv.startsWith('﻿Name,Count,When\r\n')).toBe(true)

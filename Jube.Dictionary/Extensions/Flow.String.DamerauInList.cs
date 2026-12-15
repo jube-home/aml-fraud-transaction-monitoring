@@ -17,45 +17,65 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchDamerauInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed, counting a swap of adjacent letters as one.")] int maxDistance)
+            [Description(
+                "True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchDamerauInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed, counting a swap of adjacent letters as one.")]
+                int maxDistance)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Match, FlowPredicates.StringDamerauInList(flow.Value, list, maxDistance));
             }
 
-            [Description("True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectDamerauInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed, counting a swap of adjacent letters as one.")] int maxDistance)
+            [Description(
+                "True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectDamerauInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed, counting a swap of adjacent letters as one.")]
+                int maxDistance)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.StringDamerauInList(flow.Value, list, maxDistance));
             }
 
-            [Description("True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakDamerauInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed, counting a swap of adjacent letters as one.")] int maxDistance)
+            [Description(
+                "True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakDamerauInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed, counting a swap of adjacent letters as one.")]
+                int maxDistance)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Break, FlowPredicates.StringDamerauInList(flow.Value, list, maxDistance));
             }
 
-            [Description("True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireDamerauInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed, counting a swap of adjacent letters as one.")] int maxDistance)
+            [Description(
+                "True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireDamerauInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed, counting a swap of adjacent letters as one.")]
+                int maxDistance)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.StringDamerauInList(flow.Value, list, maxDistance));
             }
 
-            [Description("True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureDamerauInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed, counting a swap of adjacent letters as one.")] int maxDistance)
+            [Description(
+                "True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureDamerauInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed, counting a swap of adjacent letters as one.")]
+                int maxDistance)
             {
                 return flow.IsDecided
                     ? flow
@@ -65,37 +85,57 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchDamerauInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed, counting a swap of adjacent letters as one.")] int maxDistance)
+            [Description(
+                "Begins a pipeline from the value. True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchDamerauInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed, counting a swap of adjacent letters as one.")]
+                int maxDistance)
             {
                 return value.Start().MatchDamerauInList(list, maxDistance);
             }
 
-            [Description("Begins a pipeline from the value. True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectDamerauInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed, counting a swap of adjacent letters as one.")] int maxDistance)
+            [Description(
+                "Begins a pipeline from the value. True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectDamerauInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed, counting a swap of adjacent letters as one.")]
+                int maxDistance)
             {
                 return value.Start().RejectDamerauInList(list, maxDistance);
             }
 
-            [Description("Begins a pipeline from the value. True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakDamerauInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed, counting a swap of adjacent letters as one.")] int maxDistance)
+            [Description(
+                "Begins a pipeline from the value. True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakDamerauInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed, counting a swap of adjacent letters as one.")]
+                int maxDistance)
             {
                 return value.Start().BreakDamerauInList(list, maxDistance);
             }
 
-            [Description("Begins a pipeline from the value. True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireDamerauInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed, counting a swap of adjacent letters as one.")] int maxDistance)
+            [Description(
+                "Begins a pipeline from the value. True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireDamerauInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed, counting a swap of adjacent letters as one.")]
+                int maxDistance)
             {
                 return value.Start().RequireDamerauInList(list, maxDistance);
             }
 
-            [Description("Begins a pipeline from the value. True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureDamerauInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed, counting a swap of adjacent letters as one.")] int maxDistance)
+            [Description(
+                "Begins a pipeline from the value. True when: within the edit distance of an entry, counting a swap of adjacent letters as one edit. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureDamerauInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed, counting a swap of adjacent letters as one.")]
+                int maxDistance)
             {
                 return value.Start().EnsureDamerauInList(list, maxDistance);
             }

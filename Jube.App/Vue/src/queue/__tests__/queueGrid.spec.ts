@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it, vi } from 'vitest'
-import type { DeadRow } from '../queueApi'
-import { actionsCell, deadColumns, errorCell, type QueueGridContext } from '../queueGrid'
+import {describe, expect, it, vi} from 'vitest'
+import type {DeadRow} from '../queueApi'
+import {actionsCell, deadColumns, errorCell, type QueueGridContext} from '../queueGrid'
 
 const row: DeadRow = {
   id: 7,
@@ -25,7 +25,7 @@ const row: DeadRow = {
 }
 
 function context(): QueueGridContext {
-  return { t: (key) => key, dateTime: (value) => `at ${value}`, requeue: vi.fn(), remove: vi.fn() }
+  return {t: (key) => key, dateTime: (value) => `at ${value}`, requeue: vi.fn(), remove: vi.fn()}
 }
 
 describe('the dead queue columns', () => {
@@ -44,7 +44,7 @@ describe('the dead queue columns', () => {
 
   it('shows the last error as text and an empty one as nothing', () => {
     expect(errorCell(row).textContent).toBe('The model failed')
-    expect(errorCell({ ...row, lastError: null }).textContent).toBe('')
+    expect(errorCell({...row, lastError: null}).textContent).toBe('')
   })
 
   it('offers a column for each figure of a dead row and formats the created date', () => {

@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: null or not a valid BIC. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or not a valid BIC. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchIsNotValidBic()
             {
                 return value.Start().MatchIsNotValidBic();
             }
 
-            [Description("Begins a pipeline from the value. True when: null or not a valid BIC. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or not a valid BIC. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectIsNotValidBic()
             {
                 return value.Start().RejectIsNotValidBic();
             }
 
-            [Description("Begins a pipeline from the value. True when: null or not a valid BIC. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or not a valid BIC. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakIsNotValidBic()
             {
                 return value.Start().BreakIsNotValidBic();
             }
 
-            [Description("Begins a pipeline from the value. True when: null or not a valid BIC. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or not a valid BIC. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireIsNotValidBic()
             {
                 return value.Start().RequireIsNotValidBic();
             }
 
-            [Description("Begins a pipeline from the value. True when: null or not a valid BIC. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or not a valid BIC. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureIsNotValidBic()
             {
                 return value.Start().EnsureIsNotValidBic();

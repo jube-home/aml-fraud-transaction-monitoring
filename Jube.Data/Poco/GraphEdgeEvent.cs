@@ -20,11 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row per archived transaction that created or reinforced a GraphEdge: the evidence behind every edge, the source of flow tracing and playback, and the link from the picture to the Journal. Partitioned by month on OccurredDate.")]
+    [TableComment(
+        "One row per archived transaction that created or reinforced a GraphEdge: the evidence behind every edge, the source of flow tracing and playback, and the link from the picture to the Journal. Partitioned by month on OccurredDate.")]
     [TablePartitionedBy("RANGE (\"OccurredDate\")")]
     [TablePartition("GraphEdgeEventDefault", "DEFAULT")]
     [PrimaryKeyConstraint("GraphEdgeEvent_pkey")]
-    [TableIndex("IX_GraphEdgeEvent_Edge_Time", ["GraphEdgeId", "OccurredDate"], Include = ["Amount", "ArchiveId", "Retracted"])]
+    [TableIndex("IX_GraphEdgeEvent_Edge_Time", ["GraphEdgeId", "OccurredDate"],
+        Include = ["Amount", "ArchiveId", "Retracted"])]
     [TableIndex("IX_GraphEdgeEvent_Entry", ["EntityAnalysisModelInstanceEntryGuid"])]
     [TableIndex("IX_GraphEdgeEvent_Time", ["OccurredDate"], Method = "brin")]
     public class GraphEdgeEvent

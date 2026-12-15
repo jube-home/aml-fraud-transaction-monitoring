@@ -26,7 +26,9 @@ namespace Jube.Data.Reporting.Check
     {
         private static readonly TimeSpan lifetime = TimeSpan.FromMinutes(5);
         private static readonly TimeSpan failureLifetime = TimeSpan.FromSeconds(30);
-        private static readonly ConcurrentDictionary<string, (SqlSchemaSnapshot Snapshot, DateTime Expires)> entries = new();
+
+        private static readonly ConcurrentDictionary<string, (SqlSchemaSnapshot Snapshot, DateTime Expires)> entries =
+            new();
 
         public static Func<string> DefaultConnectionStringProvider { get; set; }
 

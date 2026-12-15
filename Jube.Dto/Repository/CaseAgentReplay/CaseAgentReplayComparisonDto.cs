@@ -25,9 +25,13 @@ namespace Jube.Dto.Repository.CaseAgentReplay
     [MessagePackObject]
     public class CaseAgentReplayComparisonDto
     {
-        [Description("The first replay.")] [Key(0)] public CaseAgentReplayDto? First { get; set; }
+        [Description("The first replay.")]
+        [Key(0)]
+        public CaseAgentReplayDto? First { get; set; }
 
-        [Description("The second replay.")] [Key(1)] public CaseAgentReplayDto? Second { get; set; }
+        [Description("The second replay.")]
+        [Key(1)]
+        public CaseAgentReplayDto? Second { get; set; }
 
         [Description("How many cases both replayed and scored.")]
         [Key(2)]

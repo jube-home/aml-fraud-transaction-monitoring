@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: passes the Luhn checksum. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: passes the Luhn checksum. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchIsValidLuhn()
             {
                 return value.Start().MatchIsValidLuhn();
             }
 
-            [Description("Begins a pipeline from the value. True when: passes the Luhn checksum. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: passes the Luhn checksum. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectIsValidLuhn()
             {
                 return value.Start().RejectIsValidLuhn();
             }
 
-            [Description("Begins a pipeline from the value. True when: passes the Luhn checksum. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: passes the Luhn checksum. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakIsValidLuhn()
             {
                 return value.Start().BreakIsValidLuhn();
             }
 
-            [Description("Begins a pipeline from the value. True when: passes the Luhn checksum. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: passes the Luhn checksum. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireIsValidLuhn()
             {
                 return value.Start().RequireIsValidLuhn();
             }
 
-            [Description("Begins a pipeline from the value. True when: passes the Luhn checksum. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: passes the Luhn checksum. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureIsValidLuhn()
             {
                 return value.Start().EnsureIsValidLuhn();

@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: longer than the length. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: longer than the length. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchLengthGreater([Description("The length in characters.")] int length)
             {
                 return value.Start().MatchLengthGreater(length);
             }
 
-            [Description("Begins a pipeline from the value. True when: longer than the length. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: longer than the length. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectLengthGreater([Description("The length in characters.")] int length)
             {
                 return value.Start().RejectLengthGreater(length);
             }
 
-            [Description("Begins a pipeline from the value. True when: longer than the length. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: longer than the length. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakLengthGreater([Description("The length in characters.")] int length)
             {
                 return value.Start().BreakLengthGreater(length);
             }
 
-            [Description("Begins a pipeline from the value. True when: longer than the length. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: longer than the length. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireLengthGreater([Description("The length in characters.")] int length)
             {
                 return value.Start().RequireLengthGreater(length);
             }
 
-            [Description("Begins a pipeline from the value. True when: longer than the length. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: longer than the length. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureLengthGreater([Description("The length in characters.")] int length)
             {
                 return value.Start().EnsureLengthGreater(length);

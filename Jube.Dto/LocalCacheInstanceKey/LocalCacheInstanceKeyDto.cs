@@ -25,74 +25,88 @@ namespace Jube.Dto.LocalCacheInstanceKey
 {
     [GridEndpoint("LocalCacheInstanceKey", Title = "Local cache key counter", DefaultSort = "createdDate")]
     [GridSearch(Label = "Instance or key contains")]
-    [GridRatio("missRatio", nameof(Misses), nameof(Requests), Title = "Miss ratio", Order = 45, Format = GridFormat.Percent)]
+    [GridRatio("missRatio", nameof(Misses), nameof(Requests), Title = "Miss ratio", Order = 45,
+        Format = GridFormat.Percent)]
     [MessagePackObject]
     public sealed record LocalCacheInstanceKeyDto(
-        [property: Key(0)] [property:
+        [property: Key(0)]
+        [property:
             Description(
                 "Server-assigned identifier of the row, most recent first when listed.")]
         [property: ListColumn(Hidden = true)]
         long Id,
-        [property: Key(1)] [property:
+        [property: Key(1)]
+        [property:
             Description(
                 "UTC timestamp the counters for this key were flushed.")]
         [property: ListColumn(Order = 10, Title = "Created date")]
         [property: GridTimeRange]
         DateTime CreatedDate,
-        [property: Key(2)] [property:
+        [property: Key(2)]
+        [property:
             Description(
                 "Hostname of the node whose local cache these counters belong to; empty if the cache instance row is "
-                    + "gone.")]
+                + "gone.")]
         [property: ListColumn(Order = 20, Title = "Instance")]
         string? Instance,
-        [property: Key(3)] [property:
+        [property: Key(3)]
+        [property:
             Description(
                 "Structural cache key the counters belong to, for example Payload:<model id>:<identifier>. Never a "
-                    + "transaction value.")]
+                + "transaction value.")]
         [property: ListColumn(Order = 30, Title = "Key")]
         string? Key,
-        [property: Key(4)] [property:
+        [property: Key(4)]
+        [property:
             Description(
                 "Requests for this key since the previous flush.")]
         [property: ListColumn(Order = 40, Title = "Requests", Format = GridFormat.Integer)]
         long Requests,
-        [property: Key(5)] [property:
+        [property: Key(5)]
+        [property:
             Description(
                 "Requests for this key that missed the local cache and went to the remote cache since the previous "
-                    + "flush.")]
+                + "flush.")]
         [property: ListColumn(Order = 50, Title = "Misses", Format = GridFormat.Integer)]
         long Misses,
-        [property: Key(6)] [property:
+        [property: Key(6)]
+        [property:
             Description(
                 "Total time spent unpacking cached values for this key since the previous flush, in microseconds.")]
         [property: ListColumn(Order = 60, Title = "Unpack", Unit = "µs", Format = GridFormat.Integer)]
         long UnpackResponseTime,
-        [property: Key(7)] [property:
+        [property: Key(7)]
+        [property:
             Description(
                 "Hash-set subscription events applied to this key's local cache since the previous flush.")]
         [property: ListColumn(Order = 70, Title = "Hash-set subscriptions", Format = GridFormat.Integer)]
         long HashSetSubscriptions,
-        [property: Key(8)] [property:
+        [property: Key(8)]
+        [property:
             Description(
                 "Hash removals applied to this key since the previous flush.")]
         [property: ListColumn(Order = 80, Title = "Hash removes", Format = GridFormat.Integer)]
         long HashRemove,
-        [property: Key(9)] [property:
+        [property: Key(9)]
+        [property:
             Description(
                 "Hash removals that found nothing in the local cache since the previous flush.")]
         [property: ListColumn(Order = 90, Title = "Hash remove misses", Format = GridFormat.Integer)]
         long HashRemoveMiss,
-        [property: Key(10)] [property:
+        [property: Key(10)]
+        [property:
             Description(
                 "Hash removals received through a subscription since the previous flush.")]
         [property: ListColumn(Order = 100, Title = "Hash remove subscriptions", Format = GridFormat.Integer)]
         long HashRemoveSubscription,
-        [property: Key(11)] [property:
+        [property: Key(11)]
+        [property:
             Description(
                 "Subscription hash removals that found nothing in the local cache since the previous flush.")]
         [property: ListColumn(Order = 110, Title = "Hash remove subscription misses", Format = GridFormat.Integer)]
         long HashRemoveSubscriptionMiss,
-        [property: Key(12)] [property:
+        [property: Key(12)]
+        [property:
             Description(
                 "Requests that missed both the local and the remote cache since the previous flush.")]
         [property: ListColumn(Order = 120, Title = "Dual misses", Format = GridFormat.Integer)]

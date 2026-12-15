@@ -27,13 +27,13 @@ namespace Jube.Data.Query.GetEntityRiskRatingsDueQuery
             CancellationToken token = default)
         {
             const string sql = """
-                SELECT c.* FROM "EntityRiskRating" c
-                WHERE c."TenantRegistryId" = @tenant AND c."ReviewByDate" IS NOT NULL AND c."ReviewByDate" <= @now
-                  AND NOT EXISTS (SELECT 1 FROM "EntityRiskRating" n
-                                  WHERE n."TenantRegistryId" = c."TenantRegistryId" AND n."KeyName" = c."KeyName"
-                                    AND n."KeyValue" = c."KeyValue" AND n."Version" > c."Version")
-                ORDER BY c."ReviewByDate", c."Id" LIMIT @take
-                """;
+                               SELECT c.* FROM "EntityRiskRating" c
+                               WHERE c."TenantRegistryId" = @tenant AND c."ReviewByDate" IS NOT NULL AND c."ReviewByDate" <= @now
+                                 AND NOT EXISTS (SELECT 1 FROM "EntityRiskRating" n
+                                                 WHERE n."TenantRegistryId" = c."TenantRegistryId" AND n."KeyName" = c."KeyName"
+                                                   AND n."KeyValue" = c."KeyValue" AND n."Version" > c."Version")
+                               ORDER BY c."ReviewByDate", c."Id" LIMIT @take
+                               """;
 
             return dbContext.QueryToListAsync<EntityRiskRating>(sql, token,
                 new DataParameter("tenant", tenantRegistryId), new DataParameter("now", now),

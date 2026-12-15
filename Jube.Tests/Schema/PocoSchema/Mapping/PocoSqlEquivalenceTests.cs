@@ -28,7 +28,8 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
     {
         public const string CaptureVariable = "JubePocoSqlCapture";
 
-        private static readonly Regex columnLine = new("""^\s*\w+\."(?<name>[^"]+)"\s*,?\s*$""", RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+        private static readonly Regex columnLine = new("""^\s*\w+\."(?<name>[^"]+)"\s*,?\s*$""", RegexOptions.Compiled,
+            TimeSpan.FromSeconds(1));
 
         private static Dictionary<string, Dictionary<string, string>> Capture()
         {
@@ -61,7 +62,8 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
         {
             var text = new StringBuilder();
 
-            foreach (var (type, operations) in all.Where(a => PocoSqlSample.Full.Contains(a.Key)).OrderBy(a => a.Key, StringComparer.Ordinal))
+            foreach (var (type, operations) in all.Where(a => PocoSqlSample.Full.Contains(a.Key))
+                         .OrderBy(a => a.Key, StringComparer.Ordinal))
             {
                 foreach (var operation in operations.Keys.Order(StringComparer.Ordinal))
                 {
@@ -125,20 +127,23 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
                 return;
             }
 
-            var expected = File.ReadAllLines(Path.Combine(PocoMappingSnapshot.SnapshotsDirectory(), "poco-sql.snapshot.digests.txt"));
+            var expected = File.ReadAllLines(Path.Combine(PocoMappingSnapshot.SnapshotsDirectory(),
+                "poco-sql.snapshot.digests.txt"));
 
             Digests(all).Split('\n', StringSplitOptions.RemoveEmptyEntries).Except(expected).Take(20).Should().BeEmpty(
                 $"the statements must equal poco-sql.snapshot; a deliberate change is captured by setting {CaptureVariable} to a path prefix while running this test");
         }
 
         [Fact]
-        public void EveryStatementIsIdenticalToTheOneTakenBeforeTheCodeFirstPassExceptForTheColumnsListedInTheSelectsOfClassesThatGainedColumns()
+        public void
+            EveryStatementIsIdenticalToTheOneTakenBeforeTheCodeFirstPassExceptForTheColumnsListedInTheSelectsOfClassesThatGainedColumns()
         {
             var directory = PocoMappingSnapshot.SnapshotsDirectory();
             var all = Capture();
 
             var beforeDigests = File.ReadAllLines(Path.Combine(directory, "poco-sql.before-s2.digests.txt"))
-                .ToDictionary(l => string.Join("|", l.Split('|').Take(2)), l => l.Split('|')[2], StringComparer.Ordinal);
+                .ToDictionary(l => string.Join("|", l.Split('|').Take(2)), l => l.Split('|')[2],
+                    StringComparer.Ordinal);
 
             var beforeFull = ParseFull(File.ReadAllText(Path.Combine(directory, "poco-sql.before-s2.full.txt")));
             var afterFull = ParseFull(Full(all));
@@ -146,7 +151,8 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
             var mappingBefore = File.ReadAllText(Path.Combine(directory, "poco-mapping.before-s2.txt"));
             var problems = new List<string>();
 
-            foreach (var type in PocoMappingSnapshot.MappedTypes().Where(w => !PocoChangesSinceTheMechanicalPass.Classes.ContainsKey(w.Name)))
+            foreach (var type in PocoMappingSnapshot.MappedTypes()
+                         .Where(w => !PocoChangesSinceTheMechanicalPass.Classes.ContainsKey(w.Name)))
             {
                 var added = AddedColumns(type.Name, mappingBefore);
 
@@ -175,11 +181,13 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
                         continue;
                     }
 
-                    problems.Add($"{type.Name} {operation} changed:\nBEFORE {beforeFull.GetValueOrDefault($"{type.Name} {operation}", "(not kept)")}\nAFTER {statement}");
+                    problems.Add(
+                        $"{type.Name} {operation} changed:\nBEFORE {beforeFull.GetValueOrDefault($"{type.Name} {operation}", "(not kept)")}\nAFTER {statement}");
                 }
             }
 
-            afterFull.Keys.Should().Contain(beforeFull.Keys.Where(k => !PocoChangesSinceTheMechanicalPass.RemovedClasses.Contains(k.Split(' ')[0])));
+            afterFull.Keys.Should().Contain(beforeFull.Keys.Where(k =>
+                !PocoChangesSinceTheMechanicalPass.RemovedClasses.Contains(k.Split(' ')[0])));
 
             problems.Should().BeEmpty();
         }

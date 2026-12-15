@@ -24,7 +24,8 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
     [MessagePackObject]
     public class AskJoobyRunMonitorHealthFindingDto
     {
-        [Description("RetryLoop, FanOut, Bounce, OffPlan, WrapUp, GuardBlock, EffortNoOutput, AnomalousFinish or RoutingFallback.")]
+        [Description(
+            "RetryLoop, FanOut, Bounce, OffPlan, WrapUp, GuardBlock, EffortNoOutput, AnomalousFinish or RoutingFallback.")]
         [Key(0)]
         public string Flag { get; set; } = string.Empty;
 

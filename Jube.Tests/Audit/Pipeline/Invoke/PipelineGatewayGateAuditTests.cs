@@ -29,7 +29,8 @@ namespace Jube.Test.Audit.Pipeline.Invoke
     public sealed class PipelineGatewayGateAuditTests
     {
         [RespFact]
-        public async Task ATransactionThatMatchesNoGatewayRuleRunsNoLaterStageButStillWritesAZeroElevationResponseAsync()
+        public async Task
+            ATransactionThatMatchesNoGatewayRuleRunsNoLaterStageButStillWritesAZeroElevationResponseAsync()
         {
             var abstractionRan = false;
             var activationRan = false;

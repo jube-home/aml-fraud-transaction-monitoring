@@ -13,6 +13,10 @@
 
 namespace Jube.Service.Query.Graph.Jobs.Models
 {
-    public sealed record GraphCommunityResult(int Tenants, int Nodes, int Communities, string? Skipped,
+    public sealed record GraphCommunityResult(
+        int Tenants,
+        int Nodes,
+        int Communities,
+        string? Skipped,
         Exception? Failure = null);
 }

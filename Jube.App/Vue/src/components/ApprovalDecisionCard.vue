@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
 import PanelCard from './PanelCard.vue'
-import { useDirtyGuard } from '../composables/useDirtyGuard'
+import {useDirtyGuard} from '../composables/useDirtyGuard'
 
 export type DecisionCardAction = 'approve' | 'reject' | 'values'
 
@@ -30,7 +30,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ decide: [action: DecisionCardAction, note: string] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const note = ref('')
 
 useDirtyGuard(

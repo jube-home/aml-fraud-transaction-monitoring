@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Test.Audit.Platform.Support;
@@ -27,9 +26,11 @@ namespace Jube.Test.Audit.Platform.Migrations
         [Fact]
         public async Task TheUpgradedDatabaseHoldsTheSameNumberOfTablesAsAFreshlyMigratedOneAsync()
         {
-            const string sql = "select count(*) from information_schema.tables where table_schema = (select table_schema from information_schema.tables where table_name = 'TenantRegistry' order by table_schema = 'public' limit 1) and table_type = 'BASE TABLE' and table_name not like 'seedstate%' and table_name !~ '_[0-9]{6}$' and table_name not in ('VisualisationRegistryDatasourceRole', 'VisualisationRegistryParameterRole')";
+            const string sql =
+                "select count(*) from information_schema.tables where table_schema = (select table_schema from information_schema.tables where table_name = 'TenantRegistry' order by table_schema = 'public' limit 1) and table_type = 'BASE TABLE' and table_name not like 'seedstate%' and table_name !~ '_[0-9]{6}$' and table_name not in ('VisualisationRegistryDatasourceRole', 'VisualisationRegistryParameterRole')";
 
-            var fresh = new Npgsql.NpgsqlConnection(System.Environment.GetEnvironmentVariable("JubeTestConnectionString"));
+            var fresh = new Npgsql.NpgsqlConnection(
+                System.Environment.GetEnvironmentVariable("JubeTestConnectionString"));
             await TransientStep.OpenAsync(fresh);
             await using var command = new Npgsql.NpgsqlCommand(sql, fresh);
             var freshCount = System.Convert.ToInt32(await command.ExecuteScalarAsync());

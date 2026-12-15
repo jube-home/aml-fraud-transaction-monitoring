@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A saved view of the case journal on a case: the window, the extra keys, the filter on the Archive, the lens and the map options. Only these settings are stored, never the transactions, and the view is read from the Archive again whenever it is opened. Named replay because the map was the first view that was saved.")]
+    [TableComment(
+        "A saved view of the case journal on a case: the window, the extra keys, the filter on the Archive, the lens and the map options. Only these settings are stored, never the transactions, and the view is read from the Archive again whenever it is opened. Named replay because the map was the first view that was saved.")]
     [PrimaryKeyConstraint("PK_CaseKeyJournalReplay")]
-    [ForeignKeyConstraint("FK_CaseKeyJournalReplay_CaseId_Case_Id", ["CaseId"], "Case", ["Id"], OnDelete = ReferentialAction.Cascade)]
+    [ForeignKeyConstraint("FK_CaseKeyJournalReplay_CaseId_Case_Id", ["CaseId"], "Case", ["Id"],
+        OnDelete = ReferentialAction.Cascade)]
     [TableIndex("IX_CaseKeyJournalReplay_CaseId", ["CaseId"])]
     [TableIndex("IX_CaseKeyJournalReplay_Guid", ["Guid"], Unique = true)]
     public class CaseKeyJournalReplay
@@ -68,14 +70,16 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The other keys drawn as trails of their own, as a JSON array of objects with a key and a value. Null when there are none.")]
+        [ColumnComment(
+            "The other keys drawn as trails of their own, as a JSON array of objects with a key and a value. Null when there are none.")]
         [Key(5)]
         public string MergeJson { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The filter on the Archive saved with the replay, as a JSON object of an AND or OR condition and rules, each rule a field of the model, an operator and a value, or a nested group. Null when the replay has no filter.")]
+        [ColumnComment(
+            "The filter on the Archive saved with the replay, as a JSON object of an AND or OR condition and rules, each rule a field of the model, an operator and a value, or a nested group. Null when the replay has no filter.")]
         [Key(6)]
         public string FilterJson { get; set; }
 
@@ -118,14 +122,16 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("double precision")]
         [Nullable]
-        [ColumnComment("The speed in kilometres an hour above which a leg between two consecutive transactions is counted as impossible. Null means the default of 900.")]
+        [ColumnComment(
+            "The speed in kilometres an hour above which a leg between two consecutive transactions is counted as impossible. Null means the default of 900.")]
         [Key(12)]
         public double? LimitKmh { get; set; }
 
         [Column(Order = 14)]
         [ColumnType("double precision")]
         [Nullable]
-        [ColumnComment("The shortest leg in kilometres that can be counted as impossible, so that a short hop is never flagged however fast. Null means the default of 50.")]
+        [ColumnComment(
+            "The shortest leg in kilometres that can be counted as impossible, so that a short hop is never flagged however fast. Null means the default of 50.")]
         [Key(13)]
         public double? MinimumKilometres { get; set; }
 
@@ -133,7 +139,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("1 when the replay shows only the legs that could not have been travelled, with the transactions at either end of them, so that the movement worth a look is not lost among ordinary journeys. 0 shows every transaction.")]
+        [ColumnComment(
+            "1 when the replay shows only the legs that could not have been travelled, with the transactions at either end of them, so that the movement worth a look is not lost among ordinary journeys. 0 shows every transaction.")]
         [Key(14)]
         public byte ImpossibleOnly { get; set; }
 
@@ -141,14 +148,16 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("1 when the map draws every transaction of the view with the ones the filter matches picked out, 0 when it draws only the matching ones.")]
+        [ColumnComment(
+            "1 when the map draws every transaction of the view with the ones the filter matches picked out, 0 when it draws only the matching ones.")]
         [Key(15)]
         public byte ShowAll { get; set; }
 
         [Column(Order = 17)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The journal lens the view was on, payload, rules, features, models or sanctions. Null means payload.")]
+        [ColumnComment(
+            "The journal lens the view was on, payload, rules, features, models or sanctions. Null means payload.")]
         [Key(16)]
         public string Lens { get; set; }
     }

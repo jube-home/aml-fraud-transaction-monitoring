@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useId } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { exhaustiveApi } from './api'
-import { chartUrl, performanceCharts, variableLabel } from './model'
+import {computed, ref, useId} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {exhaustiveApi} from './api'
+import {chartUrl, performanceCharts, variableLabel} from './model'
 import ExhaustiveNarrative from './ExhaustiveNarrative.vue'
 import ServerChart from '../components/ServerChart.vue'
 
 const props = defineProps<{ instanceId: number; version: string }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const id = useId()
 
 const basisId = ref<number | null>(null)
@@ -45,7 +45,7 @@ const choices = computed(() =>
 const basis = computed(() => {
   const found = choices.value.find((choice) => choice.id === basisId.value)
 
-  return found ? { id: found.id, name: found.name } : null
+  return found ? {id: found.id, name: found.name} : null
 })
 
 const charts = computed(() => performanceCharts(basis.value?.id ?? null))

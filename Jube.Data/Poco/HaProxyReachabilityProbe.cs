@@ -20,10 +20,12 @@ namespace Jube.Data.Poco
 {
     [Table(Name = "HAProxyReachabilityProbe")]
     [MessagePackObject]
-    [TableComment("One probe of a target through HAProxy, with whether it connected, how long it took and the status it got back.")]
+    [TableComment(
+        "One probe of a target through HAProxy, with whether it connected, how long it took and the status it got back.")]
     [PrimaryKeyConstraint("PK_HAProxyReachabilityProbe")]
     [TableIndex("IX_HAProxyReachabilityProbe_CreatedDate", ["CreatedDate"])]
-    [TableIndex("IX_HAProxyReachabilityProbe_HAProxyAddress_Trgm", ["(lower(\"HAProxyAddress\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_HAProxyReachabilityProbe_HAProxyAddress_Trgm", ["(lower(\"HAProxyAddress\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_HAProxyReachabilityProbe_Success", ["Success"])]
     [TableIndex("IX_HAProxyReachabilityProbe_Target_Trgm", ["(lower(\"Target\")) gin_trgm_ops"], Method = "gin")]
     public class HaProxyReachabilityProbe

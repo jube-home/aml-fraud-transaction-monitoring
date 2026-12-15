@@ -17,42 +17,48 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Switches the pipeline to testing another value, keeping the outcome, score and label.")]
         public static Flow<double> Against<T>(this Flow<T> flow,
-            [Description("The value the pipeline tests from here on.")] double value)
+            [Description("The value the pipeline tests from here on.")]
+            double value)
         {
             return flow.Carry(value);
         }
 
         [Description("Switches the pipeline to testing another value, keeping the outcome, score and label.")]
         public static Flow<int> Against<T>(this Flow<T> flow,
-            [Description("The value the pipeline tests from here on.")] int value)
+            [Description("The value the pipeline tests from here on.")]
+            int value)
         {
             return flow.Carry(value);
         }
 
         [Description("Switches the pipeline to testing another value, keeping the outcome, score and label.")]
         public static Flow<string?> Against<T>(this Flow<T> flow,
-            [Description("The value the pipeline tests from here on.")] string? value)
+            [Description("The value the pipeline tests from here on.")]
+            string? value)
         {
             return flow.Carry(value);
         }
 
         [Description("Switches the pipeline to testing another value, keeping the outcome, score and label.")]
         public static Flow<DateTime> Against<T>(this Flow<T> flow,
-            [Description("The value the pipeline tests from here on.")] DateTime value)
+            [Description("The value the pipeline tests from here on.")]
+            DateTime value)
         {
             return flow.Carry(value);
         }
 
         [Description("Switches the pipeline to testing another value, keeping the outcome, score and label.")]
         public static Flow<bool> Against<T>(this Flow<T> flow,
-            [Description("The value the pipeline tests from here on.")] bool value)
+            [Description("The value the pipeline tests from here on.")]
+            bool value)
         {
             return flow.Carry(value);
         }
 
         [Description("Switches the pipeline to testing another value, keeping the outcome, score and label.")]
         public static Flow<TNext> Against<T, TNext>(this Flow<T> flow,
-            [Description("The value the pipeline tests from here on.")] TNext value)
+            [Description("The value the pipeline tests from here on.")]
+            TNext value)
         {
             return flow.Carry(value);
         }

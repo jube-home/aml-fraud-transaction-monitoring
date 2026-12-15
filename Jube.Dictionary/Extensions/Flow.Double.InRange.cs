@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: between the two bounds, both bounds included. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: between the two bounds, both bounds included. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchInRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -26,7 +27,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.DoubleInRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: between the two bounds, both bounds included. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: between the two bounds, both bounds included. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectInRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -35,7 +37,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleInRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: between the two bounds, both bounds included. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: between the two bounds, both bounds included. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakInRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -44,7 +47,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.DoubleInRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: between the two bounds, both bounds included. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: between the two bounds, both bounds included. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireInRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -53,7 +57,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.DoubleInRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: between the two bounds, both bounds included. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: between the two bounds, both bounds included. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureInRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
@@ -65,35 +70,40 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: between the two bounds, both bounds included. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: between the two bounds, both bounds included. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchInRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
                 return value.Start().MatchInRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: between the two bounds, both bounds included. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: between the two bounds, both bounds included. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectInRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
                 return value.Start().RejectInRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: between the two bounds, both bounds included. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: between the two bounds, both bounds included. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakInRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
                 return value.Start().BreakInRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: between the two bounds, both bounds included. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: between the two bounds, both bounds included. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireInRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {
                 return value.Start().RequireInRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: between the two bounds, both bounds included. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: between the two bounds, both bounds included. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureInRange([Description("The lower bound.")] double minimum,
                 [Description("The upper bound.")] double maximum)
             {

@@ -53,7 +53,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.PreservationOperation.FirstOrDefaultAsync(
                 w => w.Guid == guid && w.TenantRegistryId == tenantRegistryId
-                     && (w.Deleted == 0 || w.Deleted == null), token);
+                                    && (w.Deleted == 0 || w.Deleted == null), token);
         }
 
         public Task<List<PreservationOperation>> GetRecentByTenantRegistryIdAsync(int tenantRegistryId, int take,
@@ -68,7 +68,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.PreservationOperation.CountAsync(
                 w => w.TenantRegistryId == tenantRegistryId && (w.StatusId == Pending || w.StatusId == Running)
-                     && (w.Deleted == 0 || w.Deleted == null), token);
+                                                            && (w.Deleted == 0 || w.Deleted == null), token);
         }
 
         public Task<bool> ExistsPendingOrRunningForPackageAsync(int preservationPackageId,
@@ -84,7 +84,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.PreservationOperation
                 .Where(w => (w.StatusId == Pending || w.StatusId == Running) && w.PreservationPackageId != null
-                            && (w.Deleted == 0 || w.Deleted == null))
+                                                                             && (w.Deleted == 0 || w.Deleted == null))
                 .Select(s => s.PreservationPackageId.Value).ToListAsync(token);
         }
 
@@ -163,7 +163,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.PreservationOperation
                 .Where(w => w.StatusId == Running && (w.Deleted == 0 || w.Deleted == null)
-                            && (w.HeartbeatDate == null || w.HeartbeatDate < heartbeatBefore))
+                                                  && (w.HeartbeatDate == null || w.HeartbeatDate < heartbeatBefore))
                 .ToListAsync(token);
         }
 

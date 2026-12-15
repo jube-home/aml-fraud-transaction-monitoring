@@ -22,11 +22,15 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One candidate model within a training run, with the hyperparameters it was given and the score it reached. Selected marks the trial that was promoted.")]
+    [TableComment(
+        "One candidate model within a training run, with the hyperparameters it was given and the score it reached. Selected marks the trial that was promoted.")]
     [PrimaryKeyConstraint("PK_AdvancedAnalyticsTrainingRunTrial")]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunTrial_Instance", ["AskJoobyAnalyticsInstanceId"], "AskJoobyAnalyticsInstance", ["Id"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunTrial_Run", ["AdvancedAnalyticsTrainingRunId"], "AdvancedAnalyticsTrainingRun", ["Id"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunTrial_TenantRegistry", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunTrial_Instance", ["AskJoobyAnalyticsInstanceId"],
+        "AskJoobyAnalyticsInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunTrial_Run", ["AdvancedAnalyticsTrainingRunId"],
+        "AdvancedAnalyticsTrainingRun", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunTrial_TenantRegistry", ["TenantRegistryId"], "TenantRegistry",
+        ["Id"])]
     [TableIndex("IX_AdvancedAnalyticsRunTrial_Instance", ["AskJoobyAnalyticsInstanceId"])]
     [TableIndex("IX_AdvancedAnalyticsRunTrial_Tenant_Run", ["TenantRegistryId", "AdvancedAnalyticsTrainingRunId"])]
     public class AdvancedAnalyticsTrainingRunTrial

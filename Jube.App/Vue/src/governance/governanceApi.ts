@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
+import {useApi} from '../api/useApi'
 
 export interface InventoryRow {
   kindId: number
@@ -102,7 +102,7 @@ export const governanceApi = {
       `${base}/Signals/ByEntityAnalysisModelGuid/${encodeURIComponent(modelGuid)}/${days}`,
     ),
   set: (record: Omit<GovernanceRecord, 'version' | 'createdUser' | 'createdDate'>) =>
-    useApi<GovernanceRecord>(`${base}/Set`, { method: 'POST', body: record }),
+    useApi<GovernanceRecord>(`${base}/Set`, {method: 'POST', body: record}),
 }
 
 export function statementReady(
@@ -141,7 +141,7 @@ export function statementChanged(
   )
 }
 
-const offeredMonths: Record<number, number> = { 1: 24, 2: 12, 3: 6 }
+const offeredMonths: Record<number, number> = {1: 24, 2: 12, 3: 6}
 
 export function reviewMonths(tier: number): number {
   return offeredMonths[tier] ?? 12

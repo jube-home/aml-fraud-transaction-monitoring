@@ -11,23 +11,23 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {defineComponent, h, ref} from 'vue'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
 import EntityRiskPage from '../EntityRiskPage.vue'
 
 vi.mock('../../components/DataGrid.vue', () => ({
   default: defineComponent({
-    props: { rows: { type: Array, default: () => [] } },
+    props: {rows: {type: Array, default: () => []}},
     emits: ['expand'],
-    setup(props, { emit, slots }) {
+    setup(props, {emit, slots}) {
       const open = ref<unknown[]>([])
 
       return () =>
         h(
           'div',
           (props.rows as { id: string }[]).map((row) =>
-            h('div', { key: row.id }, [
+            h('div', {key: row.id}, [
               h('button', {
                 type: 'button',
                 'data-testid': 'grid-expand',
@@ -44,7 +44,7 @@ vi.mock('../../components/DataGrid.vue', () => ({
                   })
                 },
               }),
-              open.value.includes(row.id) ? slots.summary?.({ id: row.id, row }) : null,
+              open.value.includes(row.id) ? slots.summary?.({id: row.id, row}) : null,
             ]),
           ),
         )
@@ -53,7 +53,7 @@ vi.mock('../../components/DataGrid.vue', () => ({
 }))
 
 vi.mock('vue-router', () => ({
-  useRouter: () => ({ push: vi.fn<() => void>() }),
+  useRouter: () => ({push: vi.fn<() => void>()}),
   onBeforeRouteLeave: vi.fn<() => void>(),
   onBeforeRouteUpdate: vi.fn<() => void>(),
 }))
@@ -72,17 +72,17 @@ describe('EntityRiskPage register', () => {
       [
         'GET',
         /^\/api\/Me$/,
-        () => ({ status: 200, body: { userName: 'alex', permissions: [18, 80], landlord: false } }),
+        () => ({status: 200, body: {userName: 'alex', permissions: [18, 80], landlord: false}}),
       ],
-      ['GET', /\/api\/EntityRiskRating\/Requests$/, () => ({ status: 200, body: [] })],
-      ['GET', /\/api\/EntityRiskRating\/Due$/, () => ({ status: 200, body: [] })],
-      ['POST', /\/api\/EntityRiskRating\/Search$/, () => ({ status: 200, body: [] })],
+      ['GET', /\/api\/EntityRiskRating\/Requests$/, () => ({status: 200, body: []})],
+      ['GET', /\/api\/EntityRiskRating\/Due$/, () => ({status: 200, body: []})],
+      ['POST', /\/api\/EntityRiskRating\/Search$/, () => ({status: 200, body: []})],
     ])
     harness = await mountWith(EntityRiskPage, {})
 
     const input = harness.byTestId('entity-risk-key-value') as HTMLInputElement
     input.value = 'A-1'
-    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('input', {bubbles: true}))
     await harness.settle()
     ;(harness.byTestId('entity-risk-lookup') as HTMLButtonElement).click()
     await harness.settle()
@@ -102,11 +102,11 @@ describe('EntityRiskPage register', () => {
       [
         'GET',
         /^\/api\/Me$/,
-        () => ({ status: 200, body: { userName: 'alex', permissions: [18, 80], landlord: false } }),
+        () => ({status: 200, body: {userName: 'alex', permissions: [18, 80], landlord: false}}),
       ],
-      ['GET', /\/api\/EntityRiskRating\/Requests$/, () => ({ status: 200, body: [] })],
-      ['GET', /\/api\/EntityRiskRating\/Due$/, () => ({ status: 200, body: [] })],
-      ['POST', /\/api\/EntityRiskRating\/Search$/, () => ({ status: 200, body: [] })],
+      ['GET', /\/api\/EntityRiskRating\/Requests$/, () => ({status: 200, body: []})],
+      ['GET', /\/api\/EntityRiskRating\/Due$/, () => ({status: 200, body: []})],
+      ['POST', /\/api\/EntityRiskRating\/Search$/, () => ({status: 200, body: []})],
     ])
     harness = await mountWith(EntityRiskPage, {})
 
@@ -126,17 +126,17 @@ describe('EntityRiskPage register', () => {
       createdUser: 'reviewer',
       createdDate: '2026-10-01T09:00:00Z',
     }
-    const other = { ...rating, keyValue: 'ACC-778', tierId: 1, version: 1 }
+    const other = {...rating, keyValue: 'ACC-778', tierId: 1, version: 1}
 
     stub = stubApi([
       [
         'GET',
         /^\/api\/Me$/,
-        () => ({ status: 200, body: { userName: 'alex', permissions: [18, 80], landlord: false } }),
+        () => ({status: 200, body: {userName: 'alex', permissions: [18, 80], landlord: false}}),
       ],
-      ['GET', /\/api\/EntityRiskRating\/Requests$/, () => ({ status: 200, body: [] })],
-      ['GET', /\/api\/EntityRiskRating\/Due$/, () => ({ status: 200, body: [] })],
-      ['POST', /\/api\/EntityRiskRating\/Search$/, () => ({ status: 200, body: [rating, other] })],
+      ['GET', /\/api\/EntityRiskRating\/Requests$/, () => ({status: 200, body: []})],
+      ['GET', /\/api\/EntityRiskRating\/Due$/, () => ({status: 200, body: []})],
+      ['POST', /\/api\/EntityRiskRating\/Search$/, () => ({status: 200, body: [rating, other]})],
       [
         'POST',
         /\/api\/EntityRiskRating\/Evidence$/,
@@ -159,7 +159,7 @@ describe('EntityRiskPage register', () => {
         /\/api\/EntityRiskRating\/ByKey$/,
         () => ({
           status: 200,
-          body: { current: rating, history: [rating, { ...rating, version: 1, tierId: 2 }] },
+          body: {current: rating, history: [rating, {...rating, version: 1, tierId: 2}]},
         }),
       ],
     ])

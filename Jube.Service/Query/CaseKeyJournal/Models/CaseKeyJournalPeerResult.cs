@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Service.Query.CaseKeyJournal.Models
 {
     public sealed record CaseKeyJournalPeerResult(int Rebuilt, int Fresh, int Distributions);

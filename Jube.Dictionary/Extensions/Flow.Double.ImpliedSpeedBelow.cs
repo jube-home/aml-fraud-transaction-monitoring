@@ -17,117 +17,202 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the value is latitude 1. The implied speed is below the limit. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchImpliedSpeedBelow([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in kilometres per hour that counts.")] double kilometersPerHour)
+            [Description(
+                "True when: the value is latitude 1. The implied speed is below the limit. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchImpliedSpeedBelow(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in kilometres per hour that counts.")]
+                double kilometersPerHour)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleImpliedSpeedBelow(flow.Value, longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleImpliedSpeedBelow(flow.Value, longitude1, latitude2, longitude2,
+                            hoursElapsed, kilometersPerHour));
             }
 
-            [Description("True when: the value is latitude 1. The implied speed is below the limit. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectImpliedSpeedBelow([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in kilometres per hour that counts.")] double kilometersPerHour)
+            [Description(
+                "True when: the value is latitude 1. The implied speed is below the limit. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectImpliedSpeedBelow(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in kilometres per hour that counts.")]
+                double kilometersPerHour)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleImpliedSpeedBelow(flow.Value, longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleImpliedSpeedBelow(flow.Value, longitude1, latitude2, longitude2,
+                            hoursElapsed, kilometersPerHour));
             }
 
-            [Description("True when: the value is latitude 1. The implied speed is below the limit. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakImpliedSpeedBelow([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in kilometres per hour that counts.")] double kilometersPerHour)
+            [Description(
+                "True when: the value is latitude 1. The implied speed is below the limit. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakImpliedSpeedBelow(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in kilometres per hour that counts.")]
+                double kilometersPerHour)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleImpliedSpeedBelow(flow.Value, longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleImpliedSpeedBelow(flow.Value, longitude1, latitude2, longitude2,
+                            hoursElapsed, kilometersPerHour));
             }
 
-            [Description("True when: the value is latitude 1. The implied speed is below the limit. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireImpliedSpeedBelow([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in kilometres per hour that counts.")] double kilometersPerHour)
+            [Description(
+                "True when: the value is latitude 1. The implied speed is below the limit. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireImpliedSpeedBelow(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in kilometres per hour that counts.")]
+                double kilometersPerHour)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleImpliedSpeedBelow(flow.Value, longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleImpliedSpeedBelow(flow.Value, longitude1, latitude2, longitude2,
+                            hoursElapsed, kilometersPerHour));
             }
 
-            [Description("True when: the value is latitude 1. The implied speed is below the limit. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureImpliedSpeedBelow([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in kilometres per hour that counts.")] double kilometersPerHour)
+            [Description(
+                "True when: the value is latitude 1. The implied speed is below the limit. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureImpliedSpeedBelow(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in kilometres per hour that counts.")]
+                double kilometersPerHour)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleImpliedSpeedBelow(flow.Value, longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleImpliedSpeedBelow(flow.Value, longitude1, latitude2, longitude2,
+                            hoursElapsed, kilometersPerHour));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value is latitude 1. The implied speed is below the limit. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchImpliedSpeedBelow([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in kilometres per hour that counts.")] double kilometersPerHour)
+            [Description(
+                "Begins a pipeline from the value. True when: the value is latitude 1. The implied speed is below the limit. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchImpliedSpeedBelow(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in kilometres per hour that counts.")]
+                double kilometersPerHour)
             {
-                return value.Start().MatchImpliedSpeedBelow(longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour);
+                return value.Start()
+                    .MatchImpliedSpeedBelow(longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is latitude 1. The implied speed is below the limit. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectImpliedSpeedBelow([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in kilometres per hour that counts.")] double kilometersPerHour)
+            [Description(
+                "Begins a pipeline from the value. True when: the value is latitude 1. The implied speed is below the limit. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectImpliedSpeedBelow(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in kilometres per hour that counts.")]
+                double kilometersPerHour)
             {
-                return value.Start().RejectImpliedSpeedBelow(longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour);
+                return value.Start()
+                    .RejectImpliedSpeedBelow(longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is latitude 1. The implied speed is below the limit. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakImpliedSpeedBelow([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in kilometres per hour that counts.")] double kilometersPerHour)
+            [Description(
+                "Begins a pipeline from the value. True when: the value is latitude 1. The implied speed is below the limit. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakImpliedSpeedBelow(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in kilometres per hour that counts.")]
+                double kilometersPerHour)
             {
-                return value.Start().BreakImpliedSpeedBelow(longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour);
+                return value.Start()
+                    .BreakImpliedSpeedBelow(longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is latitude 1. The implied speed is below the limit. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireImpliedSpeedBelow([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in kilometres per hour that counts.")] double kilometersPerHour)
+            [Description(
+                "Begins a pipeline from the value. True when: the value is latitude 1. The implied speed is below the limit. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireImpliedSpeedBelow(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in kilometres per hour that counts.")]
+                double kilometersPerHour)
             {
-                return value.Start().RequireImpliedSpeedBelow(longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour);
+                return value.Start()
+                    .RequireImpliedSpeedBelow(longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is latitude 1. The implied speed is below the limit. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureImpliedSpeedBelow([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in kilometres per hour that counts.")] double kilometersPerHour)
+            [Description(
+                "Begins a pipeline from the value. True when: the value is latitude 1. The implied speed is below the limit. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureImpliedSpeedBelow(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in kilometres per hour that counts.")]
+                double kilometersPerHour)
             {
-                return value.Start().EnsureImpliedSpeedBelow(longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour);
+                return value.Start()
+                    .EnsureImpliedSpeedBelow(longitude1, latitude2, longitude2, hoursElapsed, kilometersPerHour);
             }
         }
     }

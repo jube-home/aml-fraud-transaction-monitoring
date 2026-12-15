@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { Translate } from '../cases/duration'
-import type { GridColumn } from '../components/dataGridTypes'
-import { definitionLabel } from './definitionName'
-import { gridText } from './gridLink'
-import { formatWhen } from './instanceApi'
-import type { ProcessTask } from './taskApi'
+import type {Translate} from '../cases/duration'
+import type {GridColumn} from '../components/dataGridTypes'
+import {definitionLabel} from './definitionName'
+import {gridText} from './gridLink'
+import {formatWhen} from './instanceApi'
+import type {ProcessTask} from './taskApi'
 
 export interface TaskGridContext {
   t: Translate
@@ -37,14 +37,14 @@ export interface TaskGridCells {
 }
 
 export function taskRow(task: ProcessTask, context: TaskGridContext): TaskGridRow {
-  const { t, locale } = context
+  const {t, locale} = context
 
   return {
     ...task,
     process: definitionLabel(task.definitionName, task.definitionKey),
     about:
       task.caseId !== null
-        ? t('processTasks.caseNumber', { id: task.caseId })
+        ? t('processTasks.caseNumber', {id: task.caseId})
         : (task.subject ?? task.businessKey),
     heldBy: task.assignee ?? t('processTasks.unclaimed'),
     createdText: formatWhen(task.created, locale),
@@ -71,7 +71,7 @@ export function dueCell(row: TaskGridRow): HTMLElement {
 }
 
 export function taskColumns(context: TaskGridContext, cells: TaskGridCells): GridColumn[] {
-  const { t } = context
+  const {t} = context
 
   return [
     {
@@ -92,8 +92,8 @@ export function taskColumns(context: TaskGridContext, cells: TaskGridCells): Gri
       minWidth: 200,
       draw: (row) => cells.about(row as TaskGridRow),
     },
-    { field: 'heldBy', title: t('processTasks.heldBy'), width: 160 },
-    { field: 'createdText', title: t('processTasks.created'), width: 190, mono: true },
+    {field: 'heldBy', title: t('processTasks.heldBy'), width: 160},
+    {field: 'createdText', title: t('processTasks.created'), width: 190, mono: true},
     {
       field: 'dueText',
       title: t('processTasks.due'),
@@ -106,7 +106,7 @@ export function taskColumns(context: TaskGridContext, cells: TaskGridCells): Gri
       hiddenTitle: t('process.actions'),
       width: 110,
       pinned: true,
-      actions: () => [{ id: 'open', label: t('processTasks.open') }],
+      actions: () => [{id: 'open', label: t('processTasks.open')}],
     },
   ]
 }

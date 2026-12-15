@@ -29,7 +29,8 @@ namespace Jube.Dto.Repository.EntityRiskRating
         [Key(0)]
         public string KeyName { get; set; } = string.Empty;
 
-        [Description("The key value exactly as stored against transactions and cases. Required, at most 256 characters.")]
+        [Description(
+            "The key value exactly as stored against transactions and cases. Required, at most 256 characters.")]
         [Key(1)]
         public string KeyValue { get; set; } = string.Empty;
 

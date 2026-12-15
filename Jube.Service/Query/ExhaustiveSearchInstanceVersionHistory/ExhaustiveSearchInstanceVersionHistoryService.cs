@@ -32,8 +32,10 @@ namespace Jube.Service.Query.ExhaustiveSearchInstanceVersionHistory
         ExhaustiveSearchInstanceVersionHistoryService, ExhaustiveSearchInstanceVersion>
     {
         private static readonly int[] permissions = [16];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(ExhaustiveSearchInstanceDto), typeof(ExhaustiveSearchInstanceVersion));
+            VersionHistoryProjection.ExposedFields(typeof(ExhaustiveSearchInstanceDto),
+                typeof(ExhaustiveSearchInstanceVersion));
 
         private readonly GetEntityVersionHistoryQuery<ExhaustiveSearchInstanceVersion> query;
         private readonly ExhaustiveSearchInstanceRepository parentRepository;
@@ -160,16 +162,18 @@ namespace Jube.Service.Query.ExhaustiveSearchInstanceVersionHistory
             return await query.LatestAsync(parentId, token).ConfigureAwait(false);
         }
 
-        [Description("Lists the saved versions of one Exhaustive Search Instance in the caller's tenant, newest first and capped at "
-                     + "the newest 200, one row per version with the Exhaustive Search Instance's settings as they stood when it was "
-                     + "saved, the version number, who saved it and when. Use it to see what a Exhaustive Search Instance used to say "
-                     + "or who changed it; the current Exhaustive Search Instance is read with its own Get. Returns an empty list when "
-                     + "the Exhaustive Search Instance does not exist or is not in the caller's tenant. Fields the Exhaustive Search Instance page does not "
-                     + "show, such as stored secrets, are left out.")]
+        [Description(
+            "Lists the saved versions of one Exhaustive Search Instance in the caller's tenant, newest first and capped at "
+            + "the newest 200, one row per version with the Exhaustive Search Instance's settings as they stood when it was "
+            + "saved, the version number, who saved it and when. Use it to see what a Exhaustive Search Instance used to say "
+            + "or who changed it; the current Exhaustive Search Instance is read with its own Get. Returns an empty list when "
+            + "the Exhaustive Search Instance does not exist or is not in the caller's tenant. Fields the Exhaustive Search Instance page does not "
+            + "show, such as stored secrets, are left out.")]
         [ServiceOperation("ExhaustiveSearchInstanceListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Exhaustive Search Instance whose versions are wanted, the Exhaustive Search Instance itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Exhaustive Search Instance whose versions are wanted, the Exhaustive Search Instance itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

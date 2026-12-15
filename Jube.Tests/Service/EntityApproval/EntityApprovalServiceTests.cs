@@ -736,8 +736,9 @@ namespace Jube.Test.Service.EntityApproval
             var act = async () =>
             {
                 await using var dbContext = fx.GetDbContext();
-                await EntityApprovalService.CreateAsync(dbContext, "ZzNoSuchUser", TestLog.NoOp, ApprovalRequirements.Defaults,
-                new Jube.Service.Reactivity.NullServiceChangeBus());
+                await EntityApprovalService.CreateAsync(dbContext, "ZzNoSuchUser", TestLog.NoOp,
+                    ApprovalRequirements.Defaults,
+                    new Jube.Service.Reactivity.NullServiceChangeBus());
             };
 
             return act.Should().ThrowAsync<EntityApprovalNotAuthenticatedException>();

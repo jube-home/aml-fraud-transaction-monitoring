@@ -81,7 +81,7 @@
     <data name="NotRejected" xml:space="preserve">
         <value>Only a rejected request can be resubmitted.</value>
     </data>
-  <data name="FilterInvalid" xml:space="preserve">
+    <data name="FilterInvalid" xml:space="preserve">
     <value>A filter value is not one that is offered.</value>
   </data>
 </root>

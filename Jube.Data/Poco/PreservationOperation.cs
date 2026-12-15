@@ -21,10 +21,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row for each Preservation import preview, import or export run as a background job, carrying its status and outcome. The password is never stored; the key of the one package is held wrapped only while the operation is pending or running.")]
+    [TableComment(
+        "One row for each Preservation import preview, import or export run as a background job, carrying its status and outcome. The password is never stored; the key of the one package is held wrapped only while the operation is pending or running.")]
     [PrimaryKeyConstraint("PK_PreservationOperation")]
     [ForeignKeyConstraint("FK_PreservationOperation_TenantRegistry", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
-    [ForeignKeyConstraint("FK_PreservationOperation_PreservationPackage", ["PreservationPackageId"], "PreservationPackage", ["Id"])]
+    [ForeignKeyConstraint("FK_PreservationOperation_PreservationPackage", ["PreservationPackageId"],
+        "PreservationPackage", ["Id"])]
     [TableIndex("IX_PreservationOperation_Guid", ["Guid"], Unique = true, Predicate = "COALESCE(\"Deleted\", 0) = 0")]
     [TableIndex("IX_PreservationOperation_StatusId", ["StatusId"])]
     [TableIndex("IX_PreservationOperation_TenantRegistryId_StatusId", ["TenantRegistryId", "StatusId"])]
@@ -63,21 +65,24 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (PreservationOperationStatus): 1 Pending; 2 Running; 3 Succeeded; 4 Rejected, the package or the request was refused and nothing changed; 5 Failed, it could not be completed; 6 Cancelled.")]
+        [ColumnComment(
+            "Enumeration (PreservationOperationStatus): 1 Pending; 2 Running; 3 Succeeded; 4 Rejected, the package or the request was refused and nothing changed; 5 Failed, it could not be completed; 6 Cancelled.")]
         [Key(4)]
         public byte StatusId { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The uploaded package that is read, or the package an export produced, matching PreservationPackage.Id.")]
+        [ColumnComment(
+            "The uploaded package that is read, or the package an export produced, matching PreservationPackage.Id.")]
         [Key(5)]
         public int? PreservationPackageId { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("jsonb")]
         [Nullable]
-        [ColumnComment("The options of the operation: whether invalid process definitions are skipped, or the export switches and the package header. Never a password.")]
+        [ColumnComment(
+            "The options of the operation: whether invalid process definitions are skipped, or the export switches and the package header. Never a password.")]
         [DataType(DataType.BinaryJson)]
         [Key(6)]
         public string OptionsJson { get; set; }
@@ -85,7 +90,8 @@ namespace Jube.Data.Poco
         [Column(Order = 8)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The key of the one package, wrapped under a server secret and bound to this operation. Empty as soon as the operation is no longer pending or running.")]
+        [ColumnComment(
+            "The key of the one package, wrapped under a server secret and bound to this operation. Empty as soon as the operation is no longer pending or running.")]
         [Key(7)]
         public string ProtectedKey { get; set; }
 
@@ -163,7 +169,8 @@ namespace Jube.Data.Poco
         [Column(Order = 19)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("UTC. The last time the node running the operation reported that it was alive; a running operation whose heartbeat is old is failed as stale.")]
+        [ColumnComment(
+            "UTC. The last time the node running the operation reported that it was alive; a running operation whose heartbeat is old is failed as stale.")]
         [Key(18)]
         public DateTime? HeartbeatDate { get; set; }
 
@@ -177,7 +184,8 @@ namespace Jube.Data.Poco
         [Column(Order = 21)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("1 once the operation has been logically deleted; null or 0 while it is live. The application database role has no DELETE grant, so a row is never removed physically by the application.")]
+        [ColumnComment(
+            "1 once the operation has been logically deleted; null or 0 while it is live. The application database role has no DELETE grant, so a row is never removed physically by the application.")]
         [Key(20)]
         public byte? Deleted { get; set; }
 

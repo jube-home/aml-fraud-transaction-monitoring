@@ -48,7 +48,8 @@ namespace Jube.Test.Schema.PocoSchema.Support
 
             foreach (var relation in description.Relations.Where(r => r.Kind != RelationKind.Partition))
             {
-                var type = module.DefineType(Namespace + ".Emitted" + index++, TypeAttributes.Public | TypeAttributes.Class);
+                var type = module.DefineType(Namespace + ".Emitted" + index++,
+                    TypeAttributes.Public | TypeAttributes.Class);
 
                 Table(type, relation);
 
@@ -81,7 +82,8 @@ namespace Jube.Test.Schema.PocoSchema.Support
                 named.Add(("Comment", partition.Comment));
             }
 
-            type.SetCustomAttribute(Attribute(typeof(TablePartitionAttribute), [partition.Name, partition.PartitionBound!],
+            type.SetCustomAttribute(Attribute(typeof(TablePartitionAttribute),
+                [partition.Name, partition.PartitionBound!],
                 [.. named]));
 
             foreach (var index in partition.Indexes)
@@ -157,9 +159,12 @@ namespace Jube.Test.Schema.PocoSchema.Support
                         break;
                     case ConstraintKind.ForeignKey:
                         type.SetCustomAttribute(Attribute(typeof(ForeignKeyConstraintAttribute),
-                            [constraint.Name, constraint.Columns.ToArray(), constraint.ReferencedTable!,
-                                constraint.ReferencedColumns.ToArray()],
-                            ("ReferencedSchema", constraint.ReferencedSchema!), ("OnDelete", Action(constraint.OnDelete)),
+                            [
+                                constraint.Name, constraint.Columns.ToArray(), constraint.ReferencedTable!,
+                                constraint.ReferencedColumns.ToArray()
+                            ],
+                            ("ReferencedSchema", constraint.ReferencedSchema!),
+                            ("OnDelete", Action(constraint.OnDelete)),
                             ("OnUpdate", Action(constraint.OnUpdate)), ("MatchFull", constraint.MatchFull),
                             ("Deferrable", constraint.Deferrable), ("InitiallyDeferred", constraint.InitiallyDeferred),
                             ("NotValid", !constraint.Validated)));
@@ -229,7 +234,9 @@ namespace Jube.Test.Schema.PocoSchema.Support
                 property.SetCustomAttribute(Attribute(typeof(IdentityAttribute), []));
 
                 property.SetCustomAttribute(Attribute(typeof(ColumnIdentityAttribute),
-                    [column.Identity == IdentityKind.Always ? IdentityGeneration.Always : IdentityGeneration.ByDefault]));
+                [
+                    column.Identity == IdentityKind.Always ? IdentityGeneration.Always : IdentityGeneration.ByDefault
+                ]));
             }
 
             if (column.Default != null)
@@ -264,9 +271,12 @@ namespace Jube.Test.Schema.PocoSchema.Support
             params (string Property, object Value)[] named)
         {
             var constructor = type.GetConstructors().Single(c => c.GetParameters().Length == arguments.Length ||
-                                                                 c.GetParameters().Any(p => p.GetCustomAttribute<ParamArrayAttribute>() != null));
+                                                                 c.GetParameters().Any(p =>
+                                                                     p.GetCustomAttribute<ParamArrayAttribute>() !=
+                                                                     null));
 
-            return new CustomAttributeBuilder(constructor, arguments, [.. named.Select(n => type.GetProperty(n.Property)!)],
+            return new CustomAttributeBuilder(constructor, arguments,
+                [.. named.Select(n => type.GetProperty(n.Property)!)],
                 [.. named.Select(n => n.Value)]);
         }
     }

@@ -17,45 +17,55 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<DateTime> flow)
         {
-            [Description("True when: within the days of the argument, in either direction. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: within the days of the argument, in either direction. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchWithinDaysOf([Description("The other date.")] DateTime other,
-                [Description("The number of days either side.")] double days)
+                [Description("The number of days either side.")]
+                double days)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Match, FlowPredicates.DateTimeWithinDaysOf(flow.Value, other, days));
             }
 
-            [Description("True when: within the days of the argument, in either direction. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: within the days of the argument, in either direction. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectWithinDaysOf([Description("The other date.")] DateTime other,
-                [Description("The number of days either side.")] double days)
+                [Description("The number of days either side.")]
+                double days)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DateTimeWithinDaysOf(flow.Value, other, days));
             }
 
-            [Description("True when: within the days of the argument, in either direction. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: within the days of the argument, in either direction. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakWithinDaysOf([Description("The other date.")] DateTime other,
-                [Description("The number of days either side.")] double days)
+                [Description("The number of days either side.")]
+                double days)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Break, FlowPredicates.DateTimeWithinDaysOf(flow.Value, other, days));
             }
 
-            [Description("True when: within the days of the argument, in either direction. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: within the days of the argument, in either direction. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireWithinDaysOf([Description("The other date.")] DateTime other,
-                [Description("The number of days either side.")] double days)
+                [Description("The number of days either side.")]
+                double days)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.DateTimeWithinDaysOf(flow.Value, other, days));
             }
 
-            [Description("True when: within the days of the argument, in either direction. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: within the days of the argument, in either direction. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureWithinDaysOf([Description("The other date.")] DateTime other,
-                [Description("The number of days either side.")] double days)
+                [Description("The number of days either side.")]
+                double days)
             {
                 return flow.IsDecided
                     ? flow
@@ -65,37 +75,47 @@ namespace Jube.Dictionary.Extensions
 
         extension(DateTime value)
         {
-            [Description("Begins a pipeline from the value. True when: within the days of the argument, in either direction. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: within the days of the argument, in either direction. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchWithinDaysOf([Description("The other date.")] DateTime other,
-                [Description("The number of days either side.")] double days)
+                [Description("The number of days either side.")]
+                double days)
             {
                 return value.Start().MatchWithinDaysOf(other, days);
             }
 
-            [Description("Begins a pipeline from the value. True when: within the days of the argument, in either direction. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: within the days of the argument, in either direction. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectWithinDaysOf([Description("The other date.")] DateTime other,
-                [Description("The number of days either side.")] double days)
+                [Description("The number of days either side.")]
+                double days)
             {
                 return value.Start().RejectWithinDaysOf(other, days);
             }
 
-            [Description("Begins a pipeline from the value. True when: within the days of the argument, in either direction. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: within the days of the argument, in either direction. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakWithinDaysOf([Description("The other date.")] DateTime other,
-                [Description("The number of days either side.")] double days)
+                [Description("The number of days either side.")]
+                double days)
             {
                 return value.Start().BreakWithinDaysOf(other, days);
             }
 
-            [Description("Begins a pipeline from the value. True when: within the days of the argument, in either direction. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: within the days of the argument, in either direction. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireWithinDaysOf([Description("The other date.")] DateTime other,
-                [Description("The number of days either side.")] double days)
+                [Description("The number of days either side.")]
+                double days)
             {
                 return value.Start().RequireWithinDaysOf(other, days);
             }
 
-            [Description("Begins a pipeline from the value. True when: within the days of the argument, in either direction. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: within the days of the argument, in either direction. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureWithinDaysOf([Description("The other date.")] DateTime other,
-                [Description("The number of days either side.")] double days)
+                [Description("The number of days either side.")]
+                double days)
             {
                 return value.Start().EnsureWithinDaysOf(other, days);
             }

@@ -11,19 +11,19 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import {readdirSync, readFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {describe, expect, it} from 'vitest'
 
 const sources = join(process.cwd(), 'src')
 
-const pages = (readdirSync(sources, { recursive: true }) as string[]).filter((name) =>
+const pages = (readdirSync(sources, {recursive: true}) as string[]).filter((name) =>
   name.endsWith('.vue'),
 )
 
 const cards = pages.flatMap((name) =>
   [...readFileSync(join(sources, name), 'utf8').matchAll(/<details\b(?:"[^"]*"|[^>"])*>/g)]
-    .map((match) => ({ name, tag: match[0] }))
+    .map((match) => ({name, tag: match[0]}))
     .filter(
       (card) =>
         /\bclass="[^"]*\bcollapse\b/.test(card.tag) && !card.name.endsWith('CanvasSection.vue'),
@@ -35,7 +35,7 @@ describe('cards', () => {
     expect(cards.length).toBeGreaterThan(10)
   })
 
-  it.each(cards)('$name takes its open state from what the user collapsed', ({ tag }) => {
+  it.each(cards)('$name takes its open state from what the user collapsed', ({tag}) => {
     expect(tag).toMatch(/:open="[^"]*cards\.isOpen\(/)
     expect(tag).toMatch(/@toggle="[^"]*[tT]oggled\(/)
   })

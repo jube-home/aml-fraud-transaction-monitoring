@@ -21,15 +21,20 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("An activation rule: the rule that decides whether a transaction is acted on, carrying the response elevation it raises, the case it opens, the counter it increments, the notification it sends and the override and bypass behaviour around it. The running counts of evaluations and activations are kept on the row.")]
+    [TableComment(
+        "An activation rule: the rule that decides whether a transaction is acted on, carrying the response elevation it raises, the case it opens, the counter it increments, the notification it sends and the override and bypass behaviour around it. The running counts of evaluations and activations are kept on the row.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelActivationRule")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelActivationRule_EntityAnalysisModelId_Enti", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelActivationRule_EntityAnalysisModelId_Enti", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
     [ForeignKeyConstraint("FK_EntityAnalysisModelActivationRule_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
     [TableIndex("IX_EntityAnalysisModelActivationRule_CaseWorkflowGuid", ["CaseWorkflowGuid"])]
     [TableIndex("IX_EntityAnalysisModelActivationRule_CaseWorkflowStatusGuid", ["CaseWorkflowStatusGuid"])]
-    [TableIndex("IX_EntityAnalysisModelActivationRule_EntityAnalysisModelGuidTtl", ["EntityAnalysisModelGuidTtlCounter"])]
-    [TableIndex("IX_EntityAnalysisModelActivationRule_EntityAnalysisModelId_Dele", ["EntityAnalysisModelId", "Deleted"])]
-    [TableIndex("IX_EntityAnalysisModelActivationRule_EntityAnalysisModelTtlCoun", ["EntityAnalysisModelTtlCounterGuid"])]
+    [TableIndex("IX_EntityAnalysisModelActivationRule_EntityAnalysisModelGuidTtl",
+        ["EntityAnalysisModelGuidTtlCounter"])]
+    [TableIndex("IX_EntityAnalysisModelActivationRule_EntityAnalysisModelId_Dele",
+        ["EntityAnalysisModelId", "Deleted"])]
+    [TableIndex("IX_EntityAnalysisModelActivationRule_EntityAnalysisModelTtlCoun",
+        ["EntityAnalysisModelTtlCounterGuid"])]
     [TableIndex("IX_EntityAnalysisModelActivationRule_Guid", ["Guid"])]
     [TableIndex("IX_EntityAnalysisModelActivationRule_ImportId", ["ImportId"])]
     public class EntityAnalysisModelActivationRule
@@ -77,7 +82,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The integer response elevation level this rule raises when it matches. It must fall in an active EntityAnalysisModelResponseElevationRange of the model for the elevation to be sent out. Was a floating point number before ranges were introduced; existing values were rounded and given a range each.")]
+        [ColumnComment(
+            "The integer response elevation level this rule raises when it matches. It must fall in an active EntityAnalysisModelResponseElevationRange of the model for the elevation to be sent out. Was a floating point number before ranges were introduced; existing values were rounded and given a range each.")]
         [Key(6)]
         public int? ResponseElevation { get; set; }
 
@@ -96,7 +102,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(9)]
         public byte? Active { get; set; }
 
@@ -115,7 +122,8 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(12)]
         public byte? Deleted { get; set; }
 
@@ -140,7 +148,8 @@ namespace Jube.Data.Poco
         [Column(Order = 16)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(16)]
         public byte? Locked { get; set; }
 
@@ -159,7 +168,8 @@ namespace Jube.Data.Poco
         [Column(Order = 17)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
+        [ColumnComment(
+            "Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
         [Key(19)]
         public byte? ResponsePayload { get; set; }
 
@@ -226,7 +236,8 @@ namespace Jube.Data.Poco
         [Column(Order = 27)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
+        [ColumnComment(
+            "Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
         [Key(31)]
         public byte? ReportTable { get; set; }
 
@@ -239,7 +250,8 @@ namespace Jube.Data.Poco
         [Column(Order = 29)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Channel the notification is dispatched on when notification is enabled. 1=Email, sent over SMTP; 2=SMS, sent over the Clickatell HTTP gateway. Only 1 selects email, so any other value is dispatched as SMS. NULL behaves as 1.")]
+        [ColumnComment(
+            "Channel the notification is dispatched on when notification is enabled. 1=Email, sent over SMTP; 2=SMS, sent over the Clickatell HTTP gateway. Only 1 selects email, so any other value is dispatched as SMS. NULL behaves as 1.")]
         [Key(33)]
         public byte? NotificationTypeId { get; set; }
 
@@ -410,35 +422,40 @@ namespace Jube.Data.Poco
         [Column(Order = 60)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Flag (1 true, 0 false). When true the rule is evaluated and every match is recorded in the archive under shadowActivation, but the match has no effect: no response elevation, case, hold, notification, webhook, TTL counter increment, activation watcher entry or rule chaining.")]
+        [ColumnComment(
+            "Flag (1 true, 0 false). When true the rule is evaluated and every match is recorded in the archive under shadowActivation, but the match has no effect: no response elevation, case, hold, notification, webhook, TTL counter increment, activation watcher entry or rule chaining.")]
         [Key(62)]
         public byte? Shadow { get; set; }
 
         [Column(Order = 61)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Activation Rule is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Activation Rule is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(63)]
         public string Description { get; set; }
 
         [Column(Order = 62)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Flag (1 true, 0 false). When true a match of the rule queues an Activation rule matched process event that starts the process named by ProcessDefinitionKey. The process has no case. A shadow rule never starts a process.")]
+        [ColumnComment(
+            "Flag (1 true, 0 false). When true a match of the rule queues an Activation rule matched process event that starts the process named by ProcessDefinitionKey. The process has no case. A shadow rule never starts a process.")]
         [Key(64)]
         public byte? EnableProcess { get; set; }
 
         [Column(Order = 63)]
         [ColumnType("character varying(64)")]
         [Nullable]
-        [ColumnComment("The definition key of the approved BPMN process started when the rule matches. Required when EnableProcess is true.")]
+        [ColumnComment(
+            "The definition key of the approved BPMN process started when the rule matches. Required when EnableProcess is true.")]
         [Key(65)]
         public string ProcessDefinitionKey { get; set; }
 
         [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = 64)]
         [ColumnType("uuid")]
         [Nullable]
-        [ColumnComment("Guid of the EntityAnalysisModelResponseElevationRange the upgrade from version 1 carried this rule's notification onto. While it is null and EnableNotification is 1 the rule still sends its own notification on each activation, as version 1 did; once set, the range sends it and the rule does not, so the two never both send. Null for every rule made in version 2.")]
+        [ColumnComment(
+            "Guid of the EntityAnalysisModelResponseElevationRange the upgrade from version 1 carried this rule's notification onto. While it is null and EnableNotification is 1 the rule still sends its own notification on each activation, as version 1 did; once set, the range sends it and the rule does not, so the two never both send. Null for every rule made in version 2.")]
         [Key(66)]
         public Guid? NotificationCarriedToRangeGuid { get; set; }
     }

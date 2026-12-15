@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
+import {useApi} from '../api/useApi'
 
 export const authorPermission = 81
 export const approvePermission = 44
@@ -116,7 +116,7 @@ export const processApi = {
   upload: (kind: number, name: string, content: string, processTypeId?: number | null) =>
     useApi<UploadResult>(`${base}/Upload`, {
       method: 'POST',
-      body: { kind, name, content, processTypeId: processTypeId ?? null },
+      body: {kind, name, content, processTypeId: processTypeId ?? null},
     }),
   submit: (versionId: number, request: SubmitRequest) =>
     useApi<ProcessVersion>(`${base}/Version/${versionId}/Submit`, {
@@ -124,16 +124,16 @@ export const processApi = {
       body: request,
     }),
   retract: (versionId: number) =>
-    useApi<ProcessVersion>(`${base}/Version/${versionId}/Retract`, { method: 'POST' }),
+    useApi<ProcessVersion>(`${base}/Version/${versionId}/Retract`, {method: 'POST'}),
   approve: (versionId: number) =>
-    useApi<ProcessVersion>(`${base}/Version/${versionId}/Approve`, { method: 'POST' }),
+    useApi<ProcessVersion>(`${base}/Version/${versionId}/Approve`, {method: 'POST'}),
   reject: (versionId: number, reason: string) =>
     useApi<ProcessVersion>(`${base}/Version/${versionId}/Reject`, {
       method: 'POST',
-      body: { reason },
+      body: {reason},
     }),
   retire: (definitionId: number) =>
-    useApi<ProcessDefinition>(`${base}/${definitionId}/Retire`, { method: 'POST' }),
+    useApi<ProcessDefinition>(`${base}/${definitionId}/Retire`, {method: 'POST'}),
   caseForms: () => useApi<ProcessCaseForm[]>(`${base}/CaseForms`),
   templatesUrl: () => `${base}/ElementTemplates`,
 }

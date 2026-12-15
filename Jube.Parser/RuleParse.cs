@@ -504,7 +504,7 @@ namespace Jube.Parser
         {
             return
             [
-                ..references
+                .. references
                     .GroupBy(r => (r.Namespace, r.Name))
                     .Select(g => g.OrderBy(r => r.Line).First())
             ];

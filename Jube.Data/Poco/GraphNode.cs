@@ -21,10 +21,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A node of the tenant-wide graph: one row per (report key name, value) seen on any archived transaction that an active GraphRegistryEdge pairs. Carries the cached graph features the nightly jobs compute (degree, hubs, components, communities, centralities, distance to confirmed true positives, propagation score). Derived; never edited by hand.")]
+    [TableComment(
+        "A node of the tenant-wide graph: one row per (report key name, value) seen on any archived transaction that an active GraphRegistryEdge pairs. Carries the cached graph features the nightly jobs compute (degree, hubs, components, communities, centralities, distance to confirmed true positives, propagation score). Derived; never edited by hand.")]
     [PrimaryKeyConstraint("GraphNode_pkey")]
-    [TableIndex("IX_GraphNode_Tenant_Community", ["TenantRegistryId", "CommunityId"], Predicate = "\"CommunityId\" IS NOT NULL")]
-    [TableIndex("IX_GraphNode_Tenant_Component", ["TenantRegistryId", "ComponentId"], Predicate = "\"ComponentId\" IS NOT NULL")]
+    [TableIndex("IX_GraphNode_Tenant_Community", ["TenantRegistryId", "CommunityId"],
+        Predicate = "\"CommunityId\" IS NOT NULL")]
+    [TableIndex("IX_GraphNode_Tenant_Component", ["TenantRegistryId", "ComponentId"],
+        Predicate = "\"ComponentId\" IS NOT NULL")]
     [TableIndex("IX_GraphNode_Tenant_Hub", ["TenantRegistryId", "Key"], Predicate = "\"Hub\" = 1")]
     [TableIndex("IX_GraphNode_Tenant_Key_Value", ["TenantRegistryId", "Key", "Value"], Unique = true)]
     public class GraphNode
@@ -62,7 +65,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("1 when the node is above its edge definition's hub threshold (a public IP, a payroll account): traversal does not pass through it unless asked.")]
+        [ColumnComment(
+            "1 when the node is above its edge definition's hub threshold (a public IP, a payroll account): traversal does not pass through it unless asked.")]
         [Key(4)]
         public byte Hub { get; set; }
 
@@ -109,7 +113,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("How many of the node's neighbours are hubs, kept because sitting behind a shared IP is itself a fact.")]
+        [ColumnComment(
+            "How many of the node's neighbours are hubs, kept because sitting behind a shared IP is itself a fact.")]
         [Key(10)]
         public int HubNeighbourCount { get; set; }
 
@@ -123,7 +128,8 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("bigint")]
         [Nullable]
-        [ColumnComment("Connected component the node belongs to (the lowest node id in it), from the nightly union-find.")]
+        [ColumnComment(
+            "Connected component the node belongs to (the lowest node id in it), from the nightly union-find.")]
         [Key(12)]
         public long? ComponentId { get; set; }
 
@@ -179,7 +185,8 @@ namespace Jube.Data.Poco
         [Column(Order = 21)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Hop distance to the nearest case key whose case closed as Confirmed, capped at 4; null when none within the cap.")]
+        [ColumnComment(
+            "Hop distance to the nearest case key whose case closed as Confirmed, capped at 4; null when none within the cap.")]
         [Key(20)]
         public short? DistanceToConfirmed { get; set; }
 
@@ -207,7 +214,8 @@ namespace Jube.Data.Poco
         [Column(Order = 25)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Hop distance to the nearest case key whose case closed as Not confirmed, the negative evidence.")]
+        [ColumnComment(
+            "Hop distance to the nearest case key whose case closed as Not confirmed, the negative evidence.")]
         [Key(24)]
         public short? DistanceToNotConfirmed { get; set; }
 
@@ -221,7 +229,8 @@ namespace Jube.Data.Poco
         [Column(Order = 27)]
         [ColumnType("jsonb")]
         [Nullable]
-        [ColumnComment("Vertex statistics as JSON: sum, mean, min, max, median, variance, skew and kurtosis of inbound and outbound amounts and inter-arrival times, round-amount share, pass-through ratio and median hold.")]
+        [ColumnComment(
+            "Vertex statistics as JSON: sum, mean, min, max, median, variance, skew and kurtosis of inbound and outbound amounts and inter-arrival times, round-amount share, pass-through ratio and median hold.")]
         [DataType(DataType.BinaryJson)]
         [Key(26)]
         public string Statistics { get; set; }

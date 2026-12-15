@@ -341,7 +341,7 @@ namespace Jube.Analytics.Anomaly
 
         private static double[][] Project(double[][] rows, int[] columns)
         {
-            return [..rows.Select(r => columns.Select(c => r[c]).ToArray())];
+            return [.. rows.Select(r => columns.Select(c => r[c]).ToArray())];
         }
 
         private static double MeanSpearman(List<double[]> runs)

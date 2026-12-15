@@ -23,7 +23,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void ExtensionsAreRecordedOnceInOrderAndDropped()
         {
-            var description = FoldSql.Fold("CREATE EXTENSION IF NOT EXISTS vector", "CREATE EXTENSION IF NOT EXISTS pg_trgm",
+            var description = FoldSql.Fold("CREATE EXTENSION IF NOT EXISTS vector",
+                "CREATE EXTENSION IF NOT EXISTS pg_trgm",
                 "CREATE EXTENSION IF NOT EXISTS vector");
 
             description.Extensions.Should().Equal("pg_trgm", "vector");
@@ -36,7 +37,8 @@ namespace Jube.Test.Schema.Fold
         {
             var created = FoldSql.Fold("CREATE SCHEMA IF NOT EXISTS other", "CREATE SCHEMA IF NOT EXISTS other");
 
-            var dropped = FoldSql.Fold("CREATE SCHEMA other", "CREATE TABLE other.t (a int)", "DROP SCHEMA other CASCADE");
+            var dropped = FoldSql.Fold("CREATE SCHEMA other", "CREATE TABLE other.t (a int)",
+                "DROP SCHEMA other CASCADE");
 
             created.Schemas.Should().Equal("other", "public");
             created.Unhandled.Should().BeEmpty();

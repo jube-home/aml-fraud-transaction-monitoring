@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Agent.Models;
 using Jube.Service.BackgroundJobPerformanceCounter;
 
@@ -31,7 +30,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "Total/MaximumMilliseconds for that minute, RunningMilliseconds (how long the cycle in flight had " +
                     "been running at sample time: the stuck detector), ConsecutiveFailures, the last started/" +
                     "completed/failed times and LastError. Supports optional date-range and search (job or instance) filters, not scoped to any tenant. Also accepts samplePercentage (0-100) to " +
-                    "draw an unbiased random subset of matching rows instead of the most recent ones.", BackgroundJobPerformanceCounterService.RequiredPermissions,
+                    "draw an unbiased random subset of matching rows instead of the most recent ones.",
+                    BackgroundJobPerformanceCounterService.RequiredPermissions,
                     BackgroundJobPerformanceCounterService.RequiresLandlord));
         }
     }

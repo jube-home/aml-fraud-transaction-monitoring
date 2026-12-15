@@ -33,7 +33,8 @@ namespace Jube.Service.Invoke
         private static bool depthFull;
         private static int depthMaximum = -1;
 
-        public async Task<InvokeResult> EnqueueAsync(string? guidRouteValue, Func<int, Task<MemoryStream>> readBodyAsync,
+        public async Task<InvokeResult> EnqueueAsync(string? guidRouteValue,
+            Func<int, Task<MemoryStream>> readBodyAsync,
             CancellationToken token = default)
         {
             if (!"True".Equals(dynamicEnvironment.AppSettings("EnablePublicInvokeController"),

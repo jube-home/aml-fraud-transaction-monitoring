@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Service.Query.AskJoobyBenchmark.Models
 {
     public sealed record BenchmarkViabilityComponent(string Name, int Weight, double Value);

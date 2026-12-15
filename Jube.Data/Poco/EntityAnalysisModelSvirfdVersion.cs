@@ -51,7 +51,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("text")]
         [NotNull]
-        [ColumnComment("The entry name used in rules as Svirfd.{Name}.{Member}; unique within the model, identifier-safe.")]
+        [ColumnComment(
+            "The entry name used in rules as Svirfd.{Name}.{Member}; unique within the model, identifier-safe.")]
         [Key(3)]
         public string Name { get; set; }
 
@@ -74,7 +75,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("1")]
-        [ColumnComment("When 1 the record is written into the archive JSON under svirfd, which reporting, training and the case journal drift comparison read.")]
+        [ColumnComment(
+            "When 1 the record is written into the archive JSON under svirfd, which reporting, training and the case journal drift comparison read.")]
         [Key(6)]
         public byte? ReportTable { get; set; }
 
@@ -150,14 +152,16 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("1")]
-        [ColumnComment("When 1 the plain-English narrative is rendered onto the record at invocation, so it is returned in the response and archived with it.")]
+        [ColumnComment(
+            "When 1 the plain-English narrative is rendered onto the record at invocation, so it is returned in the response and archived with it.")]
         [Key(18)]
         public byte? Narrative { get; set; }
 
         [Column(Order = 20)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Svirfd carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelSvirfd.")]
+        [ColumnComment(
+            "The Description the Svirfd carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelSvirfd.")]
         [Key(19)]
         public string Description { get; set; }
     }

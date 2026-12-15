@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { fileURLToPath, URL } from 'node:url'
+import {fileURLToPath, URL} from 'node:url'
 import process from 'node:process'
 
-import { defineConfig } from 'vite'
+import {defineConfig} from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 
-import { jubeServiceWorker } from './vite.config.serviceWorker.ts'
-import { adoptedStyleModules } from './vite.config.styleMod.ts'
-import { clientRouteManifest } from './vite.config.clientRoutes.ts'
-import { deepChatWithoutRemoteScriptNotice } from './vite.config.deepChat.ts'
+import {jubeServiceWorker} from './vite.config.serviceWorker.ts'
+import {adoptedStyleModules} from './vite.config.styleMod.ts'
+import {clientRouteManifest} from './vite.config.clientRoutes.ts'
+import {deepChatWithoutRemoteScriptNotice} from './vite.config.deepChat.ts'
 
 const buildId = String(Date.now())
 const backend = process.env.JUBE_BACKEND ?? 'http://127.0.0.1:5001'
@@ -30,10 +30,10 @@ const backend = process.env.JUBE_BACKEND ?? 'http://127.0.0.1:5001'
 export default defineConfig({
   plugins: [
     vue({
-      features: { vapor: true },
+      features: {vapor: true},
       template: {
         transformAssetUrls: false,
-        compilerOptions: { isCustomElement: (tag) => tag === 'deep-chat' },
+        compilerOptions: {isCustomElement: (tag) => tag === 'deep-chat'},
       },
     }),
     tailwindcss(),
@@ -48,7 +48,7 @@ export default defineConfig({
           html.replace('</head>', `<meta name="jube-build-id" content="${buildId}"/></head>`),
       },
       generateBundle() {
-        this.emitFile({ type: 'asset', fileName: 'build-id.txt', source: buildId })
+        this.emitFile({type: 'asset', fileName: 'build-id.txt', source: buildId})
       },
     },
     jubeServiceWorker(buildId),
@@ -63,14 +63,14 @@ export default defineConfig({
     emptyOutDir: false,
     modulePreload: false,
     rollupOptions: {
-      output: { inlineDynamicImports: true },
+      output: {inlineDynamicImports: true},
     },
   },
   server: {
     port: 5173,
     proxy: {
-      '^/api/': { target: backend, changeOrigin: false, secure: false },
-      '^/css/jube-charting\\.css$': { target: backend, changeOrigin: false, secure: false },
+      '^/api/': {target: backend, changeOrigin: false, secure: false},
+      '^/css/jube-charting\\.css$': {target: backend, changeOrigin: false, secure: false},
     },
   },
 })

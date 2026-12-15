@@ -217,8 +217,8 @@ namespace Jube.Test.Service.Reprocessing
             var after = await model.ArchiveAsync(entry);
 
             (await model.CountAsync(
-                    "SELECT count(*) FROM \"Case\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = @guid",
-                    ("guid", entry))).Should().Be(casesBefore);
+                "SELECT count(*) FROM \"Case\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = @guid",
+                ("guid", entry))).Should().Be(casesBefore);
             Published("", "jubeNotifications").Should().Be(notificationsBefore);
             Published("", "jubeWebhooks").Should().Be(webhooksBefore);
             after.Json["hold"]!.ToString().Should().Be(before.Json["hold"]!.ToString());

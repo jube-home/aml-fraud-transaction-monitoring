@@ -27,7 +27,8 @@ namespace Jube.Data.Repository
 {
     public class RespOrchestratorQuorumRepository(DbContext dbContext)
     {
-        public async Task<RespOrchestratorQuorum> InsertAsync(RespOrchestratorQuorum model, CancellationToken token = default)
+        public async Task<RespOrchestratorQuorum> InsertAsync(RespOrchestratorQuorum model,
+            CancellationToken token = default)
         {
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token).ConfigureAwait(false);
 
@@ -35,7 +36,8 @@ namespace Jube.Data.Repository
         }
 
         public async Task<IEnumerable<RespOrchestratorQuorum>> GetLastAsync(int take, DateTime? from, DateTime? to,
-            int? modeId, int? redundancyId, int? quorumStateId, string search, double? samplePercentage, string sortField, string sortDirection,
+            int? modeId, int? redundancyId, int? quorumStateId, string search, double? samplePercentage,
+            string sortField, string sortDirection,
             CancellationToken token = default)
         {
             var query = BuildFilteredQuery(from, to, modeId, redundancyId, quorumStateId, search, samplePercentage);
@@ -45,13 +47,16 @@ namespace Jube.Data.Repository
                 .ToListAsync(token).ConfigureAwait(false);
         }
 
-        public Task<int> CountAsync(DateTime? from, DateTime? to, int? modeId, int? redundancyId, int? quorumStateId, string search, double? samplePercentage,
+        public Task<int> CountAsync(DateTime? from, DateTime? to, int? modeId, int? redundancyId, int? quorumStateId,
+            string search, double? samplePercentage,
             CancellationToken token = default)
         {
-            return BuildFilteredQuery(from, to, modeId, redundancyId, quorumStateId, search, samplePercentage).CountAsync(token);
+            return BuildFilteredQuery(from, to, modeId, redundancyId, quorumStateId, search, samplePercentage)
+                .CountAsync(token);
         }
 
-        public async Task<PayloadStatistics> GetStatisticsAsync(DateTime? from, DateTime? to, int? modeId, int? redundancyId, int? quorumStateId, string search,
+        public async Task<PayloadStatistics> GetStatisticsAsync(DateTime? from, DateTime? to, int? modeId,
+            int? redundancyId, int? quorumStateId, string search,
             double? samplePercentage, int statisticsCap, CancellationToken token = default)
         {
             var rows = await BuildFilteredQuery(from, to, modeId, redundancyId, quorumStateId, search, samplePercentage)
@@ -94,7 +99,8 @@ namespace Jube.Data.Repository
             });
         }
 
-        private IQueryable<RespOrchestratorQuorum> BuildFilteredQuery(DateTime? from, DateTime? to, int? modeId, int? redundancyId, int? quorumStateId, string search,
+        private IQueryable<RespOrchestratorQuorum> BuildFilteredQuery(DateTime? from, DateTime? to, int? modeId,
+            int? redundancyId, int? quorumStateId, string search,
             double? samplePercentage)
         {
             var query = dbContext.RespOrchestratorQuorum.AsQueryable();
@@ -168,7 +174,8 @@ namespace Jube.Data.Repository
                 "observerQuorumRequired" => query.OrderByField(o => o.ObserverQuorumRequired, descending),
                 "observerQuorumBasisName" => query.OrderByField(o => o.ObserverQuorumBasisId, descending),
                 "observerQuorumMet" => query.OrderByField(o => o.ObserverQuorumMet, descending),
-                "observersReportingPrimaryUnreachable" => query.OrderByField(o => o.ObserversReportingPrimaryUnreachable, descending),
+                "observersReportingPrimaryUnreachable" => query.OrderByField(
+                    o => o.ObserversReportingPrimaryUnreachable, descending),
                 "primaryEndpoint" => query.OrderByField(o => o.PrimaryEndpoint, descending),
                 "primaryReachable" => query.OrderByField(o => o.PrimaryReachable, descending),
                 "evidenceName" => query.OrderByField(o => o.EvidenceId, descending),

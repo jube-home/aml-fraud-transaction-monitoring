@@ -198,7 +198,8 @@ namespace Jube.Service.EntityAnalysisModelSanction
                 EnsurePermitted(readPermissions, "EntityAnalysisModelSanction.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelSanctionMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false));
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 if (log.IsDebugEnabled)

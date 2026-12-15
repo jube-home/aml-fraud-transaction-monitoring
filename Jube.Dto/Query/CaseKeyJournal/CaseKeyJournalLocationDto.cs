@@ -28,6 +28,7 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Description("Name of the payload column holding the latitude.")]
         [Key(0)]
         public string Latitude { get; set; } = string.Empty;
+
         [Description("Name of the payload column holding the longitude.")]
         [Key(1)]
         public string Longitude { get; set; } = string.Empty;

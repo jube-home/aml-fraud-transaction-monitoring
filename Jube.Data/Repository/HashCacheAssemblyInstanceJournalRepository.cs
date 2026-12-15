@@ -29,7 +29,8 @@ namespace Jube.Data.Repository
 
     public class HashCacheAssemblyInstanceJournalRepository(DbContext dbContext)
     {
-        public async Task<HashCacheAssemblyInstanceJournal> InsertAsync(HashCacheAssemblyInstanceJournal model, CancellationToken token = default)
+        public async Task<HashCacheAssemblyInstanceJournal> InsertAsync(HashCacheAssemblyInstanceJournal model,
+            CancellationToken token = default)
         {
             model.CreatedDate = DateTime.UtcNow;
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
@@ -37,7 +38,8 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<IEnumerable<HashCacheAssemblyInstanceJournalRow>> GetLastAsync(int take, DateTime? from, DateTime? to,
+        public async Task<IEnumerable<HashCacheAssemblyInstanceJournalRow>> GetLastAsync(int take, DateTime? from,
+            DateTime? to,
             string search, double? samplePercentage, string sortField, string sortDirection,
             CancellationToken token = default)
         {
@@ -74,12 +76,14 @@ namespace Jube.Data.Repository
             });
         }
 
-        private IQueryable<HashCacheAssemblyInstanceJournalRow> BuildFilteredQuery(DateTime? from, DateTime? to, string search,
+        private IQueryable<HashCacheAssemblyInstanceJournalRow> BuildFilteredQuery(DateTime? from, DateTime? to,
+            string search,
             double? samplePercentage)
         {
             var query =
                 from j in dbContext.HashCacheAssemblyInstanceJournal
-                join i in dbContext.HashCacheAssemblyInstance on j.HashCacheAssemblyInstanceId equals i.Id into instances
+                join i in dbContext.HashCacheAssemblyInstance on j.HashCacheAssemblyInstanceId equals i.Id into
+                    instances
                 from i in instances.DefaultIfEmpty()
                 select new HashCacheAssemblyInstanceJournalRow
                 {
@@ -115,7 +119,8 @@ namespace Jube.Data.Repository
             return query;
         }
 
-        private static IOrderedQueryable<HashCacheAssemblyInstanceJournalRow> ApplySort(IQueryable<HashCacheAssemblyInstanceJournalRow> query,
+        private static IOrderedQueryable<HashCacheAssemblyInstanceJournalRow> ApplySort(
+            IQueryable<HashCacheAssemblyInstanceJournalRow> query,
             string sortField, string sortDirection)
         {
             var descending = DynamicOrdering.IsDescending(sortDirection);
@@ -131,5 +136,4 @@ namespace Jube.Data.Repository
             };
         }
     }
-
 }

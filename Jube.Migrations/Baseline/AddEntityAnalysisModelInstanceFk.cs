@@ -30,7 +30,8 @@ namespace Jube.Migrations.Baseline
 
         public override void Down()
         {
-            Delete.ForeignKey().FromTable("EntityAnalysisModelInstance").ForeignColumn("EntityAnalysisModelInstanceGuid")
+            Delete.ForeignKey().FromTable("EntityAnalysisModelInstance")
+                .ForeignColumn("EntityAnalysisModelInstanceGuid")
                 .ToTable("EntityAnalysisInstance").PrimaryColumn("Guid");
 
             Delete.ForeignKey().FromTable("EntityAnalysisModelInstance").ForeignColumn("EntityAnalysisInstanceGuid")

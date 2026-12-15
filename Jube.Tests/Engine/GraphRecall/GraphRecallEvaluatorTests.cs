@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using FluentAssertions;
@@ -71,8 +72,10 @@ namespace Jube.Test.Engine.GraphRecall
 
             builder.TryAddNode("AccountId", "H1", new GraphRecallNode { Id = 6, Hub = true, DistanceToConfirmed = 0 });
             builder.TryAddNode("DeviceId", "D1", new GraphRecallNode { Id = 4, Hub = true, Degree = 900 });
-            builder.TryAddEdge(1, 2, registry, new GraphRecallEdge(3, 300, reference.AddDays(-10), reference.AddDays(-1), 2));
-            builder.TryAddEdge(2, 1, otherRegistry, new GraphRecallEdge(1, 50, reference.AddDays(-20), reference.AddDays(-20), 1));
+            builder.TryAddEdge(1, 2, registry,
+                new GraphRecallEdge(3, 300, reference.AddDays(-10), reference.AddDays(-1), 2));
+            builder.TryAddEdge(2, 1, otherRegistry,
+                new GraphRecallEdge(1, 50, reference.AddDays(-20), reference.AddDays(-20), 1));
             builder.AddDefinition(new GraphRecallDefinition(registry, "AccountId", "AccountId"));
             builder.AddDefinition(new GraphRecallDefinition(otherRegistry, "AccountId", "AccountId"));
             builder.AddDefinition(new GraphRecallDefinition(registry, "AccountId", "DeviceId"));
@@ -240,8 +243,10 @@ namespace Jube.Test.Engine.GraphRecall
                 Row(6, "accountid", "Other"),
                 Row(7, "Self", "Self", counterpart: "Self"),
                 Row(8, "Lonely", "Lonely", counterpart: "Missing"),
-                new EntityAnalysisModelGraphRecall { Id = 9, Name = "Off", RequestXPathName = "Off", Active = 0, Deleted = 0 },
-                new EntityAnalysisModelGraphRecall { Id = 10, Name = "Gone", RequestXPathName = "Gone", Active = 1, Deleted = 1 },
+                new EntityAnalysisModelGraphRecall
+                    { Id = 9, Name = "Off", RequestXPathName = "Off", Active = 0, Deleted = 0 },
+                new EntityAnalysisModelGraphRecall
+                    { Id = 10, Name = "Gone", RequestXPathName = "Gone", Active = 1, Deleted = 1 },
                 new EntityAnalysisModelGraphRecall { Id = 11, Name = " ", RequestXPathName = "Blank", Active = 1 }
             ], 3);
 

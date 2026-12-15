@@ -27,12 +27,16 @@ namespace Jube.Service.Query.FirstResponder.Sources
             [
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("RespConnectionMultiplexerMetric", "CreatedDate", ["\"Instance\""],
-                        [
-                            new FirstResponderMeasure("connected", FirstResponderMeasureKind.Latest, "\"IsConnected\"::int"),
-                            new FirstResponderMeasure("outstanding", FirstResponderMeasureKind.Maximum, "\"TotalOutstanding\""),
-                            new FirstResponderMeasure("failed", FirstResponderMeasureKind.Increase, "\"ConnectionFailedCount\""),
-                            new FirstResponderMeasure("internal", FirstResponderMeasureKind.Increase, "\"InternalErrorCount\"")
-                        ]),
+                    [
+                        new FirstResponderMeasure("connected", FirstResponderMeasureKind.Latest,
+                            "\"IsConnected\"::int"),
+                        new FirstResponderMeasure("outstanding", FirstResponderMeasureKind.Maximum,
+                            "\"TotalOutstanding\""),
+                        new FirstResponderMeasure("failed", FirstResponderMeasureKind.Increase,
+                            "\"ConnectionFailedCount\""),
+                        new FirstResponderMeasure("internal", FirstResponderMeasureKind.Increase,
+                            "\"InternalErrorCount\"")
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Resp.Connected", FirstResponderFamily.Resp,
@@ -61,12 +65,12 @@ namespace Jube.Service.Query.FirstResponder.Sources
                     ]),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("RespMetric", "CreatedDate", ["\"Instance\""],
-                        [
-                            new FirstResponderMeasure("used", FirstResponderMeasureKind.Maximum, "\"UsedMemoryBytes\""),
-                            new FirstResponderMeasure("limit", FirstResponderMeasureKind.Maximum, "\"MaxMemoryBytes\""),
-                            new FirstResponderMeasure("evicted", FirstResponderMeasureKind.Increase, "\"EvictedKeys\""),
-                            new FirstResponderMeasure("blocked", FirstResponderMeasureKind.Maximum, "\"BlockedClients\"")
-                        ]),
+                    [
+                        new FirstResponderMeasure("used", FirstResponderMeasureKind.Maximum, "\"UsedMemoryBytes\""),
+                        new FirstResponderMeasure("limit", FirstResponderMeasureKind.Maximum, "\"MaxMemoryBytes\""),
+                        new FirstResponderMeasure("evicted", FirstResponderMeasureKind.Increase, "\"EvictedKeys\""),
+                        new FirstResponderMeasure("blocked", FirstResponderMeasureKind.Maximum, "\"BlockedClients\"")
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Resp.MemoryShare", FirstResponderFamily.Resp,
@@ -89,9 +93,9 @@ namespace Jube.Service.Query.FirstResponder.Sources
                     ]),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("RespSlowOperation", "CreatedDate", ["\"Instance\""],
-                        [
-                            new FirstResponderMeasure("slow", FirstResponderMeasureKind.Count)
-                        ]),
+                    [
+                        new FirstResponderMeasure("slow", FirstResponderMeasureKind.Count)
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Resp.SlowOperations", FirstResponderFamily.Resp,
@@ -102,9 +106,9 @@ namespace Jube.Service.Query.FirstResponder.Sources
                     ]),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("RespConnectionEvent", "CreatedDate", ["\"Instance\""],
-                        [
-                            new FirstResponderMeasure("events", FirstResponderMeasureKind.Count)
-                        ]),
+                    [
+                        new FirstResponderMeasure("events", FirstResponderMeasureKind.Count)
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Resp.ConnectionEvents", FirstResponderFamily.Resp,
@@ -115,9 +119,9 @@ namespace Jube.Service.Query.FirstResponder.Sources
                     ]),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("RespOrchestratorQuorum", "CreatedDate", [],
-                        [
-                            new FirstResponderMeasure("enabled", FirstResponderMeasureKind.Maximum, "\"Enabled\"::int")
-                        ]),
+                    [
+                        new FirstResponderMeasure("enabled", FirstResponderMeasureKind.Maximum, "\"Enabled\"::int")
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Resp.OrchestratorEnabled", FirstResponderFamily.Resp,
@@ -128,13 +132,17 @@ namespace Jube.Service.Query.FirstResponder.Sources
                     ]),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("RespOrchestratorQuorum", "CreatedDate", ["\"Instance\""],
-                        [
-                            new FirstResponderMeasure("leader", FirstResponderMeasureKind.Latest, "(\"LeaderInstance\" IS NOT NULL)::int"),
-                            new FirstResponderMeasure("etcd", FirstResponderMeasureKind.Latest, "\"EtcdQuorumMet\"::int"),
-                            new FirstResponderMeasure("observers", FirstResponderMeasureKind.Latest, "\"ObserverQuorumMet\"::int"),
-                            new FirstResponderMeasure("exposed", FirstResponderMeasureKind.Latest, "(\"RedundancyId\" IN (3, 4))::int"),
-                            new FirstResponderMeasure("lag", FirstResponderMeasureKind.Maximum, "\"MaximumReplicaLagBytes\"")
-                        ], "\"Enabled\" AND \"ModeId\" = 1"),
+                    [
+                        new FirstResponderMeasure("leader", FirstResponderMeasureKind.Latest,
+                            "(\"LeaderInstance\" IS NOT NULL)::int"),
+                        new FirstResponderMeasure("etcd", FirstResponderMeasureKind.Latest, "\"EtcdQuorumMet\"::int"),
+                        new FirstResponderMeasure("observers", FirstResponderMeasureKind.Latest,
+                            "\"ObserverQuorumMet\"::int"),
+                        new FirstResponderMeasure("exposed", FirstResponderMeasureKind.Latest,
+                            "(\"RedundancyId\" IN (3, 4))::int"),
+                        new FirstResponderMeasure("lag", FirstResponderMeasureKind.Maximum,
+                            "\"MaximumReplicaLagBytes\"")
+                    ], "\"Enabled\" AND \"ModeId\" = 1"),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Resp.OrchestratorLeader", FirstResponderFamily.Resp,
@@ -169,12 +177,14 @@ namespace Jube.Service.Query.FirstResponder.Sources
                     ]),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("RespOrchestratorEvent", "OccurredDate", [],
-                        [
-                            new FirstResponderMeasure("failovers", FirstResponderMeasureKind.CountWhere, "\"EventTypeId\" = 6"),
-                            new FirstResponderMeasure("loss", FirstResponderMeasureKind.Sum,
-                                "CASE WHEN \"EventTypeId\" = 7 THEN COALESCE(\"EstimatedLossBytes\", 0) ELSE 0 END"),
-                            new FirstResponderMeasure("withheld", FirstResponderMeasureKind.CountWhere, "\"EventTypeId\" = 5")
-                        ]),
+                    [
+                        new FirstResponderMeasure("failovers", FirstResponderMeasureKind.CountWhere,
+                            "\"EventTypeId\" = 6"),
+                        new FirstResponderMeasure("loss", FirstResponderMeasureKind.Sum,
+                            "CASE WHEN \"EventTypeId\" = 7 THEN COALESCE(\"EstimatedLossBytes\", 0) ELSE 0 END"),
+                        new FirstResponderMeasure("withheld", FirstResponderMeasureKind.CountWhere,
+                            "\"EventTypeId\" = 5")
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Resp.OrchestratorFailovers", FirstResponderFamily.Resp,

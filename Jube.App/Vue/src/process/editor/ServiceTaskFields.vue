@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { topicKeys } from '../diagramExplain'
-import { toolKind, type ProcessTool } from '../toolApi'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {topicKeys} from '../diagramExplain'
+import {toolKind, type ProcessTool} from '../toolApi'
 import ToolBrowser from './ToolBrowser.vue'
 import ToolParameterForm from './ToolParameterForm.vue'
 import {
@@ -44,7 +44,7 @@ import {
   type NameValue,
   type Services,
 } from './moddleAccess'
-import { resultVariable, toolNameOf, toolSentence, toolTopic, variablePattern } from './toolSteps'
+import {resultVariable, toolNameOf, toolSentence, toolTopic, variablePattern} from './toolSteps'
 
 const props = withDefaults(
   defineProps<{
@@ -56,10 +56,10 @@ const props = withDefaults(
     toolsFailed?: boolean
     elements?: ElementLike[]
   }>(),
-  { tools: () => [], toolsLoading: false, toolsFailed: false, elements: () => [] },
+  {tools: () => [], toolsLoading: false, toolsFailed: false, elements: () => []},
 )
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const topic = computed(() => {
   void props.revision
@@ -124,7 +124,7 @@ watch(
     }
 
     const combined = merged().map((row) =>
-      row.variable === '' ? { name: row.name, value: row.value } : row,
+      row.variable === '' ? {name: row.name, value: row.value} : row,
     )
     const stored = storedInputs()
 
@@ -192,7 +192,7 @@ function changeToolOutput(name: string): void {
   writeOutputs(
     props.services,
     props.element,
-    name === '' ? [] : [{ name, value: '', variable: resultVariable(props.element.id) }],
+    name === '' ? [] : [{name, value: '', variable: resultVariable(props.element.id)}],
   )
 }
 
@@ -210,7 +210,7 @@ function merged(): NameValue[] {
   const named = rows.value.filter((row) => row.name.trim() !== '')
 
   return isAgent.value && prompt.value.trim() !== ''
-    ? [{ name: 'prompt', value: prompt.value }, ...named]
+    ? [{name: 'prompt', value: prompt.value}, ...named]
     : named
 }
 
@@ -219,7 +219,7 @@ function commitInputs(): void {
 }
 
 function addInput(): void {
-  rows.value = [...rows.value, { name: '', value: '' }]
+  rows.value = [...rows.value, {name: '', value: ''}]
 }
 
 function removeInput(index: number): void {
@@ -351,8 +351,8 @@ function addErrorPath(): void {
         @change="commitAgent"
       />
       <span v-if="agentInvalid" role="alert" class="text-error text-xs">{{
-        t('editor.agentInvalid')
-      }}</span>
+          t('editor.agentInvalid')
+        }}</span>
     </label>
 
     <label v-if="isAgent" class="flex flex-col gap-1 text-sm">

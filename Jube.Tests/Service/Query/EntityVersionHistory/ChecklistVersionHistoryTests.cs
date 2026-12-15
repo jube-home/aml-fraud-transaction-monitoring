@@ -56,7 +56,8 @@ namespace Jube.Test.Service.Query.EntityVersionHistory
             await using var dbContext = fx.GetDbContext();
 
             await dbContext.GetTable<CaseWorkflowChecklistItemVersion>()
-                .Where(w => w.CaseWorkflowChecklistItemId != null && itemIds.Contains(w.CaseWorkflowChecklistItemId.Value))
+                .Where(w => w.CaseWorkflowChecklistItemId != null &&
+                            itemIds.Contains(w.CaseWorkflowChecklistItemId.Value))
                 .DeleteAsync();
             await dbContext.GetTable<CaseWorkflowChecklistVersion>()
                 .Where(w => w.CaseWorkflowChecklistId != null && checklistIds.Contains(w.CaseWorkflowChecklistId.Value))

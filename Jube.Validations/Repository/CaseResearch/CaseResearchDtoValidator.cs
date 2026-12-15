@@ -52,7 +52,8 @@ namespace Jube.Validations.Repository.CaseResearch
 
             RuleFor(p => p.Sources)
                 .Must(sources => sources is null || sources.Count <= CitationAddress.MaxPerResearch)
-                .WithMessage(_ => string.Format(localiser[CaseResearchResources.TooMany], CitationAddress.MaxPerResearch))
+                .WithMessage(_ =>
+                    string.Format(localiser[CaseResearchResources.TooMany], CitationAddress.MaxPerResearch))
                 .WithErrorCode("SourcesMaximumCount");
 
             RuleForEach(p => p.Sources)

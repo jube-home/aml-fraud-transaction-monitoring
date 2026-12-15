@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Docker daemon events as they occurred, naming the actor and the action, for the infrastructure observability pages.")]
+    [TableComment(
+        "Docker daemon events as they occurred, naming the actor and the action, for the infrastructure observability pages.")]
     [PrimaryKeyConstraint("PK_DockerEvent")]
     [TableIndex("IX_DockerEvent_Action_Trgm", ["(lower(\"Action\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_DockerEvent_ActorName_Trgm", ["(lower(\"ActorName\")) gin_trgm_ops"], Method = "gin")]

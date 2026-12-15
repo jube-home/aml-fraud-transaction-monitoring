@@ -11,53 +11,53 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { defineComponent, h } from 'vue'
+import {defineComponent, h} from 'vue'
 
-export const sent: { value: unknown; only?: string } = { value: undefined }
+export const sent: { value: unknown; only?: string } = {value: undefined}
 
 export function editorStub(testid: string, events: string[]) {
   return {
     default: defineComponent({
       inheritAttrs: false,
       props: {
-        modelValue: { type: null, default: undefined },
-        set: { type: null, default: undefined },
-        source: { type: null, default: undefined },
-        registryId: { type: Number, default: undefined },
-        initialValue: { type: null, default: undefined },
-        locked: { type: Boolean, default: false },
-        disabled: { type: Boolean, default: false },
-        frozen: { type: Boolean, default: false },
-        readonly: { type: Boolean, default: false },
-        parseType: { type: Number, default: undefined },
-        entityAnalysisModelId: { type: Number, default: undefined },
-        caseWorkflow: { type: null, default: undefined },
-        placeholder: { type: String, default: undefined },
+        modelValue: {type: null, default: undefined},
+        set: {type: null, default: undefined},
+        source: {type: null, default: undefined},
+        registryId: {type: Number, default: undefined},
+        initialValue: {type: null, default: undefined},
+        locked: {type: Boolean, default: false},
+        disabled: {type: Boolean, default: false},
+        frozen: {type: Boolean, default: false},
+        readonly: {type: Boolean, default: false},
+        parseType: {type: Number, default: undefined},
+        entityAnalysisModelId: {type: Number, default: undefined},
+        caseWorkflow: {type: null, default: undefined},
+        placeholder: {type: String, default: undefined},
       },
       emits: events,
       setup:
-        (props, { emit }) =>
-        () =>
-          h('button', {
-            type: 'button',
-            'data-testid': testid,
-            'data-locked': String(props.locked || props.disabled || props.frozen),
-            'data-readonly': String(props.readonly),
-            'data-registry': String(props.registryId),
-            'data-model-value': JSON.stringify(props.modelValue ?? null),
-            'data-initial': JSON.stringify(props.initialValue ?? null),
-            'data-source': JSON.stringify(props.source ?? null),
-            'data-parse-type': String(props.parseType),
-            'data-model-id': String(props.entityAnalysisModelId),
-            'data-workflow': JSON.stringify(props.caseWorkflow ?? null),
-            'data-placeholder': String(props.placeholder),
-            'data-set': JSON.stringify(props.set ?? null),
-            onClick: () => {
-              for (const event of events) {
-                if (!sent.only || sent.only === event) emit(event, sent.value)
-              }
-            },
-          }),
+        (props, {emit}) =>
+          () =>
+            h('button', {
+              type: 'button',
+              'data-testid': testid,
+              'data-locked': String(props.locked || props.disabled || props.frozen),
+              'data-readonly': String(props.readonly),
+              'data-registry': String(props.registryId),
+              'data-model-value': JSON.stringify(props.modelValue ?? null),
+              'data-initial': JSON.stringify(props.initialValue ?? null),
+              'data-source': JSON.stringify(props.source ?? null),
+              'data-parse-type': String(props.parseType),
+              'data-model-id': String(props.entityAnalysisModelId),
+              'data-workflow': JSON.stringify(props.caseWorkflow ?? null),
+              'data-placeholder': String(props.placeholder),
+              'data-set': JSON.stringify(props.set ?? null),
+              onClick: () => {
+                for (const event of events) {
+                  if (!sent.only || sent.only === event) emit(event, sent.value)
+                }
+              },
+            }),
     }),
   }
 }

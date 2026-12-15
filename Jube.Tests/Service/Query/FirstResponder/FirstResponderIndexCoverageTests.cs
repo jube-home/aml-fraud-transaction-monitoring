@@ -42,7 +42,8 @@ namespace Jube.Test.Service.Query.FirstResponder
                 .SelectMany(s => s.Bindings).Select(s => s.Aggregate).Where(w => w.Windowed)
                 .Select(s => (s.Table, s.TimeColumn));
 
-            foreach (var (table, timeColumn) in aggregates.Concat(sampledTables.Select(s => (s, "CreatedDate"))).Distinct()
+            foreach (var (table, timeColumn) in aggregates.Concat(sampledTables.Select(s => (s, "CreatedDate")))
+                         .Distinct()
                          .OrderBy(o => o.Item1, StringComparer.Ordinal))
             {
                 data.Add(table, timeColumn);
@@ -71,7 +72,8 @@ namespace Jube.Test.Service.Query.FirstResponder
                 new DataParameter("table", table));
 
             leading.Should().Contain(timeColumn,
-                "the first responder reads {0} over a window of {1} and must not scan the whole table", table, timeColumn);
+                "the first responder reads {0} over a window of {1} and must not scan the whole table", table,
+                timeColumn);
         }
     }
 }

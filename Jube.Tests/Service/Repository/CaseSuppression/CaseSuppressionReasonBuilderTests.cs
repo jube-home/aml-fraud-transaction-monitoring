@@ -43,7 +43,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
         public void AllForceSaysForceAndAMixSaysBoth()
         {
             CaseSuppressionReasonBuilder.Build(Facts(force: true, suppress: false)).Should().StartWith("Force ");
-            CaseSuppressionReasonBuilder.Build(Facts(force: true, suppress: true)).Should().StartWith("Suppress or force ");
+            CaseSuppressionReasonBuilder.Build(Facts(force: true, suppress: true)).Should()
+                .StartWith("Suppress or force ");
         }
 
         [Fact]

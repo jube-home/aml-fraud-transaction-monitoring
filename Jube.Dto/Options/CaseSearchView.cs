@@ -23,8 +23,12 @@ namespace Jube.Dto.Options
         [Description("Urgent")] Urgent = 4,
         [Description("Overdue")] Overdue = 5,
         [Description("All open")] All = 6,
-        [Description("Quality review samples")] QaSamples = 7,
-        [Description("Checklist SLA breached")] ChecklistBreached = 8,
+
+        [Description("Quality review samples")]
+        QaSamples = 7,
+
+        [Description("Checklist SLA breached")]
+        ChecklistBreached = 8,
         [Description("Checklist items open")] ChecklistOpen = 9
     }
 }

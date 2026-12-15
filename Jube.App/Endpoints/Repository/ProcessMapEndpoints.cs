@@ -196,7 +196,7 @@ namespace Jube.App.Endpoints.Repository
 
                 if (engine is null || tenants is null)
                 {
-                    return TypedResults.Ok(await service.CaseStatesAsync([..caseIds.Distinct()], mine, token));
+                    return TypedResults.Ok(await service.CaseStatesAsync([.. caseIds.Distinct()], mine, token));
                 }
 
                 try
@@ -204,14 +204,14 @@ namespace Jube.App.Endpoints.Repository
                     var tasks = await (await ProcessTaskService.CreateAsync(dbContext, user, log,
                         stringLocalizerFactory, serviceChangeBus, engine, tenants, token)).ListAsync(token);
 
-                    mine = [..tasks.Where(t => t.CaseId is not null).Select(t => t.CaseId!.Value)];
+                    mine = [.. tasks.Where(t => t.CaseId is not null).Select(t => t.CaseId!.Value)];
                 }
                 catch (Exception e) when (IsTaskListUnavailable(e))
                 {
                     log.Warn($"POST {Base}/CaseStates: tasks not available ({e.GetType().Name}).");
                 }
 
-                return TypedResults.Ok(await service.CaseStatesAsync([..caseIds.Distinct()], mine, token));
+                return TypedResults.Ok(await service.CaseStatesAsync([.. caseIds.Distinct()], mine, token));
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {

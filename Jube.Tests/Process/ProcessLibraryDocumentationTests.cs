@@ -42,7 +42,8 @@ namespace Jube.Test.Process
             return directory?.FullName ?? throw new InvalidOperationException("The repository root was not found.");
         }
 
-        private static string Guide => Path.Combine(Root(), "docs", "Configuration", "Models", "Processes", "DesignersGuide", "index.md");
+        private static string Guide => Path.Combine(Root(), "docs", "Configuration", "Models", "Processes",
+            "DesignersGuide", "index.md");
 
         [Fact]
         public void EveryLibraryDiagramPassesTheGuardWithNoFindingsAndNoWarnings()
@@ -53,7 +54,9 @@ namespace Jube.Test.Process
                     Encoding.UTF8.GetBytes(library.Xml)));
 
                 result.Findings.Should().BeEmpty(library.Key + ": "
-                                                 + string.Join("; ", result.Findings.Select(f => f.Code + " " + f.Message)));
+                                                             + string.Join("; ",
+                                                                 result.Findings.Select(f =>
+                                                                     f.Code + " " + f.Message)));
                 result.IsAccepted.Should().BeTrue(library.Key);
             }
         }
@@ -94,7 +97,8 @@ namespace Jube.Test.Process
             var changed = false;
 
             foreach (var library in ProcessLibrary.Definitions.Where(d => d.Kind == ProcessDefinitionKind.Bpmn
-                                                                          && !ProcessScenarioCatalogue.LibraryKeys.Contains(d.Key)))
+                                                                          && !ProcessScenarioCatalogue.LibraryKeys
+                                                                              .Contains(d.Key)))
             {
                 var begin = LibraryStepsTable.BeginMarker(library.Key);
                 var expected = LibraryStepsTable.Block(library.Key, library.Xml);
@@ -107,7 +111,8 @@ namespace Jube.Test.Process
                         $"The Designer's Guide has no steps block for {library.Key}. Add {begin} and {LibraryStepsTable.EndMarker}.");
                 }
 
-                var end = guide.IndexOf(LibraryStepsTable.EndMarker, start, StringComparison.Ordinal) + LibraryStepsTable.EndMarker.Length;
+                var end = guide.IndexOf(LibraryStepsTable.EndMarker, start, StringComparison.Ordinal) +
+                          LibraryStepsTable.EndMarker.Length;
                 var actual = guide[start..end];
 
                 if (MarkdownText.Unpadded(actual) == MarkdownText.Unpadded(expected))
@@ -123,8 +128,9 @@ namespace Jube.Test.Process
                     continue;
                 }
 
-                actual.Should().Be(expected, $"the steps table of {library.Key} in the Designer's Guide is out of date; " +
-                                             "run this test with JubeWriteProcessDocs=1 to regenerate it");
+                actual.Should().Be(expected,
+                    $"the steps table of {library.Key} in the Designer's Guide is out of date; " +
+                    "run this test with JubeWriteProcessDocs=1 to regenerate it");
             }
 
             if (changed)

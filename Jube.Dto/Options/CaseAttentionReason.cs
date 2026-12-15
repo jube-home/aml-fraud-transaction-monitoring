@@ -17,11 +17,20 @@ namespace Jube.Dto.Options
 
     public enum CaseAttentionReason
     {
-        [Description("Reopened since you last looked")] Reopened = 1,
-        [Description("Escalated to a higher priority status")] Escalated = 2,
-        [Description("Moved to another status by someone else")] MovedByOther = 3,
+        [Description("Reopened since you last looked")]
+        Reopened = 1,
+
+        [Description("Escalated to a higher priority status")]
+        Escalated = 2,
+
+        [Description("Moved to another status by someone else")]
+        MovedByOther = 3,
         [Description("The case diary is due")] DiaryDue = 4,
-        [Description("The risk has risen since you last looked")] RiskRose = 5,
-        [Description("Others have changed the case since you last looked")] NewActivity = 6
+
+        [Description("The risk has risen since you last looked")]
+        RiskRose = 5,
+
+        [Description("Others have changed the case since you last looked")]
+        NewActivity = 6
     }
 }

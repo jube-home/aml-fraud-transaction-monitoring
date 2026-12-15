@@ -69,34 +69,34 @@
     <data name="AlreadyHasActiveInstance" xml:space="preserve">
     <value>Cette règle de retraitement a déjà une instance de retraitement non terminée.</value>
   </data>
-  <data name="RuleInactive" xml:space="preserve">
+    <data name="RuleInactive" xml:space="preserve">
     <value>La règle de retraitement n'est pas active. Activez-la et enregistrez-la avant de demander une exécution.</value>
   </data>
-  <data name="ModelInactive" xml:space="preserve">
+    <data name="ModelInactive" xml:space="preserve">
     <value>Le modèle de cette règle de retraitement n'est pas actif.</value>
   </data>
-  <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
+    <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
     <value>Une exécution de retraitement de la règle « {0} » sur ce modèle n'est pas terminée. Une seule exécution non terminée est autorisée par modèle.</value>
   </data>
-  <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
+    <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
     <value>Une exécution de retraitement d'une autre règle sur ce modèle n'est pas terminée. Une seule exécution non terminée est autorisée par modèle.</value>
   </data>
-  <data name="FailureUnexpected" xml:space="preserve">
+    <data name="FailureUnexpected" xml:space="preserve">
     <value>L'exécution du retraitement s'est arrêtée sur une erreur inattendue. Consultez le journal du moteur.</value>
   </data>
-  <data name="FailureRuleNotLoaded" xml:space="preserve">
+    <data name="FailureRuleNotLoaded" xml:space="preserve">
     <value>La règle de retraitement n'a pas pu être chargée.</value>
   </data>
-  <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
+    <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
     <value>La règle de retraitement est vide ou ne peut pas être analysée.</value>
   </data>
-  <data name="FailureRuleNotCompiled" xml:space="preserve">
+    <data name="FailureRuleNotCompiled" xml:space="preserve">
     <value>La règle de retraitement ne se compile pas.</value>
   </data>
-  <data name="FailureRuleHasNoMatch" xml:space="preserve">
+    <data name="FailureRuleHasNoMatch" xml:space="preserve">
     <value>La règle de retraitement compilée n'expose pas de fonction Match.</value>
   </data>
-  <data name="FailureIntervalNotValid" xml:space="preserve">
+    <data name="FailureIntervalNotValid" xml:space="preserve">
     <value>L'intervalle de retraitement n'est pas valide.</value>
   </data>
 </root>

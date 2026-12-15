@@ -137,10 +137,10 @@ namespace Jube.Data.Helpers
             Guid caseWorkflowGuid, CancellationToken token = default)
         {
             var found = await (from w in dbContext.CaseWorkflow
-                               from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId).DefaultIfEmpty()
-                               where w.Guid == caseWorkflowGuid && (w.Deleted == 0 || w.Deleted == null)
-                               orderby w.Id descending
-                               select new { w.Id, Tenant = w.TenantRegistryId ?? m.TenantRegistryId })
+                    from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId).DefaultIfEmpty()
+                    where w.Guid == caseWorkflowGuid && (w.Deleted == 0 || w.Deleted == null)
+                    orderby w.Id descending
+                    select new { w.Id, Tenant = w.TenantRegistryId ?? m.TenantRegistryId })
                 .FirstOrDefaultAsync(token);
 
             return found is null ? null : (found.Id, found.Tenant);
@@ -161,7 +161,9 @@ namespace Jube.Data.Helpers
 
                 if (workflow?.TenantRegistryId is null)
                 {
-                    await TrackAsync(dbContext, null, created ? ProcessEventKind.CaseCreated : ProcessEventKind.CaseStatusChanged, caseId.ToString(), ProcessEmissionStatus.Skipped,
+                    await TrackAsync(dbContext, null,
+                        created ? ProcessEventKind.CaseCreated : ProcessEventKind.CaseStatusChanged, caseId.ToString(),
+                        ProcessEmissionStatus.Skipped,
                         "TenantUnresolved", null, new { caseId, actor }, token);
 
                     return;
@@ -217,9 +219,12 @@ namespace Jube.Data.Helpers
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                log.Warn($"Process event: the status event for case {caseId} could not be recorded ({ex.GetType().Name}).");
+                log.Warn(
+                    $"Process event: the status event for case {caseId} could not be recorded ({ex.GetType().Name}).");
 
-                await TrackAsync(dbContext, null, created ? ProcessEventKind.CaseCreated : ProcessEventKind.CaseStatusChanged, caseId.ToString(), ProcessEmissionStatus.Failed,
+                await TrackAsync(dbContext, null,
+                    created ? ProcessEventKind.CaseCreated : ProcessEventKind.CaseStatusChanged, caseId.ToString(),
+                    ProcessEmissionStatus.Failed,
                     ex.GetType().Name, null, new { caseId, actor }, CancellationToken.None);
             }
         }
@@ -267,12 +272,14 @@ namespace Jube.Data.Helpers
                     variables[key] = value;
                 }
 
-                await WriteAsync(dbContext, new ProcessEvent(workflow.Value.TenantRegistryId!.Value, kind, workflow.Value.Id,
+                await WriteAsync(dbContext, new ProcessEvent(workflow.Value.TenantRegistryId!.Value, kind,
+                    workflow.Value.Id,
                     caseId.ToString(), variables, actor, ProcessEventOrigin.Current, Guid.NewGuid()), token);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                log.Warn($"Process event: the {kind} event for case {caseId} could not be recorded ({ex.GetType().Name}).");
+                log.Warn(
+                    $"Process event: the {kind} event for case {caseId} could not be recorded ({ex.GetType().Name}).");
 
                 await TrackAsync(dbContext, null, kind, caseId.ToString(), ProcessEmissionStatus.Failed,
                     ex.GetType().Name, null, new { caseId, actor }, CancellationToken.None);
@@ -318,12 +325,13 @@ namespace Jube.Data.Helpers
                 };
 
                 await WriteAsync(dbContext, new ProcessEvent(tenantRegistryId, ProcessEventKind.ActivationRuleMatched,
-                    entityAnalysisModelId, businessKey, variables, null, ProcessEventOrigin.Current, correlationId),
+                        entityAnalysisModelId, businessKey, variables, null, ProcessEventOrigin.Current, correlationId),
                     token);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                log.Warn($"Process event: the {ProcessEventKind.ActivationRuleMatched} event for {businessKey} could not be recorded ({ex.GetType().Name}).");
+                log.Warn(
+                    $"Process event: the {ProcessEventKind.ActivationRuleMatched} event for {businessKey} could not be recorded ({ex.GetType().Name}).");
 
                 if (throwOnFailure)
                 {
@@ -365,7 +373,8 @@ namespace Jube.Data.Helpers
 
                 if (closed is null)
                 {
-                    await TrackAsync(dbContext, null, ProcessEventKind.CaseClosed, caseId.ToString(), ProcessEmissionStatus.Skipped,
+                    await TrackAsync(dbContext, null, ProcessEventKind.CaseClosed, caseId.ToString(),
+                        ProcessEmissionStatus.Skipped,
                         "CaseNotFound", null, new { caseId, actor }, token);
 
                     return;
@@ -375,7 +384,8 @@ namespace Jube.Data.Helpers
 
                 if (workflow?.TenantRegistryId is null)
                 {
-                    await TrackAsync(dbContext, null, ProcessEventKind.CaseClosed, caseId.ToString(), ProcessEmissionStatus.Skipped,
+                    await TrackAsync(dbContext, null, ProcessEventKind.CaseClosed, caseId.ToString(),
+                        ProcessEmissionStatus.Skipped,
                         "TenantUnresolved", null, new { caseId, actor }, token);
 
                     return;
@@ -394,9 +404,11 @@ namespace Jube.Data.Helpers
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                log.Warn($"Process event: the closed event for case {caseId} could not be recorded ({ex.GetType().Name}).");
+                log.Warn(
+                    $"Process event: the closed event for case {caseId} could not be recorded ({ex.GetType().Name}).");
 
-                await TrackAsync(dbContext, null, ProcessEventKind.CaseClosed, caseId.ToString(), ProcessEmissionStatus.Failed,
+                await TrackAsync(dbContext, null, ProcessEventKind.CaseClosed, caseId.ToString(),
+                    ProcessEmissionStatus.Failed,
                     ex.GetType().Name, null, new { caseId, actor }, CancellationToken.None);
             }
         }

@@ -225,7 +225,8 @@ namespace Jube.Test.Service.Query.FirstResponder
             summary!.SourcesFailed.Should().Be(0);
             summary.AlertCount.Should().Be(3);
             summary.NewAlertCount.Should().Be(3);
-            (await ResultsAsync(instance.Id)).Should().OnlyContain(w => w.ContrastValue == null && w.ContrastMatched == null);
+            (await ResultsAsync(instance.Id)).Should()
+                .OnlyContain(w => w.ContrastValue == null && w.ContrastMatched == null);
         }
 
         [Fact]
@@ -314,7 +315,8 @@ namespace Jube.Test.Service.Query.FirstResponder
 
             await Job().RunNextAsync("test");
 
-            var mine = (await ResultsAsync(instance.Id)).Where(w => w.Subject != null && (w.Subject.Contains(node) || w.Subject.Contains(key)))
+            var mine = (await ResultsAsync(instance.Id)).Where(w =>
+                    w.Subject != null && (w.Subject.Contains(node) || w.Subject.Contains(key)))
                 .Select(s => (s.CheckKey, s.Subject, s.Value)).ToList();
 
             mine.Should().BeEquivalentTo(
@@ -340,7 +342,7 @@ namespace Jube.Test.Service.Query.FirstResponder
 
             // ReSharper disable once CompareOfFloatsByEqualityOperator
             results.Should().ContainSingle(w => w.CheckKey == "Throwing.Failed" && w.Value == 1
-                                                                                && w.SeverityId == 1);
+                && w.SeverityId == 1);
 
             results.Count(w => w.CheckKey == "Fixed.Value").Should().Be(3);
 

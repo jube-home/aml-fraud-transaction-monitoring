@@ -43,6 +43,5 @@ namespace Jube.Dto.Query.Graph
         [Description("A one-line reading of the path in the caller's language.")]
         [Key(4)]
         public string? Sentence { get; set; }
-
     }
 }

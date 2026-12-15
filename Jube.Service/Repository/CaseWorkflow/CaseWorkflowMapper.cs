@@ -38,33 +38,44 @@ namespace Jube.Service.Repository.CaseWorkflow
                 TypologySeverityId = rulePoco.TypologySeverityId,
                 FirstViewTargetMinutes = rulePoco.FirstViewTargetMinutes,
                 FirstViewTargetInterval = rulePoco.FirstViewTargetValue is null
-                    ? IntervalDuration.FromMinutes(rulePoco.FirstViewTargetMinutes)?.Interval ?? rulePoco.FirstViewTargetInterval ?? "n"
+                    ? IntervalDuration.FromMinutes(rulePoco.FirstViewTargetMinutes)?.Interval ??
+                      rulePoco.FirstViewTargetInterval ?? "n"
                     : rulePoco.FirstViewTargetInterval,
-                FirstViewTargetValue = rulePoco.FirstViewTargetValue ?? IntervalDuration.FromMinutes(rulePoco.FirstViewTargetMinutes)?.Value,
+                FirstViewTargetValue = rulePoco.FirstViewTargetValue ??
+                                       IntervalDuration.FromMinutes(rulePoco.FirstViewTargetMinutes)?.Value,
                 OwnershipTargetMinutes = rulePoco.OwnershipTargetMinutes,
                 OwnershipTargetInterval = rulePoco.OwnershipTargetValue is null
-                    ? IntervalDuration.FromMinutes(rulePoco.OwnershipTargetMinutes)?.Interval ?? rulePoco.OwnershipTargetInterval ?? "h"
+                    ? IntervalDuration.FromMinutes(rulePoco.OwnershipTargetMinutes)?.Interval ??
+                      rulePoco.OwnershipTargetInterval ?? "h"
                     : rulePoco.OwnershipTargetInterval,
-                OwnershipTargetValue = rulePoco.OwnershipTargetValue ?? IntervalDuration.FromMinutes(rulePoco.OwnershipTargetMinutes)?.Value,
+                OwnershipTargetValue = rulePoco.OwnershipTargetValue ??
+                                       IntervalDuration.FromMinutes(rulePoco.OwnershipTargetMinutes)?.Value,
                 ResolutionTargetMinutes = rulePoco.ResolutionTargetMinutes,
                 ResolutionTargetInterval = rulePoco.ResolutionTargetValue is null
-                    ? IntervalDuration.FromMinutes(rulePoco.ResolutionTargetMinutes)?.Interval ?? rulePoco.ResolutionTargetInterval ?? "d"
+                    ? IntervalDuration.FromMinutes(rulePoco.ResolutionTargetMinutes)?.Interval ??
+                      rulePoco.ResolutionTargetInterval ?? "d"
                     : rulePoco.ResolutionTargetInterval,
-                ResolutionTargetValue = rulePoco.ResolutionTargetValue ?? IntervalDuration.FromMinutes(rulePoco.ResolutionTargetMinutes)?.Value,
+                ResolutionTargetValue = rulePoco.ResolutionTargetValue ??
+                                        IntervalDuration.FromMinutes(rulePoco.ResolutionTargetMinutes)?.Value,
                 RiskKappa = rulePoco.RiskKappa,
                 RiskRho = rulePoco.RiskRho,
                 RiskPriorStrength = rulePoco.RiskPriorStrength,
                 RiskBaseRatePrior = rulePoco.RiskBaseRatePrior,
                 RiskDeadlineLaneDays = rulePoco.RiskDeadlineLaneDays,
                 RiskDeadlineLaneInterval = rulePoco.RiskDeadlineLaneValue is null
-                    ? IntervalDuration.FromDays(rulePoco.RiskDeadlineLaneDays)?.Interval ?? rulePoco.RiskDeadlineLaneInterval ?? "d"
+                    ? IntervalDuration.FromDays(rulePoco.RiskDeadlineLaneDays)?.Interval ??
+                      rulePoco.RiskDeadlineLaneInterval ?? "d"
                     : rulePoco.RiskDeadlineLaneInterval,
-                RiskDeadlineLaneValue = rulePoco.RiskDeadlineLaneValue ?? IntervalDuration.FromDays(rulePoco.RiskDeadlineLaneDays)?.Value,
+                RiskDeadlineLaneValue = rulePoco.RiskDeadlineLaneValue ??
+                                        IntervalDuration.FromDays(rulePoco.RiskDeadlineLaneDays)?.Value,
                 RiskKeyHistoryHalfLifeDays = rulePoco.RiskKeyHistoryHalfLifeDays,
                 RiskKeyHistoryHalfLifeInterval = rulePoco.RiskKeyHistoryHalfLifeValue is null
-                    ? IntervalDuration.FromFractionalDays(rulePoco.RiskKeyHistoryHalfLifeDays)?.Interval ?? rulePoco.RiskKeyHistoryHalfLifeInterval ?? "d"
+                    ? IntervalDuration.FromFractionalDays(rulePoco.RiskKeyHistoryHalfLifeDays)?.Interval ??
+                      rulePoco.RiskKeyHistoryHalfLifeInterval ?? "d"
                     : rulePoco.RiskKeyHistoryHalfLifeInterval,
-                RiskKeyHistoryHalfLifeValue = rulePoco.RiskKeyHistoryHalfLifeValue ?? IntervalDuration.FromFractionalDays(rulePoco.RiskKeyHistoryHalfLifeDays)?.Value,
+                RiskKeyHistoryHalfLifeValue = rulePoco.RiskKeyHistoryHalfLifeValue ??
+                                              IntervalDuration.FromFractionalDays(rulePoco.RiskKeyHistoryHalfLifeDays)
+                                                  ?.Value,
                 RiskImpactWeights = rulePoco.RiskImpactWeights,
                 RiskMoneyBands = rulePoco.RiskMoneyBands,
                 RiskQaSampleRate = rulePoco.RiskQaSampleRate,
@@ -82,7 +93,7 @@ namespace Jube.Service.Repository.CaseWorkflow
             };
 
         public static List<CaseWorkflowDto> ToDto(IEnumerable<RulePoco> source) =>
-            [..source.Select(rulePoco => ToDto(rulePoco))];
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(CaseWorkflowDto caseWorkflowDto) => new()
         {
@@ -96,25 +107,32 @@ namespace Jube.Service.Repository.CaseWorkflow
             VisualisationRegistryGuid = caseWorkflowDto.VisualisationRegistryGuid,
             EnableGraph = (byte)(caseWorkflowDto.EnableGraph ? 1 : 0),
             GraphRegistryGuid = caseWorkflowDto.GraphRegistryGuid,
-            ValueField = string.IsNullOrWhiteSpace(caseWorkflowDto.ValueField) ? null : caseWorkflowDto.ValueField.Trim(),
+            ValueField = string.IsNullOrWhiteSpace(caseWorkflowDto.ValueField)
+                ? null
+                : caseWorkflowDto.ValueField.Trim(),
             TypologySeverityId = (byte)caseWorkflowDto.TypologySeverityId,
-            FirstViewTargetMinutes = IntervalDuration.WholeMinutes(caseWorkflowDto.FirstViewTargetInterval, caseWorkflowDto.FirstViewTargetValue),
+            FirstViewTargetMinutes = IntervalDuration.WholeMinutes(caseWorkflowDto.FirstViewTargetInterval,
+                caseWorkflowDto.FirstViewTargetValue),
             FirstViewTargetInterval = caseWorkflowDto.FirstViewTargetInterval,
             FirstViewTargetValue = caseWorkflowDto.FirstViewTargetValue,
-            OwnershipTargetMinutes = IntervalDuration.WholeMinutes(caseWorkflowDto.OwnershipTargetInterval, caseWorkflowDto.OwnershipTargetValue),
+            OwnershipTargetMinutes = IntervalDuration.WholeMinutes(caseWorkflowDto.OwnershipTargetInterval,
+                caseWorkflowDto.OwnershipTargetValue),
             OwnershipTargetInterval = caseWorkflowDto.OwnershipTargetInterval,
             OwnershipTargetValue = caseWorkflowDto.OwnershipTargetValue,
-            ResolutionTargetMinutes = IntervalDuration.WholeMinutes(caseWorkflowDto.ResolutionTargetInterval, caseWorkflowDto.ResolutionTargetValue),
+            ResolutionTargetMinutes = IntervalDuration.WholeMinutes(caseWorkflowDto.ResolutionTargetInterval,
+                caseWorkflowDto.ResolutionTargetValue),
             ResolutionTargetInterval = caseWorkflowDto.ResolutionTargetInterval,
             ResolutionTargetValue = caseWorkflowDto.ResolutionTargetValue,
             RiskKappa = caseWorkflowDto.RiskKappa,
             RiskRho = caseWorkflowDto.RiskRho,
             RiskPriorStrength = caseWorkflowDto.RiskPriorStrength,
             RiskBaseRatePrior = caseWorkflowDto.RiskBaseRatePrior,
-            RiskDeadlineLaneDays = IntervalDuration.WholeDays(caseWorkflowDto.RiskDeadlineLaneInterval, caseWorkflowDto.RiskDeadlineLaneValue),
+            RiskDeadlineLaneDays = IntervalDuration.WholeDays(caseWorkflowDto.RiskDeadlineLaneInterval,
+                caseWorkflowDto.RiskDeadlineLaneValue),
             RiskDeadlineLaneInterval = caseWorkflowDto.RiskDeadlineLaneInterval,
             RiskDeadlineLaneValue = caseWorkflowDto.RiskDeadlineLaneValue,
-            RiskKeyHistoryHalfLifeDays = IntervalDuration.Days(caseWorkflowDto.RiskKeyHistoryHalfLifeInterval, caseWorkflowDto.RiskKeyHistoryHalfLifeValue),
+            RiskKeyHistoryHalfLifeDays = IntervalDuration.Days(caseWorkflowDto.RiskKeyHistoryHalfLifeInterval,
+                caseWorkflowDto.RiskKeyHistoryHalfLifeValue),
             RiskKeyHistoryHalfLifeInterval = caseWorkflowDto.RiskKeyHistoryHalfLifeInterval,
             RiskKeyHistoryHalfLifeValue = caseWorkflowDto.RiskKeyHistoryHalfLifeValue,
             RiskImpactWeights = Clean(caseWorkflowDto.RiskImpactWeights),

@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Linq;
 using System.Text;
@@ -37,7 +38,8 @@ namespace Jube.App.Code.AskJooby
     {
         public bool Available => serviceProvider.GetService<IChatClient>() is not null
                                  && serviceProvider.GetKeyedService<IChatClient>("validation") is not null
-                                 && serviceProvider.GetService<IEmbeddingGenerator<string, Embedding<float>>>() is not null;
+                                 && serviceProvider.GetService<IEmbeddingGenerator<string, Embedding<float>>>() is not
+                                     null;
 
         public async Task<CaseNarrativeAnswer> AskAsync(string userName, string prompt, string pageContext,
             AskJoobyConversationOrigin origin, CancellationToken token = default)
@@ -50,7 +52,8 @@ namespace Jube.App.Code.AskJooby
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"CaseNarrativeAgent: the AskJooby turn for user '{userName}' was cancelled before it answered; nothing was written for it.");
+                    log.Warn(
+                        $"CaseNarrativeAgent: the AskJooby turn for user '{userName}' was cancelled before it answered; nothing was written for it.");
                 }
 
                 return new CaseNarrativeAnswer(string.Empty, null);
@@ -113,7 +116,8 @@ namespace Jube.App.Code.AskJooby
 
             if (incomplete && log.IsWarnEnabled)
             {
-                log.Warn($"CaseNarrativeAgent: a run of the AskJooby turn for user '{userName}' failed, so its answer does not rest on the facts of the case; conversation {conversation.Id}.");
+                log.Warn(
+                    $"CaseNarrativeAgent: a run of the AskJooby turn for user '{userName}' failed, so its answer does not rest on the facts of the case; conversation {conversation.Id}.");
             }
 
             return new CaseNarrativeAnswer(string.IsNullOrWhiteSpace(reply) ? streamed.ToString() : reply,

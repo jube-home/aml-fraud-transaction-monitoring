@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { caseLabel } from '../labels'
+import {caseLabel} from '../labels'
 
 export function caseSubtitle(
   caseId: number | null | undefined,

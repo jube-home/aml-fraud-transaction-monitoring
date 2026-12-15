@@ -78,55 +78,55 @@
     <data name="AnswerFlagged" xml:space="preserve">
     <value>شكرًا لك. تم وضع علامة على هذه الإجابة بأنها ليست ما طلبته، لكي يمكن مراجعتها.</value>
   </data>
-  <data name="FileNameRequired" xml:space="preserve">
+    <data name="FileNameRequired" xml:space="preserve">
     <value>اسم الملف مطلوب.</value>
   </data>
-  <data name="FileNameMaxLength" xml:space="preserve">
+    <data name="FileNameMaxLength" xml:space="preserve">
     <value>يجب ألا يزيد اسم الملف عن {0} حرفًا.</value>
   </data>
-  <data name="FileEmpty" xml:space="preserve">
+    <data name="FileEmpty" xml:space="preserve">
     <value>الملف فارغ.</value>
   </data>
-  <data name="FileContentMismatch" xml:space="preserve">
+    <data name="FileContentMismatch" xml:space="preserve">
     <value>محتوى الملف لا يطابق اسمه، أو أن نوع الملف غير مسموح به.</value>
   </data>
-  <data name="TooManyFiles" xml:space="preserve">
+    <data name="TooManyFiles" xml:space="preserve">
     <value>يمكن أن تحمل الرسالة {0} ملفات على الأكثر.</value>
   </data>
-  <data name="ConversationFileBudgetReached" xml:space="preserve">
+    <data name="ConversationFileBudgetReached" xml:space="preserve">
     <value>تحتوي هذه المحادثة بالفعل على الحد الأقصى من المرفقات: {0} ميغابايت.</value>
   </data>
-  <data name="ImageUnreadable" xml:space="preserve">
+    <data name="ImageUnreadable" xml:space="preserve">
     <value>تعذرت قراءة الصورة.</value>
   </data>
-  <data name="ImageTooLarge" xml:space="preserve">
+    <data name="ImageTooLarge" xml:space="preserve">
     <value>الصورة كبيرة جدًا: {0} مليون بكسل على الأكثر.</value>
   </data>
-  <data name="ImagesSwitchedOff" xml:space="preserve">
+    <data name="ImagesSwitchedOff" xml:space="preserve">
     <value>مرفقات الصور متوقفة.</value>
   </data>
-  <data name="FileScanUnavailable" xml:space="preserve">
+    <data name="FileScanUnavailable" xml:space="preserve">
     <value>تعذر فحص الملف بحثًا عن البرامج الضارة. حاول مرة أخرى لاحقًا.</value>
   </data>
-  <data name="FileRejectedByScanner" xml:space="preserve">
+    <data name="FileRejectedByScanner" xml:space="preserve">
     <value>رفض فاحص البرامج الضارة الملف.</value>
   </data>
-  <data name="PdfEncrypted" xml:space="preserve">
+    <data name="PdfEncrypted" xml:space="preserve">
     <value>ملف PDF محمي بكلمة مرور.</value>
   </data>
-  <data name="PdfTooManyPages" xml:space="preserve">
+    <data name="PdfTooManyPages" xml:space="preserve">
     <value>ملف PDF يحتوي على صفحات كثيرة جدًا: {0} على الأكثر.</value>
   </data>
-  <data name="PdfUnreadable" xml:space="preserve">
+    <data name="PdfUnreadable" xml:space="preserve">
     <value>تعذرت قراءة ملف PDF.</value>
   </data>
-  <data name="PdfEmpty" xml:space="preserve">
+    <data name="PdfEmpty" xml:space="preserve">
     <value>لا يحتوي ملف PDF على نص أو صور قابلة للقراءة.</value>
   </data>
-  <data name="PdfTimedOut" xml:space="preserve">
+    <data name="PdfTimedOut" xml:space="preserve">
     <value>استغرقت قراءة ملف PDF وقتًا طويلًا جدًا.</value>
   </data>
-  <data name="PdfBusy" xml:space="preserve">
+    <data name="PdfBusy" xml:space="preserve">
     <value>تجري قراءة ملفات كثيرة الآن. حاول مرة أخرى.</value>
   </data>
 </root>

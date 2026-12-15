@@ -20,7 +20,9 @@ namespace Jube.Dto.Options
         [Description("Payload")] Payload = 1,
         [Description("Inline function")] InlineFunction = 3,
         [Description("Abstraction rule")] AbstractionRule = 5,
-        [Description("Abstraction calculation")] AbstractionCalculation = 6,
+
+        [Description("Abstraction calculation")]
+        AbstractionCalculation = 6,
         [Description("HTTP adaptation")] HttpAdaptation = 9,
         [Description("Activation rule")] ActivationRule = 11,
         [Description("TTL counter")] TtlCounter = 13

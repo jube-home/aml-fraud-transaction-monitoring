@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Svirfd;
@@ -38,7 +39,10 @@ namespace Jube.Test.Svirfd
         public async Task UnlocatedRecordsAnswerNullAsync()
         {
             var tor = await SvirfdFixture.RecordAsync("185.220.101.151");
-            var unlocated = tor with { Location = tor.Location with { Lat = null, Lon = null, Hub = null, Prior = null } };
+            var unlocated = tor with
+            {
+                Location = tor.Location with { Lat = null, Lon = null, Hub = null, Prior = null }
+            };
 
             unlocated.DistanceKm(0, 0).Should().BeNull();
             unlocated.WithinKm(0, 0, 100).Should().BeNull();

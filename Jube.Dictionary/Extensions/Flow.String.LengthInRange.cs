@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: length between the bounds, both included. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: length between the bounds, both included. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchLengthInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
@@ -26,7 +27,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.StringLengthInRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: length between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: length between the bounds, both included. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectLengthInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
@@ -35,7 +37,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.StringLengthInRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: length between the bounds, both included. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: length between the bounds, both included. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakLengthInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
@@ -44,7 +47,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.StringLengthInRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: length between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: length between the bounds, both included. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireLengthInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
@@ -53,7 +57,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.StringLengthInRange(flow.Value, minimum, maximum));
             }
 
-            [Description("True when: length between the bounds, both included. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: length between the bounds, both included. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureLengthInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
@@ -65,35 +70,40 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: length between the bounds, both included. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: length between the bounds, both included. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchLengthInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().MatchLengthInRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: length between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: length between the bounds, both included. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectLengthInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().RejectLengthInRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: length between the bounds, both included. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: length between the bounds, both included. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakLengthInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().BreakLengthInRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: length between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: length between the bounds, both included. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireLengthInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().RequireLengthInRange(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: length between the bounds, both included. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: length between the bounds, both included. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureLengthInRange([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {

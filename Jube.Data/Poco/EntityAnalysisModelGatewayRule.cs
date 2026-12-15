@@ -21,11 +21,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A gateway rule: evaluated before the model does any work, to decide whether this transaction is processed at all and at what maximum elevation. The cheapest place to stop traffic.")]
+    [TableComment(
+        "A gateway rule: evaluated before the model does any work, to decide whether this transaction is processed at all and at what maximum elevation. The cheapest place to stop traffic.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelGatewayRule")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelGatewayRule_EntityAnalysisModelId_EntityA", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelGatewayRule_EntityAnalysisModelId_EntityA", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
     [ForeignKeyConstraint("FK_EntityAnalysisModelGatewayRule_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
-    [TableIndex("IX_EntityAnalysisModelGatewayRule_EntityAnalysisModelId_Deleted", ["EntityAnalysisModelId", "Deleted"])]
+    [TableIndex("IX_EntityAnalysisModelGatewayRule_EntityAnalysisModelId_Deleted",
+        ["EntityAnalysisModelId", "Deleted"])]
     [TableIndex("IX_EntityAnalysisModelGatewayRule_Guid", ["Guid"])]
     [TableIndex("IX_EntityAnalysisModelGatewayRule_ImportId", ["ImportId"])]
     public class EntityAnalysisModelGatewayRule
@@ -85,7 +88,8 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(8)]
         public byte? Active { get; set; }
 
@@ -104,7 +108,8 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(11)]
         public byte? Deleted { get; set; }
 
@@ -129,7 +134,8 @@ namespace Jube.Data.Poco
         [Column(Order = 16)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(15)]
         public byte? Locked { get; set; }
 
@@ -212,7 +218,8 @@ namespace Jube.Data.Poco
         [Column(Order = 29)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Gateway Rule is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Gateway Rule is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(29)]
         public string Description { get; set; }
     }

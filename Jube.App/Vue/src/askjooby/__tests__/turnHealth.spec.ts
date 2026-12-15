@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
+import {describe, expect, it} from 'vitest'
 import {
   effortClass,
   effortGrades,
@@ -51,7 +51,7 @@ describe('turn health helpers', () => {
     ['OnTrack', 'Heavy', false],
     ['OnTrack', 'Extreme', false],
   ] as const)('is quiet only when %s and %s: %s', (level, effort, quiet) => {
-    expect(isQuiet(health({ level, effort }))).toBe(quiet)
+    expect(isQuiet(health({level, effort}))).toBe(quiet)
   })
 
   it('colours each level and effort grade', () => {
@@ -78,9 +78,9 @@ describe('turn health helpers', () => {
     const shown = visibleMeters(
       health({
         meters: [
-          { key: 'ModelCalls', used: 4, limit: 150, percent: 2 },
-          { key: 'Tokens', used: 900, limit: 0, percent: 0 },
-          { key: 'Depth', used: 0, limit: 4, percent: 0 },
+          {key: 'ModelCalls', used: 4, limit: 150, percent: 2},
+          {key: 'Tokens', used: 900, limit: 0, percent: 0},
+          {key: 'Depth', used: 0, limit: 4, percent: 0},
         ],
       }),
     )
@@ -89,8 +89,8 @@ describe('turn health helpers', () => {
   })
 
   it('writes seconds with a unit and counts with separators', () => {
-    expect(meterValue({ key: 'Elapsed', used: 45, limit: 600, percent: 7 })).toBe('45s / 600s')
-    expect(meterValue({ key: 'Tokens', used: 12500, limit: 200000, percent: 6 })).toBe(
+    expect(meterValue({key: 'Elapsed', used: 45, limit: 600, percent: 7})).toBe('45s / 600s')
+    expect(meterValue({key: 'Tokens', used: 12500, limit: 200000, percent: 6})).toBe(
       '12,500 / 200,000',
     )
   })
@@ -133,13 +133,13 @@ describe('grades and effort measures', () => {
   })
 
   it('fills the bar of a measure as a share of what counts as heavy, never past full', () => {
-    const measure = { code: 'EffortToolCalls', grade: 'Proportionate' as const }
+    const measure = {code: 'EffortToolCalls', grade: 'Proportionate' as const}
 
-    expect(measurePercent({ ...measure, value: 5, heavy: 20 })).toBe(25)
-    expect(measurePercent({ ...measure, value: 20, heavy: 20 })).toBe(100)
-    expect(measurePercent({ ...measure, value: 90, heavy: 20 })).toBe(100)
-    expect(measurePercent({ ...measure, value: 0, heavy: 20 })).toBe(0)
-    expect(measurePercent({ ...measure, value: 9, heavy: 0 })).toBe(0)
+    expect(measurePercent({...measure, value: 5, heavy: 20})).toBe(25)
+    expect(measurePercent({...measure, value: 20, heavy: 20})).toBe(100)
+    expect(measurePercent({...measure, value: 90, heavy: 20})).toBe(100)
+    expect(measurePercent({...measure, value: 0, heavy: 20})).toBe(0)
+    expect(measurePercent({...measure, value: 9, heavy: 0})).toBe(0)
   })
 
   it('colours the bar of a measure for its grade', () => {

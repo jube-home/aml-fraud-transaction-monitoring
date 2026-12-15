@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { buildPath } from '../processPath'
-import type { ProcessActivity, ProcessInstanceDetail } from '../instanceApi'
+import {describe, expect, it} from 'vitest'
+import {buildPath} from '../processPath'
+import type {ProcessActivity, ProcessInstanceDetail} from '../instanceApi'
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" id="d" targetNamespace="x">
@@ -43,7 +43,7 @@ function activity(
   end: string | null,
   cancelled = false,
 ): ProcessActivity {
-  return { activityId: id, name: id, type, cancelled, startTime: start, endTime: end }
+  return {activityId: id, name: id, type, cancelled, startTime: start, endTime: end}
 }
 
 function detail(activities: ProcessActivity[]): ProcessInstanceDetail {
@@ -109,7 +109,7 @@ describe('buildPath', () => {
     )
     const ask = path.find((step) => step.id === 'ask')
 
-    expect(ask?.explanation.who?.params).toEqual({ name: 'Administrator' })
+    expect(ask?.explanation.who?.params).toEqual({name: 'Administrator'})
     expect(ask?.explanation.due?.key).toBe('processDiagram.due')
   })
 
@@ -156,7 +156,7 @@ describe('buildPath', () => {
       'en',
     )
 
-    expect(path[0]?.explanation.kind.params).toEqual({ name: 'information-received' })
+    expect(path[0]?.explanation.kind.params).toEqual({name: 'information-received'})
   })
 
   it('returns nothing for a missing or unreadable diagram', () => {

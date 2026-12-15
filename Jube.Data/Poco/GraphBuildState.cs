@@ -75,7 +75,8 @@ namespace Jube.Data.Poco
         [ColumnType("bigint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Number of edge events the build has written for the definition since its state was last reset.")]
+        [ColumnComment(
+            "Number of edge events the build has written for the definition since its state was last reset.")]
         [Key(6)]
         public long Events { get; set; }
 

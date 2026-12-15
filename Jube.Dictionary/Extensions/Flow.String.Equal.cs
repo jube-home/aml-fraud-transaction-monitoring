@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: equals the argument, case sensitive. Null never equals. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: equals the argument, case sensitive. Null never equals. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchEqual([Description("The text the value is compared with.")] string? other)
             {
                 return flow.IsDecided
@@ -25,7 +26,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.StringEqual(flow.Value, other));
             }
 
-            [Description("True when: equals the argument, case sensitive. Null never equals. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: equals the argument, case sensitive. Null never equals. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectEqual([Description("The text the value is compared with.")] string? other)
             {
                 return flow.IsDecided
@@ -33,7 +35,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.StringEqual(flow.Value, other));
             }
 
-            [Description("True when: equals the argument, case sensitive. Null never equals. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: equals the argument, case sensitive. Null never equals. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakEqual([Description("The text the value is compared with.")] string? other)
             {
                 return flow.IsDecided
@@ -41,7 +44,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.StringEqual(flow.Value, other));
             }
 
-            [Description("True when: equals the argument, case sensitive. Null never equals. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: equals the argument, case sensitive. Null never equals. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireEqual([Description("The text the value is compared with.")] string? other)
             {
                 return flow.IsDecided
@@ -49,7 +53,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.StringEqual(flow.Value, other));
             }
 
-            [Description("True when: equals the argument, case sensitive. Null never equals. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: equals the argument, case sensitive. Null never equals. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureEqual([Description("The text the value is compared with.")] string? other)
             {
                 return flow.IsDecided
@@ -60,31 +65,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: equals the argument, case sensitive. Null never equals. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument, case sensitive. Null never equals. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchEqual([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().MatchEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equals the argument, case sensitive. Null never equals. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument, case sensitive. Null never equals. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectEqual([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().RejectEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equals the argument, case sensitive. Null never equals. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument, case sensitive. Null never equals. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakEqual([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().BreakEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equals the argument, case sensitive. Null never equals. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument, case sensitive. Null never equals. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireEqual([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().RequireEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: equals the argument, case sensitive. Null never equals. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: equals the argument, case sensitive. Null never equals. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureEqual([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().EnsureEqual(other);

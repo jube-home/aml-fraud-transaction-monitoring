@@ -23,16 +23,16 @@ namespace Jube.Data.Query.UpdateGraphNodeCommunityMetricsQuery
     public class UpdateGraphNodeCommunityMetricsQuery(DbContext dbContext)
     {
         private const string Sql = """
-            UPDATE "GraphNode" n SET
-                "ComponentId" = u."Component", "ComponentSize" = u."ComponentSize", "CommunityId" = u."Community",
-                "CoreNumber" = u."Core", "PageRank" = u."PageRank", "HubScore" = u."Hub", "AuthorityScore" = u."Authority",
-                "ClusteringCoefficient" = u."Clustering", "ComputedDate" = @now
-            FROM unnest(@ids::bigint[], @components::bigint[], @sizes::integer[], @communities::bigint[], @cores::integer[],
-                        @pageranks::double precision[], @hubs::double precision[], @authorities::double precision[],
-                        @clusterings::double precision[])
-                 AS u("Id", "Component", "ComponentSize", "Community", "Core", "PageRank", "Hub", "Authority", "Clustering")
-            WHERE n."Id" = u."Id" AND n."TenantRegistryId" = @tenant
-            """;
+                                   UPDATE "GraphNode" n SET
+                                       "ComponentId" = u."Component", "ComponentSize" = u."ComponentSize", "CommunityId" = u."Community",
+                                       "CoreNumber" = u."Core", "PageRank" = u."PageRank", "HubScore" = u."Hub", "AuthorityScore" = u."Authority",
+                                       "ClusteringCoefficient" = u."Clustering", "ComputedDate" = @now
+                                   FROM unnest(@ids::bigint[], @components::bigint[], @sizes::integer[], @communities::bigint[], @cores::integer[],
+                                               @pageranks::double precision[], @hubs::double precision[], @authorities::double precision[],
+                                               @clusterings::double precision[])
+                                        AS u("Id", "Component", "ComponentSize", "Community", "Core", "PageRank", "Hub", "Authority", "Clustering")
+                                   WHERE n."Id" = u."Id" AND n."TenantRegistryId" = @tenant
+                                   """;
 
         public Task<int> ExecuteAsync(int tenantRegistryId, DateTime computedDate, long[] ids, long[] components,
             int[] sizes, long?[] communities, int[] cores, double[] pageranks, double[] hubs, double[] authorities,

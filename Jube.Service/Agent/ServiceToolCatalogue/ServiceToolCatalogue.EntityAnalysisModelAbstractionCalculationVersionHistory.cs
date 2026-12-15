@@ -18,7 +18,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
 {
     public static partial class ServiceToolCatalogue
     {
-        static partial void AddEntityAnalysisModelAbstractionCalculationVersionHistory(List<ServiceToolDescriptor> tools)
+        static partial void AddEntityAnalysisModelAbstractionCalculationVersionHistory(
+            List<ServiceToolDescriptor> tools)
         {
             tools.Add(
                 new ServiceToolDescriptor(

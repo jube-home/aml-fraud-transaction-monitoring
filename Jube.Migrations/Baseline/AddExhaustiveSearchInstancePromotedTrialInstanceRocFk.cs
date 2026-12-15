@@ -21,7 +21,8 @@ namespace Jube.Migrations.Baseline
     {
         public override void Up()
         {
-            Create.ForeignKey("FK_Truncated_ESIPTIR_ESITI").FromTable("ExhaustiveSearchInstancePromotedTrialInstanceRoc")
+            Create.ForeignKey("FK_Truncated_ESIPTIR_ESITI")
+                .FromTable("ExhaustiveSearchInstancePromotedTrialInstanceRoc")
                 .ForeignColumn("ExhaustiveSearchInstanceTrialInstanceId")
                 .ToTable("ExhaustiveSearchInstanceTrialInstance").PrimaryColumn("Id");
         }

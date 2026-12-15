@@ -32,7 +32,8 @@ namespace Jube.Dto.Repository.ProcessOffer
         [Key(1)]
         public string DefinitionKey { get; set; } = string.Empty;
 
-        [Description("The display name of the process, or null when the process is no longer in the catalogue. Read-only.")]
+        [Description(
+            "The display name of the process, or null when the process is no longer in the catalogue. Read-only.")]
         [Key(2)]
         public string? DefinitionName { get; set; }
 

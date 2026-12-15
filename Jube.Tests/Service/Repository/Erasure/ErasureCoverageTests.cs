@@ -43,7 +43,7 @@ namespace Jube.Test.Service.Repository.Erasure
             var sources = new[] { typeof(EraseSubjectQuery), typeof(EraseSubjectProcessDataQuery) };
 
             return string.Concat(sources.SelectMany(t => t.GetFields(BindingFlags.NonPublic | BindingFlags.Static
-                                                                   | BindingFlags.Public)
+                    | BindingFlags.Public)
                 .Where(f => f.IsLiteral && f.FieldType == typeof(string))
                 .Select(f => (string)f.GetRawConstantValue()!)));
         }
@@ -53,7 +53,7 @@ namespace Jube.Test.Service.Repository.Erasure
         {
             var unclassified = FamilyTables()
                 .Where(w => !ErasureCoverage.Erased.ContainsKey(w) && !ErasureCoverage.Excluded.ContainsKey(w)
-                            && !ErasureCoverage.Retained.ContainsKey(w))
+                                                                   && !ErasureCoverage.Retained.ContainsKey(w))
                 .Select(s => s.Name).Order(StringComparer.Ordinal).ToList();
 
             unclassified.Should().BeEmpty(
@@ -68,13 +68,17 @@ namespace Jube.Test.Service.Repository.Erasure
         {
             var family = FamilyTables().Select(s => s.Name).ToHashSet();
 
-            family.Should().Contain(["Case", "CaseWorkflowDispatch", "CaseReport", "CaseReportVersion", "CaseResearch",
-                "CaseResearchCitation", "CaseSuppressionTransaction", "SanctionRescreenHit", "UserNotification"]);
+            family.Should().Contain([
+                "Case", "CaseWorkflowDispatch", "CaseReport", "CaseReportVersion", "CaseResearch",
+                "CaseResearchCitation", "CaseSuppressionTransaction", "SanctionRescreenHit", "UserNotification"
+            ]);
 
             ErasureCoverage.Erased.Keys.Select(k => k.Name).Should().Contain("Case");
-            ErasureCoverage.Excluded.Keys.Select(k => k.Name).Should().Contain(["CaseWorkflowDispatch", "CaseReport",
+            ErasureCoverage.Excluded.Keys.Select(k => k.Name).Should().Contain([
+                "CaseWorkflowDispatch", "CaseReport",
                 "CaseReportVersion", "CaseResearch", "CaseResearchCitation", "CaseSuppressionTransaction",
-                "SanctionRescreenHit", "UserNotification"]);
+                "SanctionRescreenHit", "UserNotification"
+            ]);
 
             ErasureCoverage.Excluded.Single(s => s.Key.Name == "CaseReport").Value.Should().Contain("legal obligation");
         }
@@ -112,7 +116,8 @@ namespace Jube.Test.Service.Repository.Erasure
 
             foreach (var type in ErasureCoverage.Retained.Keys)
             {
-                sql.Should().NotContain("\"" + TableName(type) + "\"", $"{type.Name} is retained and must not be erased");
+                sql.Should().NotContain("\"" + TableName(type) + "\"",
+                    $"{type.Name} is retained and must not be erased");
             }
         }
 
@@ -123,7 +128,8 @@ namespace Jube.Test.Service.Repository.Erasure
 
             foreach (var type in ErasureCoverage.Erased.Keys)
             {
-                sql.Should().Contain("\"" + TableName(type) + "\"", $"{type.Name} is listed as erased but no erasure SQL touches it");
+                sql.Should().Contain("\"" + TableName(type) + "\"",
+                    $"{type.Name} is listed as erased but no erasure SQL touches it");
             }
         }
 
@@ -135,8 +141,10 @@ namespace Jube.Test.Service.Repository.Erasure
                 .Select(s => s.Groups[1].Value).Distinct().ToList();
 
             var erased = ErasureCoverage.Erased.Keys.Select(TableName)
-                .Concat(["Case", "ArchiveKey", "ArchiveKeyVersion", "ArchiveTagVersion", "ArchiveTag",
-                    "ArchiveVersion", "Archive", "GraphEdge", "GraphNode"]).ToHashSet();
+                .Concat([
+                    "Case", "ArchiveKey", "ArchiveKeyVersion", "ArchiveTagVersion", "ArchiveTag",
+                    "ArchiveVersion", "Archive", "GraphEdge", "GraphNode"
+                ]).ToHashSet();
 
             written.Where(w => !erased.Contains(w)).Should().BeEmpty(
                 "the erasure SQL changes a table that is not classified; add it to ErasureCoverage.Erased");

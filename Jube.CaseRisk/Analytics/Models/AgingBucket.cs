@@ -16,6 +16,10 @@ using MessagePack;
 namespace Jube.CaseRisk.Analytics.Models
 {
     [MessagePackObject]
-    public sealed record AgingBucket([property: Key(0)] string Label, [property: Key(1)] double FromMinutes, [property: Key(2)] double? ToMinutes, [property: Key(3)] int Total,
+    public sealed record AgingBucket(
+        [property: Key(0)] string Label,
+        [property: Key(1)] double FromMinutes,
+        [property: Key(2)] double? ToMinutes,
+        [property: Key(3)] int Total,
         [property: Key(4)] Dictionary<int, int> ByLane);
 }

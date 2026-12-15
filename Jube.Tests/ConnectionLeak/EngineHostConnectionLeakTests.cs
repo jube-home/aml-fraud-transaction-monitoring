@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -28,7 +27,10 @@ namespace Jube.Test.ConnectionLeak
     public sealed class EngineHostConnectionLeakTests(DatabaseFixture fx) : IAsyncLifetime
     {
         private const int HostPoolSize = 30;
-        private readonly string isolated = PoolHeadroom.CreateIsolatedConnectionString(fx.ConnectionString, HostPoolSize);
+
+        private readonly string isolated =
+            PoolHeadroom.CreateIsolatedConnectionString(fx.ConnectionString, HostPoolSize);
+
         private ModelEngineHost? host;
 
         public Task InitializeAsync()
@@ -47,7 +49,8 @@ namespace Jube.Test.ConnectionLeak
         }
 
         [Fact]
-        public async Task AnEngineHostThatHasRunItsBackgroundTasksAndIsDisposedLeavesEveryPooledConnectionReturnedAsync()
+        public async Task
+            AnEngineHostThatHasRunItsBackgroundTasksAndIsDisposedLeavesEveryPooledConnectionReturnedAsync()
         {
             var startedAt = DateTime.UtcNow.AddSeconds(-1);
 

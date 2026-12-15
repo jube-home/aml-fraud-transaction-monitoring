@@ -46,7 +46,8 @@ namespace Jube.Data.Query.GetCaseKeyJournalRowsQuery
             List<object> tokens, Func<List<object>, string> filter = null)
         {
             tokens.AddRange([entityAnalysisModelId, user]);
-            var sql = ArchiveKeyLookupSql.Select + ArchiveKeyLookupSql.Scope(key, tokens) + FilterPredicate(filter, tokens) +
+            var sql = ArchiveKeyLookupSql.Select + ArchiveKeyLookupSql.Scope(key, tokens) +
+                      FilterPredicate(filter, tokens) +
                       WindowPredicate(tokens, from, to, responseElevation, activationRuleCount);
 
             tokens.Add(limit);
@@ -87,7 +88,7 @@ namespace Jube.Data.Query.GetCaseKeyJournalRowsQuery
 
             var records = await postgres.ExecuteByOrderedParametersAsync(sql, tokens, token).ConfigureAwait(false);
 
-            return [..records.Select(Map)];
+            return [.. records.Select(Map)];
         }
     }
 }

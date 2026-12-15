@@ -111,7 +111,7 @@
     <data name="UploadQueueFull" xml:space="preserve">
         <value>Zbyt wiele przesłanych plików czeka już na odczytanie. Poczekaj, aż jeden z nich zostanie ukończony, i prześlij ponownie.</value>
     </data>
-  <data name="RowsNotCarried" xml:space="preserve">
+    <data name="RowsNotCarried" xml:space="preserve">
     <value>Wiersze tego zbioru danych nie zostały dołączone przy tworzeniu pakietu, więc zbiór nie ma wierszy i nie można na nim trenować instancji, dopóki plik nie zostanie przesłany ponownie.</value>
   </data>
 </root>

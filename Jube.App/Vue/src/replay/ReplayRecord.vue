@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, toRef } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { ClipboardList, Lightbulb, ListChecks, TriangleAlert } from 'lucide-vue-next'
+import {computed, toRef} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {ClipboardList, Lightbulb, ListChecks, TriangleAlert} from 'lucide-vue-next'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent } from '../components/dataGridTypes'
+import type {GridActionEvent} from '../components/dataGridTypes'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
 import StatCard from '../components/StatCard.vue'
-import { useFormat } from '../composables/useFormat'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { directionFor } from '../i18n'
+import {useFormat} from '../composables/useFormat'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {directionFor} from '../i18n'
 import {
   filterResults,
   percent,
@@ -38,16 +38,16 @@ import {
   toneClass,
   type ReplayResult,
 } from './replayApi'
-import { resultColumns } from './replayGrid'
-import { useCollapsedCards } from '../preferences/useCollapsedCards'
-import { useBeatContext } from '../story/beatContext'
+import {resultColumns} from './replayGrid'
+import {useCollapsedCards} from '../preferences/useCollapsedCards'
+import {useBeatContext} from '../story/beatContext'
 
 const props = defineProps<{ guid: string }>()
 
 const emit = defineEmits<{ open: [id: number] }>()
 const cards = useCollapsedCards()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const format = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
@@ -66,7 +66,7 @@ const loaded = useQuery({
 })
 
 const replay = computed(() => loaded.data.value?.replay ?? null)
-const filters = useBeatContext('replayResultFilters', () => ({ verdict: 0, waitingOnly: false }))
+const filters = useBeatContext('replayResultFilters', () => ({verdict: 0, waitingOnly: false}))
 const verdict = toRef(filters, 'verdict')
 const waitingOnly = toRef(filters, 'waitingOnly')
 
@@ -74,7 +74,7 @@ const rows = computed<ReplayResult[]>(() =>
   filterResults(loaded.data.value?.results ?? [], verdict.value, waitingOnly.value),
 )
 
-const columns = computed(() => resultColumns({ t, open: (id) => emit('open', id) }))
+const columns = computed(() => resultColumns({t, open: (id) => emit('open', id)}))
 
 const facts = computed(() => {
   const now = replay.value
@@ -86,13 +86,13 @@ const facts = computed(() => {
       label: t('replay.requested'),
       value: `${format.dateTime(now.createdDate)} · ${now.createdUser}`,
     },
-    { label: t('replay.model'), value: now.modelName ?? t('replay.modelUnknown') },
+    {label: t('replay.model'), value: now.modelName ?? t('replay.modelUnknown')},
     {
       label: t('replay.window'),
       value: `${format.date(now.fromDate)} – ${format.date(now.toDate)}`,
     },
-    { label: t('replay.asOf'), value: String(now.asOfMinutes) },
-    { label: t('replay.maximum'), value: String(now.maximumCases) },
+    {label: t('replay.asOf'), value: String(now.asOfMinutes)},
+    {label: t('replay.maximum'), value: String(now.maximumCases)},
     {
       label: t('replay.ran'),
       value:
@@ -119,7 +119,7 @@ function onAction(event: GridActionEvent): void {
       class="alert alert-error text-sm"
       data-testid="replay-record-failed"
     >
-      <TriangleAlert class="size-5" aria-hidden="true" />
+      <TriangleAlert class="size-5" aria-hidden="true"/>
       <span>{{ t('replay.recordFailed') }}</span>
     </p>
 
@@ -132,14 +132,14 @@ function onAction(event: GridActionEvent): void {
     <template v-else-if="replay">
       <PanelCard key="what" :title="t('replay.what')" :level="2" :hint="t('replay.whatHint')">
         <template #icon>
-          <ClipboardList class="size-4" />
+          <ClipboardList class="size-4"/>
         </template>
         <template #actions>
           <span
             class="badge badge-sm ms-auto"
             :class="toneClass('badge', stateTone(replay.statusId))"
             data-testid="replay-record-state"
-            >{{ t(`replay.states.${replay.statusId}`) }}</span
+          >{{ t(`replay.states.${replay.statusId}`) }}</span
           >
         </template>
 
@@ -150,7 +150,7 @@ function onAction(event: GridActionEvent): void {
           class="alert alert-error text-sm"
           data-testid="replay-record-error"
         >
-          <TriangleAlert class="size-5" aria-hidden="true" />
+          <TriangleAlert class="size-5" aria-hidden="true"/>
           <span>{{ replay.error }}</span>
         </div>
 
@@ -173,8 +173,8 @@ function onAction(event: GridActionEvent): void {
           <summary class="collapse-title min-h-0 py-2 text-sm font-semibold">
             {{ replay.builtInPrompt ? t('replay.promptBuiltIn') : t('replay.promptCustom') }}
             <span class="ms-2 font-mono text-xs font-normal text-base-content/70">{{
-              replay.agentDefinitionHash.slice(0, 10)
-            }}</span>
+                replay.agentDefinitionHash.slice(0, 10)
+              }}</span>
           </summary>
           <div class="collapse-content">
             <p dir="auto" class="text-sm whitespace-pre-wrap">{{ replay.prompt }}</p>
@@ -196,7 +196,7 @@ function onAction(event: GridActionEvent): void {
           {{ percent(replay.agreementRate) }}
           <template #more>
             <div class="stat-desc">
-              {{ t('replay.of', { count: replay.agreed, total: replay.scored }) }}
+              {{ t('replay.of', {count: replay.agreed, total: replay.scored}) }}
             </div>
           </template>
         </StatCard>
@@ -257,7 +257,7 @@ function onAction(event: GridActionEvent): void {
           {{ replay.audited }}
           <template #more>
             <div class="stat-desc">
-              {{ t('replay.audit.waiting', { count: replay.awaitingAudit }) }}
+              {{ t('replay.audit.waiting', {count: replay.awaitingAudit}) }}
             </div>
           </template>
         </StatCard>
@@ -271,7 +271,7 @@ function onAction(event: GridActionEvent): void {
         :hint="t('replay.advice.hint')"
       >
         <template #icon>
-          <Lightbulb class="size-4" />
+          <Lightbulb class="size-4"/>
         </template>
 
         <ul class="flex flex-col gap-2" data-testid="replay-recommendations">
@@ -284,8 +284,8 @@ function onAction(event: GridActionEvent): void {
           >
             <div class="flex flex-col gap-1">
               <span class="font-semibold">{{
-                t(`replay.advice.finding.${item.recommendationId}`, recommendationFigures(item))
-              }}</span>
+                  t(`replay.advice.finding.${item.recommendationId}`, recommendationFigures(item))
+                }}</span>
               <span>{{ t(`replay.advice.action.${item.recommendationId}`) }}</span>
             </div>
           </li>
@@ -294,13 +294,13 @@ function onAction(event: GridActionEvent): void {
 
       <PanelCard key="cases" :title="t('replay.cases')" :level="2" flush>
         <template #icon>
-          <ListChecks class="size-4" />
+          <ListChecks class="size-4"/>
         </template>
         <template #actions>
-          <FieldHelp :label="t('replay.cases')" :text="t('replay.casesHint')" />
+          <FieldHelp :label="t('replay.cases')" :text="t('replay.casesHint')"/>
           <span class="badge badge-sm font-mono tabular-nums" data-testid="replay-results-count">{{
-            rows.length
-          }}</span>
+              rows.length
+            }}</span>
           <label class="ms-auto flex items-center gap-2 text-sm">
             <span>{{ t('replay.result.verdict') }}</span>
             <select
@@ -331,7 +331,7 @@ function onAction(event: GridActionEvent): void {
           class="px-3 pt-2 text-sm text-base-content/70"
           data-testid="replay-results-withheld"
         >
-          {{ t('replay.withheld', { count: loaded.data.value.withheld }) }}
+          {{ t('replay.withheld', {count: loaded.data.value.withheld}) }}
         </p>
 
         <p

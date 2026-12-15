@@ -33,6 +33,8 @@ namespace Jube.Dto.Query.ExhaustiveSearchInstancePromotedTrialInstanceVariablePr
         [Key(1)]
         public double Bin { get; set; }
 
-        [Description("End of the bin range.")] [Key(2)] public double BinEnd { get; set; }
+        [Description("End of the bin range.")]
+        [Key(2)]
+        public double BinEnd { get; set; }
     }
 }

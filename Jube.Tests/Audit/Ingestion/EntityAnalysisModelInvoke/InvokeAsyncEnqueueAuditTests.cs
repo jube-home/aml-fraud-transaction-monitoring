@@ -70,7 +70,8 @@ namespace Jube.Test.Audit.Ingestion.EntityAnalysisModelInvoke
             payload.MatchedGatewayRule.Should().BeFalse();
             model.Counters.ModelInvokeCounter.Should().Be(0);
             Encoding.UTF8.GetString(payload.ResponseJson).Should()
-                .Be($$"""{"entityAnalysisModelInstanceEntryGuid":"{{payload.EntityAnalysisModelInstanceEntryGuid}}"}""");
+                .Be(
+                    $$"""{"entityAnalysisModelInstanceEntryGuid":"{{payload.EntityAnalysisModelInstanceEntryGuid}}"}""");
             payload.ResponseBody.Should().Equal(payload.ResponseJson);
             (await TestRespMessageQueues.TakeAllAsync(model.ConcurrentQueues.PersistToDatabaseAsync,
                 IngestionModel.Owner(model))).Should().BeEmpty();

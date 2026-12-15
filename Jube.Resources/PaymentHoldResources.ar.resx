@@ -81,7 +81,7 @@
     <data name="NotRejected" xml:space="preserve">
         <value>يمكن إعادة تقديم الطلب المرفوض فقط.</value>
     </data>
-  <data name="FilterInvalid" xml:space="preserve">
+    <data name="FilterInvalid" xml:space="preserve">
     <value>إحدى قيم التصفية غير متاحة.</value>
   </data>
 </root>

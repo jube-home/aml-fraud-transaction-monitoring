@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../checklist/__tests__/support'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../checklist/__tests__/support'
 import CaseNarrativeBand from '../CaseNarrativeBand.vue'
-import { useToastStore } from '../../../stores/toasts'
-import type { CaseNoteEntry } from '../types'
+import {useToastStore} from '../../../stores/toasts'
+import type {CaseNoteEntry} from '../types'
 
 let harness: Harness | undefined
 let stub: ReturnType<typeof stubApi> | undefined
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+  vi.useFakeTimers({toFake: ['setInterval', 'clearInterval']})
 })
 
 afterEach(() => {
@@ -56,19 +56,19 @@ async function tick(milliseconds: number): Promise<void> {
 describe('the narrative refresh polling', () => {
   it('tells the user to reload later when the polling ends without a new version', async () => {
     stub = stubApi([
-      ['GET', /^\/api\/Me/, () => ({ status: 200, body: { userName: 'sam', permissions: [1] } })],
+      ['GET', /^\/api\/Me/, () => ({status: 200, body: {userName: 'sam', permissions: [1]}})],
       [
         'GET',
         /^\/api\/CaseNote\/NarrativeRefresh$/,
-        () => ({ status: 200, body: { available: true, queued: false, outcome: '' } }),
+        () => ({status: 200, body: {available: true, queued: false, outcome: ''}}),
       ],
       [
         'POST',
         /^\/api\/CaseNote\/NarrativeRefresh$/,
-        () => ({ status: 200, body: { available: true, queued: true, outcome: '' } }),
+        () => ({status: 200, body: {available: true, queued: true, outcome: ''}}),
       ],
     ])
-    harness = await mountWith(CaseNarrativeBand, { notes: [narrative()], caseId: 7 })
+    harness = await mountWith(CaseNarrativeBand, {notes: [narrative()], caseId: 7})
 
     ;(harness.byTestId('case-narrative-refresh') as HTMLButtonElement).click()
     await harness.settle()

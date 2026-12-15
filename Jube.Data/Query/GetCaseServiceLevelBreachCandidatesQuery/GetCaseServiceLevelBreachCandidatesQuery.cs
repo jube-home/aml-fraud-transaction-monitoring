@@ -24,15 +24,15 @@ namespace Jube.Data.Query.GetCaseServiceLevelBreachCandidatesQuery
     public class GetCaseServiceLevelBreachCandidatesQuery(DbContext dbContext)
     {
         private const string Select = """
-            SELECT c."Id" AS "CaseId", c."CaseWorkflowGuid", c."LockedUser", m."TenantRegistryId"
-            FROM "Case" c
-            JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid" AND (w."Deleted" IS NULL OR w."Deleted" = 0)
-            JOIN "CaseWorkflowStatus" s ON s."Guid" = c."CaseWorkflowStatusGuid" AND (s."Deleted" IS NULL OR s."Deleted" = 0)
-            JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId"
-            WHERE c."ClosedStatusId" = 0
-              AND m."TenantRegistryId" IS NOT NULL
-              AND NOT EXISTS (SELECT 1 FROM "CaseServiceLevelBreach" b WHERE b."CaseId" = c."Id" AND b."DimensionId" = @dimension)
-            """;
+                                      SELECT c."Id" AS "CaseId", c."CaseWorkflowGuid", c."LockedUser", m."TenantRegistryId"
+                                      FROM "Case" c
+                                      JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid" AND (w."Deleted" IS NULL OR w."Deleted" = 0)
+                                      JOIN "CaseWorkflowStatus" s ON s."Guid" = c."CaseWorkflowStatusGuid" AND (s."Deleted" IS NULL OR s."Deleted" = 0)
+                                      JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId"
+                                      WHERE c."ClosedStatusId" = 0
+                                        AND m."TenantRegistryId" IS NOT NULL
+                                        AND NOT EXISTS (SELECT 1 FROM "CaseServiceLevelBreach" b WHERE b."CaseId" = c."Id" AND b."DimensionId" = @dimension)
+                                      """;
 
         private const string Utc = "(now() at time zone 'utc')";
 
@@ -41,24 +41,24 @@ namespace Jube.Data.Query.GetCaseServiceLevelBreachCandidatesQuery
             return dimension switch
             {
                 CaseServiceLevelBreachRepository.FirstView => $"""
-                    AND w."FirstViewTargetMinutes" IS NOT NULL
-                    AND NOT EXISTS (SELECT 1 FROM "CaseEvent" e WHERE e."CaseId" = c."Id" AND e."CaseEventTypeId" IN (2, 4, 16))
-                    AND c."CreatedDate" < {Utc} - make_interval(mins => w."FirstViewTargetMinutes")
-                    """,
+                                                               AND w."FirstViewTargetMinutes" IS NOT NULL
+                                                               AND NOT EXISTS (SELECT 1 FROM "CaseEvent" e WHERE e."CaseId" = c."Id" AND e."CaseEventTypeId" IN (2, 4, 16))
+                                                               AND c."CreatedDate" < {Utc} - make_interval(mins => w."FirstViewTargetMinutes")
+                                                               """,
                 CaseServiceLevelBreachRepository.Ownership => $"""
-                    AND w."OwnershipTargetMinutes" IS NOT NULL
-                    AND NOT EXISTS (SELECT 1 FROM "CaseEvent" e WHERE e."CaseId" = c."Id" AND e."CaseEventTypeId" IN (2, 3, 6, 14))
-                    AND c."CreatedDate" < {Utc} - make_interval(mins => w."OwnershipTargetMinutes")
-                    """,
+                                                               AND w."OwnershipTargetMinutes" IS NOT NULL
+                                                               AND NOT EXISTS (SELECT 1 FROM "CaseEvent" e WHERE e."CaseId" = c."Id" AND e."CaseEventTypeId" IN (2, 3, 6, 14))
+                                                               AND c."CreatedDate" < {Utc} - make_interval(mins => w."OwnershipTargetMinutes")
+                                                               """,
                 CaseServiceLevelBreachRepository.Resolution => $"""
-                    AND w."ResolutionTargetMinutes" IS NOT NULL
-                    AND c."CreatedDate" < {Utc} - make_interval(mins => w."ResolutionTargetMinutes")
-                    """,
+                                                                AND w."ResolutionTargetMinutes" IS NOT NULL
+                                                                AND c."CreatedDate" < {Utc} - make_interval(mins => w."ResolutionTargetMinutes")
+                                                                """,
                 CaseServiceLevelBreachRepository.StatusDwell => $"""
-                    AND s."MaxDwellMinutes" IS NOT NULL
-                    AND EXISTS (SELECT 1 FROM "CaseStatusTransition" t WHERE t."CaseId" = c."Id" AND t."ExitedDate" IS NULL
-                                AND t."EnteredDate" < {Utc} - make_interval(mins => s."MaxDwellMinutes"))
-                    """,
+                                                                 AND s."MaxDwellMinutes" IS NOT NULL
+                                                                 AND EXISTS (SELECT 1 FROM "CaseStatusTransition" t WHERE t."CaseId" = c."Id" AND t."ExitedDate" IS NULL
+                                                                             AND t."EnteredDate" < {Utc} - make_interval(mins => s."MaxDwellMinutes"))
+                                                                 """,
                 _ => throw new ArgumentOutOfRangeException(nameof(dimension))
             };
         }

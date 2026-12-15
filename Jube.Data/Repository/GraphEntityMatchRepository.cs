@@ -30,7 +30,8 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return dbContext.GraphEntityMatch
-                .Where(w => w.TenantRegistryId == tenantRegistryId && (decisionId == null || w.DecisionId == decisionId))
+                .Where(w => w.TenantRegistryId == tenantRegistryId &&
+                            (decisionId == null || w.DecisionId == decisionId))
                 .OrderByDescending(o => o.Posterior).ThenBy(o => o.Id).Take(take).ToListAsync(token);
         }
 
@@ -76,7 +77,7 @@ namespace Jube.Data.Repository
         public Task<int> UpdateDecidedDateClearedAsync(long id, CancellationToken token = default)
         {
             return dbContext.GraphEntityMatch.Where(w => w.TenantRegistryId == tenantRegistryId
-                    && w.Id == id)
+                                                         && w.Id == id)
                 .Set(s => s.DecidedDate, (DateTime?)null)
                 .UpdateAsync(token);
         }

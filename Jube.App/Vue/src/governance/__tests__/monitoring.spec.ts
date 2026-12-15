@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
+import {describe, expect, it} from 'vitest'
 import {
   governancePath,
   offeredReviewDate,
@@ -56,11 +56,11 @@ const analysis: SignalAnalysis = {
   from: '2026-09-01T00:00:00Z',
   tags: ['ConfirmedFraud', 'CustomerVerified'],
   rows: [
-    signal({ sourceId: 0, name: '', fired: 1000, held: 30, declined: 2, tagCounts: [9, 31] }),
-    signal({ sourceId: 0, name: '', month: '2026-11', transactions: 600, observed: 600 }),
+    signal({sourceId: 0, name: '', fired: 1000, held: 30, declined: 2, tagCounts: [9, 31]}),
+    signal({sourceId: 0, name: '', month: '2026-11', transactions: 600, observed: 600}),
     signal({}),
-    signal({ month: '2026-11', transactions: 600, observed: 600, fired: 25, tagCounts: [3, 9] }),
-    signal({ month: '2026-10', transactions: 400, observed: 400, fired: 15, tagCounts: [2, 6] }),
+    signal({month: '2026-11', transactions: 600, observed: 600, fired: 25, tagCounts: [3, 9]}),
+    signal({month: '2026-10', transactions: 400, observed: 400, fired: 15, tagCounts: [2, 6]}),
     signal({
       sourceId: 1,
       name: 'FraudScore',
@@ -129,7 +129,7 @@ describe('model signal monitoring', () => {
 
   it('keeps only the latest drift check of a signal and takes the worse of its two baselines', () => {
     const latest = latestDrift([
-      { ...observation, observedDate: '2026-10-01T00:00:00Z', statusId: 3 },
+      {...observation, observedDate: '2026-10-01T00:00:00Z', statusId: 3},
       observation,
     ])
 
@@ -143,7 +143,7 @@ describe('model signal monitoring', () => {
       '2026-11',
       '2026-10',
     ])
-    expect(totalsOf(analysis)).toMatchObject({ transactions: 1000, held: 30, tagCounts: [9, 31] })
+    expect(totalsOf(analysis)).toMatchObject({transactions: 1000, held: 30, tagCounts: [9, 31]})
     expect(share(5, 0)).toBeNull()
   })
 

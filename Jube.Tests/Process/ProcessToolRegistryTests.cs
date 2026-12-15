@@ -153,7 +153,8 @@ namespace Jube.Test.Process
                 entry.Parameters.Select(p => p.Name).Should().OnlyHaveUniqueItems();
             }
 
-            ProcessToolGroups.Order.Should().NotContain(g => g.Contains("Agent", System.StringComparison.OrdinalIgnoreCase));
+            ProcessToolGroups.Order.Should()
+                .NotContain(g => g.Contains("Agent", System.StringComparison.OrdinalIgnoreCase));
         }
 
         [Fact]

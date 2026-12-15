@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Agent.Models;
 using Jube.Service.LocalCacheInstanceLru;
 
@@ -29,7 +28,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     + "updates since the previous flush, in bytes and in entries -- most recent first. Steady evictions "
                     + "mean the local cache is too small for the working set. Not scoped to any tenant. Supports optional "
                     + "date-range and search filters, not scoped to any tenant. Also accepts samplePercentage (0-100) to "
-                    + "draw an unbiased random subset of matching rows instead of the most recent ones.", LocalCacheInstanceLruService.RequiredPermissions,
+                    + "draw an unbiased random subset of matching rows instead of the most recent ones.",
+                    LocalCacheInstanceLruService.RequiredPermissions,
                     LocalCacheInstanceLruService.RequiresLandlord));
         }
     }

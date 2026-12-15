@@ -28,8 +28,9 @@ namespace Jube.Dto.Query.Graph
         [Key(0)]
         public long Id { get; set; }
 
-        [Description("The kind of pattern: 1 FanOut, 2 FanIn, 3 GatherScatter, 4 ScatterGather, 5 TemporalCycle, 6 PassThrough, " +
-                     "7 SmurfTypeOne, 8 SmurfTypeTwo, 9 StructuringWindow, 10 DenseBlock.")]
+        [Description(
+            "The kind of pattern: 1 FanOut, 2 FanIn, 3 GatherScatter, 4 ScatterGather, 5 TemporalCycle, 6 PassThrough, " +
+            "7 SmurfTypeOne, 8 SmurfTypeTwo, 9 StructuringWindow, 10 DenseBlock.")]
         [Key(1)]
         public int KindId { get; set; }
 
@@ -96,6 +97,5 @@ namespace Jube.Dto.Query.Graph
         [Description("A one-line reading of the instance in the caller's language.")]
         [Key(17)]
         public string? Sentence { get; set; }
-
     }
 }

@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { joinHubPath, splitHubPath } from '../hubStoryKey'
+import {describe, expect, it} from 'vitest'
+import {joinHubPath, splitHubPath} from '../hubStoryKey'
 
 describe('hub story path', () => {
   it('names a section and no inner address', () => {
-    expect(splitHubPath('section:tenants')).toEqual({ section: 'tenants', inner: undefined })
+    expect(splitHubPath('section:tenants')).toEqual({section: 'tenants', inner: undefined})
     expect(joinHubPath('tenants', undefined)).toBe('section:tenants')
     expect(joinHubPath('tenants', '')).toBe('section:tenants')
   })
@@ -42,8 +42,8 @@ describe('hub story path', () => {
   })
 
   it('reads nothing from an address that is not a section', () => {
-    expect(splitHubPath(undefined)).toEqual({ section: undefined, inner: undefined })
-    expect(splitHubPath('definition:3')).toEqual({ section: undefined, inner: undefined })
-    expect(splitHubPath('section:')).toEqual({ section: undefined, inner: undefined })
+    expect(splitHubPath(undefined)).toEqual({section: undefined, inner: undefined})
+    expect(splitHubPath('definition:3')).toEqual({section: undefined, inner: undefined})
+    expect(splitHubPath('section:')).toEqual({section: undefined, inner: undefined})
   })
 })

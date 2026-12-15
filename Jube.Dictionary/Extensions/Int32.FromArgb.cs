@@ -1,5 +1,6 @@
 // Adapted from Z.ExtensionMethods (https://github.com/zzzprojects/Z.ExtensionMethods), MIT License.
 // See NOTICE.md for full attribution.
+
 using System.Drawing;
 
 namespace Jube.Dictionary.Extensions
@@ -20,8 +21,10 @@ namespace Jube.Dictionary.Extensions
 
             [Description("Creates a Color from ARGB components.")]
             public Color FromArgb([Description("The red component (0-255).")] Int32 red,
-                [Description("The green component (0-255).")] Int32 green,
-                [Description("The blue component (0-255).")] Int32 blue)
+                [Description("The green component (0-255).")]
+                Int32 green,
+                [Description("The blue component (0-255).")]
+                Int32 blue)
             {
                 return Color.FromArgb(argb, red, green, blue);
             }
@@ -34,7 +37,8 @@ namespace Jube.Dictionary.Extensions
 
             [Description("Creates a Color from RGB components (alpha implicit).")]
             public Color FromArgb([Description("The green component (0-255).")] Int32 green,
-                [Description("The blue component (0-255).")] Int32 blue)
+                [Description("The blue component (0-255).")]
+                Int32 blue)
             {
                 return Color.FromArgb(argb, green, blue);
             }

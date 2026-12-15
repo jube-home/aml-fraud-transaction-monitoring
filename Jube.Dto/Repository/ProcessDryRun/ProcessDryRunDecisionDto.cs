@@ -23,14 +23,21 @@ namespace Jube.Dto.Repository.ProcessDryRun
 {
     [MessagePackObject]
     public sealed record ProcessDryRunDecisionDto(
-        [property: Key(0)] [property: Description("Identifier of the element in the drawing.")]
+        [property: Key(0)]
+        [property: Description("Identifier of the element in the drawing.")]
         string ElementId,
-        [property: Key(1)] [property: Description("Label of the element.")]
+        [property: Key(1)]
+        [property: Description("Label of the element.")]
         string Name,
-        [property: Key(2)] [property: Description("What is being decided as an integer: 1 Task for a person step, 2 Wait for a wait on whichever of several events happens first.")]
+        [property: Key(2)]
+        [property:
+            Description(
+                "What is being decided as an integer: 1 Task for a person step, 2 Wait for a wait on whichever of several events happens first.")]
         int KindId,
-        [property: Key(3)] [property: Description("The choices that could be made there.")]
+        [property: Key(3)]
+        [property: Description("The choices that could be made there.")]
         IReadOnlyList<ProcessDryRunOptionDto> Options,
-        [property: Key(4)] [property: Description("The key of the choice the walk took.")]
+        [property: Key(4)]
+        [property: Description("The key of the choice the walk took.")]
         string Used);
 }

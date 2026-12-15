@@ -56,13 +56,14 @@ namespace Jube.Test.Engine.Archiving
                     "WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value)", run.Guids.ToArray()))
                 .Should().Be(2, "one statement in one transaction writes the batch");
             (await Probe.ScalarAsync(
-                    "SELECT count(*) FROM \"Archive\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value) " +
-                    "AND \"CreatedDate\" <= \"BatchedDate\" AND \"CreatedDate\" > (now() at time zone 'utc') - interval '5 minutes'",
-                    run.Guids.ToArray())).Should().Be(3);
+                "SELECT count(*) FROM \"Archive\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value) " +
+                "AND \"CreatedDate\" <= \"BatchedDate\" AND \"CreatedDate\" > (now() at time zone 'utc') - interval '5 minutes'",
+                run.Guids.ToArray())).Should().Be(3);
         }
 
         [Fact]
-        public async Task ABatchRedeliveredAfterItsCommitArchivesNothingTwiceDeadLettersNothingAndQueuesTheCasesAgainAsync()
+        public async Task
+            ABatchRedeliveredAfterItsCommitArchivesNothingTwiceDeadLettersNothingAndQueuesTheCasesAgainAsync()
         {
             await using var run = await RunAsync(3);
             var batch = await run.TakeAsync(10);
@@ -170,7 +171,8 @@ namespace Jube.Test.Engine.Archiving
         }
 
         [Fact]
-        public async Task AHostKilledBetweenTheCommitAndTheAcknowledgementLeavesEveryTransactionArchivedExactlyOnceAsync()
+        public async Task
+            AHostKilledBetweenTheCommitAndTheAcknowledgementLeavesEveryTransactionArchivedExactlyOnceAsync()
         {
             await using var run = await RunAsync(3);
             var killed = TestRespMessageQueueHost.Create();
@@ -288,11 +290,11 @@ namespace Jube.Test.Engine.Archiving
             await run.Work.ProcessAsync(batch);
 
             (await Probe.ScalarAsync(
-                    "SELECT count(*) FROM \"ArchiveKey\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value)",
-                    run.Guids.ToArray())).Should().Be(1);
+                "SELECT count(*) FROM \"ArchiveKey\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value)",
+                run.Guids.ToArray())).Should().Be(1);
             (await Probe.ScalarAsync(
-                    "SELECT count(*) FROM \"ArchiveKey\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value) " +
-                    "AND \"KeyValueString\" = 'last'", run.Guids.ToArray())).Should().Be(1);
+                "SELECT count(*) FROM \"ArchiveKey\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@value) " +
+                "AND \"KeyValueString\" = 'last'", run.Guids.ToArray())).Should().Be(1);
         }
 
         [Fact]

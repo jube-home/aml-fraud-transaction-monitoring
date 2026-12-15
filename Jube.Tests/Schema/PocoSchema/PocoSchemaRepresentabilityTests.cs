@@ -73,15 +73,21 @@ namespace Jube.Test.Schema.PocoSchema
             relations.SelectMany(r => r.Columns).Should().Contain(c => c.Comment != null);
             relations.SelectMany(r => r.Columns).Should().Contain(c => c.Default != null);
             relations.SelectMany(r => r.Columns).Should().Contain(c => c.Identity == IdentityKind.Always);
-            relations.SelectMany(r => r.Columns).Should().Contain(c => c.Type.StartsWith("vector(", StringComparison.Ordinal));
+            relations.SelectMany(r => r.Columns).Should()
+                .Contain(c => c.Type.StartsWith("vector(", StringComparison.Ordinal));
             relations.SelectMany(r => r.Columns).Should().Contain(c => c.Type.EndsWith("[]", StringComparison.Ordinal));
-            relations.SelectMany(r => r.Constraints).Should().Contain(c => c.Kind == ConstraintKind.PrimaryKey && c.Columns.Length > 1);
+            relations.SelectMany(r => r.Constraints).Should()
+                .Contain(c => c.Kind == ConstraintKind.PrimaryKey && c.Columns.Length > 1);
             relations.SelectMany(r => r.Constraints).Should().Contain(c => c.Kind == ConstraintKind.Unique);
-            relations.SelectMany(r => r.Constraints).Should().Contain(c => c.Kind == ConstraintKind.ForeignKey && c.OnDelete == ForeignKeyAction.Cascade);
+            relations.SelectMany(r => r.Constraints).Should().Contain(c =>
+                c.Kind == ConstraintKind.ForeignKey && c.OnDelete == ForeignKeyAction.Cascade);
             relations.SelectMany(r => r.Constraints).Should().Contain(c => c.Kind == ConstraintKind.Check);
-            relations.SelectMany(r => r.Indexes).Should().Contain(i => i.BackingConstraint == null && i.Predicate != null);
-            relations.SelectMany(r => r.Indexes).Should().Contain(i => i.BackingConstraint == null && i.Include.Length > 0);
-            relations.SelectMany(r => r.Indexes).Should().Contain(i => i.BackingConstraint == null && i.Method != "btree");
+            relations.SelectMany(r => r.Indexes).Should()
+                .Contain(i => i.BackingConstraint == null && i.Predicate != null);
+            relations.SelectMany(r => r.Indexes).Should()
+                .Contain(i => i.BackingConstraint == null && i.Include.Length > 0);
+            relations.SelectMany(r => r.Indexes).Should()
+                .Contain(i => i.BackingConstraint == null && i.Method != "btree");
             relations.SelectMany(r => r.Indexes).SelectMany(i => i.Keys).Should().Contain(k => k.Expression != null);
             relations.SelectMany(r => r.Indexes).SelectMany(i => i.Keys).Should().Contain(k => k.OperatorClass != null);
             relations.SelectMany(r => r.Indexes).SelectMany(i => i.Keys).Should().Contain(k => k.Descending);

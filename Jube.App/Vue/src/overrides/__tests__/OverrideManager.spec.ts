@@ -11,35 +11,35 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import {afterEach, describe, expect, it, vi} from 'vitest'
 import {
   installDialogStubs,
   mountWith,
   stubApi,
   type Harness,
 } from '../../cases/checklist/__tests__/support'
-import type { RecordedGrid } from '../../test-support/recordingGrid'
+import type {RecordedGrid} from '../../test-support/recordingGrid'
 import OverrideManager from '../OverrideManager.vue'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
 
 vi.mock('../../components/DataGrid.vue', async () => {
-  const { recordingGrid } = await import('../../test-support/recordingGrid')
+  const {recordingGrid} = await import('../../test-support/recordingGrid')
 
-  return { default: recordingGrid(grids) }
+  return {default: recordingGrid(grids)}
 })
 
 vi.mock('../OverrideRuleGrid.vue', async () => {
-  const { defineComponent: define, h: render } = await import('vue')
+  const {defineComponent: define, h: render} = await import('vue')
 
-  return { default: define({ setup: () => () => render('div') }) }
+  return {default: define({setup: () => () => render('div')})}
 })
 
 const me = vi.fn()
 
 vi.mock('../../auth/me', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../auth/me')>()),
-  meQueryOptions: { queryKey: ['me-override-manager-test'], queryFn: () => me() },
+  meQueryOptions: {queryKey: ['me-override-manager-test'], queryFn: () => me()},
 }))
 
 let harness: Harness | undefined
@@ -59,7 +59,7 @@ describe('OverrideManager', () => {
       [
         'GET',
         /ByOverrideKey/,
-        () => ({ status: 200, body: [{ name: 'Account' }, { name: 'IP' }, { name: 'Account' }] }),
+        () => ({status: 200, body: [{name: 'Account'}, {name: 'IP'}, {name: 'Account'}]}),
       ],
     ])
     harness = await mountWith(OverrideManager, {})
@@ -83,14 +83,14 @@ describe('OverrideManager', () => {
 
   async function mountScoped(permissions: number[]) {
     installDialogStubs()
-    me.mockResolvedValue({ landlord: false, permissions })
+    me.mockResolvedValue({landlord: false, permissions})
     api = stubApi([
-      ['GET', /PendingByKind\?kind=22/, () => ({ status: 200, body: [pending('Account', 'A1')] })],
-      ['GET', /PendingByKind\?kind=23/, () => ({ status: 200, body: [pending('Account', 'A1')] })],
+      ['GET', /PendingByKind\?kind=22/, () => ({status: 200, body: [pending('Account', 'A1')]})],
+      ['GET', /PendingByKind\?kind=23/, () => ({status: 200, body: [pending('Account', 'A1')]})],
       [
         'POST',
         /ApproveOverrides/,
-        () => ({ status: 200, body: { approved: 1, refusals: ['Account = A1: you made it'] } }),
+        () => ({status: 200, body: {approved: 1, refusals: ['Account = A1: you made it']}}),
       ],
     ])
     harness = await mountWith(OverrideManager, {
@@ -111,13 +111,13 @@ describe('OverrideManager', () => {
 
     const sent = api!.calls.find((call) => call.path.includes('ApproveOverrides'))!
 
-    expect(sent.body).toEqual({ overrideKey: 'Account', overrideKeyValue: 'A1' })
+    expect(sent.body).toEqual({overrideKey: 'Account', overrideKeyValue: 'A1'})
     expect(harness!.byTestId('override-approve-all-refusals')!.textContent).toContain('you made it')
   })
 
   it('carries the key and value in the models card and marks the model holding the pending override', async () => {
     installDialogStubs()
-    me.mockResolvedValue({ landlord: false, permissions: [2, 44] })
+    me.mockResolvedValue({landlord: false, permissions: [2, 44]})
     const model = (entityAnalysisModelId: number, name: string) => ({
       name,
       entityAnalysisModelId,
@@ -132,16 +132,16 @@ describe('OverrideManager', () => {
       [
         'GET',
         /PendingByKind\?kind=23/,
-        () => ({ status: 200, body: [{ ...pending('Account', 'A1'), kind: 23, modelId: 7 }] }),
+        () => ({status: 200, body: [{...pending('Account', 'A1'), kind: 23, modelId: 7}]}),
       ],
-      ['GET', /PendingByKind\?kind=22/, () => ({ status: 200, body: [] })],
+      ['GET', /PendingByKind\?kind=22/, () => ({status: 200, body: []})],
       [
         'GET',
         /GetEntityAnalysisModelOverrideQuery\?/,
-        () => ({ status: 200, body: [model(7, 'Holding'), model(8, 'Clear')] }),
+        () => ({status: 200, body: [model(7, 'Holding'), model(8, 'Clear')]}),
       ],
     ])
-    harness = await mountWith(OverrideManager, { overrideKey: 'Account', overrideKeyValue: 'A1' })
+    harness = await mountWith(OverrideManager, {overrideKey: 'Account', overrideKeyValue: 'A1'})
     await harness.settle()
 
     expect(harness.byTestId('override-key')).toBeNull()
@@ -153,7 +153,7 @@ describe('OverrideManager', () => {
     )
 
     expect(grids.at(-1)!.columns.map((column) => column.field)).toContain('awaiting')
-    expect(awaiting).toEqual({ Holding: 1, Clear: 0 })
+    expect(awaiting).toEqual({Holding: 1, Clear: 0})
   })
 
   it('offers no approve all to a person who may not approve', async () => {

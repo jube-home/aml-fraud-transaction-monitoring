@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A template of a dashboard the platform ships: the product copy of a VisualisationRegistry that is copied into a tenant when its administrator provisions the default dashboards. Global, so it holds no tenant, and written only when the database is migrated. Its parameters, datasources and series are in the three tables that follow. A copy into a tenant carries the Guid of its template in VisualisationRegistry.DefaultTemplateGuid.")]
+    [TableComment(
+        "A template of a dashboard the platform ships: the product copy of a VisualisationRegistry that is copied into a tenant when its administrator provisions the default dashboards. Global, so it holds no tenant, and written only when the database is migrated. Its parameters, datasources and series are in the three tables that follow. A copy into a tenant carries the Guid of its template in VisualisationRegistry.DefaultTemplateGuid.")]
     [PrimaryKeyConstraint("PK_DefaultVisualisationRegistry")]
     [TableIndex("UX_DefaultVisualisationRegistry_Guid", ["Guid"], Unique = true)]
     [TableIndex("UX_DefaultVisualisationRegistry_Key", ["Key"], Unique = true)]
@@ -38,21 +39,24 @@ namespace Jube.Data.Poco
         [Column(Order = 2)]
         [ColumnType("uuid")]
         [NotNull]
-        [ColumnComment("The stable identity of the template, the same on every install: the md5 of the template table name and Key as a Guid, written as a literal in the seed.")]
+        [ColumnComment(
+            "The stable identity of the template, the same on every install: the md5 of the template table name and Key as a Guid, written as a literal in the seed.")]
         [Key(1)]
         public Guid Guid { get; set; }
 
         [Column(Order = 3)]
         [ColumnType("character varying(200)")]
         [NotNull]
-        [ColumnComment("A readable dotted path that never changes, such as Cases.Registers. The stem of the localisation resource keys Key.Name and Key.Description.")]
+        [ColumnComment(
+            "A readable dotted path that never changes, such as Cases.Registers. The stem of the localisation resource keys Key.Name and Key.Description.")]
         [Key(2)]
         public string Key { get; set; }
 
         [Column(Order = 4)]
         [ColumnType("text")]
         [NotNull]
-        [ColumnComment("The English name the copy takes in a tenant when no localised name applies. Unique among the live dashboards of a tenant, so a copy whose name is already taken is suffixed (default).")]
+        [ColumnComment(
+            "The English name the copy takes in a tenant when no localised name applies. Unique among the live dashboards of a tenant, so a copy whose name is already taken is suffixed (default).")]
         [Key(3)]
         public string Name { get; set; }
 
@@ -118,7 +122,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the template is shipped, 1 once it has been withdrawn. A withdrawn template is not copied.")]
+        [ColumnComment(
+            "0 while the template is shipped, 1 once it has been withdrawn. A withdrawn template is not copied.")]
         [Key(12)]
         public byte Deleted { get; set; }
 

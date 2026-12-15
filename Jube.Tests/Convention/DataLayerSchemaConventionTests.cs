@@ -41,7 +41,8 @@ namespace Jube.Test.Convention
 
         private static readonly Regex quoted = new("\"([A-Za-z][A-Za-z0-9_]*)\"", RegexOptions.Compiled);
 
-        private static readonly Regex alias = new("\\bAS\\s+\"([A-Za-z0-9_]+)\"", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex alias = new("\\bAS\\s+\"([A-Za-z0-9_]+)\"",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private static readonly Regex derivedColumnList = new(
             "(?:\\bWITH\\s+(?:RECURSIVE\\s+)?|,\\s*|\\bAS\\s+)\\w+\\s*\\(((?:\\s*\"\\w+\"\\s*,?)+)\\)",
@@ -76,7 +77,8 @@ namespace Jube.Test.Convention
         private static IEnumerable<Type> MappedTypes()
         {
             return typeof(Data.Poco.TenantRegistry).Assembly.GetTypes()
-                .Where(t => t.Namespace == "Jube.Data.Poco" && t.GetCustomAttributes(typeof(TableAttribute), false).Length > 0);
+                .Where(t => t.Namespace == "Jube.Data.Poco" &&
+                            t.GetCustomAttributes(typeof(TableAttribute), false).Length > 0);
         }
 
         [Fact]
@@ -125,9 +127,11 @@ namespace Jube.Test.Convention
             var unknown = new List<string>();
 
             foreach (var path in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
-                         .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}")
-                                                                                && !p.Contains($"{separator}Check{separator}")
-                                                                                && !p.EndsWith("PostgresSqlValidator.cs", StringComparison.Ordinal)))
+                         .Where(p =>
+                             !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}")
+                                                                       && !p.Contains($"{separator}Check{separator}")
+                                                                       && !p.EndsWith("PostgresSqlValidator.cs",
+                                                                           StringComparison.Ordinal)))
             {
                 var texts = literal.Matches(await File.ReadAllTextAsync(path))
                     .Select(match => match.Groups["raw"].Success
@@ -165,7 +169,9 @@ namespace Jube.Test.Convention
                 }
             }
 
-            unknown.Should().BeEmpty("raw SQL in the data layer may name only tables and columns of the migrated schema or its own aliases");
+            unknown.Should()
+                .BeEmpty(
+                    "raw SQL in the data layer may name only tables and columns of the migrated schema or its own aliases");
         }
     }
 }

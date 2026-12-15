@@ -58,7 +58,7 @@ namespace Jube.Test.Rag
         {
             using var tree = new TemporaryTree();
             var longFence = "```text\n" + string.Join("\n", Enumerable.Range(0, 400).Select(i => $"line number {i}"))
-                                       + "\n```\n";
+                                        + "\n```\n";
             tree.Write("docs/Big.md", "# Big\n\n" + longFence);
 
             var result = ChunkPipeline.Run(tree.Root, new ChunkingOptions(), CancellationToken.None);

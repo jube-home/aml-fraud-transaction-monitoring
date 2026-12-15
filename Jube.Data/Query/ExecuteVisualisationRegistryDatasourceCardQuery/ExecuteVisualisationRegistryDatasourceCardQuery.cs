@@ -151,7 +151,7 @@ namespace Jube.Data.Query.ExecuteVisualisationRegistryDatasourceCardQuery
                 join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
                 join m in dbContext.EntityAnalysisModel on w.EntityAnalysisModelId equals m.Id
                 where c.Id == caseId && (w.Deleted == 0 || w.Deleted == null)
-                      && m.TenantRegistryId == tenantRegistryId
+                                     && m.TenantRegistryId == tenantRegistryId
                 select c.Id).AnyAsync(token);
         }
 

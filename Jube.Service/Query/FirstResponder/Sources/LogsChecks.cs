@@ -27,9 +27,10 @@ namespace Jube.Service.Query.FirstResponder.Sources
             [
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("ApplicationLogEntry", "CreatedDate", ["\"Instance\""],
-                        [
-                            new FirstResponderMeasure("errors", FirstResponderMeasureKind.CountWhere, "\"Level\" IN ('ERROR', 'FATAL')")
-                        ]),
+                    [
+                        new FirstResponderMeasure("errors", FirstResponderMeasureKind.CountWhere,
+                            "\"Level\" IN ('ERROR', 'FATAL')")
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Logs.ApplicationErrors", FirstResponderFamily.Logs,
@@ -40,9 +41,10 @@ namespace Jube.Service.Query.FirstResponder.Sources
                     ]),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("ContainerLogEntry", "CreatedDate", ["\"ContainerName\""],
-                        [
-                            new FirstResponderMeasure("errors", FirstResponderMeasureKind.CountWhere, "\"StreamTypeId\" = 2")
-                        ]),
+                    [
+                        new FirstResponderMeasure("errors", FirstResponderMeasureKind.CountWhere,
+                            "\"StreamTypeId\" = 2")
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Logs.ContainerErrorLines", FirstResponderFamily.Logs,

@@ -117,8 +117,9 @@ namespace Jube.Service.Repository.GraphRegistry
                 log, auditLog, serviceChangeBus, strings);
         }
 
-        [Description("Lists every Graph Registry visible to the caller's tenant. Unbounded; prefer ListAsync for agent " +
-                     "and tool use.")]
+        [Description(
+            "Lists every Graph Registry visible to the caller's tenant. Unbounded; prefer ListAsync for agent " +
+            "and tool use.")]
         public async Task<List<GraphRegistryDto>> GetAsync(CancellationToken token = default)
         {
             using var op = OperationScope.Start("GraphRegistry", "List", userName, tenantRegistryId, auditLog, log,
@@ -150,8 +151,9 @@ namespace Jube.Service.Repository.GraphRegistry
             }
         }
 
-        [Description("Lists Graph Registrys visible to the caller's tenant, Id-ascending, capped at 'take' rows. Call again " +
-                     "with 'afterId' set to the last Id returned to page further.")]
+        [Description(
+            "Lists Graph Registrys visible to the caller's tenant, Id-ascending, capped at 'take' rows. Call again " +
+            "with 'afterId' set to the last Id returned to page further.")]
         [ServiceOperation("GraphRegistryList", OperationKind.Read, Idempotent = true)]
         public async Task<PagedResult<GraphRegistryDto>> ListAsync(
             [Description("Maximum rows to return, clamped to 200.")]
@@ -194,12 +196,14 @@ namespace Jube.Service.Repository.GraphRegistry
             }
         }
 
-        [Description("Lists the fields a query builder JSON filter over Graph Registrys may use, with each field's type, the " +
-                     "operators allowed for it and what it means. Use them as rule ids in GraphRegistryFilter and GraphRegistryCount.")]
+        [Description(
+            "Lists the fields a query builder JSON filter over Graph Registrys may use, with each field's type, the " +
+            "operators allowed for it and what it means. Use them as rule ids in GraphRegistryFilter and GraphRegistryCount.")]
         [ServiceOperation("GraphRegistryFilterFields", OperationKind.Read, Idempotent = true)]
         public async Task<List<FilterFieldDto>> FilterFieldsAsync(CancellationToken token = default)
         {
-            using var op = OperationScope.Start("GraphRegistry", "FilterFields", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("GraphRegistry", "FilterFields", userName, tenantRegistryId, auditLog,
+                log,
                 serviceChangeBus);
 
             try
@@ -229,13 +233,15 @@ namespace Jube.Service.Repository.GraphRegistry
             }
         }
 
-        [Description("Returns the Graph Registrys in the caller's tenant matching query builder JSON (the same format as the rule " +
-                     "builder, over the fields from GraphRegistryFilterFields), ordered by id and capped at 'take' rows " +
-                     "(max 200). If 'more' is true, call again with 'afterId' set to the last returned Id. Invalid " +
-                     "JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
+        [Description(
+            "Returns the Graph Registrys in the caller's tenant matching query builder JSON (the same format as the rule " +
+            "builder, over the fields from GraphRegistryFilterFields), ordered by id and capped at 'take' rows " +
+            "(max 200). If 'more' is true, call again with 'afterId' set to the last returned Id. Invalid " +
+            "JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
         [ServiceOperation("GraphRegistryFilter", OperationKind.Read, Idempotent = true)]
         public async Task<FilterResultDto<GraphRegistryDto>> FilterAsync(
-            [Description("Query builder JSON selecting the Graph Registrys, using the fields from GraphRegistryFilterFields; empty selects all.")]
+            [Description(
+                "Query builder JSON selecting the Graph Registrys, using the fields from GraphRegistryFilterFields; empty selects all.")]
             string? builderJson = null,
             [Description("Maximum number of rows to return; clamped to 200.")]
             int take = 50,
@@ -273,14 +279,17 @@ namespace Jube.Service.Repository.GraphRegistry
             }
         }
 
-        [Description("Counts the Graph Registrys in the caller's tenant matching query builder JSON (over the fields from " +
-                     "GraphRegistryFilterFields; empty counts all), optionally broken down by the values of one field. " +
-                     "Invalid JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
+        [Description(
+            "Counts the Graph Registrys in the caller's tenant matching query builder JSON (over the fields from " +
+            "GraphRegistryFilterFields; empty counts all), optionally broken down by the values of one field. " +
+            "Invalid JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
         [ServiceOperation("GraphRegistryCount", OperationKind.Read, Idempotent = true)]
         public async Task<FilterCountResultDto> CountAsync(
-            [Description("Query builder JSON selecting the Graph Registrys, using the fields from GraphRegistryFilterFields; empty selects all.")]
+            [Description(
+                "Query builder JSON selecting the Graph Registrys, using the fields from GraphRegistryFilterFields; empty selects all.")]
             string? builderJson = null,
-            [Description("A field from GraphRegistryFilterFields to count the matching rows by, e.g. Active; empty for a single total.")]
+            [Description(
+                "A field from GraphRegistryFilterFields to count the matching rows by, e.g. Active; empty for a single total.")]
             string? groupBy = null,
             CancellationToken token = default)
         {
@@ -386,16 +395,18 @@ namespace Jube.Service.Repository.GraphRegistry
             }
         }
 
-        [Description("Returns a single active Graph Registry by Guid, for the Graph page and the case Network section, " +
-                     "provided the caller holds a role grant on it. Returns null if it does not exist, is not active, " +
-                     "is not visible to the caller's tenant, or the caller has no role grant.")]
+        [Description(
+            "Returns a single active Graph Registry by Guid, for the Graph page and the case Network section, " +
+            "provided the caller holds a role grant on it. Returns null if it does not exist, is not active, " +
+            "is not visible to the caller's tenant, or the caller has no role grant.")]
         [ServiceOperation("GraphRegistryGetByGuidActiveOnly", OperationKind.Read, Idempotent = true)]
         public async Task<GraphRegistryDto?> GetByGuidActiveOnlyAsync(
             [Description("Globally-unique identifier of the Graph Registry.")]
             Guid guid,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("GraphRegistry", "GetByGuidActiveOnly", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("GraphRegistry", "GetByGuidActiveOnly", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -423,8 +434,9 @@ namespace Jube.Service.Repository.GraphRegistry
             }
         }
 
-        [Description("Lists active Graph Registries shown in the Directory that the caller holds a role grant on, for " +
-                     "the Graph page.")]
+        [Description(
+            "Lists active Graph Registries shown in the Directory that the caller holds a role grant on, for " +
+            "the Graph page.")]
         [ServiceOperation("GraphRegistryListByShowInDirectory", OperationKind.Read, Idempotent = true)]
         public async Task<List<GraphRegistryDto>> GetByShowInDirectoryAsync(CancellationToken token = default)
         {
@@ -459,8 +471,9 @@ namespace Jube.Service.Repository.GraphRegistry
             }
         }
 
-        [Description("Creates a new Graph Registry, the named graph configuration whose edge definitions derive a tenant's " +
-                     "network from the archived report keys.")]
+        [Description(
+            "Creates a new Graph Registry, the named graph configuration whose edge definitions derive a tenant's " +
+            "network from the archived report keys.")]
         [ServiceOperation("GraphRegistryCreate", OperationKind.Write, Idempotent = false)]
         public async Task<GraphRegistryDto> InsertAsync(GraphRegistryDto? model, CancellationToken token = default)
         {
@@ -525,8 +538,9 @@ namespace Jube.Service.Repository.GraphRegistry
             }
         }
 
-        [Description("Validates a Graph Registry without saving it, running every check a create (Id 0) or an update (any " +
-                     "other Id) would run, and returns each failure. Nothing is stored or changed.")]
+        [Description(
+            "Validates a Graph Registry without saving it, running every check a create (Id 0) or an update (any " +
+            "other Id) would run, and returns each failure. Nothing is stored or changed.")]
         [ServiceOperation("GraphRegistryValidate", OperationKind.Read, Idempotent = true)]
         public async Task<ValidationResultDto> ValidateAsync(
             [Description("The Graph Registry to validate.")]
@@ -569,8 +583,9 @@ namespace Jube.Service.Repository.GraphRegistry
             }
         }
 
-        [Description("Updates an existing Graph Registry. The row must exist, be visible to the caller's tenant, and not " +
-                     "be locked.")]
+        [Description(
+            "Updates an existing Graph Registry. The row must exist, be visible to the caller's tenant, and not " +
+            "be locked.")]
         [ServiceOperation("GraphRegistryUpdate", OperationKind.Write, Idempotent = true)]
         public async Task<GraphRegistryDto> UpdateAsync(GraphRegistryDto? model, CancellationToken token = default)
         {
@@ -650,8 +665,9 @@ namespace Jube.Service.Repository.GraphRegistry
             }
         }
 
-        [Description("Soft-deletes a Graph Registry. The row must exist, be visible to the caller's tenant, and not be " +
-                     "locked. Reversible only by direct database action.")]
+        [Description(
+            "Soft-deletes a Graph Registry. The row must exist, be visible to the caller's tenant, and not be " +
+            "locked. Reversible only by direct database action.")]
         [ServiceOperation("GraphRegistryDelete", OperationKind.Delete, Idempotent = true, Destructive = true)]
         public async Task DeleteAsync(
             [Description("Server-assigned identifier of the Graph Registry to delete.")]

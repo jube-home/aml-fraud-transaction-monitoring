@@ -22,7 +22,9 @@ namespace Jube.Dto.Options
         [Description("Inline script")] EntityAnalysisModelInlineScript = 7,
         [Description("Inline function")] EntityAnalysisModelInlineFunction = 8,
         [Description("Abstraction rule")] EntityAnalysisModelAbstractionRule = 11,
-        [Description("Abstraction calculation")] EntityAnalysisModelAbstractionCalculation = 12,
+
+        [Description("Abstraction calculation")]
+        EntityAnalysisModelAbstractionCalculation = 12,
         [Description("TTL counter")] EntityAnalysisModelTtlCounter = 13,
         [Description("HTTP adaptation")] EntityAnalysisModelHttpAdaptation = 14,
         [Description("Activation rule")] EntityAnalysisModelActivationRule = 16

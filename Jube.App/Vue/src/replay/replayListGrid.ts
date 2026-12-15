@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { GridColumn } from '../components/dataGridTypes'
-import { actionButtonClass } from '../components/gridActionTones'
-import { percent, replayState, stateTone, toneClass, type Replay } from './replayApi'
+import type {GridColumn} from '../components/dataGridTypes'
+import {actionButtonClass} from '../components/gridActionTones'
+import {percent, replayState, stateTone, toneClass, type Replay} from './replayApi'
 
 export interface ReplayListContext {
   t: (key: string, named?: Record<string, unknown>) => string
@@ -92,7 +92,7 @@ export function auditStateCell(row: Replay, context: ReplayListContext): HTMLEle
     const waiting = element(
       'span',
       'badge badge-sm badge-warning whitespace-nowrap',
-      context.t('replay.audit.waiting', { count: row.awaitingAudit }),
+      context.t('replay.audit.waiting', {count: row.awaitingAudit}),
     )
 
     waiting.dataset.testid = `replay-awaiting-${row.guid}`
@@ -104,7 +104,7 @@ export function auditStateCell(row: Replay, context: ReplayListContext): HTMLEle
     return element(
       'span',
       'badge badge-sm badge-success whitespace-nowrap',
-      context.t('replay.audit.done', { count: row.audited }),
+      context.t('replay.audit.done', {count: row.audited}),
     )
   }
 
@@ -129,7 +129,7 @@ export function replayColumns(
   context: ReplayListContext,
   open: (guid: string) => void,
 ): GridColumn[] {
-  const { t } = context
+  const {t} = context
 
   return [
     {
@@ -163,9 +163,9 @@ export function replayColumns(
       minWidth: 120,
       format: (value) => (value ? String(value) : '–'),
     },
-    { field: 'casesSelected', title: t('replay.selected'), type: 'number', mono: true, width: 100 },
-    { field: 'scored', title: t('replay.scored'), type: 'number', mono: true, width: 90 },
-    { field: 'agreed', title: t('replay.agreed'), type: 'number', mono: true, width: 90 },
+    {field: 'casesSelected', title: t('replay.selected'), type: 'number', mono: true, width: 100},
+    {field: 'scored', title: t('replay.scored'), type: 'number', mono: true, width: 90},
+    {field: 'agreed', title: t('replay.agreed'), type: 'number', mono: true, width: 90},
     {
       field: 'missedRisk',
       title: t('replay.missed'),
@@ -174,7 +174,7 @@ export function replayColumns(
       width: 90,
       draw: (row) => missedCell(row as Replay),
     },
-    { field: 'overEscalation', title: t('replay.over'), type: 'number', mono: true, width: 90 },
+    {field: 'overEscalation', title: t('replay.over'), type: 'number', mono: true, width: 90},
     {
       field: 'agreementRate',
       title: t('replay.rate'),

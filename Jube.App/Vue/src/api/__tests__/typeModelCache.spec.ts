@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { describe, expect, it } from 'vitest'
-import { typeModelCache } from '../typeModelCache'
+import {describe, expect, it} from 'vitest'
+import {typeModelCache} from '../typeModelCache'
 
 describe('typeModelCache', () => {
   it('keeps a fetched model fresh and in memory for the whole session', () => {

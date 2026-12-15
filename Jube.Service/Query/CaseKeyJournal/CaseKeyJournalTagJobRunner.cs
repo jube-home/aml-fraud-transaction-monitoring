@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.BackgroundJobs.PlatformHold;
 using Jube.Data.Context;
 using Jube.Data.Poco;
@@ -92,7 +91,8 @@ namespace Jube.Service.Query.CaseKeyJournal
         {
             var message = ex switch
             {
-                DtoValidationException { Result.Errors.Count: > 0 } validation => validation.Result.Errors[0].ErrorMessage,
+                DtoValidationException { Result.Errors.Count: > 0 } validation => validation.Result.Errors[0]
+                    .ErrorMessage,
                 ServiceException service => service.Code,
                 _ => "Unexpected"
             };
@@ -104,7 +104,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             CaseKeyJournalTagJobRepository repository, CaseKeyJournalTagService service, CaseKeyJournalTagJob job,
             CancellationToken token)
         {
-            var modelId = (await new CaseWorkflowRepository(dbContext, 0).GetByGuidAllTenantsAsync(job.CaseWorkflowGuid, token)
+            var modelId = (await new CaseWorkflowRepository(dbContext, 0)
+                              .GetByGuidAllTenantsAsync(job.CaseWorkflowGuid, token)
                               .ConfigureAwait(false))?.EntityAnalysisModelId
                           ?? throw new NotFoundException("The workflow was not found.");
 
@@ -120,14 +121,16 @@ namespace Jube.Service.Query.CaseKeyJournal
             filter = filter with
             {
                 Predicates = await JournalLanes.ResolveAsync(
-                    new ArchiveKeyFieldResolver(dbContext, ArchiveKeyFieldResolver.DeterministicEncryptor(dynamicEnvironment)),
-                    modelId, filter.Lanes, localizers.Create(typeof(CaseKeyJournalResources)), token)
+                        new ArchiveKeyFieldResolver(dbContext,
+                            ArchiveKeyFieldResolver.DeterministicEncryptor(dynamicEnvironment)),
+                        modelId, filter.Lanes, localizers.Create(typeof(CaseKeyJournalResources)), token)
                     .ConfigureAwait(false)
             };
 
             var guids = await JournalMatcher.GuidsAsync(
-                dynamicEnvironment.AppSettings("ReportConnectionString") ?? dynamicEnvironment.AppSettings("ConnectionString"),
-                log, modelId, job.RequestedUser, filter, CaseKeyJournalTagJobService.MaximumMatches, token)
+                    dynamicEnvironment.AppSettings("ReportConnectionString") ??
+                    dynamicEnvironment.AppSettings("ConnectionString"),
+                    log, modelId, job.RequestedUser, filter, CaseKeyJournalTagJobService.MaximumMatches, token)
                 .ConfigureAwait(false);
 
             if (guids.Count > CaseKeyJournalTagJobService.MaximumMatches)
@@ -146,7 +149,8 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             foreach (var batch in guids.Chunk(BatchSize))
             {
-                await PlatformHoldGate.WaitWithinRunAsync("CaseKeyJournalTagJobRunner:Batch", token).ConfigureAwait(false);
+                await PlatformHoldGate.WaitWithinRunAsync("CaseKeyJournalTagJobRunner:Batch", token)
+                    .ConfigureAwait(false);
 
                 if (await repository.IsCancelRequestedAsync(job.Id, token).ConfigureAwait(false))
                 {
@@ -162,7 +166,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 var before = result.Previous.Where(set => !now[set.Transaction].SequenceEqual(set.Tag)).ToList();
 
                 await new CaseKeyJournalTagJobRowRepository(dbContext).BulkInsertAsync(job.Id,
-                    [.. before.Select(set => (set.Transaction, JsonConvert.SerializeObject(set.Tag)))], token)
+                        [.. before.Select(set => (set.Transaction, JsonConvert.SerializeObject(set.Tag)))], token)
                     .ConfigureAwait(false);
 
                 processed += batch.Length;
@@ -194,7 +198,8 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             while (true)
             {
-                await PlatformHoldGate.WaitWithinRunAsync("CaseKeyJournalTagJobRunner:Undo", token).ConfigureAwait(false);
+                await PlatformHoldGate.WaitWithinRunAsync("CaseKeyJournalTagJobRunner:Undo", token)
+                    .ConfigureAwait(false);
 
                 if (await repository.IsCancelRequestedAsync(job.Id, token).ConfigureAwait(false))
                 {

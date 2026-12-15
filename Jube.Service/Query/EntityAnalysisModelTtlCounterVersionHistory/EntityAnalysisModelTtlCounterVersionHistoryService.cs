@@ -32,8 +32,10 @@ namespace Jube.Service.Query.EntityAnalysisModelTtlCounterVersionHistory
         EntityAnalysisModelTtlCounterVersionHistoryService, EntityAnalysisModelTtlCounterVersion>
     {
         private static readonly int[] permissions = [12];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelTtlCounterDto), typeof(EntityAnalysisModelTtlCounterVersion));
+            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelTtlCounterDto),
+                typeof(EntityAnalysisModelTtlCounterVersion));
 
         private readonly GetEntityVersionHistoryQuery<EntityAnalysisModelTtlCounterVersion> query;
         private readonly EntityAnalysisModelTtlCounterRepository parentRepository;
@@ -168,8 +170,9 @@ namespace Jube.Service.Query.EntityAnalysisModelTtlCounterVersionHistory
                      + "show, such as stored secrets, are left out.")]
         [ServiceOperation("EntityAnalysisModelTtlCounterListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the TTL Counter whose versions are wanted, the TTL Counter itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the TTL Counter whose versions are wanted, the TTL Counter itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

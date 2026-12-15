@@ -23,12 +23,15 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
         {
             Alter.Table("EntityAnalysisModelSuppression").AddColumn("DeleteExpiryDate").AsDateTime().Nullable();
             Alter.Table("EntityAnalysisModelSuppressionVersion").AddColumn("DeleteExpiryDate").AsDateTime().Nullable();
-            Alter.Table("EntityAnalysisModelActivationRuleSuppression").AddColumn("DeleteExpiryDate").AsDateTime().Nullable();
-            Alter.Table("EntityAnalysisModelActivationRuleSuppressionVersion").AddColumn("DeleteExpiryDate").AsDateTime().Nullable();
+            Alter.Table("EntityAnalysisModelActivationRuleSuppression").AddColumn("DeleteExpiryDate").AsDateTime()
+                .Nullable();
+            Alter.Table("EntityAnalysisModelActivationRuleSuppressionVersion").AddColumn("DeleteExpiryDate")
+                .AsDateTime().Nullable();
             Alter.Table("EntityAnalysisModelListValue").AddColumn("DeleteExpiryDate").AsDateTime().Nullable();
             Alter.Table("EntityAnalysisModelDictionaryKvp").AddColumn("DeleteExpiryDate").AsDateTime().Nullable();
             Alter.Table("EntityAnalysisModelListValueVersion").AddColumn("DeleteExpiryDate").AsDateTime().Nullable();
-            Alter.Table("EntityAnalysisModelDictionaryKvpVersion").AddColumn("DeleteExpiryDate").AsDateTime().Nullable();
+            Alter.Table("EntityAnalysisModelDictionaryKvpVersion").AddColumn("DeleteExpiryDate").AsDateTime()
+                .Nullable();
         }
 
         public override void Down()

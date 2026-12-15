@@ -19,7 +19,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A sanction list source: where it is fetched from, how it is delimited, and which columns carry the screened string and the reference.")]
+    [TableComment(
+        "A sanction list source: where it is fetched from, how it is delimited, and which columns carry the screened string and the reference.")]
     [PrimaryKeyConstraint("PK_SanctionEntrySource")]
     public class SanctionEntrySource
     {
@@ -95,14 +96,16 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Zero based column holding other names of the same entity, separated by AliasSeparator. Each alias is loaded as its own sanction entry with the same reference as the entity. Null when the file has no alias column.")]
+        [ColumnComment(
+            "Zero based column holding other names of the same entity, separated by AliasSeparator. Each alias is loaded as its own sanction entry with the same reference as the entity. Null when the file has no alias column.")]
         [Key(11)]
         public short? AliasIndex { get; set; }
 
         [Column(Order = 13)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The text that separates the aliases inside the AliasIndex column, for example a semicolon. Defaults to a semicolon when AliasIndex is set and this is null.")]
+        [ColumnComment(
+            "The text that separates the aliases inside the AliasIndex column, for example a semicolon. Defaults to a semicolon when AliasIndex is set and this is null.")]
         [Key(12)]
         public string AliasSeparator { get; set; }
 
@@ -116,7 +119,8 @@ namespace Jube.Data.Poco
         [Column(Order = 15)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Comma separated values of the FilterIndex column that are loaded, compared ignoring case. Rows with any other value are not loaded, and entries previously loaded for them are removed at the next load. Null or empty loads every row.")]
+        [ColumnComment(
+            "Comma separated values of the FilterIndex column that are loaded, compared ignoring case. Rows with any other value are not loaded, and entries previously loaded for them are removed at the next load. Null or empty loads every row.")]
         [Key(14)]
         public string FilterValues { get; set; }
     }

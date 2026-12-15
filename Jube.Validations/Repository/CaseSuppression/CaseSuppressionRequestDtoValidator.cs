@@ -29,7 +29,8 @@ namespace Jube.Validations.Repository.CaseSuppression
         public const int MaxMergeLength = 4000;
         public const int DefaultMaxDurationDays = 366;
 
-        public CaseSuppressionRequestDtoValidator(IStringLocalizer localiser, int maxDurationDays = DefaultMaxDurationDays)
+        public CaseSuppressionRequestDtoValidator(IStringLocalizer localiser,
+            int maxDurationDays = DefaultMaxDurationDays)
         {
             RuleFor(p => p.CaseId)
                 .GreaterThan(0)

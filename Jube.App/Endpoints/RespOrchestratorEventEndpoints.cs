@@ -48,7 +48,8 @@ namespace Jube.App.Endpoints
         }
 
         private static async Task<IResult> GetAsync(
-            int? take, DateTime? from, DateTime? to, string eventTypeId, string partyId, string search, double? samplePercentage,
+            int? take, DateTime? from, DateTime? to, string eventTypeId, string partyId, string search,
+            double? samplePercentage,
             string sortField, string sortDirection, HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,

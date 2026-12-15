@@ -15,5 +15,9 @@ using System.Collections.Generic;
 
 namespace Jube.Test.Documentation.Models
 {
-    internal sealed record ExtensionReferenceDocumentationRow(string Name, int Count, string Description, Dictionary<string, string> Parameters);
+    internal sealed record ExtensionReferenceDocumentationRow(
+        string Name,
+        int Count,
+        string Description,
+        Dictionary<string, string> Parameters);
 }

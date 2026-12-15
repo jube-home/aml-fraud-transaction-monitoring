@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { GridBadge, GridColumn, GridTone } from '../components/dataGridTypes'
-import { actionButtonClass } from '../components/gridActionTones'
+import type {GridBadge, GridColumn, GridTone} from '../components/dataGridTypes'
+import {actionButtonClass} from '../components/gridActionTones'
 
 export interface EntityRiskGridContext {
   t: (key: string) => string
@@ -23,7 +23,7 @@ export function tierTone(id: number): GridTone {
 }
 
 export function tierBadge(value: unknown, context: EntityRiskGridContext): GridBadge {
-  return { label: context.t(`entityRisk.tiers.${Number(value)}`), tone: tierTone(Number(value)) }
+  return {label: context.t(`entityRisk.tiers.${Number(value)}`), tone: tierTone(Number(value))}
 }
 
 export interface DueGridContext extends EntityRiskGridContext {
@@ -48,10 +48,10 @@ function openCaseCell(caseId: number | null | undefined, context: DueGridContext
 }
 
 export function dueColumns(context: DueGridContext): GridColumn[] {
-  const { t } = context
+  const {t} = context
   const columns: GridColumn[] = [
-    { field: 'keyName', title: t('entityRisk.keyName'), mono: true, minWidth: 160 },
-    { field: 'keyValue', title: t('entityRisk.keyValue'), mono: true, minWidth: 200 },
+    {field: 'keyName', title: t('entityRisk.keyName'), mono: true, minWidth: 160},
+    {field: 'keyValue', title: t('entityRisk.keyValue'), mono: true, minWidth: 200},
     {
       field: 'tierId',
       title: t('entityRisk.tier'),

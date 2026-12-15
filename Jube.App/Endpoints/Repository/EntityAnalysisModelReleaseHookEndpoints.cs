@@ -97,7 +97,8 @@ namespace Jube.App.Endpoints.Repository
                 async service => TypedResults.Ok(await service.GetAsync(token)), token);
         }
 
-        private static Task<IResult> ListByEntityAnalysisModelIdAsync(int entityAnalysisModelId, HttpContext httpContext,
+        private static Task<IResult> ListByEntityAnalysisModelIdAsync(int entityAnalysisModelId,
+            HttpContext httpContext,
             ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
@@ -115,7 +116,8 @@ namespace Jube.App.Endpoints.Repository
                 async service => TypedResults.Ok(await service.GetByIdAsync(id, token)), token);
         }
 
-        private static Task<IResult> CreateAsync([FromBody] EntityAnalysisModelReleaseHookDto model, HttpContext httpContext,
+        private static Task<IResult> CreateAsync([FromBody] EntityAnalysisModelReleaseHookDto model,
+            HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {
@@ -131,7 +133,8 @@ namespace Jube.App.Endpoints.Repository
                 async service => TypedResults.Ok(await service.ValidateAsync(model, token)), token);
         }
 
-        private static Task<IResult> UpdateAsync([FromBody] EntityAnalysisModelReleaseHookDto model, HttpContext httpContext,
+        private static Task<IResult> UpdateAsync([FromBody] EntityAnalysisModelReleaseHookDto model,
+            HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {

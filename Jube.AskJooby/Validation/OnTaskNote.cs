@@ -44,10 +44,13 @@ namespace Jube.AskJooby.Validation
                 return [];
             }
 
-            return [.. numbers
-                .Select(number => plan.Steps.FirstOrDefault(step => step.Number == number))
-                .Where(step => step is not null)
-                .Select(step => $"{step!.Number.ToString(CultureInfo.InvariantCulture)}. {step.Step}")];
+            return
+            [
+                .. numbers
+                    .Select(number => plan.Steps.FirstOrDefault(step => step.Number == number))
+                    .Where(step => step is not null)
+                    .Select(step => $"{step!.Number.ToString(CultureInfo.InvariantCulture)}. {step.Step}")
+            ];
         }
 
         public static string Build(AskAddressed addresses, IReadOnlyList<string> unaddressedSteps)

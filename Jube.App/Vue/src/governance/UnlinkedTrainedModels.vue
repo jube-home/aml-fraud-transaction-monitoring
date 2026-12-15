@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { ClipboardCheck } from 'lucide-vue-next'
-import { hasPermission, meQueryOptions } from '../auth/me'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {ClipboardCheck} from 'lucide-vue-next'
+import {hasPermission, meQueryOptions} from '../auth/me'
 import PanelCard from '../components/PanelCard.vue'
-import { useDiscardAsk } from '../composables/useDiscardAsk'
-import { governanceApi, governanceKey, type InventoryRow } from './governanceApi'
-import { statusClass } from './governanceGrid'
+import {useDiscardAsk} from '../composables/useDiscardAsk'
+import {governanceApi, governanceKey, type InventoryRow} from './governanceApi'
+import {statusClass} from './governanceGrid'
 import ModelGovernanceSubject from './ModelGovernanceSubject.vue'
 
 const governancePermission = 6
 
-const { t } = useI18n()
+const {t} = useI18n()
 const me = useQuery(meQueryOptions)
 const discard = useDiscardAsk()
 
@@ -66,14 +66,14 @@ async function choose(row: InventoryRow): Promise<void> {
     data-testid="unlinked-trained-models"
   >
     <template #icon>
-      <ClipboardCheck class="size-4" />
+      <ClipboardCheck class="size-4"/>
     </template>
     <ul class="flex flex-col gap-2">
       <li v-for="row in unlinked" :key="row.modelGuid" class="flex flex-wrap items-center gap-2">
         <span class="font-medium">{{ row.name }}</span>
         <span class="badge badge-sm" :class="statusClass(row.reviewStatusId)">{{
-          t(`governance.statuses.${row.reviewStatusId}`)
-        }}</span>
+            t(`governance.statuses.${row.reviewStatusId}`)
+          }}</span>
         <button
           type="button"
           class="btn btn-sm btn-ghost ms-auto"

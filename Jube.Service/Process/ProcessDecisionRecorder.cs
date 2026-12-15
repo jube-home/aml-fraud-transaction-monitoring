@@ -31,7 +31,8 @@ namespace Jube.Service.Process
 
         public static string InputsJson(IReadOnlyList<DecisionInput> inputs)
         {
-            return JsonConvert.SerializeObject(inputs.Select(i => new { name = i.ClauseName, type = i.Type, value = i.Value }));
+            return JsonConvert.SerializeObject(inputs.Select(i => new
+                { name = i.ClauseName, type = i.Type, value = i.Value }));
         }
 
         public static string OutputsJson(IReadOnlyList<DecisionOutput> outputs)

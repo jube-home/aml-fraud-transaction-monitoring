@@ -30,7 +30,7 @@ export function parseRecents(json: string | null | undefined): string[] {
 }
 
 export function serialiseRecents(ids: string[]): string {
-  return JSON.stringify({ version: 1, ids: ids.slice(0, limit) })
+  return JSON.stringify({version: 1, ids: ids.slice(0, limit)})
 }
 
 export function pushRecent(ids: string[], id: string): string[] {

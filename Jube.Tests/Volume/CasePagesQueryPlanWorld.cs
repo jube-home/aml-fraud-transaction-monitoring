@@ -145,7 +145,6 @@ namespace Jube.Test.Volume
             await seeder.CleanAsync(db);
         }
 
-
         private const string AccountExpression =
             "'ACC-' || (1 + floor(5000 * power(((n * 7919) % 100000) / 100000.0, 2)))::int";
 
@@ -173,7 +172,8 @@ namespace Jube.Test.Volume
             "select jsonb_build_object('payload', jsonb_build_object('AccountId', s.acc, 'Device', 'DEV-' || (s.n % 2000), " +
             "'Amount', (s.n % 5000)::float8, 'Narrative', repeat('lorem ipsum ', 20)), 'tag', '[]'::jsonb), " +
             "md5(@tag || s.n::text)::uuid, s.acc, (s.n % 10)::float8, @model, case when s.n % 10 = 0 then 1 else 0 end, s.ts, s.ts, 1 " +
-            "from (select n, " + AccountExpression + " as acc, (now() at time zone 'utc') - ((n % 365) * interval '1 day') - " +
+            "from (select n, " + AccountExpression +
+            " as acc, (now() at time zone 'utc') - ((n % 365) * interval '1 day') - " +
             "((n % 1440) * interval '1 minute') as ts from generate_series(1, @archives) n) s",
 
             "insert into \"ArchiveKey\" (\"ProcessingTypeId\", \"Key\", \"KeyValueString\", \"EntityAnalysisModelInstanceEntryGuid\", \"Version\") " +

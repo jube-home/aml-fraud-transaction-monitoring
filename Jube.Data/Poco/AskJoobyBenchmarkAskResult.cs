@@ -20,11 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One golden ask run in a benchmark run, once per repeat: whether it passed, what the model did against what was expected, and what it cost. A row that ended in a provider error is not data and is left out of every rate.")]
+    [TableComment(
+        "One golden ask run in a benchmark run, once per repeat: whether it passed, what the model did against what was expected, and what it cost. A row that ended in a provider error is not data and is left out of every rate.")]
     [PrimaryKeyConstraint("PK_AskJoobyBenchmarkAskResult")]
-    [ForeignKeyConstraint("FK_AskJoobyBenchmarkAskResult_AskJoobyBenchmarkInstance", ["AskJoobyBenchmarkInstanceId"], "AskJoobyBenchmarkInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyBenchmarkAskResult_AskJoobyBenchmarkInstance", ["AskJoobyBenchmarkInstanceId"],
+        "AskJoobyBenchmarkInstance", ["Id"])]
     [TableIndex("IX_AskJoobyBenchmarkAskResult_InstanceId_AreaId", ["AskJoobyBenchmarkInstanceId", "AreaId"])]
-    [TableIndex("UX_AskJoobyBenchmarkAskResult_InstanceId_AskId_Repeat", ["AskJoobyBenchmarkInstanceId", "AskId", "Repeat"], Unique = true)]
+    [TableIndex("UX_AskJoobyBenchmarkAskResult_InstanceId_AskId_Repeat",
+        ["AskJoobyBenchmarkInstanceId", "AskId", "Repeat"], Unique = true)]
     public class AskJoobyBenchmarkAskResult
     {
         [Column(Order = 1)]
@@ -60,7 +63,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (AskJoobyCapabilityArea): the capability area the ask belongs to, in the order of the areas of the capability map.")]
+        [ColumnComment(
+            "Enumeration (AskJoobyCapabilityArea): the capability area the ask belongs to, in the order of the areas of the capability map.")]
         [Key(4)]
         public short AreaId { get; set; }
 
@@ -84,7 +88,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Enumeration (AskJoobyBenchmarkAskError): 0 None, 1 RateLimited, 2 Timeout, 3 Transport, 4 ProviderRejected, 5 BudgetStop, 6 Cancelled. Anything but 0 means the row is not data.")]
+        [ColumnComment(
+            "Enumeration (AskJoobyBenchmarkAskError): 0 None, 1 RateLimited, 2 Timeout, 3 Transport, 4 ProviderRejected, 5 BudgetStop, 6 Cancelled. Anything but 0 means the row is not data.")]
         [Key(7)]
         public short ErrorKindId { get; set; }
 
@@ -222,7 +227,8 @@ namespace Jube.Data.Poco
         [Column(Order = 26)]
         [ColumnType("character varying(100)")]
         [Nullable]
-        [ColumnComment("Comma separated failure ids (GoldenFailure): 1 StopReason, 2 ExpectedToolMissing, 3 ToolCallBudget, 4 DelegationBudget, 5 RagSearchBudget, 6 ModelCallBudget, 7 EffortTarget, 8 NoRootRun.")]
+        [ColumnComment(
+            "Comma separated failure ids (GoldenFailure): 1 StopReason, 2 ExpectedToolMissing, 3 ToolCallBudget, 4 DelegationBudget, 5 RagSearchBudget, 6 ModelCallBudget, 7 EffortTarget, 8 NoRootRun.")]
         [Key(25)]
         public string FailureIds { get; set; }
 

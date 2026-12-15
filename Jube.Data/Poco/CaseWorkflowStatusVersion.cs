@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Audit history for CaseWorkflowStatus. On update the superseded CaseWorkflowStatus row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. CaseWorkflowStatusId points back at the live row. See CaseWorkflowStatus for what the columns mean.")]
+    [TableComment(
+        "Audit history for CaseWorkflowStatus. On update the superseded CaseWorkflowStatus row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. CaseWorkflowStatusId points back at the live row. See CaseWorkflowStatus for what the columns mean.")]
     [PrimaryKeyConstraint("PK_CaseWorkflowStatusVersion")]
     [TableIndex("IX_CaseWorkflowStatusVersion_CaseWorkflowStatusId", ["CaseWorkflowStatusId"])]
     public class CaseWorkflowStatusVersion
@@ -55,14 +56,16 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(4)]
         public byte? Active { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(5)]
         public byte? Locked { get; set; }
 
@@ -93,7 +96,8 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(10)]
         public byte? Deleted { get; set; }
 
@@ -154,7 +158,8 @@ namespace Jube.Data.Poco
         [Column(Order = 22)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Channel the notification is dispatched on when notification is enabled. 1=Email, sent over SMTP; 2=SMS, sent over the Clickatell HTTP gateway. Only 1 selects email, so any other value is dispatched as SMS. NULL behaves as 1.")]
+        [ColumnComment(
+            "Channel the notification is dispatched on when notification is enabled. 1=Email, sent over SMTP; 2=SMS, sent over the Clickatell HTTP gateway. Only 1 selects email, so any other value is dispatched as SMS. NULL behaves as 1.")]
         [Key(20)]
         public byte? NotificationTypeId { get; set; }
 
@@ -186,7 +191,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("Version history copy of CaseWorkflowStatus.OutcomeId. 0 Not an outcome, 1 Confirmed, 2 Not confirmed.")]
+        [ColumnComment(
+            "Version history copy of CaseWorkflowStatus.OutcomeId. 0 Not an outcome, 1 Confirmed, 2 Not confirmed.")]
         [Key(25)]
         public byte OutcomeId { get; set; }
 
@@ -236,7 +242,8 @@ namespace Jube.Data.Poco
         [Column(Order = 34)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Case Workflow Status carried at the moment this superseded version was copied out of the live row in CaseWorkflowStatus.")]
+        [ColumnComment(
+            "The Description the Case Workflow Status carried at the moment this superseded version was copied out of the live row in CaseWorkflowStatus.")]
         [Key(32)]
         public string Description { get; set; }
 

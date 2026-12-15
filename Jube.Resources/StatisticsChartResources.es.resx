@@ -51,7 +51,7 @@
     <data name="Median" xml:space="preserve">
         <value>Mediana</value>
     </data>
-  <data name="BoxPlotSubtitle" xml:space="preserve">
+    <data name="BoxPlotSubtitle" xml:space="preserve">
     <value>Cuartiles, bigotes y valores atípicos</value>
   </data>
 </root>

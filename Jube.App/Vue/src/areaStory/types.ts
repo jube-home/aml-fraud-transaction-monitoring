@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { Component } from 'vue'
-import type { RecordValues } from '../formModel/types'
+import type {Component} from 'vue'
+import type {RecordValues} from '../formModel/types'
 
 export interface AreaRoot {
   id: string

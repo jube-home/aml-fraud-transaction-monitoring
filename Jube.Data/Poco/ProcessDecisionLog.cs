@@ -21,13 +21,16 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The record of every decision table evaluation made for a case, kept by Jube so that the engine does not have to keep it. Jube writes one row for each evaluation, a decision task inside a process or a standalone evaluation, with the inputs, the outputs and the rules that matched, and then deletes the engine's own history of the evaluation, because the engine history carries case values and cannot be found by case when a data subject asks for erasure. Erasing a case deletes its rows. Tenant scoped; read on the case page by anyone who can see the case.")]
+    [TableComment(
+        "The record of every decision table evaluation made for a case, kept by Jube so that the engine does not have to keep it. Jube writes one row for each evaluation, a decision task inside a process or a standalone evaluation, with the inputs, the outputs and the rules that matched, and then deletes the engine's own history of the evaluation, because the engine history carries case values and cannot be found by case when a data subject asks for erasure. Erasing a case deletes its rows. Tenant scoped; read on the case page by anyone who can see the case.")]
     [PrimaryKeyConstraint("PK_ProcessDecisionLog")]
     [TableIndex("IX_ProcessDecisionLog_CreatedDate", ["CreatedDate"])]
-    [TableIndex("IX_ProcessDecisionLog_EngineHistoryPending", ["Id"], Predicate = "\"EngineDecisionInstanceId\" IS NOT NULL AND \"EngineDeletedDate\" IS NULL")]
+    [TableIndex("IX_ProcessDecisionLog_EngineHistoryPending", ["Id"],
+        Predicate = "\"EngineDecisionInstanceId\" IS NOT NULL AND \"EngineDeletedDate\" IS NULL")]
     [TableIndex("IX_ProcessDecisionLog_Tenant_Case", ["TenantRegistryId", "CaseId", "Id DESC"])]
     [TableIndex("IX_ProcessDecisionLog_Tenant_Instance", ["TenantRegistryId", "ProcessInstanceId"])]
-    [TableIndex("UX_ProcessDecisionLog_Tenant_EngineDecisionInstance", ["TenantRegistryId", "EngineDecisionInstanceId"], Unique = true, Predicate = "\"EngineDecisionInstanceId\" IS NOT NULL")]
+    [TableIndex("UX_ProcessDecisionLog_Tenant_EngineDecisionInstance", ["TenantRegistryId", "EngineDecisionInstanceId"],
+        Unique = true, Predicate = "\"EngineDecisionInstanceId\" IS NOT NULL")]
     public class ProcessDecisionLog
     {
         [Column(Order = 1)]
@@ -48,14 +51,16 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The case the evaluation was about, taken from the business key of the process instance or supplied by the caller of a standalone evaluation. Empty only when the evaluation could not be tied to a case.")]
+        [ColumnComment(
+            "The case the evaluation was about, taken from the business key of the process instance or supplied by the caller of a standalone evaluation. Empty only when the evaluation could not be tied to a case.")]
         [Key(2)]
         public int? CaseId { get; set; }
 
         [Column(Order = 4)]
         [ColumnType("character varying(400)")]
         [Nullable]
-        [ColumnComment("The key value of the case when the row was written, so that an erasure of the subject finds the row even when the case row itself is gone.")]
+        [ColumnComment(
+            "The key value of the case when the row was written, so that an erasure of the subject finds the row even when the case row itself is gone.")]
         [Key(3)]
         public string CaseKeyValue { get; set; }
 
@@ -76,7 +81,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("character varying(100)")]
         [Nullable]
-        [ColumnComment("The id of the decision task in the diagram that made the evaluation. Empty for a standalone evaluation.")]
+        [ColumnComment(
+            "The id of the decision task in the diagram that made the evaluation. Empty for a standalone evaluation.")]
         [Key(6)]
         public string StepKey { get; set; }
 
@@ -90,7 +96,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("The version of the decision definition at the time of the evaluation, as the engine numbered it.")]
+        [ColumnComment(
+            "The version of the decision definition at the time of the evaluation, as the engine numbered it.")]
         [Key(8)]
         public int DefinitionVersion { get; set; }
 
@@ -135,14 +142,16 @@ namespace Jube.Data.Poco
         [Column(Order = 15)]
         [ColumnType("character varying(64)")]
         [Nullable]
-        [ColumnComment("The id of the engine's history record of this evaluation, which Jube deletes once the row is written. Also the key that stops one evaluation being recorded twice. Empty for a standalone evaluation that Jube made itself, because the engine does not return the id.")]
+        [ColumnComment(
+            "The id of the engine's history record of this evaluation, which Jube deletes once the row is written. Also the key that stops one evaluation being recorded twice. Empty for a standalone evaluation that Jube made itself, because the engine does not return the id.")]
         [Key(14)]
         public string EngineDecisionInstanceId { get; set; }
 
         [Column(Order = 16)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When the engine's history record was deleted. Empty while the deletion is outstanding, which the process status page reports as a problem to act on.")]
+        [ColumnComment(
+            "When the engine's history record was deleted. Empty while the deletion is outstanding, which the process status page reports as a problem to act on.")]
         [Key(15)]
         public DateTime? EngineDeletedDate { get; set; }
 
@@ -157,14 +166,16 @@ namespace Jube.Data.Poco
         [Column(Order = 18)]
         [ColumnType("character varying(64)")]
         [Nullable]
-        [ColumnComment("Why the last attempt to delete the engine's history record failed, as a short code; never error text.")]
+        [ColumnComment(
+            "Why the last attempt to delete the engine's history record failed, as a short code; never error text.")]
         [Key(17)]
         public string EngineDeleteReason { get; set; }
 
         [Column(Order = 19)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When the deletion of the engine's history record was last tried, in UTC, which the back-off between attempts is measured from.")]
+        [ColumnComment(
+            "When the deletion of the engine's history record was last tried, in UTC, which the back-off between attempts is measured from.")]
         [Key(18)]
         public DateTime? EngineDeleteLastAttemptDate { get; set; }
 
@@ -177,7 +188,8 @@ namespace Jube.Data.Poco
         [Column(Order = 21)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("1 when the row has been logically deleted; Jube never physically deletes it. Every query filters it. Only the erasure of a data subject, running as the purge role, removes rows physically.")]
+        [ColumnComment(
+            "1 when the row has been logically deleted; Jube never physically deletes it. Every query filters it. Only the erasure of a data subject, running as the purge role, removes rows physically.")]
         [Key(20)]
         public byte? Deleted { get; set; }
 

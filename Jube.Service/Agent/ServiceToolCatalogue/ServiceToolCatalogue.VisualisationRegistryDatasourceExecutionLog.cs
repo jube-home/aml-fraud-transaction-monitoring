@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Agent.Models;
 using Jube.Service.Repository.VisualisationRegistryDatasourceExecutionLog;
 
@@ -30,7 +29,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     + "failure, an error category (Timeout, RowLimit or Failed, never the error text). The parameter values a user "
                     + "supplied are never shown. Not scoped to any tenant. Supports optional date-range and search filters, "
                     + "not scoped to any tenant. Also accepts samplePercentage (0-100) to draw an unbiased random subset of "
-                    + "matching rows instead of the most recent ones.", VisualisationRegistryDatasourceExecutionLogService.RequiredPermissions,
+                    + "matching rows instead of the most recent ones.",
+                    VisualisationRegistryDatasourceExecutionLogService.RequiredPermissions,
                     VisualisationRegistryDatasourceExecutionLogService.RequiresLandlord));
         }
     }

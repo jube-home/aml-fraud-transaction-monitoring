@@ -166,7 +166,8 @@ namespace Jube.App.Endpoints.Repository
             }
             catch (NotFoundException)
             {
-                return Refused(log, what, user, "204 (not found)", TypedResults.StatusCode((int)HttpStatusCode.NoContent));
+                return Refused(log, what, user, "204 (not found)",
+                    TypedResults.StatusCode((int)HttpStatusCode.NoContent));
             }
             catch (VersionConflictException ex)
             {

@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { useApi } from '../api/useApi'
-import type { GridTone } from '../components/dataGridTypes'
+import {useApi} from '../api/useApi'
+import type {GridTone} from '../components/dataGridTypes'
 
 export interface SanctionSource {
   id: number
@@ -50,16 +50,16 @@ export interface SanctionImportCount {
   value: number
 }
 
-export const sanctionImportStatus = { pending: 1, running: 2, succeeded: 3, failed: 4 } as const
+export const sanctionImportStatus = {pending: 1, running: 2, succeeded: 3, failed: 4} as const
 export const sanctionImportInterval = 2000
 
 export const sanctionImportCountFields: { field: SanctionImportCountField; labelKey: string }[] = [
-  { field: 'totalRows', labelKey: 'sanctionsLoader.counts.rows' },
-  { field: 'insertedCount', labelKey: 'sanctionsLoader.counts.inserted' },
-  { field: 'revivedCount', labelKey: 'sanctionsLoader.counts.revived' },
-  { field: 'unchangedCount', labelKey: 'sanctionsLoader.counts.unchanged' },
-  { field: 'removedCount', labelKey: 'sanctionsLoader.counts.removed' },
-  { field: 'rejectedCount', labelKey: 'sanctionsLoader.counts.rejected' },
+  {field: 'totalRows', labelKey: 'sanctionsLoader.counts.rows'},
+  {field: 'insertedCount', labelKey: 'sanctionsLoader.counts.inserted'},
+  {field: 'revivedCount', labelKey: 'sanctionsLoader.counts.revived'},
+  {field: 'unchangedCount', labelKey: 'sanctionsLoader.counts.unchanged'},
+  {field: 'removedCount', labelKey: 'sanctionsLoader.counts.removed'},
+  {field: 'rejectedCount', labelKey: 'sanctionsLoader.counts.rejected'},
 ]
 
 const importBase = '/api/SanctionEntryImport'
@@ -73,14 +73,14 @@ export const sanctionsApi = {
 
     const queued = await useApi<SanctionImport | undefined>(
       `/api/SanctionEntrySource/${sourceId}/Import`,
-      { method: 'POST', formData },
+      {method: 'POST', formData},
     )
 
     return isSanctionImport(queued) ? queued : undefined
   },
   importByGuid: (guid: string) => useApi<SanctionImport>(`${importBase}/ByGuid/${guid}`),
   imports: (sourceId: number) =>
-    useApi<SanctionImport[]>(importBase, { query: { sanctionEntrySourceId: sourceId } }),
+    useApi<SanctionImport[]>(importBase, {query: {sanctionEntrySourceId: sourceId}}),
 }
 
 export function isSanctionImport(value: unknown): value is SanctionImport {
@@ -129,7 +129,7 @@ export function importStatusTone(statusId: number): GridTone {
 }
 
 export function importCounts(entry: SanctionImport): SanctionImportCount[] {
-  return sanctionImportCountFields.map(({ field, labelKey }) => ({
+  return sanctionImportCountFields.map(({field, labelKey}) => ({
     field,
     labelKey,
     value: entry[field] ?? 0,

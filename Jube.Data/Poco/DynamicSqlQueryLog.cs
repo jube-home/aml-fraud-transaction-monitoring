@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The audit of every dynamic SQL statement Ask Jooby has run or had rejected, recording the statement as it was actually rendered after table substitution rather than as the model wrote it, who ran it, whether it succeeded, how long it took and how many rows it returned.")]
+    [TableComment(
+        "The audit of every dynamic SQL statement Ask Jooby has run or had rejected, recording the statement as it was actually rendered after table substitution rather than as the model wrote it, who ran it, whether it succeeded, how long it took and how many rows it returned.")]
     [PrimaryKeyConstraint("PK_DynamicSqlQueryLog")]
-    [ForeignKeyConstraint("FK_DynamicSqlQueryLog_AskJoobyConversationId_AskJoobyConversati", ["AskJoobyConversationId"], "AskJoobyConversation", ["Id"])]
+    [ForeignKeyConstraint("FK_DynamicSqlQueryLog_AskJoobyConversationId_AskJoobyConversati", ["AskJoobyConversationId"],
+        "AskJoobyConversation", ["Id"])]
     [TableIndex("IX_DynamicSqlQueryLog_AskJoobyConversationId", ["AskJoobyConversationId"])]
     [TableIndex("IX_DynamicSqlQueryLog_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_DynamicSqlQueryLog_CreatedUser", ["CreatedUser"])]

@@ -17,85 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: within the edit distance of any entry of the List token, whole string against whole string. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchLevenshteinAtMostAnyInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed.")] int distance)
+            [Description(
+                "True when: within the edit distance of any entry of the List token, whole string against whole string. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchLevenshteinAtMostAnyInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed.")]
+                int distance)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.StringLevenshteinAtMostAnyInList(flow.Value, list, distance));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.StringLevenshteinAtMostAnyInList(flow.Value, list, distance));
             }
 
-            [Description("True when: within the edit distance of any entry of the List token, whole string against whole string. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectLevenshteinAtMostAnyInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed.")] int distance)
+            [Description(
+                "True when: within the edit distance of any entry of the List token, whole string against whole string. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectLevenshteinAtMostAnyInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed.")]
+                int distance)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.StringLevenshteinAtMostAnyInList(flow.Value, list, distance));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.StringLevenshteinAtMostAnyInList(flow.Value, list, distance));
             }
 
-            [Description("True when: within the edit distance of any entry of the List token, whole string against whole string. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakLevenshteinAtMostAnyInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed.")] int distance)
+            [Description(
+                "True when: within the edit distance of any entry of the List token, whole string against whole string. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakLevenshteinAtMostAnyInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed.")]
+                int distance)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.StringLevenshteinAtMostAnyInList(flow.Value, list, distance));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.StringLevenshteinAtMostAnyInList(flow.Value, list, distance));
             }
 
-            [Description("True when: within the edit distance of any entry of the List token, whole string against whole string. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireLevenshteinAtMostAnyInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed.")] int distance)
+            [Description(
+                "True when: within the edit distance of any entry of the List token, whole string against whole string. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireLevenshteinAtMostAnyInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed.")]
+                int distance)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.StringLevenshteinAtMostAnyInList(flow.Value, list, distance));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.StringLevenshteinAtMostAnyInList(flow.Value, list, distance));
             }
 
-            [Description("True when: within the edit distance of any entry of the List token, whole string against whole string. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureLevenshteinAtMostAnyInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed.")] int distance)
+            [Description(
+                "True when: within the edit distance of any entry of the List token, whole string against whole string. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureLevenshteinAtMostAnyInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed.")]
+                int distance)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.StringLevenshteinAtMostAnyInList(flow.Value, list, distance));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.StringLevenshteinAtMostAnyInList(flow.Value, list, distance));
             }
         }
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: within the edit distance of any entry of the List token, whole string against whole string. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchLevenshteinAtMostAnyInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed.")] int distance)
+            [Description(
+                "Begins a pipeline from the value. True when: within the edit distance of any entry of the List token, whole string against whole string. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchLevenshteinAtMostAnyInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed.")]
+                int distance)
             {
                 return value.Start().MatchLevenshteinAtMostAnyInList(list, distance);
             }
 
-            [Description("Begins a pipeline from the value. True when: within the edit distance of any entry of the List token, whole string against whole string. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectLevenshteinAtMostAnyInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed.")] int distance)
+            [Description(
+                "Begins a pipeline from the value. True when: within the edit distance of any entry of the List token, whole string against whole string. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectLevenshteinAtMostAnyInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed.")]
+                int distance)
             {
                 return value.Start().RejectLevenshteinAtMostAnyInList(list, distance);
             }
 
-            [Description("Begins a pipeline from the value. True when: within the edit distance of any entry of the List token, whole string against whole string. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakLevenshteinAtMostAnyInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed.")] int distance)
+            [Description(
+                "Begins a pipeline from the value. True when: within the edit distance of any entry of the List token, whole string against whole string. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakLevenshteinAtMostAnyInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed.")]
+                int distance)
             {
                 return value.Start().BreakLevenshteinAtMostAnyInList(list, distance);
             }
 
-            [Description("Begins a pipeline from the value. True when: within the edit distance of any entry of the List token, whole string against whole string. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireLevenshteinAtMostAnyInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed.")] int distance)
+            [Description(
+                "Begins a pipeline from the value. True when: within the edit distance of any entry of the List token, whole string against whole string. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireLevenshteinAtMostAnyInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed.")]
+                int distance)
             {
                 return value.Start().RequireLevenshteinAtMostAnyInList(list, distance);
             }
 
-            [Description("Begins a pipeline from the value. True when: within the edit distance of any entry of the List token, whole string against whole string. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureLevenshteinAtMostAnyInList([Description("The List token whose entries are compared.")] IEnumerable<string> list,
-                [Description("The most edits allowed.")] int distance)
+            [Description(
+                "Begins a pipeline from the value. True when: within the edit distance of any entry of the List token, whole string against whole string. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureLevenshteinAtMostAnyInList(
+                [Description("The List token whose entries are compared.")]
+                IEnumerable<string> list,
+                [Description("The most edits allowed.")]
+                int distance)
             {
                 return value.Start().EnsureLevenshteinAtMostAnyInList(list, distance);
             }

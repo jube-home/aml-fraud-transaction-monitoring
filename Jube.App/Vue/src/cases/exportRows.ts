@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { SheetColumn } from '../export/xlsx'
-import { caseLabel, impactKeys, laneKeys } from './labels'
-import { columnKind, columnText, columnTitle } from './filterColumns'
-import type { CaseColumn, CaseRow } from './types'
+import type {SheetColumn} from '../export/xlsx'
+import {caseLabel, impactKeys, laneKeys} from './labels'
+import {columnKind, columnText, columnTitle} from './filterColumns'
+import type {CaseColumn, CaseRow} from './types'
 
 export type Translate = (key: string) => string
 
@@ -39,28 +39,28 @@ export function exportColumns(t: Translate, extra: readonly CaseColumn[] = []): 
 
 function baseColumns(t: Translate): SheetColumn[] {
   return [
-    { title: t('cases.export.col.case'), field: 'case', type: 'text' },
-    { title: t('cases.export.col.key'), field: 'key', type: 'text' },
-    { title: t('cases.export.col.workflow'), field: 'workflow', type: 'text' },
-    { title: t('cases.export.col.status'), field: 'status', type: 'text' },
-    { title: t('cases.export.col.holder'), field: 'holder', type: 'text' },
-    { title: t('cases.export.col.created'), field: 'created', type: 'date' },
-    { title: t('cases.export.col.age'), field: 'age', type: 'number' },
-    { title: t('cases.export.col.lane'), field: 'lane', type: 'text' },
-    { title: t('cases.export.col.likelihood'), field: 'likelihood', type: 'number' },
-    { title: t('cases.export.col.impact'), field: 'impact', type: 'text' },
-    { title: t('cases.export.col.priority'), field: 'priority', type: 'number' },
-    { title: t('cases.export.col.value'), field: 'value', type: 'number' },
-    { title: t('cases.export.col.why'), field: 'why', type: 'text' },
-    { title: t('cases.export.col.due'), field: 'due', type: 'text' },
-    { title: t('cases.export.col.dueDate'), field: 'dueDate', type: 'date' },
-    { title: t('cases.export.col.diary'), field: 'diary', type: 'text' },
-    { title: t('cases.export.col.diaryDate'), field: 'diaryDate', type: 'date' },
-    { title: t('cases.export.col.qa'), field: 'qa', type: 'text' },
-    { title: t('cases.export.col.firstViewed'), field: 'firstViewed', type: 'date' },
-    { title: t('cases.export.col.firstViewedBy'), field: 'firstViewedBy', type: 'text' },
-    { title: t('cases.export.col.firstOwned'), field: 'firstOwned', type: 'date' },
-    { title: t('cases.export.col.firstOwnedBy'), field: 'firstOwnedBy', type: 'text' },
+    {title: t('cases.export.col.case'), field: 'case', type: 'text'},
+    {title: t('cases.export.col.key'), field: 'key', type: 'text'},
+    {title: t('cases.export.col.workflow'), field: 'workflow', type: 'text'},
+    {title: t('cases.export.col.status'), field: 'status', type: 'text'},
+    {title: t('cases.export.col.holder'), field: 'holder', type: 'text'},
+    {title: t('cases.export.col.created'), field: 'created', type: 'date'},
+    {title: t('cases.export.col.age'), field: 'age', type: 'number'},
+    {title: t('cases.export.col.lane'), field: 'lane', type: 'text'},
+    {title: t('cases.export.col.likelihood'), field: 'likelihood', type: 'number'},
+    {title: t('cases.export.col.impact'), field: 'impact', type: 'text'},
+    {title: t('cases.export.col.priority'), field: 'priority', type: 'number'},
+    {title: t('cases.export.col.value'), field: 'value', type: 'number'},
+    {title: t('cases.export.col.why'), field: 'why', type: 'text'},
+    {title: t('cases.export.col.due'), field: 'due', type: 'text'},
+    {title: t('cases.export.col.dueDate'), field: 'dueDate', type: 'date'},
+    {title: t('cases.export.col.diary'), field: 'diary', type: 'text'},
+    {title: t('cases.export.col.diaryDate'), field: 'diaryDate', type: 'date'},
+    {title: t('cases.export.col.qa'), field: 'qa', type: 'text'},
+    {title: t('cases.export.col.firstViewed'), field: 'firstViewed', type: 'date'},
+    {title: t('cases.export.col.firstViewedBy'), field: 'firstViewedBy', type: 'text'},
+    {title: t('cases.export.col.firstOwned'), field: 'firstOwned', type: 'date'},
+    {title: t('cases.export.col.firstOwnedBy'), field: 'firstOwnedBy', type: 'text'},
   ]
 }
 
@@ -72,7 +72,7 @@ function extraValue(column: CaseColumn, value: string | number | null, t: Transl
   )
     return value
 
-  return columnText(column, value, { t, number: String, dateTime: String }) || null
+  return columnText(column, value, {t, number: String, dateTime: String}) || null
 }
 
 export function flattenRow(
@@ -136,7 +136,7 @@ export function toCsv(columns: SheetColumn[], rows: Record<string, unknown>[]): 
 }
 
 export function saveText(text: string, filename: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }))
+  const url = URL.createObjectURL(new Blob([text], {type: 'text/csv;charset=utf-8'}))
   const link = document.createElement('a')
 
   link.href = url

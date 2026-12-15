@@ -29,5 +29,8 @@ namespace Jube.Service.Process.Library.Models
 
     public sealed record ProcessScenarioCase(string Key, string Status, bool Held = false);
 
-    public sealed record ProcessScenarioStart(string CaseKeyValue, string Process, IReadOnlyDictionary<string, object?> Variables);
+    public sealed record ProcessScenarioStart(
+        string CaseKeyValue,
+        string Process,
+        IReadOnlyDictionary<string, object?> Variables);
 }

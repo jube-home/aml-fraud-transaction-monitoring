@@ -40,15 +40,17 @@ namespace Jube.Dto.EntityAnalysisModelTtlCounter
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Name of this TTL Counter. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
-                     "every character other than a letter, a digit or _ becomes _, so Declines in 24 hours is stored as Declines_in_24_hours. " +
-                     "Unique within the Model (case-insensitive).")]
+        [Description(
+            "Name of this TTL Counter. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+            "every character other than a letter, a digit or _ becomes _, so Declines in 24 hours is stored as Declines_in_24_hours. " +
+            "Unique within the Model (case-insensitive).")]
         [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Declines_in_24_hours", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Ttl Counter is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Ttl Counter is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(23)]
         public string? Description { get; set; }
@@ -73,7 +75,8 @@ namespace Jube.Dto.EntityAnalysisModelTtlCounter
                      "decremented. Not applicable when EnableLiveForever is true.")]
         [FormField(Group = "Decrement", Order = 20, Widget = "radio")]
         [VisibleWhen(nameof(EnableLiveForever), false)]
-        [Options(typeof(IntervalUnit), IntervalUnit.Second, IntervalUnit.Minute, IntervalUnit.Hour, IntervalUnit.Day, IntervalUnit.Month, IntervalUnit.Year)]
+        [Options(typeof(IntervalUnit), IntervalUnit.Second, IntervalUnit.Minute, IntervalUnit.Hour, IntervalUnit.Day,
+            IntervalUnit.Month, IntervalUnit.Year)]
         [NewDefault("h")]
         [Key(4)]
         public string? TtlCounterInterval { get; set; }

@@ -23,10 +23,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One candidate topology tried during an Exhaustive search, with its score and the serialised network.")]
+    [TableComment(
+        "One candidate topology tried during an Exhaustive search, with its score and the serialised network.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstanceTrialInstance")]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceTrialInstance_ExhaustiveSearchInstan", ["ExhaustiveSearchInstanceId"], "ExhaustiveSearchInstance", ["Id"])]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceTrialInstance_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceTrialInstance_ExhaustiveSearchInstan",
+        ["ExhaustiveSearchInstanceId"], "ExhaustiveSearchInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceTrialInstance_ImportId_Import_Id", ["ImportId"], "Import",
+        ["Id"])]
     [TableIndex("IX_ExhaustiveSearchInstanceTrialInstance_ExhaustiveSearchInstan", ["ExhaustiveSearchInstanceId"])]
     [TableIndex("IX_ExhaustiveSearchInstanceTrialInstance_ImportId", ["ImportId"])]
     public class ExhaustiveSearchInstanceTrialInstance
@@ -106,7 +109,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(12)]
         public byte? Deleted { get; set; }
 

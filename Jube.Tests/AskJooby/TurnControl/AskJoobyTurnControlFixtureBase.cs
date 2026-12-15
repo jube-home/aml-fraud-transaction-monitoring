@@ -118,10 +118,11 @@ namespace Jube.Test.AskJooby.TurnControl
                 .ToListAsync();
 
             var running = await db.AskJoobyRun.CountAsync(w => runs.Contains(w.Id)
-                                                              && w.StatusId == (byte)AskJoobyRunStatus.Running);
+                                                               && w.StatusId == (byte)AskJoobyRunStatus.Running);
 
             var tools = await db.AskJoobyToolCall.CountAsync(w => runs.Contains(w.AskJoobyRunId!.Value)
-                                                                 && w.StatusId == (byte)AskJoobyToolCallStatus.Running);
+                                                                  && w.StatusId ==
+                                                                  (byte)AskJoobyToolCallStatus.Running);
 
             return running + tools;
         }

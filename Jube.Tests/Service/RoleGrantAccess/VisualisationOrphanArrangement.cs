@@ -15,5 +15,9 @@ using System;
 
 namespace Jube.Test.Service.RoleGrantAccess
 {
-    public sealed record VisualisationOrphanArrangement(int RegistryId, Guid RegistryGuid, int[] Tiles, int[] Parameters);
+    public sealed record VisualisationOrphanArrangement(
+        int RegistryId,
+        Guid RegistryGuid,
+        int[] Tiles,
+        int[] Parameters);
 }

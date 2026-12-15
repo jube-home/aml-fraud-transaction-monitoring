@@ -53,28 +53,19 @@ namespace Jube.Dto.ExhaustiveInstanceDataset
         [Key(6)]
         public string? ContentHash { get; set; }
 
-        [Key(7)]
-        public long RowCount { get; set; }
-        [Key(8)]
-        public long SizeBytes { get; set; }
-        [Key(9)]
-        public int ColumnCount { get; set; }
+        [Key(7)] public long RowCount { get; set; }
+        [Key(8)] public long SizeBytes { get; set; }
+        [Key(9)] public int ColumnCount { get; set; }
 
         [Description("0 Awaiting mapping confirmation, 1 Confirmed and usable as training data.")]
         [Key(10)]
         public byte StatusId { get; set; }
 
-        [Key(11)]
-        public char? Delimiter { get; set; }
-        [Key(12)]
-        public List<ExhaustiveInstanceDatasetColumnDto> Columns { get; set; } = [];
-        [Key(13)]
-        public List<string> Warnings { get; set; } = [];
-        [Key(14)]
-        public string? CreatedUser { get; set; }
-        [Key(15)]
-        public DateTimeOffset? CreatedDate { get; set; }
-        [Key(16)]
-        public int Version { get; set; }
+        [Key(11)] public char? Delimiter { get; set; }
+        [Key(12)] public List<ExhaustiveInstanceDatasetColumnDto> Columns { get; set; } = [];
+        [Key(13)] public List<string> Warnings { get; set; } = [];
+        [Key(14)] public string? CreatedUser { get; set; }
+        [Key(15)] public DateTimeOffset? CreatedDate { get; set; }
+        [Key(16)] public int Version { get; set; }
     }
 }

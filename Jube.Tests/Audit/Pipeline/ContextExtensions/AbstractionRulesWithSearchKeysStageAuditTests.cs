@@ -52,7 +52,8 @@ namespace Jube.Test.Audit.Pipeline.ContextExtensions
         }
 
         [Fact]
-        public async Task BothEndsOfTheWindowAreInclusiveSoAnEntryExactlyOnTheStartIsCountedAndOneMillisecondOlderIsNotAsync()
+        public async Task
+            BothEndsOfTheWindowAreInclusiveSoAnEntryExactlyOnTheStartIsCountedAndOneMillisecondOlderIsNotAsync()
         {
             var harness = CountAndSum("h", 2);
             await harness.SeedAsync("AccountId", "A1", 1, now.AddHours(-2));

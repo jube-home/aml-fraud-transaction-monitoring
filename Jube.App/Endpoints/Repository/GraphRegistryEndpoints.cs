@@ -108,15 +108,18 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/GetByShowInDirectory", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                serviceChangeBus, async service => TypedResults.Ok(await service.GetByShowInDirectoryAsync(token)), token);
+            return ExecuteAsync("GET", $"{Base}/GetByShowInDirectory", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory,
+                serviceChangeBus, async service => TypedResults.Ok(await service.GetByShowInDirectoryAsync(token)),
+                token);
         }
 
         private static Task<IResult> GetByGuidActiveOnlyAsync(Guid guid, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/GetByGuidActiveOnly/{guid}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
+            return ExecuteAsync("GET", $"{Base}/GetByGuidActiveOnly/{guid}", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory,
                 serviceChangeBus, async service => await service.GetByGuidActiveOnlyAsync(guid, token) is { } dto
                     ? TypedResults.Ok(dto)
                     : TypedResults.NotFound(), token);
@@ -126,7 +129,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/ByGuid/{guid}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
+            return ExecuteAsync("GET", $"{Base}/ByGuid/{guid}", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory,
                 serviceChangeBus, async service => await service.GetByGuidAsync(guid, token) is { } dto
                     ? TypedResults.Ok(dto)
                     : TypedResults.NotFound(), token);
@@ -173,7 +177,8 @@ namespace Jube.App.Endpoints.Repository
 
         private static Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, Func<GraphRegistryService, Task<IResult>> action, CancellationToken token)
+            IServiceChangeBus serviceChangeBus, Func<GraphRegistryService, Task<IResult>> action,
+            CancellationToken token)
         {
             return GuardAsync(method, route, httpContext, log, dynamicEnvironment, async dbContext =>
             {

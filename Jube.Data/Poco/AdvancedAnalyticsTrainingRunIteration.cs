@@ -20,12 +20,17 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Per iteration progress within one trial of a training run: training and validation loss and the score at that iteration, which is what a learning curve is drawn from.")]
+    [TableComment(
+        "Per iteration progress within one trial of a training run: training and validation loss and the score at that iteration, which is what a learning curve is drawn from.")]
     [PrimaryKeyConstraint("PK_AdvancedAnalyticsTrainingRunIteration")]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunIteration_Instance", ["AskJoobyAnalyticsInstanceId"], "AskJoobyAnalyticsInstance", ["Id"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunIteration_Run", ["AdvancedAnalyticsTrainingRunId"], "AdvancedAnalyticsTrainingRun", ["Id"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunIteration_TenantRegistry", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
-    [ForeignKeyConstraint("FK_AdvancedAnalyticsTrainingRunIteration_Trial", ["AdvancedAnalyticsTrainingRunTrialId"], "AdvancedAnalyticsTrainingRunTrial", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunIteration_Instance", ["AskJoobyAnalyticsInstanceId"],
+        "AskJoobyAnalyticsInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunIteration_Run", ["AdvancedAnalyticsTrainingRunId"],
+        "AdvancedAnalyticsTrainingRun", ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsRunIteration_TenantRegistry", ["TenantRegistryId"], "TenantRegistry",
+        ["Id"])]
+    [ForeignKeyConstraint("FK_AdvancedAnalyticsTrainingRunIteration_Trial", ["AdvancedAnalyticsTrainingRunTrialId"],
+        "AdvancedAnalyticsTrainingRunTrial", ["Id"])]
     [TableIndex("IX_AdvancedAnalyticsRunIteration_Instance", ["AskJoobyAnalyticsInstanceId"])]
     [TableIndex("IX_AdvancedAnalyticsRunIteration_Tenant_Run", ["TenantRegistryId", "AdvancedAnalyticsTrainingRunId"])]
     public class AdvancedAnalyticsTrainingRunIteration

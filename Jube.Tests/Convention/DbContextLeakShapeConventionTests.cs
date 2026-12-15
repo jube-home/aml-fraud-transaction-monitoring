@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -35,7 +34,8 @@ namespace Jube.Test.Convention
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Jube.Tests", "Jube.Tests.csproj")))
+            while (directory != null &&
+                   !File.Exists(Path.Combine(directory.FullName, "Jube.Tests", "Jube.Tests.csproj")))
             {
                 directory = directory.Parent;
             }

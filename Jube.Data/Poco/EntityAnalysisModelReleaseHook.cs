@@ -20,11 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The web hook called to release, or refuse, a payment held on a transaction of the model, whether the decision is made on a case or on the held payments of the model. Which hook handles a held transaction is chosen by the SourceField and SourceValue of the hook against the payload of the transaction. A change takes effect only once approved. The credential is never stored: CredentialVariable names an environment variable.")]
+    [TableComment(
+        "The web hook called to release, or refuse, a payment held on a transaction of the model, whether the decision is made on a case or on the held payments of the model. Which hook handles a held transaction is chosen by the SourceField and SourceValue of the hook against the payload of the transaction. A change takes effect only once approved. The credential is never stored: CredentialVariable names an environment variable.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelReleaseHook")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelReleaseHook_EntityAnalysisModelId", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelReleaseHook_EntityAnalysisModelId", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
     [ForeignKeyConstraint("FK_EntityAnalysisModelReleaseHook_ImportId", ["ImportId"], "Import", ["Id"])]
-    [TableIndex("IX_EntityAnalysisModelReleaseHook_EntityAnalysisModelId_Deleted", ["EntityAnalysisModelId", "Deleted"])]
+    [TableIndex("IX_EntityAnalysisModelReleaseHook_EntityAnalysisModelId_Deleted",
+        ["EntityAnalysisModelId", "Deleted"])]
     [TableIndex("IX_EntityAnalysisModelReleaseHook_Guid", ["Guid"])]
     [TableIndex("IX_EntityAnalysisModelReleaseHook_ImportId", ["ImportId"])]
     public class EntityAnalysisModelReleaseHook
@@ -72,28 +75,32 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Optional name of a payload field of the held transaction. The hook handles a transaction when the field equals SourceValue, ignoring case; when blank the hook handles every transaction no more specific hook handles.")]
+        [ColumnComment(
+            "Optional name of a payload field of the held transaction. The hook handles a transaction when the field equals SourceValue, ignoring case; when blank the hook handles every transaction no more specific hook handles.")]
         [Key(6)]
         public string SourceField { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The value the payload field named by SourceField must equal for the hook to handle the transaction.")]
+        [ColumnComment(
+            "The value the payload field named by SourceField must equal for the hook to handle the transaction.")]
         [Key(7)]
         public string SourceValue { get; set; }
 
         [Column(Order = 9)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The URL called to release the payment. The scheme, host and port are written out literally; tokens such as [@Payload.PaymentId@], [@Hold.Name@], [@Hold.Elevation@] and [@Hold.EntryGuid@] are allowed only in the path and query. A response of exactly 200 means released.")]
+        [ColumnComment(
+            "The URL called to release the payment. The scheme, host and port are written out literally; tokens such as [@Payload.PaymentId@], [@Hold.Name@], [@Hold.Elevation@] and [@Hold.EntryGuid@] are allowed only in the path and query. A response of exactly 200 means released.")]
         [Key(8)]
         public string ReleaseUrl { get; set; }
 
         [Column(Order = 10)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Optional URL called to refuse the payment, with the same rules as ReleaseUrl. When blank a refusal is recorded without calling anything.")]
+        [ColumnComment(
+            "Optional URL called to refuse the payment, with the same rules as ReleaseUrl. When blank a refusal is recorded without calling anything.")]
         [Key(9)]
         public string RefuseUrl { get; set; }
 
@@ -107,21 +114,24 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Optional name of the request header that carries the credential. Set together with CredentialVariable.")]
+        [ColumnComment(
+            "Optional name of the request header that carries the credential. Set together with CredentialVariable.")]
         [Key(11)]
         public string HeaderName { get; set; }
 
         [Column(Order = 13)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Optional name of the environment variable, which must start with JUBE_HOOK_T followed by the number of the tenant and an underscore, whose value is sent in the header named by HeaderName. The credential itself is never stored in the database.")]
+        [ColumnComment(
+            "Optional name of the environment variable, which must start with JUBE_HOOK_T followed by the number of the tenant and an underscore, whose value is sent in the header named by HeaderName. The credential itself is never stored in the database.")]
         [Key(12)]
         public string CredentialVariable { get; set; }
 
         [Column(Order = 14)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Optional body template for a POST, in which the tokens of the URL and [@Decision.Action@], [@Decision.Reason@] and [@Decision.User@] may be used; each value is escaped for JSON. When blank a fixed JSON body is sent.")]
+        [ColumnComment(
+            "Optional body template for a POST, in which the tokens of the URL and [@Decision.Action@], [@Decision.Reason@] and [@Decision.User@] may be used; each value is escaped for JSON. When blank a fixed JSON body is sent.")]
         [Key(13)]
         public string Body { get; set; }
 
@@ -182,14 +192,16 @@ namespace Jube.Data.Poco
         [Column(Order = 24)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(23)]
         public int? ImportId { get; set; }
 
         [Column(Order = 25)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this release hook is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this release hook is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(24)]
         public string Description { get; set; }
 
@@ -210,7 +222,8 @@ namespace Jube.Data.Poco
         [Column(Order = 28)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Where the message is sent: addresses or a telephone number, each of which may be a token such as [@Payload.Email@] that resolves to exactly one.")]
+        [ColumnComment(
+            "Where the message is sent: addresses or a telephone number, each of which may be a token such as [@Payload.Email@] that resolves to exactly one.")]
         [Key(28)]
         public string NotificationDestination { get; set; }
 
@@ -224,7 +237,8 @@ namespace Jube.Data.Poco
         [Column(Order = 30)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Body of the message sent after a release; blank to send nothing on release. The tokens [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@], [@Hold.EntryGuid@] and [@Decision.Action@] may be used.")]
+        [ColumnComment(
+            "Body of the message sent after a release; blank to send nothing on release. The tokens [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@], [@Hold.EntryGuid@] and [@Decision.Action@] may be used.")]
         [Key(30)]
         public string ReleaseNotificationBody { get; set; }
 
@@ -238,7 +252,8 @@ namespace Jube.Data.Poco
         [Column(Order = 32)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Body of the message sent after a refusal; blank to send nothing on refusal. The same tokens as the release body may be used.")]
+        [ColumnComment(
+            "Body of the message sent after a refusal; blank to send nothing on refusal. The same tokens as the release body may be used.")]
         [Key(32)]
         public string RefuseNotificationBody { get; set; }
 

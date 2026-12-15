@@ -1676,33 +1676,33 @@
         <value>सर्वर द्वारा निर्धारित संस्करण संख्या, जो हर अद्यतन पर बढ़ती है। केवल पढ़ने के लिए।</value>
         <comment>da32c3e6</comment>
     </data>
-  <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <data name="CaseWorkflow.riskKappa" xml:space="preserve">
     <value>साक्ष्य पर भरोसा</value>
   </data>
-  <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
     <value>परिवेश का डिफ़ॉल्ट</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <data name="CaseWorkflow.riskRho" xml:space="preserve">
     <value>ओवरलैप छूट</value>
   </data>
-  <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
     <value>परिवेश का डिफ़ॉल्ट</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
     <value>पूर्व मामले</value>
   </data>
-  <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
     <value>परिवेश का डिफ़ॉल्ट</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
     <value>पूर्व पुष्टि दर</value>
   </data>
-  <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
     <value>परिवेश का डिफ़ॉल्ट</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
     <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
         <value>चालू होने पर इस हुक द्वारा संभाले गए भुगतान के रिलीज़ या अस्वीकृति के बाद संदेश भेजा जाता है। भुगतानकर्ता को बताने से पहले सोचें: मनी लॉन्ड्रिंग के संदेह पर रोके गए भुगतान के बारे में बताना गैरकानूनी हो सकता है, इसलिए इसे बंद रखें या तटस्थ शब्द प्रयोग करें।</value>

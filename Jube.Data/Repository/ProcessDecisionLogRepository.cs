@@ -26,7 +26,8 @@ namespace Jube.Data.Repository
 {
     public class ProcessDecisionLogRepository(DbContext dbContext, int tenantRegistryId)
     {
-        public async Task<ProcessDecisionLog> TryInsertAsync(ProcessDecisionLog model, CancellationToken token = default)
+        public async Task<ProcessDecisionLog> TryInsertAsync(ProcessDecisionLog model,
+            CancellationToken token = default)
         {
             model.TenantRegistryId = tenantRegistryId;
             model.CreatedDate = DateTime.UtcNow;
@@ -58,9 +59,11 @@ namespace Jube.Data.Repository
         {
             return dbContext.ProcessDecisionLog
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.CaseId == caseId
-                            && (w.Deleted == 0 || w.Deleted == null)
-                            && (processInstanceId == null || w.ProcessInstanceId == processInstanceId)
-                            && (decisionKey == null || w.DecisionKey == decisionKey))
+                                                                   && (w.Deleted == 0 || w.Deleted == null)
+                                                                   && (processInstanceId == null ||
+                                                                       w.ProcessInstanceId == processInstanceId)
+                                                                   && (decisionKey == null ||
+                                                                       w.DecisionKey == decisionKey))
                 .OrderByDescending(o => o.EvaluatedDate).ThenByDescending(o => o.Id)
                 .Take(limit)
                 .ToListAsync(token);
@@ -69,7 +72,8 @@ namespace Jube.Data.Repository
         public Task<int> MarkEngineDeletedAsync(long id, CancellationToken token = default)
         {
             return dbContext.ProcessDecisionLog
-                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null))
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId &&
+                            (w.Deleted == 0 || w.Deleted == null))
                 .Set(s => s.EngineDeletedDate, DateTime.UtcNow)
                 .Set(s => s.EngineDeleteReason, (string)null)
                 .UpdateAsync(token);
@@ -79,7 +83,8 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return dbContext.ProcessDecisionLog
-                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null))
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId &&
+                            (w.Deleted == 0 || w.Deleted == null))
                 .Set(s => s.EngineDeleteAttempts, attempts)
                 .Set(s => s.EngineDeleteReason, reason)
                 .Set(s => s.EngineDeleteLastAttemptDate, DateTime.UtcNow)
@@ -90,7 +95,8 @@ namespace Jube.Data.Repository
         {
             return dbContext.ProcessDecisionLog
                 .Where(w => w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null)
-                            && w.EngineDecisionInstanceId != null && w.EngineDeletedDate == null)
+                                                                   && w.EngineDecisionInstanceId != null &&
+                                                                   w.EngineDeletedDate == null)
                 .CountAsync(token);
         }
 
@@ -98,8 +104,9 @@ namespace Jube.Data.Repository
         {
             return dbContext.ProcessDecisionLog
                 .Where(w => w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null)
-                            && w.EngineDecisionInstanceId != null && w.EngineDeletedDate == null
-                            && w.EngineDeleteAttempts >= maximumAttempts)
+                                                                   && w.EngineDecisionInstanceId != null &&
+                                                                   w.EngineDeletedDate == null
+                                                                   && w.EngineDeleteAttempts >= maximumAttempts)
                 .CountAsync(token);
         }
     }

@@ -35,6 +35,5 @@ namespace Jube.Dto.Query.Graph
         [Description("Case id to attach when the state is Cased.")]
         [Key(2)]
         public int? CaseId { get; set; }
-
     }
 }

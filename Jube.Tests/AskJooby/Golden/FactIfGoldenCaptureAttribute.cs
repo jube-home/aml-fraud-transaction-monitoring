@@ -24,7 +24,8 @@ namespace Jube.Test.AskJooby.Golden
         {
             if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(Variable)))
             {
-                Skip = $"Set {Variable} to a directory, and JubeGoldenDemoTenant to the demonstration tenant id, to capture the scripted golden asks as seed captures.";
+                Skip =
+                    $"Set {Variable} to a directory, and JubeGoldenDemoTenant to the demonstration tenant id, to capture the scripted golden asks as seed captures.";
             }
         }
     }

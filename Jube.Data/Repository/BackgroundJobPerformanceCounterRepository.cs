@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -33,7 +32,8 @@ namespace Jube.Data.Repository
             return dbContext.BulkCopyAsync(models, token);
         }
 
-        public async Task<IEnumerable<BackgroundJobPerformanceCounter>> GetLastAsync(int take, DateTime? from, DateTime? to,
+        public async Task<IEnumerable<BackgroundJobPerformanceCounter>> GetLastAsync(int take, DateTime? from,
+            DateTime? to,
             string search, double? samplePercentage, string sortField, string sortDirection,
             CancellationToken token = default)
         {
@@ -94,7 +94,8 @@ namespace Jube.Data.Repository
             });
         }
 
-        private IQueryable<BackgroundJobPerformanceCounter> BuildFilteredQuery(DateTime? from, DateTime? to, string search,
+        private IQueryable<BackgroundJobPerformanceCounter> BuildFilteredQuery(DateTime? from, DateTime? to,
+            string search,
             double? samplePercentage)
         {
             var query = dbContext.BackgroundJobPerformanceCounter.AsQueryable();
@@ -124,7 +125,8 @@ namespace Jube.Data.Repository
             return query;
         }
 
-        private static IOrderedQueryable<BackgroundJobPerformanceCounter> ApplySort(IQueryable<BackgroundJobPerformanceCounter> query,
+        private static IOrderedQueryable<BackgroundJobPerformanceCounter> ApplySort(
+            IQueryable<BackgroundJobPerformanceCounter> query,
             string sortField, string sortDirection)
         {
             var descending = DynamicOrdering.IsDescending(sortDirection);

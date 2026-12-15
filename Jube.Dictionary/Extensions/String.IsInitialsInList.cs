@@ -20,7 +20,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("True when: matches an entry where a first name may be an initial (J Smith for John Smith).")]
         public static bool IsInitialsInList(this string? @this,
-            [Description("The List token whose entries are compared.")] IEnumerable<string>? list)
+            [Description("The List token whose entries are compared.")]
+            IEnumerable<string>? list)
         {
             return FuzzyListMatcher.Any(@this, list, FuzzyOptions.For(FuzzyAlgorithm.Initials, 1));
         }

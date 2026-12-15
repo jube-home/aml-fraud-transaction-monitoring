@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it, vi } from 'vitest'
-import { EditorState } from '@codemirror/state'
-import { editorLimit, maximumEditorCharacters } from '../editorLimits'
+import {describe, expect, it, vi} from 'vitest'
+import {EditorState} from '@codemirror/state'
+import {editorLimit, maximumEditorCharacters} from '../editorLimits'
 
 describe('editorLimit', () => {
   it('matches the server limit for SQL and template text', () => {
@@ -21,15 +21,15 @@ describe('editorLimit', () => {
   })
 
   it('accepts a change that stays within the limit', () => {
-    const state = EditorState.create({ doc: 'abc', extensions: [editorLimit(undefined, 10)] })
-    const next = state.update({ changes: { from: 3, insert: 'defg' } }).state
+    const state = EditorState.create({doc: 'abc', extensions: [editorLimit(undefined, 10)]})
+    const next = state.update({changes: {from: 3, insert: 'defg'}}).state
 
     expect(next.doc.toString()).toBe('abcdefg')
   })
 
   it('rejects a paste that would take the document over the limit', () => {
-    const state = EditorState.create({ doc: 'abc', extensions: [editorLimit(undefined, 10)] })
-    const next = state.update({ changes: { from: 3, insert: 'x'.repeat(20) } }).state
+    const state = EditorState.create({doc: 'abc', extensions: [editorLimit(undefined, 10)]})
+    const next = state.update({changes: {from: 3, insert: 'x'.repeat(20)}}).state
 
     expect(next.doc.toString()).toBe('abc')
   })
@@ -39,7 +39,7 @@ describe('editorLimit', () => {
       doc: 'x'.repeat(10),
       extensions: [editorLimit(undefined, 10)],
     })
-    const next = state.update({ changes: { from: 0, to: 4 } }).state
+    const next = state.update({changes: {from: 0, to: 4}}).state
 
     expect(next.doc.length).toBe(6)
   })
@@ -50,20 +50,20 @@ describe('editorLimit', () => {
       extensions: [editorLimit(undefined, 10)],
     })
 
-    expect(state.update({ changes: { from: 0, to: 2 } }).state.doc.length).toBe(12)
-    expect(state.update({ changes: { from: 0, to: 1, insert: 'y' } }).state.doc.length).toBe(14)
-    expect(state.update({ changes: { from: 0, insert: 'y' } }).state.doc.length).toBe(14)
+    expect(state.update({changes: {from: 0, to: 2}}).state.doc.length).toBe(12)
+    expect(state.update({changes: {from: 0, to: 1, insert: 'y'}}).state.doc.length).toBe(14)
+    expect(state.update({changes: {from: 0, insert: 'y'}}).state.doc.length).toBe(14)
   })
 
   it('reports a refused change, and says nothing about an accepted one', async () => {
     const refused = vi.fn()
-    const state = EditorState.create({ doc: 'abc', extensions: [editorLimit(refused, 10)] })
+    const state = EditorState.create({doc: 'abc', extensions: [editorLimit(refused, 10)]})
 
-    expect(state.update({ changes: { from: 3, insert: 'd' } }).state.doc.length).toBe(4)
+    expect(state.update({changes: {from: 3, insert: 'd'}}).state.doc.length).toBe(4)
     await Promise.resolve()
     expect(refused).not.toHaveBeenCalled()
 
-    expect(state.update({ changes: { from: 3, insert: 'x'.repeat(20) } }).state.doc.length).toBe(3)
+    expect(state.update({changes: {from: 3, insert: 'x'.repeat(20)}}).state.doc.length).toBe(3)
     await Promise.resolve()
     expect(refused).toHaveBeenCalled()
   })

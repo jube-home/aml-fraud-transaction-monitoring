@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Xunit;
 
 namespace Jube.Test.Audit.Platform.Support

@@ -22,9 +22,16 @@ namespace Jube.Dto.Repository.Preservation
 {
     public enum PreservationDiffKind : byte
     {
-        [Description("Two snapshots compared with each other")] TwoSnapshots = 1,
-        [Description("A snapshot compared with the live tenant")] SnapshotAgainstLive = 2,
-        [Description("The live tenant compared with a .jemp package an import was previewed for")] PackageImportPreview = 3,
-        [Description("The live tenant compared with a snapshot a restore was previewed for")] SnapshotRestorePreview = 4
+        [Description("Two snapshots compared with each other")]
+        TwoSnapshots = 1,
+
+        [Description("A snapshot compared with the live tenant")]
+        SnapshotAgainstLive = 2,
+
+        [Description("The live tenant compared with a .jemp package an import was previewed for")]
+        PackageImportPreview = 3,
+
+        [Description("The live tenant compared with a snapshot a restore was previewed for")]
+        SnapshotRestorePreview = 4
     }
 }

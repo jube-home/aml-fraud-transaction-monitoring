@@ -66,7 +66,8 @@ namespace Jube.Service.Repository.ProcessDryRun
         public static IReadOnlyList<int> RequiredPermissions => permissions;
 
         public static Task<ProcessDryRunService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessDefinitionGuard guard, IProcessToolCatalogue? tools,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            IProcessDefinitionGuard guard, IProcessToolCatalogue? tools,
             CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, guard, tools,
@@ -74,7 +75,8 @@ namespace Jube.Service.Repository.ProcessDryRun
         }
 
         internal static async Task<ProcessDryRunService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessDefinitionGuard guard, IProcessToolCatalogue? tools, ILog auditLog,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            IProcessDefinitionGuard guard, IProcessToolCatalogue? tools, ILog auditLog,
             CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(ProcessDryRunResources));
@@ -105,7 +107,8 @@ namespace Jube.Service.Repository.ProcessDryRun
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new ProcessDryRunService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, guard,
+            return new ProcessDryRunService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+                guard,
                 tools ?? ProcessToolRegistry.Default, log, auditLog, serviceChangeBus, strings);
         }
 
@@ -114,7 +117,8 @@ namespace Jube.Service.Repository.ProcessDryRun
                      "calling a tool or changing anything.")]
         [ServiceOperation("ProcessDryRunRun", OperationKind.Read, Idempotent = true)]
         public Task<ProcessDryRunResultDto> RunAsync(
-            [Description("The simulation: the BPMN content, the starting variables, the choices to take at gateways, the results to return from steps and the steps to fail.")]
+            [Description(
+                "The simulation: the BPMN content, the starting variables, the choices to take at gateways, the results to return from steps and the steps to fail.")]
             ProcessDryRunRequestDto request,
             CancellationToken token = default)
         {
@@ -173,7 +177,8 @@ namespace Jube.Service.Repository.ProcessDryRun
         public async Task<ProcessDryRunResultDto> RunVersionAsync(
             [Description("Numeric identifier of the version, from ProcessDefinitionListVersions.")]
             int versionId,
-            [Description("The simulation: the starting variables, the choices to take at gateways, the results to return from steps and the steps to fail.")]
+            [Description(
+                "The simulation: the starting variables, the choices to take at gateways, the results to return from steps and the steps to fail.")]
             ProcessDryRunVersionRequestDto request,
             CancellationToken token = default)
         {

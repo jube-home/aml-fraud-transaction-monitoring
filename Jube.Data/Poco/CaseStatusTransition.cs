@@ -20,13 +20,16 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row for each stay of a case in a Case Workflow Status: when it entered the status, why, who moved it, and when and why it left, with the time spent. The row still open (no exit) is the status the case is in now; at most one row per case is open. It is what makes service levels measurable, as the time taken to move between statuses cannot be recovered from the case itself, and it feeds the cumulative flow, bottleneck and status dwell analysis. Written when a case is created, changes status, is escalated, is closed or is reopened.")]
+    [TableComment(
+        "One row for each stay of a case in a Case Workflow Status: when it entered the status, why, who moved it, and when and why it left, with the time spent. The row still open (no exit) is the status the case is in now; at most one row per case is open. It is what makes service levels measurable, as the time taken to move between statuses cannot be recovered from the case itself, and it feeds the cumulative flow, bottleneck and status dwell analysis. Written when a case is created, changes status, is escalated, is closed or is reopened.")]
     [PrimaryKeyConstraint("PK_CaseStatusTransition")]
-    [ForeignKeyConstraint("FK_CaseStatusTransition_CaseId_Case_Id", ["CaseId"], "Case", ["Id"], OnDelete = ReferentialAction.Cascade)]
+    [ForeignKeyConstraint("FK_CaseStatusTransition_CaseId_Case_Id", ["CaseId"], "Case", ["Id"],
+        OnDelete = ReferentialAction.Cascade)]
     [TableIndex("IX_CaseStatusTransition_CaseId_EnteredDate", ["CaseId", "EnteredDate"])]
     [TableIndex("IX_CaseStatusTransition_CaseId_Open", ["CaseId"], Unique = true, Predicate = "\"ExitedDate\" IS NULL")]
     [TableIndex("IX_CaseStatusTransition_ExitedDate", ["ExitedDate"], Predicate = "\"ExitedDate\" IS NOT NULL")]
-    [TableIndex("IX_CaseStatusTransition_Workflow_Status_Entered", ["CaseWorkflowGuid", "CaseWorkflowStatusGuid", "EnteredDate"])]
+    [TableIndex("IX_CaseStatusTransition_Workflow_Status_Entered",
+        ["CaseWorkflowGuid", "CaseWorkflowStatusGuid", "EnteredDate"])]
     public class CaseStatusTransition
     {
         [Column(Order = 1)]
@@ -49,7 +52,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("uuid")]
         [NotNull]
-        [ColumnComment("The Case Workflow of the case, repeated here so stays can be analysed per workflow without joining the case.")]
+        [ColumnComment(
+            "The Case Workflow of the case, repeated here so stays can be analysed per workflow without joining the case.")]
         [Key(2)]
         public Guid CaseWorkflowGuid { get; set; }
 
@@ -70,7 +74,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Why the case entered the status. 1 Created, 2 Status changed (by a person or an agent), 3 Reopened (a closed case was reopened into this status), 4 Escalated (the engine moved it to a higher priority status when another activation fired).")]
+        [ColumnComment(
+            "Why the case entered the status. 1 Created, 2 Status changed (by a person or an agent), 3 Reopened (a closed case was reopened into this status), 4 Escalated (the engine moved it to a higher priority status when another activation fired).")]
         [Key(5)]
         public byte EnterReasonId { get; set; }
 
@@ -91,7 +96,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Why the case left the status. 1 Moved to another status, 2 Closed. Null while the case is still in the status.")]
+        [ColumnComment(
+            "Why the case left the status. 1 Moved to another status, 2 Closed. Null while the case is still in the status.")]
         [Key(8)]
         public byte? ExitReasonId { get; set; }
 
@@ -105,7 +111,8 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The user who moved or closed the case out of the status; null when the engine did or the case is still there.")]
+        [ColumnComment(
+            "The user who moved or closed the case out of the status; null when the engine did or the case is still there.")]
         [Key(10)]
         public string ExitedUser { get; set; }
 

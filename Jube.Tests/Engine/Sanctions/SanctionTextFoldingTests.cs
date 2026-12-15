@@ -61,7 +61,8 @@ namespace Jube.Test.Engine.Sanctions
         [Fact]
         public void FoldKeepsGeorgianAndCyrillicLettersIntactAndLowersCyrillic()
         {
-            SanctionTextFolding.Fold("\u10D2\u10D8\u10DD\u10E0\u10D2\u10D8").Should().Be("\u10D2\u10D8\u10DD\u10E0\u10D2\u10D8");
+            SanctionTextFolding.Fold("\u10D2\u10D8\u10DD\u10E0\u10D2\u10D8").Should()
+                .Be("\u10D2\u10D8\u10DD\u10E0\u10D2\u10D8");
             SanctionTextFolding.Fold("\u0418\u0412\u0410\u041D").Should().Be("\u0438\u0432\u0430\u043D");
         }
 

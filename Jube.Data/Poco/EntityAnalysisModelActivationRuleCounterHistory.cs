@@ -20,11 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Periodic snapshots of an activation rule's evaluation and activation counters per instance, which is what the activation rate over time is drawn from.")]
+    [TableComment(
+        "Periodic snapshots of an activation rule's evaluation and activation counters per instance, which is what the activation rate over time is drawn from.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelActivationRuleCounterHistory")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelActivationRuleCounterHistory_EntityAnalys", ["EntityAnalysisModelActivationRuleId"], "EntityAnalysisModelActivationRule", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelActivationRuleCounterHistory_EntityAnalys",
+        ["EntityAnalysisModelActivationRuleId"], "EntityAnalysisModelActivationRule", ["Id"])]
     [TableIndex("IX_EntityAnalysisModelActivationRuleCounterHistory_CreatedDate", ["CreatedDate"])]
-    [TableIndex("IX_EntityAnalysisModelActivationRuleCounterHistory_EntityAnalys", ["EntityAnalysisModelActivationRuleId"])]
+    [TableIndex("IX_EntityAnalysisModelActivationRuleCounterHistory_EntityAnalys",
+        ["EntityAnalysisModelActivationRuleId"])]
     public class EntityAnalysisModelActivationRuleCounterHistory
     {
         [Column(Order = 1)]

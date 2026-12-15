@@ -70,7 +70,8 @@ namespace Jube.Test.Audit.Ingestion.Code
         [Fact]
         public void ADoubleIsWrittenAsANumberAndANullableNullAsNull()
         {
-            JsonConvert.SerializeObject(new FiniteDoubleTarget { A = 1.5, B = null }, new FiniteDoubleNewtonsoftConverter())
+            JsonConvert.SerializeObject(new FiniteDoubleTarget { A = 1.5, B = null },
+                    new FiniteDoubleNewtonsoftConverter())
                 .Should().Be("""{"A":1.5,"B":null}""");
         }
 

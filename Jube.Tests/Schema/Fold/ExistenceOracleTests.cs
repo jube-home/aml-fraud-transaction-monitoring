@@ -49,7 +49,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void WithTheFoldAsOracleAGuardedCreateIsAnsweredFromTheStateEarlierMigrationsLeft()
         {
-            var recorded = new MigrationRecorder().Record(Descriptors(), () => new SchemaFold(), CancellationToken.None);
+            var recorded =
+                new MigrationRecorder().Record(Descriptors(), () => new SchemaFold(), CancellationToken.None);
 
             var second = recorded.Single(r => r.Version == 9100000000002);
 
@@ -64,7 +65,8 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void EveryKindOfQuestionIsAnsweredTruthfullyFromTheFoldedState()
         {
-            var recorded = new MigrationRecorder().Record(Descriptors(), () => new SchemaFold(), CancellationToken.None);
+            var recorded =
+                new MigrationRecorder().Record(Descriptors(), () => new SchemaFold(), CancellationToken.None);
 
             var description = SchemaFolding.Fold(recorded, CancellationToken.None);
 

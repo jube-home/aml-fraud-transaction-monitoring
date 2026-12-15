@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Timing for each stage of the archiver background task on one engine instance, aggregated into a count, a total and a minimum and maximum in microseconds per sampling period. StageId names the stage.")]
+    [TableComment(
+        "Timing for each stage of the archiver background task on one engine instance, aggregated into a count, a total and a minimum and maximum in microseconds per sampling period. StageId names the stage.")]
     [PrimaryKeyConstraint("PK_ArchiverStagePerformanceCounter")]
     [TableIndex("IX_ArchiverStagePerformanceCounter_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_ArchiverStagePerformanceCounter_EntityAnalysisModelGuid", ["EntityAnalysisModelGuid"])]
@@ -45,7 +46,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Stage of the archiver pipeline the counter or warning belongs to. 1=Build archive JSON, 2=Case creation dispatch, 3=RDBMS archive write, 4=Bulk copy archive buffer.")]
+        [ColumnComment(
+            "Stage of the archiver pipeline the counter or warning belongs to. 1=Build archive JSON, 2=Case creation dispatch, 3=RDBMS archive write, 4=Bulk copy archive buffer.")]
         [Key(2)]
         public int? StageId { get; set; }
 

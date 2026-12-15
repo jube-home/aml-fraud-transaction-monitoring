@@ -94,19 +94,19 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Beskrivningen får vara högst {0} tecken.</value>
   </data>
-  <data name="ModelRequired" xml:space="preserve">
+    <data name="ModelRequired" xml:space="preserve">
     <value>Modellen krävs.</value>
   </data>
-  <data name="ModelNotFound" xml:space="preserve">
+    <data name="ModelNotFound" xml:space="preserve">
     <value>Modellen hittades inte.</value>
   </data>
-  <data name="FieldNotOnModel" xml:space="preserve">
+    <data name="FieldNotOnModel" xml:space="preserve">
     <value>Fältet är inte ett fält i den valda modellen.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>Välj en av de erbjudna enheterna.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>Ange ett heltal från {0} till {1}.</value>
   </data>
 </root>

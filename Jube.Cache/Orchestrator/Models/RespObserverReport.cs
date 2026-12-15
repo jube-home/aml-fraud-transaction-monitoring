@@ -23,37 +23,26 @@ namespace Jube.Cache.Orchestrator.Models
 {
     public sealed record RespObserverReport
     {
-        [JsonProperty("primaryNodeKey")]
-        public string PrimaryNodeKey { get; init; }
+        [JsonProperty("primaryNodeKey")] public string PrimaryNodeKey { get; init; }
 
-        [JsonProperty("primaryReachable")]
-        public bool PrimaryReachable { get; init; }
+        [JsonProperty("primaryReachable")] public bool PrimaryReachable { get; init; }
 
-        [JsonProperty("evidenceId")]
-        public RespOrchestratorEvidence? EvidenceId { get; init; }
+        [JsonProperty("evidenceId")] public RespOrchestratorEvidence? EvidenceId { get; init; }
 
-        [JsonProperty("unreachableSinceUtc")]
-        public DateTime? UnreachableSinceUtc { get; init; }
+        [JsonProperty("unreachableSinceUtc")] public DateTime? UnreachableSinceUtc { get; init; }
 
-        [JsonProperty("replicaLinksDown")]
-        public int ReplicaLinksDown { get; init; }
+        [JsonProperty("replicaLinksDown")] public int ReplicaLinksDown { get; init; }
 
-        [JsonProperty("replicasReachable")]
-        public int ReplicasReachable { get; init; }
+        [JsonProperty("replicasReachable")] public int ReplicasReachable { get; init; }
 
-        [JsonProperty("reachableEndpoints")]
-        public IReadOnlyList<string> ReachableEndpoints { get; init; } = [];
+        [JsonProperty("reachableEndpoints")] public IReadOnlyList<string> ReachableEndpoints { get; init; } = [];
 
-        [JsonProperty("followedNodeKey")]
-        public string FollowedNodeKey { get; init; }
+        [JsonProperty("followedNodeKey")] public string FollowedNodeKey { get; init; }
 
-        [JsonProperty("followedReachable")]
-        public bool FollowedReachable { get; init; }
+        [JsonProperty("followedReachable")] public bool FollowedReachable { get; init; }
 
-        [JsonProperty("followedEvidenceId")]
-        public RespOrchestratorEvidence? FollowedEvidenceId { get; init; }
+        [JsonProperty("followedEvidenceId")] public RespOrchestratorEvidence? FollowedEvidenceId { get; init; }
 
-        [JsonProperty("reportedUtc")]
-        public DateTime ReportedUtc { get; init; }
+        [JsonProperty("reportedUtc")] public DateTime ReportedUtc { get; init; }
     }
 }

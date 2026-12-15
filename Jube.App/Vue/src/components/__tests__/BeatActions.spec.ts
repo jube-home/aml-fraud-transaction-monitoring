@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import BeatActionsHost from './BeatActionsHost.vue'
 
 let harness: Harness | undefined
@@ -21,7 +21,7 @@ afterEach(() => harness?.unmount())
 
 describe('BeatActions', () => {
   it('moves its buttons into the header of the working beat it sits in', async () => {
-    harness = await mountWith(BeatActionsHost, { inBeat: true })
+    harness = await mountWith(BeatActionsHost, {inBeat: true})
     await harness.settle()
 
     const header = harness.byTestId('beat-actions-dashboard')!
@@ -33,7 +33,7 @@ describe('BeatActions', () => {
   })
 
   it('draws its buttons where it stands when there is no beat around it', async () => {
-    harness = await mountWith(BeatActionsHost, { inBeat: false })
+    harness = await mountWith(BeatActionsHost, {inBeat: false})
     await harness.settle()
 
     const inline = harness.byTestId('beat-actions-inline')!

@@ -20,15 +20,18 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One message in a conversation, with its role, its content and an embedding for semantic search. A row marked IsCompact is a compaction summary standing in for the span of messages up to CompactedToAskJoobyMessageId rather than something anybody said.")]
+    [TableComment(
+        "One message in a conversation, with its role, its content and an embedding for semantic search. A row marked IsCompact is a compaction summary standing in for the span of messages up to CompactedToAskJoobyMessageId rather than something anybody said.")]
     [PrimaryKeyConstraint("PK_AskJoobyMessage")]
-    [ForeignKeyConstraint("FK_AskJoobyMessage_AskJoobyConversationId_AskJoobyConversation_", ["AskJoobyConversationId"], "AskJoobyConversation", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyMessage_AskJoobyConversationId_AskJoobyConversation_", ["AskJoobyConversationId"],
+        "AskJoobyConversation", ["Id"])]
     [TableIndex("IX_AskJoobyMessage_AskJoobyConversationId", ["AskJoobyConversationId"])]
     [TableIndex("IX_AskJoobyMessage_AskJoobyRunId", ["AskJoobyRunId"])]
     [TableIndex("IX_AskJoobyMessage_Content_Trgm", ["(lower(\"Content\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_AskJoobyMessage_Content_Tsv", ["(to_tsvector('english', \"Content\"))"], Method = "gin")]
     [TableIndex("IX_AskJoobyMessage_CreatedDate", ["CreatedDate"])]
-    [TableIndex("IX_AskJoobyMessage_Embedding_Hnsw", ["Embedding vector_cosine_ops"], Method = "hnsw", Predicate = "\"Embedding\" IS NOT NULL")]
+    [TableIndex("IX_AskJoobyMessage_Embedding_Hnsw", ["Embedding vector_cosine_ops"], Method = "hnsw",
+        Predicate = "\"Embedding\" IS NOT NULL")]
     [TableIndex("IX_AskJoobyMessage_EntryTypeId", ["EntryTypeId"])]
     [TableIndex("IX_AskJoobyMessage_IsCompact", ["IsCompact"])]
     public class AskJoobyMessage
@@ -94,21 +97,24 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The AgentToolIcon id of the icon drawn beside a Step pill for the tool it narrates, for example the id of Database for RunSqlQuery. Null for every other entry kind, and for steps recorded before icons existed.")]
+        [ColumnComment(
+            "The AgentToolIcon id of the icon drawn beside a Step pill for the tool it narrates, for example the id of Database for RunSqlQuery. Null for every other entry kind, and for steps recorded before icons existed.")]
         [Key(9)]
         public int? IconId { get; set; }
 
         [Column(Order = 10)]
         [ColumnType("boolean")]
         [Nullable]
-        [ColumnComment("True when this User message was sent while Jooby was already replying to this conversation -- persisted exactly like any other message. NULL for every other message.")]
+        [ColumnComment(
+            "True when this User message was sent while Jooby was already replying to this conversation -- persisted exactly like any other message. NULL for every other message.")]
         [Key(10)]
         public bool? IsNudge { get; set; }
 
         [Column(Order = 13)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The narrated exchange (tool arguments/result or delegated sub-agent reply) that backs the expand/collapse pill for a Step, Delegation, Handoff, Validation or Revision entry, exactly as streamed live. Null for every other entry kind, and for entries recorded before this column existed.")]
+        [ColumnComment(
+            "The narrated exchange (tool arguments/result or delegated sub-agent reply) that backs the expand/collapse pill for a Step, Delegation, Handoff, Validation or Revision entry, exactly as streamed live. Null for every other entry kind, and for entries recorded before this column existed.")]
         [Key(11)]
         public string Detail { get; set; }
 

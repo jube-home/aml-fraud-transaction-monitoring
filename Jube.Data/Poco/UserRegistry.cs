@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A user account, with the hashed password and everything governing its expiry and lockout, and the role it holds. TokensValidFrom invalidates every token issued before it, which is how a session is revoked.")]
+    [TableComment(
+        "A user account, with the hashed password and everything governing its expiry and lockout, and the role it holds. TokensValidFrom invalidates every token issued before it, which is how a session is revoked.")]
     [PrimaryKeyConstraint("PK_UserRegistry")]
     [ForeignKeyConstraint("FK_UserRegistry_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
     [TableIndex("IX_UserRegistry_Guid", ["Guid"])]
@@ -28,7 +29,8 @@ namespace Jube.Data.Poco
     [TableIndex("IX_UserRegistry_Name", ["Name"])]
     [TableIndex("IX_UserRegistry_Name_Active", ["Name", "Active"])]
     [TableIndex("IX_UserRegistry_RoleRegistryGuid", ["RoleRegistryGuid"])]
-    [TableIndex("UX_UserRegistry_Name", ["(lower(\"Name\"))"], Unique = true, Predicate = "COALESCE(\"Deleted\", 0) = 0")]
+    [TableIndex("UX_UserRegistry_Name", ["(lower(\"Name\"))"], Unique = true,
+        Predicate = "COALESCE(\"Deleted\", 0) = 0")]
     public class UserRegistry
     {
         [Column(Order = 1)]
@@ -121,7 +123,8 @@ namespace Jube.Data.Poco
         [Column(Order = 14)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(14)]
         public byte? Deleted { get; set; }
 
@@ -146,7 +149,8 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(18)]
         public byte? Active { get; set; }
 
@@ -193,14 +197,16 @@ namespace Jube.Data.Poco
         [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = 26)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The authenticator app secret for time based one time passwords (TOTP, RFC 6238), encrypted with AES-GCM under a key derived from MfaSecretEncryptionKey. Never returned by any API. Null when no authenticator has been set up. Present with a null TotpEnrolledDate while set up is pending the first valid code.")]
+        [ColumnComment(
+            "The authenticator app secret for time based one time passwords (TOTP, RFC 6238), encrypted with AES-GCM under a key derived from MfaSecretEncryptionKey. Never returned by any API. Null when no authenticator has been set up. Present with a null TotpEnrolledDate while set up is pending the first valid code.")]
         [IgnoreMember]
         public string TotpSecret { get; set; }
 
         [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = 27)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When the user proved their authenticator by entering a valid code (UTC). Null while set up is pending or no authenticator exists.")]
+        [ColumnComment(
+            "When the user proved their authenticator by entering a valid code (UTC). Null while set up is pending or no authenticator exists.")]
         [IgnoreMember]
         public DateTime? TotpEnrolledDate { get; set; }
 
@@ -214,14 +220,16 @@ namespace Jube.Data.Poco
         [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = 29)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("SHA-256 of the single use enrolment code an administrator issued so that this user can set up an authenticator app. Kept while the set up is pending, so that a user who did not finish can start again with the same code, and cleared in the statement that confirms the authenticator. Null when no code is outstanding, in which case set up is refused.")]
+        [ColumnComment(
+            "SHA-256 of the single use enrolment code an administrator issued so that this user can set up an authenticator app. Kept while the set up is pending, so that a user who did not finish can start again with the same code, and cleared in the statement that confirms the authenticator. Null when no code is outstanding, in which case set up is refused.")]
         [IgnoreMember]
         public string TotpEnrolmentCodeHash { get; set; }
 
         [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = 30)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When the single use enrolment code was issued. The code, and with it a pending authenticator secret, stops working once MfaTotpEnrolmentCodeLifetimeHours have passed. Cleared when the authenticator is confirmed. Null when no code is outstanding.")]
+        [ColumnComment(
+            "When the single use enrolment code was issued. The code, and with it a pending authenticator secret, stops working once MfaTotpEnrolmentCodeLifetimeHours have passed. Cleared when the authenticator is confirmed. Null when no code is outstanding.")]
         [IgnoreMember]
         public DateTime? TotpEnrolmentCodeIssuedDate { get; set; }
     }

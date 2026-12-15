@@ -17,8 +17,10 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("A geohash of 1 to 12 characters for the latitude and longitude, otherwise empty.")]
         public static string ToGeohash(this double latitude,
-            [Description("The longitude in degrees; the value is the latitude.")] double longitude,
-            [Description("The number of geohash characters.")] int precision)
+            [Description("The longitude in degrees; the value is the latitude.")]
+            double longitude,
+            [Description("The number of geohash characters.")]
+            int precision)
         {
             if (!latitude.IsValidCoordinate(longitude) || precision is < 1 or > 12)
             {

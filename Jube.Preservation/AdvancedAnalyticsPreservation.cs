@@ -304,13 +304,13 @@ namespace Jube.Preservation
                 RequireDefined(curvePoint.Split, "TrainingRunCurvePoints.Split");
             }
 
-            var instanceGuids = await ResolveGuidsAsync([..instances.Select(s => s.Guid)],
+            var instanceGuids = await ResolveGuidsAsync([.. instances.Select(s => s.Guid)],
                 repository.InstanceGuidsInUseAsync, token).ConfigureAwait(false);
-            var trainedModelGuids = await ResolveGuidsAsync([..trainedModels.Select(s => s.Guid)],
+            var trainedModelGuids = await ResolveGuidsAsync([.. trainedModels.Select(s => s.Guid)],
                 repository.TrainedModelGuidsInUseAsync, token).ConfigureAwait(false);
-            var versionGuids = await ResolveGuidsAsync([..versions.Select(s => s.Guid)],
+            var versionGuids = await ResolveGuidsAsync([.. versions.Select(s => s.Guid)],
                 repository.TrainedModelVersionGuidsInUseAsync, token).ConfigureAwait(false);
-            var runGuids = await ResolveGuidsAsync([..runs.Select(s => s.Guid)],
+            var runGuids = await ResolveGuidsAsync([.. runs.Select(s => s.Guid)],
                 repository.TrainingRunGuidsInUseAsync, token).ConfigureAwait(false);
 
             var newInstanceIds = new Dictionary<int, int>();
@@ -678,7 +678,7 @@ namespace Jube.Preservation
         {
             public static readonly IReadOnlyList<(PropertyInfo Property, int Limit)> All =
             [
-                ..typeof(T).GetProperties()
+                .. typeof(T).GetProperties()
                     .Where(w => w.PropertyType == typeof(string) && w.CanRead
                                                                  && w.GetCustomAttribute<ColumnAttribute>() != null)
                     .Select(s => (s, IsJson(s)

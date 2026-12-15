@@ -27,7 +27,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
     {
         private static PayloadFormat Mapped(byte? stored)
         {
-            var record = new PocoModel { Id = 1, Active = 1, TenantRegistryId = 7, Guid = Guid.NewGuid(), EntryPayloadLocationTypeId = stored };
+            var record = new PocoModel
+            {
+                Id = 1, Active = 1, TenantRegistryId = 7, Guid = Guid.NewGuid(), EntryPayloadLocationTypeId = stored
+            };
             var model = new EngineModel { Instance = { Id = 1 } };
 
             EntityAnalysisModelRecordMapper.MapRecordFields(record, model, TestLog.NoOp);
@@ -50,7 +53,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
         [Fact]
         public void RemappingAChangedRecordMovesTheModelFromJsonToXmlAndBack()
         {
-            var record = new PocoModel { Id = 1, Active = 1, TenantRegistryId = 7, Guid = Guid.NewGuid(), EntryPayloadLocationTypeId = 1 };
+            var record = new PocoModel
+                { Id = 1, Active = 1, TenantRegistryId = 7, Guid = Guid.NewGuid(), EntryPayloadLocationTypeId = 1 };
             var model = new EngineModel { Instance = { Id = 1 } };
 
             EntityAnalysisModelRecordMapper.MapRecordFields(record, model, TestLog.NoOp);

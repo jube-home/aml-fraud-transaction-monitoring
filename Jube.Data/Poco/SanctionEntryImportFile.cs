@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using Jube.Data.Schema;
 using LinqToDB.Mapping;
@@ -19,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The bytes of a sanctions file uploaded for import, held only while its import is pending or running. When the import ends the content is emptied and the row is kept.")]
+    [TableComment(
+        "The bytes of a sanctions file uploaded for import, held only while its import is pending or running. When the import ends the content is emptied and the row is kept.")]
     [PrimaryKeyConstraint("PK_SanctionEntryImportFile")]
-    [ForeignKeyConstraint("FK_SanctionEntryImportFile_SanctionEntryImport", ["SanctionEntryImportId"], "SanctionEntryImport", ["Id"])]
+    [ForeignKeyConstraint("FK_SanctionEntryImportFile_SanctionEntryImport", ["SanctionEntryImportId"],
+        "SanctionEntryImport", ["Id"])]
     [TableIndex("IX_SanctionEntryImportFile_SanctionEntryImportId", ["SanctionEntryImportId"], Unique = true)]
     public class SanctionEntryImportFile
     {

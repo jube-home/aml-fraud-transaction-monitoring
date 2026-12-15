@@ -63,7 +63,7 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
         public static List<EntityAnalysisModelReprocessingRuleInstanceDto> ToDto(
             IEnumerable<ReprocessingRuleInstancePoco>? source)
         {
-            return [..(source ?? []).Select(p => ToDto(p))];
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static ReprocessingRuleInstancePoco ToPoco(EntityAnalysisModelReprocessingRuleInstanceDto dto)

@@ -135,9 +135,11 @@ namespace Jube.Schema.DoBlocks.Tree
                     "PLpgSQL_stmt_raise" => new PlRaise(value.TryGetProperty("elog_level", out var level)
                         ? level.GetInt32()
                         : 21),
-                    "PLpgSQL_stmt_getdiag" => new PlDiagnostics([.. value.GetProperty("diag_items").EnumerateArray()
-                        .Select(i => names[i.GetProperty("PLpgSQL_diag_item").GetProperty("target").GetInt32()] ??
-                                     string.Empty)]),
+                    "PLpgSQL_stmt_getdiag" => new PlDiagnostics([
+                        .. value.GetProperty("diag_items").EnumerateArray()
+                            .Select(i => names[i.GetProperty("PLpgSQL_diag_item").GetProperty("target").GetInt32()] ??
+                                         string.Empty)
+                    ]),
                     "PLpgSQL_stmt_return" => new PlReturn(),
                     "PLpgSQL_stmt_exit" => value.TryGetProperty("label", out _)
                         ? new PlUnsupported("a labelled EXIT or CONTINUE")
@@ -150,9 +152,12 @@ namespace Jube.Schema.DoBlocks.Tree
             private PlIf If(JsonElement value)
             {
                 List<PlElseIf> elseIfs = value.TryGetProperty("elsif_list", out var list)
-                    ? [..list.EnumerateArray()
-                        .Select(item => item.GetProperty("PLpgSQL_if_elsif"))
-                        .Select(body => new PlElseIf(Query(body.GetProperty("cond")), Body(body, "stmts")))]
+                    ?
+                    [
+                        .. list.EnumerateArray()
+                            .Select(item => item.GetProperty("PLpgSQL_if_elsif"))
+                            .Select(body => new PlElseIf(Query(body.GetProperty("cond")), Body(body, "stmts")))
+                    ]
                     : [];
 
                 return new PlIf(Query(value.GetProperty("cond")), Body(value, "then_body"), elseIfs,

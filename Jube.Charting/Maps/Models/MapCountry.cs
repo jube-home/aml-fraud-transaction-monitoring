@@ -18,5 +18,9 @@
 
 namespace Jube.Charting.Maps.Models
 {
-    internal sealed record MapCountry(string Iso3, string Iso2, string Name, IReadOnlyList<(double Lon, double Lat)[]> Rings);
+    internal sealed record MapCountry(
+        string Iso3,
+        string Iso2,
+        string Name,
+        IReadOnlyList<(double Lon, double Lat)[]> Rings);
 }

@@ -63,7 +63,7 @@ namespace Jube.Data.Query.GetCaseSuppressionOverrideStateQuery
             }
 
             var approvals = await new EntityApprovalRepository(dbContext)
-                .GetRowsByKindAndEntityIdsAsync(kind, [..rows.Select(r => r.Id)], token).ConfigureAwait(false);
+                .GetRowsByKindAndEntityIdsAsync(kind, [.. rows.Select(r => r.Id)], token).ConfigureAwait(false);
 
             foreach (var row in rows)
             {

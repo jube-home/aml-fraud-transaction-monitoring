@@ -26,7 +26,8 @@ namespace Jube.Service.Security
         public bool MayGrant(int? permissionSpecificationId)
         {
             return callerPermissions.Landlord
-                   || (permissionSpecificationId is not null && callerPermissions.Holds(permissionSpecificationId.Value));
+                   || (permissionSpecificationId is not null &&
+                       callerPermissions.Holds(permissionSpecificationId.Value));
         }
 
         public async Task<bool> MayAssignRoleAsync(Guid roleRegistryGuid, CancellationToken token = default)

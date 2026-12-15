@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
-import { remoteScriptTags, withoutRemoteScriptNotice } from '../../vite.config.deepChat.ts'
+import {readFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {describe, expect, it} from 'vitest'
+import {remoteScriptTags, withoutRemoteScriptNotice} from '../../vite.config.deepChat.ts'
 
 const root = join(import.meta.dirname, '..', '..')
 const deepChatSource = join(root, 'node_modules', 'deep-chat', 'dist', 'deepChat.js')

@@ -19,7 +19,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The catalogue of permissions in the system, one row per permission. A role grants permissions by referencing these through RoleRegistryPermission.")]
+    [TableComment(
+        "The catalogue of permissions in the system, one row per permission. A role grants permissions by referencing these through RoleRegistryPermission.")]
     [PrimaryKeyConstraint("PK_PermissionSpecification")]
     public class PermissionSpecification
     {

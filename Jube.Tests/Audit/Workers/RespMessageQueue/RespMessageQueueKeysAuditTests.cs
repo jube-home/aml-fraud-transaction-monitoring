@@ -56,7 +56,8 @@ namespace Jube.Test.Audit.Workers.RespMessageQueue
             var tenantOnly = new RespMessageQueueOwner(12, null);
             var modelOwned = new RespMessageQueueOwner(1, Guid.Parse("2abcdef0-1111-2222-3333-444455556666"));
 
-            var tenantKeys = Enum.GetValues<RespMessageQueueName>().Select(n => RespMessageQueueKeys.List(tenantOnly, n))
+            var tenantKeys = Enum.GetValues<RespMessageQueueName>()
+                .Select(n => RespMessageQueueKeys.List(tenantOnly, n))
                 .ToList();
             var modelKeys = Enum.GetValues<RespMessageQueueName>().Select(n => RespMessageQueueKeys.List(modelOwned, n))
                 .ToList();

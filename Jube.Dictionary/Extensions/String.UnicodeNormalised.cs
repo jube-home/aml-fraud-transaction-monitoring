@@ -19,7 +19,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("The text in Unicode normalisation form NFC, NFD, NFKC or NFKD.")]
         public static string UnicodeNormalised(this string? @this,
-            [Description("The normalisation form: NFC, NFD, NFKC or NFKD.")] string? form)
+            [Description("The normalisation form: NFC, NFD, NFKC or NFKD.")]
+            string? form)
         {
             var normalizationForm = (form ?? "NFC").Trim().ToUpperInvariant() switch
             {

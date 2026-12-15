@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row for each run of the RAG corpus sync job, which compares the corpus directory shipped with the application against AskJoobyRagChunk when a node with EnableRagCorpusSync switched on starts. A run that finds the directory digest already applied writes no row. A run that has work to do writes a row as it starts, updates its counters as it goes and finishes it as Applied or Failed, so the table is both the history of every sync and the record of which corpus the database holds: the corpus held is the latest Applied row. It has no connection to any tenant.")]
+    [TableComment(
+        "One row for each run of the RAG corpus sync job, which compares the corpus directory shipped with the application against AskJoobyRagChunk when a node with EnableRagCorpusSync switched on starts. A run that finds the directory digest already applied writes no row. A run that has work to do writes a row as it starts, updates its counters as it goes and finishes it as Applied or Failed, so the table is both the history of every sync and the record of which corpus the database holds: the corpus held is the latest Applied row. It has no connection to any tenant.")]
     [PrimaryKeyConstraint("PK_RagHash")]
     [TableIndex("IX_RagHash_Guid", ["Guid"], Unique = true)]
     public class RagHash
@@ -52,21 +53,24 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("character varying(64)")]
         [NotNull]
-        [ColumnComment("The digest of the corpus directory the run applied or tried to apply, as 64 lower case hexadecimal characters. It is the SHA-256 of every corpus file in the directory taken in path order, each preceded by its path and length. A corpus file holds every chunk of one source file with its parent, lines, route, routing domain, source hash, text and vector, so the digest changes when a source changes, a chunk is added, removed or moved, or a chunk is newly embedded.")]
+        [ColumnComment(
+            "The digest of the corpus directory the run applied or tried to apply, as 64 lower case hexadecimal characters. It is the SHA-256 of every corpus file in the directory taken in path order, each preceded by its path and length. A corpus file holds every chunk of one source file with its parent, lines, route, routing domain, source hash, text and vector, so the digest changes when a source changes, a chunk is added, removed or moved, or a chunk is newly embedded.")]
         [Key(3)]
         public string Sha256 { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (RagCorpusSyncStatus): 1 Running, 2 Applied, the corpus with this digest is now what AskJoobyRagChunk holds, 3 Failed.")]
+        [ColumnComment(
+            "Enumeration (RagCorpusSyncStatus): 1 Running, 2 Applied, the corpus with this digest is now what AskJoobyRagChunk holds, 3 Failed.")]
         [Key(4)]
         public short StatusId { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Enumeration (RagCorpusSyncFailure), null unless the run failed or was cancelled: 1 Corpus missing, 2 A corpus file could not be read or does not match its path, 3 A corpus file went missing while the run read it, 4 A chunk in a corpus file is invalid or does not match its hash, 6 A chunk is in two corpus files, 7 The corpus is implausibly small against the table, 8 A different corpus was applied after this one so this node holds an older corpus, 9 The database refused a statement, 10 The run was cancelled or abandoned. Never database error text.")]
+        [ColumnComment(
+            "Enumeration (RagCorpusSyncFailure), null unless the run failed or was cancelled: 1 Corpus missing, 2 A corpus file could not be read or does not match its path, 3 A corpus file went missing while the run read it, 4 A chunk in a corpus file is invalid or does not match its hash, 6 A chunk is in two corpus files, 7 The corpus is implausibly small against the table, 8 A different corpus was applied after this one so this node holds an older corpus, 9 The database refused a statement, 10 The run was cancelled or abandoned. Never database error text.")]
         [Key(5)]
         public short? FailureId { get; set; }
 
@@ -87,7 +91,8 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("UTC. When the run finished as Applied or Failed. Null while it is running or if it was abandoned.")]
+        [ColumnComment(
+            "UTC. When the run finished as Applied or Failed. Null while it is running or if it was abandoned.")]
         [Key(8)]
         public DateTime? CompletedDate { get; set; }
 
@@ -95,7 +100,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("How many corpus files the corpus holds, one for each source file, which is how many the run has to read.")]
+        [ColumnComment(
+            "How many corpus files the corpus holds, one for each source file, which is how many the run has to read.")]
         [Key(9)]
         public int FileCount { get; set; }
 
@@ -119,7 +125,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("How many chunks of the corpus are match targets that do not have a vector yet, which search finds by text only until a later corpus carries their vectors.")]
+        [ColumnComment(
+            "How many chunks of the corpus are match targets that do not have a vector yet, which search finds by text only until a later corpus carries their vectors.")]
         [Key(12)]
         public int PendingCount { get; set; }
 
@@ -127,7 +134,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("How many chunks the run found that AskJoobyRagChunk lacked, held only as logically deleted, or held without the vector the corpus now has, and so has to insert or revive.")]
+        [ColumnComment(
+            "How many chunks the run found that AskJoobyRagChunk lacked, held only as logically deleted, or held without the vector the corpus now has, and so has to insert or revive.")]
         [Key(13)]
         public int InsertPlannedCount { get; set; }
 
@@ -135,7 +143,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("How many chunks the run found that the table holds with a different parent, source file, lines, route, routing domain or source hash, and so has to update.")]
+        [ColumnComment(
+            "How many chunks the run found that the table holds with a different parent, source file, lines, route, routing domain or source hash, and so has to update.")]
         [Key(14)]
         public int UpdatePlannedCount { get; set; }
 
@@ -183,7 +192,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so a run is never removed physically by the application.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so a run is never removed physically by the application.")]
         [Key(20)]
         public byte Deleted { get; set; }
 

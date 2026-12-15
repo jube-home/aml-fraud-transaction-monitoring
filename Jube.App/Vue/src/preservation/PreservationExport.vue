@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import type { ApiDownload } from '../api/useApi'
-import type { Me } from '../auth/me'
+import {computed, onBeforeUnmount, onMounted, ref, useId} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery, useQueryClient} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import type {ApiDownload} from '../api/useApi'
+import type {Me} from '../auth/me'
 import DownloadButton from '../components/DownloadButton.vue'
-import { useFormat, intlTag } from '../composables/useFormat'
-import { saveBlob, filenameFromDisposition } from '../download/file'
-import { useToasts } from '../stores/toasts'
+import {useFormat, intlTag} from '../composables/useFormat'
+import {saveBlob, filenameFromDisposition} from '../download/file'
+import {useToasts} from '../stores/toasts'
 import PreservationProgress from './PreservationProgress.vue'
-import { preservationApi } from './api'
+import {preservationApi} from './api'
 import {
   defaultMinimumPasswordLength,
   exportRefusalOf,
@@ -37,7 +37,7 @@ import {
   transferring,
   type TransferPhase,
 } from './state'
-import { downloadPackage, exportKinds, followOperation, resumable } from './transfer'
+import {downloadPackage, exportKinds, followOperation, resumable} from './transfer'
 import {
   operationKind,
   operationStatus,
@@ -46,9 +46,9 @@ import {
   type OptionKey,
 } from './types'
 
-const options = defineModel<MoveOptions>({ required: true })
+const options = defineModel<MoveOptions>({required: true})
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const format = useFormat()
 const toasts = useToasts()
 const passwordHintId = useId()
@@ -74,8 +74,8 @@ const flags = computed<{ key: OptionKey; label: string; hint: string }[]>(() => 
     label: t('preservation.flag.visualisations'),
     hint: t('preservation.flag.visualisationsHint'),
   },
-  { key: 'roles', label: t('preservation.flag.roles'), hint: t('preservation.flag.rolesHint') },
-  { key: 'lists', label: t('preservation.flag.lists'), hint: t('preservation.flag.listsHint') },
+  {key: 'roles', label: t('preservation.flag.roles'), hint: t('preservation.flag.rolesHint')},
+  {key: 'lists', label: t('preservation.flag.lists'), hint: t('preservation.flag.listsHint')},
   {
     key: 'dictionaries',
     label: t('preservation.flag.dictionaries'),
@@ -109,10 +109,10 @@ const flags = computed<{ key: OptionKey; label: string; hint: string }[]>(() => 
 ])
 
 const always = computed(() => [
-  { key: 'models', label: t('preservation.flag.models') },
-  { key: 'approvals', label: t('preservation.flag.approvals') },
-  { key: 'processes', label: t('preservation.flag.processes') },
-  { key: 'graphs', label: t('preservation.flag.graphs') },
+  {key: 'models', label: t('preservation.flag.models')},
+  {key: 'approvals', label: t('preservation.flag.approvals')},
+  {key: 'processes', label: t('preservation.flag.processes')},
+  {key: 'graphs', label: t('preservation.flag.graphs')},
 ])
 
 const total = computed(() =>
@@ -124,9 +124,9 @@ function describe(key: string): string {
 
   return section
     ? t('preservation.summary.line', {
-        count: format.number(section.count),
-        rows: format.number(section.rows),
-      })
+      count: format.number(section.count),
+      rows: format.number(section.rows),
+    })
     : ''
 }
 
@@ -137,11 +137,11 @@ function size(key: string): string {
 }
 
 function setFlag(key: OptionKey, event: Event): void {
-  options.value = { ...options.value, [key]: (event.target as HTMLInputElement).checked }
+  options.value = {...options.value, [key]: (event.target as HTMLInputElement).checked}
 }
 
 function setPassword(event: Event): void {
-  options.value = { ...options.value, password: (event.target as HTMLInputElement).value }
+  options.value = {...options.value, password: (event.target as HTMLInputElement).value}
 }
 
 function available(key: OptionKey): boolean {
@@ -187,7 +187,7 @@ async function collect(started: Operation, signal: AbortSignal): Promise<ApiDown
 }
 
 async function download(): Promise<ApiDownload> {
-  const { password, ...switches } = exportedOptions(options.value)
+  const {password, ...switches} = exportedOptions(options.value)
 
   controller = new AbortController()
   cancelled = false
@@ -244,7 +244,7 @@ async function resume(): Promise<void> {
   cancelled = false
 
   try {
-    const { blob, disposition } = await collect(found, controller.signal)
+    const {blob, disposition} = await collect(found, controller.signal)
 
     saveBlob(blob, filenameFromDisposition(disposition, 'export.jemp'))
   } catch (error) {
@@ -316,11 +316,11 @@ onBeforeUnmount(() => controller.abort())
           </span>
         </label>
         <span class="text-xs text-secondary" :data-testid="`flag-${flag.key}-count`">{{
-          describe(flag.key)
-        }}</span>
+            describe(flag.key)
+          }}</span>
         <span class="badge badge-sm font-mono" :data-testid="`flag-${flag.key}-size`">{{
-          size(flag.key)
-        }}</span>
+            size(flag.key)
+          }}</span>
       </li>
     </ul>
 
@@ -371,7 +371,7 @@ onBeforeUnmount(() => controller.abort())
       class="alert alert-warning text-sm"
       data-testid="export-password-short"
     >
-      {{ t('preservation.export.passwordShort', { count: minimum }) }}
+      {{ t('preservation.export.passwordShort', {count: minimum}) }}
     </p>
 
     <div class="flex flex-wrap items-center gap-3">
@@ -383,7 +383,7 @@ onBeforeUnmount(() => controller.abort())
         @failed="failed"
       />
       <span class="text-sm text-secondary" data-testid="export-total">
-        {{ t('preservation.export.total', { size: total }) }}
+        {{ t('preservation.export.total', {size: total}) }}
       </span>
     </div>
 

@@ -121,7 +121,8 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         [InlineData(7)]
         [InlineData(99)]
         [InlineData(0)]
-        public async Task AbsentValueIsPassedAsNaNSoTheRecallImputesAsTrainedForEveryProcessingTypeAsync(int processingTypeId)
+        public async Task AbsentValueIsPassedAsNaNSoTheRecallImputesAsTrainedForEveryProcessingTypeAsync(
+            int processingTypeId)
         {
             var context = NewContext(EngineModelFactory.Model("M", single, processingTypeId));
 
@@ -172,7 +173,8 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         [InlineData(4, 5)]
         [InlineData(5, 6)]
         [InlineData(6, 1)]
-        public async Task AValueHeldInADifferentSourceThanTheProcessingTypeIsNotSeenAsync(int processingTypeId, int otherSource)
+        public async Task AValueHeldInADifferentSourceThanTheProcessingTypeIsNotSeenAsync(int processingTypeId,
+            int otherSource)
         {
             var context = NewContext(EngineModelFactory.Model("M", single, processingTypeId));
             Put(context, otherSource, "Field", 9);
@@ -445,7 +447,8 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             {
             }
 
-            await AdvancedAnalyticsAdaptationExtensions.ExecuteAdvancedAnalyticsAdaptationAsync(context, stageStopwatchTicks);
+            await AdvancedAnalyticsAdaptationExtensions.ExecuteAdvancedAnalyticsAdaptationAsync(context,
+                stageStopwatchTicks);
 
             Scores(context).Should().BeEmpty();
         }

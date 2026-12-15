@@ -9,7 +9,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Returns the start of the week.")]
         public static DateTime StartOfWeek(this DateTime dt,
-            [Description("The start day of week (optional).")] DayOfWeek startDayOfWeek = DayOfWeek.Sunday)
+            [Description("The start day of week (optional).")]
+            DayOfWeek startDayOfWeek = DayOfWeek.Sunday)
         {
             var start = new DateTime(dt.Year, dt.Month, dt.Day);
 

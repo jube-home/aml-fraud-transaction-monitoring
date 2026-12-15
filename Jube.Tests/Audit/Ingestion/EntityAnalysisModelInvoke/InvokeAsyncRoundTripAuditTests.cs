@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
@@ -70,7 +69,8 @@ namespace Jube.Test.Audit.Ingestion.EntityAnalysisModelInvoke
                 .Be(token.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid);
             JToken.DeepEquals(Masked(rebuilt.EntityAnalysisModelInstanceEntryPayload.ResponseBody),
                 Masked(direct.EntityAnalysisModelInstanceEntryPayload.ResponseBody)).Should().BeTrue();
-            var archived = await TestRespMessageQueues.TakeAllAsync(asynchronous.ConcurrentQueues.PersistToDatabaseAsync,
+            var archived = await TestRespMessageQueues.TakeAllAsync(
+                asynchronous.ConcurrentQueues.PersistToDatabaseAsync,
                 IngestionModel.Owner(asynchronous));
             archived.Should().ContainSingle().Which.EntityAnalysisModelInstanceEntryGuid.Should()
                 .Be(token.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid);

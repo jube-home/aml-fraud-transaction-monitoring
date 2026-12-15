@@ -12,6 +12,7 @@
  */
 
 using System.Collections.Generic;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 
 internal static class PinnedPermissions

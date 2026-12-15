@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("What the FIU said about a submitted report, recorded by hand: acknowledgement, rejection or a request for information.")]
+    [TableComment(
+        "What the FIU said about a submitted report, recorded by hand: acknowledgement, rejection or a request for information.")]
     [PrimaryKeyConstraint("PK_CaseReportFeedback")]
     [ForeignKeyConstraint("FK_CaseReportFeedback_CaseReportId_CaseReport_Id", ["CaseReportId"], "CaseReport", ["Id"])]
     [TableIndex("IX_CaseReportFeedback_CaseReportId", ["CaseReportId"])]

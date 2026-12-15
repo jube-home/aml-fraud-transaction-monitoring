@@ -57,7 +57,8 @@ namespace Jube.Test.Charting
         [Fact]
         public void AStaticMapLabelsNoMoreThanTwelveCountries()
         {
-            var many = new[] { "FRA", "DEU", "BRA", "USA", "IND", "CHN", "AUS", "ZAF", "RUS", "CAN", "MEX", "ARG", "EGY", "NGA" };
+            var many = new[]
+                { "FRA", "DEU", "BRA", "USA", "IND", "CHN", "AUS", "ZAF", "RUS", "CAN", "MEX", "ARG", "EGY", "NGA" };
 
             var svg = Chart.Map().Countries(many, many.Select((_, i) => (double)i)).Interactive(false).Render();
 
@@ -135,8 +136,9 @@ namespace Jube.Test.Charting
         {
             var svg = Chart.Map().Points([51.5, 40.7], [-0.1, -74.0], [10, 40]).Render();
 
-            var radii = Regex.Matches(svg, "class=\"bub\"[^>]*r=\"([\\d.]+)\"").Select(m => double.Parse(m.Groups[1].Value,
-                System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            var radii = Regex.Matches(svg, "class=\"bub\"[^>]*r=\"([\\d.]+)\"").Select(m =>
+                double.Parse(m.Groups[1].Value,
+                    System.Globalization.CultureInfo.InvariantCulture)).ToArray();
 
             radii.Should().HaveCount(2);
             radii[1].Should().BeGreaterThan(radii[0]);
@@ -232,7 +234,8 @@ namespace Jube.Test.Charting
         [Fact]
         public void HostileLabelsAndTitlesCannotInjectMarkup()
         {
-            var svg = Chart.Map().Title("<script>x</script>").Point(10, 10, 5, "\"><script>alert(1)</script>", "g\"onload=\"x")
+            var svg = Chart.Map().Title("<script>x</script>")
+                .Point(10, 10, 5, "\"><script>alert(1)</script>", "g\"onload=\"x")
                 .Countries(["FRA"], [1]).Render();
 
             SvgAssert.WellFormed(svg);

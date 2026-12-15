@@ -69,7 +69,8 @@ namespace Jube.Test.Schema.Recording
             fx.Parsed.Statements.Where(s => s.IsVolatile).Select(s => s.Kind).Should()
                 .NotContain(kind => schemaKinds.Contains(kind));
 
-            fx.Parsed.Statements.Where(s => s is { IsVolatile: true, DoBlock: not null }).Select(s => s.DoBlock!.BodyKind)
+            fx.Parsed.Statements.Where(s => s is { IsVolatile: true, DoBlock: not null })
+                .Select(s => s.DoBlock!.BodyKind)
                 .Should().NotContain(kind => kind != DoBlockBodyKind.DataWork);
         }
 

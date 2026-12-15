@@ -43,7 +43,8 @@ namespace Jube.Schema.Diagrams
                 graph.Names.Id(relationship.ParentTable), JoinLines.DiagramLabel(relationship, graph.Denied, columns));
         }
 
-        public static IEnumerable<ErdLink> Create(IEnumerable<SchemaRelationship> relationships, RelationshipGraph graph,
+        public static IEnumerable<ErdLink> Create(IEnumerable<SchemaRelationship> relationships,
+            RelationshipGraph graph,
             bool columns = true)
         {
             return relationships

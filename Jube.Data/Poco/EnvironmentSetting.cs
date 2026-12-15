@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One setting of the platform as one running instance (one node, named by its host name) reports it, with the override a landlord has set for it centrally. Each instance writes a row for every setting when it starts and again whenever what it is running changes, so the table shows what every node is running. A node reads its own overrides on a timer and applies them to the running process; an override is applied after boot, so the value in the compose file or environment must also be changed before the next restart when it names something that no longer exists. The table holds no secrets: the value reported is always the value before any [@Token@] placeholder is replaced, so the placeholder is stored and never the secret it names. Nothing in this table is ever removed physically; clearing an override empties OverrideValue.")]
+    [TableComment(
+        "One setting of the platform as one running instance (one node, named by its host name) reports it, with the override a landlord has set for it centrally. Each instance writes a row for every setting when it starts and again whenever what it is running changes, so the table shows what every node is running. A node reads its own overrides on a timer and applies them to the running process; an override is applied after boot, so the value in the compose file or environment must also be changed before the next restart when it names something that no longer exists. The table holds no secrets: the value reported is always the value before any [@Token@] placeholder is replaced, so the placeholder is stored and never the secret it names. Nothing in this table is ever removed physically; clearing an override empties OverrideValue.")]
     [PrimaryKeyConstraint("PK_EnvironmentSetting")]
     [TableIndex("UX_EnvironmentSetting_Guid", ["Guid"], Unique = true)]
     [TableIndex("UX_EnvironmentSetting_Instance_Key", ["Instance", "Key"], Unique = true)]
@@ -45,35 +46,40 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("character varying(255)")]
         [NotNull]
-        [ColumnComment("The instance that reports the setting: the host name of the node. Rows of an instance that has stopped remain, with the date it last reported.")]
+        [ColumnComment(
+            "The instance that reports the setting: the host name of the node. Rows of an instance that has stopped remain, with the date it last reported.")]
         [Key(2)]
         public string Instance { get; set; }
 
         [Column(Order = 4)]
         [ColumnType("character varying(100)")]
         [NotNull]
-        [ColumnComment("The name of the setting, the same as its environment variable, such as ConnectionString or EnvironmentSettingRefreshSeconds. Only a registered setting is ever written.")]
+        [ColumnComment(
+            "The name of the setting, the same as its environment variable, such as ConnectionString or EnvironmentSettingRefreshSeconds. Only a registered setting is ever written.")]
         [Key(3)]
         public string Key { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("character varying(4000)")]
         [Nullable]
-        [ColumnComment("What the instance is running, before any [@Token@] placeholder is replaced with the content of its secret file. Null when the setting has no value.")]
+        [ColumnComment(
+            "What the instance is running, before any [@Token@] placeholder is replaced with the content of its secret file. Null when the setting has no value.")]
         [Key(4)]
         public string Value { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (EnvironmentSettingSource): 1 Default, the value in the code; 2 Environment variable, the value the process was started with; 3 Override, the value a landlord set in this table and the instance applied.")]
+        [ColumnComment(
+            "Enumeration (EnvironmentSettingSource): 1 Default, the value in the code; 2 Environment variable, the value the process was started with; 3 Override, the value a landlord set in this table and the instance applied.")]
         [Key(5)]
         public short SourceId { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("character varying(4000)")]
         [Nullable]
-        [ColumnComment("The value a landlord has asked this instance to run, replacing the environment variable. Null when there is no override.")]
+        [ColumnComment(
+            "The value a landlord has asked this instance to run, replacing the environment variable. Null when there is no override.")]
         [Key(6)]
         public string OverrideValue { get; set; }
 
@@ -88,7 +94,8 @@ namespace Jube.Data.Poco
         [ColumnType("integer")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("The number of the latest change made to the override of this row, counting every set and clear. It does not change when the instance reports, so it is safe to use to stop two landlords saving over each other.")]
+        [ColumnComment(
+            "The number of the latest change made to the override of this row, counting every set and clear. It does not change when the instance reports, so it is safe to use to stop two landlords saving over each other.")]
         [Key(8)]
         public int Version { get; set; }
 

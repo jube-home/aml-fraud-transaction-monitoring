@@ -37,14 +37,17 @@ namespace Jube.Test.Service.Query.FirstResponder
             foreach (var check in FirstResponderCatalogue.All)
             {
                 FirstResponderThresholdSet.Empty.For(check).Should()
-                    .Be(new FirstResponderResolvedThreshold(check.DefaultThreshold, FirstResponderThresholdSource.Default, true));
+                    .Be(new FirstResponderResolvedThreshold(check.DefaultThreshold,
+                        FirstResponderThresholdSource.Default, true));
             }
         }
 
         [Fact]
         public void AnOverrideReplacesTheDefaultAndIsMarkedAsAnOverride()
         {
-            var set = new FirstResponderThresholdSet([new FirstResponderThresholdOverride(editable[0].Key, 42.5, true)]);
+            var set = new FirstResponderThresholdSet([
+                new FirstResponderThresholdOverride(editable[0].Key, 42.5, true)
+            ]);
 
             set.For(editable[0]).Should()
                 .Be(new FirstResponderResolvedThreshold(42.5, FirstResponderThresholdSource.Override, true));
@@ -55,7 +58,8 @@ namespace Jube.Test.Service.Query.FirstResponder
         [Fact]
         public void AMutedOverrideWithNoValueIsInactiveAndKeepsTheDefaultAsItsSource()
         {
-            var set = new FirstResponderThresholdSet([new FirstResponderThresholdOverride(editable[0].Key, null, false)]);
+            var set = new FirstResponderThresholdSet(
+                [new FirstResponderThresholdOverride(editable[0].Key, null, false)]);
 
             set.For(editable[0]).Should().Be(new FirstResponderResolvedThreshold(editable[0].DefaultThreshold,
                 FirstResponderThresholdSource.Default, false));
@@ -67,7 +71,8 @@ namespace Jube.Test.Service.Query.FirstResponder
             var set = new FirstResponderThresholdSet([new FirstResponderThresholdOverride(failed.Key, 99, false)]);
 
             set.For(failed).Should()
-                .Be(new FirstResponderResolvedThreshold(failed.DefaultThreshold, FirstResponderThresholdSource.Default, false));
+                .Be(new FirstResponderResolvedThreshold(failed.DefaultThreshold, FirstResponderThresholdSource.Default,
+                    false));
         }
 
         [Fact]

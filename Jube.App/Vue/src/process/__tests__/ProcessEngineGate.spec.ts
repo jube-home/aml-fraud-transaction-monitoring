@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
-import { defineComponent, h } from 'vue'
+import {afterEach, describe, expect, it} from 'vitest'
+import {createMemoryHistory, createRouter} from 'vue-router'
+import {defineComponent, h} from 'vue'
 import {
   mountWith,
   stubApi,
@@ -31,7 +31,7 @@ afterEach(() => {
 })
 
 const page = defineComponent({
-  setup: () => () => h('div', { 'data-testid': 'the-page' }, 'page'),
+  setup: () => () => h('div', {'data-testid': 'the-page'}, 'page'),
 })
 
 async function mount(processEngine: boolean): Promise<Harness> {
@@ -59,8 +59,8 @@ async function mount(processEngine: boolean): Promise<Harness> {
     routes: [
       {
         path: '/',
-        component: { template: '<div></div>' },
-        meta: { titleKey: 'processTasks.title' },
+        component: {template: '<div></div>'},
+        meta: {titleKey: 'processTasks.title'},
       },
     ],
   })
@@ -70,7 +70,7 @@ async function mount(processEngine: boolean): Promise<Harness> {
 
   return mountWith(
     ProcessEngineGate,
-    { page: () => Promise.resolve({ __esModule: true, default: page }) },
+    {page: () => Promise.resolve({__esModule: true, default: page})},
     [],
     [router],
   )
@@ -97,14 +97,14 @@ describe('ProcessEngineGate', () => {
   it('refuses a process request without sending it once the engine is known to be off', async () => {
     harness = await mount(false)
 
-    const { useApi } = await import('../../api/useApi')
+    const {useApi} = await import('../../api/useApi')
 
-    await expect(useApi('/api/ProcessTask')).rejects.toMatchObject({ status: 404 })
+    await expect(useApi('/api/ProcessTask')).rejects.toMatchObject({status: 404})
     expect(stub!.calls.some((call) => call.path === '/api/ProcessTask')).toBe(false)
   })
   it('swaps the page when the route changes to another route that uses the gate', async () => {
     const other = defineComponent({
-      setup: () => () => h('div', { 'data-testid': 'other-page' }, 'other'),
+      setup: () => () => h('div', {'data-testid': 'other-page'}, 'other'),
     })
 
     harness = await mount(true)
@@ -112,7 +112,7 @@ describe('ProcessEngineGate', () => {
 
     expect(harness.byTestId('the-page')).not.toBeNull()
 
-    harness.mounted.setProps({ page: () => Promise.resolve({ __esModule: true, default: other }) })
+    harness.mounted.setProps({page: () => Promise.resolve({__esModule: true, default: other})})
     await harness.settle()
 
     expect(harness.byTestId('other-page')).not.toBeNull()

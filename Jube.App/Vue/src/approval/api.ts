@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { useApi } from '../api/useApi'
+import {useApi} from '../api/useApi'
 import type {
   ApprovalChangeSet,
   ApprovalKind,
@@ -28,11 +28,11 @@ export interface ApprovalTarget {
 export const approvalApi = {
   status: (target: ApprovalTarget) =>
     useApi<ApprovalStatus>('/api/EntityApproval/Status', {
-      query: { kind: target.kind.kind, entityId: target.entityId },
+      query: {kind: target.kind.kind, entityId: target.entityId},
     }),
   history: (target: ApprovalTarget) =>
     useApi<ApprovalRecord[]>('/api/EntityApproval/History', {
-      query: { kind: target.kind.kind, entityId: target.entityId },
+      query: {kind: target.kind.kind, entityId: target.entityId},
     }),
   versions: (target: ApprovalTarget) =>
     useApi<VersionRow[]>(`${target.kind.historyRoute}/ByParent/${target.entityId}`),
@@ -42,7 +42,7 @@ export const approvalApi = {
         kind: target.kind.kind,
         entityId: target.entityId,
         version,
-        ...(against === null ? {} : { against }),
+        ...(against === null ? {} : {against}),
       },
     }),
   decide: (
@@ -53,11 +53,11 @@ export const approvalApi = {
   ) =>
     useApi(`/api/EntityApproval/${action}`, {
       method: 'POST',
-      body: { kind: target.kind.kind, entityId: target.entityId, version, note },
+      body: {kind: target.kind.kind, entityId: target.entityId, version, note},
     }),
   act: (target: ApprovalTarget, action: 'Resubmit' | 'Retract', note: string | null) =>
     useApi(`${target.endpoint}/${target.entityId}/${action}`, {
       method: 'POST',
-      body: { note },
+      body: {note},
     }),
 }

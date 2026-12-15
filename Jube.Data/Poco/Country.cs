@@ -19,7 +19,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Reference list of countries with their ISO codes and a representative coordinate. Static reference data, not tenant owned.")]
+    [TableComment(
+        "Reference list of countries with their ISO codes and a representative coordinate. Static reference data, not tenant owned.")]
     [PrimaryKeyConstraint("PK_Country")]
     public class Country
     {

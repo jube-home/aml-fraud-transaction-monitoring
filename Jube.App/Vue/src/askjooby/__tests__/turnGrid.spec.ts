@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it, vi } from 'vitest'
-import type { RunRow } from '../askJoobyRunMonitorApi'
+import {describe, expect, it, vi} from 'vitest'
+import type {RunRow} from '../askJoobyRunMonitorApi'
 import {
   agentCell,
   answerCell,
@@ -105,8 +105,8 @@ const byTestId = (root: Element, id: string) =>
 describe('askCell', () => {
   it('links the ask to its run and opens it in place on a plain click', () => {
     const open = vi.fn()
-    const anchor = byTestId(askCell(run(), context({ open })), 'turns-open-31')!
-    const click = new MouseEvent('click', { button: 0, bubbles: true, cancelable: true })
+    const anchor = byTestId(askCell(run(), context({open})), 'turns-open-31')!
+    const click = new MouseEvent('click', {button: 0, bubbles: true, cancelable: true})
 
     anchor.dispatchEvent(click)
 
@@ -118,7 +118,7 @@ describe('askCell', () => {
 
   it('leaves a modified click to the browser', () => {
     const open = vi.fn()
-    const anchor = byTestId(askCell(run(), context({ open })), 'turns-open-31')!
+    const anchor = byTestId(askCell(run(), context({open})), 'turns-open-31')!
     const click = new MouseEvent('click', {
       button: 0,
       ctrlKey: true,
@@ -139,11 +139,11 @@ describe('askCell', () => {
   it('links back to the process a run came from and opens it on a click', () => {
     const openProcess = vi.fn()
     const anchor = byTestId(
-      askCell(run({ processInstanceId: 9 }), context({ openProcess })),
+      askCell(run({processInstanceId: 9}), context({openProcess})),
       'turns-process-31',
     )!
 
-    anchor.dispatchEvent(new MouseEvent('click', { button: 0, bubbles: true, cancelable: true }))
+    anchor.dispatchEvent(new MouseEvent('click', {button: 0, bubbles: true, cancelable: true}))
 
     expect(anchor.getAttribute('href')).toBe('/process/9')
     expect(anchor.textContent).toBe('askJoobyRuns.detail.fromProcess:{"id":9}')
@@ -156,7 +156,7 @@ describe('askCell', () => {
 
   it('marks a run that continued another, followed a summary or ran under changed settings', () => {
     const line = byTestId(
-      askCell(run({ resumeFromRunId: 30, compacted: true, settingsChanged: true }), context()),
+      askCell(run({resumeFromRunId: 30, compacted: true, settingsChanged: true}), context()),
       'turns-continuity-31',
     )!
 
@@ -171,7 +171,7 @@ describe('askCell', () => {
 describe('continuityMarks', () => {
   it('is empty for an ordinary run and names only the marks that apply', () => {
     expect(continuityMarks(run(), t)).toEqual([])
-    expect(continuityMarks(run({ settingsChanged: true }), t)).toEqual([
+    expect(continuityMarks(run({settingsChanged: true}), t)).toEqual([
       'askJoobyConversations.runs.settingsChanged',
     ])
   })
@@ -183,32 +183,32 @@ describe('agentCell', () => {
   })
 
   it('shows the routing stage under the agent', () => {
-    const cell = agentCell(run({ routingStage: 'Fallback' }), context())
+    const cell = agentCell(run({routingStage: 'Fallback'}), context())
 
     expect(cell.textContent).toBe('TriageaskJoobyRuns.stages.Fallback')
   })
 
   it('shows nothing for a run with no agent yet', () => {
-    expect(agentCell(run({ agent: null }), context()).textContent).toBe('')
+    expect(agentCell(run({agent: null}), context()).textContent).toBe('')
   })
 })
 
 describe('stateCell', () => {
   it('shows the state as a badge coloured for the state', () => {
-    const badge = byTestId(stateCell(run({ stateId: 2 }), context()), 'turns-state-31')
+    const badge = byTestId(stateCell(run({stateId: 2}), context()), 'turns-state-31')
 
     expect(badge?.textContent).toBe('askJoobyRuns.states.Completed')
     expect(badge?.className).toContain('badge-success')
   })
 
   it('adds the stop reason for a run that did not complete', () => {
-    const cell = stateCell(run({ stateId: 4, stopReason: 'UserRequested' }), context())
+    const cell = stateCell(run({stateId: 4, stopReason: 'UserRequested'}), context())
 
     expect(cell.textContent).toContain('askJoobyRuns.stopReasons.UserRequested')
   })
 
   it('leaves out the stop reason for a completed run', () => {
-    const cell = stateCell(run({ stateId: 2, stopReason: 'UserRequested' }), context())
+    const cell = stateCell(run({stateId: 2, stopReason: 'UserRequested'}), context())
 
     expect(cell.textContent).not.toContain('stopReasons')
   })
@@ -222,7 +222,7 @@ describe('timeSplit and durationCell', () => {
   })
 
   it('splits the time between the model and the tools under the duration', () => {
-    const row = run({ modelMs: 40_000, toolMs: 900 })
+    const row = run({modelMs: 40_000, toolMs: 900})
 
     expect(timeSplit(row, t)).toBe(
       'askJoobyConversations.runs.timeSplit:{"model":"40.0 s","tools":"900 ms"}',
@@ -231,7 +231,7 @@ describe('timeSplit and durationCell', () => {
   })
 
   it('is blank for a run with no duration yet', () => {
-    expect(durationCell(run({ durationMs: null }), context()).textContent).toBe('')
+    expect(durationCell(run({durationMs: null}), context()).textContent).toBe('')
   })
 })
 
@@ -256,12 +256,12 @@ describe('reliabilityText and workCell', () => {
   })
 
   it('counts the failed, repeated and guard refused calls that there were', () => {
-    const row = run({ failedToolCalls: 2, guardRejections: 1 })
+    const row = run({failedToolCalls: 2, guardRejections: 1})
 
     expect(reliabilityText(row, t)).toBe(
       'askJoobyConversations.runs.failedCalls:{"count":2} · askJoobyConversations.runs.guardRejections:{"count":1}',
     )
-    expect(reliabilityText(run({ repeatedToolCalls: 3 }), t)).toBe(
+    expect(reliabilityText(run({repeatedToolCalls: 3}), t)).toBe(
       'askJoobyConversations.runs.repeatedCalls:{"count":3}',
     )
 
@@ -278,13 +278,13 @@ describe('planCell', () => {
   })
 
   it('names the off plan count when there is one', () => {
-    const cell = planCell(run({ offPlan: 2 }), context())
+    const cell = planCell(run({offPlan: 2}), context())
 
     expect(cell.textContent).toContain('askJoobyRuns.offPlan:{"count":2}')
   })
 
   it('is blank when the run has no plan', () => {
-    expect(planCell(run({ planSteps: 0, planStepsDelegated: 0 }), context()).textContent).toBe('')
+    expect(planCell(run({planSteps: 0, planStepsDelegated: 0}), context()).textContent).toBe('')
   })
 })
 
@@ -299,7 +299,7 @@ describe('gradeChips and turnHealthCell', () => {
 
   it('adds an effort chip when the effort is not proportionate', () => {
     const chips = byTestId(
-      turnHealthCell(run({ healthEffort: 'Heavy' }), context()),
+      turnHealthCell(run({healthEffort: 'Heavy'}), context()),
       'turns-health-31',
     )!
 
@@ -309,7 +309,7 @@ describe('gradeChips and turnHealthCell', () => {
 
   it('mentions the peak level when it differs from the current one', () => {
     const cell = turnHealthCell(
-      run({ healthLevel: 'OnTrack', peakHealthLevel: 'OffTrack' }),
+      run({healthLevel: 'OnTrack', peakHealthLevel: 'OffTrack'}),
       context(),
     )
 
@@ -351,7 +351,7 @@ describe('answerCell', () => {
   })
 
   it('shows the verdict of the check coloured for how well the answer addressed the request', () => {
-    const cell = answerCell(run({ verdict: 'Partial' }), context())
+    const cell = answerCell(run({verdict: 'Partial'}), context())
 
     expect(cell.textContent).toBe('askJoobyConversations.runs.verdicts.Partial')
     expect(cell.children[0]!.className).toContain('badge-warning')
@@ -360,7 +360,7 @@ describe('answerCell', () => {
   })
 
   it('adds the not what was asked mark in words, not only colour', () => {
-    const cell = answerCell(run({ verdict: 'Yes', flagged: true }), context())
+    const cell = answerCell(run({verdict: 'Yes', flagged: true}), context())
 
     expect(cell.children).toHaveLength(2)
     expect(cell.children[1]!.textContent).toBe('askJoobyConversations.marks.flagged')
@@ -387,7 +387,7 @@ describe('turnColumns', () => {
       '',
     ])
     expect(columns.at(-1)!.pinned).toBe(true)
-    expect(columns.at(-1)!.actions?.({})).toEqual([{ id: 'open', label: 'crud.open' }])
+    expect(columns.at(-1)!.actions?.({})).toEqual([{id: 'open', label: 'crud.open'}])
   })
 
   it('formats the start and the cost and tolerates values of the wrong type', () => {
@@ -400,7 +400,7 @@ describe('turnColumns', () => {
 
   it('draws every rich column from the row', () => {
     const columns = turnColumns(context())
-    const row = run({ health: ['Drift'], verdict: 'No' })
+    const row = run({health: ['Drift'], verdict: 'No'})
 
     expect(columns[1]!.draw?.(row).textContent).toContain('Why is this case high risk')
     expect(columns[2]!.draw?.(row).textContent).toBe('Triage')
@@ -418,20 +418,20 @@ describe('turnColumns', () => {
 describe('turnStats', () => {
   it('lists where the time went, the tokens, the cost and the work', () => {
     expect(
-      turnStats(run({ modelMs: 40_000, toolMs: 20_000, firstChunkMs: 600 }), context()),
+      turnStats(run({modelMs: 40_000, toolMs: 20_000, firstChunkMs: 600}), context()),
     ).toEqual([
-      { label: 'askJoobyRuns.col.duration', value: '1 min 5 s' },
-      { label: 'askJoobyConversations.runs.modelTime', value: '40.0 s' },
-      { label: 'askJoobyConversations.runs.toolTime', value: '20.0 s' },
-      { label: 'askJoobyRuns.detail.firstChunk', value: '600 ms' },
-      { label: 'askJoobyRuns.col.tokens', value: '1.2k / 40 / 2.5M' },
-      { label: 'askJoobyRuns.col.cost', value: '0.1235' },
-      { label: 'askJoobyRuns.col.work', value: '3 / 7' },
+      {label: 'askJoobyRuns.col.duration', value: '1 min 5 s'},
+      {label: 'askJoobyConversations.runs.modelTime', value: '40.0 s'},
+      {label: 'askJoobyConversations.runs.toolTime', value: '20.0 s'},
+      {label: 'askJoobyRuns.detail.firstChunk', value: '600 ms'},
+      {label: 'askJoobyRuns.col.tokens', value: '1.2k / 40 / 2.5M'},
+      {label: 'askJoobyRuns.col.cost', value: '0.1235'},
+      {label: 'askJoobyRuns.col.work', value: '3 / 7'},
     ])
   })
 
   it('shows dashes for an unknown duration, first output and cost', () => {
-    const stats = turnStats(run({ durationMs: null, cost: null }), context())
+    const stats = turnStats(run({durationMs: null, cost: null}), context())
 
     expect(stats[0]!.value).toBe('—')
     expect(stats[3]!.value).toBe('—')
@@ -439,7 +439,7 @@ describe('turnStats', () => {
   })
 
   it('names the slowest tool under the tool time', () => {
-    const stats = turnStats(run({ slowestTool: 'RunSqlQuery', slowestToolMs: 2500 }), context())
+    const stats = turnStats(run({slowestTool: 'RunSqlQuery', slowestToolMs: 2500}), context())
 
     expect(stats[2]!.hint).toBe(
       'askJoobyConversations.runs.slowest:{"tool":"RunSqlQuery","time":"2.5 s"}',
@@ -447,7 +447,7 @@ describe('turnStats', () => {
   })
 
   it('turns the work figure to the error tone with the wasted calls spelt out', () => {
-    const stats = turnStats(run({ repeatedToolCalls: 2 }), context())
+    const stats = turnStats(run({repeatedToolCalls: 2}), context())
 
     expect(stats[6]).toEqual({
       label: 'askJoobyRuns.col.work',
@@ -461,14 +461,14 @@ describe('turnStats', () => {
 describe('turnFacts', () => {
   it('lists the ask and the start', () => {
     expect(turnFacts(run(), context())).toEqual([
-      { label: 'askJoobyRuns.col.ask', value: 'Why is this case high risk' },
-      { label: 'askJoobyRuns.col.started', value: 'when(2026-11-01T10:00:00Z)' },
+      {label: 'askJoobyRuns.col.ask', value: 'Why is this case high risk'},
+      {label: 'askJoobyRuns.col.started', value: 'when(2026-11-01T10:00:00Z)'},
     ])
   })
 
   it('adds the continuity marks, the settings stamp and the prompt additions fingerprint when there are any', () => {
     const facts = turnFacts(
-      run({ compacted: true, settingsStamp: 'abc123', promptAdditionsHash: 'ff00' }),
+      run({compacted: true, settingsStamp: 'abc123', promptAdditionsHash: 'ff00'}),
       context(),
     )
 
@@ -477,8 +477,8 @@ describe('turnFacts', () => {
         label: 'askJoobyConversations.runs.continuity',
         value: 'askJoobyConversations.runs.summarised',
       },
-      { label: 'askJoobyRuns.detail.stamp', value: 'abc123', mono: true },
-      { label: 'askJoobyRuns.detail.promptAdditions', value: 'ff00', mono: true },
+      {label: 'askJoobyRuns.detail.stamp', value: 'abc123', mono: true},
+      {label: 'askJoobyRuns.detail.promptAdditions', value: 'ff00', mono: true},
     ])
   })
 })

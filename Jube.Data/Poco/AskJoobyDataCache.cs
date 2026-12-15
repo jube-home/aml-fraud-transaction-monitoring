@@ -20,10 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Tabular tool results held out of the model's context and addressed by PointerKey. A tool that would otherwise return thousands of rows stores them here and hands the model the pointer instead, which is then read back through the cached data tools. Expires at ExpiresAt.")]
+    [TableComment(
+        "Tabular tool results held out of the model's context and addressed by PointerKey. A tool that would otherwise return thousands of rows stores them here and hands the model the pointer instead, which is then read back through the cached data tools. Expires at ExpiresAt.")]
     [PrimaryKeyConstraint("PK_AskJoobyDataCache")]
-    [ForeignKeyConstraint("FK_AskJoobyDataCache_AskJoobyConversationId_AskJoobyConversatio", ["AskJoobyConversationId"], "AskJoobyConversation", ["Id"])]
-    [ForeignKeyConstraint("FK_AskJoobyDataCache_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyDataCache_AskJoobyConversationId_AskJoobyConversatio", ["AskJoobyConversationId"],
+        "AskJoobyConversation", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyDataCache_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
     [TableIndex("IX_AskJoobyDataCache_AskJoobyConversationId", ["AskJoobyConversationId"])]
     [TableIndex("IX_AskJoobyDataCache_ExpiresAt", ["ExpiresAt"])]
     [TableIndex("IX_AskJoobyDataCache_PointerKey", ["PointerKey"], Unique = true)]

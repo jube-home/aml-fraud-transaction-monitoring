@@ -13,6 +13,10 @@
 
 namespace Jube.Service.Query.Graph.Jobs.Models
 {
-    public sealed record GraphBuildDefinition(Guid Guid, byte KindId, double HalfLifeDays, double KindPrior,
+    public sealed record GraphBuildDefinition(
+        Guid Guid,
+        byte KindId,
+        double HalfLifeDays,
+        double KindPrior,
         byte Restricted);
 }

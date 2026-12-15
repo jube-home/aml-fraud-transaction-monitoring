@@ -23,18 +23,28 @@ namespace Jube.Dto.Repository.ProcessDryRun
 {
     [MessagePackObject]
     public sealed record ProcessDryRunSimulatedDto(
-        [property: Key(0)] [property: Description("Identifier of the element in the drawing.")]
+        [property: Key(0)]
+        [property: Description("Identifier of the element in the drawing.")]
         string ElementId,
-        [property: Key(1)] [property: Description("Label of the element.")]
+        [property: Key(1)]
+        [property: Description("Label of the element.")]
         string Name,
-        [property: Key(2)] [property: Description("What would be called as an integer: 1 Tool, 2 Notify, 3 Agent, 4 Step, 5 DecisionTable.")]
+        [property: Key(2)]
+        [property:
+            Description("What would be called as an integer: 1 Tool, 2 Notify, 3 Agent, 4 Step, 5 DecisionTable.")]
         int KindId,
-        [property: Key(3)] [property: Description("What would be called: the tool name, the topic or the decision table.")]
+        [property: Key(3)]
+        [property: Description("What would be called: the tool name, the topic or the decision table.")]
         string Target,
-        [property: Key(4)] [property: Description("What the step does as an integer: 1 Read when it only reads, 2 Write when it changes data or sends something, 3 Unknown when the tool is not known.")]
+        [property: Key(4)]
+        [property:
+            Description(
+                "What the step does as an integer: 1 Read when it only reads, 2 Write when it changes data or sends something, 3 Unknown when the tool is not known.")]
         int AccessId,
-        [property: Key(5)] [property: Description("The inputs it would be given, with expressions worked out from the variables so far.")]
+        [property: Key(5)]
+        [property: Description("The inputs it would be given, with expressions worked out from the variables so far.")]
         IReadOnlyList<ProcessDryRunPairDto> Arguments,
-        [property: Key(6)] [property: Description("The result the walk used for it, as JSON.")]
+        [property: Key(6)]
+        [property: Description("The result the walk used for it, as JSON.")]
         string Result);
 }

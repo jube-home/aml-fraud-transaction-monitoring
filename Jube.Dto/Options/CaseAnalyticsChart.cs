@@ -17,18 +17,33 @@ namespace Jube.Dto.Options
 
     public enum CaseAnalyticsChart
     {
-        [Description("Opened, closed and backlog by day")] Flow = 1,
+        [Description("Opened, closed and backlog by day")]
+        Flow = 1,
         [Description("Time to first look")] FirstView = 2,
         [Description("Time to resolution")] Resolution = 3,
-        [Description("Open cases by age and lane")] Aging = 4,
+
+        [Description("Open cases by age and lane")]
+        Aging = 4,
         [Description("Time in each status")] StatusDwell = 5,
-        [Description("Analyst time lost to false positives by rule")] RuleEffort = 6,
+
+        [Description("Analyst time lost to false positives by rule")]
+        RuleEffort = 6,
         [Description("Rule precision")] RulePrecision = 7,
-        [Description("Confirmed cases found as cases are worked")] Gains = 8,
-        [Description("Predicted likelihood against what happened")] Calibration = 9,
+
+        [Description("Confirmed cases found as cases are worked")]
+        Gains = 8,
+
+        [Description("Predicted likelihood against what happened")]
+        Calibration = 9,
         [Description("When cases arrive")] Arrivals = 10,
-        [Description("Median time to first look by hour of arrival")] FirstViewByHour = 11,
-        [Description("Service level attainment by week")] ServiceLevelWeekly = 12,
-        [Description("How often cases change hands")] Handoffs = 13
+
+        [Description("Median time to first look by hour of arrival")]
+        FirstViewByHour = 11,
+
+        [Description("Service level attainment by week")]
+        ServiceLevelWeekly = 12,
+
+        [Description("How often cases change hands")]
+        Handoffs = 13
     }
 }

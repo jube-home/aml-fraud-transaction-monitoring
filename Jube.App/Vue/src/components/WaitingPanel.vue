@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { ChevronDown, ChevronUp } from 'lucide-vue-next'
-import { useDirtyScope } from '../composables/useDirtyScope'
-import { useDiscardAsk } from '../composables/useDiscardAsk'
-import { useFormat } from '../composables/useFormat'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { usePagerLabels } from '../composables/usePagerLabels'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {ChevronDown, ChevronUp} from 'lucide-vue-next'
+import {useDirtyScope} from '../composables/useDirtyScope'
+import {useDiscardAsk} from '../composables/useDiscardAsk'
+import {useFormat} from '../composables/useFormat'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {usePagerLabels} from '../composables/usePagerLabels'
 import DataGrid from './DataGrid.vue'
-import type { GridActionEvent } from './dataGridTypes'
+import type {GridActionEvent} from './dataGridTypes'
 import PanelCard from './PanelCard.vue'
 import RefreshButton from './RefreshButton.vue'
-import { waitingColumns, type WaitingItem, type WaitingMode } from './waitingGrid'
+import {waitingColumns, type WaitingItem, type WaitingMode} from './waitingGrid'
 
 const props = defineProps<{
   title: string
@@ -42,8 +42,8 @@ const emit = defineEmits<{
   refresh: []
 }>()
 
-const { t } = useI18n()
-const { number } = useFormat()
+const {t} = useI18n()
+const {number} = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
 const expanded = ref(true)
@@ -78,7 +78,7 @@ function act(event: GridActionEvent): void {
         class="badge badge-primary badge-sm"
         :data-testid="countTestid"
         :aria-label="t('cases.needsAction.count', { count: rows.length })"
-        >{{ rows.length }}</span
+      >{{ rows.length }}</span
       >
       <div class="ms-auto flex items-center gap-1">
         <RefreshButton
@@ -96,13 +96,13 @@ function act(event: GridActionEvent): void {
           :aria-label="expanded ? t('cases.needsAction.collapse') : t('cases.needsAction.expand')"
           @click="toggle()"
         >
-          <ChevronUp v-if="expanded" class="size-4" aria-hidden="true" />
-          <ChevronDown v-else class="size-4" aria-hidden="true" />
+          <ChevronUp v-if="expanded" class="size-4" aria-hidden="true"/>
+          <ChevronDown v-else class="size-4" aria-hidden="true"/>
         </button>
       </div>
     </template>
     <div v-if="expanded" :id="gridTestid" :data-testid="gridTestid" class="flex flex-col gap-2">
-      <slot />
+      <slot/>
       <DataGrid
         v-if="mode === 'models'"
         key="expandable"
@@ -117,7 +117,7 @@ function act(event: GridActionEvent): void {
         row-key="rowId"
       >
         <template #summary="{ row }">
-          <slot name="summary" :row="row" />
+          <slot name="summary" :row="row"/>
         </template>
       </DataGrid>
       <DataGrid

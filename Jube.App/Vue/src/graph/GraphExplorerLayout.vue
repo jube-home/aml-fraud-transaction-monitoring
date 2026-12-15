@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
+import {useI18n} from 'vue-i18n'
 import PanelCard from '../components/PanelCard.vue'
-import { useCollapsedCards } from '../preferences/useCollapsedCards'
+import {useCollapsedCards} from '../preferences/useCollapsedCards'
 
 defineProps<{ framed: boolean; split: boolean }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const cards = useCollapsedCards()
 const legendCard = 'graph:legend'
 </script>
 
 <template>
   <div v-if="framed" key="framed" class="flex min-w-0 flex-col gap-3">
-    <slot name="notices" />
+    <slot name="notices"/>
     <div
       class="grid min-w-0 gap-3"
       :class="{ '@3xl:grid-cols-[minmax(0,1fr)_18rem]': split }"
@@ -38,8 +38,8 @@ const legendCard = 'graph:legend'
           :title="t('graph.frame.network')"
           data-testid="graph-frame-network"
         >
-          <slot name="toolbar" />
-          <slot name="canvas" />
+          <slot name="toolbar"/>
+          <slot name="canvas"/>
         </PanelCard>
         <PanelCard
           compact
@@ -48,7 +48,7 @@ const legendCard = 'graph:legend'
           :hint="t('graph.frame.activityHint')"
           data-testid="graph-frame-activity"
         >
-          <slot name="time" />
+          <slot name="time"/>
         </PanelCard>
         <details
           class="collapse collapse-arrow rounded-box border border-base-300 bg-base-100"
@@ -62,27 +62,27 @@ const legendCard = 'graph:legend'
             {{ t('graph.legend.title') }}
           </summary>
           <div class="collapse-content pt-3">
-            <slot name="legend" />
+            <slot name="legend"/>
           </div>
         </details>
       </div>
-      <slot name="panel" />
+      <slot name="panel"/>
     </div>
   </div>
   <div v-else key="plain" class="contents">
-    <slot name="toolbar" />
-    <slot name="notices" />
+    <slot name="toolbar"/>
+    <slot name="notices"/>
     <div
       class="grid min-w-0 gap-3"
       :class="{ '@3xl:grid-cols-[minmax(0,1fr)_18rem]': split }"
       data-testid="graph-workbench"
     >
       <div class="flex min-w-0 flex-col gap-3">
-        <slot name="canvas" />
-        <slot name="time" />
-        <slot name="legend" />
+        <slot name="canvas"/>
+        <slot name="time"/>
+        <slot name="legend"/>
       </div>
-      <slot name="panel" />
+      <slot name="panel"/>
     </div>
   </div>
 </template>

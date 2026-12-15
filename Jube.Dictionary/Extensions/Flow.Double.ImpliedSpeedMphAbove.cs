@@ -17,117 +17,202 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchImpliedSpeedMphAbove([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in miles per hour that counts.")] double milesPerHour)
+            [Description(
+                "True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchImpliedSpeedMphAbove(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in miles per hour that counts.")]
+                double milesPerHour)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleImpliedSpeedMphAbove(flow.Value, longitude1, latitude2, longitude2, hoursElapsed, milesPerHour));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleImpliedSpeedMphAbove(flow.Value, longitude1, latitude2, longitude2,
+                            hoursElapsed, milesPerHour));
             }
 
-            [Description("True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectImpliedSpeedMphAbove([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in miles per hour that counts.")] double milesPerHour)
+            [Description(
+                "True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectImpliedSpeedMphAbove(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in miles per hour that counts.")]
+                double milesPerHour)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleImpliedSpeedMphAbove(flow.Value, longitude1, latitude2, longitude2, hoursElapsed, milesPerHour));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleImpliedSpeedMphAbove(flow.Value, longitude1, latitude2, longitude2,
+                            hoursElapsed, milesPerHour));
             }
 
-            [Description("True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakImpliedSpeedMphAbove([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in miles per hour that counts.")] double milesPerHour)
+            [Description(
+                "True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakImpliedSpeedMphAbove(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in miles per hour that counts.")]
+                double milesPerHour)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleImpliedSpeedMphAbove(flow.Value, longitude1, latitude2, longitude2, hoursElapsed, milesPerHour));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleImpliedSpeedMphAbove(flow.Value, longitude1, latitude2, longitude2,
+                            hoursElapsed, milesPerHour));
             }
 
-            [Description("True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireImpliedSpeedMphAbove([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in miles per hour that counts.")] double milesPerHour)
+            [Description(
+                "True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireImpliedSpeedMphAbove(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in miles per hour that counts.")]
+                double milesPerHour)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleImpliedSpeedMphAbove(flow.Value, longitude1, latitude2, longitude2, hoursElapsed, milesPerHour));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleImpliedSpeedMphAbove(flow.Value, longitude1, latitude2, longitude2,
+                            hoursElapsed, milesPerHour));
             }
 
-            [Description("True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureImpliedSpeedMphAbove([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in miles per hour that counts.")] double milesPerHour)
+            [Description(
+                "True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureImpliedSpeedMphAbove(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in miles per hour that counts.")]
+                double milesPerHour)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleImpliedSpeedMphAbove(flow.Value, longitude1, latitude2, longitude2, hoursElapsed, milesPerHour));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleImpliedSpeedMphAbove(flow.Value, longitude1, latitude2, longitude2,
+                            hoursElapsed, milesPerHour));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchImpliedSpeedMphAbove([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in miles per hour that counts.")] double milesPerHour)
+            [Description(
+                "Begins a pipeline from the value. True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchImpliedSpeedMphAbove(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in miles per hour that counts.")]
+                double milesPerHour)
             {
-                return value.Start().MatchImpliedSpeedMphAbove(longitude1, latitude2, longitude2, hoursElapsed, milesPerHour);
+                return value.Start()
+                    .MatchImpliedSpeedMphAbove(longitude1, latitude2, longitude2, hoursElapsed, milesPerHour);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectImpliedSpeedMphAbove([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in miles per hour that counts.")] double milesPerHour)
+            [Description(
+                "Begins a pipeline from the value. True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectImpliedSpeedMphAbove(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in miles per hour that counts.")]
+                double milesPerHour)
             {
-                return value.Start().RejectImpliedSpeedMphAbove(longitude1, latitude2, longitude2, hoursElapsed, milesPerHour);
+                return value.Start()
+                    .RejectImpliedSpeedMphAbove(longitude1, latitude2, longitude2, hoursElapsed, milesPerHour);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakImpliedSpeedMphAbove([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in miles per hour that counts.")] double milesPerHour)
+            [Description(
+                "Begins a pipeline from the value. True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakImpliedSpeedMphAbove(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in miles per hour that counts.")]
+                double milesPerHour)
             {
-                return value.Start().BreakImpliedSpeedMphAbove(longitude1, latitude2, longitude2, hoursElapsed, milesPerHour);
+                return value.Start()
+                    .BreakImpliedSpeedMphAbove(longitude1, latitude2, longitude2, hoursElapsed, milesPerHour);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireImpliedSpeedMphAbove([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in miles per hour that counts.")] double milesPerHour)
+            [Description(
+                "Begins a pipeline from the value. True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireImpliedSpeedMphAbove(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in miles per hour that counts.")]
+                double milesPerHour)
             {
-                return value.Start().RequireImpliedSpeedMphAbove(longitude1, latitude2, longitude2, hoursElapsed, milesPerHour);
+                return value.Start()
+                    .RequireImpliedSpeedMphAbove(longitude1, latitude2, longitude2, hoursElapsed, milesPerHour);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureImpliedSpeedMphAbove([Description("The longitude of the first point in degrees; the value is the first latitude.")] double longitude1,
-                [Description("The latitude of the second point in degrees.")] double latitude2,
-                [Description("The longitude of the second point in degrees.")] double longitude2,
-                [Description("The hours between the two positions.")] double hoursElapsed,
-                [Description("The speed in miles per hour that counts.")] double milesPerHour)
+            [Description(
+                "Begins a pipeline from the value. True when: the value is latitude 1. The implied speed in miles per hour is above the limit. Zero hours is infinite speed. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureImpliedSpeedMphAbove(
+                [Description("The longitude of the first point in degrees; the value is the first latitude.")]
+                double longitude1,
+                [Description("The latitude of the second point in degrees.")]
+                double latitude2,
+                [Description("The longitude of the second point in degrees.")]
+                double longitude2,
+                [Description("The hours between the two positions.")]
+                double hoursElapsed,
+                [Description("The speed in miles per hour that counts.")]
+                double milesPerHour)
             {
-                return value.Start().EnsureImpliedSpeedMphAbove(longitude1, latitude2, longitude2, hoursElapsed, milesPerHour);
+                return value.Start()
+                    .EnsureImpliedSpeedMphAbove(longitude1, latitude2, longitude2, hoursElapsed, milesPerHour);
             }
         }
     }

@@ -111,13 +111,13 @@
     <data name="ModeStarting" xml:space="preserve">
     <value>Mode 1 to jedyny tryb dla procesu, który startuje, gdy encja jest używana.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>Wybierz jedną z oferowanych jednostek.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>Podaj liczbę całkowitą od {0} do {1}.</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>Proces {0} ma typ, którego nie można tu użyć.</value>
   </data>
 </root>

@@ -85,7 +85,8 @@ namespace Jube.Test.DynamicSqlCounters
             using var postgres = new Postgres(fx.ConnectionString, TestLog.NoOp,
                 limits: new ReportLimits(1, 1048576, 33554432), consumer: consumer);
 
-            const string slow = "select count(*) from generate_series(1, 100000) a cross join generate_series(1, 100000) b";
+            const string slow =
+                "select count(*) from generate_series(1, 100000) a cross join generate_series(1, 100000) b";
 
             // ReSharper disable once AccessToDisposedClosure
             var act = () => postgres.ExecuteByNamedParametersAsync(slow, new Dictionary<string, object>());
@@ -96,7 +97,8 @@ namespace Jube.Test.DynamicSqlCounters
             sample.Timeouts.Should().Be(1);
             sample.Failures.Should().Be(0);
 
-            var warn = capture.At(Level.Warn).Should().ContainSingle(e => e.RenderedMessage != null && e.RenderedMessage.Contains(consumer)).Subject
+            var warn = capture.At(Level.Warn).Should()
+                .ContainSingle(e => e.RenderedMessage != null && e.RenderedMessage.Contains(consumer)).Subject
                 .RenderedMessage;
             warn.Should().Contain("57014").And.Contain("TimedOut").And.NotContain("generate_series");
         }
@@ -148,7 +150,8 @@ namespace Jube.Test.DynamicSqlCounters
 
             await postgres.ExecuteByNamedParametersAsync("select 1 as n", new Dictionary<string, object>());
 
-            capture.At(Level.Warn).Should().NotContain(e => e.RenderedMessage != null && e.RenderedMessage.Contains(consumer));
+            capture.At(Level.Warn).Should()
+                .NotContain(e => e.RenderedMessage != null && e.RenderedMessage.Contains(consumer));
             Mine(consumer).Executions.Should().Be(1);
         }
 

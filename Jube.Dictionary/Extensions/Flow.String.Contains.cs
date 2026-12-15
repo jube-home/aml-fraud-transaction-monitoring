@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: contains the substring, case sensitive. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: contains the substring, case sensitive. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchContains([Description("The text looked for inside the value.")] string? substring)
             {
                 return flow.IsDecided
@@ -25,15 +26,19 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.StringContains(flow.Value, substring));
             }
 
-            [Description("True when: contains the substring, case sensitive. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectContains([Description("The text looked for inside the value.")] string? substring)
+            [Description(
+                "True when: contains the substring, case sensitive. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectContains(
+                [Description("The text looked for inside the value.")]
+                string? substring)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.StringContains(flow.Value, substring));
             }
 
-            [Description("True when: contains the substring, case sensitive. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: contains the substring, case sensitive. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakContains([Description("The text looked for inside the value.")] string? substring)
             {
                 return flow.IsDecided
@@ -41,16 +46,22 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.StringContains(flow.Value, substring));
             }
 
-            [Description("True when: contains the substring, case sensitive. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireContains([Description("The text looked for inside the value.")] string? substring)
+            [Description(
+                "True when: contains the substring, case sensitive. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireContains(
+                [Description("The text looked for inside the value.")]
+                string? substring)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.StringContains(flow.Value, substring));
             }
 
-            [Description("True when: contains the substring, case sensitive. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureContains([Description("The text looked for inside the value.")] string? substring)
+            [Description(
+                "True when: contains the substring, case sensitive. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureContains(
+                [Description("The text looked for inside the value.")]
+                string? substring)
             {
                 return flow.IsDecided
                     ? flow
@@ -60,32 +71,43 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: contains the substring, case sensitive. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: contains the substring, case sensitive. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchContains([Description("The text looked for inside the value.")] string? substring)
             {
                 return value.Start().MatchContains(substring);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains the substring, case sensitive. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectContains([Description("The text looked for inside the value.")] string? substring)
+            [Description(
+                "Begins a pipeline from the value. True when: contains the substring, case sensitive. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectContains(
+                [Description("The text looked for inside the value.")]
+                string? substring)
             {
                 return value.Start().RejectContains(substring);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains the substring, case sensitive. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: contains the substring, case sensitive. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakContains([Description("The text looked for inside the value.")] string? substring)
             {
                 return value.Start().BreakContains(substring);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains the substring, case sensitive. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireContains([Description("The text looked for inside the value.")] string? substring)
+            [Description(
+                "Begins a pipeline from the value. True when: contains the substring, case sensitive. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireContains(
+                [Description("The text looked for inside the value.")]
+                string? substring)
             {
                 return value.Start().RequireContains(substring);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains the substring, case sensitive. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureContains([Description("The text looked for inside the value.")] string? substring)
+            [Description(
+                "Begins a pipeline from the value. True when: contains the substring, case sensitive. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureContains(
+                [Description("The text looked for inside the value.")]
+                string? substring)
             {
                 return value.Start().EnsureContains(substring);
             }

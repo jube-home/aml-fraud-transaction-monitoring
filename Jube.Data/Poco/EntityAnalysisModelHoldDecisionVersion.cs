@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The earlier state of an EntityAnalysisModelHoldDecision recorded each time it is resubmitted or retracted; the live row is in EntityAnalysisModelHoldDecision.")]
+    [TableComment(
+        "The earlier state of an EntityAnalysisModelHoldDecision recorded each time it is resubmitted or retracted; the live row is in EntityAnalysisModelHoldDecision.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelHoldDecisionVersion")]
     [TableIndex("IX_EntityAnalysisModelHoldDecisionVersion_ParentId", ["EntityAnalysisModelHoldDecisionId"])]
     public class EntityAnalysisModelHoldDecisionVersion
@@ -57,7 +58,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("uuid")]
         [Nullable]
-        [ColumnComment("The held transaction the request is about, matching Archive.EntityAnalysisModelInstanceEntryGuid.")]
+        [ColumnComment(
+            "The held transaction the request is about, matching Archive.EntityAnalysisModelInstanceEntryGuid.")]
         [Key(4)]
         public Guid EntityAnalysisModelInstanceEntryGuid { get; set; }
 
@@ -78,14 +80,16 @@ namespace Jube.Data.Poco
         [Column(Order = 8)]
         [ColumnType("character varying(1000)")]
         [Nullable]
-        [ColumnComment("Why the maker asks for the payment to be released or refused; recorded with the decision when it is applied.")]
+        [ColumnComment(
+            "Why the maker asks for the payment to be released or refused; recorded with the decision when it is applied.")]
         [Key(7)]
         public string Reason { get; set; }
 
         [Column(Order = 9)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Name of the response elevation range that held the transaction, as it stood when the request was made.")]
+        [ColumnComment(
+            "Name of the response elevation range that held the transaction, as it stood when the request was made.")]
         [Key(8)]
         public string RangeName { get; set; }
 

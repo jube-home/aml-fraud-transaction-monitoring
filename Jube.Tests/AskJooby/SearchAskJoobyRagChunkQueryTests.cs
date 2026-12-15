@@ -150,8 +150,9 @@ namespace Jube.Test.AskJooby
                 "match found by only one leg once its own rank fell past roughly the top 16 of 40");
         }
 
-        private async Task<(string CaseHash, string PlatformHash, string Marker, float[] Embedding)> TwoEqualChunksOfTwoDomainsAsync(
-            DbContext dbContext)
+        private async Task<(string CaseHash, string PlatformHash, string Marker, float[] Embedding)>
+            TwoEqualChunksOfTwoDomainsAsync(
+                DbContext dbContext)
         {
             var caseHash = NewHash();
             var platformHash = NewHash();

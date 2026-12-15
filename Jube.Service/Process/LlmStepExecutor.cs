@@ -67,7 +67,8 @@ namespace Jube.Service.Process
 
             if (fields is null)
             {
-                return Refused($"'{LlmPromptTemplate.ResponseFieldsVariable}' is up to {LlmPromptOutputs.MaximumFields} names separated by commas.");
+                return Refused(
+                    $"'{LlmPromptTemplate.ResponseFieldsVariable}' is up to {LlmPromptOutputs.MaximumFields} names separated by commas.");
             }
 
             var resolved = LlmPromptTemplate.Resolve(prompt.Raw, variables);

@@ -164,7 +164,8 @@ namespace Jube.CLI.RespMigration
                 result.SourceTypes.Add(sourceType.ToString());
                 result.TargetTypes.Add(targetType.ToString());
                 result.SourceDigest.Add(RespKeyDigester.KeyDigest(key, sourceType, sourceDigest));
-                result.Add(RespMismatchKind.Type, name, $"the source is a {sourceType} and the target is a {targetType}");
+                result.Add(RespMismatchKind.Type, name,
+                    $"the source is a {sourceType} and the target is a {targetType}");
 
                 return;
             }
@@ -243,7 +244,8 @@ namespace Jube.CLI.RespMigration
                 var timeToLive = await target.PttlAsync(key).ConfigureAwait(false);
 
                 if (type == RedisType.None || timeToLive == -2
-                                           || (timeToLive >= 0 && timeToLive <= options.TimeToLiveToleranceMilliseconds))
+                                           || (timeToLive >= 0 &&
+                                               timeToLive <= options.TimeToLiveToleranceMilliseconds))
                 {
                     result.CountExpired();
 

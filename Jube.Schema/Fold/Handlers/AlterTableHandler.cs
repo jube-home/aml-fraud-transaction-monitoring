@@ -72,14 +72,14 @@ namespace Jube.Schema.Fold.Handlers
             return command.Subtype switch
             {
                 AlterTableType.AtAddColumn => AddColumn(state, context, relation, command),
-                AlterTableType.AtDropColumn => WithColumn(state, context, relation, command.Name, command.MissingOk, _ =>
-                {
-                    state.Put(Dependents.DropColumn(state, relation, command.Name));
-                }),
-                AlterTableType.AtAlterColumnType => WithColumn(state, context, relation, command.Name, false, column =>
-                {
-                    Replace(state, relation, column with { Type = TypeNameRenderer.Render(command.Def.ColumnDef.TypeName) });
-                }),
+                AlterTableType.AtDropColumn => WithColumn(state, context, relation, command.Name, command.MissingOk,
+                    _ => { state.Put(Dependents.DropColumn(state, relation, command.Name)); }),
+                AlterTableType.AtAlterColumnType => WithColumn(state, context, relation, command.Name, false,
+                    column =>
+                    {
+                        Replace(state, relation,
+                            column with { Type = TypeNameRenderer.Render(command.Def.ColumnDef.TypeName) });
+                    }),
                 AlterTableType.AtColumnDefault => WithColumn(state, context, relation, command.Name, false, column =>
                 {
                     Replace(state, relation, column with
@@ -122,7 +122,8 @@ namespace Jube.Schema.Fold.Handlers
             {
                 if (!command.MissingOk)
                 {
-                    return state.Unhandled(context, UnhandledKind.ObjectAlreadyExists, $"column {relation.Name}.{column.Name}");
+                    return state.Unhandled(context, UnhandledKind.ObjectAlreadyExists,
+                        $"column {relation.Name}.{column.Name}");
                 }
 
                 state.Count("NoSchemaEffect:" + NoSchemaEffectReason.AlreadySatisfied);

@@ -29,7 +29,8 @@ internal static class SeededVisualisationSource
     private const string ResourcePrefix = "Jube.Migrations.Branches.VueVapor.Seeds.";
 
     private static readonly Regex statement = new(
-        "INSERT INTO \"(DefaultVisualisationRegistry(?:Parameter|Datasource(?:Series)?)?)\" \\(", RegexOptions.Compiled);
+        "INSERT INTO \"(DefaultVisualisationRegistry(?:Parameter|Datasource(?:Series)?)?)\" \\(",
+        RegexOptions.Compiled);
 
     private static readonly Regex parentKey = new("\"Key\" = '((?:[^']|'')*)'", RegexOptions.Compiled);
 
@@ -97,10 +98,12 @@ internal static class SeededVisualisationSource
             }
         }
 
-        return new SeededLibrary { Registries = [.. registries.Select(r => r.Build())], Text = text, Unparsed = unparsed };
+        return new SeededLibrary
+            { Registries = [.. registries.Select(r => r.Build())], Text = text, Unparsed = unparsed };
     }
 
-    private static void AddChild(Dictionary<string, string> row, Dictionary<string, object> byKey, List<string> unparsed,
+    private static void AddChild(Dictionary<string, string> row, Dictionary<string, object> byKey,
+        List<string> unparsed,
         Action<RegistryBuilder, Dictionary<string, string>> add, string kind)
     {
         var parent = Parent(row["DefaultVisualisationRegistryId"]);

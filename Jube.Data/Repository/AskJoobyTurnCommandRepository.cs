@@ -35,7 +35,8 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public Task<List<AskJoobyTurnCommand>> GetByAskJoobyConversationIdOrderByIdPendingOnlyAsync(int conversationId, CancellationToken token = default)
+        public Task<List<AskJoobyTurnCommand>> GetByAskJoobyConversationIdOrderByIdPendingOnlyAsync(int conversationId,
+            CancellationToken token = default)
         {
             return dbContext.AskJoobyTurnCommand
                 .Where(w => w.AskJoobyConversationId == conversationId && w.ConsumedDate == null && w.Deleted == 0)

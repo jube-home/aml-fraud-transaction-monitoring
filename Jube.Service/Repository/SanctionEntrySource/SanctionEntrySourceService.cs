@@ -78,6 +78,7 @@ namespace Jube.Service.Repository.SanctionEntrySource
 
             return this;
         }
+
         public static bool RequiresLandlord => true;
 
         public static Task<SanctionEntrySourceService> CreateAsync(DbContext dbContext, string? userName, ILog log,

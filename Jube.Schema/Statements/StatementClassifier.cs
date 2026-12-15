@@ -24,10 +24,10 @@ namespace Jube.Schema.Statements
             return node.NodeCase switch
             {
                 Node.NodeOneofCase.CreateStmt => (node.CreateStmt.Relation.Relpersistence == "t"
-                        ? StatementKind.CreateTemporaryTable
-                        : StatementKind.CreateTable, [], node.CreateStmt.Relation.Relname),
+                    ? StatementKind.CreateTemporaryTable
+                    : StatementKind.CreateTable, [], node.CreateStmt.Relation.Relname),
                 Node.NodeOneofCase.AlterTableStmt => (StatementKind.AlterTable,
-                    [..node.AlterTableStmt.Cmds.Select(c => Command(c.AlterTableCmd.Subtype))],
+                    [.. node.AlterTableStmt.Cmds.Select(c => Command(c.AlterTableCmd.Subtype))],
                     node.AlterTableStmt.Relation.Relname),
                 Node.NodeOneofCase.IndexStmt => (StatementKind.CreateIndex, [], node.IndexStmt.Idxname),
                 Node.NodeOneofCase.DropStmt => DropKind(node.DropStmt.RemoveType),
@@ -63,7 +63,8 @@ namespace Jube.Schema.Statements
             };
         }
 
-        private static (StatementKind, IReadOnlyList<AlterTableCommandKind>, string) Function(CreateFunctionStmt function)
+        private static (StatementKind, IReadOnlyList<AlterTableCommandKind>, string) Function(
+            CreateFunctionStmt function)
         {
             var qualified = function.Funcname.Select(n => n.String.Sval).ToList();
 
@@ -86,7 +87,8 @@ namespace Jube.Schema.Statements
                     or AlterTableType.AtSetCompression or AlterTableType.AtAddIdentity
                     or AlterTableType.AtDropIdentity or AlterTableType.AtSetIdentity
                     or AlterTableType.AtSetExpression or AlterTableType.AtDropExpression
-                    or AlterTableType.AtSetOptions or AlterTableType.AtResetOptions => AlterTableCommandKind.AlterColumn,
+                    or AlterTableType.AtSetOptions
+                    or AlterTableType.AtResetOptions => AlterTableCommandKind.AlterColumn,
                 AlterTableType.AtAddConstraint => AlterTableCommandKind.AddConstraint,
                 AlterTableType.AtDropConstraint => AlterTableCommandKind.DropConstraint,
                 _ => AlterTableCommandKind.Other

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountVapor, type MountedVapor } from '../../test-support/mountVapor'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountVapor, type MountedVapor} from '../../test-support/mountVapor'
 import JubeMarkup from '../JubeMarkup.vue'
 
 let mounted: MountedVapor | undefined
@@ -20,7 +20,7 @@ let mounted: MountedVapor | undefined
 afterEach(() => mounted?.unmount())
 
 function render(html: string): HTMLElement {
-  mounted = mountVapor(JubeMarkup, { props: { html, label: 'Template' } })
+  mounted = mountVapor(JubeMarkup, {props: {html, label: 'Template'}})
 
   return mounted.root.querySelector('[data-testid="datasource-markup"]') as HTMLElement
 }

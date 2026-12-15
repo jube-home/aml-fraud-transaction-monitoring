@@ -16,18 +16,18 @@ namespace Jube.Data.Query.Models
     public static class RetentionPurgeSql
     {
         public const string OrphanedQueue = """
-            FROM "TransactionInboundQueue" q
-            WHERE q."StatusId" IN (4, 5)
-               OR NOT EXISTS (SELECT 1 FROM "EntityAnalysisModel" m
-                              WHERE m."Guid" = q."EntityAnalysisModelGuid" AND (m."Deleted" IS NULL OR m."Deleted" = 0))
-            """;
+                                            FROM "TransactionInboundQueue" q
+                                            WHERE q."StatusId" IN (4, 5)
+                                               OR NOT EXISTS (SELECT 1 FROM "EntityAnalysisModel" m
+                                                              WHERE m."Guid" = q."EntityAnalysisModelGuid" AND (m."Deleted" IS NULL OR m."Deleted" = 0))
+                                            """;
 
         public const string Eligible = """
-            a."ReferenceDate" < @cutoff
-            AND NOT EXISTS (
-                SELECT 1 FROM "Case" c
-                WHERE c."EntityAnalysisModelInstanceEntryGuid" = a."EntityAnalysisModelInstanceEntryGuid"
-                  AND (c."LegalHold" = 1 OR c."ClosedStatusId" IS NULL OR c."ClosedStatusId" <> 3))
-            """;
+                                       a."ReferenceDate" < @cutoff
+                                       AND NOT EXISTS (
+                                           SELECT 1 FROM "Case" c
+                                           WHERE c."EntityAnalysisModelInstanceEntryGuid" = a."EntityAnalysisModelInstanceEntryGuid"
+                                             AND (c."LegalHold" = 1 OR c."ClosedStatusId" IS NULL OR c."ClosedStatusId" <> 3))
+                                       """;
     }
 }

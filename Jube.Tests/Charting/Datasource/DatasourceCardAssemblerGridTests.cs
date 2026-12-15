@@ -29,11 +29,11 @@ namespace Jube.Test.Charting.Datasource
         private static PostgresResult Result()
         {
             return new PostgresResult(
-            [
-                new PostgresColumn("Day", "text"), new PostgresColumn("Beta", "numeric"),
-                new PostgresColumn("Alpha", "numeric"), new PostgresColumn("Note", "text")
-            ],
-            [["Mon", 2.5, 1.5, "quiet"], ["Tue", 3.5, 2.5, "busy"]], false);
+                [
+                    new PostgresColumn("Day", "text"), new PostgresColumn("Beta", "numeric"),
+                    new PostgresColumn("Alpha", "numeric"), new PostgresColumn("Note", "text")
+                ],
+                [["Mon", 2.5, 1.5, "quiet"], ["Tue", 3.5, 2.5, "busy"]], false);
         }
 
         private static VisualisationRegistryDatasourceCardDto Build(string[]? hidden)
@@ -78,7 +78,10 @@ namespace Jube.Test.Charting.Datasource
         public void AHiddenColumnIsStillDrawnByTheChart()
         {
             var result = new PostgresResult(
-                [new PostgresColumn("Day", "text"), new PostgresColumn("Beta", "numeric"), new PostgresColumn("Alpha", "numeric")],
+                [
+                    new PostgresColumn("Day", "text"), new PostgresColumn("Beta", "numeric"),
+                    new PostgresColumn("Alpha", "numeric")
+                ],
                 [["Mon", 2.5, 1.5], ["Tue", 3.5, 2.5]], false);
 
             var card = DatasourceCardAssembler.Build(new DatasourceCardIdentity(1, Guid.NewGuid(), "Tile", 2, 2, 1),

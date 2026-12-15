@@ -89,7 +89,8 @@ namespace Jube.Test.Audit.Features.Support
         public static async Task<dynamic> BuildHistoryAsync(ModelServiceRow row, DbContext dbContext, string? userName)
         {
             var type = row.ServiceType.Assembly.GetTypes().Single(t => t.Name == row.Table + "VersionHistoryService");
-            var create = type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static).Where(m => m.Name == "CreateAsync").OrderByDescending(m => m.GetParameters().Length).First();
+            var create = type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+                .Where(m => m.Name == "CreateAsync").OrderByDescending(m => m.GetParameters().Length).First();
 
             return await (dynamic)create.Invoke(null,
                 [dbContext, userName, TestLog.NoOp, localizers, System.Threading.CancellationToken.None])!;
@@ -113,7 +114,8 @@ namespace Jube.Test.Audit.Features.Support
 
         public static Task<string> TableStringAsync(DbContext dbContext, ModelServiceRow row, int id, string column)
         {
-            return dbContext.ExecuteAsync<string>($"select \"{column}\"::text from \"{row.Table}\" where \"Id\" = {id}");
+            return dbContext.ExecuteAsync<string>(
+                $"select \"{column}\"::text from \"{row.Table}\" where \"Id\" = {id}");
         }
 
         public static Task<int> ScalarAsync(DbContext dbContext, string sql)

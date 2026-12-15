@@ -25,7 +25,8 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
     [MessagePackObject]
     public class ShadowVariantRequestDto
     {
-        [Description("The Activation Rule the variant is based on. Its settings (case workflow, response, priority) are copied.")]
+        [Description(
+            "The Activation Rule the variant is based on. Its settings (case workflow, response, priority) are copied.")]
         [Key(0)]
         public int BaseRuleId { get; set; }
 

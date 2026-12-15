@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One compiled assembly in the cache, keyed by the hash of the script that produced it, holding both the source and the compiled binary so a restart need not recompile.")]
+    [TableComment(
+        "One compiled assembly in the cache, keyed by the hash of the script that produced it, holding both the source and the compiled binary so a restart need not recompile.")]
     [PrimaryKeyConstraint("PK_HashCacheAssemblyInstanceEntry")]
-    [ForeignKeyConstraint("FK_HashCacheAssemblyInstanceEntry_HashCacheAssemblyInstanceId_H", ["HashCacheAssemblyInstanceId"], "HashCacheAssemblyInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_HashCacheAssemblyInstanceEntry_HashCacheAssemblyInstanceId_H",
+        ["HashCacheAssemblyInstanceId"], "HashCacheAssemblyInstance", ["Id"])]
     [TableIndex("IX_HashCacheAssemblyInstanceEntry_HashCacheAssemblyInstanceId", ["HashCacheAssemblyInstanceId"])]
     [TableIndex("IX_HashCacheAssemblyInstanceEntry_ScriptHash", ["ScriptHash"], Unique = true)]
     public class HashCacheAssemblyInstanceEntry

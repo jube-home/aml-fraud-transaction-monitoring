@@ -14,6 +14,7 @@
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable RedundantAttributeUsageProperty
 // ReSharper disable UnusedMember.Global
+
 namespace Jube.Dto.Forms
 {
     using System;

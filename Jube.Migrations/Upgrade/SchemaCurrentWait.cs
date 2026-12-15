@@ -46,7 +46,8 @@ namespace Jube.Migrations.Upgrade
 
                     if (log.IsWarnEnabled)
                     {
-                        log.Warn($"The node does not migrate (EnableMigration is False) and the database schema has not reached version {version}, the newest migration of this build. It has started nothing and waits for the migrating node to finish.");
+                        log.Warn(
+                            $"The node does not migrate (EnableMigration is False) and the database schema has not reached version {version}, the newest migration of this build. It has started nothing and waits for the migrating node to finish.");
                     }
                 }
 
@@ -66,7 +67,8 @@ namespace Jube.Migrations.Upgrade
             {
                 if (log.IsDebugEnabled)
                 {
-                    log.Debug($"The applied migration versions could not be read while waiting ({e.GetType().Name}); still waiting.");
+                    log.Debug(
+                        $"The applied migration versions could not be read while waiting ({e.GetType().Name}); still waiting.");
                 }
 
                 return false;

@@ -60,7 +60,8 @@ namespace Jube.App.Wire
                 return;
             }
 
-            if (context.GetEndpoint()?.Metadata.GetMetadata<IRequestSizeLimitMetadata>()?.MaxRequestBodySize is { } limit
+            if (context.GetEndpoint()?.Metadata.GetMetadata<IRequestSizeLimitMetadata>()?.MaxRequestBodySize is
+                    { } limit
                 && context.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } sizeFeature)
             {
                 sizeFeature.MaxRequestBodySize = limit;

@@ -63,15 +63,17 @@ namespace Jube.Test.Service.Query.ArchiveKeyReindex
             var scenario = new ArchiveKeyReindexScenario(fx);
 
             scenario.TenantId = await scenario.ScalarAsync<int>("""
-                INSERT INTO "TenantRegistry" ("Name", "CreatedDate", "CreatedUser", "Active", "Locked", "Deleted", "Landlord", "Version")
-                VALUES (@name, now() at time zone 'utc', @user, 1, 0, 0, 0, 1) RETURNING "Id"
-                """, ("name", $"{DatabaseFixture.Prefix}ReindexTenant{scenario.Suffix}"),
+                                                                INSERT INTO "TenantRegistry" ("Name", "CreatedDate", "CreatedUser", "Active", "Locked", "Deleted", "Landlord", "Version")
+                                                                VALUES (@name, now() at time zone 'utc', @user, 1, 0, 0, 0, 1) RETURNING "Id"
+                                                                """,
+                ("name", $"{DatabaseFixture.Prefix}ReindexTenant{scenario.Suffix}"),
                 ("user", DatabaseFixture.Prefix));
 
             scenario.ModelId = await scenario.ScalarAsync<int>("""
-                INSERT INTO "EntityAnalysisModel" ("Name", "Guid", "Active", "Locked", "Deleted", "TenantRegistryId", "CreatedDate", "CreatedUser")
-                VALUES (@name, @guid, 1, 0, 0, @tenant, now() at time zone 'utc', @user) RETURNING "Id"
-                """, ("name", $"{DatabaseFixture.Prefix}Reindex{scenario.Suffix}"), ("guid", Guid.NewGuid()),
+                                                               INSERT INTO "EntityAnalysisModel" ("Name", "Guid", "Active", "Locked", "Deleted", "TenantRegistryId", "CreatedDate", "CreatedUser")
+                                                               VALUES (@name, @guid, 1, 0, 0, @tenant, now() at time zone 'utc', @user) RETURNING "Id"
+                                                               """,
+                ("name", $"{DatabaseFixture.Prefix}Reindex{scenario.Suffix}"), ("guid", Guid.NewGuid()),
                 ("tenant", scenario.TenantId), ("user", DatabaseFixture.Prefix));
 
             return scenario;
@@ -201,12 +203,21 @@ namespace Jube.Test.Service.Query.ArchiveKeyReindex
         {
             var guids = Guids.ToArray();
 
-            await ExecuteAsync("DELETE FROM \"ArchiveKeyVersion\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@guids)", ("guids", guids));
-            await ExecuteAsync("DELETE FROM \"ArchiveKey\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@guids)", ("guids", guids));
+            await ExecuteAsync(
+                "DELETE FROM \"ArchiveKeyVersion\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@guids)",
+                ("guids", guids));
+            await ExecuteAsync(
+                "DELETE FROM \"ArchiveKey\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@guids)",
+                ("guids", guids));
             await ExecuteAsync("DELETE FROM \"Archive\" WHERE \"EntityAnalysisModelId\" = @model", ("model", ModelId));
-            await ExecuteAsync("DELETE FROM \"ArchiveKeyReindex\" WHERE \"EntityAnalysisModelId\" = @model", ("model", ModelId));
-            await ExecuteAsync("DELETE FROM \"EntityAnalysisModelEngineSnapshot\" WHERE \"EntityAnalysisModelId\" = @model", ("model", ModelId));
-            await ExecuteAsync("DELETE FROM \"EntityAnalysisModelSynchronisationNodeStatusEntry\" WHERE \"TenantRegistryId\" = @tenant", ("tenant", TenantId));
+            await ExecuteAsync("DELETE FROM \"ArchiveKeyReindex\" WHERE \"EntityAnalysisModelId\" = @model",
+                ("model", ModelId));
+            await ExecuteAsync(
+                "DELETE FROM \"EntityAnalysisModelEngineSnapshot\" WHERE \"EntityAnalysisModelId\" = @model",
+                ("model", ModelId));
+            await ExecuteAsync(
+                "DELETE FROM \"EntityAnalysisModelSynchronisationNodeStatusEntry\" WHERE \"TenantRegistryId\" = @tenant",
+                ("tenant", TenantId));
             await ExecuteAsync("DELETE FROM \"EntityAnalysisModel\" WHERE \"Id\" = @model", ("model", ModelId));
         }
 

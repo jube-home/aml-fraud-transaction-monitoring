@@ -32,7 +32,8 @@ namespace Jube.Dto.Repository.CaseDecisionRequest
         [Key(1)]
         public int CaseId { get; set; }
 
-        [Description("1 close, 2 status move, 3 reopen, 4 payment hold release, 5 payment hold refusal, 6 form, 7 macro. Read-only.")]
+        [Description(
+            "1 close, 2 status move, 3 reopen, 4 payment hold release, 5 payment hold refusal, 6 form, 7 macro. Read-only.")]
         [Key(2)]
         public int Kind { get; set; }
 

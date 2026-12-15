@@ -45,7 +45,8 @@ namespace Jube.Test.Engine.Svirfd
 
             var svirfd = document.RootElement.GetProperty("svirfd");
             svirfd.TryGetProperty("Other", out _).Should().BeFalse();
-            svirfd.GetProperty("IP").GetProperty("asn").GetProperty("name").GetString().Should().Be("T-Mobile Polska S.A.");
+            svirfd.GetProperty("IP").GetProperty("asn").GetProperty("name").GetString().Should()
+                .Be("T-Mobile Polska S.A.");
         }
     }
 }

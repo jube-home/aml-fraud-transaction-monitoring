@@ -73,7 +73,8 @@ namespace Jube.App.Rag
             var embed = args.Contains(EmbedFlag);
             var corpusDirectory = Path.Combine(root, CorpusRelativeDirectory.Replace('/', Path.DirectorySeparatorChar));
 
-            var excluded = new HashSet<string>(new ChunkingOptions().ExcludedDirectoryNames, StringComparer.OrdinalIgnoreCase);
+            var excluded = new HashSet<string>(new ChunkingOptions().ExcludedDirectoryNames,
+                StringComparer.OrdinalIgnoreCase);
 
             foreach (var name in (ValueOf(args, ExcludeFlag) ?? "").Split(',',
                          StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
@@ -99,7 +100,8 @@ namespace Jube.App.Rag
             say($"  Corpus directory: {corpusDirectory}");
             if (embed && check)
             {
-                error($"{Origin} : error {RagCorpusWarningCodes.EmbeddingStopped}: Embedding is refused in check mode and under CI=true; embed locally with -p:RagEmbed=true and commit the corpus.");
+                error(
+                    $"{Origin} : error {RagCorpusWarningCodes.EmbeddingStopped}: Embedding is refused in check mode and under CI=true; embed locally with -p:RagEmbed=true and commit the corpus.");
 
                 return 1;
             }
@@ -182,18 +184,21 @@ namespace Jube.App.Rag
                     (client as IDisposable)?.Dispose();
                 }
 
-                say($"Embedding summary: {report.Embedded} of {report.Planned} chunks embedded and written into the corpus in {report.Elapsed:hh\\:mm\\:ss}, {report.Requests} requests; corpus digest {RagCorpusDigest.Compute(corpusDirectory)}.");
+                say(
+                    $"Embedding summary: {report.Embedded} of {report.Planned} chunks embedded and written into the corpus in {report.Elapsed:hh\\:mm\\:ss}, {report.Requests} requests; corpus digest {RagCorpusDigest.Compute(corpusDirectory)}.");
 
                 if (report.StopReason is { } reason)
                 {
-                    error($"{Origin} : error {RagCorpusWarningCodes.EmbeddingStopped}: Embedding stopped because the engine answered {reason}; {report.Outstanding} chunks are still pending. Everything obtained is already in the corpus: fix the engine settings or wait, then build with -p:RagEmbed=true again to resume.");
+                    error(
+                        $"{Origin} : error {RagCorpusWarningCodes.EmbeddingStopped}: Embedding stopped because the engine answered {reason}; {report.Outstanding} chunks are still pending. Everything obtained is already in the corpus: fix the engine settings or wait, then build with -p:RagEmbed=true again to resume.");
 
                     return 1;
                 }
 
                 if (report.Outstanding > 0)
                 {
-                    var line = $"{Origin} : {(strictVectors ? "error" : "warning")} {RagCorpusWarningCodes.MissingVectors}: {report.Outstanding} chunks that are searched by meaning have no vector yet; the engine would not embed them.";
+                    var line =
+                        $"{Origin} : {(strictVectors ? "error" : "warning")} {RagCorpusWarningCodes.MissingVectors}: {report.Outstanding} chunks that are searched by meaning have no vector yet; the engine would not embed them.";
 
                     if (strictVectors)
                     {
@@ -213,7 +218,8 @@ namespace Jube.App.Rag
             }
             catch (OperationCanceledException)
             {
-                error($"{Origin} : error {RagCorpusWarningCodes.EmbeddingStopped}: Embedding was cancelled; everything obtained is already in the corpus, and building with -p:RagEmbed=true again resumes.");
+                error(
+                    $"{Origin} : error {RagCorpusWarningCodes.EmbeddingStopped}: Embedding was cancelled; everything obtained is already in the corpus, and building with -p:RagEmbed=true again resumes.");
 
                 return 1;
             }
@@ -249,7 +255,8 @@ namespace Jube.App.Rag
                         : "already current."));
             }
 
-            say("Timings (ms): " + string.Join(", ", report.TimingsMilliseconds.Select(t => $"{t.Key} {t.Value:0}")) + ".");
+            say("Timings (ms): " + string.Join(", ", report.TimingsMilliseconds.Select(t => $"{t.Key} {t.Value:0}")) +
+                ".");
 
             foreach (var note in report.Notes.Take(5))
             {
@@ -264,7 +271,8 @@ namespace Jube.App.Rag
             if (!check)
             {
                 var size = Directory.Exists(corpusDirectory)
-                    ? Directory.EnumerateFiles(corpusDirectory, "*", SearchOption.AllDirectories).Sum(f => new FileInfo(f).Length)
+                    ? Directory.EnumerateFiles(corpusDirectory, "*", SearchOption.AllDirectories)
+                        .Sum(f => new FileInfo(f).Length)
                     : 0L;
 
                 say($"Summary: {report.ReusedVectorCount} vectors kept, {report.CarriedVectorCount} carried from " +
@@ -276,7 +284,8 @@ namespace Jube.App.Rag
 
             var failed = false;
 
-            foreach (var warning in report.Warnings.Where(w => !embed || w.Code != RagCorpusWarningCodes.MissingVectors))
+            foreach (var warning in
+                     report.Warnings.Where(w => !embed || w.Code != RagCorpusWarningCodes.MissingVectors))
             {
                 var fatal = (strictVectors && warning.Code == RagCorpusWarningCodes.MissingVectors)
                             || (strictCurrent && warning.Code == RagCorpusWarningCodes.StaleCorpus);
@@ -308,7 +317,8 @@ namespace Jube.App.Rag
         {
             var position = Array.IndexOf(args, flag);
 
-            return position >= 0 && position + 1 < args.Length && !args[position + 1].StartsWith("--", StringComparison.Ordinal)
+            return position >= 0 && position + 1 < args.Length &&
+                   !args[position + 1].StartsWith("--", StringComparison.Ordinal)
                 ? args[position + 1]
                 : null;
         }

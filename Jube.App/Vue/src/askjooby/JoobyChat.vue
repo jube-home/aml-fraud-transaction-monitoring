@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {onBeforeUnmount, onMounted, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
 import 'deep-chat'
-import type { DeepChat } from 'deep-chat'
-import { joobyApi } from './api'
-import type { JoobyController } from './controller'
-import { auxiliaryStyle, avatars, chatStyle, inputAreaStyle, messageStyles } from './deepChatTheme'
-import { createDeepChatSurface } from './deepChatSurface'
+import type {DeepChat} from 'deep-chat'
+import {joobyApi} from './api'
+import type {JoobyController} from './controller'
+import {auxiliaryStyle, avatars, chatStyle, inputAreaStyle, messageStyles} from './deepChatTheme'
+import {createDeepChatSurface} from './deepChatSurface'
 import JoobyComposer from './JoobyComposer.vue'
 import JoobyHealthChip from './JoobyHealthChip.vue'
-import { useDeepChatDecor } from './useDeepChatDecor'
+import {useDeepChatDecor} from './useDeepChatDecor'
 
 const props = withDefaults(
   defineProps<{
@@ -32,11 +32,11 @@ const props = withDefaults(
     attachments: boolean
     welcome?: string
   }>(),
-  { welcome: '' },
+  {welcome: ''},
 )
 
-const { t } = useI18n()
-const { decorate } = useDeepChatDecor()
+const {t} = useI18n()
+const {decorate} = useDeepChatDecor()
 const chat = ref<DeepChat>()
 const seconds = ref(0)
 
@@ -117,10 +117,10 @@ onMounted(() => {
     messageStyles,
     avatars,
     auxiliaryStyle,
-    textInput: { disabled: true },
+    textInput: {disabled: true},
     htmlClassUtilities: {
-      'jooby-feedback': { events: { click: onFeedback } },
-      'jooby-flag': { events: { click: onFlag } },
+      'jooby-feedback': {events: {click: onFeedback}},
+      'jooby-flag': {events: {click: onFlag}},
     },
   })
 
@@ -162,7 +162,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <JoobyHealthChip :controller="props.controller" />
+    <JoobyHealthChip :controller="props.controller"/>
 
     <div
       v-if="state.thinking"
@@ -179,8 +179,8 @@ onBeforeUnmount(() => {
       />
       <span class="animate-canter motion-reduce:animate-none">{{ t('askJooby.thinking') }}</span>
       <span class="badge badge-ghost badge-sm font-mono tabular-nums">{{
-        t('askJooby.elapsed', { seconds })
-      }}</span>
+          t('askJooby.elapsed', {seconds})
+        }}</span>
     </div>
 
     <section
@@ -200,7 +200,7 @@ onBeforeUnmount(() => {
         <pre
           dir="ltr"
           class="max-h-40 overflow-auto rounded-field border border-base-300 bg-base-200 p-2 text-start font-mono text-xs whitespace-pre-wrap"
-          >{{ approval.detail }}</pre>
+        >{{ approval.detail }}</pre>
         <div class="flex gap-2">
           <button
             type="button"
@@ -281,14 +281,14 @@ onBeforeUnmount(() => {
       class="flex flex-wrap gap-x-4 text-xs"
     >
       <span v-if="props.controller.startedLabel()">
-        {{ t('askJooby.started', { time: props.controller.startedLabel() }) }}
+        {{ t('askJooby.started', {time: props.controller.startedLabel()}) }}
       </span>
       <a class="link" :href="joobyApi.transcriptUrl(state.conversationId)">{{
-        t('askJooby.downloadTranscript')
-      }}</a>
+          t('askJooby.downloadTranscript')
+        }}</a>
       <a v-if="props.landlord" class="link" :href="joobyApi.auditUrl(state.conversationId)">{{
-        t('askJooby.downloadAudit')
-      }}</a>
+          t('askJooby.downloadAudit')
+        }}</a>
     </p>
   </div>
 </template>

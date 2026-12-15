@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("An analyst-made link saying two cases are related, for example two accounts of one scam. Symmetrical: stored once with the lower case id first.")]
+    [TableComment(
+        "An analyst-made link saying two cases are related, for example two accounts of one scam. Symmetrical: stored once with the lower case id first.")]
     [PrimaryKeyConstraint("PK_CaseLink")]
     [TableIndex("IX_CaseLink_High", ["CaseIdHigh"])]
     [TableIndex("IX_CaseLink_Pair", ["CaseIdLow", "CaseIdHigh"], Unique = true, Predicate = "\"Deleted\" = 0")]
@@ -72,7 +73,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(6)]
         public byte Deleted { get; set; }
 

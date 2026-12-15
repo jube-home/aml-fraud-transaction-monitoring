@@ -127,6 +127,7 @@ public sealed partial class SeededVisualisationDocsTests
         start.Should().BeGreaterThan(-1);
         end.Should().BeGreaterThan(start);
 
-        MarkdownText.Unpadded(text[(start + SeededInventory.Start.Length)..end].Trim()).Should().Be(MarkdownText.Unpadded(generated.Trim()));
+        MarkdownText.Unpadded(text[(start + SeededInventory.Start.Length)..end].Trim()).Should()
+            .Be(MarkdownText.Unpadded(generated.Trim()));
     }
 }

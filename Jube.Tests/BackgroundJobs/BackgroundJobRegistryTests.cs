@@ -36,9 +36,20 @@ namespace Jube.Test.TaskCancellation
         {
             var job = registry.Register(Name());
 
-            using (var run = job.Start()) { run.Items(5); }
-            using (var run = job.Start()) { run.Skipped(); }
-            using (var run = job.Start()) { run.Failed(new InvalidOperationException("boom")); }
+            using (var run = job.Start())
+            {
+                run.Items(5);
+            }
+
+            using (var run = job.Start())
+            {
+                run.Skipped();
+            }
+
+            using (var run = job.Start())
+            {
+                run.Failed(new InvalidOperationException("boom"));
+            }
 
             var sample = job.Sample();
 
@@ -56,8 +67,14 @@ namespace Jube.Test.TaskCancellation
         {
             var job = registry.Register(Name());
 
-            using (job.Start()) { Thread.Sleep(60); }
-            using (job.Start()) { }
+            using (job.Start())
+            {
+                Thread.Sleep(60);
+            }
+
+            using (job.Start())
+            {
+            }
 
             var sample = job.Sample();
 
@@ -78,13 +95,25 @@ namespace Jube.Test.TaskCancellation
 
             job.Sample().ConsecutiveFailures.Should().Be(3);
 
-            using (var run = job.Start()) { run.Skipped(); }
-            job.Sample().ConsecutiveFailures.Should().Be(0, "a cycle that ran and found nothing to do is a successful cycle");
+            using (var run = job.Start())
+            {
+                run.Skipped();
+            }
 
-            using (var run = job.Start()) { run.Failed(new Exception("y")); }
+            job.Sample().ConsecutiveFailures.Should()
+                .Be(0, "a cycle that ran and found nothing to do is a successful cycle");
+
+            using (var run = job.Start())
+            {
+                run.Failed(new Exception("y"));
+            }
+
             job.Sample().ConsecutiveFailures.Should().Be(1);
 
-            using (job.Start()) { }
+            using (job.Start())
+            {
+            }
+
             job.Sample().ConsecutiveFailures.Should().Be(0);
         }
 
@@ -281,7 +310,8 @@ namespace Jube.Test.TaskCancellation
         [Fact]
         public void TwoRegistriesDoNotShareJobsOrOptions()
         {
-            var other = new BackgroundJobRegistry(new BackgroundJobOptions { DefaultRunningWarnAfter = TimeSpan.FromHours(1) });
+            var other = new BackgroundJobRegistry(new BackgroundJobOptions
+                { DefaultRunningWarnAfter = TimeSpan.FromHours(1) });
             var name = Name();
 
             registry.Register(name);

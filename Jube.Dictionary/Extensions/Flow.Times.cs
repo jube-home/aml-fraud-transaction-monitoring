@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Replaces the value being tested with the value times the argument.")]
         public static Flow<double> Times(this Flow<double> flow,
-            [Description("The number to multiply by.")] double factor)
+            [Description("The number to multiply by.")]
+            double factor)
         {
             return flow.Carry(flow.Value * factor);
         }

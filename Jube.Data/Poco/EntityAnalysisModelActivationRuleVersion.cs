@@ -21,9 +21,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Audit history for EntityAnalysisModelActivationRule. On update the superseded EntityAnalysisModelActivationRule row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelActivationRuleId points back at the live row. See EntityAnalysisModelActivationRule for what the columns mean.")]
+    [TableComment(
+        "Audit history for EntityAnalysisModelActivationRule. On update the superseded EntityAnalysisModelActivationRule row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelActivationRuleId points back at the live row. See EntityAnalysisModelActivationRule for what the columns mean.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelActivationRuleVersion")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelActivationRuleVersion_EntityAnalysisModel", ["EntityAnalysisModelActivationRuleId"], "EntityAnalysisModelActivationRule", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelActivationRuleVersion_EntityAnalysisModel",
+        ["EntityAnalysisModelActivationRuleId"], "EntityAnalysisModelActivationRule", ["Id"])]
     public class EntityAnalysisModelActivationRuleVersion
     {
         [Column(Order = 1)]
@@ -93,7 +95,8 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(10)]
         public byte? Active { get; set; }
 
@@ -112,7 +115,8 @@ namespace Jube.Data.Poco
         [Column(Order = 14)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(13)]
         public byte? Deleted { get; set; }
 
@@ -137,7 +141,8 @@ namespace Jube.Data.Poco
         [Column(Order = 18)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(17)]
         public byte? Locked { get; set; }
 
@@ -156,7 +161,8 @@ namespace Jube.Data.Poco
         [Column(Order = 21)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
+        [ColumnComment(
+            "Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
         [Key(20)]
         public byte? ResponsePayload { get; set; }
 
@@ -223,7 +229,8 @@ namespace Jube.Data.Poco
         [Column(Order = 32)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
+        [ColumnComment(
+            "Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
         [Key(32)]
         public byte? ReportTable { get; set; }
 
@@ -236,7 +243,8 @@ namespace Jube.Data.Poco
         [Column(Order = 34)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Channel the notification is dispatched on when notification is enabled. 1=Email, sent over SMTP; 2=SMS, sent over the Clickatell HTTP gateway. Only 1 selects email, so any other value is dispatched as SMS. NULL behaves as 1.")]
+        [ColumnComment(
+            "Channel the notification is dispatched on when notification is enabled. 1=Email, sent over SMTP; 2=SMS, sent over the Clickatell HTTP gateway. Only 1 selects email, so any other value is dispatched as SMS. NULL behaves as 1.")]
         [Key(34)]
         public byte? NotificationTypeId { get; set; }
 
@@ -370,7 +378,8 @@ namespace Jube.Data.Poco
         [Column(Order = 58)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Activation Rule carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelActivationRule.")]
+        [ColumnComment(
+            "The Description the Activation Rule carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelActivationRule.")]
         [Key(56)]
         public string Description { get; set; }
 

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { defaultHoldFilters, holdQuery, requestStatusKey } from '../api'
+import {describe, expect, it} from 'vitest'
+import {defaultHoldFilters, holdQuery, requestStatusKey} from '../api'
 
 describe('held payments requests', () => {
   it('sends held and the limit by default', () => {

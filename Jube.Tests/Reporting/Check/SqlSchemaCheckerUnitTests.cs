@@ -129,8 +129,10 @@ namespace Jube.Test.Reporting.Check
             var untested = SqlCheckMessages.English.Keys
                 .Where(code => !exercised.Contains(code) && !exercised.Contains(code + "Suggest") &&
                                !exercised.Contains(code.Replace("Suggest", string.Empty)))
-                .Except([SqlCheckMessages.ParameterUnknown, SqlCheckMessages.ParameterType,
-                    SqlCheckMessages.UnknownTableSuggest, SqlCheckMessages.UnknownAliasSuggest]);
+                .Except([
+                    SqlCheckMessages.ParameterUnknown, SqlCheckMessages.ParameterType,
+                    SqlCheckMessages.UnknownTableSuggest, SqlCheckMessages.UnknownAliasSuggest
+                ]);
 
             untested.Should().BeEmpty();
         }

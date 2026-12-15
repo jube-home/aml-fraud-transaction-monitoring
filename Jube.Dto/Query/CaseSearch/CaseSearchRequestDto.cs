@@ -31,8 +31,9 @@ namespace Jube.Dto.Query.CaseSearch
         [Key(0)]
         public Guid CaseWorkflowGuid { get; set; }
 
-        [Description("A built-in view: 1 My cases, 2 Returned to me, 3 Free for all, 4 Urgent, 5 Overdue, 6 All open, " +
-                     "7 Quality review samples, 8 Checklist SLA breached, 9 Checklist items open.")]
+        [Description(
+            "A built-in view: 1 My cases, 2 Returned to me, 3 Free for all, 4 Urgent, 5 Overdue, 6 All open, " +
+            "7 Quality review samples, 8 Checklist SLA breached, 9 Checklist items open.")]
         [Key(1)]
         public CaseSearchView? View { get; set; }
 

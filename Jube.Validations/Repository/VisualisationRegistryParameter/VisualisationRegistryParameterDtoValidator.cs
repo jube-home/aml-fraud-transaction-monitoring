@@ -37,7 +37,8 @@ namespace Jube.Validations.Repository.VisualisationRegistryParameter
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
                 .WithMessage(_ =>
-                    string.Format(localiser[VisualisationRegistryParameterResources.DescriptionMaxLength], MaxDescriptionLength))
+                    string.Format(localiser[VisualisationRegistryParameterResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.VisualisationRegistryId)

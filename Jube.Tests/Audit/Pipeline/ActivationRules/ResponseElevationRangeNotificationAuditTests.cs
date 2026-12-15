@@ -32,7 +32,8 @@ namespace Jube.Test.Audit.Pipeline.ActivationRules
         private static Task<List<Notification>> TakeAsync(Context context)
         {
             return TestRespMessageQueues.TakeAllAsync(
-                context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications, new RespMessageQueueOwner(7, context.EntityAnalysisModel.Instance.Guid));
+                context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications,
+                new RespMessageQueueOwner(7, context.EntityAnalysisModel.Instance.Guid));
         }
 
         [RespFact]
@@ -40,7 +41,8 @@ namespace Jube.Test.Audit.Pipeline.ActivationRules
         {
             var context = AuditElevationRangeContext.Create(5,
                 [AuditElevationRangeContext.NotifyingRange(5, 5)],
-                new Dictionary<string, string> { ["EnableNotification"] = "False", ["ActivationRuleIdempotency"] = "True" });
+                new Dictionary<string, string>
+                    { ["EnableNotification"] = "False", ["ActivationRuleIdempotency"] = "True" });
 
             await context.ApplyResponseElevationRangeAsync();
 
@@ -121,7 +123,8 @@ namespace Jube.Test.Audit.Pipeline.ActivationRules
         }
 
         [RespFact]
-        public async Task PayloadAndAbstractionTokensAreReplacedInDestinationSubjectAndBodyAndUnknownTokensAreLeftAsTypedAsync()
+        public async Task
+            PayloadAndAbstractionTokensAreReplacedInDestinationSubjectAndBodyAndUnknownTokensAreLeftAsTypedAsync()
         {
             var range = AuditElevationRangeContext.NotifyingRange(5, 5);
             range.NotificationDestination = "[@Payload.AccountId@]@example.test";

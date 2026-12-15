@@ -23,10 +23,10 @@ defineProps<{ title?: string; hint?: string; level?: 2 | 3 }>()
       <template v-if="title">
         <h2 v-if="level !== 3" class="heading-title text-sm">{{ title }}</h2>
         <h3 v-else class="heading-title text-sm">{{ title }}</h3>
-        <FieldHelp v-if="hint" :label="title" :text="hint" />
+        <FieldHelp v-if="hint" :label="title" :text="hint"/>
       </template>
-      <slot name="actions" />
+      <slot name="actions"/>
     </header>
-    <slot />
+    <slot/>
   </section>
 </template>

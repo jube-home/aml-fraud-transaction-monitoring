@@ -194,7 +194,8 @@ namespace Jube.Test.RuleParser
             result.Compiled.Should().BeFalse(id);
             result.ErrorSpans.Should().NotBeEmpty(id);
             result.ErrorSpans.Should().OnlyContain(e => e.Line >= 0 && e.Line < lines, id);
-            result.ErrorSpans.Should().NotContain(e => e.Message.StartsWith("Line -") || e.Message.StartsWith("Line 0:"), id);
+            result.ErrorSpans.Should()
+                .NotContain(e => e.Message.StartsWith("Line -") || e.Message.StartsWith("Line 0:"), id);
         }
 
         [Theory]

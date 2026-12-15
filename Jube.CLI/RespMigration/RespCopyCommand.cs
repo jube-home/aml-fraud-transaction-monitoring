@@ -172,13 +172,15 @@ namespace Jube.CLI.RespMigration
         {
             await output.WriteLineAsync("RESP copy summary").ConfigureAwait(false);
             await output.WriteLineAsync(string.Create(CultureInfo.InvariantCulture,
-                $"  Keys read from the source: {result.Scanned:N0} in {progress.Elapsed.TotalSeconds:N1} seconds")).ConfigureAwait(false);
+                    $"  Keys read from the source: {result.Scanned:N0} in {progress.Elapsed.TotalSeconds:N1} seconds"))
+                .ConfigureAwait(false);
             await output.WriteLineAsync(string.Create(CultureInfo.InvariantCulture,
                 $"  Copied: {result.Copied.Total:N0} ({result.Copied.Describe()})")).ConfigureAwait(false);
             await output.WriteLineAsync(string.Create(CultureInfo.InvariantCulture,
                 $"  Of which with a time to live: {result.WithTimeToLive:N0}")).ConfigureAwait(false);
             await output.WriteLineAsync(string.Create(CultureInfo.InvariantCulture,
-                $"  Expired before they could be copied, so correctly not created: {result.Expired:N0}")).ConfigureAwait(false);
+                    $"  Expired before they could be copied, so correctly not created: {result.Expired:N0}"))
+                .ConfigureAwait(false);
 
             if (result.AlreadyPresent > 0)
             {
@@ -195,7 +197,8 @@ namespace Jube.CLI.RespMigration
             if (result.UnsupportedCount > result.Unsupported.Count)
             {
                 await output.WriteLineAsync(string.Create(CultureInfo.InvariantCulture,
-                    $"  ... and {result.UnsupportedCount - result.Unsupported.Count:N0} more unsupported keys")).ConfigureAwait(false);
+                        $"  ... and {result.UnsupportedCount - result.Unsupported.Count:N0} more unsupported keys"))
+                    .ConfigureAwait(false);
             }
 
             foreach (var failure in result.Failures.Take(25))

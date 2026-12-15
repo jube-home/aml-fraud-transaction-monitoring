@@ -336,8 +336,9 @@ namespace Jube.Data.Repository
             await dbContext.InsertAsync(deletedState, token: token);
         }
 
-        public Task<List<EntityAnalysisModelRequestXpath>> GetByEntityAnalysisModelIdDataTypeIdsOrderByIdActiveOnlyAsync(
-            int entityAnalysisModelId, IReadOnlyCollection<int> dataTypeIds, CancellationToken token = default)
+        public Task<List<EntityAnalysisModelRequestXpath>>
+            GetByEntityAnalysisModelIdDataTypeIdsOrderByIdActiveOnlyAsync(
+                int entityAnalysisModelId, IReadOnlyCollection<int> dataTypeIds, CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModelRequestXpath
                 .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)

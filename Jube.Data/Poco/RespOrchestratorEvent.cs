@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("What the RESP orchestrator decided and did: leadership, formation, failovers with the estimated loss, attachment of replicas and the loss and return of quorum. Appended by the instance that raised the event.")]
+    [TableComment(
+        "What the RESP orchestrator decided and did: leadership, formation, failovers with the estimated loss, attachment of replicas and the loss and return of quorum. Appended by the instance that raised the event.")]
     [PrimaryKeyConstraint("PK_RespOrchestratorEvent")]
     [TableIndex("IX_RespOrchestratorEvent_ClusterName_Trgm", ["(lower(\"ClusterName\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_RespOrchestratorEvent_Detail_Trgm", ["(lower(\"Detail\")) gin_trgm_ops"], Method = "gin")]
@@ -29,11 +30,13 @@ namespace Jube.Data.Poco
     [TableIndex("IX_RespOrchestratorEvent_Instance", ["Instance"])]
     [TableIndex("IX_RespOrchestratorEvent_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_RespOrchestratorEvent_NewValue_Trgm", ["(lower(\"NewValue\")) gin_trgm_ops"], Method = "gin")]
-    [TableIndex("IX_RespOrchestratorEvent_NodeEndpoint_Trgm", ["(lower(\"NodeEndpoint\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_RespOrchestratorEvent_NodeEndpoint_Trgm", ["(lower(\"NodeEndpoint\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_RespOrchestratorEvent_NodeKey_Trgm", ["(lower(\"NodeKey\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_RespOrchestratorEvent_OccurredDate", ["OccurredDate"])]
     [TableIndex("IX_RespOrchestratorEvent_PartyId", ["PartyId"])]
-    [TableIndex("IX_RespOrchestratorEvent_PreviousValue_Trgm", ["(lower(\"PreviousValue\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_RespOrchestratorEvent_PreviousValue_Trgm", ["(lower(\"PreviousValue\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_RespOrchestratorEvent_ReasonId", ["ReasonId"])]
     public class RespOrchestratorEvent
     {
@@ -78,7 +81,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Enumeration (RespOrchestratorEventType): 1 Leadership acquired, 2 Leadership lost, 3 Primary adopted, 4 Topology formed, 5 Failover withheld, 6 Failover started, 7 Failover completed, 8 Failover timed out, 9 Ownership restored, 10 Generation hardened, 11 Node met, 12 Node forgotten, 13 Replica attached, 14 Replica lagging, 15 Stale primary demoted, 16 Split ownership, 17 State foreign, 18 Quorum degraded, 19 Quorum lost, 20 Quorum restored, 21 Roster shrunk, 22 External manager detected, 23 Action not converging, 24 Disabled on instance, 25 Primary role lost. What happened.")]
+        [ColumnComment(
+            "Enumeration (RespOrchestratorEventType): 1 Leadership acquired, 2 Leadership lost, 3 Primary adopted, 4 Topology formed, 5 Failover withheld, 6 Failover started, 7 Failover completed, 8 Failover timed out, 9 Ownership restored, 10 Generation hardened, 11 Node met, 12 Node forgotten, 13 Replica attached, 14 Replica lagging, 15 Stale primary demoted, 16 Split ownership, 17 State foreign, 18 Quorum degraded, 19 Quorum lost, 20 Quorum restored, 21 Roster shrunk, 22 External manager detected, 23 Action not converging, 24 Disabled on instance, 25 Primary role lost. What happened.")]
         [Key(5)]
         public int? EventTypeId { get; set; }
 
@@ -113,21 +117,24 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Enumeration (RespOrchestratorWithheldReason): 1 Observer quorum not met, 2 Observers disagree, 3 Confirm window not elapsed, 4 Cooldown, 5 No candidate, 6 Etcd unavailable, 7 Strict quorum, 8 Candidate not synchronised, 9 Abandoned target unsettled. Why a failover was withheld. Empty for other events.")]
+        [ColumnComment(
+            "Enumeration (RespOrchestratorWithheldReason): 1 Observer quorum not met, 2 Observers disagree, 3 Confirm window not elapsed, 4 Cooldown, 5 No candidate, 6 Etcd unavailable, 7 Strict quorum, 8 Candidate not synchronised, 9 Abandoned target unsettled. Why a failover was withheld. Empty for other events.")]
         [Key(10)]
         public int? ReasonId { get; set; }
 
         [Column(Order = 12)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Enumeration (RespOrchestratorQuorumParty): 1 Etcd, 2 Observers, 3 Store witnesses, 4 Redundancy, 5 Leader. The quorum party the event is about. Empty for other events.")]
+        [ColumnComment(
+            "Enumeration (RespOrchestratorQuorumParty): 1 Etcd, 2 Observers, 3 Store witnesses, 4 Redundancy, 5 Leader. The quorum party the event is about. Empty for other events.")]
         [Key(11)]
         public int? PartyId { get; set; }
 
         [Column(Order = 13)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Enumeration (RespOrchestratorEvidence): 1 Hard (the links of every reachable replica to the primary are down), 2 Silent (the primary does not answer). The kind of evidence that the primary was dead. Empty for other events.")]
+        [ColumnComment(
+            "Enumeration (RespOrchestratorEvidence): 1 Hard (the links of every reachable replica to the primary are down), 2 Silent (the primary does not answer). The kind of evidence that the primary was dead. Empty for other events.")]
         [Key(12)]
         public int? EvidenceId { get; set; }
 

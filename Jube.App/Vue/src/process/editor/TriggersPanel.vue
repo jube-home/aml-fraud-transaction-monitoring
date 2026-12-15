@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useDirtyGuard } from '../../composables/useDirtyGuard'
-import { useToasts } from '../../stores/toasts'
-import { queryKeys } from '../../api/queryKeys'
-import { eventsKey, hookApi, hookKey, hookListKey, modeCorrelate, modeStart } from '../hookApi'
-import { triggerKindNames } from '../toolApi'
-import { triggerApi, triggersKey, type ProcessTrigger } from '../toolApi'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {useDirtyGuard} from '../../composables/useDirtyGuard'
+import {useToasts} from '../../stores/toasts'
+import {queryKeys} from '../../api/queryKeys'
+import {eventsKey, hookApi, hookKey, hookListKey, modeCorrelate, modeStart} from '../hookApi'
+import {triggerKindNames} from '../toolApi'
+import {triggerApi, triggersKey, type ProcessTrigger} from '../toolApi'
 
 const activationRuleMatched = 17
 
 const props = defineProps<{ definitionKey: string; saved: boolean; canAdd: boolean }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -114,8 +114,8 @@ const add = useMutation({
       messageName: mode.value === modeCorrelate ? message.value.trim() : null,
     }),
   onSuccess: () => {
-    void client.invalidateQueries({ queryKey: triggersKey })
-    void client.invalidateQueries({ queryKey: hookKey })
+    void client.invalidateQueries({queryKey: triggersKey})
+    void client.invalidateQueries({queryKey: hookKey})
     toasts.success(t('editor.triggers.added'))
     message.value = ''
     clean.value = draft.value
@@ -170,7 +170,7 @@ const add = useMutation({
           </option>
         </select>
         <span v-if="chosenEvent !== undefined" class="text-base-content/70 text-xs">
-          {{ t('editor.triggers.exposes', { variables: chosenEvent.variables.join(', ') }) }}
+          {{ t('editor.triggers.exposes', {variables: chosenEvent.variables.join(', ')}) }}
         </span>
       </label>
 

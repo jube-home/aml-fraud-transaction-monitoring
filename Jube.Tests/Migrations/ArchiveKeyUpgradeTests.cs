@@ -52,14 +52,14 @@ namespace Jube.Test.Migrations
         private static Task<string> FingerprintAsync(ArchiveKeyUpgradeSeed seed)
         {
             return seed.ScalarAsync<string>("""
-                select md5(
-                  (select coalesce(string_agg(to_jsonb(t)::text || t.xmin::text, '|' order by t."Id"), '') from "ArchiveKey" t where t."EntityAnalysisModelInstanceEntryGuid" = any(@guids)) ||
-                  (select coalesce(string_agg(to_jsonb(t)::text || t.xmin::text, '|' order by t."Id"), '') from "ArchiveKeyVersion" t where t."EntityAnalysisModelInstanceEntryGuid" = any(@guids)) ||
-                  (select coalesce(string_agg(to_jsonb(t)::text || t.xmin::text, '|' order by t."Id"), '') from "ArchiveKeyReindex" t where t."EntityAnalysisModelId" = any(@models)) ||
-                  (select coalesce(string_agg(to_jsonb(t)::text || t.xmin::text, '|' order by t."Id"), '') from "EntityAnalysisModelRequestXpath" t where t."EntityAnalysisModelId" = any(@models)) ||
-                  (select coalesce(string_agg(to_jsonb(t)::text || t.xmin::text, '|' order by t."Id"), '') from "EntityAnalysisModelRequestXpathVersion" t where t."EntityAnalysisModelId" = any(@models)) ||
-                  (select coalesce(string_agg(to_jsonb(t)::text || t.xmin::text, '|' order by t."Id"), '') from "Archive" t where t."EntityAnalysisModelId" = any(@models)))
-                """, ("guids", seed.Guids.ToArray()), ("models", seed.Models.ToArray()));
+                                            select md5(
+                                              (select coalesce(string_agg(to_jsonb(t)::text || t.xmin::text, '|' order by t."Id"), '') from "ArchiveKey" t where t."EntityAnalysisModelInstanceEntryGuid" = any(@guids)) ||
+                                              (select coalesce(string_agg(to_jsonb(t)::text || t.xmin::text, '|' order by t."Id"), '') from "ArchiveKeyVersion" t where t."EntityAnalysisModelInstanceEntryGuid" = any(@guids)) ||
+                                              (select coalesce(string_agg(to_jsonb(t)::text || t.xmin::text, '|' order by t."Id"), '') from "ArchiveKeyReindex" t where t."EntityAnalysisModelId" = any(@models)) ||
+                                              (select coalesce(string_agg(to_jsonb(t)::text || t.xmin::text, '|' order by t."Id"), '') from "EntityAnalysisModelRequestXpath" t where t."EntityAnalysisModelId" = any(@models)) ||
+                                              (select coalesce(string_agg(to_jsonb(t)::text || t.xmin::text, '|' order by t."Id"), '') from "EntityAnalysisModelRequestXpathVersion" t where t."EntityAnalysisModelId" = any(@models)) ||
+                                              (select coalesce(string_agg(to_jsonb(t)::text || t.xmin::text, '|' order by t."Id"), '') from "Archive" t where t."EntityAnalysisModelId" = any(@models)))
+                                            """, ("guids", seed.Guids.ToArray()), ("models", seed.Models.ToArray()));
         }
 
         private async Task AssertEndStateAsync(ArchiveKeyUpgradeSeed seed)
@@ -91,13 +91,17 @@ namespace Jube.Test.Migrations
                 ]);
             }
 
-            var original = live.Single(k => k.EntityAnalysisModelInstanceEntryGuid == seed.GuidsA[3] && k.Key == "AccountId");
+            var original = live.Single(k =>
+                k.EntityAnalysisModelInstanceEntryGuid == seed.GuidsA[3] && k.Key == "AccountId");
             original.Version.Should().Be(2);
 
             (await dbContext.ArchiveKeyVersion.Where(v => v.ArchiveKeyId == original.Id).ToListAsync())
                 .Should().ContainSingle().Which.KeyValueString.Should().Be("WRONG");
 
-            foreach (var (row, type, key) in new[] { (4, (byte)1, "AccountId"), (5, (byte)5, "Shared"), (6, (byte)1, "Quantity"), (8, (byte)3, "Fn") })
+            foreach (var (row, type, key) in new[]
+                     {
+                         (4, (byte)1, "AccountId"), (5, (byte)5, "Shared"), (6, (byte)1, "Quantity"), (8, (byte)3, "Fn")
+                     })
             {
                 var identity = keys.Where(k => k.EntityAnalysisModelInstanceEntryGuid == seed.GuidsA[row]
                                                && k.ProcessingTypeId == type && k.Key == key
@@ -117,7 +121,8 @@ namespace Jube.Test.Migrations
             keys.Where(k => k.ProcessingTypeId == 5 && k.KeyValueLong != null).Should().BeEmpty(
                 "no TTL counter key remains under the processing type of the abstraction rules");
 
-            var reindex = await dbContext.ArchiveKeyReindex.Where(r => models.Contains(r.EntityAnalysisModelId) && r.Deleted == 0)
+            var reindex = await dbContext.ArchiveKeyReindex
+                .Where(r => models.Contains(r.EntityAnalysisModelId) && r.Deleted == 0)
                 .ToListAsync();
 
             reindex.Should().HaveCount(16);
@@ -157,22 +162,43 @@ namespace Jube.Test.Migrations
 
         private static async Task AssertIndexesAndFlagsAsync(ArchiveKeyUpgradeSeed seed)
         {
-            (await seed.ScalarAsync("select count(*) from pg_index i join pg_class c on c.oid = i.indexrelid where c.relname = 'IX_ArchiveKey_Entry_Kind_Key' and i.indisvalid and i.indisunique")).Should().Be(1);
-            (await seed.ScalarAsync("select count(*) from pg_class where relname = 'IX_ArchiveKey_Entry_Request'")).Should().Be(1);
-            (await seed.ScalarAsync("select count(*) from pg_indexes where indexname = 'IX_ArchiveKey_Key_KeyValueFloat_Partial' and indexdef like '%WHERE (\"Deleted\" = 0)'")).Should().Be(1);
-            (await seed.ScalarAsync("select count(*) from pg_indexes where indexname = 'IX_ArchiveKey_Key_KeyValueFloat' and indexdef not like '%WHERE%'")).Should().Be(1);
-            (await seed.ScalarAsync("select count(*) from pg_class where relname = any(@names)", ("names", new[] { seed.UnflaggedIndex }))).Should().Be(1);
-            (await seed.ScalarAsync("select count(*) from pg_class where relname = any(@names)", ("names", new[] { seed.OrphanIndex }))).Should().Be(1);
-            (await seed.ScalarAsync("select count(*) from pg_indexes where tablename = 'Archive' and indexname in ('PK_Archive', 'IX_Archive_Json', 'IX_Archive_EntityAnalysisModelInstanceEntryGuid', 'IX_Archive_CreatedDate', 'IX_Archive_ReferenceDate')")).Should().Be(5);
+            (await seed.ScalarAsync(
+                    "select count(*) from pg_index i join pg_class c on c.oid = i.indexrelid where c.relname = 'IX_ArchiveKey_Entry_Kind_Key' and i.indisvalid and i.indisunique"))
+                .Should().Be(1);
+            (await seed.ScalarAsync("select count(*) from pg_class where relname = 'IX_ArchiveKey_Entry_Request'"))
+                .Should().Be(1);
+            (await seed.ScalarAsync(
+                    "select count(*) from pg_indexes where indexname = 'IX_ArchiveKey_Key_KeyValueFloat_Partial' and indexdef like '%WHERE (\"Deleted\" = 0)'"))
+                .Should().Be(1);
+            (await seed.ScalarAsync(
+                    "select count(*) from pg_indexes where indexname = 'IX_ArchiveKey_Key_KeyValueFloat' and indexdef not like '%WHERE%'"))
+                .Should().Be(1);
+            (await seed.ScalarAsync("select count(*) from pg_class where relname = any(@names)",
+                ("names", new[] { seed.UnflaggedIndex }))).Should().Be(1);
+            (await seed.ScalarAsync("select count(*) from pg_class where relname = any(@names)",
+                ("names", new[] { seed.OrphanIndex }))).Should().Be(1);
+            (await seed.ScalarAsync(
+                    "select count(*) from pg_indexes where tablename = 'Archive' and indexname in ('PK_Archive', 'IX_Archive_Json', 'IX_Archive_EntityAnalysisModelInstanceEntryGuid', 'IX_Archive_CreatedDate', 'IX_Archive_ReferenceDate')"))
+                .Should().Be(5);
 
-            (await seed.ScalarAsync("select \"ReportTable\" from \"EntityAnalysisModelRequestXpath\" where \"Id\" = @id", ("id", seed.UnflaggedXPathId))).Should().Be(1);
-            (await seed.ScalarAsync("select \"Version\" from \"EntityAnalysisModelRequestXpath\" where \"Id\" = @id", ("id", seed.UnflaggedXPathId))).Should().Be(1);
-            (await seed.ScalarAsync("select count(*) from \"EntityAnalysisModelRequestXpathVersion\" where \"EntityAnalysisModelRequestXpathId\" = @id and \"ReportTable\" = 1", ("id", seed.UnflaggedXPathId))).Should().Be(2);
-            (await seed.ScalarAsync("select count(*) from \"EntityApproval\" where \"EntityApprovalKindId\" = 6 and \"EntityId\" = @id", ("id", seed.UnflaggedXPathId))).Should().Be(0);
-            (await seed.ScalarAsync("select coalesce(sum(\"ReportTable\"), 0) from \"EntityAnalysisModelRequestXpath\" where \"EntityAnalysisModelId\" = @model and \"Name\" = 'NotFlagged'", ("model", seed.ModelA))).Should().Be(0);
+            (await seed.ScalarAsync(
+                "select \"ReportTable\" from \"EntityAnalysisModelRequestXpath\" where \"Id\" = @id",
+                ("id", seed.UnflaggedXPathId))).Should().Be(1);
+            (await seed.ScalarAsync("select \"Version\" from \"EntityAnalysisModelRequestXpath\" where \"Id\" = @id",
+                ("id", seed.UnflaggedXPathId))).Should().Be(1);
+            (await seed.ScalarAsync(
+                "select count(*) from \"EntityAnalysisModelRequestXpathVersion\" where \"EntityAnalysisModelRequestXpathId\" = @id and \"ReportTable\" = 1",
+                ("id", seed.UnflaggedXPathId))).Should().Be(2);
+            (await seed.ScalarAsync(
+                "select count(*) from \"EntityApproval\" where \"EntityApprovalKindId\" = 6 and \"EntityId\" = @id",
+                ("id", seed.UnflaggedXPathId))).Should().Be(0);
+            (await seed.ScalarAsync(
+                "select coalesce(sum(\"ReportTable\"), 0) from \"EntityAnalysisModelRequestXpath\" where \"EntityAnalysisModelId\" = @model and \"Name\" = 'NotFlagged'",
+                ("model", seed.ModelA))).Should().Be(0);
         }
 
-        private static List<(byte Type, string Key, Func<ArchiveKey, bool> Check)> ExpectedA(ArchiveKeyUpgradeSeed seed, int i)
+        private static List<(byte Type, string Key, Func<ArchiveKey, bool> Check)> ExpectedA(ArchiveKeyUpgradeSeed seed,
+            int i)
         {
             var expected = new List<(byte, string, Func<ArchiveKey, bool>)>
             {
@@ -276,7 +302,8 @@ namespace Jube.Test.Migrations
                     .Where(r => seed.Value.Models.Contains(r.EntityAnalysisModelId)).ToListAsync();
 
                 running.Should().NotBeEmpty().And.OnlyContain(r => r.StatusId == (short)ArchiveKeyReindexStatus.Running
-                    && r.LastArchiveId > 0 && r.LastArchiveId < r.HighWaterMarkId,
+                                                                   && r.LastArchiveId > 0 &&
+                                                                   r.LastArchiveId < r.HighWaterMarkId,
                     "two batches were committed and the cursor says where");
 
                 var first = seed.Value.GuidsA[0];

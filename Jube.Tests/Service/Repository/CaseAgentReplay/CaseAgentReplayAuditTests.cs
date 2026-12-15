@@ -127,7 +127,8 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
             var (_, confirmed, notConfirmed) = await SeedCasesAsync(dbContext);
             var replay = await StartAsync(service, "A prompt under test.");
 
-            await AddAsync(dbContext, replay, confirmed, 1, 2, "An ordinary payment.", "[\"amount 12.50\",\"no notes\"]");
+            await AddAsync(dbContext, replay, confirmed, 1, 2, "An ordinary payment.",
+                "[\"amount 12.50\",\"no notes\"]");
             await AddAsync(dbContext, replay, notConfirmed, 2, null);
             await CompleteAsync(dbContext, replay);
 
@@ -139,7 +140,8 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
             var missed = found.Results.Single(r => r.CaseId == confirmed);
             (missed.VerdictId, missed.HumanOutcomeId, missed.RecommendedOutcomeId).Should()
                 .Be(((int)CaseAgentReplayVerdict.MissedRisk, 1, 2));
-            (missed.CaseKey, missed.CaseKeyValue, missed.Rationale).Should().Be(("AccountId", key, "An ordinary payment."));
+            (missed.CaseKey, missed.CaseKeyValue, missed.Rationale).Should()
+                .Be(("AccountId", key, "An ordinary payment."));
             missed.Evidence.Should().Equal("amount 12.50", "no notes");
             missed.CaseWorkflowName.Should().NotBeNullOrEmpty();
             (missed.DispositionId, missed.Notes).Should().Be((null, 0));
@@ -186,9 +188,11 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
             found.Withheld.Should().Be(1);
 
             await ((Func<Task>)(() => service.NotesAsync(withheld))).Should().ThrowAsync<NotFoundException>();
-            await ((Func<Task>)(() => service.AddNoteAsync(new CaseAgentReplayNoteRequestDto { ResultId = withheld, Note = "x" })))
+            await ((Func<Task>)(() =>
+                    service.AddNoteAsync(new CaseAgentReplayNoteRequestDto { ResultId = withheld, Note = "x" })))
                 .Should().ThrowAsync<NotFoundException>();
-            await ((Func<Task>)(() => service.SetDispositionAsync(new CaseAgentReplayDispositionRequestDto { ResultId = withheld, DispositionId = 1 })))
+            await ((Func<Task>)(() => service.SetDispositionAsync(new CaseAgentReplayDispositionRequestDto
+                    { ResultId = withheld, DispositionId = 1 })))
                 .Should().ThrowAsync<NotFoundException>();
 
             (await dbContext.CaseAgentReplayResult.SingleAsync(w => w.Id == withheld)).DispositionId.Should().BeNull();
@@ -240,7 +244,8 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
             var replay = await StartAsync(service);
             var result = await AddAsync(dbContext, replay, confirmed, 1, 2);
 
-            var first = await service.AddNoteAsync(new CaseAgentReplayNoteRequestDto { ResultId = result, Note = "  First look.  " });
+            var first = await service.AddNoteAsync(new CaseAgentReplayNoteRequestDto
+                { ResultId = result, Note = "  First look.  " });
             await service.AddNoteAsync(new CaseAgentReplayNoteRequestDto { ResultId = result, Note = "Second look." });
 
             (first.Note, first.CreatedUser).Should().Be(("First look.", User));
@@ -296,7 +301,8 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
             var without = await BuildAsync(dbContext, fx.Seed.UserWithoutPermission);
             await ((Func<Task>)(() => without.ResultsAsync(replay))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => without.NotesAsync(result))).Should().ThrowAsync<ForbiddenException>();
-            await ((Func<Task>)(() => without.SetDispositionAsync(disposition))).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => without.SetDispositionAsync(disposition))).Should()
+                .ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => without.AddNoteAsync(note))).Should().ThrowAsync<ForbiddenException>();
 
             var other = await BuildAsync(dbContext, fx.Seed.UserTenantB);
@@ -306,7 +312,8 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
             await ((Func<Task>)(() => other.AddNoteAsync(note))).Should().ThrowAsync<NotFoundException>();
 
             (await dbContext.CaseAgentReplayResult.SingleAsync(w => w.Id == result)).DispositionId.Should().BeNull();
-            (await dbContext.CaseAgentReplayResultNote.CountAsync(w => w.CaseAgentReplayResultId == result)).Should().Be(0);
+            (await dbContext.CaseAgentReplayResultNote.CountAsync(w => w.CaseAgentReplayResultId == result)).Should()
+                .Be(0);
         }
 
         [Fact]
@@ -353,7 +360,7 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
 
             var difference = comparison.Differences.Single();
             (difference.CaseId, difference.CaseKeyValue, difference.HumanOutcomeId, difference.FirstOutcomeId,
-                difference.SecondOutcomeId, difference.FirstResultId, difference.SecondResultId).Should()
+                    difference.SecondOutcomeId, difference.FirstResultId, difference.SecondResultId).Should()
                 .Be((confirmed, key, 1, 2, 1, firstResult, secondResult));
         }
     }

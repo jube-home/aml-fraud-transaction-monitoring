@@ -180,7 +180,6 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
                     Deleted = 0,
                     Version = 1
                 });
-
             }
 
             return (datasource, registryId);
@@ -379,7 +378,8 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
             var caseId = await CreateCaseOfTenantAsync(dbContext, await TenantOfAsync(dbContext,
                 fx.Seed.UserWithPermission));
 
-            var card = await service.CardAsync(datasource.Id, new VisualisationRegistryDatasourceCardRequestDto { ContextId = caseId });
+            var card = await service.CardAsync(datasource.Id,
+                new VisualisationRegistryDatasourceCardRequestDto { ContextId = caseId });
 
             card.StateId.Should().Be((int)DatasourceCardState.Ready);
             card.Grid!.Rows.Should().HaveCount(1);
@@ -398,7 +398,8 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
             var other = await CreateCaseOfTenantAsync(dbContext, await TenantOfAsync(dbContext,
                 fx.Seed.UserTenantB));
 
-            var card = await service.CardAsync(datasource.Id, new VisualisationRegistryDatasourceCardRequestDto { ContextId = other });
+            var card = await service.CardAsync(datasource.Id,
+                new VisualisationRegistryDatasourceCardRequestDto { ContextId = other });
 
             card.Grid!.Rows[0].Should().ContainSingle().Which.Should().BeNull();
         }
@@ -408,7 +409,8 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
         {
             var (_, service, datasource, _) = await ArrangeAsync("SELECT @Id::integer AS \"I\"", 0, true);
 
-            var card = await service.CardAsync(datasource.Id, new VisualisationRegistryDatasourceCardRequestDto { ContextId = 1 });
+            var card = await service.CardAsync(datasource.Id,
+                new VisualisationRegistryDatasourceCardRequestDto { ContextId = 1 });
 
             card.StateId.Should().Be((int)DatasourceCardState.Error);
         }
@@ -451,7 +453,7 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
             card.Grid.Should().BeNull();
 
             (await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceExecutionLog>()
-                .SingleAsync(l => l.VisualisationRegistryDatasourceId == datasource.Id)).Error.Should()
+                    .SingleAsync(l => l.VisualisationRegistryDatasourceId == datasource.Id)).Error.Should()
                 .NotBeNullOrWhiteSpace();
         }
 
@@ -598,7 +600,8 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
         [Fact]
         public async Task AParameterValueOfTheWrongTypeOrOfAnotherRegistryOrTwiceIsRefusedAsync()
         {
-            var (dbContext, service, datasource, registryId) = await ArrangeAsync("SELECT @Threshold::integer AS \"T\"", 0, true);
+            var (dbContext, service, datasource, registryId) =
+                await ArrangeAsync("SELECT @Threshold::integer AS \"T\"", 0, true);
             var parameterId = await AddParameterAsync(dbContext, registryId, "Threshold", 2, "5");
 
             var wrongType = () => service.CardAsync(datasource.Id, new VisualisationRegistryDatasourceCardRequestDto
@@ -630,7 +633,8 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
         {
             var (_, service, datasource, _) = await ArrangeAsync(FiveDays, 0, true);
 
-            var act = () => service.CardAsync(datasource.Id, new VisualisationRegistryDatasourceCardRequestDto { Parameters = [null!] });
+            var act = () => service.CardAsync(datasource.Id,
+                new VisualisationRegistryDatasourceCardRequestDto { Parameters = [null!] });
 
             await act.Should().ThrowAsync<InvalidParametersException>();
         }
@@ -660,7 +664,8 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
         [Fact]
         public async Task AChartThatCannotBeDrawnIsAnErrorCardButTheGridStillComesAsync()
         {
-            var (_, service, datasource, _) = await ArrangeAsync("SELECT 'a' AS \"T\"", DatasourceDisplayKind.Pie, true);
+            var (_, service, datasource, _) =
+                await ArrangeAsync("SELECT 'a' AS \"T\"", DatasourceDisplayKind.Pie, true);
 
             var card = await service.CardAsync(datasource.Id, null);
 

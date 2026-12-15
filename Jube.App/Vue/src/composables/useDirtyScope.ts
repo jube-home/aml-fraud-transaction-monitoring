@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { computed, inject, provide, shallowRef, type ComputedRef } from 'vue'
-import { dirtyScopeKey } from './dirtyScopeKey'
+import {computed, inject, provide, shallowRef, type ComputedRef} from 'vue'
+import {dirtyScopeKey} from './dirtyScopeKey'
 
 export function useDirtyScope(): ComputedRef<boolean> {
   const parent = inject(dirtyScopeKey, undefined)

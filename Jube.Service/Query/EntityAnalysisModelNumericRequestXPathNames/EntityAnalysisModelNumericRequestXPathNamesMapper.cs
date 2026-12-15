@@ -18,14 +18,16 @@ namespace Jube.Service.Query.EntityAnalysisModelNumericRequestXPathNames
 {
     internal static class EntityAnalysisModelNumericRequestXPathNamesMapper
     {
-        public static EntityAnalysisModelNumericRequestXPathNamesDto ToDto(GetEntityAnalysisModelNumericRequestXPathNamesQueryDto source) =>
+        public static EntityAnalysisModelNumericRequestXPathNamesDto ToDto(
+            GetEntityAnalysisModelNumericRequestXPathNamesQueryDto source) =>
             new()
             {
                 Name = source.Name,
                 DataTypeId = source.DataTypeId
             };
 
-        public static List<EntityAnalysisModelNumericRequestXPathNamesDto> ToDto(IEnumerable<GetEntityAnalysisModelNumericRequestXPathNamesQueryDto> source) =>
+        public static List<EntityAnalysisModelNumericRequestXPathNamesDto> ToDto(
+            IEnumerable<GetEntityAnalysisModelNumericRequestXPathNamesQueryDto> source) =>
             [.. source.Select(ToDto)];
     }
 }

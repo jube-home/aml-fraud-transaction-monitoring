@@ -96,7 +96,7 @@
     <data name="RatingChangedByAnotherUser" xml:space="preserve">
     <value>रेटिंग किसी और ने बदल दी थी; इसे फिर से भेजें।</value>
   </data>
-  <data name="CaseNotFound" xml:space="preserve">
+    <data name="CaseNotFound" xml:space="preserve">
     <value>केस नहीं मिला, या उसमें रेटिंग के लिए कोई कुंजी नहीं है।</value>
   </data>
 </root>

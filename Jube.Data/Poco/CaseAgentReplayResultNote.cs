@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A note written by a person auditing one result of a replay. A result has any number of notes; a note is never changed or removed.")]
+    [TableComment(
+        "A note written by a person auditing one result of a replay. A result has any number of notes; a note is never changed or removed.")]
     [PrimaryKeyConstraint("PK_CaseAgentReplayResultNote")]
     [TableIndex("IX_CaseAgentReplayResultNote_Result", ["CaseAgentReplayResultId", "Id"])]
     public class CaseAgentReplayResultNote

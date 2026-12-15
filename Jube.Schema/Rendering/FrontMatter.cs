@@ -33,7 +33,8 @@ namespace Jube.Schema.Rendering
         {
             return plain.IsMatch(value) && !reserved.Contains(value) && !value.EndsWith(' ')
                 ? value
-                : "\"" + value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
+                : "\"" + value.Replace("\\", "\\\\", StringComparison.Ordinal)
+                    .Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
         }
 
         public static string Build(string title, string? parent, string? grandParent, int? navOrder, bool hasChildren)

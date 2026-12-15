@@ -16,6 +16,14 @@ using System;
 namespace Jube.Test.Process
 {
     public sealed record GovernedDecisionWorld(
-        int Tenant, int CaseId, Guid WorkflowGuid, Guid StatusGuid, string Requester, string Approver,
-        string Administrator, string NoPermission, int ModelId, int WorkflowId);
+        int Tenant,
+        int CaseId,
+        Guid WorkflowGuid,
+        Guid StatusGuid,
+        string Requester,
+        string Approver,
+        string Administrator,
+        string NoPermission,
+        int ModelId,
+        int WorkflowId);
 }

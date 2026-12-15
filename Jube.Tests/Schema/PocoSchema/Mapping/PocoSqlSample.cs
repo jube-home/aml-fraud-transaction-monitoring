@@ -21,11 +21,15 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
     {
         public static readonly string[] Representative =
         [
-            "ActivationWatcher", "Archive", "ArchiveEntityAnalysisModelAbstractionEntry", "ArchiveKey", "ArchiveKeyReindex",
+            "ActivationWatcher", "Archive", "ArchiveEntityAnalysisModelAbstractionEntry", "ArchiveKey",
+            "ArchiveKeyReindex",
             "ArchiveTag", "ArchiveVersion", "ApplicationLogEntry", "AskJoobyAnalyticsInstance", "AskJoobyConversation",
-            "AskJoobyMemory", "AskJoobyMessage", "AskJoobyRagChunk", "AskJoobyToolCall", "CacheSetHash", "CachePayloadRemovalBatch",
-            "CaptureQueueHealth", "Case", "CaseDecisionRequest", "CaseEvent", "CaseFile", "CaseKeyJournalPeer", "CaseNote",
-            "CaseSuppression", "Country", "DotNetRuntimeMetric", "EntityAnalysisModel", "EntityAnalysisModelActivationRule",
+            "AskJoobyMemory", "AskJoobyMessage", "AskJoobyRagChunk", "AskJoobyToolCall", "CacheSetHash",
+            "CachePayloadRemovalBatch",
+            "CaptureQueueHealth", "Case", "CaseDecisionRequest", "CaseEvent", "CaseFile", "CaseKeyJournalPeer",
+            "CaseNote",
+            "CaseSuppression", "Country", "DotNetRuntimeMetric", "EntityAnalysisModel",
+            "EntityAnalysisModelActivationRule",
             "EntityAnalysisModelListValue", "EntityAnalysisModelProcessingCounter", "EntityAnalysisModelSanction",
             "ExampleCustomerCaseManagement", "ExhaustiveInstanceDatasetUpload", "ExhaustiveSearchInstance",
             "ExhaustiveSearchInstanceTrialInstance", "GraphEdgeEvent", "GraphEntityMatch", "GraphNode",
@@ -36,19 +40,26 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
 
         public static readonly string[] WithAddedColumns =
         [
-            "CaseWorkflow", "CaseWorkflowFormEntry", "CaseWorkflowStatus", "CaseWorkflowStatusVersion", "CaseWorkflowVersion",
+            "CaseWorkflow", "CaseWorkflowFormEntry", "CaseWorkflowStatus", "CaseWorkflowStatusVersion",
+            "CaseWorkflowVersion",
             "EntityAnalysisModelAbstractionCalculationVersion", "EntityAnalysisModelAbstractionRuleVersion",
-            "EntityAnalysisModelActivationRule", "EntityAnalysisModelActivationRuleOverride", "EntityAnalysisModelActivationRuleVersion",
-            "EntityAnalysisModelDictionaryKvp", "EntityAnalysisModelDictionaryKvpVersion", "EntityAnalysisModelDictionaryVersion",
+            "EntityAnalysisModelActivationRule", "EntityAnalysisModelActivationRuleOverride",
+            "EntityAnalysisModelActivationRuleVersion",
+            "EntityAnalysisModelDictionaryKvp", "EntityAnalysisModelDictionaryKvpVersion",
+            "EntityAnalysisModelDictionaryVersion",
             "EntityAnalysisModelGatewayRuleVersion", "EntityAnalysisModelHttpAdaptationVersion",
             "EntityAnalysisModelInlineFunctionVersion", "EntityAnalysisModelInlineScriptVersion",
             "EntityAnalysisModelListValueVersion", "EntityAnalysisModelListVersion", "EntityAnalysisModelOverride",
-            "EntityAnalysisModelRequestXpath", "EntityAnalysisModelRequestXpathVersion", "EntityAnalysisModelSanctionVersion",
-            "EntityAnalysisModelSearchKeyCalculationInstance", "EntityAnalysisModelTagVersion", "EntityAnalysisModelTtlCounter",
-            "ExhaustiveSearchInstanceData", "ExhaustiveSearchInstancePromotedTrialInstance", "RoleRegistryPermissionVersion",
+            "EntityAnalysisModelRequestXpath", "EntityAnalysisModelRequestXpathVersion",
+            "EntityAnalysisModelSanctionVersion",
+            "EntityAnalysisModelSearchKeyCalculationInstance", "EntityAnalysisModelTagVersion",
+            "EntityAnalysisModelTtlCounter",
+            "ExhaustiveSearchInstanceData", "ExhaustiveSearchInstancePromotedTrialInstance",
+            "RoleRegistryPermissionVersion",
             "RoleRegistryVersion", "UserRegistry", "UserRegistryVersion", "VisualisationRegistryVersion"
         ];
 
-        public static IReadOnlySet<string> Full => Representative.Concat(WithAddedColumns).ToHashSet(StringComparer.Ordinal);
+        public static IReadOnlySet<string> Full =>
+            Representative.Concat(WithAddedColumns).ToHashSet(StringComparer.Ordinal);
     }
 }

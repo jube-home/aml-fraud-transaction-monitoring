@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using Jube.Data.Schema;
 using LinqToDB.Mapping;
@@ -21,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A request to add Tags to, and remove Tags from, every transaction that matches a view of the Case Key Journal, which is more than the journal shows at once. The jobs server works through the matching transactions in batches as the user who asked, so tenant, workflow, case lock and allowed Tag checks all apply, and records progress here so that the journal can show it. An undo is a job of its own that restores the Tags each changed transaction had, recorded in CaseKeyJournalTagJobRow.")]
+    [TableComment(
+        "A request to add Tags to, and remove Tags from, every transaction that matches a view of the Case Key Journal, which is more than the journal shows at once. The jobs server works through the matching transactions in batches as the user who asked, so tenant, workflow, case lock and allowed Tag checks all apply, and records progress here so that the journal can show it. An undo is a job of its own that restores the Tags each changed transaction had, recorded in CaseKeyJournalTagJobRow.")]
     [PrimaryKeyConstraint("PK_CaseKeyJournalTagJob")]
     [TableIndex("IX_CaseKeyJournalTagJob_FinishedDate", ["FinishedDate"])]
     [TableIndex("IX_CaseKeyJournalTagJob_Guid", ["Guid"], Unique = true)]
@@ -64,7 +64,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("1 Tag (apply the Tags to add and remove), 2 Undo (restore the Tags recorded by the job named in UndoOfGuid).")]
+        [ColumnComment(
+            "1 Tag (apply the Tags to add and remove), 2 Undo (restore the Tags recorded by the job named in UndoOfGuid).")]
         [Key(4)]
         public byte KindId { get; set; }
 
@@ -122,7 +123,8 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The extra merged keys of the view, as a JSON array of objects with a key and a value, or null.")]
+        [ColumnComment(
+            "The extra merged keys of the view, as a JSON array of objects with a key and a value, or null.")]
         [Key(12)]
         public string MergeJson { get; set; }
 
@@ -219,7 +221,8 @@ namespace Jube.Data.Poco
         [Column(Order = 26)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("When the jobs server last reported progress (UTC). A running job that has not for ten minutes is taken up again by another node.")]
+        [ColumnComment(
+            "When the jobs server last reported progress (UTC). A running job that has not for ten minutes is taken up again by another node.")]
         [Key(25)]
         public DateTime? HeartbeatDate { get; set; }
 
@@ -233,7 +236,8 @@ namespace Jube.Data.Poco
         [Column(Order = 28)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The filter on the Archive the user had on when they asked to tag everything matching, as a JSON object of an AND or OR condition and rules, each rule a field of the model, an operator and a value, or a nested group. It is compiled again against the model's fields when the job runs. Null when there was no filter. Only transactions that match it are tagged.")]
+        [ColumnComment(
+            "The filter on the Archive the user had on when they asked to tag everything matching, as a JSON object of an AND or OR condition and rules, each rule a field of the model, an operator and a value, or a nested group. It is compiled again against the model's fields when the job runs. Null when there was no filter. Only transactions that match it are tagged.")]
         [Key(27)]
         public string FilterJson { get; set; }
     }

@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, useTemplateRef } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { useApi } from '../api/useApi'
-import { queryKeys } from '../api/queryKeys'
-import { integrityApi } from './api'
-import { entityKindLabel } from './labels'
-import { clusterKind, dependencyKinds, encodeExpanded, toggleKind } from './expansion'
-import { useUiStore } from '../stores/ui'
+import {computed, useTemplateRef} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {useApi} from '../api/useApi'
+import {queryKeys} from '../api/queryKeys'
+import {integrityApi} from './api'
+import {entityKindLabel} from './labels'
+import {clusterKind, dependencyKinds, encodeExpanded, toggleKind} from './expansion'
+import {useUiStore} from '../stores/ui'
 import DiagramZoom from '../components/DiagramZoom.vue'
 import JubeChart from '../components/JubeChart.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
-import { useSvgViewport } from '../components/useSvgViewport'
+import {useSvgViewport} from '../components/useSvgViewport'
 
 const props = defineProps<{
   modelId: number
@@ -37,7 +37,7 @@ const emit = defineEmits<{
   'update:expanded': [kinds: string[] | null]
 }>()
 
-const { t, te } = useI18n()
+const {t, te} = useI18n()
 const ui = useUiStore()
 const wrap = useTemplateRef<HTMLDivElement>('wrap')
 const scroller = useTemplateRef<HTMLDivElement>('scroller')
@@ -59,7 +59,7 @@ const svg = useQuery({
   ),
   queryFn: () =>
     useApi<string>(integrityApi.graphSvgPath(props.modelId), {
-      query: { dark: dark.value, ...(encoded.value === null ? {} : { expanded: encoded.value }) },
+      query: {dark: dark.value, ...(encoded.value === null ? {} : {expanded: encoded.value})},
     }),
   retry: false,
 })
@@ -111,7 +111,7 @@ function onPick(id: string | null): void {
         class="font-semibold"
         data-testid="dependency-truncated"
       >
-        {{ t('integrity.deps.truncated', { count: graph.data.value.maxNodes }) }}
+        {{ t('integrity.deps.truncated', {count: graph.data.value.maxNodes}) }}
       </p>
       <p
         v-if="unconnected > 0"
@@ -119,7 +119,7 @@ function onPick(id: string | null): void {
         class="text-secondary"
         data-testid="dependency-unconnected"
       >
-        {{ t('integrity.deps.unconnected', { count: unconnected }) }}
+        {{ t('integrity.deps.unconnected', {count: unconnected}) }}
       </p>
       <DiagramZoom
         testid="diagram-zoom"

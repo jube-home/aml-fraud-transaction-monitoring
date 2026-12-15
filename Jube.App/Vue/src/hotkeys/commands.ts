@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { ref, shallowReactive } from 'vue'
+import {ref, shallowReactive} from 'vue'
 
 export interface Command {
   id: string
@@ -103,7 +103,7 @@ export function searchCommands(
   if (tokens.length === 0) return commands
 
   return commands
-    .map((command, index) => ({ command, score: rank(command, tokens), index }))
+    .map((command, index) => ({command, score: rank(command, tokens), index}))
     .filter(
       (item): item is { command: Command; score: number; index: number } => item.score !== null,
     )

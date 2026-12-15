@@ -61,7 +61,8 @@ namespace Jube.Test.Convention
         {
             var lines = Compose().Split('\n');
             var start = Array.FindIndex(lines, l => l.TrimEnd() == "  clamav:");
-            var end = Array.FindIndex(lines, start + 1, l => l.Length > 0 && !l.StartsWith("    ", StringComparison.Ordinal));
+            var end = Array.FindIndex(lines, start + 1,
+                l => l.Length > 0 && !l.StartsWith("    ", StringComparison.Ordinal));
 
             start.Should().BePositive();
             lines.Where((_, i) => i < start || i >= end).Should()

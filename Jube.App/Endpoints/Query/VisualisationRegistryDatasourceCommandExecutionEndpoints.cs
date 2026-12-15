@@ -166,7 +166,9 @@ namespace Jube.App.Endpoints.Query
             }
         }
 
-        private static async Task<IResult> CardAsync(int id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] VisualisationRegistryDatasourceCardRequestDto request,
+        private static async Task<IResult> CardAsync(int id,
+            [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)]
+            VisualisationRegistryDatasourceCardRequestDto request,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)

@@ -123,8 +123,9 @@ namespace Jube.App.Endpoints.Query
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("GET ByEntityAnalysisModelId", httpContext, log, dynamicEnvironment, localizers, bus, async service => TypedResults.Ok(await service.ListAsync(entityAnalysisModelId, stateId, from,
-                to, cursor, entryKeyValue, dueId, requestFilterId, rangeId, limit, token)), token);
+            return RunAsync("GET ByEntityAnalysisModelId", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.ListAsync(entityAnalysisModelId, stateId, from,
+                    to, cursor, entryKeyValue, dueId, requestFilterId, rangeId, limit, token)), token);
         }
 
         private static Task<IResult> RequestAsync([FromBody] PaymentHoldRequestCreateDto model,

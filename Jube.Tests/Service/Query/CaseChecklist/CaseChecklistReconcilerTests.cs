@@ -72,7 +72,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
         {
             return Environment.GetEnvironmentVariable("JubeTestConnectionString")
                    ?? Environment.GetEnvironmentVariable("ConnectionString")
-                   ?? "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;";
+                   ??
+                   "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;";
         }
 
         private static CaseChecklistReconciler Reconciler(DbContext dbContext, TimeProvider clock,
@@ -133,7 +134,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         private static Task<int> TimelineCountAsync(DbContext dbContext, int caseId)
         {
             return dbContext.CaseEvent.CountAsync(w => w.CaseId == caseId && w.CaseEventTypeId >= 21
-                                                       && w.CaseEventTypeId <= 28);
+                                                                          && w.CaseEventTypeId <= 28);
         }
 
         [Fact]
@@ -153,7 +154,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
 
             var audit = await dbContext.CaseChecklistEvent.Where(w => w.CaseId == caseId).ToListAsync();
             audit.Should().OnlyContain(o => o.ActionId == (byte)CaseChecklistAction.Shown && o.Actor == "System"
-                                            && o.CaseEventId != null);
+                && o.CaseEventId != null);
 
             var timeline = await dbContext.CaseEvent.Where(w => w.CaseId == caseId && w.CaseEventTypeId == 21)
                 .ToListAsync();
@@ -205,7 +206,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
             (await reconciler.ReconcileAsync(caseId, "System", "Test")).Should().Be(1);
 
             var row = await dbContext.CaseChecklistItem.FirstAsync(w => w.CaseId == caseId
-                && w.ItemName == "Check related cases on the case key");
+                                                                        && w.ItemName ==
+                                                                        "Check related cases on the case key");
             row.StateId.Should().Be((byte)CaseChecklistItemState.Shown);
             row.DueDate.Should().Be(start.AddMinutes(10 + 120));
             var firstShown = row.FirstShownDate;
@@ -293,14 +295,16 @@ namespace Jube.Test.Service.Query.CaseChecklist
 
             var audit = await AuditCountAsync(dbContext, caseId);
 
-            (await Reconciler(dbContext, clock, new CaseChecklistReconcilerThrowingRunner()).ReconcileAsync(caseId, "System", "Test"))
+            (await Reconciler(dbContext, clock, new CaseChecklistReconcilerThrowingRunner())
+                    .ReconcileAsync(caseId, "System", "Test"))
                 .Should().Be(0);
             (await ShownNamesAsync(dbContext, caseId)).Should().HaveCount(4);
             (await AuditCountAsync(dbContext, caseId)).Should().Be(audit);
 
             var freshCase = await CreateCaseAsync(dbContext, "First Line Review", UniqueKey(), 5000);
 
-            await Reconciler(dbContext, clock, new CaseChecklistReconcilerThrowingRunner()).ReconcileAsync(freshCase, "System", "Test");
+            await Reconciler(dbContext, clock, new CaseChecklistReconcilerThrowingRunner())
+                .ReconcileAsync(freshCase, "System", "Test");
             (await ShownNamesAsync(dbContext, freshCase)).Should().Equal("Review the triggering transactions",
                 "Record an investigation note");
         }

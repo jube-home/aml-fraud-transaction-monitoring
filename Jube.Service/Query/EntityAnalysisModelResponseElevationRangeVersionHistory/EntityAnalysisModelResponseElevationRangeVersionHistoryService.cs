@@ -33,8 +33,10 @@ namespace Jube.Service.Query.EntityAnalysisModelResponseElevationRangeVersionHis
         EntityAnalysisModelResponseElevationRangeVersion>
     {
         private static readonly int[] permissions = [17];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelResponseElevationRangeDto), typeof(EntityAnalysisModelResponseElevationRangeVersion));
+            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelResponseElevationRangeDto),
+                typeof(EntityAnalysisModelResponseElevationRangeVersion));
 
         private readonly GetEntityVersionHistoryQuery<EntityAnalysisModelResponseElevationRangeVersion> query;
         private readonly EntityAnalysisModelResponseElevationRangeRepository parentRepository;
@@ -165,16 +167,19 @@ namespace Jube.Service.Query.EntityAnalysisModelResponseElevationRangeVersionHis
             return await query.LatestAsync(parentId, token).ConfigureAwait(false);
         }
 
-        [Description("Lists the saved versions of one Response Elevation Range in the caller's tenant, newest first and capped at "
-                     + "the newest 200, one row per version with the Response Elevation Range's settings as they stood when it was "
-                     + "saved, the version number, who saved it and when. Use it to see what a Response Elevation Range used to say "
-                     + "or who changed it; the current Response Elevation Range is read with its own Get. Returns an empty list when "
-                     + "the Response Elevation Range does not exist or is not in the caller's tenant. Fields the Response Elevation Range page does not "
-                     + "show, such as stored secrets, are left out.")]
-        [ServiceOperation("EntityAnalysisModelResponseElevationRangeListVersions", OperationKind.Read, Idempotent = true)]
+        [Description(
+            "Lists the saved versions of one Response Elevation Range in the caller's tenant, newest first and capped at "
+            + "the newest 200, one row per version with the Response Elevation Range's settings as they stood when it was "
+            + "saved, the version number, who saved it and when. Use it to see what a Response Elevation Range used to say "
+            + "or who changed it; the current Response Elevation Range is read with its own Get. Returns an empty list when "
+            + "the Response Elevation Range does not exist or is not in the caller's tenant. Fields the Response Elevation Range page does not "
+            + "show, such as stored secrets, are left out.")]
+        [ServiceOperation("EntityAnalysisModelResponseElevationRangeListVersions", OperationKind.Read,
+            Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Response Elevation Range whose versions are wanted, the Response Elevation Range itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Response Elevation Range whose versions are wanted, the Response Elevation Range itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

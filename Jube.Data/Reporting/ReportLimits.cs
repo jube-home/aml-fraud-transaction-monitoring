@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Data.Reporting
 {
     public sealed record ReportLimits(int StatementTimeoutSeconds, int MaximumCellBytes, int MaximumResultBytes)

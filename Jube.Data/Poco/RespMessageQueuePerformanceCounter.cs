@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row per tenant, model and message queue held in RESP, per node per minute: how deep the queue was at sample time and how many messages this node put in, took off, returned and dead lettered since its last sample. A row whose figures would all be zero is not written. Depth is the whole queue, the same on every node; the other figures are this node's own.")]
+    [TableComment(
+        "One row per tenant, model and message queue held in RESP, per node per minute: how deep the queue was at sample time and how many messages this node put in, took off, returned and dead lettered since its last sample. A row whose figures would all be zero is not written. Depth is the whole queue, the same on every node; the other figures are this node's own.")]
     [PrimaryKeyConstraint("PK_RespMessageQueuePerformanceCounter")]
     [TableIndex("IX_RespMessageQueuePerformanceCounter_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_RespMessageQueuePerformanceCounter_Tenant_CreatedDate", ["TenantRegistryId", "CreatedDate"])]
@@ -52,7 +53,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Enumeration (RespMessageQueueName): 1 Archive, 2 Case, 3 Activation watcher, 4 Notification, 5 Webhook, 6 Process, 7 Tag, 8 Asynchronous invocation, 9 Graph, 10 Hold leg.")]
+        [ColumnComment(
+            "Enumeration (RespMessageQueueName): 1 Archive, 2 Case, 3 Activation watcher, 4 Notification, 5 Webhook, 6 Process, 7 Tag, 8 Asynchronous invocation, 9 Graph, 10 Hold leg.")]
         [Key(3)]
         public short? QueueId { get; set; }
 
@@ -73,7 +75,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("bigint")]
         [Nullable]
-        [ColumnComment("Messages this node acknowledged, and so took off the queue, since its last sample, those it dead lettered included.")]
+        [ColumnComment(
+            "Messages this node acknowledged, and so took off the queue, since its last sample, those it dead lettered included.")]
         [Key(6)]
         public long? Processed { get; set; }
 

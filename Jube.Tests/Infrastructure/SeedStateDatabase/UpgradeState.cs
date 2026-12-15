@@ -15,7 +15,12 @@ using System.Linq;
 
 namespace Jube.Test.Infrastructure.SeedStateDatabase
 {
-    public sealed record UpgradeState(string Name, string Dump, string Fixture, short ExpectedTarget, bool Strict = false)
+    public sealed record UpgradeState(
+        string Name,
+        string Dump,
+        string Fixture,
+        short ExpectedTarget,
+        bool Strict = false)
     {
         public const string Golden = "golden.sql.gz";
         public const string Client = "../UpgradeStates/client.sql.gz";

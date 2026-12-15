@@ -48,7 +48,8 @@ namespace Jube.Dto.Repository.FirstResponderThreshold
         [Key(5)]
         public string Unit { get; set; } = string.Empty;
 
-        [Description("How the observed value is compared with the threshold as an integer: 1 Above, 2 Below, 3 AtOrAbove, 4 AtOrBelow.")]
+        [Description(
+            "How the observed value is compared with the threshold as an integer: 1 Above, 2 Below, 3 AtOrAbove, 4 AtOrBelow.")]
         [Key(6)]
         public int ComparisonId { get; set; }
 
@@ -56,11 +57,13 @@ namespace Jube.Dto.Repository.FirstResponderThreshold
         [Key(7)]
         public double? Default { get; set; }
 
-        [Description("The threshold a landlord has set in place of the default. Null when there is no override or it only switches the check off.")]
+        [Description(
+            "The threshold a landlord has set in place of the default. Null when there is no override or it only switches the check off.")]
         [Key(8)]
         public double? OverrideValue { get; set; }
 
-        [Description("The threshold every run and health evaluation uses now. Null for a key the catalogue no longer knows.")]
+        [Description(
+            "The threshold every run and health evaluation uses now. Null for a key the catalogue no longer knows.")]
         [Key(9)]
         public double? EffectiveValue { get; set; }
 
@@ -68,7 +71,8 @@ namespace Jube.Dto.Repository.FirstResponderThreshold
         [Key(10)]
         public int SourceId { get; set; }
 
-        [Description("True when the check is evaluated; false when a landlord has switched it off, so it never matches.")]
+        [Description(
+            "True when the check is evaluated; false when a landlord has switched it off, so it never matches.")]
         [Key(11)]
         public bool Active { get; set; }
 
@@ -76,11 +80,13 @@ namespace Jube.Dto.Repository.FirstResponderThreshold
         [Key(12)]
         public bool IsSet { get; set; }
 
-        [Description("False for the check that reports a source could not be read, whose threshold is fixed and which can only be switched off.")]
+        [Description(
+            "False for the check that reports a source could not be read, whose threshold is fixed and which can only be switched off.")]
         [Key(13)]
         public bool ValueEditable { get; set; }
 
-        [Description("True when an override is stored for a key the catalogue no longer knows. It is ignored and can only be reset.")]
+        [Description(
+            "True when an override is stored for a key the catalogue no longer knows. It is ignored and can only be reset.")]
         [Key(14)]
         public bool Orphaned { get; set; }
 
@@ -88,11 +94,13 @@ namespace Jube.Dto.Repository.FirstResponderThreshold
         [Key(15)]
         public double Min { get; set; }
 
-        [Description("The largest threshold allowed: 100 for a percent, otherwise a ceiling no real threshold reaches.")]
+        [Description(
+            "The largest threshold allowed: 100 for a percent, otherwise a ceiling no real threshold reaches.")]
         [Key(16)]
         public double Max { get; set; }
 
-        [Description("The latest version of the check, to send back as the expected version with a change. 0 when it has never been changed.")]
+        [Description(
+            "The latest version of the check, to send back as the expected version with a change. 0 when it has never been changed.")]
         [Key(17)]
         public int Version { get; set; }
 

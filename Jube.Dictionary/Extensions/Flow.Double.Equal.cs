@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the value equals the argument. NaN never equals anything. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the value equals the argument. NaN never equals anything. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchEqual([Description("The other number.")] double other)
             {
                 return flow.IsDecided
@@ -25,7 +26,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.DoubleEqual(flow.Value, other));
             }
 
-            [Description("True when: the value equals the argument. NaN never equals anything. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the value equals the argument. NaN never equals anything. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectEqual([Description("The other number.")] double other)
             {
                 return flow.IsDecided
@@ -33,7 +35,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleEqual(flow.Value, other));
             }
 
-            [Description("True when: the value equals the argument. NaN never equals anything. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the value equals the argument. NaN never equals anything. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakEqual([Description("The other number.")] double other)
             {
                 return flow.IsDecided
@@ -41,7 +44,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.DoubleEqual(flow.Value, other));
             }
 
-            [Description("True when: the value equals the argument. NaN never equals anything. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the value equals the argument. NaN never equals anything. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireEqual([Description("The other number.")] double other)
             {
                 return flow.IsDecided
@@ -49,7 +53,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.DoubleEqual(flow.Value, other));
             }
 
-            [Description("True when: the value equals the argument. NaN never equals anything. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the value equals the argument. NaN never equals anything. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureEqual([Description("The other number.")] double other)
             {
                 return flow.IsDecided
@@ -60,31 +65,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value equals the argument. NaN never equals anything. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value equals the argument. NaN never equals anything. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchEqual([Description("The other number.")] double other)
             {
                 return value.Start().MatchEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value equals the argument. NaN never equals anything. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value equals the argument. NaN never equals anything. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectEqual([Description("The other number.")] double other)
             {
                 return value.Start().RejectEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value equals the argument. NaN never equals anything. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value equals the argument. NaN never equals anything. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakEqual([Description("The other number.")] double other)
             {
                 return value.Start().BreakEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value equals the argument. NaN never equals anything. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value equals the argument. NaN never equals anything. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireEqual([Description("The other number.")] double other)
             {
                 return value.Start().RequireEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value equals the argument. NaN never equals anything. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value equals the argument. NaN never equals anything. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureEqual([Description("The other number.")] double other)
             {
                 return value.Start().EnsureEqual(other);

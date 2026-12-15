@@ -76,7 +76,7 @@ export function locationFromParams(params: SanctionParams): Record<string, strin
 
   if (text === '') return {}
 
-  const out: Record<string, string> = { q: text }
+  const out: Record<string, string> = {q: text}
 
   if (params.distance !== sanctionDefaults.distance) out.d = String(params.distance)
 

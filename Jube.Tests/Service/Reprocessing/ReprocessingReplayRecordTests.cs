@@ -264,7 +264,8 @@ namespace Jube.Test.Service.Reprocessing
             (await model.ArchiveAsync(second)).InstanceId.Should().Be(instance);
         }
 
-        [ReprocessingGapFact(5, "an interrupted run goes back to the start, so the rows of the pages already done are rewritten again.")]
+        [ReprocessingGapFact(5,
+            "an interrupted run goes back to the start, so the rows of the pages already done are rewritten again.")]
         public async Task AnInterruptedRunDoesNotStartAgainFromTheBeginningAsync()
         {
             await using var model = await fixture.CreateReplayModelAsync();

@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
 import {
   ArrowLeft,
   Gauge,
@@ -26,9 +26,9 @@ import {
 } from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import PanelCard from '../components/PanelCard.vue'
-import { useFormat } from '../composables/useFormat'
-import { toneClass } from '../replay/replayApi'
-import { useBeatBack } from '../story/beatBack'
+import {useFormat} from '../composables/useFormat'
+import {toneClass} from '../replay/replayApi'
+import {useBeatBack} from '../story/beatBack'
 import {
   change,
   comparisonLabelKey,
@@ -51,7 +51,7 @@ const props = defineProps<{ guid: string; resultId: number }>()
 
 const emit = defineEmits<{ back: []; threshold: [key: string] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const format = useFormat()
 const hosted = useBeatBack(() => ({
   label: t('firstResponder.one'),
@@ -72,9 +72,9 @@ const result = computed(
 const verdict = computed(() =>
   result.value
     ? t(verdictKey(result.value.comparisonId), {
-        value: format.evidenceNumber(result.value.value),
-        threshold: format.evidenceNumber(result.value.threshold),
-      })
+      value: format.evidenceNumber(result.value.value),
+      threshold: format.evidenceNumber(result.value.threshold),
+    })
     : '',
 )
 
@@ -88,7 +88,7 @@ const contrast = computed(() => {
   const difference = change(now)
 
   return [
-    { label: t('firstResponder.record.value'), value: format.evidenceNumber(now.value) },
+    {label: t('firstResponder.record.value'), value: format.evidenceNumber(now.value)},
     {
       label: t('firstResponder.record.before'),
       value:
@@ -110,25 +110,25 @@ const facts = computed(() => {
   if (!now) return []
 
   return [
-    { label: t('firstResponder.record.family'), value: t(familyLabelKey(now.familyId)) },
+    {label: t('firstResponder.record.family'), value: t(familyLabelKey(now.familyId))},
     {
       label: t('firstResponder.record.subject'),
       value: now.subject ? now.subject : t('firstResponder.result.platform'),
     },
-    { label: t('firstResponder.record.value'), value: format.evidenceNumber(now.value) },
+    {label: t('firstResponder.record.value'), value: format.evidenceNumber(now.value)},
     {
       label: t('firstResponder.record.comparison'),
       value: t(comparisonLabelKey(now.comparisonId)),
     },
-    { label: t('firstResponder.record.threshold'), value: format.evidenceNumber(now.threshold) },
+    {label: t('firstResponder.record.threshold'), value: format.evidenceNumber(now.threshold)},
     {
       label: t('firstResponder.result.source'),
       value: t(thresholdSourceLabelKey(now.thresholdSourceId)),
     },
-    { label: t('firstResponder.record.unit'), value: unitText(now.unit, t) },
-    { label: t('firstResponder.record.samples'), value: format.number(now.sampleCount) },
-    { label: t('firstResponder.result.checkKey'), value: now.checkKey },
-    { label: t('firstResponder.result.written'), value: format.dateTime(now.createdDate) },
+    {label: t('firstResponder.record.unit'), value: unitText(now.unit, t)},
+    {label: t('firstResponder.record.samples'), value: format.number(now.sampleCount)},
+    {label: t('firstResponder.result.checkKey'), value: now.checkKey},
+    {label: t('firstResponder.result.written'), value: format.dateTime(now.createdDate)},
   ]
 })
 
@@ -162,7 +162,7 @@ const baseline = computed(() => {
         data-testid="first-responder-result-back"
         @click="emit('back')"
       >
-        <ArrowLeft class="size-4 rtl:-scale-x-100" aria-hidden="true" />
+        <ArrowLeft class="size-4 rtl:-scale-x-100" aria-hidden="true"/>
         {{ t('firstResponder.result.back') }}
       </button>
     </div>
@@ -188,14 +188,14 @@ const baseline = computed(() => {
     <template v-else>
       <PanelCard key="check" :title="result.title" :level="2">
         <template #icon>
-          <Gauge class="size-4" />
+          <Gauge class="size-4"/>
         </template>
         <template #actions>
           <span
             class="badge badge-sm ms-auto"
             :class="toneClass('badge', severityTone(result.severityId))"
             data-testid="first-responder-result-severity"
-            >{{ t(severityLabelKey(result.severityId)) }}</span
+          >{{ t(severityLabelKey(result.severityId)) }}</span
           >
           <button
             type="button"
@@ -203,7 +203,7 @@ const baseline = computed(() => {
             data-testid="first-responder-result-threshold"
             @click="emit('threshold', result.checkKey)"
           >
-            <SlidersHorizontal class="size-4" aria-hidden="true" />
+            <SlidersHorizontal class="size-4" aria-hidden="true"/>
             {{ t('firstResponder.thresholds.editShortcut') }}
           </button>
         </template>
@@ -217,22 +217,22 @@ const baseline = computed(() => {
           >
             {{ verdict }}
             <span v-if="result.unit" class="text-sm font-normal text-base-content/70">{{
-              unitText(result.unit, t)
-            }}</span>
+                unitText(result.unit, t)
+              }}</span>
           </div>
         </div>
       </PanelCard>
 
       <PanelCard key="contrast" :title="t('firstResponder.result.contrast')" :level="2">
         <template #icon>
-          <GitCompareArrows class="size-4" />
+          <GitCompareArrows class="size-4"/>
         </template>
         <template #actions>
           <span
             class="badge badge-sm ms-auto"
             :class="toneClass('badge', departureTone(kind))"
             data-testid="first-responder-result-departure"
-            >{{ t(departureLabelKey(kind)) }}</span
+          >{{ t(departureLabelKey(kind)) }}</span
           >
         </template>
 
@@ -251,7 +251,7 @@ const baseline = computed(() => {
 
       <PanelCard key="meaning" :title="t('firstResponder.result.meaning')" :level="2">
         <template #icon>
-          <Info class="size-4" />
+          <Info class="size-4"/>
         </template>
 
         <p
@@ -265,7 +265,7 @@ const baseline = computed(() => {
 
       <PanelCard key="facts" :title="t('crud.properties')" :level="2">
         <template #icon>
-          <List class="size-4" />
+          <List class="size-4"/>
         </template>
 
         <dl
@@ -287,7 +287,7 @@ const baseline = computed(() => {
         :hint="t('firstResponder.result.baselineHint')"
       >
         <template #icon>
-          <Sigma class="size-4" />
+          <Sigma class="size-4"/>
         </template>
 
         <dl

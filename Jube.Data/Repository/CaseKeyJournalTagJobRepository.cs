@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Data.Repository
 {
     using Jube.BackgroundJobs.PlatformHold;
@@ -51,8 +50,10 @@ namespace Jube.Data.Repository
             var workflow = job.CaseWorkflowGuid;
 
             var active = await dbContext.CaseKeyJournalTagJob.CountAsync(w => w.RequestedUser == user
-                && w.CaseWorkflowGuid == workflow
-                && (w.StateId == queued || (w.StateId == running && w.HeartbeatDate > stale)), token)
+                                                                              && w.CaseWorkflowGuid == workflow
+                                                                              && (w.StateId == queued ||
+                                                                                  (w.StateId == running &&
+                                                                                      w.HeartbeatDate > stale)), token)
                 .ConfigureAwait(false);
 
             if (active >= maximumActive)
@@ -74,7 +75,8 @@ namespace Jube.Data.Repository
             return dbContext.CaseKeyJournalTagJob.FirstOrDefaultAsync(w => w.Guid == guid, token);
         }
 
-        public Task<List<CaseKeyJournalTagJob>> GetByRequestedUserCaseWorkflowGuidOrderByIdDescAsync(string user, Guid caseWorkflowGuid, int take,
+        public Task<List<CaseKeyJournalTagJob>> GetByRequestedUserCaseWorkflowGuidOrderByIdDescAsync(string user,
+            Guid caseWorkflowGuid, int take,
             CancellationToken token = default)
         {
             return dbContext.CaseKeyJournalTagJob
@@ -94,15 +96,17 @@ namespace Jube.Data.Repository
         public async Task<CaseKeyJournalTagJob> ClaimNextAsync(CancellationToken token = default)
         {
             var found = await dbContext.QueryToArrayAsync<CaseKeyJournalTagJob>(
-                "update \"CaseKeyJournalTagJob\" set \"StateId\" = @running, \"StartedDate\" = coalesce(\"StartedDate\", @now), " +
-                "\"HeartbeatDate\" = @now " +
-                "where \"Id\" = (select \"Id\" from \"CaseKeyJournalTagJob\" " +
-                "where (\"StateId\" = @queued and \"CancelRequested\" = 0) or (\"StateId\" = @running and \"HeartbeatDate\" < @stale) " +
-                "order by \"Id\" limit 1 for update skip locked) returning *", token,
-                new DataParameter("running", (byte)CaseKeyJournalTagJobState.Running),
-                new DataParameter("queued", (byte)CaseKeyJournalTagJobState.Queued),
-                new DataParameter("now", DateTime.UtcNow, DataType.DateTime2),
-                new DataParameter("stale", PlatformHoldStale.Cutoff(DateTime.UtcNow, TimeSpan.FromMinutes(HeartbeatTimeoutMinutes)), DataType.DateTime2))
+                    "update \"CaseKeyJournalTagJob\" set \"StateId\" = @running, \"StartedDate\" = coalesce(\"StartedDate\", @now), " +
+                    "\"HeartbeatDate\" = @now " +
+                    "where \"Id\" = (select \"Id\" from \"CaseKeyJournalTagJob\" " +
+                    "where (\"StateId\" = @queued and \"CancelRequested\" = 0) or (\"StateId\" = @running and \"HeartbeatDate\" < @stale) " +
+                    "order by \"Id\" limit 1 for update skip locked) returning *", token,
+                    new DataParameter("running", (byte)CaseKeyJournalTagJobState.Running),
+                    new DataParameter("queued", (byte)CaseKeyJournalTagJobState.Queued),
+                    new DataParameter("now", DateTime.UtcNow, DataType.DateTime2),
+                    new DataParameter("stale",
+                        PlatformHoldStale.Cutoff(DateTime.UtcNow, TimeSpan.FromMinutes(HeartbeatTimeoutMinutes)),
+                        DataType.DateTime2))
                 .ConfigureAwait(false);
 
             return found.FirstOrDefault();

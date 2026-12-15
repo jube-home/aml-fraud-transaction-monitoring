@@ -21,10 +21,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The central configuration object: one entity analysis model, defining how a transaction payload is read, which caches and archives are enabled, what the response elevation limits are, and every switch that governs invocation. Almost every other configuration table in the system hangs from this one.")]
+    [TableComment(
+        "The central configuration object: one entity analysis model, defining how a transaction payload is read, which caches and archives are enabled, what the response elevation limits are, and every switch that governs invocation. Almost every other configuration table in the system hangs from this one.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModel")]
     [ForeignKeyConstraint("FK_EntityAnalysisModel_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
-    [ForeignKeyConstraint("FK_EntityAnalysisModel_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModel_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
     [TableIndex("IX_EntityAnalysisModel_Guid", ["Guid"])]
     [TableIndex("IX_EntityAnalysisModel_ImportId", ["ImportId"])]
     [TableIndex("IX_EntityAnalysisModel_Name_Trgm", ["(lower(\"Name\")) gin_trgm_ops"], Method = "gin")]
@@ -102,21 +104,24 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(11)]
         public byte? Active { get; set; }
 
         [Column(Order = 13)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(12)]
         public byte? Locked { get; set; }
 
         [Column(Order = 14)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(13)]
         public byte? Deleted { get; set; }
 
@@ -159,7 +164,8 @@ namespace Jube.Data.Poco
         [Column(Order = 19)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Where the transaction's reference date comes from. 1=Body, read from the payload at ReferenceDateXPath; 3=Now, the time of invocation, in which case ReferenceDateXPath is not used.")]
+        [ColumnComment(
+            "Where the transaction's reference date comes from. 1=Body, read from the payload at ReferenceDateXPath; 3=Now, the time of invocation, in which case ReferenceDateXPath is not used.")]
         [Key(20)]
         public byte? ReferenceDatePayloadLocationTypeId { get; set; }
 
@@ -320,7 +326,11 @@ namespace Jube.Data.Poco
 
         [Association(ThisKey = "Id", OtherKey = "EntityAnalysisModelId", CanBeNull = true)]
         [Key(69)]
-        public IEnumerable<EntityAnalysisModelResponseElevationRange> EntityAnalysisModelResponseElevationRange { get; set; }
+        public IEnumerable<EntityAnalysisModelResponseElevationRange> EntityAnalysisModelResponseElevationRange
+        {
+            get;
+            set;
+        }
 
         [Association(ThisKey = "Id", OtherKey = "EntityAnalysisModelId", CanBeNull = true)]
         [Key(75)]
@@ -407,7 +417,8 @@ namespace Jube.Data.Poco
         [Column(Order = 50)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Switch for the request payload document: 1 parses every request into a Newtonsoft JObject that is held on the payload and available to inline scripts, 0 reads only the configured request XPaths in a single streaming pass and builds the JObject only if something asks for it. 0 is faster but only applies while every request XPath, the entry XPath and the reference date XPath are simple dotted or indexed paths; otherwise the model parses as if the switch were 1. Null is treated as 1.")]
+        [ColumnComment(
+            "Switch for the request payload document: 1 parses every request into a Newtonsoft JObject that is held on the payload and available to inline scripts, 0 reads only the configured request XPaths in a single streaming pass and builds the JObject only if something asks for it. 0 is faster but only applies while every request XPath, the entry XPath and the reference date XPath are simple dotted or indexed paths; otherwise the model parses as if the switch were 1. Null is treated as 1.")]
         [Key(72)]
         public byte? EnablePayloadJObject { get; set; }
 
@@ -426,21 +437,24 @@ namespace Jube.Data.Poco
         [Column(Order = 51)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Model is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Model is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(73)]
         public string Description { get; set; }
 
         [Column(Order = 52)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("The format of the request body and of the response the model answers with: 1 is JSON, 2 is XML. The request paths of the model are JSONPath for 1 and XPath for 2. Everything inside the engine remains JSON for either. Null is treated as 1.")]
+        [ColumnComment(
+            "The format of the request body and of the response the model answers with: 1 is JSON, 2 is XML. The request paths of the model are JSONPath for 1 and XPath for 2. Everything inside the engine remains JSON for either. Null is treated as 1.")]
         [Key(74)]
         public byte? EntryPayloadLocationTypeId { get; set; }
 
         [Column(Order = 53)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The number of approvals each kind of record of this Model needs before a change to it takes effect, as a JSON object keyed by the approval kind id with a value from 0 to 10, for example {\"3\":2,\"22\":0}. 0 means a change of that kind is approved as it is saved. A kind that is not named takes the ApprovalsRequired setting of the platform. The value is part of the Model, so changing it is itself a change to the Model that waits for approval, and only the approved value is used. Null when no kind departs from the platform setting.")]
+        [ColumnComment(
+            "The number of approvals each kind of record of this Model needs before a change to it takes effect, as a JSON object keyed by the approval kind id with a value from 0 to 10, for example {\"3\":2,\"22\":0}. 0 means a change of that kind is approved as it is saved. A kind that is not named takes the ApprovalsRequired setting of the platform. The value is part of the Model, so changing it is itself a change to the Model that waits for approval, and only the approved value is used. Null when no kind departs from the platform setting.")]
         [Key(76)]
         public string ApprovalRequirements { get; set; }
 

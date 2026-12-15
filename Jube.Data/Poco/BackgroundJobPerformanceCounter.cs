@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using Jube.Data.Schema;
 using LinqToDB.Mapping;
@@ -21,10 +20,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row per background job per node per minute, written even when the job did nothing so that a dead or stuck job is visible instead of absent. Read Alive and RunningMilliseconds first: Alive 0 means the loop or service has ended or faulted, and a large RunningMilliseconds means the cycle in flight has been running that long.")]
+    [TableComment(
+        "One row per background job per node per minute, written even when the job did nothing so that a dead or stuck job is visible instead of absent. Read Alive and RunningMilliseconds first: Alive 0 means the loop or service has ended or faulted, and a large RunningMilliseconds means the cycle in flight has been running that long.")]
     [PrimaryKeyConstraint("PK_BackgroundJobPerformanceCounter")]
     [TableIndex("IX_BackgroundJobPerformanceCounter_CreatedDate", ["CreatedDate"])]
-    [TableIndex("IX_BackgroundJobPerformanceCounter_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_BackgroundJobPerformanceCounter_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_BackgroundJobPerformanceCounter_Job_CreatedDate", ["Job", "CreatedDate"])]
     [TableIndex("IX_BackgroundJobPerformanceCounter_Job_Trgm", ["(lower(\"Job\")) gin_trgm_ops"], Method = "gin")]
     public class BackgroundJobPerformanceCounter
@@ -48,7 +49,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("Stable name of the background job, for example CachePruneTask, GraphJobs:Build or Purge:OpenTelemetryMetric.")]
+        [ColumnComment(
+            "Stable name of the background job, for example CachePruneTask, GraphJobs:Build or Purge:OpenTelemetryMetric.")]
         [Key(2)]
         public string Job { get; set; }
 
@@ -62,7 +64,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("1 while the job's loop or service is running, 0 once it has ended or faulted. A 0 on a job that should run forever is a dead job; see LastError.")]
+        [ColumnComment(
+            "1 while the job's loop or service is running, 0 once it has ended or faulted. A 0 on a job that should run forever is a dead job; see LastError.")]
         [Key(4)]
         public int? Alive { get; set; }
 
@@ -104,7 +107,8 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("bigint")]
         [Nullable]
-        [ColumnComment("Total milliseconds spent in runs that completed in this minute; divide by Runs for the average.")]
+        [ColumnComment(
+            "Total milliseconds spent in runs that completed in this minute; divide by Runs for the average.")]
         [Key(10)]
         public long? TotalMilliseconds { get; set; }
 
@@ -118,7 +122,8 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("bigint")]
         [Nullable]
-        [ColumnComment("How long the oldest run still in flight has been running at sample time, in milliseconds; 0 when none is in flight. This is the stuck detector.")]
+        [ColumnComment(
+            "How long the oldest run still in flight has been running at sample time, in milliseconds; 0 when none is in flight. This is the stuck detector.")]
         [Key(12)]
         public long? RunningMilliseconds { get; set; }
 
@@ -153,7 +158,8 @@ namespace Jube.Data.Poco
         [Column(Order = 18)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Category of the most recent failure followed by a reference to the application log line that carries the full exception, for example DatabaseTimeout (ref 1a2b3c4d). Never the exception text.")]
+        [ColumnComment(
+            "Category of the most recent failure followed by a reference to the application log line that carries the full exception, for example DatabaseTimeout (ref 1a2b3c4d). Never the exception text.")]
         [Key(17)]
         public string LastError { get; set; }
     }

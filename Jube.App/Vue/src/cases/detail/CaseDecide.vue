@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import { Lock, LockOpen, UserRoundCheck } from 'lucide-vue-next'
-import { useI18n } from 'vue-i18n'
+import {Lock, LockOpen, UserRoundCheck} from 'lucide-vue-next'
+import {useI18n} from 'vue-i18n'
 import FieldHelp from '../../components/FieldHelp.vue'
 import PanelCard from '../../components/PanelCard.vue'
 import RefreshButton from '../../components/RefreshButton.vue'
 import HotkeyHint from '../../hotkeys/HotkeyHint.vue'
-import { useCollapsedCards } from '../../preferences/useCollapsedCards'
-import { useProcessRefresh } from '../../process/liveRefresh'
+import {useCollapsedCards} from '../../preferences/useCollapsedCards'
+import {useProcessRefresh} from '../../process/liveRefresh'
 import CaseActionLauncher from './CaseActionLauncher.vue'
 import CaseDecisionBanner from './CaseDecisionBanner.vue'
 import DecideNextSteps from './DecideNextSteps.vue'
-import { injectCaseActions } from './useCaseActions'
+import {injectCaseActions} from './useCaseActions'
 
 const cards = useCollapsedCards()
-const { t } = useI18n()
+const {t} = useI18n()
 
 const actions = injectCaseActions()
 const {
@@ -42,7 +42,7 @@ const {
   startGroupShown,
 } = actions
 
-const { refresh: refreshProcess, refreshing: refreshingProcess } = useProcessRefresh(
+const {refresh: refreshProcess, refreshing: refreshingProcess} = useProcessRefresh(
   () => actions.caseId.value,
 )
 
@@ -65,7 +65,7 @@ function moveFocus(event: KeyboardEvent): void {
   const root = event.currentTarget as HTMLElement
   const stops = [...root.querySelectorAll<HTMLElement>('button:not([disabled]), summary')].filter(
     (stop) =>
-      stop.checkVisibility?.({ visibilityProperty: true }) ?? stop.getClientRects().length > 0,
+      stop.checkVisibility?.({visibilityProperty: true}) ?? stop.getClientRects().length > 0,
   )
   const at = stops.indexOf(from)
 
@@ -95,8 +95,8 @@ function moveFocus(event: KeyboardEvent): void {
   >
     <div class="flex items-center gap-1">
       <h3 class="text-sm heading-title">{{ t('caseDetail.decide.title') }}</h3>
-      <HotkeyHint id="case.decide" />
-      <FieldHelp :label="t('caseDetail.decide.title')" :text="t('caseDetail.help.decide.title')" />
+      <HotkeyHint id="case.decide"/>
+      <FieldHelp :label="t('caseDetail.decide.title')" :text="t('caseDetail.help.decide.title')"/>
       <div class="ms-auto">
         <RefreshButton
           :busy="refreshingProcess"
@@ -111,15 +111,15 @@ function moveFocus(event: KeyboardEvent): void {
       data-testid="case-decide-owner"
     >
       <span class="grid size-9 shrink-0 place-items-center rounded-field bg-base-100">
-        <Lock v-if="detail.locked" class="size-5" aria-hidden="true" />
-        <LockOpen v-else class="size-5" aria-hidden="true" />
+        <Lock v-if="detail.locked" class="size-5" aria-hidden="true"/>
+        <LockOpen v-else class="size-5" aria-hidden="true"/>
       </span>
       <div class="flex min-w-0 flex-1 flex-col">
         <span v-if="mine" key="mine" class="text-sm font-medium">
           {{ t('caseDetail.decide.heldByYou') }}
         </span>
         <span v-else-if="heldByOther" key="other" class="truncate text-sm font-medium">
-          {{ t('caseDetail.header.heldBy', { user: detail.lockedUser ?? '' }) }}
+          {{ t('caseDetail.header.heldBy', {user: detail.lockedUser ?? ''}) }}
         </span>
         <span v-else key="free" class="text-sm font-medium">{{ t('caseDetail.header.free') }}</span>
         <span
@@ -145,7 +145,7 @@ function moveFocus(event: KeyboardEvent): void {
           @click="actions.take()"
         >
           {{ t('caseDetail.decide.tile.take.label') }}
-          <HotkeyHint id="decide.key.t" />
+          <HotkeyHint id="decide.key.t"/>
         </button>
       </div>
       <div
@@ -165,7 +165,7 @@ function moveFocus(event: KeyboardEvent): void {
           data-testid="case-takeover"
           @click="actions.launch('takeOver')"
         >
-          <UserRoundCheck class="size-4" aria-hidden="true" />
+          <UserRoundCheck class="size-4" aria-hidden="true"/>
           {{ t('caseDetail.decide.takeOver.label') }}
         </button>
       </div>
@@ -183,12 +183,12 @@ function moveFocus(event: KeyboardEvent): void {
           @click="actions.release()"
         >
           {{ t('caseDetail.decide.tile.release.label') }}
-          <HotkeyHint id="decide.key.t" />
+          <HotkeyHint id="decide.key.t"/>
         </button>
       </div>
     </section>
 
-    <CaseDecisionBanner :case-id="detail.id" :user-name="userName" />
+    <CaseDecisionBanner :case-id="detail.id" :user-name="userName"/>
 
     <PanelCard
       compact
@@ -216,9 +216,9 @@ function moveFocus(event: KeyboardEvent): void {
       <div
         class="grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2 @xl:[&>*:last-child:nth-child(odd)]:col-span-2"
       >
-        <CaseActionLauncher action="note" />
-        <CaseActionLauncher action="research" />
-        <CaseActionLauncher action="diary" />
+        <CaseActionLauncher action="note"/>
+        <CaseActionLauncher action="research"/>
+        <CaseActionLauncher action="diary"/>
       </div>
     </PanelCard>
 
@@ -233,14 +233,14 @@ function moveFocus(event: KeyboardEvent): void {
         class="grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2 @xl:[&>*:last-child:nth-child(odd)]:col-span-2"
         data-testid="case-decide-actions"
       >
-        <CaseActionLauncher action="status" />
-        <CaseActionLauncher action="checklist" />
-        <CaseActionLauncher action="overrides" />
-        <CaseActionLauncher action="hold" />
+        <CaseActionLauncher action="status"/>
+        <CaseActionLauncher action="checklist"/>
+        <CaseActionLauncher action="overrides"/>
+        <CaseActionLauncher action="hold"/>
       </div>
       <div class="border-t border-base-300 pt-3">
-        <CaseActionLauncher action="close" />
-        <CaseActionLauncher action="reopen" />
+        <CaseActionLauncher action="close"/>
+        <CaseActionLauncher action="reopen"/>
       </div>
     </PanelCard>
 
@@ -257,9 +257,9 @@ function moveFocus(event: KeyboardEvent): void {
         class="grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2 @xl:[&>*:last-child:nth-child(odd)]:col-span-2 items-start"
         data-testid="case-decide-start-tiles"
       >
-        <CaseActionLauncher action="form" />
-        <CaseActionLauncher action="process" />
-        <CaseActionLauncher action="macro" />
+        <CaseActionLauncher action="form"/>
+        <CaseActionLauncher action="process"/>
+        <CaseActionLauncher action="macro"/>
       </div>
     </PanelCard>
 
@@ -274,13 +274,13 @@ function moveFocus(event: KeyboardEvent): void {
         class="grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2 @xl:[&>*:last-child:nth-child(odd)]:col-span-2 items-start"
         data-testid="case-decide-cards"
       >
-        <CaseActionLauncher action="triage" />
-        <CaseActionLauncher action="assessment" />
-        <CaseActionLauncher action="findings" />
-        <CaseActionLauncher action="rating" />
-        <CaseActionLauncher action="tags" />
-        <CaseActionLauncher action="qa" />
-        <CaseActionLauncher action="legalHold" />
+        <CaseActionLauncher action="triage"/>
+        <CaseActionLauncher action="assessment"/>
+        <CaseActionLauncher action="findings"/>
+        <CaseActionLauncher action="rating"/>
+        <CaseActionLauncher action="tags"/>
+        <CaseActionLauncher action="qa"/>
+        <CaseActionLauncher action="legalHold"/>
       </div>
     </PanelCard>
 
@@ -299,8 +299,8 @@ function moveFocus(event: KeyboardEvent): void {
         <div
           class="collapse-content grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2 @xl:[&>*:last-child:nth-child(odd)]:col-span-2 items-start px-2 pb-2"
         >
-          <CaseActionLauncher action="links" />
-          <CaseActionLauncher action="reports" />
+          <CaseActionLauncher action="links"/>
+          <CaseActionLauncher action="reports"/>
         </div>
       </details>
       <div class="absolute end-12 top-1.5">

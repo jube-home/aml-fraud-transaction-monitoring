@@ -981,7 +981,8 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
         {
             var existing = await repository.GetByIdAsync(model.Id, token).ConfigureAwait(false);
 
-            if (existing == null || string.Equals(TokenName.Escape(existing.Name), model.Name, StringComparison.Ordinal))
+            if (existing == null ||
+                string.Equals(TokenName.Escape(existing.Name), model.Name, StringComparison.Ordinal))
             {
                 return await repository.UpdateAsync(VisualisationRegistryParameterMapper.ToPoco(model), token)
                     .ConfigureAwait(false);

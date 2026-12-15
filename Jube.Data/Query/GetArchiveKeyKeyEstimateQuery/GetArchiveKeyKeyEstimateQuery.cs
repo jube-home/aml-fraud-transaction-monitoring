@@ -22,17 +22,17 @@ namespace Jube.Data.Query.GetArchiveKeyKeyEstimateQuery
     public class GetArchiveKeyKeyEstimateQuery(DbContext dbContext)
     {
         public const string Statement = """
-            select k.key as "Key",
-                   k.freq::float8 as "Frequency",
-                   (k.freq * greatest(c.reltuples, 0))::float8 as "EstimatedRows"
-            from pg_stats s
-            join pg_class c on c.oid = '"ArchiveKey"'::regclass
-            cross join lateral unnest(s.most_common_vals::text::text[], s.most_common_freqs) as k(key, freq)
-            where s.schemaname = current_schema()
-              and s.tablename = 'ArchiveKey'
-              and s.attname = 'Key'
-            order by k.freq desc, k.key
-            """;
+                                        select k.key as "Key",
+                                               k.freq::float8 as "Frequency",
+                                               (k.freq * greatest(c.reltuples, 0))::float8 as "EstimatedRows"
+                                        from pg_stats s
+                                        join pg_class c on c.oid = '"ArchiveKey"'::regclass
+                                        cross join lateral unnest(s.most_common_vals::text::text[], s.most_common_freqs) as k(key, freq)
+                                        where s.schemaname = current_schema()
+                                          and s.tablename = 'ArchiveKey'
+                                          and s.attname = 'Key'
+                                        order by k.freq desc, k.key
+                                        """;
 
         public Task<List<GetArchiveKeyKeyEstimateQueryDto>> ExecuteAsync(CancellationToken token = default)
         {

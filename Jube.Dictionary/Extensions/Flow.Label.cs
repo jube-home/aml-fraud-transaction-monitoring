@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Attaches a reason that is carried to the decision.")]
         public static Flow<T> Label<T>(this Flow<T> flow,
-            [Description("The reason carried to the decision.")] string? label)
+            [Description("The reason carried to the decision.")]
+            string? label)
         {
             return flow.WithLabel(label);
         }

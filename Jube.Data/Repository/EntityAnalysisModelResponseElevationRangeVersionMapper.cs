@@ -17,7 +17,8 @@ namespace Jube.Data.Repository
 
     internal static class EntityAnalysisModelResponseElevationRangeVersionMapper
     {
-        public static EntityAnalysisModelResponseElevationRangeVersion ToVersion(EntityAnalysisModelResponseElevationRange source)
+        public static EntityAnalysisModelResponseElevationRangeVersion ToVersion(
+            EntityAnalysisModelResponseElevationRange source)
         {
             return new EntityAnalysisModelResponseElevationRangeVersion
             {
@@ -62,7 +63,8 @@ namespace Jube.Data.Repository
             };
         }
 
-        public static EntityAnalysisModelResponseElevationRange ToEntity(EntityAnalysisModelResponseElevationRangeVersion version)
+        public static EntityAnalysisModelResponseElevationRange ToEntity(
+            EntityAnalysisModelResponseElevationRangeVersion version)
         {
             return new EntityAnalysisModelResponseElevationRange
             {

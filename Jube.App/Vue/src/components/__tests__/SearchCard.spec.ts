@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import SearchCardHost from './SearchCardHost.vue'
 
 let harness: Harness | undefined
@@ -22,7 +22,7 @@ afterEach(() => harness?.unmount())
 function submit(): void {
   harness!
     .byTestId('finder')!
-    .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    .dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}))
 }
 
 describe('SearchCard', () => {
@@ -46,7 +46,7 @@ describe('SearchCard', () => {
   })
 
   it('stays disabled with the reason in a tooltip and does not search', async () => {
-    harness = await mountWith(SearchCardHost, { disabled: true }, ['search'])
+    harness = await mountWith(SearchCardHost, {disabled: true}, ['search'])
 
     const button = harness.byTestId('go') as HTMLButtonElement
 
@@ -59,7 +59,7 @@ describe('SearchCard', () => {
   })
 
   it('cannot be submitted again while busy', async () => {
-    harness = await mountWith(SearchCardHost, { busy: true }, ['search'])
+    harness = await mountWith(SearchCardHost, {busy: true}, ['search'])
 
     submit()
     await harness.settle()

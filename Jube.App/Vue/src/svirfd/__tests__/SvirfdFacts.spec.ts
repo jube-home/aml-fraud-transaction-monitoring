@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
-import type { IpRecord } from '../types'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import type {IpRecord} from '../types'
 import SvirfdFacts from '../SvirfdFacts.vue'
 
 let harness: Harness | undefined
@@ -25,7 +25,7 @@ afterEach(() => {
 const record = {
   ip: '203.0.113.9',
   hostname: 'host.example.test',
-  connection: { networkType: 'residential', mobile: true, hosting: false, satellite: null },
+  connection: {networkType: 'residential', mobile: true, hosting: false, satellite: null},
 } as unknown as IpRecord
 
 const text = (id: string) => harness!.byTestId(id)!.textContent!.trim()
@@ -45,14 +45,14 @@ describe('SvirfdFacts', () => {
   })
 
   it('shows nothing when the section has no fact to show', async () => {
-    harness = await mountWith(SvirfdFacts, { record, section: 'cloud', changed: new Set<string>() })
+    harness = await mountWith(SvirfdFacts, {record, section: 'cloud', changed: new Set<string>()})
 
     expect(harness.byTestId('svirfd-section-cloud')).toBeNull()
   })
 
   it('leaves out an ordinary fact that has no value', async () => {
     harness = await mountWith(SvirfdFacts, {
-      record: { ...record, hostname: '' },
+      record: {...record, hostname: ''},
       section: 'identity',
       changed: new Set<string>(),
     })

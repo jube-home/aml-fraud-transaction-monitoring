@@ -12,30 +12,30 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { Plus } from 'lucide-vue-next'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {Plus} from 'lucide-vue-next'
 import PanelCard from '../components/PanelCard.vue'
-import { joobyApi } from '../askjooby/api'
-import { welcomeFor } from '../askjooby/welcome'
-import { pickUnpermittedWelcome } from '../askjooby/offlineWelcome'
-import { useJoobyContextStore } from '../stores/joobyContext'
+import {joobyApi} from '../askjooby/api'
+import {welcomeFor} from '../askjooby/welcome'
+import {pickUnpermittedWelcome} from '../askjooby/offlineWelcome'
+import {useJoobyContextStore} from '../stores/joobyContext'
 import PaneToggles from '../components/PaneToggles.vue'
-import { usePanes } from '../composables/usePanes'
+import {usePanes} from '../composables/usePanes'
 import ConversationCards from '../askjooby/ConversationCards.vue'
 import ConversationList from '../askjooby/ConversationList.vue'
 import JoobyChat from '../askjooby/JoobyChat.vue'
-import { conversationTitlesKey, useJooby } from '../askjooby/useJooby'
+import {conversationTitlesKey, useJooby} from '../askjooby/useJooby'
 
-const { t } = useI18n()
+const {t} = useI18n()
 const context = useJoobyContextStore()
 
-context.set({ pageName: 'AskJooby' })
+context.set({pageName: 'AskJooby'})
 
-const { controller, offline, unpermitted, landlord, guard } = useJooby(() => '', 'static')
+const {controller, offline, unpermitted, landlord, guard} = useJooby(() => '', 'static')
 
-const { data: stats } = useQuery({
+const {data: stats} = useQuery({
   queryKey: ['askjooby', 'startupStats'],
   queryFn: () => joobyApi.startupStats(),
   staleTime: 5 * 60_000,
@@ -48,18 +48,18 @@ const welcome = computed(() =>
 )
 const state = controller.state
 
-const panes = usePanes('askJooby', { left: false, right: false })
+const panes = usePanes('askJooby', {left: false, right: false})
 const picked = ref<{ id: number; title: string | null }>()
 const canCreate = computed(() => state.conversationId !== null && !state.empty)
 
-const { data: recent } = useQuery({
+const {data: recent} = useQuery({
   queryKey: conversationTitlesKey,
   queryFn: () => joobyApi.list(''),
   retry: false,
   enabled: !unpermitted,
 })
 
-const { data: summary } = useQuery({
+const {data: summary} = useQuery({
   queryKey: computed(() => [...conversationTitlesKey, 'summary', state.conversationId] as const),
   queryFn: () => joobyApi.summary(state.conversationId!),
   retry: false,
@@ -78,7 +78,7 @@ const title = computed(() => {
 })
 
 const open = (id: number, chosen: string | null): Promise<void> => {
-  picked.value = { id, title: chosen }
+  picked.value = {id, title: chosen}
 
   return guard(() => controller.openConversation(id))
 }
@@ -100,7 +100,7 @@ const remove = (id: number): Promise<void> => guard(() => controller.removeConve
     <p v-else-if="offline" role="note" class="alert alert-info alert-soft" data-testid="offline">
       {{ t('askJooby.offline') }}
     </p>
-    <ConversationCards v-if="shown" key="cards" :summary="shown" own />
+    <ConversationCards v-if="shown" key="cards" :summary="shown" own/>
     <PaneToggles
       :right="panes.right.value"
       :right-name="t('askJooby.conversations')"
@@ -133,7 +133,7 @@ const remove = (id: number): Promise<void> => guard(() => controller.removeConve
               data-testid="new-conversation"
               @click="create"
             >
-              <Plus aria-hidden="true" class="size-4" />
+              <Plus aria-hidden="true" class="size-4"/>
               {{ t('askJooby.newConversation') }}
             </button>
           </span>

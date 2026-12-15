@@ -241,7 +241,8 @@ namespace Jube.Service.OpenTelemetryLogCounter
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"OpenTelemetryLogCounter.Create: created Id={saved.Id} name={saved.Name} active={saved.Active} user={userName}");
+                    log.Info(
+                        $"OpenTelemetryLogCounter.Create: created Id={saved.Id} name={saved.Name} active={saved.Active} user={userName}");
                 }
 
                 return OpenTelemetryLogCounterMapper.ToDto(saved);
@@ -372,7 +373,8 @@ namespace Jube.Service.OpenTelemetryLogCounter
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"OpenTelemetryLogCounter.Update: updated Id={saved.Id} name={saved.Name} active={saved.Active} user={userName}");
+                    log.Info(
+                        $"OpenTelemetryLogCounter.Update: updated Id={saved.Id} name={saved.Name} active={saved.Active} user={userName}");
                 }
 
                 return OpenTelemetryLogCounterMapper.ToDto(saved);

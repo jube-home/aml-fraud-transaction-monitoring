@@ -97,7 +97,8 @@ namespace Jube.Test.Service.Query.FirstResponder
 
             await using (var dbContext = fx.GetDbContext())
             {
-                foreach (var (minute, implicitInvokes, timeouts, maximum) in new[] { (1, 60, 3, 400000L), (2, 40, 7, 1500000L) })
+                foreach (var (minute, implicitInvokes, timeouts, maximum) in new[]
+                             { (1, 60, 3, 400000L), (2, 40, 7, 1500000L) })
                 {
                     await dbContext.InsertAsync(new Data.Poco.EntityAnalysisModelProcessingCounter
                     {
@@ -125,13 +126,27 @@ namespace Jube.Test.Service.Query.FirstResponder
             {
                 foreach (var (minute, name, tags, count, sum, max) in new[]
                          {
-                             (1, "http.server.request.duration", "http.request.method=POST,http.response.status_code=200,http.route=/api/Invoke/EntityAnalysisModel/{guid},url.scheme=http", 80L, 8d, 0.3d),
-                             (2, "http.server.request.duration", "http.request.method=POST,http.response.status_code=500,http.route=/api/Invoke/EntityAnalysisModel/{guid},url.scheme=http", 20L, 12d, 1.7d),
-                             (2, "http.server.request.duration", "http.request.method=GET,http.response.status_code=200,http.route=/api/Ready,url.scheme=http", 15L, 0.3d, 0.05d),
-                             (1, "http.server.request.duration", "http.request.method=GET,http.response.status_code=200,http.route=/api/ServiceChange/Stream,url.scheme=http", 30L, 4000d, 300d),
-                             (1, "http.server.request.duration", "http.request.method=POST,http.response.status_code=200,http.route=/api/AskJoobyConversation/{id:int}/SendMessage,url.scheme=http", 25L, 900d, 45d),
-                             (2, "http.server.request.duration", "http.request.method=GET,http.response.status_code=500,http.route=/api/ServiceChange/Stream,url.scheme=http", 50L, 4000d, 300d),
-                             (2, "http.server.request.duration", "http.request.method=GET,http.response.status_code=200,http.route=/api/Watcher/StreamSettings,url.scheme=http", 20L, 40d, 3d),
+                             (1, "http.server.request.duration",
+                                 "http.request.method=POST,http.response.status_code=200,http.route=/api/Invoke/EntityAnalysisModel/{guid},url.scheme=http",
+                                 80L, 8d, 0.3d),
+                             (2, "http.server.request.duration",
+                                 "http.request.method=POST,http.response.status_code=500,http.route=/api/Invoke/EntityAnalysisModel/{guid},url.scheme=http",
+                                 20L, 12d, 1.7d),
+                             (2, "http.server.request.duration",
+                                 "http.request.method=GET,http.response.status_code=200,http.route=/api/Ready,url.scheme=http",
+                                 15L, 0.3d, 0.05d),
+                             (1, "http.server.request.duration",
+                                 "http.request.method=GET,http.response.status_code=200,http.route=/api/ServiceChange/Stream,url.scheme=http",
+                                 30L, 4000d, 300d),
+                             (1, "http.server.request.duration",
+                                 "http.request.method=POST,http.response.status_code=200,http.route=/api/AskJoobyConversation/{id:int}/SendMessage,url.scheme=http",
+                                 25L, 900d, 45d),
+                             (2, "http.server.request.duration",
+                                 "http.request.method=GET,http.response.status_code=500,http.route=/api/ServiceChange/Stream,url.scheme=http",
+                                 50L, 4000d, 300d),
+                             (2, "http.server.request.duration",
+                                 "http.request.method=GET,http.response.status_code=200,http.route=/api/Watcher/StreamSettings,url.scheme=http",
+                                 20L, 40d, 3d),
                              (1, "kestrel.queued_connections", "network.transport=tcp", 1L, 0d, 2d),
                              (2, "kestrel.queued_connections", "network.transport=tcp", 1L, 0d, 9d)
                          })
@@ -172,7 +187,8 @@ namespace Jube.Test.Service.Query.FirstResponder
         {
             await using (var dbContext = fx.GetDbContext())
             {
-                foreach (var (minute, connected, failures, deadlocks) in new[] { (1, true, 4L, 10L), (2, false, 6L, 13L) })
+                foreach (var (minute, connected, failures, deadlocks) in new[]
+                             { (1, true, 4L, 10L), (2, false, 6L, 13L) })
                 {
                     await dbContext.InsertAsync(new Data.Poco.RespConnectionMultiplexerMetric
                     {

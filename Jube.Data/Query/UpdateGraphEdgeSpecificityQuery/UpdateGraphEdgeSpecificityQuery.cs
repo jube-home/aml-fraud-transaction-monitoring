@@ -22,15 +22,15 @@ namespace Jube.Data.Query.UpdateGraphEdgeSpecificityQuery
     public class UpdateGraphEdgeSpecificityQuery(DbContext dbContext)
     {
         private const string Sql = """
-            WITH counts AS (
-                SELECT e."GraphRegistryEdgeGuid" AS "Def", e."ToNodeId", COUNT(DISTINCT e."FromNodeId") AS "K"
-                FROM "GraphEdge" e WHERE e."TenantRegistryId" = @tenant AND e."KindId" <> 2
-                GROUP BY e."GraphRegistryEdgeGuid", e."ToNodeId")
-            UPDATE "GraphEdge" e SET "Specificity" = 1.0 / LN(2 + c."K")
-            FROM counts c
-            WHERE e."TenantRegistryId" = @tenant AND e."GraphRegistryEdgeGuid" = c."Def" AND e."ToNodeId" = c."ToNodeId"
-              AND ABS(e."Specificity" - 1.0 / LN(2 + c."K")) > 1e-6
-            """;
+                                   WITH counts AS (
+                                       SELECT e."GraphRegistryEdgeGuid" AS "Def", e."ToNodeId", COUNT(DISTINCT e."FromNodeId") AS "K"
+                                       FROM "GraphEdge" e WHERE e."TenantRegistryId" = @tenant AND e."KindId" <> 2
+                                       GROUP BY e."GraphRegistryEdgeGuid", e."ToNodeId")
+                                   UPDATE "GraphEdge" e SET "Specificity" = 1.0 / LN(2 + c."K")
+                                   FROM counts c
+                                   WHERE e."TenantRegistryId" = @tenant AND e."GraphRegistryEdgeGuid" = c."Def" AND e."ToNodeId" = c."ToNodeId"
+                                     AND ABS(e."Specificity" - 1.0 / LN(2 + c."K")) > 1e-6
+                                   """;
 
         public Task<int> ExecuteAsync(int tenantRegistryId, CancellationToken token = default)
         {

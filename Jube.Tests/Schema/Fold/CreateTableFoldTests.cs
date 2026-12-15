@@ -29,7 +29,8 @@ namespace Jube.Test.Schema.Fold
 
             var relation = description.Relation("T");
 
-            relation.ColumnNames().Should().Equal("Id", "Name", "At", "Small", "Big", "Flag", "Ratio", "Money", "Tags", "Key", "Doc");
+            relation.ColumnNames().Should().Equal("Id", "Name", "At", "Small", "Big", "Flag", "Ratio", "Money", "Tags",
+                "Key", "Doc");
 
             relation.Columns.Select(c => c.Type).Should().Equal("integer", "character varying(64)",
                 "timestamp without time zone", "smallint", "bigint", "boolean", "double precision", "numeric(18,2)",

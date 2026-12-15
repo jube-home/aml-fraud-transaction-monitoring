@@ -27,7 +27,8 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
 {
     [FormEndpoint("EntityAnalysisModelActivationRule")]
     [FormApproval]
-    [RuleEditor(RuleParseType.ActivationRule, ScriptType = nameof(RuleScriptTypeId), Builder = nameof(BuilderRuleScript), BuilderJson = nameof(Json), Coder = nameof(CoderRuleScript))]
+    [RuleEditor(RuleParseType.ActivationRule, ScriptType = nameof(RuleScriptTypeId),
+        Builder = nameof(BuilderRuleScript), BuilderJson = nameof(Json), Coder = nameof(CoderRuleScript))]
     [RuleTools(RuleToolsType.ActivationRule)]
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityAnalysisModelId), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
@@ -50,15 +51,17 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Name of this Activation Rule. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
-                     "every character other than a letter, a digit or _ becomes _, so High value is stored as High_value. " +
-                     "Unique within the Model (case-insensitive).")]
+        [Description(
+            "Name of this Activation Rule. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+            "every character other than a letter, a digit or _ becomes _, so High value is stored as High_value. " +
+            "Unique within the Model (case-insensitive).")]
         [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. High_value_cross_border_payment", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Activation Rule is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Activation Rule is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(49)]
         public string? Description { get; set; }
@@ -222,7 +225,8 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
 
         [Description("Free text detailing the Activation Rule match -- for example, the message to be served to " +
                      "the customer in an online fraud prevention implementation.")]
-        [FormField(Group = "Response Elevation", Order = 30, Widget = "textarea", Placeholder = "e.g. This transaction needs verification.")]
+        [FormField(Group = "Response Elevation", Order = 30, Widget = "textarea",
+            Placeholder = "e.g. This transaction needs verification.")]
         [VisibleWhen(nameof(EnableResponseElevation), true)]
         [Key(18)]
         public string? ResponseElevationContent { get; set; }

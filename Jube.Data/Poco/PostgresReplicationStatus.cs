@@ -20,10 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A sample of one replication connection: where the replica has got to, how far behind it is at each stage, and whether it is synchronous.")]
+    [TableComment(
+        "A sample of one replication connection: where the replica has got to, how far behind it is at each stage, and whether it is synchronous.")]
     [PrimaryKeyConstraint("PK_PostgresReplicationStatus")]
-    [TableIndex("IX_PostgresReplicationStatus_ApplicationName_Trgm", ["(lower(\"ApplicationName\")) gin_trgm_ops"], Method = "gin")]
-    [TableIndex("IX_PostgresReplicationStatus_ClientAddress_Trgm", ["(lower(\"ClientAddress\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_PostgresReplicationStatus_ApplicationName_Trgm", ["(lower(\"ApplicationName\")) gin_trgm_ops"],
+        Method = "gin")]
+    [TableIndex("IX_PostgresReplicationStatus_ClientAddress_Trgm", ["(lower(\"ClientAddress\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_PostgresReplicationStatus_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_PostgresReplicationStatus_OccurredDate", ["OccurredDate"])]
     [TableIndex("IX_PostgresReplicationStatus_State_Trgm", ["(lower(\"State\")) gin_trgm_ops"], Method = "gin")]

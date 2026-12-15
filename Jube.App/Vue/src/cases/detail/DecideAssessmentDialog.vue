@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Undo2, UserCheck } from 'lucide-vue-next'
-import { queryKeys } from '../../api/queryKeys'
-import { describeApiError } from '../../api/problems'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {Undo2, UserCheck} from 'lucide-vue-next'
+import {queryKeys} from '../../api/queryKeys'
+import {describeApiError} from '../../api/problems'
 import PanelCard from '../../components/PanelCard.vue'
-import { useToasts } from '../../stores/toasts'
+import {useToasts} from '../../stores/toasts'
 import {
   analystLikelihoodKeys,
   assessmentApi,
@@ -28,15 +28,15 @@ import {
   likelihoodChoices,
   maximumReason,
 } from './assessmentApi'
-import { caseSubtitle } from './caseSubtitle'
+import {caseSubtitle} from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
-import type { CaseDetail } from './types'
+import type {CaseDetail} from './types'
 
 const props = defineProps<{ open: boolean; detail: CaseDetail }>()
 
 const emit = defineEmits<{ close: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -76,7 +76,7 @@ const subtitle = computed(() =>
 )
 
 function refresh(): void {
-  void client.invalidateQueries({ queryKey: queryKeys.service('CaseAnalystAssessment') })
+  void client.invalidateQueries({queryKey: queryKeys.service('CaseAnalystAssessment')})
 }
 
 function refused(error: unknown): void {
@@ -192,7 +192,7 @@ const withdraw = useMutation({
         data-testid="case-assessment-withdraw"
         @click="withdraw.mutate(own.guid)"
       >
-        <Undo2 class="size-4" aria-hidden="true" />
+        <Undo2 class="size-4" aria-hidden="true"/>
         {{ t('caseDetail.assessment.withdraw') }}
       </button>
       <button

@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
 import ProcessPicker from '../ProcessPicker.vue'
 
 let harness: Harness | undefined
@@ -39,16 +39,16 @@ const definition = (key: string, patch: object = {}) => ({
 function server(
   body: object[] | null = [
     definition('onboard'),
-    definition('review', { name: '' }),
-    definition('draft', { approvedVersionNumber: null }),
-    definition('rules', { kind: 2 }),
+    definition('review', {name: ''}),
+    definition('draft', {approvedVersionNumber: null}),
+    definition('rules', {kind: 2}),
   ],
 ) {
   api = stubApi([
     [
       'GET',
       /^\/api\/ProcessDefinition$/,
-      () => (body === null ? { status: 500 } : { status: 200, body }),
+      () => (body === null ? {status: 500} : {status: 200, body}),
     ],
   ])
 }
@@ -63,7 +63,7 @@ const options = () =>
 describe('ProcessPicker', () => {
   it('offers the approved process definitions, by name or by key when unnamed', async () => {
     server()
-    harness = await mountWith(ProcessPicker, { modelValue: '', label: 'Process' })
+    harness = await mountWith(ProcessPicker, {modelValue: '', label: 'Process'})
     await harness.settle()
 
     expect(options()).toEqual([
@@ -87,11 +87,11 @@ describe('ProcessPicker', () => {
 
   it('offers a case process and one with no type, and not an approval process', async () => {
     server([
-      definition('triage', { processTypeId: 1 }),
-      definition('signoff', { processTypeId: 2 }),
-      definition('older', { processTypeId: null }),
+      definition('triage', {processTypeId: 1}),
+      definition('signoff', {processTypeId: 2}),
+      definition('older', {processTypeId: null}),
     ])
-    harness = await mountWith(ProcessPicker, { modelValue: '', label: 'Process' })
+    harness = await mountWith(ProcessPicker, {modelValue: '', label: 'Process'})
     await harness.settle()
 
     expect(options().map(([value]) => value)).toEqual(['', 'triage', 'older'])
@@ -99,7 +99,7 @@ describe('ProcessPicker', () => {
 
   it('keeps a saved key that is no longer offered so the choice is not lost silently', async () => {
     server()
-    harness = await mountWith(ProcessPicker, { modelValue: 'retired', label: 'Process' })
+    harness = await mountWith(ProcessPicker, {modelValue: 'retired', label: 'Process'})
     await harness.settle()
 
     expect(options()[1]).toEqual(['retired', 'retired'])
@@ -108,7 +108,7 @@ describe('ProcessPicker', () => {
 
   it('is labelled for assistive technology and reports the chosen key', async () => {
     server()
-    harness = await mountWith(ProcessPicker, { modelValue: '', label: 'Process to start' }, [
+    harness = await mountWith(ProcessPicker, {modelValue: '', label: 'Process to start'}, [
       'update:modelValue',
     ])
     await harness.settle()
@@ -116,14 +116,14 @@ describe('ProcessPicker', () => {
     expect(select().getAttribute('aria-label')).toBe('Process to start')
 
     select().value = 'review'
-    select().dispatchEvent(new Event('change', { bubbles: true }))
+    select().dispatchEvent(new Event('change', {bubbles: true}))
 
     expect(harness.mounted.emitted['update:modelValue']).toEqual([['review']])
   })
 
   it('offers nothing but the prompt when the definitions cannot be read', async () => {
     server(null)
-    harness = await mountWith(ProcessPicker, { modelValue: '', label: 'Process' })
+    harness = await mountWith(ProcessPicker, {modelValue: '', label: 'Process'})
     await harness.settle()
 
     expect(options()).toEqual([['', 'Choose a process']])

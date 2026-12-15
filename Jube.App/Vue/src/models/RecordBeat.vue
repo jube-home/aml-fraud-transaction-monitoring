@@ -12,31 +12,31 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onBeforeUnmount, ref, useSlots, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { ArrowLeft, LockOpen, Workflow } from 'lucide-vue-next'
-import { queryKeys } from '../api/queryKeys'
-import { useDirtyScope } from '../composables/useDirtyScope'
-import { describeApiError } from '../api/problems'
-import { hasPermission, meQueryOptions } from '../auth/me'
-import type { OpenedRecord } from '../formModel/hierarchy'
-import type { FormChild, FormModel } from '../formModel/types'
-import { integrityApi } from '../integrity/api'
-import { awaitingByKind } from '../integrity/model'
-import { useBeatBack } from '../story/beatBack'
-import { modelArea } from '../story/path'
-import { modelUnlockPermission, storyApi } from '../story/api'
+import {computed, onBeforeUnmount, ref, useSlots, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {ArrowLeft, LockOpen, Workflow} from 'lucide-vue-next'
+import {queryKeys} from '../api/queryKeys'
+import {useDirtyScope} from '../composables/useDirtyScope'
+import {describeApiError} from '../api/problems'
+import {hasPermission, meQueryOptions} from '../auth/me'
+import type {OpenedRecord} from '../formModel/hierarchy'
+import type {FormChild, FormModel} from '../formModel/types'
+import {integrityApi} from '../integrity/api'
+import {awaitingByKind} from '../integrity/model'
+import {useBeatBack} from '../story/beatBack'
+import {modelArea} from '../story/path'
+import {modelUnlockPermission, storyApi} from '../story/api'
 import {
   hiddenProcessChildren,
   referenceRecordChildren,
   operateProcessChildren,
   recordProcessHost,
 } from '../process/recordProcessHost'
-import { bindingPermission } from '../process/bindingApi'
-import { mapPermission } from '../process/mapApi'
+import {bindingPermission} from '../process/bindingApi'
+import {mapPermission} from '../process/mapApi'
 import ProcessOfferPanel from '../process/ProcessOfferPanel.vue'
-import { useProcessEngine } from '../process/useProcessEngine'
+import {useProcessEngine} from '../process/useProcessEngine'
 import HubTile from '../components/HubTile.vue'
 import ChildHubs from '../components/ChildHubs.vue'
 import CrudPanel from '../components/CrudPanel.vue'
@@ -63,7 +63,7 @@ const emit = defineEmits<{
 defineSlots<{ operate?(): unknown; extra?(): unknown }>()
 
 const slots = useSlots()
-const { t } = useI18n()
+const {t} = useI18n()
 const hosted = useBeatBack(() => ({
   label: props.backLabel,
   testid: 'record-back',
@@ -116,7 +116,7 @@ const pipelineTitle = computed(() =>
 const unlock = useMutation({
   mutationFn: () => storyApi.unlock(props.record.id),
   onSuccess: async () => {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.formRecords(modelArea, undefined) })
+    await queryClient.invalidateQueries({queryKey: queryKeys.formRecords(modelArea, undefined)})
     reloads.value += 1
   },
 })
@@ -124,9 +124,9 @@ const unlock = useMutation({
 const unlockFailure = computed(() =>
   unlock.error.value
     ? describeApiError(unlock.error.value, {
-        failed: t('models.unlockFailed'),
-        refused: t('models.refused'),
-      })
+      failed: t('models.unlockFailed'),
+      refused: t('models.refused'),
+    })
     : undefined,
 )
 
@@ -154,8 +154,8 @@ const awaiting = computed(() => awaitingByKind(ownPending.value))
         data-testid="record-back"
         @click="emit('back')"
       >
-        <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true" />
-        {{ t('story.backTo', { label: backLabel }) }}
+        <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true"/>
+        {{ t('story.backTo', {label: backLabel}) }}
       </button>
       <button
         v-if="canUnlock"
@@ -167,7 +167,7 @@ const awaiting = computed(() => awaitingByKind(ownPending.value))
         data-testid="record-unlock"
         @click="unlock.mutate()"
       >
-        <LockOpen class="size-4" aria-hidden="true" />
+        <LockOpen class="size-4" aria-hidden="true"/>
         {{ t('models.unlock') }}
       </button>
       <ul
@@ -193,7 +193,7 @@ const awaiting = computed(() => awaitingByKind(ownPending.value))
       @add="(child) => emit('child', child, true)"
     >
       <template v-if="slots.operate || processTile" #operate>
-        <slot name="operate" />
+        <slot name="operate"/>
         <HubTile
           v-if="processTile"
           id="recordProcesses"
@@ -207,7 +207,7 @@ const awaiting = computed(() => awaitingByKind(ownPending.value))
         />
       </template>
       <template v-if="slots.extra" #extra>
-        <slot name="extra" />
+        <slot name="extra"/>
       </template>
     </ChildHubs>
 
@@ -228,6 +228,6 @@ const awaiting = computed(() => awaitingByKind(ownPending.value))
       </CrudPanel>
     </section>
 
-    <ProcessOfferPanel v-if="offered" key="offers" :kind="offered.kind" :guid="record.guid ?? ''" />
+    <ProcessOfferPanel v-if="offered" key="offers" :kind="offered.kind" :guid="record.guid ?? ''"/>
   </div>
 </template>

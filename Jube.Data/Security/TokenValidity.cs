@@ -69,7 +69,8 @@ namespace Jube.Data.Security
             var rows = await dbContext.QueryToListAsync<SessionStateRow>(
                 "SELECT max(\"TokensValidFrom\") AS \"ValidFrom\", " +
                 "min(CASE WHEN COALESCE(\"PasswordLocked\", 0) = 1 OR COALESCE(\"Active\", 0) <> 1 " +
-                "OR COALESCE(\"Deleted\", 0) = 1 OR " + TenantDisabledPredicate + " THEN 1 ELSE 0 END) AS \"Blocked\" " +
+                "OR COALESCE(\"Deleted\", 0) = 1 OR " + TenantDisabledPredicate +
+                " THEN 1 ELSE 0 END) AS \"Blocked\" " +
                 "FROM \"UserRegistry\" WHERE \"Name\" = @name",
                 new DataParameter("name", userName, DataType.NVarChar)).ConfigureAwait(false);
 
@@ -96,7 +97,8 @@ namespace Jube.Data.Security
             var rows = await dbContext.QueryToListAsync<SessionState>(
                 "SELECT \"Name\", max(\"TokensValidFrom\") AS \"ValidFrom\", " +
                 "min(CASE WHEN COALESCE(\"PasswordLocked\", 0) = 1 OR COALESCE(\"Active\", 0) <> 1 " +
-                "OR COALESCE(\"Deleted\", 0) = 1 OR " + TenantDisabledPredicate + " THEN 1 ELSE 0 END) AS \"Blocked\" " +
+                "OR COALESCE(\"Deleted\", 0) = 1 OR " + TenantDisabledPredicate +
+                " THEN 1 ELSE 0 END) AS \"Blocked\" " +
                 "FROM \"UserRegistry\" WHERE \"Name\" = ANY(@names) GROUP BY \"Name\"",
                 new DataParameter("names", userNames.ToArray())).ConfigureAwait(false);
 

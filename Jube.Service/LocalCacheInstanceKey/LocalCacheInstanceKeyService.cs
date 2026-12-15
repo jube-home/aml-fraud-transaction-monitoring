@@ -101,15 +101,16 @@ namespace Jube.Service.LocalCacheInstanceKey
                 permissionValidation, log, auditLog, serviceChangeBus, strings);
         }
 
-        [Description("Lists per-key local (in-process) cache counters -- one row per cache key per node per flush with the "
-                     + "requests and misses the node's local cache saw for that key, the time spent unpacking cached values, "
-                     + "hash-set subscription and removal events and dual misses (missed locally and remotely) -- most "
-                     + "recent first. The cache key is the structural key (for example Payload:<model id>:<identifier>), not "
-                     + "transaction data. Not scoped to any tenant, capped at 'take' rows (max 100000, default 100000). Each "
-                     + "of from/to defaults independently to the last hour when omitted. Optionally restrict to a date range "
-                     + "(by CreatedDate) and a case-insensitive search. The response also carries the true Total row count "
-                     + "(ignoring 'take') and summary Statistics for this DTO's continuous measured columns over the full "
-                     + "filtered set.")]
+        [Description(
+            "Lists per-key local (in-process) cache counters -- one row per cache key per node per flush with the "
+            + "requests and misses the node's local cache saw for that key, the time spent unpacking cached values, "
+            + "hash-set subscription and removal events and dual misses (missed locally and remotely) -- most "
+            + "recent first. The cache key is the structural key (for example Payload:<model id>:<identifier>), not "
+            + "transaction data. Not scoped to any tenant, capped at 'take' rows (max 100000, default 100000). Each "
+            + "of from/to defaults independently to the last hour when omitted. Optionally restrict to a date range "
+            + "(by CreatedDate) and a case-insensitive search. The response also carries the true Total row count "
+            + "(ignoring 'take') and summary Statistics for this DTO's continuous measured columns over the full "
+            + "filtered set.")]
         [ServiceOperation("LocalCacheInstanceKeyList", OperationKind.Read, Idempotent = true)]
         public async Task<PayloadResult<LocalCacheInstanceKeyDto>> ListAsync(
             [Description(
@@ -121,7 +122,8 @@ namespace Jube.Service.LocalCacheInstanceKey
             [Description(
                 "Only include rows with CreatedDate on or before this UTC timestamp; defaults to the current time when omitted.")]
             DateTime? to = null,
-            [Description("Case-insensitive contains match against the hostname of the node or the cache key; null or empty matches every row.")]
+            [Description(
+                "Case-insensitive contains match against the hostname of the node or the cache key; null or empty matches every row.")]
             string? search = null,
             [Description(
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row. Omit for the normal most-recent-first behaviour.")]
@@ -129,7 +131,8 @@ namespace Jube.Service.LocalCacheInstanceKey
             [Description(
                 "Column to sort by (e.g. 'createdDate', 'requests', 'misses', 'key'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
@@ -157,7 +160,12 @@ namespace Jube.Service.LocalCacheInstanceKey
                 var rows = await repository.GetLastAsync(clampedTake, from, to, search,
                     clampedSamplePercentage, sortField, sortDirection, token).ConfigureAwait(false);
 
-                var dtos = rows.Select(r => new LocalCacheInstanceKeyDto(r.Id, r.CreatedDate.GetValueOrDefault(), r.Instance, r.Key, r.Requests.GetValueOrDefault(), r.Misses.GetValueOrDefault(), r.UnpackResponseTime.GetValueOrDefault(), r.HashSetSubscriptions.GetValueOrDefault(), r.HashRemove.GetValueOrDefault(), r.HashRemoveMiss.GetValueOrDefault(), r.HashRemoveSubscription.GetValueOrDefault(), r.HashRemoveSubscriptionMiss.GetValueOrDefault(), r.DualMiss.GetValueOrDefault())).ToList();
+                var dtos = rows.Select(r => new LocalCacheInstanceKeyDto(r.Id, r.CreatedDate.GetValueOrDefault(),
+                    r.Instance, r.Key, r.Requests.GetValueOrDefault(), r.Misses.GetValueOrDefault(),
+                    r.UnpackResponseTime.GetValueOrDefault(), r.HashSetSubscriptions.GetValueOrDefault(),
+                    r.HashRemove.GetValueOrDefault(), r.HashRemoveMiss.GetValueOrDefault(),
+                    r.HashRemoveSubscription.GetValueOrDefault(), r.HashRemoveSubscriptionMiss.GetValueOrDefault(),
+                    r.DualMiss.GetValueOrDefault())).ToList();
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);

@@ -20,10 +20,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One fact about a case used to find similar cases in the same case workflow. The set of rows for a case is its similarity vector. Rebuilt by the similarity sweep while the case is open and left as it stood once the case is closed. Informational only: nothing here affects ranking.")]
+    [TableComment(
+        "One fact about a case used to find similar cases in the same case workflow. The set of rows for a case is its similarity vector. Rebuilt by the similarity sweep while the case is open and left as it stood once the case is closed. Informational only: nothing here affects ranking.")]
     [PrimaryKeyConstraint("PK_CaseSimilarityComponent")]
     [TableIndex("IX_CaseSimilarityComponent_Case", ["CaseId", "KindId", "Component"], Unique = true)]
-    [TableIndex("IX_CaseSimilarityComponent_Lookup", ["CaseWorkflowGuid", "KindId", "Component"], Include = ["CaseId"], Predicate = "\"Deleted\" = 0")]
+    [TableIndex("IX_CaseSimilarityComponent_Lookup", ["CaseWorkflowGuid", "KindId", "Component"], Include = ["CaseId"],
+        Predicate = "\"Deleted\" = 0")]
     public class CaseSimilarityComponent
     {
         [Column(Order = 1)]
@@ -52,14 +54,16 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (CaseSimilarityKind), the kind of fact: 1 Rule, 2 Model, 3 Tag, 4 Entity, 5 Category, 6 Measure, 7 Feature, 8 Band.")]
+        [ColumnComment(
+            "Enumeration (CaseSimilarityKind), the kind of fact: 1 Rule, 2 Model, 3 Tag, 4 Entity, 5 Category, 6 Measure, 7 Feature, 8 Band.")]
         [Key(3)]
         public short KindId { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("character varying(300)")]
         [NotNull]
-        [ColumnComment("The fact itself. Rule, model and tag names are stored as they are. Entity and Category facts are the field name and a keyed hash of the value, never the value. Measure, Feature and Band facts are a name and a size band.")]
+        [ColumnComment(
+            "The fact itself. Rule, model and tag names are stored as they are. Entity and Category facts are the field name and a keyed hash of the value, never the value. Measure, Feature and Band facts are a name and a size band.")]
         [Key(4)]
         public string Component { get; set; }
 
@@ -67,7 +71,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(5)]
         public byte Deleted { get; set; }
 

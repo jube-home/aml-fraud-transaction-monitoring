@@ -73,7 +73,7 @@ namespace Jube.Service.AskJoobyConversation
             var endpointFeesByKind = showCost
                 ? (await new AskJoobyEndpointFeeRepository(dbContext).ListAsync(token).ConfigureAwait(false))
                 .GroupBy(fee => fee.EndpointKindId)
-                .ToDictionary(g => g.Key, IReadOnlyList<AskJoobyEndpointFee> (g) => [..g])
+                .ToDictionary(g => g.Key, IReadOnlyList<AskJoobyEndpointFee> (g) => [.. g])
                 : null;
 
             var rerankFeesByModelType = showCost

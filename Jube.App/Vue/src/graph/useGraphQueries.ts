@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { computed, onBeforeUnmount, ref, watch, type Ref } from 'vue'
-import { keepPreviousData, useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { useUiStore } from '../stores/ui'
-import type { GraphAddress } from './address'
-import { graphApi } from './api'
+import {computed, onBeforeUnmount, ref, watch, type Ref} from 'vue'
+import {keepPreviousData, useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {useUiStore} from '../stores/ui'
+import type {GraphAddress} from './address'
+import {graphApi} from './api'
 import {
   activeEdges,
   defaultFlowDepth,
@@ -66,7 +66,7 @@ export function useDelayedPending(
         shown.value = pending.value
       }, delay)
     },
-    { immediate: true },
+    {immediate: true},
   )
 
   onBeforeUnmount(() => clearTimeout(timer))
@@ -176,12 +176,12 @@ export function useGraphQueries(input: GraphQueryInput) {
   const render = useQuery({
     queryKey: computed(() =>
       queryKeys.graphRender(
-        { ...request.value, flow: flowRequest.value, layoutId: layout.value },
+        {...request.value, flow: flowRequest.value, layoutId: layout.value},
         dark.value,
       ),
     ),
-    queryFn: ({ signal }) =>
-      graphApi.render({ ...renderRequest.value, anchors: anchors.value }, signal),
+    queryFn: ({signal}) =>
+      graphApi.render({...renderRequest.value, anchors: anchors.value}, signal),
     enabled: computed(() => seeded.value && (!flowing.value || flowRequest.value !== undefined)),
     placeholderData: keepPreviousData,
     staleTime: 30_000,
@@ -197,7 +197,7 @@ export function useGraphQueries(input: GraphQueryInput) {
 
   const flow = useQuery({
     queryKey: computed(() => queryKeys.graphFlow(flowRequest.value)),
-    queryFn: ({ signal }) => graphApi.flow(flowRequest.value!, signal),
+    queryFn: ({signal}) => graphApi.flow(flowRequest.value!, signal),
     enabled: computed(() => seeded.value && flowRequest.value !== undefined),
     placeholderData: keepPreviousData,
     staleTime: 30_000,
@@ -217,7 +217,7 @@ export function useGraphQueries(input: GraphQueryInput) {
 
   const node = useQuery({
     queryKey: computed(() => queryKeys.graphNode(selectedNodeId.value ?? 0)),
-    queryFn: ({ signal }) => graphApi.node({ nodeId: selectedNodeId.value ?? 0 }, signal),
+    queryFn: ({signal}) => graphApi.node({nodeId: selectedNodeId.value ?? 0}, signal),
     enabled: computed(() => input.enabled.value && selectedNodeId.value !== null),
     staleTime: 30_000,
     retry: false,
@@ -239,7 +239,7 @@ export function useGraphQueries(input: GraphQueryInput) {
 
   const paths = useQuery({
     queryKey: computed(() => queryKeys.graphPaths(pathsRequest.value)),
-    queryFn: ({ signal }) => graphApi.paths(pathsRequest.value, signal),
+    queryFn: ({signal}) => graphApi.paths(pathsRequest.value, signal),
     enabled: computed(
       () => seeded.value && selectedNodeId.value !== null && pathsTargetId.value !== null,
     ),
@@ -285,7 +285,7 @@ export function useGraphQueries(input: GraphQueryInput) {
 
   const explode = useQuery({
     queryKey: computed(() => queryKeys.graphExplode(explodeRequest.value)),
-    queryFn: ({ signal }) => graphApi.explode(explodeRequest.value, signal),
+    queryFn: ({signal}) => graphApi.explode(explodeRequest.value, signal),
     enabled: computed(
       () => seeded.value && input.address.value.explode && explodeNodeId.value !== null,
     ),
@@ -346,7 +346,7 @@ export function useGraphDiscoveryQueries(input: GraphDiscoveryInput) {
     from: patternsFrom(input.patternState.value, input.patternDays?.value ?? 0),
   }))
 
-  const toReviewRequest = { stateId: patternStates.new, kindId: undefined, limit: discoveryLimit }
+  const toReviewRequest = {stateId: patternStates.new, kindId: undefined, limit: discoveryLimit}
 
   const toReview = useQuery({
     queryKey: queryKeys.graphPatterns(toReviewRequest),
@@ -381,5 +381,5 @@ export function useGraphDiscoveryQueries(input: GraphDiscoveryInput) {
     retry: false,
   })
 
-  return { patterns, toReview, communities, hubs }
+  return {patterns, toReview, communities, hubs}
 }

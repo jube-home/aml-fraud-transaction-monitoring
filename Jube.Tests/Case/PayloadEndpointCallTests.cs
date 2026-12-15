@@ -69,7 +69,8 @@ public sealed class PayloadEndpointCallTests
     {
         await using var listener = new LoopbackListener();
 
-        var result = await PayloadEndpointCall.SendAsync(Loopback, $"http://127.0.0.1:{listener.Port}/case/[@Payload.Id@]",
+        var result = await PayloadEndpointCall.SendAsync(Loopback,
+            $"http://127.0.0.1:{listener.Port}/case/[@Payload.Id@]",
             text => text.Replace("[@Payload.Id@]", "42"), true, () => "{}", TestLog.NoOp);
 
         result.Ok.Should().BeTrue();

@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(DateTime value)
         {
-            [Description("Begins a pipeline from the value. True when: from 12:00. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: from 12:00. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchIsAfternoon()
             {
                 return value.Start().MatchIsAfternoon();
             }
 
-            [Description("Begins a pipeline from the value. True when: from 12:00. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: from 12:00. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectIsAfternoon()
             {
                 return value.Start().RejectIsAfternoon();
             }
 
-            [Description("Begins a pipeline from the value. True when: from 12:00. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: from 12:00. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakIsAfternoon()
             {
                 return value.Start().BreakIsAfternoon();
             }
 
-            [Description("Begins a pipeline from the value. True when: from 12:00. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: from 12:00. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireIsAfternoon()
             {
                 return value.Start().RequireIsAfternoon();
             }
 
-            [Description("Begins a pipeline from the value. True when: from 12:00. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: from 12:00. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureIsAfternoon()
             {
                 return value.Start().EnsureIsAfternoon();

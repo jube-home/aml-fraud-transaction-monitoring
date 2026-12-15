@@ -22,17 +22,20 @@ namespace Jube.Data.Query.GetUserRegistryTotpStateByNameQuery
     public class GetUserRegistryTotpStateByNameQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT "TotpSecret" AS "ProtectedSecret", "TotpEnrolledDate" AS "EnrolledDate",
-                "TotpLastAcceptedStep" AS "LastAcceptedStep",
-                "TotpEnrolmentCodeHash" IS NOT NULL AS "HasEnrolmentCode",
-                "TotpEnrolmentCodeIssuedDate" AS "EnrolmentCodeIssuedDate"
-            FROM "UserRegistry"
-            WHERE "Name" = @user AND ("Deleted" IS NULL OR "Deleted" = 0)
-            """;
+                                   SELECT "TotpSecret" AS "ProtectedSecret", "TotpEnrolledDate" AS "EnrolledDate",
+                                       "TotpLastAcceptedStep" AS "LastAcceptedStep",
+                                       "TotpEnrolmentCodeHash" IS NOT NULL AS "HasEnrolmentCode",
+                                       "TotpEnrolmentCodeIssuedDate" AS "EnrolmentCodeIssuedDate"
+                                   FROM "UserRegistry"
+                                   WHERE "Name" = @user AND ("Deleted" IS NULL OR "Deleted" = 0)
+                                   """;
 
-        public async Task<GetUserRegistryTotpStateByNameQueryDto> ExecuteAsync(string userName, CancellationToken token = default)
+        public async Task<GetUserRegistryTotpStateByNameQueryDto> ExecuteAsync(string userName,
+            CancellationToken token = default)
         {
-            var rows = await dbContext.QueryToListAsync<GetUserRegistryTotpStateByNameQueryDto>(Sql, token, new DataParameter("user", userName))
+            var rows = await dbContext
+                .QueryToListAsync<GetUserRegistryTotpStateByNameQueryDto>(Sql, token,
+                    new DataParameter("user", userName))
                 .ConfigureAwait(false);
 
             return rows.FirstOrDefault();

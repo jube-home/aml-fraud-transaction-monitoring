@@ -34,10 +34,21 @@ namespace Jube.Dto.Query.ExhaustiveSearchInstancePromotedTrialInstanceConfusion
         [Key(1)]
         public double Score { get; set; }
 
-        [Description("False positive count.")] [Key(2)] public int FalsePositive { get; set; }
-        [Description("True positive count.")] [Key(3)] public int TruePositive { get; set; }
-        [Description("False negative count.")] [Key(4)] public int FalseNegative { get; set; }
-        [Description("True negative count.")] [Key(5)] public int TrueNegative { get; set; }
+        [Description("False positive count.")]
+        [Key(2)]
+        public int FalsePositive { get; set; }
+
+        [Description("True positive count.")]
+        [Key(3)]
+        public int TruePositive { get; set; }
+
+        [Description("False negative count.")]
+        [Key(4)]
+        public int FalseNegative { get; set; }
+
+        [Description("True negative count.")]
+        [Key(5)]
+        public int TrueNegative { get; set; }
 
         [Description("Table total (as computed by the query).")]
         [Key(6)]

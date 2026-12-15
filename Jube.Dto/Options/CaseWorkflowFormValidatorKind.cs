@@ -18,13 +18,23 @@ namespace Jube.Dto.Options
     public enum CaseWorkflowFormValidatorKind
     {
         [Description("Required")] Required = 1,
-        [Description("Required when another field equals a value")] RequiredWhen = 2,
-        [Description("Range (numbers or dates)")] Range = 3,
+
+        [Description("Required when another field equals a value")]
+        RequiredWhen = 2,
+
+        [Description("Range (numbers or dates)")]
+        Range = 3,
         [Description("Length (characters)")] Length = 4,
-        [Description("Pattern (regular expression)")] Pattern = 5,
-        [Description("Compare with another field")] Compare = 6,
+
+        [Description("Pattern (regular expression)")]
+        Pattern = 5,
+
+        [Description("Compare with another field")]
+        Compare = 6,
         [Description("In a model list")] InList = 7,
         [Description("In a model dictionary")] InDictionary = 8,
-        [Description("SQL (must return true)")] Sql = 9
+
+        [Description("SQL (must return true)")]
+        Sql = 9
     }
 }

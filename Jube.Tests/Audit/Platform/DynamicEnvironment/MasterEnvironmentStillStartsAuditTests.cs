@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -47,7 +46,8 @@ namespace Jube.Test.Audit.Platform.DynamicEnvironment
         public void EveryMasterKeySetToItsMasterDefaultStillConstructsAndTheRemovedKeyIsNotRegistered()
         {
             var overrides = MasterSettingDefaults.All
-                .Where(w => w.Value != null && w.Key != "EnableCallback" && !w.Key.StartsWith("Redis", StringComparison.Ordinal))
+                .Where(w => w.Value != null && w.Key != "EnableCallback" &&
+                            !w.Key.StartsWith("Redis", StringComparison.Ordinal))
                 .ToDictionary(k => k.Key, v => v.Value!);
 
             overrides["EnableCallback"] = "False";

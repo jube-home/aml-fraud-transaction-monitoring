@@ -20,15 +20,20 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The Salt Lick: durable memories the assistant or a user has laid down, each with a scope, a kind and an embedding so it can be recalled semantically. A memory scoped to a user is only ever recalled for that user; a system memory is recalled for everyone in the tenant.")]
+    [TableComment(
+        "The Salt Lick: durable memories the assistant or a user has laid down, each with a scope, a kind and an embedding so it can be recalled semantically. A memory scoped to a user is only ever recalled for that user; a system memory is recalled for everyone in the tenant.")]
     [PrimaryKeyConstraint("PK_AskJoobyMemory")]
-    [ForeignKeyConstraint("FK_AskJoobyMemory_AskJoobyConversationId_AskJoobyConversation_I", ["AskJoobyConversationId"], "AskJoobyConversation", ["Id"])]
-    [ForeignKeyConstraint("FK_AskJoobyMemory_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyMemory_AskJoobyConversationId_AskJoobyConversation_I", ["AskJoobyConversationId"],
+        "AskJoobyConversation", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyMemory_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
     [TableIndex("IX_AskJoobyMemory_AskJoobyConversationId", ["AskJoobyConversationId"])]
     [TableIndex("IX_AskJoobyMemory_Content_Tsv", ["(to_tsvector('english', \"Content\"))"], Method = "gin")]
-    [TableIndex("IX_AskJoobyMemory_Embedding_Hnsw", ["Embedding vector_cosine_ops"], Method = "hnsw", Predicate = "\"Embedding\" IS NOT NULL")]
+    [TableIndex("IX_AskJoobyMemory_Embedding_Hnsw", ["Embedding vector_cosine_ops"], Method = "hnsw",
+        Predicate = "\"Embedding\" IS NOT NULL")]
     [TableIndex("IX_AskJoobyMemory_ExpiresAt", ["ExpiresAt"])]
-    [TableIndex("IX_AskJoobyMemory_TenantRegistryId_ScopeId_CreatedUser", ["TenantRegistryId", "ScopeId", "CreatedUser"])]
+    [TableIndex("IX_AskJoobyMemory_TenantRegistryId_ScopeId_CreatedUser",
+        ["TenantRegistryId", "ScopeId", "CreatedUser"])]
     public class AskJoobyMemory
     {
         [Column(Order = 1)]

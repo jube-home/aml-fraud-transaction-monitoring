@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, toRef } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation } from '@tanstack/vue-query'
-import { FlaskConical, Plus } from 'lucide-vue-next'
-import { useToasts } from '../../stores/toasts'
+import {computed, ref, toRef} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation} from '@tanstack/vue-query'
+import {FlaskConical, Plus} from 'lucide-vue-next'
+import {useToasts} from '../../stores/toasts'
 import PanelCard from '../../components/PanelCard.vue'
-import { valuesOf, workflowTestApi, type SqlTestResult } from './api'
+import {valuesOf, workflowTestApi, type SqlTestResult} from './api'
 import CaseTestResult from './CaseTestResult.vue'
 import CaseKeyFields from './CaseKeyFields.vue'
-import { useFormTemplate } from './useFormTemplate'
+import {useFormTemplate} from './useFormTemplate'
 
 const props = defineProps<{
   validatorId: number
@@ -30,14 +30,14 @@ const props = defineProps<{
   caseWorkflowId: number
 }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 
-const { names } = useFormTemplate(toRef(() => props.formGuid))
+const {names} = useFormTemplate(toRef(() => props.formGuid))
 
 const caseKey = ref('')
 const caseKeyValue = ref('')
-const rows = ref([{ name: props.fieldName, value: '' }])
+const rows = ref([{name: props.fieldName, value: ''}])
 const result = ref<SqlTestResult | null>(null)
 
 const choices = computed(() => {
@@ -66,7 +66,7 @@ const test = useMutation({
 <template>
   <PanelCard :title="t('caseTest.validator.title')" data-testid="validator-test">
     <template #icon>
-      <FlaskConical class="size-4" />
+      <FlaskConical class="size-4"/>
     </template>
     <div class="flex flex-col gap-3">
       <p class="max-w-prose text-xs text-secondary">{{ t('caseTest.validator.hint') }}</p>
@@ -107,7 +107,7 @@ const test = useMutation({
           data-testid="validator-test-add"
           @click="rows.push({ name: '', value: '' })"
         >
-          <Plus aria-hidden="true" class="size-4" />
+          <Plus aria-hidden="true" class="size-4"/>
           {{ t('caseTest.addValue') }}
         </button>
         <CaseKeyFields
@@ -126,7 +126,7 @@ const test = useMutation({
           {{ t('caseTest.run') }}
         </button>
       </div>
-      <CaseTestResult v-if="result" key="result" :result="result" />
+      <CaseTestResult v-if="result" key="result" :result="result"/>
     </div>
   </PanelCard>
 </template>

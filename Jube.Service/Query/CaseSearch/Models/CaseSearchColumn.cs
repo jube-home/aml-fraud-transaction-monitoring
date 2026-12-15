@@ -20,6 +20,11 @@ using Jube.Dto.Options;
 
 namespace Jube.Service.Query.CaseSearch.Models
 {
-    internal sealed record CaseSearchColumn(string Field, string Label, CaseSearchColumnKind Kind, string SelectSql,
-        bool Descending, bool Shown);
+    internal sealed record CaseSearchColumn(
+        string Field,
+        string Label,
+        CaseSearchColumnKind Kind,
+        string SelectSql,
+        bool Descending,
+        bool Shown);
 }

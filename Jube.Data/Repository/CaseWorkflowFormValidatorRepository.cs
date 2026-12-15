@@ -104,17 +104,21 @@ namespace Jube.Data.Repository
                 where f.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                       && (f.Deleted == 0 || f.Deleted == null)
                       && (v.Deleted == 0 || v.Deleted == null)
-                select new CaseWorkflowFormValidatorVisibility { Row = v, WorkflowId = f.CaseWorkflowId.Value, FormGuid = f.Guid };
+                select new CaseWorkflowFormValidatorVisibility
+                    { Row = v, WorkflowId = f.CaseWorkflowId.Value, FormGuid = f.Guid };
         }
 
         private static List<CaseWorkflowFormValidator> Stamp(IEnumerable<CaseWorkflowFormValidatorVisibility> rows)
         {
-            return [.. rows.Select(r =>
-            {
-                r.Row.CaseWorkflowId = r.WorkflowId;
+            return
+            [
+                .. rows.Select(r =>
+                {
+                    r.Row.CaseWorkflowId = r.WorkflowId;
 
-                return r.Row;
-            })];
+                    return r.Row;
+                })
+            ];
         }
 
         private IQueryable<CaseWorkflowForm> VisibleForms()
@@ -159,7 +163,8 @@ namespace Jube.Data.Repository
                 .OrderBy(o => o.Row.Id).ToListAsync(token));
         }
 
-        public async Task<List<CaseWorkflowFormValidator>> GetByCaseWorkflowFormGuidActiveOnlyAsync(Guid caseWorkflowFormGuid,
+        public async Task<List<CaseWorkflowFormValidator>> GetByCaseWorkflowFormGuidActiveOnlyAsync(
+            Guid caseWorkflowFormGuid,
             CancellationToken token = default)
         {
             return Stamp(await Visible().Where(w => w.FormGuid == caseWorkflowFormGuid && w.Row.Active == 1)

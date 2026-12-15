@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: a valid IPv4 address. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a valid IPv4 address. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchIsValidIp()
             {
                 return value.Start().MatchIsValidIp();
             }
 
-            [Description("Begins a pipeline from the value. True when: a valid IPv4 address. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a valid IPv4 address. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectIsValidIp()
             {
                 return value.Start().RejectIsValidIp();
             }
 
-            [Description("Begins a pipeline from the value. True when: a valid IPv4 address. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a valid IPv4 address. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakIsValidIp()
             {
                 return value.Start().BreakIsValidIp();
             }
 
-            [Description("Begins a pipeline from the value. True when: a valid IPv4 address. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a valid IPv4 address. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireIsValidIp()
             {
                 return value.Start().RequireIsValidIp();
             }
 
-            [Description("Begins a pipeline from the value. True when: a valid IPv4 address. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: a valid IPv4 address. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureIsValidIp()
             {
                 return value.Start().EnsureIsValidIp();

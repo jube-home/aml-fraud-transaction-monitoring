@@ -51,7 +51,8 @@ namespace Jube.Dto.Repository.GraphRegistryEdge
         [Key(2)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Graph Registry Edge is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Graph Registry Edge is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(28)]
         public string? Description { get; set; }
@@ -125,7 +126,8 @@ namespace Jube.Dto.Repository.GraphRegistryEdge
         [Key(32)]
         public bool? JoinNodes { get; set; }
 
-        [Description("The node of this graph that From values are filed under; leave empty to use the From field name.")]
+        [Description(
+            "The node of this graph that From values are filed under; leave empty to use the From field name.")]
         [FormField(Group = "Connects", Order = 70, Label = "From is the same as", Widget = "select")]
         [VisibleWhen(nameof(JoinNodes), true)]
         [Lookup("/api/GraphRegistryEdge/Nodes", TextField = "label", ValueField = "key",
@@ -133,8 +135,9 @@ namespace Jube.Dto.Repository.GraphRegistryEdge
         [Key(8)]
         public string? FromNodeKey { get; set; }
 
-        [Description("The node of this graph that To values are filed under; leave empty to use the To field name. Not " +
-                     "used when To is the same kind of thing as From.")]
+        [Description(
+            "The node of this graph that To values are filed under; leave empty to use the To field name. Not " +
+            "used when To is the same kind of thing as From.")]
         [FormField(Group = "Connects", Order = 80, Label = "To is the same as", Widget = "select")]
         [VisibleWhen(nameof(JoinNodes), true)]
         [VisibleWhen(nameof(ToSameAsFrom), false)]
@@ -165,8 +168,9 @@ namespace Jube.Dto.Repository.GraphRegistryEdge
         [Key(25)]
         public string? IconName { get; set; }
 
-        [Description("For money flow, the field of the model holding the amount of the transaction. The field must be " +
-                     "flagged Archive Key.")]
+        [Description(
+            "For money flow, the field of the model holding the amount of the transaction. The field must be " +
+            "flagged Archive Key.")]
         [FormField(Group = "Connects", Order = 30, Label = "Amount", Widget = "select")]
         [VisibleWhen(nameof(KindId), 2)]
         [RequiredWhen(nameof(KindId), 2)]
@@ -182,21 +186,24 @@ namespace Jube.Dto.Repository.GraphRegistryEdge
         [Key(11)]
         public double MinimumAmount { get; set; }
 
-        [Description("Unit of the value that follows: d days, m months, y years. Send HalfLifeInterval with HalfLifeValue. Half-life of the recency decay on the edge weight: an event this old counts half. 90 days suits money flow, 180 identity links; from 1 to 3650 days. A month counts as 30 days and a year as 365 days.")]
+        [Description(
+            "Unit of the value that follows: d days, m months, y years. Send HalfLifeInterval with HalfLifeValue. Half-life of the recency decay on the edge weight: an event this old counts half. 90 days suits money flow, 180 identity links; from 1 to 3650 days. A month counts as 30 days and a year as 365 days.")]
         [FormField(Group = "Weight", Order = 10, Label = "Half-life", Widget = "radio")]
         [Options(typeof(IntervalUnit), IntervalUnit.Day, IntervalUnit.Month, IntervalUnit.Year)]
         [NewDefault("d")]
         [Key(33)]
         public string? HalfLifeInterval { get; set; }
 
-        [Description("How many HalfLifeInterval units. Half-life of the recency decay on the edge weight: an event this old counts half. 90 days suits money flow, 180 identity links; from 1 to 3650 days. A month counts as 30 days and a year as 365 days.")]
+        [Description(
+            "How many HalfLifeInterval units. Half-life of the recency decay on the edge weight: an event this old counts half. 90 days suits money flow, 180 identity links; from 1 to 3650 days. A month counts as 30 days and a year as 365 days.")]
         [FormField(Group = "Weight", Order = 11, Label = "Half-life value", Widget = "number", Placeholder = "e.g. 90")]
         [NewDefault(90)]
         [Key(34)]
         public int? HalfLifeValue { get; set; }
 
-        [Description("Calculated by the server from HalfLifeInterval and HalfLifeValue. Read-only: a value sent on update is ignored. " +
-                     "On insert only, when HalfLifeValue is empty, a value here is converted to the pair.")]
+        [Description(
+            "Calculated by the server from HalfLifeInterval and HalfLifeValue. Read-only: a value sent on update is ignored. " +
+            "On insert only, when HalfLifeValue is empty, a value here is converted to the pair.")]
         [Key(12)]
         public int HalfLifeDays { get; set; }
 

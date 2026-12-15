@@ -105,7 +105,8 @@ namespace Jube.Service.EntityAnalysisModel
                 EntryName = dto.EntryName,
                 ReferenceDateXPath = dto.ReferenceDateXPath,
                 ReferenceDateName = dto.ReferenceDateName,
-                EntryPayloadLocationTypeId = dto.EntryPayloadLocationTypeId == 0 ? (byte)1 : dto.EntryPayloadLocationTypeId,
+                EntryPayloadLocationTypeId =
+                    dto.EntryPayloadLocationTypeId == 0 ? (byte)1 : dto.EntryPayloadLocationTypeId,
                 ApprovalRequirements = ApprovalRequirementsOf(dto.ApprovalRequirements),
                 ReferenceDatePayloadLocationTypeId = dto.ReferenceDatePayloadLocationTypeId,
                 CacheFetchLimit = dto.CacheFetchLimit,

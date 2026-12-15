@@ -32,8 +32,10 @@ namespace Jube.Service.Query.EntityAnalysisModelGatewayRuleVersionHistory
         EntityAnalysisModelGatewayRuleVersionHistoryService, EntityAnalysisModelGatewayRuleVersion>
     {
         private static readonly int[] permissions = [10];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelGatewayRuleDto), typeof(EntityAnalysisModelGatewayRuleVersion));
+            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelGatewayRuleDto),
+                typeof(EntityAnalysisModelGatewayRuleVersion));
 
         private readonly GetEntityVersionHistoryQuery<EntityAnalysisModelGatewayRuleVersion> query;
         private readonly EntityAnalysisModelGatewayRuleRepository parentRepository;
@@ -168,8 +170,9 @@ namespace Jube.Service.Query.EntityAnalysisModelGatewayRuleVersionHistory
                      + "show, such as stored secrets, are left out.")]
         [ServiceOperation("EntityAnalysisModelGatewayRuleListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Gateway Rule whose versions are wanted, the Gateway Rule itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Gateway Rule whose versions are wanted, the Gateway Rule itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

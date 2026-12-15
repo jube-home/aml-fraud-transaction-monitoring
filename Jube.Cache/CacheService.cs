@@ -163,13 +163,15 @@ namespace Jube.Cache
 
         public async Task StartAsync(TaskCoordinator taskCoordinator, Action<int, string> onActivationWatcherMessage)
         {
-            using var run = taskCoordinator.BackgroundJobs.Register("InstantiateRepositoriesAsync", oneShot: true).Start();
+            using var run = taskCoordinator.BackgroundJobs.Register("InstantiateRepositoriesAsync", oneShot: true)
+                .Start();
 
             CachePayloadRepository = await CachePayloadRepository.CreateAsync(ConnectionHolder,
                 ResilientRespResilientRespDatabase,
                 postgresConnectionString, Log,
                 localCacheFill, localCache, localCacheBytes, messagePackCompression,
-                storePayloadCountsAndBytes, publishSubscribe, maxLruAge, activationRuleIdempotency, taskCoordinator.BackgroundJobs, taskCoordinator.CancellationToken).ConfigureAwait(false);
+                storePayloadCountsAndBytes, publishSubscribe, maxLruAge, activationRuleIdempotency,
+                taskCoordinator.BackgroundJobs, taskCoordinator.CancellationToken).ConfigureAwait(false);
 
             CacheCallbackPublishSubscribe = new CacheCallbackPublishSubscribe(ConnectionHolder,
                 ResilientRespResilientRespDatabase, callbacks, callbackTimeout, Log, taskCoordinator);
@@ -230,7 +232,8 @@ namespace Jube.Cache
                 currentRespConnectionString = respConnectionString;
                 CachePayloadRepository?.ClearLocalCache();
 
-                Log.Info("Cache RESP: the connection now points at the new RESP server and the previous connection is being closed.");
+                Log.Info(
+                    "Cache RESP: the connection now points at the new RESP server and the previous connection is being closed.");
 
                 if (OldConnectionGrace > TimeSpan.Zero)
                 {

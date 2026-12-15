@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { decode, decodeTimestampExtension, encode, ExtensionCodec } from '@msgpack/msgpack'
-import { inflateLz4, lz4Name } from './wireCompression'
-import { noteSessionExpiry } from '../auth/sessionExpiry'
-import { buildRows, setOwn, type Convert } from './wireRuntime'
+import {decode, decodeTimestampExtension, encode, ExtensionCodec} from '@msgpack/msgpack'
+import {inflateLz4, lz4Name} from './wireCompression'
+import {noteSessionExpiry} from '../auth/sessionExpiry'
+import {buildRows, setOwn, type Convert} from './wireRuntime'
 import {
   decoders as compiledDecoders,
   typesHash as compiledTypesHash,
@@ -152,7 +152,7 @@ export async function loadWireSchema(hash?: string): Promise<WireSchema> {
   if (schema && (hash === undefined || schema.hash === hash)) return schema
 
   loading ??= fetch(schemaPath, {
-    headers: { Accept: 'application/json' },
+    headers: {Accept: 'application/json'},
     credentials: 'same-origin',
     cache: 'no-cache',
   })
@@ -221,7 +221,7 @@ function splitShape(shape: string): {
 
   if (nullable) base = base.slice(0, -1)
 
-  return { base, many, map, nullable }
+  return {base, many, map, nullable}
 }
 
 const primitiveTags = new Set([
@@ -239,7 +239,7 @@ const primitiveTags = new Set([
 function decoderFor(shape: string): Convert {
   if (decoders.has(shape)) return decoders.get(shape) ?? null
 
-  const { base, many, map } = splitShape(shape)
+  const {base, many, map} = splitShape(shape)
   let compiled: Convert
 
   if (shape.endsWith(columnarSuffix)) {
@@ -252,8 +252,8 @@ function decoderFor(shape: string): Convert {
         number,
         string[],
         unknown[][],
-        [number, number[]][] | null,
-        number[] | null,
+          [number, number[]][] | null,
+          number[] | null,
       ]
 
       return buildRows(rowCount, keys, columns, sparse, nullRows, inner)
@@ -323,7 +323,7 @@ interface ColumnarJsonRows {
 function walkerFor(shape: string, visiting: Set<string> = new Set()): Convert {
   if (walkers.has(shape)) return walkers.get(shape) ?? null
 
-  const { base, many, map } = splitShape(shape)
+  const {base, many, map} = splitShape(shape)
   let compiled: Convert = null
 
   if (shape.endsWith(columnarSuffix)) {
@@ -364,7 +364,7 @@ function walkerFor(shape: string, visiting: Set<string> = new Set()): Convert {
     visiting.add(base)
 
     const fields = fieldsOf(base)
-      .map((field) => ({ name: field.name, convert: walkerFor(field.type, visiting) }))
+      .map((field) => ({name: field.name, convert: walkerFor(field.type, visiting)}))
       .filter((field) => field.convert !== null)
 
     visiting.delete(base)
@@ -433,7 +433,7 @@ function fresh(value: unknown): unknown {
 function encoderFor(shape: string): Convert {
   if (encoders.has(shape)) return encoders.get(shape) ?? null
 
-  const { base, many, map, nullable } = splitShape(shape)
+  const {base, many, map, nullable} = splitShape(shape)
   let compiled: Convert
 
   if (shape.endsWith(columnarSuffix)) {
@@ -572,7 +572,7 @@ function fieldsOf(type: string): WireField[] {
 
 const protoKey = '__proto__'
 const protoStandIn = '\u0000__proto__'
-const keyText = new TextDecoder('utf-8', { ignoreBOM: true })
+const keyText = new TextDecoder('utf-8', {ignoreBOM: true})
 let protoKeySeen = false
 
 const protoSafeKeys = {
@@ -617,7 +617,7 @@ export function decodeWire(
   const body = compression === lz4Name ? inflateLz4(buffer) : buffer
   protoKeySeen = false
 
-  const decoded = decode(body, { extensionCodec: codec, keyDecoder: protoSafeKeys })
+  const decoded = decode(body, {extensionCodec: codec, keyDecoder: protoSafeKeys})
   const value = protoKeySeen ? restoreProtoKeys(decoded) : decoded
   const convert = decoderFor(shape)
 

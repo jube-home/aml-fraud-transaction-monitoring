@@ -105,7 +105,8 @@ namespace Jube.Test.AskJooby
             foreach (var leaf in leaves)
             {
                 AgentDefinitions.All[leaf].DelegationSummary.Should()
-                    .Contain($"{FunctionToolAgentToolNames.All[leaf].Count} operations it can carry out directly", leaf);
+                    .Contain($"{FunctionToolAgentToolNames.All[leaf].Count} operations it can carry out directly",
+                        leaf);
             }
 
             foreach (var supervisor in supervisors)
@@ -149,7 +150,7 @@ namespace Jube.Test.AskJooby
 
             AgentDefinitions.CountAvailableTools(_ => true, true, true, bound).Should()
                 .BeGreaterThan(AgentDefinitions.CountAvailableTools(_ => true, true, true)
-                               + FunctionToolAgentToolNames.All.Sum(p => p.Value.Count) - 1);
+                    + FunctionToolAgentToolNames.All.Sum(p => p.Value.Count) - 1);
         }
     }
 }

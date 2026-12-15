@@ -30,7 +30,8 @@ namespace Jube.Service.Query.CaseKeyJournal
         {
             return new DtoValidationException(new FluentValidation.Results.ValidationResult(
             [
-                new FluentValidation.Results.ValidationFailure("Filter", strings[CaseKeyJournalResources.FilterUnreadable])
+                new FluentValidation.Results.ValidationFailure("Filter",
+                    strings[CaseKeyJournalResources.FilterUnreadable])
                 {
                     ErrorCode = "FilterUnreadable"
                 }

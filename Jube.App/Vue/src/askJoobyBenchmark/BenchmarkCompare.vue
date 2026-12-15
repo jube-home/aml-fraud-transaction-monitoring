@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery } from '@tanstack/vue-query'
-import { Scale } from 'lucide-vue-next'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery} from '@tanstack/vue-query'
+import {Scale} from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
 import EmptyState from '../components/EmptyState.vue'
 import PanelCard from '../components/PanelCard.vue'
 import ServerChart from '../components/ServerChart.vue'
-import { useFormat } from '../composables/useFormat'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { directionFor } from '../i18n'
+import {useFormat} from '../composables/useFormat'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {directionFor} from '../i18n'
 import RecommendationTable from './RecommendationTable.vue'
-import { comparisonColumns } from './modelBenchmarkGrid'
+import {comparisonColumns} from './modelBenchmarkGrid'
 import {
   latestPerProfile,
   maxCompare,
@@ -36,7 +36,7 @@ import {
   type BenchmarkInstance,
 } from './modelBenchmarkApi'
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const format = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
@@ -92,7 +92,7 @@ const columns = computed(() =>
 <template>
   <PanelCard :level="2" :title="t('askJoobyBenchmark.compare.title')">
     <template #icon>
-      <Scale class="size-4" />
+      <Scale class="size-4"/>
     </template>
 
     <ApiAlert v-if="runs.isError.value" key="failed" data-testid="benchmark-compare-failed">
@@ -107,7 +107,7 @@ const columns = computed(() =>
     </EmptyState>
     <template v-else>
       <p class="text-sm text-secondary">
-        {{ t('askJoobyBenchmark.compare.hint', { max: maxCompare }) }}
+        {{ t('askJoobyBenchmark.compare.hint', {max: maxCompare}) }}
       </p>
       <ul class="grid gap-x-6 gap-y-1 sm:grid-cols-2" data-testid="benchmark-compare-runs">
         <li v-for="run in finished" :key="run.guid">
@@ -155,7 +155,7 @@ const columns = computed(() =>
           :body="{ guids: rows.map((row) => row.instanceGuid) }"
           :label="t('askJoobyBenchmark.compare.viabilityChart')"
         />
-        <RecommendationTable :comparison="comparison.data.value" />
+        <RecommendationTable :comparison="comparison.data.value"/>
       </template>
     </template>
   </PanelCard>

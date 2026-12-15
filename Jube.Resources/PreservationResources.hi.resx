@@ -66,7 +66,7 @@
     <data name="BlockerPrivilege" xml:space="preserve">
         <value>पैकेज या टेनेंट की वर्तमान भूमिकाओं में ऐसी अनुमतियाँ हैं जो आपके पास नहीं हैं, इसलिए इम्पोर्ट अस्वीकार कर दिया जाएगा। केवल वही उपयोगकर्ता, जिसके पास ये सभी अनुमतियाँ हों, या लैंडलॉर्ड इम्पोर्ट कर सकता है।</value>
     </data>
-  <data name="BeforeImportSnapshotFailed" xml:space="preserve">
+    <data name="BeforeImportSnapshotFailed" xml:space="preserve">
     <value>इम्पोर्ट से पहले लिया जाने वाला सुरक्षा स्नैपशॉट नहीं बन सका, इसलिए कुछ भी इम्पोर्ट नहीं किया गया।</value>
   </data>
     <data name="DiffNeedsSnapshot" xml:space="preserve">
@@ -78,121 +78,121 @@
     <data name="PackageTooLarge" xml:space="preserve">
     <value>पैकेज इस सर्वर द्वारा स्वीकार किए जाने से बड़ा है।</value>
   </data>
-  <data name="WarningRunAsUserMissing" xml:space="preserve">
+    <data name="WarningRunAsUserMissing" xml:space="preserve">
     <value>{0} स्वीकृत प्रोसेस संस्करण ऐसे उपयोगकर्ता के रूप में चलते हैं जो इस टेनेंट में मौजूद नहीं है ({1})। वे फिर भी आयात और तैनात होंगे, लेकिन जब तक वह उपयोगकर्ता मौजूद नहीं होता, उनके इंस्टेंस पहले सर्विस टास्क पर विफल होंगे।</value>
   </data>
-  <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
+    <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
     <value>प्रोसेस परिभाषा {0} सत्यापन में विफल रही ({1}) और छोड़ दी जाएगी। उसका कुछ भी आयात नहीं होगा।</value>
   </data>
-  <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
+    <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
     <value>प्रोसेस परिभाषा {0} सत्यापन में विफल है ({1}), इसलिए आयात अस्वीकृत हो जाएगा। इसे स्रोत में ठीक करें, या सत्यापन में विफल परिभाषाओं को छोड़ने का विकल्प चुनें।</value>
   </data>
-  <data name="ProcessDefinitionRefused" xml:space="preserve">
+    <data name="ProcessDefinitionRefused" xml:space="preserve">
     <value>पैकेज अस्वीकृत किया गया क्योंकि प्रोसेस परिभाषा {0} सत्यापन में विफल रही ({1})। कुछ भी नहीं बदला गया। उस परिभाषा को ठीक करें या हटाएँ, या सत्यापन में विफल परिभाषाओं को छोड़ने का विकल्प चुनें, और फिर से आयात करें।</value>
   </data>
-  <data name="ExportTooLarge" xml:space="preserve">
+    <data name="ExportTooLarge" xml:space="preserve">
     <value>पैकेज लगभग {0} MB का होगा, जो इस इंस्टॉलेशन के लिए तय {1} MB की निर्यात सीमा से अधिक है। "{2}" बंद करें और फिर से निर्यात करें, या व्यवस्थापक से PreservationExportMaxBytes बढ़ाने को कहें।</value>
   </data>
-  <data name="ExportTooLargeNoOption" xml:space="preserve">
+    <data name="ExportTooLargeNoOption" xml:space="preserve">
     <value>पैकेज लगभग {0} MB का होगा, जो इस इंस्टॉलेशन के लिए तय {1} MB की निर्यात सीमा से अधिक है। व्यवस्थापक से PreservationExportMaxBytes बढ़ाने को कहें।</value>
   </data>
-  <data name="ExportOptionExhaustiveTrainingDetail" xml:space="preserve">
+    <data name="ExportOptionExhaustiveTrainingDetail" xml:space="preserve">
     <value>Exhaustive प्रशिक्षण विवरण</value>
   </data>
-  <data name="ExportOptionDatasetUploadContent" xml:space="preserve">
+    <data name="ExportOptionDatasetUploadContent" xml:space="preserve">
     <value>डेटासेट अपलोड की सामग्री</value>
   </data>
-  <data name="ExportOptionExhaustive" xml:space="preserve">
+    <data name="ExportOptionExhaustive" xml:space="preserve">
     <value>Exhaustive</value>
   </data>
-  <data name="ExportOptionAdvancedAnalytics" xml:space="preserve">
+    <data name="ExportOptionAdvancedAnalytics" xml:space="preserve">
     <value>उन्नत विश्लेषण</value>
   </data>
-  <data name="ExportOptionVisualisations" xml:space="preserve">
+    <data name="ExportOptionVisualisations" xml:space="preserve">
     <value>विज़ुअलाइज़ेशन</value>
   </data>
-  <data name="ExportOptionLists" xml:space="preserve">
+    <data name="ExportOptionLists" xml:space="preserve">
     <value>सूचियाँ</value>
   </data>
-  <data name="ExportOptionDictionaries" xml:space="preserve">
+    <data name="ExportOptionDictionaries" xml:space="preserve">
     <value>डिक्शनरियाँ</value>
   </data>
-  <data name="ExportOptionRoles" xml:space="preserve">
+    <data name="ExportOptionRoles" xml:space="preserve">
     <value>भूमिकाएँ</value>
   </data>
-  <data name="WarningInstancesNotFinished" xml:space="preserve">
+    <data name="WarningInstancesNotFinished" xml:space="preserve">
     <value>Exhaustive इंस्टेंस जो कतार में हैं या अभी प्रशिक्षण में हैं: {0}। पैकेज उन्हें वर्तमान स्थिति में रखता है: कतार वाला इंस्टेंस उस परिवेश में प्रशिक्षण शुरू करता है जो उसे आयात करता है, और प्रशिक्षण के बीच वाला इंस्टेंस बीच में ही बहाल होता है तथा अपने आप जारी नहीं रहता।</value>
   </data>
-  <data name="WarningInstancesQueued" xml:space="preserve">
+    <data name="WarningInstancesQueued" xml:space="preserve">
     <value>Exhaustive इंस्टेंस जो पैकेज बनते समय कतार में थे: {0}। वे कतार में ही बहाल होते हैं और इस परिवेश में प्रशिक्षण शुरू करेंगे।</value>
   </data>
-  <data name="WarningInstancesInterrupted" xml:space="preserve">
+    <data name="WarningInstancesInterrupted" xml:space="preserve">
     <value>Exhaustive इंस्टेंस जो पैकेज बनते समय अभी प्रशिक्षण में थे या रोके जा रहे थे: {0}। वे पैकेज में जैसे थे वैसे ही बहाल होते हैं और अपने आप जारी नहीं रहेंगे; यदि उनके परिणाम चाहिए तो उन्हें रोकें और फिर से प्रशिक्षित करें।</value>
   </data>
-  <data name="ExportOptionExhaustiveDatasetRows" xml:space="preserve">
+    <data name="ExportOptionExhaustiveDatasetRows" xml:space="preserve">
     <value>Exhaustive डेटासेट की पंक्तियाँ</value>
   </data>
-  <data name="BeforeImportSnapshotTooLarge" xml:space="preserve">
+    <data name="BeforeImportSnapshotTooLarge" xml:space="preserve">
     <value>वर्तमान विन्यास का सुरक्षा स्नैपशॉट लगभग {0} MB का होता, जो इस स्थापना के लिए तय {1} MB की स्नैपशॉट सीमा से अधिक है, इसलिए कुछ नहीं बदला गया। किसी प्रशासक से PreservationSnapshotMaxBytes बढ़ाने को कहें।</value>
   </data>
-  <data name="ExportUnpackedTooLarge" xml:space="preserve">
+    <data name="ExportUnpackedTooLarge" xml:space="preserve">
     <value>खोलने पर पैकेज लगभग {0} MB का होता, जो इस स्थापना पर आयात द्वारा स्वीकार किए जाने वाले {1} MB से अधिक है। "{2}" बंद करके दोबारा निर्यात करें, या किसी प्रशासक से PreservationImportMaxDecompressedBytes बढ़ाने को कहें।</value>
   </data>
-  <data name="ExportUnpackedTooLargeNoOption" xml:space="preserve">
+    <data name="ExportUnpackedTooLargeNoOption" xml:space="preserve">
     <value>खोलने पर पैकेज लगभग {0} MB का होता, जो इस स्थापना पर आयात द्वारा स्वीकार किए जाने वाले {1} MB से अधिक है। किसी प्रशासक से PreservationImportMaxDecompressedBytes बढ़ाने को कहें।</value>
   </data>
-  <data name="LargeSectionsNotCompared" xml:space="preserve">
+    <data name="LargeSectionsNotCompared" xml:space="preserve">
     <value>Exhaustive प्रशिक्षण विवरण, डेटासेट की पंक्तियाँ और डेटासेट अपलोड की सामग्री इतनी बड़ी हैं कि पंक्ति दर पंक्ति तुलना नहीं हो सकती, इसलिए इन्हें दोनों पक्षों से इस तुलना के बाहर रखा गया है। बाकी सब की तुलना की गई है।</value>
   </data>
-  <data name="OperationFailed" xml:space="preserve">
+    <data name="OperationFailed" xml:space="preserve">
     <value>कार्य पूरा नहीं किया जा सका।</value>
   </data>
-  <data name="OperationStale" xml:space="preserve">
+    <data name="OperationStale" xml:space="preserve">
     <value>कार्य चला रहा सर्वर उसके पूरा होने से पहले रुक गया। दोबारा शुरू करने से पहले जाँचें कि बदलाव लागू हुआ या नहीं।</value>
   </data>
-  <data name="OperationStartAgain" xml:space="preserve">
+    <data name="OperationStartAgain" xml:space="preserve">
     <value>कार्य अब चलाया नहीं जा सका। इसे दोबारा शुरू करें और पासवर्ड डालें।</value>
   </data>
-  <data name="OperationQueueFull" xml:space="preserve">
+    <data name="OperationQueueFull" xml:space="preserve">
     <value>पहले से बहुत अधिक Preservation कार्य प्रतीक्षा में या चल रहे हैं। किसी के पूरा होने की प्रतीक्षा करें या एक रद्द करें।</value>
   </data>
-  <data name="OperationFinished" xml:space="preserve">
+    <data name="OperationFinished" xml:space="preserve">
     <value>कार्य पहले ही पूरा हो चुका है।</value>
   </data>
-  <data name="OperationKeyUnavailable" xml:space="preserve">
+    <data name="OperationKeyUnavailable" xml:space="preserve">
     <value>इस स्थापना के पास पैकेज कुंजी की रक्षा के लिए कोई सर्वर रहस्य नहीं है, इसलिए कार्य शुरू नहीं किया जा सकता।</value>
   </data>
-  <data name="PackageQuotaFull" xml:space="preserve">
+    <data name="PackageQuotaFull" xml:space="preserve">
     <value>इस टेनेंट के लिए पहले से बहुत अधिक पैकेज रखे गए हैं। एक हटाएँ या किसी के समाप्त होने की प्रतीक्षा करें।</value>
   </data>
-  <data name="PackageNotFound" xml:space="preserve">
+    <data name="PackageNotFound" xml:space="preserve">
     <value>पैकेज नहीं मिला। हो सकता है उसे खाली कर दिया गया हो।</value>
   </data>
-  <data name="PackageSequence" xml:space="preserve">
+    <data name="PackageSequence" xml:space="preserve">
     <value>यह अगला अपेक्षित टुकड़ा नहीं है।</value>
   </data>
-  <data name="PackageChunkSize" xml:space="preserve">
+    <data name="PackageChunkSize" xml:space="preserve">
     <value>टुकड़े का आकार पैकेज की अपेक्षा के अनुरूप नहीं है।</value>
   </data>
-  <data name="PackageChunkHash" xml:space="preserve">
+    <data name="PackageChunkHash" xml:space="preserve">
     <value>टुकड़ा सही-सलामत नहीं पहुँचा। इसे दोबारा भेजें।</value>
   </data>
-  <data name="PackageWrongState" xml:space="preserve">
+    <data name="PackageWrongState" xml:space="preserve">
     <value>पैकेज की स्थिति इसकी अनुमति नहीं देती।</value>
   </data>
-  <data name="PackageInUse" xml:space="preserve">
+    <data name="PackageInUse" xml:space="preserve">
     <value>पैकेज का उपयोग प्रतीक्षारत या चल रहे कार्य द्वारा हो रहा है।</value>
   </data>
-  <data name="PackageRejectedByScanner" xml:space="preserve">
+    <data name="PackageRejectedByScanner" xml:space="preserve">
     <value>पैकेज के भीतर की एक फ़ाइल को मैलवेयर स्कैन ने अस्वीकार कर दिया। कुछ भी आयात नहीं किया गया।</value>
   </data>
-  <data name="PackageScanUnavailable" xml:space="preserve">
+    <data name="PackageScanUnavailable" xml:space="preserve">
     <value>पैकेज को स्कैन नहीं किया जा सका, इसलिए कुछ भी आयात नहीं किया गया।</value>
   </data>
-  <data name="BlockerProcessDefinitionEarlierForm" xml:space="preserve">
+    <data name="BlockerProcessDefinitionEarlierForm" xml:space="preserve">
     <value>प्रोसेस परिभाषा {0} पुराने अभिव्यक्ति रूप ({1}) का उपयोग करती है, जिसे यह बिल्ड स्वीकार नहीं करता, इसलिए आयात अस्वीकृत हो जाएगा। परिभाषा को शब्दों में लिखी शर्तों के साथ फिर से सहेजें, या सत्यापन में विफल परिभाषाओं को छोड़ने का विकल्प चुनें।</value>
   </data>
-  <data name="ProcessDefinitionEarlierForm" xml:space="preserve">
+    <data name="ProcessDefinitionEarlierForm" xml:space="preserve">
     <value>पैकेज अस्वीकृत किया गया क्योंकि प्रोसेस परिभाषा {0} पुराने अभिव्यक्ति रूप ({1}) का उपयोग करती है, जिसे यह बिल्ड स्वीकार नहीं करता। कुछ भी नहीं बदला गया। परिभाषा को शब्दों में लिखी शर्तों के साथ फिर से सहेजें, या सत्यापन में विफल परिभाषाओं को छोड़ने का विकल्प चुनें, और फिर से आयात करें।</value>
   </data>
 </root>

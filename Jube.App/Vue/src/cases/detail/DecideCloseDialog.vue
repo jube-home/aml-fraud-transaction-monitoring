@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { CircleX } from 'lucide-vue-next'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {CircleX} from 'lucide-vue-next'
 import PanelCard from '../../components/PanelCard.vue'
 import ChecklistGateBanner from '../checklist/ChecklistGateBanner.vue'
-import type { ChecklistGate } from '../checklist/types'
-import { caseSubtitle } from './caseSubtitle'
+import type {ChecklistGate} from '../checklist/types'
+import {caseSubtitle} from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
-import type { CaseDetail } from './types'
+import type {CaseDetail} from './types'
 
 const props = defineProps<{
   open: boolean
@@ -33,8 +33,8 @@ const props = defineProps<{
   reasonIds: number[]
 }>()
 
-const reasonId = defineModel<number>('reasonId', { required: true })
-const note = defineModel<string>('note', { required: true })
+const reasonId = defineModel<number>('reasonId', {required: true})
+const note = defineModel<string>('note', {required: true})
 
 const emit = defineEmits<{
   close: []
@@ -44,7 +44,7 @@ const emit = defineEmits<{
   override: []
 }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const dirty = computed(() => reasonId.value !== 0 || note.value.trim() !== '')
 const subtitle = computed(() =>

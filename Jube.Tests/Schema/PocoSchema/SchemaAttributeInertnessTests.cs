@@ -34,7 +34,8 @@ namespace Jube.Test.Schema.PocoSchema
         {
             attributes.Should().NotBeEmpty();
 
-            attributes.Should().OnlyContain(t => t.BaseType == typeof(Attribute) && !typeof(MappingAttribute).IsAssignableFrom(t));
+            attributes.Should().OnlyContain(t =>
+                t.BaseType == typeof(Attribute) && !typeof(MappingAttribute).IsAssignableFrom(t));
         }
 
         [Fact]
@@ -44,7 +45,8 @@ namespace Jube.Test.Schema.PocoSchema
             {
                 type.IsSealed.Should().BeTrue(type.Name);
 
-                var methods = type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static |
+                var methods = type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance |
+                                              BindingFlags.Static |
                                               BindingFlags.DeclaredOnly).Where(m => !m.IsSpecialName).ToList();
 
                 methods.Should().BeEmpty($"{type.Name} must hold data only");
@@ -67,10 +69,13 @@ namespace Jube.Test.Schema.PocoSchema
         public void ExactlyTheClassPropertyAndAssemblyAttributesTheReaderConsumesAreDeclaredAndNoneMore()
         {
             attributes.Select(t => t.Name).Order(StringComparer.Ordinal).Should().Equal(
-                "CheckConstraintAttribute", "ColumnCommentAttribute", "ColumnDefaultAttribute", "ColumnGeneratedAttribute",
-                "ColumnIdentityAttribute", "ColumnTypeAttribute", "DatabaseExtensionAttribute", "DatabaseSchemaAttribute",
+                "CheckConstraintAttribute", "ColumnCommentAttribute", "ColumnDefaultAttribute",
+                "ColumnGeneratedAttribute",
+                "ColumnIdentityAttribute", "ColumnTypeAttribute", "DatabaseExtensionAttribute",
+                "DatabaseSchemaAttribute",
                 "ForeignKeyConstraintAttribute", "PrimaryKeyConstraintAttribute", "TableCommentAttribute",
-                "TableIndexAttribute", "TablePartitionAttribute", "TablePartitionedByAttribute", "TableStorageAttribute", "UniqueConstraintAttribute");
+                "TableIndexAttribute", "TablePartitionAttribute", "TablePartitionedByAttribute",
+                "TableStorageAttribute", "UniqueConstraintAttribute");
         }
     }
 }

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it, vi } from 'vitest'
+import {describe, expect, it, vi} from 'vitest'
 
 vi.mock('vue-i18n', () => ({
   useI18n: () => ({
@@ -20,7 +20,7 @@ vi.mock('vue-i18n', () => ({
   }),
 }))
 
-import { usePagerLabels } from '../usePagerLabels'
+import {usePagerLabels} from '../usePagerLabels'
 
 describe('usePagerLabels', () => {
   it('names the navigation controls from the pager messages', () => {

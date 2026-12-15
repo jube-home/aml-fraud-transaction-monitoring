@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One run of the model sampling query over the archive, with the range it covered, how long it took and the error if it failed.")]
+    [TableComment(
+        "One run of the model sampling query over the archive, with the range it covered, how long it took and the error if it failed.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelSampleExecutionLog")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelSampleExecutionLog_EntityAnalysisModelId_", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelSampleExecutionLog_EntityAnalysisModelId_", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
     [TableIndex("IX_EntityAnalysisModelSampleExecutionLog_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_EntityAnalysisModelSampleExecutionLog_EntityAnalysisModelId", ["EntityAnalysisModelId"])]
     public class EntityAnalysisModelSampleExecutionLog

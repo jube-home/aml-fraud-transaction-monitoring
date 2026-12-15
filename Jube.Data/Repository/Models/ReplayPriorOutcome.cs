@@ -18,7 +18,6 @@
 
 namespace Jube.Data.Repository.Models
 {
-
     public class ReplayPriorOutcome
     {
         public int OutcomeId { get; set; }

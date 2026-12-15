@@ -59,8 +59,10 @@ namespace Jube.Test.CommandLine.MessageQueue
         [InlineData("message-queue-replay --tenant 1 --queue Archive --from 2026-01-01 --to 2026-01-02")]
         [InlineData("message-queue-replay --tenant 1 --model " + Model + " --from 2026-01-01 --to 2026-01-02")]
         [InlineData("message-queue-replay --tenant 1 --model " + Model + " --queue Archive --from 2026-01-01")]
-        [InlineData("message-queue-replay --tenant 1 --model " + Model + " --queue 99 --from 2026-01-01 --to 2026-01-02")]
-        [InlineData("message-queue-replay --tenant 1 --model " + Model + " --queue Tag --from 2026-01-01 --to 2026-01-02")]
+        [InlineData(
+            "message-queue-replay --tenant 1 --model " + Model + " --queue 99 --from 2026-01-01 --to 2026-01-02")]
+        [InlineData("message-queue-replay --tenant 1 --model " + Model +
+                    " --queue Tag --from 2026-01-01 --to 2026-01-02")]
         [InlineData("message-queue-set-aside --tenant 1 --model " + Model + " --queue Archive --messages 0")]
         [InlineData("message-queue-set-aside --tenant 1 --model " + Model + " --queue Archive --messages")]
         public void AnIncompleteOrWrongCommandIsRefused(string command)

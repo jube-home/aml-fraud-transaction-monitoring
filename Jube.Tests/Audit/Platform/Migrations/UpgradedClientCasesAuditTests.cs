@@ -17,7 +17,6 @@ using System.Security.Cryptography;
 using System.Threading.Tasks;
 using FluentAssertions;
 using FluentAssertions.Execution;
-
 using Jube.Data.Query.GetCaseEventByCaseKeyValueQuery;
 using Jube.Data.Query.GetCaseKeyJournalPayloadScanRowsQuery;
 using Jube.Data.Query.GetCaseNoteByCaseKeyValueQuery;
@@ -76,7 +75,8 @@ namespace Jube.Test.Audit.Platform.Migrations
                     .Where(w => w.CaseId == before.Id).ToList();
 
                 returnedNotes.Should().HaveCount(before.Notes, $"case {before.Id} keeps its notes");
-                returnedEvents.Count.Should().BeGreaterThanOrEqualTo(before.Events, $"case {before.Id} keeps its events");
+                returnedEvents.Count.Should()
+                    .BeGreaterThanOrEqualTo(before.Events, $"case {before.Id} keeps its events");
             }
         }
 
@@ -119,17 +119,18 @@ namespace Jube.Test.Audit.Platform.Migrations
             foreach (var before in fixture.CasesBefore.DistinctBy(d => (d.CaseKey, d.CaseKeyValue)))
             {
                 var expected = await fixture.Database.ScalarAsync<int>($"""
-                    select count(*)::int from "Archive" a
-                    where a."EntityAnalysisModelId" = {fixture.ModelId}
-                      and a."Json" -> 'payload' ->> '{before.CaseKey}' = '{before.CaseKeyValue}'
-                    """);
+                                                                        select count(*)::int from "Archive" a
+                                                                        where a."EntityAnalysisModelId" = {fixture.ModelId}
+                                                                          and a."Json" -> 'payload' ->> '{before.CaseKey}' = '{before.CaseKeyValue}'
+                                                                        """);
 
                 var returned = await new GetCaseKeyJournalPayloadScanRowsQuery(fixture.Database.ConnectionString,
                     TestLog.NoOp).ExecuteAsync(fixture.ModelId, UpgradedClientFixture.AdminUser,
                     "payload", before.CaseKey, before.CaseKeyValue, DateTime.UtcNow.AddYears(-30),
                     DateTime.UtcNow.AddYears(30), 0, 0, 1000);
 
-                returned.Should().HaveCount(expected, $"{before.CaseKey} = {before.CaseKeyValue} journals the archive rows of the payload");
+                returned.Should().HaveCount(expected,
+                    $"{before.CaseKey} = {before.CaseKeyValue} journals the archive rows of the payload");
             }
         }
     }

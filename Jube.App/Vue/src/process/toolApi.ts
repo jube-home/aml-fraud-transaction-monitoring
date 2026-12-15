@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
+import {useApi} from '../api/useApi'
 
 export const toolPermission = 81
 export const triggerAddPermission = 85
@@ -37,9 +37,9 @@ export interface ProcessTool {
   output: string
 }
 
-export const toolKind = { read: 1, write: 2 } as const
+export const toolKind = {read: 1, write: 2} as const
 
-export const triggerKindNames: Record<number, string> = { 1: 'hook', 2: 'binding' }
+export const triggerKindNames: Record<number, string> = {1: 'hook', 2: 'binding'}
 
 export interface ProcessTrigger {
   kindId: number
@@ -74,5 +74,5 @@ export const triggerApi = {
       `/api/ProcessTrigger/ByDefinitionKey/${encodeURIComponent(definitionKey)}`,
     ),
   add: (request: TriggerRequest) =>
-    useApi<unknown>('/api/ProcessTrigger', { method: 'POST', body: request }),
+    useApi<unknown>('/api/ProcessTrigger', {method: 'POST', body: request}),
 }

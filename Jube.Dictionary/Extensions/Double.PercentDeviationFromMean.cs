@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("The percentage the value sits above or below the mean.")]
         public static double PercentDeviationFromMean(this double @this,
-            [Description("The mean the value is measured from.")] double mean)
+            [Description("The mean the value is measured from.")]
+            double mean)
         {
             return CalculationSupport.Finite((@this - mean) / Math.Abs(mean) * 100.0);
         }

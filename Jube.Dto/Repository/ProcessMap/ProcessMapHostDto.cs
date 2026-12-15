@@ -21,25 +21,32 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.ProcessMap
 {
-
     [MessagePackObject]
     public sealed record ProcessMapHostDto(
         [property: Key(0)]
-        [property: Description("The kind of record that starts the process as an integer: 1 Model, 2 Workflow, 3 Status, 4 Form, " +
+        [property: Description(
+            "The kind of record that starts the process as an integer: 1 Model, 2 Workflow, 3 Status, 4 Form, " +
             "5 Macro, 6 Action, 7 Hook.")]
         int HostKindId,
-        [property: Key(1)] [property: Description("Name of that record.")]
+        [property: Key(1)]
+        [property: Description("Name of that record.")]
         string HostName,
-        [property: Key(2)] [property: Description("Name of the Case Workflow it belongs to. Null for a Model.")]
+        [property: Key(2)]
+        [property: Description("Name of the Case Workflow it belongs to. Null for a Model.")]
         string? WorkflowName,
-        [property: Key(3)] [property: Description("What makes it start the process: the decision of a binding or the event of a hook.")]
+        [property: Key(3)]
+        [property: Description("What makes it start the process: the decision of a binding or the event of a hook.")]
         string Starts,
-        [property: Key(4)] [property: Description("The definition key of the process started.")]
+        [property: Key(4)]
+        [property: Description("The definition key of the process started.")]
         string ProcessKey,
-        [property: Key(5)] [property: Description("False when the binding or hook is switched off.")]
+        [property: Key(5)]
+        [property: Description("False when the binding or hook is switched off.")]
         bool Enabled,
-        [property: Key(6)] [property: Description("How many instances of the process are running now.")]
+        [property: Key(6)]
+        [property: Description("How many instances of the process are running now.")]
         int Running,
-        [property: Key(7)] [property: Description("How many instances of the process started in the last 24 hours.")]
+        [property: Key(7)]
+        [property: Description("How many instances of the process started in the last 24 hours.")]
         int Runs24Hours);
 }

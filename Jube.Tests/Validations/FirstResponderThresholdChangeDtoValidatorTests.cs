@@ -33,8 +33,11 @@ namespace Jube.Test.Validations
         private static string[] Codes(FirstResponderThresholdChangeDto change, double maximum = 100,
             bool valueEditable = true)
         {
-            return [.. new FirstResponderThresholdChangeDtoValidator(strings, maximum, valueEditable).Validate(change)
-                .Errors.Select(s => s.ErrorCode)];
+            return
+            [
+                .. new FirstResponderThresholdChangeDtoValidator(strings, maximum, valueEditable).Validate(change)
+                    .Errors.Select(s => s.ErrorCode)
+            ];
         }
 
         [Theory]

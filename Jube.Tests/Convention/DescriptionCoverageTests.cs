@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -27,18 +28,27 @@ namespace Jube.Test.Convention
 
         private static readonly Dictionary<string, string> notConfigurableEntries = new(StringComparer.Ordinal)
         {
-            ["EntityAnalysisModelListValue"] = "a value row of a list, loaded in bulk from a file: data, not a configured entry",
-            ["EntityAnalysisModelDictionaryKvp"] = "a key and value row of a dictionary, loaded in bulk from a file: data, not a configured entry",
+            ["EntityAnalysisModelListValue"] =
+                "a value row of a list, loaded in bulk from a file: data, not a configured entry",
+            ["EntityAnalysisModelDictionaryKvp"] =
+                "a key and value row of a dictionary, loaded in bulk from a file: data, not a configured entry",
             ["RoleRegistryPermission"] = "a link between a role and a permission with no name or meaning of its own",
-            ["ExhaustiveSearchInstancePromotedTrialInstance"] = "a training trial promoted by the Exhaustive search, produced by training and not authored",
-            ["EntityAnalysisModelSynchronisationSchedule"] = "a request to synchronise one model at a time, an operator action and not a named configured entry",
-            ["EntityAnalysisModelActivationRuleOverride"] = "an override row raised against an activation rule, a decision record with its own justification",
-            ["EntityAnalysisModelOverride"] = "an override row raised against a model, a decision record with its own justification",
-            ["EntityAnalysisModelReprocessingRuleInstance"] = "one run of a reprocessing rule, an execution record and not a configured entry",
+            ["ExhaustiveSearchInstancePromotedTrialInstance"] =
+                "a training trial promoted by the Exhaustive search, produced by training and not authored",
+            ["EntityAnalysisModelSynchronisationSchedule"] =
+                "a request to synchronise one model at a time, an operator action and not a named configured entry",
+            ["EntityAnalysisModelActivationRuleOverride"] =
+                "an override row raised against an activation rule, a decision record with its own justification",
+            ["EntityAnalysisModelOverride"] =
+                "an override row raised against a model, a decision record with its own justification",
+            ["EntityAnalysisModelReprocessingRuleInstance"] =
+                "one run of a reprocessing rule, an execution record and not a configured entry",
             ["PermissionSpecification"] = "seeded reference data describing a permission, never authored by a user",
             ["UserRegistry"] = "the account of a person identified by user name, not a configured rule or setting",
-            ["ModelApprovalProcess"] = "the model approval form over a process binding, with no row, name or meaning of its own",
-            ["ProcessBinding"] = "a link that binds a case status to a process definition, with no name or meaning of its own"
+            ["ModelApprovalProcess"] =
+                "the model approval form over a process binding, with no row, name or meaning of its own",
+            ["ProcessBinding"] =
+                "a link that binds a case status to a process definition, with no name or meaning of its own"
         };
 
         private static string DataRepositoryDirectory()
@@ -58,14 +68,16 @@ namespace Jube.Test.Convention
             return ConfigurableAreas.DtoHasDescriptionFormField(area.Dto)
                    && area.Poco != null
                    && ConfigurableAreas.ColumnNames(area.Poco).Contains("Description")
-                   && (area.VersionPoco == null || ConfigurableAreas.ColumnNames(area.VersionPoco).Contains("Description"));
+                   && (area.VersionPoco == null ||
+                       ConfigurableAreas.ColumnNames(area.VersionPoco).Contains("Description"));
         }
 
         [Fact]
         public void EveryConfigurableAreaCarriesAPersistedDescriptionOnItsLiveAndVersionPocosOrIsListed()
         {
             var uncovered = ConfigurableAreas.All()
-                .Where(w => !IsCovered(w) && !notYetCovered.Contains(w.Name) && !notConfigurableEntries.ContainsKey(w.Name))
+                .Where(w => !IsCovered(w) && !notYetCovered.Contains(w.Name) &&
+                            !notConfigurableEntries.ContainsKey(w.Name))
                 .Select(s => s.Name)
                 .ToList();
 
@@ -144,7 +156,8 @@ namespace Jube.Test.Convention
                 .Select(s => Path.GetFileName(s.Path))
                 .ToList();
 
-            missing.Should().BeEmpty("a version row built field by field would silently drop the Description from history");
+            missing.Should()
+                .BeEmpty("a version row built field by field would silently drop the Description from history");
         }
     }
 }

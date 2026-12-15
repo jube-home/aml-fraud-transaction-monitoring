@@ -898,7 +898,8 @@ namespace Jube.App.Endpoints.Repository
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"PUT {Base}/Layout: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                    log.Warn(
+                        $"PUT {Base}/Layout: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
                 }
 
                 return TypedResults.Conflict(new

@@ -18,7 +18,8 @@ namespace Jube.Dictionary.Extensions
         [Description("Linearly interpolates between this value and end.")]
         public static double Lerp(this double @this,
             [Description("The end value.")] double end,
-            [Description("The interpolation amount, typically 0 to 1.")] double amount)
+            [Description("The interpolation amount, typically 0 to 1.")]
+            double amount)
         {
             return @this + (end - @this) * amount;
         }

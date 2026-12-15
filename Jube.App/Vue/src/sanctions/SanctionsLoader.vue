@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useId, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { describeApiError } from '../api/problems'
-import { queryKeys } from '../api/queryKeys'
+import {computed, ref, useId, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery, useQueryClient} from '@tanstack/vue-query'
+import {describeApiError} from '../api/problems'
+import {queryKeys} from '../api/queryKeys'
 import {
   importCounts,
   importRefetchInterval,
@@ -30,13 +30,13 @@ import ApiAlert from '../components/ApiAlert.vue'
 import FileUpload from '../components/FileUpload.vue'
 import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
-import { useFormat } from '../composables/useFormat'
-import { toneClass } from '../replay/replayApi'
+import {useFormat} from '../composables/useFormat'
+import {toneClass} from '../replay/replayApi'
 import SanctionImports from './SanctionImports.vue'
 
-withDefaults(defineProps<{ allowed?: boolean }>(), { allowed: true })
+withDefaults(defineProps<{ allowed?: boolean }>(), {allowed: true})
 
-const { t } = useI18n()
+const {t} = useI18n()
 const id = useId()
 const format = useFormat()
 const client = useQueryClient()
@@ -59,7 +59,7 @@ watch(
   (value) => {
     if (sourceId.value === '' && value.length > 0) sourceId.value = String(value[0]!.id)
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 watch(sourceId, (_now, before) => {
@@ -99,7 +99,7 @@ async function upload(file: File): Promise<void> {
 
   followedGuid.value = queued?.guid ?? ''
 
-  void client.invalidateQueries({ queryKey: queryKeys.sanctionImports(target) })
+  void client.invalidateQueries({queryKey: queryKeys.sanctionImports(target)})
 }
 
 function uploaded(filename: string): void {
@@ -172,8 +172,8 @@ function failed(error: unknown): void {
           >
             {{
               followedGuid === ''
-                ? t('sanctionsLoader.loaded', { name: loaded })
-                : t('sanctionsLoader.queued', { name: loaded })
+                ? t('sanctionsLoader.loaded', {name: loaded})
+                : t('sanctionsLoader.queued', {name: loaded})
             }}
           </p>
 
@@ -189,7 +189,7 @@ function failed(error: unknown): void {
                 class="badge badge-sm"
                 :class="toneClass('badge', importStatusTone(current.statusId))"
                 data-testid="sanctions-import-status"
-                >{{ t(importStatusLabelKey(current.statusId)) }}</span
+              >{{ t(importStatusLabelKey(current.statusId)) }}</span
               >
               <span v-if="current.fileName" key="file" dir="auto">{{ current.fileName }}</span>
             </p>

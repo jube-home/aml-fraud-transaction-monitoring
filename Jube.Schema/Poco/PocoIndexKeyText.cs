@@ -107,7 +107,8 @@ namespace Jube.Schema.Poco
                     {
                         "FIRST" => true,
                         "LAST" => false,
-                        _ => throw new FormatException($"NULLS must be followed by FIRST or LAST in the index key '{text}'.")
+                        _ => throw new FormatException(
+                            $"NULLS must be followed by FIRST or LAST in the index key '{text}'.")
                     };
                 }
                 else
@@ -122,7 +123,9 @@ namespace Jube.Schema.Poco
 
         private static string Name(string value)
         {
-            return bareName.IsMatch(value) ? value : "\"" + value.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+            return bareName.IsMatch(value)
+                ? value
+                : "\"" + value.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
         }
 
         private static void SkipWhitespace(string text, ref int position)

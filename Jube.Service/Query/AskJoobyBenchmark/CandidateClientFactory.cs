@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.AskJooby.Observability;
 using Jube.Service.Query.AskJoobyBenchmark.Models;
 
@@ -22,7 +21,8 @@ namespace Jube.Service.Query.AskJoobyBenchmark
         public static CandidateClient Build(string endpoint, string model, string? apiKey, TimeSpan networkTimeout,
             HttpClient? transport = null)
         {
-            var raw = AskJoobyChatClients.BuildOpenAiClient(endpoint, apiKey, transport ?? CandidateEndpoint.CreateClient(),
+            var raw = AskJoobyChatClients.BuildOpenAiClient(endpoint, apiKey,
+                transport ?? CandidateEndpoint.CreateClient(),
                 networkTimeout);
 
             return new CandidateClient(raw, AskJoobyChatClients.BuildChatClient(raw, model));

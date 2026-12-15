@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,7 +36,8 @@ namespace Jube.Data.Query.MarkCaseRiskRecheckQuery
 
             var triggerId = (byte?)trigger;
 
-            return dbContext.Case.Where(w => distinct.Contains(w.Id) && (w.ClosedStatusId == 0 || w.ClosedStatusId == 1))
+            return dbContext.Case
+                .Where(w => distinct.Contains(w.Id) && (w.ClosedStatusId == 0 || w.ClosedStatusId == 1))
                 .Set(s => s.RiskCheckedDate, (DateTime?)null)
                 .Set(s => s.RiskRecheckTriggerId, triggerId)
                 .UpdateAsync(token);

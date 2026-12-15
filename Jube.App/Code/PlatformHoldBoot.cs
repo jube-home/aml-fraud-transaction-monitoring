@@ -92,7 +92,7 @@ namespace Jube.App.Code
 
 #pragma warning disable VSTHRD002
                 wait.WaitAsync(MigrationVersions.HighestDeclared(),
-                    TimeSpan.FromMilliseconds(PollMilliseconds(dynamicEnvironment)), shutdown.Token).GetAwaiter()
+                        TimeSpan.FromMilliseconds(PollMilliseconds(dynamicEnvironment)), shutdown.Token).GetAwaiter()
                     .GetResult();
 #pragma warning restore VSTHRD002
             }
@@ -162,7 +162,8 @@ namespace Jube.App.Code
 
             if (log.IsWarnEnabled)
             {
-                log.Warn("The node is waiting on the platform hold and has started nothing. It continues when the platform is released.");
+                log.Warn(
+                    "The node is waiting on the platform hold and has started nothing. It continues when the platform is released.");
             }
 
             while (!token.IsCancellationRequested)
@@ -183,7 +184,8 @@ namespace Jube.App.Code
                 {
                     if (log.IsDebugEnabled)
                     {
-                        log.Debug($"The platform hold could not be read while waiting ({e.GetType().Name}); still waiting.");
+                        log.Debug(
+                            $"The platform hold could not be read while waiting ({e.GetType().Name}); still waiting.");
                     }
                 }
             }
@@ -206,7 +208,8 @@ namespace Jube.App.Code
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"The platform hold could not be read at boot ({e.GetType().Name}); treating the platform as not held.");
+                    log.Warn(
+                        $"The platform hold could not be read at boot ({e.GetType().Name}); treating the platform as not held.");
                 }
 
                 return false;

@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { useFormat } from '../composables/useFormat'
-import { chartBody, figures } from './model'
-import { ruleToolsApi } from './api'
-import type { BacktestRequest } from './types'
-import { useUiStore } from '../stores/ui'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {useFormat} from '../composables/useFormat'
+import {chartBody, figures} from './model'
+import {ruleToolsApi} from './api'
+import type {BacktestRequest} from './types'
+import {useUiStore} from '../stores/ui'
 import BacktestExampleGroup from './BacktestExampleGroup.vue'
 import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
@@ -28,17 +28,17 @@ import ServerChart from '../components/ServerChart.vue'
 
 const props = defineProps<{ instanceId: number; request: BacktestRequest }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const rateHelp = computed(() => [
-  { label: t('ruleTools.col.precision'), help: t('ruleTools.rates.precisionHelp') },
-  { label: t('ruleTools.col.recall'), help: t('ruleTools.rates.recallHelp') },
-  { label: t('ruleTools.rates.f1'), help: t('ruleTools.rates.f1Help') },
-  { label: t('ruleTools.rates.specificity'), help: t('ruleTools.rates.specificityHelp') },
-  { label: t('ruleTools.rates.firedRate'), help: t('ruleTools.rates.firedRateHelp') },
-  { label: t('ruleTools.rates.positiveRate'), help: t('ruleTools.rates.positiveRateHelp') },
+  {label: t('ruleTools.col.precision'), help: t('ruleTools.rates.precisionHelp')},
+  {label: t('ruleTools.col.recall'), help: t('ruleTools.rates.recallHelp')},
+  {label: t('ruleTools.rates.f1'), help: t('ruleTools.rates.f1Help')},
+  {label: t('ruleTools.rates.specificity'), help: t('ruleTools.rates.specificityHelp')},
+  {label: t('ruleTools.rates.firedRate'), help: t('ruleTools.rates.firedRateHelp')},
+  {label: t('ruleTools.rates.positiveRate'), help: t('ruleTools.rates.positiveRateHelp')},
 ])
-const { dateTime } = useFormat()
+const {dateTime} = useFormat()
 const ui = useUiStore()
 
 const result = useQuery({
@@ -58,11 +58,11 @@ const groups = computed(() => {
 
   return value
     ? [
-        { title: t('ruleTools.examples.truePositives'), samples: value.truePositiveSamples },
-        { title: t('ruleTools.examples.falsePositives'), samples: value.falsePositiveSamples },
-        { title: t('ruleTools.examples.falseNegatives'), samples: value.falseNegativeSamples },
-        { title: t('ruleTools.examples.errors'), samples: value.errorSamples },
-      ].filter((group) => group.samples.length > 0)
+      {title: t('ruleTools.examples.truePositives'), samples: value.truePositiveSamples},
+      {title: t('ruleTools.examples.falsePositives'), samples: value.falsePositiveSamples},
+      {title: t('ruleTools.examples.falseNegatives'), samples: value.falseNegativeSamples},
+      {title: t('ruleTools.examples.errors'), samples: value.errorSamples},
+    ].filter((group) => group.samples.length > 0)
     : []
 })
 </script>
@@ -89,14 +89,14 @@ const groups = computed(() => {
         </span>
         <span v-if="data.limitReached">{{ t('ruleTools.result.limitReached') }}</span>
         <span v-if="data.aborted">{{
-          t('ruleTools.result.aborted', { reason: data.abortReason ?? '' })
-        }}</span>
+            t('ruleTools.result.aborted', {reason: data.abortReason ?? ''})
+          }}</span>
         <span v-if="data.runtimeErrors > 0" class="text-error">{{
-          t('ruleTools.result.runtimeErrors', { count: data.runtimeErrors })
-        }}</span>
+            t('ruleTools.result.runtimeErrors', {count: data.runtimeErrors})
+          }}</span>
         <span v-if="data.filterErrors > 0" class="text-error">{{
-          t('ruleTools.result.filterErrors', { count: data.filterErrors })
-        }}</span>
+            t('ruleTools.result.filterErrors', {count: data.filterErrors})
+          }}</span>
       </p>
 
       <p

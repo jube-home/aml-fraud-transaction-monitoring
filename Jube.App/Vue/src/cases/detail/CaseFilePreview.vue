@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { fixedType, previewKind, previewTextLimit } from './filePreview'
+import {computed, onBeforeUnmount, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {fixedType, previewKind, previewTextLimit} from './filePreview'
 
 const props = defineProps<{ blob: Blob; name: string }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const kind = computed(() => previewKind(props.blob.type))
 const text = ref('')
@@ -34,7 +34,7 @@ if (kind.value === 'text') {
       shortened.value = value.length > previewTextLimit || props.blob.size > previewTextLimit * 4
     })
 } else if (kind.value !== 'none') {
-  address.value = URL.createObjectURL(new Blob([props.blob], { type: fixedType(props.blob.type) }))
+  address.value = URL.createObjectURL(new Blob([props.blob], {type: fixedType(props.blob.type)}))
 }
 
 onBeforeUnmount(() => {
@@ -56,7 +56,7 @@ onBeforeUnmount(() => {
       key="text"
       class="max-h-96 overflow-auto rounded-box border border-base-300 bg-base-200 p-2 font-mono text-xs break-words whitespace-pre-wrap"
       dir="auto"
-      >{{ text }}</pre>
+    >{{ text }}</pre>
     <iframe
       v-else-if="kind === 'pdf'"
       key="pdf"

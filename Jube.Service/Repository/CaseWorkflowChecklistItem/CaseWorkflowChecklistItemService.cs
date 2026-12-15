@@ -555,7 +555,7 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
                 {
                     throw new DtoValidationException(new ValidationResult([
                         new ValidationFailure(nameof(CaseWorkflowChecklistItemTestDto.ConditionId),
-                            strings[CaseWorkflowChecklistItemResources.ConditionInvalid])
+                                strings[CaseWorkflowChecklistItemResources.ConditionInvalid])
                             { ErrorCode = "ConditionInvalid" }
                     ]));
                 }
@@ -591,7 +591,8 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
                 }
 
                 var outcome = await RunAsync(sql, caseId, caseKeyValue,
-                    FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "ChecklistAuthoring"), token).ConfigureAwait(false);
+                        FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "ChecklistAuthoring"), token)
+                    .ConfigureAwait(false);
 
                 return new CaseWorkflowChecklistItemTestResultDto
                 {
@@ -601,7 +602,8 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
                     {
                         null => null,
                         "sqlFailed" => strings[CaseWorkflowChecklistItemResources.SqlFailed],
-                        _ => model.ConditionId == ValidateCondition && !string.IsNullOrWhiteSpace(existing.ValidateMessage)
+                        _ => model.ConditionId == ValidateCondition &&
+                             !string.IsNullOrWhiteSpace(existing.ValidateMessage)
                             ? existing.ValidateMessage
                             : strings[CaseWorkflowChecklistItemResources.SqlNotPassed]
                     },
@@ -725,7 +727,8 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
             throw new DtoValidationException(results);
         }
 
-        private void EnsureSqlPermitted(string op, string messageKey = CaseWorkflowChecklistItemResources.SqlPermissionDenied)
+        private void EnsureSqlPermitted(string op,
+            string messageKey = CaseWorkflowChecklistItemResources.SqlPermissionDenied)
         {
             if (permissionValidation.Validate(sqlPermissions))
             {
@@ -734,7 +737,8 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
 
             if (log.IsWarnEnabled)
             {
-                log.Warn($"{op}: SQL authoring permission denied user={userName} specs=[{string.Join(",", sqlPermissions)}]");
+                log.Warn(
+                    $"{op}: SQL authoring permission denied user={userName} specs=[{string.Join(",", sqlPermissions)}]");
             }
 
             throw new ForbiddenException(strings[messageKey], sqlPermissions);

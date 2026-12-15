@@ -20,11 +20,16 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The individual dated entries behind a time to live counter, which is what allows the counter to be decremented as entries age out rather than recalculated.")]
+    [TableComment(
+        "The individual dated entries behind a time to live counter, which is what allows the counter to be decremented as entries age out rather than recalculated.")]
     [PrimaryKeyConstraint("PK_CacheTtlCounterEntry")]
-    [TableIndex("IX_CacheTtlCounterEntry_Truncated_CreatedDate", ["EntityAnalysisModelId", "EntityAnalysisModelTtlCounterId", "DataName", "CreatedDate"])]
-    [TableIndex("IX_CacheTtlCounterEntry_Truncated_ReferenceDate", ["EntityAnalysisModelId", "EntityAnalysisModelTtlCounterId", "DataName", "ReferenceDate"])]
-    [TableIndex("IX_CacheTtlCounterEntry_Truncated_ReferenceDate_Value", ["EntityAnalysisModelId", "EntityAnalysisModelTtlCounterId", "DataName", "DataValue", "ReferenceDate"], Unique = true, Include = ["Value"])]
+    [TableIndex("IX_CacheTtlCounterEntry_Truncated_CreatedDate",
+        ["EntityAnalysisModelId", "EntityAnalysisModelTtlCounterId", "DataName", "CreatedDate"])]
+    [TableIndex("IX_CacheTtlCounterEntry_Truncated_ReferenceDate",
+        ["EntityAnalysisModelId", "EntityAnalysisModelTtlCounterId", "DataName", "ReferenceDate"])]
+    [TableIndex("IX_CacheTtlCounterEntry_Truncated_ReferenceDate_Value",
+        ["EntityAnalysisModelId", "EntityAnalysisModelTtlCounterId", "DataName", "DataValue", "ReferenceDate"],
+        Unique = true, Include = ["Value"])]
     public class CacheTtlCounterEntry
     {
         [Column(Order = 1)]

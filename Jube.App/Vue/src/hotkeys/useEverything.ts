@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useI18n } from 'vue-i18n'
-import { activeCommands, type Command } from './commands'
-import { activeHotkeys, labelOf } from './registry'
+import {useI18n} from 'vue-i18n'
+import {activeCommands, type Command} from './commands'
+import {activeHotkeys, labelOf} from './registry'
 
 const shellCommands = ['documentation', 'shortcuts']
 
 export function useEverything() {
-  const { t } = useI18n()
+  const {t} = useI18n()
 
   return function everything(): Command[] {
     const commands = activeCommands()

@@ -522,7 +522,8 @@ namespace Jube.App.Endpoints
         }
 
         private static async Task<IResult> SetMonitoringThresholdAsync(
-            int id, [FromBody] ExhaustiveSearchInstanceSetMonitoringThresholdRequest model, HttpContext httpContext, ILog log,
+            int id, [FromBody] ExhaustiveSearchInstanceSetMonitoringThresholdRequest model, HttpContext httpContext,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {

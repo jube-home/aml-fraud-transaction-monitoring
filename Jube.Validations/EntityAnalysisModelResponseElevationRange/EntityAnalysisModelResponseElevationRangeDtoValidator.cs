@@ -28,6 +28,7 @@ namespace Jube.Validations.EntityAnalysisModelResponseElevationRange
         EntityAnalysisModelResponseElevationRangeDto>
     {
         private const int MaxDescriptionLength = 500;
+
         private static readonly Regex hexColour = new(@"^#[0-9A-Fa-f]{6}\z",
             RegexOptions.Compiled | RegexOptions.CultureInvariant,
             TimeSpan.FromSeconds(1));
@@ -49,7 +50,8 @@ namespace Jube.Validations.EntityAnalysisModelResponseElevationRange
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
                 .WithMessage(_ =>
-                    string.Format(localiser[EntityAnalysisModelResponseElevationRangeResources.DescriptionMaxLength], MaxDescriptionLength))
+                    string.Format(localiser[EntityAnalysisModelResponseElevationRangeResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.EntityAnalysisModelId)

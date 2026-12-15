@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A regulatory report filed about a case. It exists only as part of a case. Visible only to holders of the File, Approve or View Case Reports permissions, so that the existence of a report is not disclosed to anyone who does not need to know.")]
+    [TableComment(
+        "A regulatory report filed about a case. It exists only as part of a case. Visible only to holders of the File, Approve or View Case Reports permissions, so that the existence of a report is not disclosed to anyone who does not need to know.")]
     [PrimaryKeyConstraint("PK_CaseReport")]
     [ForeignKeyConstraint("FK_CaseReport_CaseId_Case_Id", ["CaseId"], "Case", ["Id"])]
     [TableIndex("IX_CaseReport_CaseId", ["CaseId"])]
@@ -95,7 +96,8 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (CaseReportState): 1 Draft, 2 Validated, 3 Pending approval, 4 Approved, 5 Submitted, 6 Acknowledged, 7 Rejected by the FIU, 8 Withdrawn.")]
+        [ColumnComment(
+            "Enumeration (CaseReportState): 1 Draft, 2 Validated, 3 Pending approval, 4 Approved, 5 Submitted, 6 Acknowledged, 7 Rejected by the FIU, 8 Withdrawn.")]
         [Key(9)]
         public short StateId { get; set; }
 

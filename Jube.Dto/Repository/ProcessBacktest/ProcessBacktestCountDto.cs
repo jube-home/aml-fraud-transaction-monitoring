@@ -23,10 +23,13 @@ namespace Jube.Dto.Repository.ProcessBacktest
 {
     [MessagePackObject]
     public sealed record ProcessBacktestCountDto(
-        [property: Key(0)] [property: Description("Identifier of the end event in the drawing.")]
+        [property: Key(0)]
+        [property: Description("Identifier of the end event in the drawing.")]
         string ElementId,
-        [property: Key(1)] [property: Description("Label of the end event.")]
+        [property: Key(1)]
+        [property: Description("Label of the end event.")]
         string Name,
-        [property: Key(2)] [property: Description("How many of the sampled cases ended there.")]
+        [property: Key(2)]
+        [property: Description("How many of the sampled cases ended there.")]
         int Count);
 }

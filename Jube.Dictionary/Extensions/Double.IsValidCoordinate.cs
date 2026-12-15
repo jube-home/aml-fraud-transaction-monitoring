@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Whether the latitude and longitude are in range.")]
         public static bool IsValidCoordinate(this double latitude,
-            [Description("The longitude in degrees; the value is the latitude.")] double longitude)
+            [Description("The longitude in degrees; the value is the latitude.")]
+            double longitude)
         {
             return latitude is >= -90d and <= 90d && longitude is >= -180d and <= 180d;
         }

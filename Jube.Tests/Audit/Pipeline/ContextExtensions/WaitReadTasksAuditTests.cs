@@ -50,7 +50,8 @@ namespace Jube.Test.Audit.Pipeline.ContextExtensions
         }
 
         [Fact]
-        public async Task AFaultedReadTaskDoesNotStopTheInvocationIsCountedAndTheCompletedTasksResultIsStillAppliedAsync()
+        public async Task
+            AFaultedReadTaskDoesNotStopTheInvocationIsCountedAndTheCompletedTasksResultIsStillAppliedAsync()
         {
             var faults = new List<string>();
 
@@ -68,7 +69,8 @@ namespace Jube.Test.Audit.Pipeline.ContextExtensions
             {
                 lock (faults)
                 {
-                    faults.AddRange(tags.ToArray().Where(t => t.Key == "task.type").Select(t => t.Value?.ToString() ?? ""));
+                    faults.AddRange(tags.ToArray().Where(t => t.Key == "task.type")
+                        .Select(t => t.Value?.ToString() ?? ""));
                 }
             });
 

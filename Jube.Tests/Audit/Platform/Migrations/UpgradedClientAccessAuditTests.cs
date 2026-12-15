@@ -94,10 +94,10 @@ namespace Jube.Test.Audit.Platform.Migrations
         public async Task TheServiceApiKeyOfVersionOneStillAuthenticatesAsItsUserAsync()
         {
             var hash = await fixture.Database.ScalarAsync<string>($"""
-                select k."ApiKey" from "UserRegistryApiKey" k
-                join "UserRegistry" u on u."Id" = k."UserRegistryId"
-                where u."Name" = '{UpgradedClientFixture.ServiceUser}' and coalesce(k."Deleted", 0) = 0
-                """);
+                                                                   select k."ApiKey" from "UserRegistryApiKey" k
+                                                                   join "UserRegistry" u on u."Id" = k."UserRegistryId"
+                                                                   where u."Name" = '{UpgradedClientFixture.ServiceUser}' and coalesce(k."Deleted", 0) = 0
+                                                                   """);
 
             var host = Host();
             host.KnowApiKeyHash(hash!);

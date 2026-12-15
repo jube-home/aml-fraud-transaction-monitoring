@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
+import {useApi} from '../api/useApi'
 
 export interface DecisionLogInput {
   name: string
@@ -56,7 +56,7 @@ export const decisionLogApi = {
   list: (caseId: number, processInstanceId: number | null = null) =>
     useApi<DecisionLogRow[]>(`${base}/Search`, {
       method: 'POST',
-      body: { caseId, processInstanceId: processInstanceId ?? undefined },
+      body: {caseId, processInstanceId: processInstanceId ?? undefined},
     }),
 }
 

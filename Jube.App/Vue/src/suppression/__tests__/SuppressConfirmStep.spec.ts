@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import SuppressConfirmStep from '../SuppressConfirmStep.vue'
 
 let harness: Harness | undefined
@@ -25,11 +25,11 @@ const props = {
   overrideKey: 'Account',
   overrideValue: 'ACC-1',
   targets: [
-    { entityAnalysisModelGuid: 'm-1', ruleName: null, overrideKind: 0 },
-    { entityAnalysisModelGuid: 'm-1', ruleName: 'Velocity', overrideKind: 1 },
-    { entityAnalysisModelGuid: 'm-unknown', ruleName: null, overrideKind: 0 },
+    {entityAnalysisModelGuid: 'm-1', ruleName: null, overrideKind: 0},
+    {entityAnalysisModelGuid: 'm-1', ruleName: 'Velocity', overrideKind: 1},
+    {entityAnalysisModelGuid: 'm-unknown', ruleName: null, overrideKind: 0},
   ],
-  names: { 'm-1': 'Fraud' },
+  names: {'m-1': 'Fraud'},
   keys: [],
   reason: 'Known customer',
   expiry: '2026-12-01T10:00',
@@ -76,9 +76,9 @@ describe('SuppressConfirmStep', () => {
     const expiry = harness.byTestId('suppress-expiry') as HTMLInputElement
 
     reason.value = 'New reason'
-    reason.dispatchEvent(new Event('input', { bubbles: true }))
+    reason.dispatchEvent(new Event('input', {bubbles: true}))
     expiry.value = '2027-01-01T00:00'
-    expiry.dispatchEvent(new Event('input', { bubbles: true }))
+    expiry.dispatchEvent(new Event('input', {bubbles: true}))
 
     expect(harness.mounted.emitted['update:reason']).toEqual([['New reason']])
     expect(harness.mounted.emitted['update:expiry']).toEqual([['2027-01-01T00:00']])
@@ -90,7 +90,7 @@ describe('SuppressConfirmStep', () => {
     expect(harness.root.querySelector('[role="alert"]')).toBeNull()
 
     harness.unmount()
-    harness = await mountWith(SuppressConfirmStep, { ...props, expiryInvalid: true })
+    harness = await mountWith(SuppressConfirmStep, {...props, expiryInvalid: true})
 
     expect(harness.root.querySelector('[role="alert"]')!.textContent).toContain(
       'The expiry must be in the future.',
@@ -98,7 +98,7 @@ describe('SuppressConfirmStep', () => {
   })
 
   it('says the reason is being drafted while it is, and otherwise that it is editable and required', async () => {
-    harness = await mountWith(SuppressConfirmStep, { ...props, drafting: true })
+    harness = await mountWith(SuppressConfirmStep, {...props, drafting: true})
 
     expect(harness.root.textContent).toContain('Drafting the reason from the facts')
 

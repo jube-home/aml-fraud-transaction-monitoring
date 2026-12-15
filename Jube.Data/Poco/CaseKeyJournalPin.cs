@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Transactions an analyst has pinned in the Case Key Journal of a Case. A pinned transaction stays at the top of the journal in every lens and window and travels with the case as a fact, so everyone working the case sees the same ones. One row per case and transaction; unpinning sets Pinned to 0 rather than removing the row.")]
+    [TableComment(
+        "Transactions an analyst has pinned in the Case Key Journal of a Case. A pinned transaction stays at the top of the journal in every lens and window and travels with the case as a fact, so everyone working the case sees the same ones. One row per case and transaction; unpinning sets Pinned to 0 rather than removing the row.")]
     [PrimaryKeyConstraint("PK_CaseKeyJournalPin")]
-    [ForeignKeyConstraint("FK_CaseKeyJournalPin_CaseId_Case_Id", ["CaseId"], "Case", ["Id"], OnDelete = ReferentialAction.Cascade)]
+    [ForeignKeyConstraint("FK_CaseKeyJournalPin_CaseId_Case_Id", ["CaseId"], "Case", ["Id"],
+        OnDelete = ReferentialAction.Cascade)]
     [TableIndex("IX_CaseKeyJournalPin_CaseId_Guid", ["CaseId", "EntityAnalysisModelInstanceEntryGuid"], Unique = true)]
     public class CaseKeyJournalPin
     {
@@ -46,7 +48,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("uuid")]
         [NotNull]
-        [ColumnComment("The archived transaction that is pinned, matching EntityAnalysisModelInstanceEntryGuid on Archive.")]
+        [ColumnComment(
+            "The archived transaction that is pinned, matching EntityAnalysisModelInstanceEntryGuid on Archive.")]
         [Key(2)]
         public Guid EntityAnalysisModelInstanceEntryGuid { get; set; }
 

@@ -58,7 +58,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
             (await TimelineCountAsync(dbContext, caseId, CaseChecklistService.CheckedEventTypeId)).Should().Be(1);
 
             var audit = await dbContext.CaseChecklistEvent.FirstAsync(w => w.CaseId == caseId
-                && w.ActionId == (byte)CaseChecklistAction.Checked);
+                                                                           && w.ActionId ==
+                                                                           (byte)CaseChecklistAction.Checked);
             audit.Actor.Should().Be(Users.Holder);
             audit.CaseEventId.Should().NotBeNull();
             (await dbContext.CaseEvent.FirstAsync(w => w.Id == audit.CaseEventId)).After.Should()
@@ -85,7 +86,9 @@ namespace Jube.Test.Service.Query.CaseChecklist
             (await AuditCountAsync(dbContext, caseId, CaseChecklistAction.Checked)).Should().Be(0);
             (await TimelineCountAsync(dbContext, caseId, CaseChecklistService.CheckedEventTypeId)).Should().Be(0);
             (await dbContext.CaseChecklistEvent.FirstAsync(w => w.CaseId == caseId
-                && w.ActionId == (byte)CaseChecklistAction.ValidationFailed)).CaseEventId.Should().BeNull();
+                                                                && w.ActionId ==
+                                                                (byte)CaseChecklistAction.ValidationFailed)).CaseEventId
+                .Should().BeNull();
         }
 
         [Fact]
@@ -141,7 +144,9 @@ namespace Jube.Test.Service.Query.CaseChecklist
                     .Should().Be((byte)CaseChecklistItemState.Shown);
 
                 var audit = await dbContext.CaseChecklistEvent.FirstAsync(w => w.CaseId == caseId
-                    && w.ActionId == (byte)CaseChecklistAction.ValidationFailed);
+                                                                               && w.ActionId ==
+                                                                               (byte)CaseChecklistAction
+                                                                                   .ValidationFailed);
                 audit.Detail.Should().Contain("failed");
                 audit.Detail.Should().EndWith("the validation condition failed to run.");
                 audit.Detail.Should().NotContainEquivalentOf("division");
@@ -180,7 +185,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
             await FluentActions.Awaiting(() => other.CheckAsync(unlocked, unlockedItem)).Should()
                 .ThrowAsync<ConflictException>();
             (await dbContext.CaseChecklistEvent.CountAsync(w => w.ActionId == (byte)CaseChecklistAction.Checked
-                && (w.CaseId == caseId || w.CaseId == unlocked))).Should().Be(0);
+                                                                && (w.CaseId == caseId || w.CaseId == unlocked)))
+                .Should().Be(0);
         }
 
         [Fact]
@@ -316,7 +322,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
             await using var dbContext = Fx.GetDbContext();
 
             // ReSharper disable once AccessToDisposedClosure
-            await FluentActions.Awaiting(() => ChecklistAsync(dbContext, string.Empty, new ManualUtcTimeProvider(Start)))
+            await FluentActions
+                .Awaiting(() => ChecklistAsync(dbContext, string.Empty, new ManualUtcTimeProvider(Start)))
                 .Should().ThrowAsync<NotAuthenticatedException>();
         }
     }

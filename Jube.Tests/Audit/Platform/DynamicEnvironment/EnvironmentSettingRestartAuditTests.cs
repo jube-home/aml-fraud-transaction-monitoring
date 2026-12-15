@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -50,7 +49,8 @@ namespace Jube.Test.Audit.Platform.DynamicEnvironment
 
         private Jube.DynamicEnvironment.DynamicEnvironment Cold()
         {
-            return TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString });
+            return TestDynamicEnvironment.Create(new Dictionary<string, string>
+                { ["ConnectionString"] = fx.ConnectionString });
         }
 
         [Fact]

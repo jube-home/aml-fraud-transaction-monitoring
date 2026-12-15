@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { computed, toValue, type MaybeRefOrGetter } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { describe } from './keys'
-import { findHotkey } from './registry'
+import {computed, toValue, type MaybeRefOrGetter} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {describe} from './keys'
+import {findHotkey} from './registry'
 
 export function useHotkeyTip(id: string, text: MaybeRefOrGetter<string>) {
-  const { t } = useI18n()
+  const {t} = useI18n()
 
   return computed(() => {
     const hotkey = findHotkey(id)

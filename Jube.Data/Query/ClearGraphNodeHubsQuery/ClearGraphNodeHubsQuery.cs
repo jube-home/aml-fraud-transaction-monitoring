@@ -22,9 +22,9 @@ namespace Jube.Data.Query.ClearGraphNodeHubsQuery
     public class ClearGraphNodeHubsQuery(DbContext dbContext)
     {
         private const string Sql = """
-            UPDATE "GraphNode" SET "Hub" = CASE WHEN "HubOverrideId" = 2 THEN 1 ELSE 0 END, "HubByEdgeGuids" = NULL
-            WHERE "TenantRegistryId" = @tenant AND ("Hub" = 1 OR "HubOverrideId" <> 0)
-            """;
+                                   UPDATE "GraphNode" SET "Hub" = CASE WHEN "HubOverrideId" = 2 THEN 1 ELSE 0 END, "HubByEdgeGuids" = NULL
+                                   WHERE "TenantRegistryId" = @tenant AND ("Hub" = 1 OR "HubOverrideId" <> 0)
+                                   """;
 
         public Task<int> ExecuteAsync(int tenantRegistryId, CancellationToken token = default)
         {

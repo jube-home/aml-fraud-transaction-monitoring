@@ -27,7 +27,8 @@ namespace Jube.Test.Engine.Archiving
 {
     [Collection("Database")]
     [Trait("Category", "Service")]
-    public sealed class ArchiveQueueDatabaseOutageTests(DatabaseOutageModelScaffoldFixture fixture,
+    public sealed class ArchiveQueueDatabaseOutageTests(
+        DatabaseOutageModelScaffoldFixture fixture,
         ITestOutputHelper output) : IClassFixture<DatabaseOutageModelScaffoldFixture>
     {
         [Fact]

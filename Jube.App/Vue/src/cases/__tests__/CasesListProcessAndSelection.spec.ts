@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {
   installDialogStubs,
   mountWith,
@@ -19,10 +19,10 @@ import {
   type Harness,
 } from '../checklist/__tests__/support'
 import CasesList from '../CasesList.vue'
-import { row } from './fixtures'
+import {row} from './fixtures'
 
 vi.mock('../../components/DataGrid.vue', async () => {
-  const { defineComponent, h } = await import('vue')
+  const {defineComponent, h} = await import('vue')
 
   interface DrawnColumn {
     draw?: (row: object) => Element
@@ -35,15 +35,15 @@ vi.mock('../../components/DataGrid.vue', async () => {
   return {
     default: defineComponent({
       props: {
-        columns: { type: Array, default: () => [] },
-        rows: { type: Array, default: () => [] },
+        columns: {type: Array, default: () => []},
+        rows: {type: Array, default: () => []},
       },
       setup: (props) => () => {
         const columns = props.columns as DrawnColumn[]
 
         return h(
           'div',
-          { 'data-testid': 'grid-stub' },
+          {'data-testid': 'grid-stub'},
           (props.rows as { caseId: number }[]).map((row) =>
             h('div', {
               key: row.caseId,
@@ -74,11 +74,11 @@ afterEach(() => {
 
 async function mountList(): Promise<void> {
   api = stubApi([
-    ['GET', /\/api\/Me/, () => ({ status: 200, body: { permissions: [18, 82] } })],
+    ['GET', /\/api\/Me/, () => ({status: 200, body: {permissions: [18, 82]}})],
     [
       'POST',
       /\/api\/ProcessMap\/CaseStates$/,
-      () => ({ status: 200, body: [{ caseId: 11, running: 1, waitingOnMe: false }] }),
+      () => ({status: 200, body: [{caseId: 11, running: 1, waitingOnMe: false}]}),
     ],
   ])
 
@@ -90,7 +90,7 @@ async function mountList(): Promise<void> {
       skip: 0,
       sort: 1,
       generatedAt: '2026-11-21T09:00:00Z',
-      rows: [row({ caseId: 11 }), row({ caseId: 12 })],
+      rows: [row({caseId: 11}), row({caseId: 12})],
       columns: [],
       filterSorted: false,
     },

@@ -101,15 +101,16 @@ namespace Jube.Service.Repository.DynamicSqlQueryLog
                 permissionValidation, log, auditLog, serviceChangeBus, strings);
         }
 
-        [Description("Lists Ask Jooby SQL query log rows -- one row per statement Ask Jooby ran against the read-only SQL "
-                     + "executor -- most recent first, with the user, the outcome (Succeeded, Failed or Timed out), the "
-                     + "number of rows returned and how long it took in milliseconds. The SQL text, its parameters and the "
-                     + "database error message are deliberately not shown: they belong to the user's own conversation and "
-                     + "can contain personal data. Not scoped to any tenant, capped at 'take' rows (max 100000, default "
-                     + "100000). Each of from/to defaults independently to the last hour when omitted. Optionally restrict "
-                     + "to a date range (by CreatedDate) and a case-insensitive search. The response also carries the true "
-                     + "Total row count (ignoring 'take') and summary Statistics for this DTO's continuous measured columns "
-                     + "over the full filtered set.")]
+        [Description(
+            "Lists Ask Jooby SQL query log rows -- one row per statement Ask Jooby ran against the read-only SQL "
+            + "executor -- most recent first, with the user, the outcome (Succeeded, Failed or Timed out), the "
+            + "number of rows returned and how long it took in milliseconds. The SQL text, its parameters and the "
+            + "database error message are deliberately not shown: they belong to the user's own conversation and "
+            + "can contain personal data. Not scoped to any tenant, capped at 'take' rows (max 100000, default "
+            + "100000). Each of from/to defaults independently to the last hour when omitted. Optionally restrict "
+            + "to a date range (by CreatedDate) and a case-insensitive search. The response also carries the true "
+            + "Total row count (ignoring 'take') and summary Statistics for this DTO's continuous measured columns "
+            + "over the full filtered set.")]
         [ServiceOperation("DynamicSqlQueryLogList", OperationKind.Read, Idempotent = true)]
         public async Task<PayloadResult<DynamicSqlQueryLogDto>> ListAsync(
             [Description(
@@ -121,7 +122,8 @@ namespace Jube.Service.Repository.DynamicSqlQueryLog
             [Description(
                 "Only include rows with CreatedDate on or before this UTC timestamp; defaults to the current time when omitted.")]
             DateTime? to = null,
-            [Description("Case-insensitive contains match against the user who asked; null or empty matches every row.")]
+            [Description(
+                "Case-insensitive contains match against the user who asked; null or empty matches every row.")]
             string? search = null,
             [Description(
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row. Omit for the normal most-recent-first behaviour.")]
@@ -129,7 +131,8 @@ namespace Jube.Service.Repository.DynamicSqlQueryLog
             [Description(
                 "Column to sort by (e.g. 'createdDate', 'durationMs', 'rowCount', 'outcome'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
@@ -157,7 +160,8 @@ namespace Jube.Service.Repository.DynamicSqlQueryLog
                 var rows = await repository.GetLastAsync(clampedTake, from, to, search,
                     clampedSamplePercentage, sortField, sortDirection, token).ConfigureAwait(false);
 
-                var dtos = rows.Select(r => new DynamicSqlQueryLogDto(r.Id, r.CreatedDate.GetValueOrDefault(), r.CreatedUser, Outcome(r.Outcome), r.RowCount.GetValueOrDefault(), r.DurationMs)).ToList();
+                var dtos = rows.Select(r => new DynamicSqlQueryLogDto(r.Id, r.CreatedDate.GetValueOrDefault(),
+                    r.CreatedUser, Outcome(r.Outcome), r.RowCount.GetValueOrDefault(), r.DurationMs)).ToList();
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);

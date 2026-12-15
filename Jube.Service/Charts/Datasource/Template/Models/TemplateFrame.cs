@@ -13,7 +13,10 @@
 
 namespace Jube.Service.Charts.Datasource.Template.Models
 {
-    internal sealed class TemplateFrame(string? tag, List<TemplateAttribute> attributes, IReadOnlySet<string> names,
+    internal sealed class TemplateFrame(
+        string? tag,
+        List<TemplateAttribute> attributes,
+        IReadOnlySet<string> names,
         int start)
     {
         public string? Tag { get; } = tag;

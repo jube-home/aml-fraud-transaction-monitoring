@@ -112,7 +112,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
             await dbContext.CaseWorkflowRole.Where(w => roleGuids.Contains(w.RoleRegistryGuid)).DeleteAsync();
             await dbContext.UserInTenant.Where(w => userNames.Contains(w.User)).DeleteAsync();
             await dbContext.UserRegistry.Where(w => userNames.Contains(w.Name)).DeleteAsync();
-            await dbContext.RoleRegistryPermission.Where(w => w.RoleRegistryId != null && roleIds.Contains(w.RoleRegistryId.Value)).DeleteAsync();
+            await dbContext.RoleRegistryPermission
+                .Where(w => w.RoleRegistryId != null && roleIds.Contains(w.RoleRegistryId.Value)).DeleteAsync();
             await dbContext.RoleRegistry.Where(w => roleIds.Contains(w.Id)).DeleteAsync();
         }
 

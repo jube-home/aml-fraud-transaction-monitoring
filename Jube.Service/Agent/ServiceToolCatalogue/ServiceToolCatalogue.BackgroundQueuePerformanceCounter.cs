@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Agent.Models;
 using Jube.Service.BackgroundQueuePerformanceCounter;
 
@@ -33,7 +32,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     + "ApplicationLogCapture, the ProcessOutbox Pending, Processing and Dead backlogs, the AMQP queue "
                     + "backlogs and consumer counts, and the database ConnectionPool Busy, Idle and Max gauges. Supports "
                     + "optional date-range and search filters, not scoped to any tenant. Also accepts samplePercentage "
-                    + "(0-100) to draw an unbiased random subset of matching rows instead of the most recent ones.", BackgroundQueuePerformanceCounterService.RequiredPermissions,
+                    + "(0-100) to draw an unbiased random subset of matching rows instead of the most recent ones.",
+                    BackgroundQueuePerformanceCounterService.RequiredPermissions,
                     BackgroundQueuePerformanceCounterService.RequiresLandlord));
         }
     }

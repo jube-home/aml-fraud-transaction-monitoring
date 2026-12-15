@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One configuration export, holding the exported bytes and their encrypted form, with the error if it failed.")]
+    [TableComment(
+        "One configuration export, holding the exported bytes and their encrypted form, with the error if it failed.")]
     [PrimaryKeyConstraint("PK_Export")]
-    [ForeignKeyConstraint("FK_Export_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_Export_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry",
+        ["Id"])]
     [TableIndex("IX_Export_Guid", ["Guid"])]
     public class Export
     {

@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
 import {
   layoutPath,
   pathItemKind,
@@ -26,7 +26,7 @@ import {
 const props = defineProps<{ path: RunPath }>()
 const emit = defineEmits<{ select: [runId: number] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const layout = computed(() => layoutPath(props.path))
 
@@ -65,7 +65,7 @@ function fill(statusId: number): string {
 
 function itemName(item: { kindId: number; name: string | null }): string {
   if (item.kindId === pathItemKind.plan)
-    return t('askJoobyRuns.path.revision', { number: item.name })
+    return t('askJoobyRuns.path.revision', {number: item.name})
   if (item.kindId === pathItemKind.refusal) return t(`askJoobyRuns.path.refusals.${item.name}`)
 
   return item.name ?? ''
@@ -177,7 +177,7 @@ function dot(alignment: string): string {
       >
         <title>
           {{ entry.item.name }} ({{
-            t(pathItemStatusKeys[entry.item.statusId] ?? pathItemStatusKeys[1]!)
+          t(pathItemStatusKeys[entry.item.statusId] ?? pathItemStatusKeys[1]!)
           }})
         </title>
         <circle
@@ -234,11 +234,11 @@ function dot(alignment: string): string {
         :data-testid="`path-revision-${revision.number}`"
       >
         <span class="badge badge-sm badge-outline">{{
-          t('askJoobyRuns.path.revision', { number: revision.number })
-        }}</span>
+            t('askJoobyRuns.path.revision', {number: revision.number})
+          }}</span>
         <span v-if="revision.replan" class="badge badge-sm badge-warning">{{
-          t('askJoobyRuns.path.replanned')
-        }}</span>
+            t('askJoobyRuns.path.replanned')
+          }}</span>
         <span v-if="revision.reason" class="text-base-content/80">{{ revision.reason }}</span>
       </li>
     </ul>
@@ -247,15 +247,15 @@ function dot(alignment: string): string {
       <li v-for="item in path.items" :key="item.sequence" class="flex flex-wrap items-center gap-2">
         <span class="text-base-content/60 w-6 text-end font-mono text-xs">{{ item.sequence }}</span>
         <span class="badge badge-sm badge-outline">{{
-          t(`askJoobyRuns.path.kinds.${pathItemKindNames[item.kindId]}`)
-        }}</span>
+            t(`askJoobyRuns.path.kinds.${pathItemKindNames[item.kindId]}`)
+          }}</span>
         <span>{{ itemName(item) }}</span>
         <span class="text-base-content/70 text-xs">{{
-          t(pathItemStatusKeys[item.statusId] ?? pathItemStatusKeys[1]!)
-        }}</span>
+            t(pathItemStatusKeys[item.statusId] ?? pathItemStatusKeys[1]!)
+          }}</span>
         <span v-if="item.planStepNumber !== null" class="text-xs">{{
-          t('askJoobyRuns.path.step', { number: item.planStepNumber })
-        }}</span>
+            t('askJoobyRuns.path.step', {number: item.planStepNumber})
+          }}</span>
         <span
           v-if="item.alignment === 'OffPlan' || item.alignment === 'Repeat'"
           class="badge badge-sm badge-error"

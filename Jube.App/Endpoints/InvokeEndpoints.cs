@@ -77,7 +77,8 @@ namespace Jube.App.Endpoints
             group.MapGet("Sanction", SanctionAsync)
                 .WithMetadata(
                     new QueryParameterMetadata("multiPartString", "The name to screen against the sanctions lists."),
-                    new QueryParameterMetadata("distance", "The Levenshtein distance allowed per token; 0 when absent."),
+                    new QueryParameterMetadata("distance",
+                        "The Levenshtein distance allowed per token; 0 when absent."),
                     new QueryParameterMetadata("maxDistanceRatio",
                         "Scales the allowed distance down in proportion to the shorter token; the server wide default when absent."),
                     new QueryParameterMetadata("maxCoverageRatio",
@@ -314,7 +315,8 @@ namespace Jube.App.Endpoints
             var guid = httpContext.Request.RouteValues["guid"]?.ToString();
 
             var result = await CreateService(httpContext)
-                .ExhaustiveSearchInstanceBatchAsync(guid, recallAsync => ReadUploadAsync(httpContext, recallAsync, token),
+                .ExhaustiveSearchInstanceBatchAsync(guid,
+                    recallAsync => ReadUploadAsync(httpContext, recallAsync, token),
                     token).ConfigureAwait(false);
 
             return Write(httpContext, result);

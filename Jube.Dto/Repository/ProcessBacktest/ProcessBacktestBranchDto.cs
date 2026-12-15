@@ -23,14 +23,19 @@ namespace Jube.Dto.Repository.ProcessBacktest
 {
     [MessagePackObject]
     public sealed record ProcessBacktestBranchDto(
-        [property: Key(0)] [property: Description("Identifier of the arrow in the drawing.")]
+        [property: Key(0)]
+        [property: Description("Identifier of the arrow in the drawing.")]
         string FlowId,
-        [property: Key(1)] [property: Description("Label of the arrow, or its identifier when it has none.")]
+        [property: Key(1)]
+        [property: Description("Label of the arrow, or its identifier when it has none.")]
         string Name,
-        [property: Key(2)] [property: Description("Identifier of the gateway the arrow leaves.")]
+        [property: Key(2)]
+        [property: Description("Identifier of the gateway the arrow leaves.")]
         string FromElementId,
-        [property: Key(3)] [property: Description("Label of that gateway.")]
+        [property: Key(3)]
+        [property: Description("Label of that gateway.")]
         string FromName,
-        [property: Key(4)] [property: Description("How many of the sampled cases took the arrow.")]
+        [property: Key(4)]
+        [property: Description("How many of the sampled cases took the arrow.")]
         int Count);
 }

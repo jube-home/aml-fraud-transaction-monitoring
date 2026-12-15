@@ -32,8 +32,10 @@ namespace Jube.Service.Query.EntityAnalysisModelActivationRuleVersionHistory
         EntityAnalysisModelActivationRuleVersionHistoryService, EntityAnalysisModelActivationRuleVersion>
     {
         private static readonly int[] permissions = [17];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelActivationRuleDto), typeof(EntityAnalysisModelActivationRuleVersion));
+            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelActivationRuleDto),
+                typeof(EntityAnalysisModelActivationRuleVersion));
 
         private readonly GetEntityVersionHistoryQuery<EntityAnalysisModelActivationRuleVersion> query;
         private readonly EntityAnalysisModelActivationRuleRepository parentRepository;
@@ -161,16 +163,18 @@ namespace Jube.Service.Query.EntityAnalysisModelActivationRuleVersionHistory
             return await query.LatestAsync(parentId, token).ConfigureAwait(false);
         }
 
-        [Description("Lists the saved versions of one Activation Rule in the caller's tenant, newest first and capped at "
-                     + "the newest 200, one row per version with the Activation Rule's settings as they stood when it was "
-                     + "saved, the version number, who saved it and when. Use it to see what a Activation Rule used to say "
-                     + "or who changed it; the current Activation Rule is read with its own Get. Returns an empty list when "
-                     + "the Activation Rule does not exist or is not in the caller's tenant. Fields the Activation Rule page does not "
-                     + "show, such as stored secrets, are left out.")]
+        [Description(
+            "Lists the saved versions of one Activation Rule in the caller's tenant, newest first and capped at "
+            + "the newest 200, one row per version with the Activation Rule's settings as they stood when it was "
+            + "saved, the version number, who saved it and when. Use it to see what a Activation Rule used to say "
+            + "or who changed it; the current Activation Rule is read with its own Get. Returns an empty list when "
+            + "the Activation Rule does not exist or is not in the caller's tenant. Fields the Activation Rule page does not "
+            + "show, such as stored secrets, are left out.")]
         [ServiceOperation("EntityAnalysisModelActivationRuleListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Activation Rule whose versions are wanted, the Activation Rule itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Activation Rule whose versions are wanted, the Activation Rule itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

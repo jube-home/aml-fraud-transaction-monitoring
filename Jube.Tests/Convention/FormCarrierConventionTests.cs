@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -63,9 +64,12 @@ namespace Jube.Test.Convention
             var root = AppDirectory();
             var separator = Path.DirectorySeparatorChar;
 
-            return [.. Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
-                .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}"))
-                .Select(p => (Path.GetRelativePath(root, p).Replace(separator, '/'), File.ReadAllText(p)))];
+            return
+            [
+                .. Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+                    .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}"))
+                    .Select(p => (Path.GetRelativePath(root, p).Replace(separator, '/'), File.ReadAllText(p)))
+            ];
         }
 
         [Fact]
@@ -84,7 +88,8 @@ namespace Jube.Test.Convention
         public void EveryUseOfAFormOrFileCarrierIsOnTheAllowListOfFileOnlyEndpoints()
         {
             var offenders = AppSources()
-                .Where(source => fileCarrierMarkers.Any(marker => source.Text.Contains(marker, StringComparison.Ordinal)))
+                .Where(source =>
+                    fileCarrierMarkers.Any(marker => source.Text.Contains(marker, StringComparison.Ordinal)))
                 .Select(source => source.Relative)
                 .Where(relative => !allowedFileOnlyCarriers.ContainsKey(relative))
                 .ToList();
@@ -100,10 +105,12 @@ namespace Jube.Test.Convention
 
             var stale = allowedFileOnlyCarriers.Keys
                 .Where(relative => !sources.TryGetValue(relative, out var text)
-                                   || !fileCarrierMarkers.Any(marker => text.Contains(marker, StringComparison.Ordinal)))
+                                   || !fileCarrierMarkers.Any(marker =>
+                                       text.Contains(marker, StringComparison.Ordinal)))
                 .ToList();
 
-            stale.Should().BeEmpty("an allow list entry for a file that no longer uses a form or file carrier must be removed");
+            stale.Should()
+                .BeEmpty("an allow list entry for a file that no longer uses a form or file carrier must be removed");
             allowedFileOnlyCarriers.Values.Should().OnlyContain(reason => !string.IsNullOrWhiteSpace(reason));
         }
 

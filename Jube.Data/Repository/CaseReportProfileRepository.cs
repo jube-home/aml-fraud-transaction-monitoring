@@ -36,7 +36,8 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return dbContext.CaseReportProfile.FirstOrDefaultAsync(w => w.TenantRegistryId == tenantRegistryId
-                                                                         && w.Name == name && w.Version == version, token);
+                                                                        && w.Name == name && w.Version == version,
+                token);
         }
 
         public Task<List<CaseReportProfile>> GetLastOrderByNameAsync(CancellationToken token = default)
@@ -44,7 +45,7 @@ namespace Jube.Data.Repository
             return (from p in dbContext.CaseReportProfile
                 where p.TenantRegistryId == tenantRegistryId
                       && p.Version == dbContext.CaseReportProfile.Where(x => x.TenantRegistryId == p.TenantRegistryId
-                                                                           && x.Name == p.Name).Max(x => x.Version)
+                                                                             && x.Name == p.Name).Max(x => x.Version)
                 orderby p.Name
                 select p).ToListAsync(token);
         }

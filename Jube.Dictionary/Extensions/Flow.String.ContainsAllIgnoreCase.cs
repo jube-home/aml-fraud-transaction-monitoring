@@ -17,40 +17,55 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: contains every listed string, ignoring case. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchContainsAllIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "True when: contains every listed string, ignoring case. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchContainsAllIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Match, FlowPredicates.StringContainsAllIgnoreCase(flow.Value, values));
             }
 
-            [Description("True when: contains every listed string, ignoring case. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectContainsAllIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "True when: contains every listed string, ignoring case. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectContainsAllIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.StringContainsAllIgnoreCase(flow.Value, values));
             }
 
-            [Description("True when: contains every listed string, ignoring case. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakContainsAllIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "True when: contains every listed string, ignoring case. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakContainsAllIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Break, FlowPredicates.StringContainsAllIgnoreCase(flow.Value, values));
             }
 
-            [Description("True when: contains every listed string, ignoring case. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireContainsAllIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "True when: contains every listed string, ignoring case. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireContainsAllIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.StringContainsAllIgnoreCase(flow.Value, values));
             }
 
-            [Description("True when: contains every listed string, ignoring case. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureContainsAllIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "True when: contains every listed string, ignoring case. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureContainsAllIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return flow.IsDecided
                     ? flow
@@ -60,32 +75,47 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: contains every listed string, ignoring case. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchContainsAllIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: contains every listed string, ignoring case. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchContainsAllIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return value.Start().MatchContainsAllIgnoreCase(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains every listed string, ignoring case. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectContainsAllIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: contains every listed string, ignoring case. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectContainsAllIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return value.Start().RejectContainsAllIgnoreCase(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains every listed string, ignoring case. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakContainsAllIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: contains every listed string, ignoring case. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakContainsAllIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return value.Start().BreakContainsAllIgnoreCase(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains every listed string, ignoring case. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireContainsAllIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: contains every listed string, ignoring case. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireContainsAllIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return value.Start().RequireContainsAllIgnoreCase(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: contains every listed string, ignoring case. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureContainsAllIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: contains every listed string, ignoring case. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureContainsAllIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return value.Start().EnsureContainsAllIgnoreCase(values);
             }

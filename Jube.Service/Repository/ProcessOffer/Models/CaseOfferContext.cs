@@ -14,5 +14,10 @@
 namespace Jube.Service.Repository.ProcessOffer.Models
 {
     public sealed record CaseOfferContext(
-        int CaseId, Guid? WorkflowGuid, Guid? StatusGuid, bool Closed, bool Locked, string? LockedUser);
+        int CaseId,
+        Guid? WorkflowGuid,
+        Guid? StatusGuid,
+        bool Closed,
+        bool Locked,
+        string? LockedUser);
 }

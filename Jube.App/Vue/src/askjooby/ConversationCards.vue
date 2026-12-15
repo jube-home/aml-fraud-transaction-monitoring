@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
+import {useI18n} from 'vue-i18n'
+import {RouterLink} from 'vue-router'
 import StatCard from '../components/StatCard.vue'
-import { originClass, type ConversationRow } from './conversationSearchApi'
-import { conversationWhen } from './conversationWhen'
+import {originClass, type ConversationRow} from './conversationSearchApi'
+import {conversationWhen} from './conversationWhen'
 
 defineProps<{ summary: ConversationRow; own?: boolean }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 
 const when = (value: string | null | undefined): string => conversationWhen(value, locale.value)
 </script>
@@ -33,8 +33,8 @@ const when = (value: string | null | undefined): string => conversationWhen(valu
   >
     <StatCard v-if="!own" key="user" :title="t('askJoobyConversations.filters.user')" small>
       <span class="break-all" data-testid="conversation-user">{{
-        summary.createdUser ?? '—'
-      }}</span>
+          summary.createdUser ?? '—'
+        }}</span>
       <template #more>
         <div
           v-if="summary.runAsUser"
@@ -42,7 +42,7 @@ const when = (value: string | null | undefined): string => conversationWhen(valu
           class="stat-desc"
           data-testid="conversation-run-as"
         >
-          {{ t('askJoobyConversations.runAs', { user: summary.runAsUser }) }}
+          {{ t('askJoobyConversations.runAs', {user: summary.runAsUser}) }}
         </div>
       </template>
     </StatCard>
@@ -51,7 +51,7 @@ const when = (value: string | null | undefined): string => conversationWhen(valu
         class="badge whitespace-nowrap"
         :class="originClass(summary.origin)"
         data-testid="conversation-origin"
-        >{{ t(`askJoobyConversations.origins.${summary.origin}`) }}</span
+      >{{ t(`askJoobyConversations.origins.${summary.origin}`) }}</span
       >
       <template #more>
         <div v-if="summary.caseId !== null" key="case" class="stat-desc">
@@ -60,7 +60,7 @@ const when = (value: string | null | undefined): string => conversationWhen(valu
             :to="{ name: 'caseDetail', params: { caseId: summary.caseId } }"
             data-testid="conversation-case"
           >
-            {{ t('askJoobyConversations.record.case', { id: summary.caseId }) }}
+            {{ t('askJoobyConversations.record.case', {id: summary.caseId}) }}
           </RouterLink>
         </div>
         <div v-if="summary.processInstanceId !== null" key="process" class="stat-desc">
@@ -69,7 +69,7 @@ const when = (value: string | null | undefined): string => conversationWhen(valu
             :to="{ name: 'adminProcessInstance', params: { id: summary.processInstanceId } }"
             data-testid="conversation-process"
           >
-            {{ t('askJoobyConversations.record.process', { id: summary.processInstanceId }) }}
+            {{ t('askJoobyConversations.record.process', {id: summary.processInstanceId}) }}
           </RouterLink>
         </div>
       </template>
@@ -90,7 +90,7 @@ const when = (value: string | null | undefined): string => conversationWhen(valu
       {{ summary.messages }}
       <template #more>
         <div class="stat-desc">
-          {{ t('askJoobyConversations.record.turns', { count: summary.turns }) }}
+          {{ t('askJoobyConversations.record.turns', {count: summary.turns}) }}
         </div>
       </template>
     </StatCard>

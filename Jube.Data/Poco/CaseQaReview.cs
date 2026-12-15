@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A quality review of a closed case that was picked for sampling: a second person judges how the case was handled and, when the triage agent made a recommendation, how good that recommendation was. Append only; the latest review of a case is current.")]
+    [TableComment(
+        "A quality review of a closed case that was picked for sampling: a second person judges how the case was handled and, when the triage agent made a recommendation, how good that recommendation was. Append only; the latest review of a case is current.")]
     [PrimaryKeyConstraint("PK_CaseQaReview")]
     [TableIndex("IX_CaseQaReview_Case", ["CaseId", "Id DESC"])]
     [TableIndex("IX_CaseQaReview_Guid", ["Guid"], Unique = true)]
@@ -65,14 +66,16 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (CaseQaVerdict): how the analyst handled the case. 1 Pass, 2 Fail, 3 Not applicable.")]
+        [ColumnComment(
+            "Enumeration (CaseQaVerdict): how the analyst handled the case. 1 Pass, 2 Fail, 3 Not applicable.")]
         [Key(5)]
         public short AnalystVerdictId { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Enumeration (CaseQaVerdict): how good the triage agent recommendation was. Empty when there was none.")]
+        [ColumnComment(
+            "Enumeration (CaseQaVerdict): how good the triage agent recommendation was. Empty when there was none.")]
         [Key(6)]
         public short? AgentVerdictId { get; set; }
 

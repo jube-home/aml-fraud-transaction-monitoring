@@ -26,8 +26,10 @@ namespace Jube.Dto.EntityAnalysisModelAbstractionRule
 {
     [FormEndpoint("EntityAnalysisModelAbstractionRule")]
     [FormApproval]
-    [AggregationParametersEditor(Parameters = nameof(SearchFunctionParameters), Function = nameof(SearchFunctionTypeId))]
-    [RuleEditor(RuleParseType.AbstractionRule, ScriptType = nameof(RuleScriptTypeId), Builder = nameof(BuilderRuleScript), BuilderJson = nameof(Json), Coder = nameof(CoderRuleScript))]
+    [AggregationParametersEditor(Parameters = nameof(SearchFunctionParameters),
+        Function = nameof(SearchFunctionTypeId))]
+    [RuleEditor(RuleParseType.AbstractionRule, ScriptType = nameof(RuleScriptTypeId),
+        Builder = nameof(BuilderRuleScript), BuilderJson = nameof(Json), Coder = nameof(CoderRuleScript))]
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityAnalysisModelId), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
@@ -44,15 +46,17 @@ namespace Jube.Dto.EntityAnalysisModelAbstractionRule
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Name of this Abstraction Rule. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
-                     "every character other than a letter, a digit or _ becomes _, so Declines in 24 hours is stored as Declines_in_24_hours. " +
-                     "Unique within the Model (case-insensitive).")]
+        [Description(
+            "Name of this Abstraction Rule. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+            "every character other than a letter, a digit or _ becomes _, so Declines in 24 hours is stored as Declines_in_24_hours. " +
+            "Unique within the Model (case-insensitive).")]
         [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Declines_in_24_hours", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Abstraction Rule is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Abstraction Rule is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(31)]
         public string? Description { get; set; }

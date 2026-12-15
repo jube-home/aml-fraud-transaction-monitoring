@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
+import {describe, expect, it} from 'vitest'
 import {
   canvasLayouts,
   chartBody,
@@ -50,7 +50,7 @@ describe('chartPath', () => {
 
   it('sends the workflow, the start of the period and the theme in the body', () => {
     expect(chartBody(guid, 7, new Date('2026-10-23T10:00:00Z'), true)).toEqual({
-      request: { caseWorkflowGuid: guid, from: '2026-10-16T00:00:00.000Z' },
+      request: {caseWorkflowGuid: guid, from: '2026-10-16T00:00:00.000Z'},
       dark: true,
     })
   })

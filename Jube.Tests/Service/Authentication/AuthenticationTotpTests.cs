@@ -236,7 +236,7 @@ public sealed class AuthenticationTotpTests(DatabaseFixture fx) : Authentication
             new DataParameter("hash", TotpEnrolmentCode.Hash(another)), new DataParameter("issued", IssuedNow),
             new DataParameter("id", user.Id));
         (await new UpdateUserRegistryTotpPendingSecretByNameQuery(db)
-            .ExecuteAsync(user.Name, "other", TotpEnrolmentCode.Hash(another)!, NotBefore)).Should()
+                .ExecuteAsync(user.Name, "other", TotpEnrolmentCode.Hash(another)!, NotBefore)).Should()
             .Be(0, "an enrolled user is never overwritten, even by a holder of a code");
     }
 
@@ -313,7 +313,7 @@ public sealed class AuthenticationTotpTests(DatabaseFixture fx) : Authentication
 
         await using var db = Fx.GetDbContext();
         (await new UpdateUserRegistryTotpPendingSecretByNameQuery(db)
-            .ExecuteAsync(user.Name, "other", TotpEnrolmentCode.Hash(code)!, NotBefore)).Should()
+                .ExecuteAsync(user.Name, "other", TotpEnrolmentCode.Hash(code)!, NotBefore)).Should()
             .Be(0, "a consumed code cannot start another enrolment");
     }
 
@@ -437,7 +437,8 @@ public sealed class AuthenticationTotpTests(DatabaseFixture fx) : Authentication
         var settings = totpOn.Append(("LoginIpRateLimitAttempts", "2")).ToArray();
         await using var db = Fx.GetDbContext();
         var service = ServiceWithThrottle(db, new LoginSourceIpThrottle(), settings);
-        var wrongRequest = new TotpEnrolmentConfirmRequestDto { UserName = user.Name, Password = user.Password, Mfa = wrong };
+        var wrongRequest = new TotpEnrolmentConfirmRequestDto
+            { UserName = user.Name, Password = user.Password, Mfa = wrong };
 
         for (var i = 0; i < 3; i++)
         {
@@ -531,7 +532,8 @@ public sealed class AuthenticationTotpTests(DatabaseFixture fx) : Authentication
         var wrong = pendingCode == "000000" ? "111111" : "000000";
 
         AssertPlainOutcome(await ConfirmAsync(none, none.Password, "123456"), AuthenticationOutcomeKind.Unauthorized);
-        AssertPlainOutcome(await ConfirmAsync(pending, pending.Password, wrong), AuthenticationOutcomeKind.Unauthorized);
+        AssertPlainOutcome(await ConfirmAsync(pending, pending.Password, wrong),
+            AuthenticationOutcomeKind.Unauthorized);
 
         Log.Entries.Should().Contain(e => e.Message.Contains(none.Name) && e.Message.Contains("no-pending-secret"));
         Log.Entries.Should().Contain(e => e.Message.Contains(pending.Name) && e.Message.Contains("wrong-code"));

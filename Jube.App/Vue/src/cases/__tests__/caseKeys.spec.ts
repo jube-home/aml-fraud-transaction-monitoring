@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { affectedByCaseChange, isCaseScopedArea } from '../caseKeys'
+import {describe, expect, it} from 'vitest'
+import {affectedByCaseChange, isCaseScopedArea} from '../caseKeys'
 
-const hit = (area: string, queryKey: unknown[]) => affectedByCaseChange(area, 7)({ queryKey })
+const hit = (area: string, queryKey: unknown[]) => affectedByCaseChange(area, 7)({queryKey})
 
 describe('caseKeys', () => {
   it('refreshes only the changed case', () => {

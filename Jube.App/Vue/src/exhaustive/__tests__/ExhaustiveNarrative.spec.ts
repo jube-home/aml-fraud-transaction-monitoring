@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
 import ExhaustiveNarrative from '../ExhaustiveNarrative.vue'
 
 let harness: Harness | undefined
@@ -25,17 +25,17 @@ afterEach(() => {
 
 const narrative = {
   holistic: ['Overall it works.', 'It is stable.'],
-  groups: { Amounts: ['Amounts drive the score.'] },
+  groups: {Amounts: ['Amounts drive the score.']},
 }
 
 function server(body: object = narrative, status = 200) {
-  api = stubApi([['GET', /^\/api\/Chart\/Exhaustive\/Narrative\/12$/, () => ({ status, body })]])
+  api = stubApi([['GET', /^\/api\/Chart\/Exhaustive\/Narrative\/12$/, () => ({status, body})]])
 }
 
 describe('ExhaustiveNarrative', () => {
   it('reads the narrative of the instance and shows the holistic paragraphs when no group is chosen', async () => {
     server()
-    harness = await mountWith(ExhaustiveNarrative, { instanceId: 12, group: null, version: 'v1' })
+    harness = await mountWith(ExhaustiveNarrative, {instanceId: 12, group: null, version: 'v1'})
 
     expect(api!.calls.map((call) => call.path)).toEqual(['/api/Chart/Exhaustive/Narrative/12'])
     expect(harness.byTestId('narrative-holistic')!.querySelectorAll('p')).toHaveLength(2)
@@ -67,7 +67,7 @@ describe('ExhaustiveNarrative', () => {
 
   it('shows nothing when the narrative cannot be read', async () => {
     server({}, 500)
-    harness = await mountWith(ExhaustiveNarrative, { instanceId: 12, group: null, version: 'v1' })
+    harness = await mountWith(ExhaustiveNarrative, {instanceId: 12, group: null, version: 'v1'})
 
     expect(harness.byTestId('narrative-holistic')).toBeNull()
   })

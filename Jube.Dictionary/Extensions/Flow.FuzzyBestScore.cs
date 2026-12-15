@@ -15,10 +15,13 @@ namespace Jube.Dictionary.Extensions
 {
     public static partial class Extensions
     {
-        [Description("Replaces the value being tested with the best fuzzy score across the List token, from 0 to 1, even if nothing passed.")]
+        [Description(
+            "Replaces the value being tested with the best fuzzy score across the List token, from 0 to 1, even if nothing passed.")]
         public static Flow<double> FuzzyBestScore(this Flow<string?> flow,
-            [Description("The List token whose entries are compared.")] IEnumerable<string>? list,
-            [Description("The fuzzy options string, for example jw 0.9 nocase; null for the default profile.")] string? options)
+            [Description("The List token whose entries are compared.")]
+            IEnumerable<string>? list,
+            [Description("The fuzzy options string, for example jw 0.9 nocase; null for the default profile.")]
+            string? options)
         {
             if (flow.IsDecided)
             {

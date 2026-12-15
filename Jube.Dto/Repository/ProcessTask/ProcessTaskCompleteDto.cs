@@ -29,11 +29,13 @@ namespace Jube.Dto.Repository.ProcessTask
         [Key(0)]
         public CaseWorkflowFormEntryDto? Entry { get; set; }
 
-        [Description("How the person decided, as a short lower-case word such as approve or reject. It reaches the process as the variable <task id>_outcome, where a gateway can route on it.")]
+        [Description(
+            "How the person decided, as a short lower-case word such as approve or reject. It reaches the process as the variable <task id>_outcome, where a gateway can route on it.")]
         [Key(1)]
         public string? Outcome { get; set; }
 
-        [Description("Why, up to 1000 characters. It reaches the process as <task id>_reason, and a reject or expire step uses it as the reason when it has none of its own.")]
+        [Description(
+            "Why, up to 1000 characters. It reaches the process as <task id>_reason, and a reject or expire step uses it as the reason when it has none of its own.")]
         [Key(2)]
         public string? Reason { get; set; }
     }

@@ -23,21 +23,28 @@ namespace Jube.Dto.Payload
 {
     [MessagePackObject]
     public sealed record WatcherSummaryRule(
-        [property: Key(0)] [property: Description("Name of the activation rule.")]
+        [property: Key(0)]
+        [property: Description("Name of the activation rule.")]
         string Name,
-        [property: Key(1)] [property: Description("How many times the rule activated.")]
+        [property: Key(1)]
+        [property: Description("How many times the rule activated.")]
         int Frequency,
-        [property: Key(2)] [property: Description("The aggregate response elevation of the rule's activations.")]
+        [property: Key(2)]
+        [property: Description("The aggregate response elevation of the rule's activations.")]
         double Aggregate);
 
     [MessagePackObject]
     public sealed record WatcherSummaryChartRequest(
-        [property: Key(0)] [property: Description("True to draw for a dark theme.")]
+        [property: Key(0)]
+        [property: Description("True to draw for a dark theme.")]
         bool Dark,
-        [property: Key(1)] [property: Description("Colour of the columns as a CSS colour. The default colour when omitted.")]
+        [property: Key(1)]
+        [property: Description("Colour of the columns as a CSS colour. The default colour when omitted.")]
         string? ColumnColour,
-        [property: Key(2)] [property: Description("Colour of the line as a CSS colour. The default colour when omitted.")]
+        [property: Key(2)]
+        [property: Description("Colour of the line as a CSS colour. The default colour when omitted.")]
         string? LineColour,
-        [property: Key(3)] [property: Description("The rules to draw, in the order given.")]
+        [property: Key(3)]
+        [property: Description("The rules to draw, in the order given.")]
         IReadOnlyList<WatcherSummaryRule?>? Rules);
 }

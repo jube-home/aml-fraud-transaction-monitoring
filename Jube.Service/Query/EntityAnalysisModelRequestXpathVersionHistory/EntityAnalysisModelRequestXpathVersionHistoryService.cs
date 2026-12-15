@@ -32,8 +32,10 @@ namespace Jube.Service.Query.EntityAnalysisModelRequestXpathVersionHistory
         EntityAnalysisModelRequestXpathVersionHistoryService, EntityAnalysisModelRequestXpathVersion>
     {
         private static readonly int[] permissions = [7];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelRequestXPathDto), typeof(EntityAnalysisModelRequestXpathVersion));
+            VersionHistoryProjection.ExposedFields(typeof(EntityAnalysisModelRequestXPathDto),
+                typeof(EntityAnalysisModelRequestXpathVersion));
 
         private readonly GetEntityVersionHistoryQuery<EntityAnalysisModelRequestXpathVersion> query;
         private readonly EntityAnalysisModelRequestXpathRepository parentRepository;
@@ -168,8 +170,9 @@ namespace Jube.Service.Query.EntityAnalysisModelRequestXpathVersionHistory
                      + "show, such as stored secrets, are left out.")]
         [ServiceOperation("EntityAnalysisModelRequestXPathListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Request XPath whose versions are wanted, the Request XPath itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Request XPath whose versions are wanted, the Request XPath itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

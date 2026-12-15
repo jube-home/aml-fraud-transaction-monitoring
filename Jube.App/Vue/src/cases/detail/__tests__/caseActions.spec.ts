@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import type { Me } from '../../../auth/me'
-import { caseActions, casePermissions } from '../caseActions'
+import {describe, expect, it} from 'vitest'
+import type {Me} from '../../../auth/me'
+import {caseActions, casePermissions} from '../caseActions'
 import type {
   CaseAction,
   CaseActionContext,
@@ -47,24 +47,24 @@ function context(patch: Partial<CaseActionContext> = {}): CaseActionContext {
     busy: false,
     hasRow: true,
     statusName: 'Open',
-    checklist: { required: 0, done: 0, breached: 0 },
+    checklist: {required: 0, done: 0, breached: 0},
     heldCount: 0,
     actionableCount: 0,
     tasks: [],
     startable: [],
     forms: [],
     macros: [],
-    journal: { live: false, selected: 0, views: 0, taggable: false },
+    journal: {live: false, selected: 0, views: 0, taggable: false},
     view: {
-      assessment: { loaded: true, likelihoodId: 0 },
-      tags: { loaded: true, count: 0 },
-      legalHold: { loaded: true, held: false },
-      rating: { keyed: true, loaded: true, tierId: 0, pending: false },
-      triage: { present: false, outcomeId: 0, stateId: 0 },
-      qa: { loaded: true, eligible: false, reviews: 0 },
-      findings: { loaded: true, count: 0 },
-      links: { loaded: true, count: 0 },
-      reports: { loaded: true, count: 0, awaiting: 0 },
+      assessment: {loaded: true, likelihoodId: 0},
+      tags: {loaded: true, count: 0},
+      legalHold: {loaded: true, held: false},
+      rating: {keyed: true, loaded: true, tierId: 0, pending: false},
+      triage: {present: false, outcomeId: 0, stateId: 0},
+      qa: {loaded: true, eligible: false, reviews: 0},
+      findings: {loaded: true, count: 0},
+      links: {loaded: true, count: 0},
+      reports: {loaded: true, count: 0, awaiting: 0},
     },
     ...patch,
   }
@@ -87,10 +87,10 @@ function ids(patch: Partial<CaseActionContext>): string[] {
     .map((action) => action.id)
 }
 
-const heldByOther = { locked: true, mine: false, holder: 'sam' }
+const heldByOther = {locked: true, mine: false, holder: 'sam'}
 
 describe('casePermissions', () => {
-  const me = (permissions: number[]): Me => ({ permissions }) as Me
+  const me = (permissions: number[]): Me => ({permissions}) as Me
 
   it('maps the permission numbers to the flags', () => {
     expect(casePermissions(me([2, 62, 71, 18, 83, 82]))).toEqual({
@@ -138,39 +138,39 @@ describe('caseActions visibility', () => {
   })
 
   it.each([
-    ['override', { permissions: { ...none, canSuppress: true } }, true],
+    ['override', {permissions: {...none, canSuppress: true}}, true],
     ['override', {}, false],
-    ['overrides', { permissions: { ...none, canSuppress: true } }, true],
-    ['overrides', { actionableCount: 2 }, true],
+    ['overrides', {permissions: {...none, canSuppress: true}}, true],
+    ['overrides', {actionableCount: 2}, true],
     ['overrides', {}, false],
-    ['checklist', { checklist: { required: 3, done: 1, breached: 0 } }, true],
+    ['checklist', {checklist: {required: 3, done: 1, breached: 0}}, true],
     ['checklist', {}, true],
-    ['diary', { hasRow: true }, true],
-    ['diary', { hasRow: false }, false],
-    ['hold', { heldCount: 1 }, true],
+    ['diary', {hasRow: true}, true],
+    ['diary', {hasRow: false}, false],
+    ['hold', {heldCount: 1}, true],
     ['hold', {}, false],
     [
       'process',
-      { permissions: { ...none, mayStart: true }, startable: [{ definitionKey: 'a' }] },
+      {permissions: {...none, mayStart: true}, startable: [{definitionKey: 'a'}]},
       true,
     ],
-    ['process', { startable: [{ definitionKey: 'a' }] }, false],
-    ['process', { permissions: { ...none, mayStart: true } }, true],
+    ['process', {startable: [{definitionKey: 'a'}]}, false],
+    ['process', {permissions: {...none, mayStart: true}}, true],
     ['take', {}, true],
-    ['take', { locked: true, mine: true, holder: 'alex' }, false],
-    ['release', { locked: true, mine: true, holder: 'alex' }, true],
+    ['take', {locked: true, mine: true, holder: 'alex'}, false],
+    ['release', {locked: true, mine: true, holder: 'alex'}, true],
     ['release', {}, false],
     ['close', {}, true],
-    ['close', { open: false }, false],
-    ['reopen', { open: false }, true],
+    ['close', {open: false}, false],
+    ['reopen', {open: false}, true],
     ['reopen', {}, false],
     ['journalTags', {}, false],
-    ['journalTags', { journal: { live: true, selected: 0, views: 0, taggable: true } }, false],
-    ['journalTags', { journal: { live: true, selected: 2, views: 0, taggable: true } }, true],
+    ['journalTags', {journal: {live: true, selected: 0, views: 0, taggable: true}}, false],
+    ['journalTags', {journal: {live: true, selected: 2, views: 0, taggable: true}}, true],
     ['journalTagAll', {}, false],
-    ['journalTagAll', { journal: { live: true, selected: 0, views: 0, taggable: false } }, true],
+    ['journalTagAll', {journal: {live: true, selected: 0, views: 0, taggable: false}}, true],
     ['journalViews', {}, false],
-    ['journalViews', { journal: { live: true, selected: 0, views: 0, taggable: false } }, true],
+    ['journalViews', {journal: {live: true, selected: 0, views: 0, taggable: false}}, true],
   ] as [CaseActionId, Partial<CaseActionContext>, boolean][])(
     '%s is %s when offered by %j',
     (id, patch, shown) => {
@@ -182,11 +182,11 @@ describe('caseActions visibility', () => {
     const list = caseActions(
       context({
         tasks: [
-          { taskId: 'a', name: 'First' },
-          { taskId: 'b', name: 'Second' },
+          {taskId: 'a', name: 'First'},
+          {taskId: 'b', name: 'Second'},
         ],
-        forms: [{ id: 4, name: 'Form' }],
-        macros: [{ id: 7, name: 'Macro' }],
+        forms: [{id: 4, name: 'Form'}],
+        macros: [{id: 7, name: 'Macro'}],
       }),
       t,
     )
@@ -202,10 +202,10 @@ describe('caseActions visibility', () => {
 })
 
 describe('caseActions for the journal', () => {
-  const live = { live: true, selected: 1, views: 3, taggable: true }
+  const live = {live: true, selected: 1, views: 3, taggable: true}
 
   it('disables Tag all matching with the reason when nothing can be tagged', () => {
-    const action = caseActions(context({ journal: { ...live, taggable: false } }), t).find(
+    const action = caseActions(context({journal: {...live, taggable: false}}), t).find(
       (item) => item.id === 'journalTagAll',
     )
 
@@ -214,7 +214,7 @@ describe('caseActions for the journal', () => {
   })
 
   it('enables Tag all matching without a reason when it can run', () => {
-    const action = caseActions(context({ journal: live }), t).find(
+    const action = caseActions(context({journal: live}), t).find(
       (item) => item.id === 'journalTagAll',
     )
 
@@ -223,7 +223,7 @@ describe('caseActions for the journal', () => {
   })
 
   it('carries the saved view count as the badge of Saved views and never blocks on a held case', () => {
-    const action = caseActions(context({ ...heldByOther, journal: live }), t).find(
+    const action = caseActions(context({...heldByOther, journal: live}), t).find(
       (item) => item.id === 'journalViews',
     )
 
@@ -235,7 +235,7 @@ describe('caseActions for the journal', () => {
 
 describe('caseActions when the case is held by someone else', () => {
   it('disables the material actions with the held sentence when take over is not permitted', () => {
-    const list = caseActions(context({ ...heldByOther, heldCount: 1 }), t)
+    const list = caseActions(context({...heldByOther, heldCount: 1}), t)
 
     for (const id of ['status', 'close', 'hold'] as CaseActionId[]) {
       const action = find(list, id)!
@@ -255,7 +255,7 @@ describe('caseActions when the case is held by someone else', () => {
 
   it('leaves the material actions enabled for someone who may take over', () => {
     const list = caseActions(
-      context({ ...heldByOther, permissions: { ...none, mayTakeOver: true } }),
+      context({...heldByOther, permissions: {...none, mayTakeOver: true}}),
       t,
     )
 
@@ -264,7 +264,7 @@ describe('caseActions when the case is held by someone else', () => {
   })
 
   it('does not block anything on a closed case', () => {
-    const list = caseActions(context({ ...heldByOther, open: false }), t)
+    const list = caseActions(context({...heldByOther, open: false}), t)
 
     expect(find(list, 'status')!.disabled).toBe(false)
     expect(find(list, 'reopen')!.disabled).toBe(false)
@@ -274,8 +274,8 @@ describe('caseActions when the case is held by someone else', () => {
     const list = caseActions(
       context({
         ...heldByOther,
-        permissions: { ...none, mayStart: true },
-        startable: [{ definitionKey: 'a' }],
+        permissions: {...none, mayStart: true},
+        startable: [{definitionKey: 'a'}],
       }),
       t,
     )
@@ -285,8 +285,8 @@ describe('caseActions when the case is held by someone else', () => {
   })
 
   it('disables close and reopen while a change is being sent', () => {
-    expect(find(caseActions(context({ busy: true }), t), 'close')!.disabled).toBe(true)
-    expect(find(caseActions(context({ busy: true, open: false }), t), 'reopen')!.disabled).toBe(
+    expect(find(caseActions(context({busy: true}), t), 'close')!.disabled).toBe(true)
+    expect(find(caseActions(context({busy: true, open: false}), t), 'reopen')!.disabled).toBe(
       true,
     )
   })
@@ -296,12 +296,12 @@ describe('caseActions keys', () => {
   it('gives each key to one visible action', () => {
     const list = caseActions(
       context({
-        permissions: { ...none, canSuppress: true, mayStart: true },
-        checklist: { required: 1, done: 0, breached: 0 },
+        permissions: {...none, canSuppress: true, mayStart: true},
+        checklist: {required: 1, done: 0, breached: 0},
         heldCount: 1,
         actionableCount: 1,
-        startable: [{ definitionKey: 'a' }],
-        tasks: [{ taskId: 'a', name: 'First' }],
+        startable: [{definitionKey: 'a'}],
+        tasks: [{taskId: 'a', name: 'First'}],
       }),
       t,
     ).filter((action) => action.visible && action.hotkey !== undefined)
@@ -314,25 +314,25 @@ describe('caseActions keys', () => {
 })
 
 describe('caseActions Your view', () => {
-  const rated = { ...none, mayHold: true, mayRate: true }
+  const rated = {...none, mayHold: true, mayRate: true}
 
   it.each([
     ['assessment', {}, true],
     [
       'assessment',
-      { view: { ...context().view, assessment: { loaded: false, likelihoodId: 0 } } },
+      {view: {...context().view, assessment: {loaded: false, likelihoodId: 0}}},
       false,
     ],
     ['tags', {}, true],
-    ['legalHold', { permissions: rated }, true],
+    ['legalHold', {permissions: rated}, true],
     ['legalHold', {}, false],
-    ['rating', { permissions: rated }, true],
+    ['rating', {permissions: rated}, true],
     ['rating', {}, false],
     [
       'rating',
       {
         permissions: rated,
-        view: { ...context().view, rating: { ...context().view.rating, keyed: false } },
+        view: {...context().view, rating: {...context().view.rating, keyed: false}},
       },
       false,
     ],
@@ -348,15 +348,15 @@ describe('caseActions Your view', () => {
       context({
         permissions: rated,
         view: {
-          assessment: { loaded: true, likelihoodId: 3 },
-          tags: { loaded: true, count: 2 },
-          legalHold: { loaded: true, held: true },
-          rating: { keyed: true, loaded: true, tierId: 1, pending: false },
-          triage: { present: true, outcomeId: 1, stateId: 1 },
-          qa: { loaded: true, eligible: true, reviews: 0 },
-          findings: { loaded: true, count: 2 },
-          links: { loaded: true, count: 0 },
-          reports: { loaded: true, count: 0, awaiting: 0 },
+          assessment: {loaded: true, likelihoodId: 3},
+          tags: {loaded: true, count: 2},
+          legalHold: {loaded: true, held: true},
+          rating: {keyed: true, loaded: true, tierId: 1, pending: false},
+          triage: {present: true, outcomeId: 1, stateId: 1},
+          qa: {loaded: true, eligible: true, reviews: 0},
+          findings: {loaded: true, count: 2},
+          links: {loaded: true, count: 0},
+          reports: {loaded: true, count: 0, awaiting: 0},
         },
       }),
       t,
@@ -378,25 +378,25 @@ describe('caseActions Your view', () => {
     expect(ids({}).includes('qa')).toBe(false)
     expect(ids({}).includes('findings')).toBe(true)
     expect(
-      ids({ view: { ...base, triage: { present: true, outcomeId: 2, stateId: 2 } } }).includes(
+      ids({view: {...base, triage: {present: true, outcomeId: 2, stateId: 2}}}).includes(
         'triage',
       ),
     ).toBe(true)
     expect(
-      ids({ view: { ...base, qa: { loaded: true, eligible: true, reviews: 0 } } }).includes('qa'),
+      ids({view: {...base, qa: {loaded: true, eligible: true, reviews: 0}}}).includes('qa'),
     ).toBe(true)
     expect(
-      ids({ view: { ...base, qa: { loaded: true, eligible: false, reviews: 1 } } }).includes('qa'),
+      ids({view: {...base, qa: {loaded: true, eligible: false, reviews: 1}}}).includes('qa'),
     ).toBe(true)
   })
 
   it('disables entity rating with the reason on a closed case or while a change waits', () => {
-    const closed = find(caseActions(context({ permissions: rated, open: false }), t), 'rating')!
+    const closed = find(caseActions(context({permissions: rated, open: false}), t), 'rating')!
     const pending = find(
       caseActions(
         context({
           permissions: rated,
-          view: { ...context().view, rating: { ...context().view.rating, pending: true } },
+          view: {...context().view, rating: {...context().view.rating, pending: true}},
         }),
         t,
       ),
@@ -410,14 +410,14 @@ describe('caseActions Your view', () => {
   })
 
   it('does not make these actions wait for the case holder', () => {
-    const list = caseActions(context({ permissions: rated, ...heldByOther }), t)
+    const list = caseActions(context({permissions: rated, ...heldByOther}), t)
 
     for (const id of ['assessment', 'tags', 'legalHold', 'rating', 'findings'] as const)
       expect(find(list, id)!.disabled).toBe(false)
   })
 
   it('registers a palette command and no key for each', () => {
-    const list = caseActions(context({ permissions: rated }), t)
+    const list = caseActions(context({permissions: rated}), t)
 
     for (const id of ['assessment', 'tags', 'legalHold', 'rating'] as const) {
       expect(find(list, id)!.commandId).toBe(`decide.${id}`)
@@ -427,12 +427,12 @@ describe('caseActions Your view', () => {
 })
 
 describe('caseActions more on the record', () => {
-  const reporter = { ...none, canViewReports: true }
+  const reporter = {...none, canViewReports: true}
 
   it('always offers linked cases and offers regulatory reports only to a holder of 75, 76 or 77', () => {
     expect(ids({})).toContain('links')
     expect(ids({})).not.toContain('reports')
-    expect(ids({ permissions: reporter })).toContain('reports')
+    expect(ids({permissions: reporter})).toContain('reports')
   })
 
   it('states the number of linked cases and of reports, and which await approval', () => {
@@ -441,8 +441,8 @@ describe('caseActions more on the record', () => {
         permissions: reporter,
         view: {
           ...context().view,
-          links: { loaded: true, count: 2 },
-          reports: { loaded: true, count: 3, awaiting: 1 },
+          links: {loaded: true, count: 2},
+          reports: {loaded: true, count: 3, awaiting: 1},
         },
       }),
       t,
@@ -459,8 +459,8 @@ describe('caseActions more on the record', () => {
         permissions: reporter,
         view: {
           ...context().view,
-          links: { loaded: false, count: 0 },
-          reports: { loaded: false, count: 0, awaiting: 0 },
+          links: {loaded: false, count: 0},
+          reports: {loaded: false, count: 0, awaiting: 0},
         },
       }),
       t,
@@ -471,7 +471,7 @@ describe('caseActions more on the record', () => {
   })
 
   it('does not make links, reports or the held payment wait beyond the existing rules', () => {
-    const list = caseActions(context({ ...heldByOther, permissions: reporter, heldCount: 1 }), t)
+    const list = caseActions(context({...heldByOther, permissions: reporter, heldCount: 1}), t)
 
     expect(find(list, 'links')!.disabled).toBe(false)
     expect(find(list, 'reports')!.disabled).toBe(false)
@@ -479,7 +479,7 @@ describe('caseActions more on the record', () => {
   })
 
   it('registers a palette command and no key for each', () => {
-    const list = caseActions(context({ permissions: reporter }), t)
+    const list = caseActions(context({permissions: reporter}), t)
 
     expect(find(list, 'links')!.commandId).toBe('decide.links')
     expect(find(list, 'reports')!.commandId).toBe('decide.reports')
@@ -496,7 +496,7 @@ describe('caseActions more on the record', () => {
     'shows the %s tile greyed with 0 available and no key when nothing is offered',
     (id, reason) => {
       const action = find(
-        caseActions(context({ permissions: { ...none, mayStart: true } }), t),
+        caseActions(context({permissions: {...none, mayStart: true}}), t),
         id,
       )!
 
@@ -522,25 +522,25 @@ describe('caseActions more on the record', () => {
   it.each([
     [
       'form',
-      { forms: [{ id: 4, name: 'Contact' }] },
+      {forms: [{id: 4, name: 'Contact'}]},
       'caseDetail.decide.tile.openForm.offered',
       undefined,
     ],
     [
       'macro',
-      { macros: [{ id: 7, name: 'Escalate' }] },
+      {macros: [{id: 7, name: 'Escalate'}]},
       'caseDetail.decide.tile.macro.offered',
       undefined,
     ],
     [
       'checklist',
-      { checklist: { required: 2, done: 1, breached: 0 } },
+      {checklist: {required: 2, done: 1, breached: 0}},
       'caseDetail.checklist.progress',
       'c',
     ],
     [
       'process',
-      { permissions: { ...none, mayStart: true }, startable: [{ definitionKey: 'a' }] },
+      {permissions: {...none, mayStart: true}, startable: [{definitionKey: 'a'}]},
       'caseDetail.decide.tile.startProcess.offered',
       'p',
     ],
@@ -559,10 +559,10 @@ describe('caseActions more on the record', () => {
   it('draws the Start tiles with a state line', () => {
     const list = caseActions(
       context({
-        permissions: { ...none, mayStart: true },
-        startable: [{ definitionKey: 'a' }, { definitionKey: 'b' }],
-        forms: [{ id: 4, name: 'Contact' }],
-        macros: [{ id: 7, name: 'Escalate' }],
+        permissions: {...none, mayStart: true},
+        startable: [{definitionKey: 'a'}, {definitionKey: 'b'}],
+        forms: [{id: 4, name: 'Contact'}],
+        macros: [{id: 7, name: 'Escalate'}],
       }),
       t,
     )
@@ -578,8 +578,8 @@ describe('caseActions more on the record', () => {
   it('keeps the tile first so a launch without arguments finds it before the per item entries', () => {
     const list = caseActions(
       context({
-        forms: [{ id: 4, name: 'Contact' }],
-        macros: [{ id: 7, name: 'Escalate' }],
+        forms: [{id: 4, name: 'Contact'}],
+        macros: [{id: 7, name: 'Escalate'}],
       }),
       t,
     )
@@ -592,12 +592,12 @@ describe('caseActions more on the record', () => {
   it('disables the Start tiles for a held case without permission 18 and keeps them live with it', () => {
     const context_ = {
       ...heldByOther,
-      forms: [{ id: 4, name: 'Contact' }],
-      macros: [{ id: 7, name: 'Escalate' }],
+      forms: [{id: 4, name: 'Contact'}],
+      macros: [{id: 7, name: 'Escalate'}],
     }
     const blocked = caseActions(context(context_), t)
     const allowed = caseActions(
-      context({ ...context_, permissions: { ...none, mayTakeOver: true } }),
+      context({...context_, permissions: {...none, mayTakeOver: true}}),
       t,
     )
 

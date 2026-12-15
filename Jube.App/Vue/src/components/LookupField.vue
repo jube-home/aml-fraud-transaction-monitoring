@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { useApi } from '../api/useApi'
-import { isBlank, lookupChoices, lookupSelected, lookupUrl } from '../formModel/lookups'
-import type { FormLookup } from '../formModel/types'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {useApi} from '../api/useApi'
+import {isBlank, lookupChoices, lookupSelected, lookupUrl} from '../formModel/lookups'
+import type {FormLookup} from '../formModel/types'
 
 const props = defineProps<{
   id: string
@@ -34,7 +34,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const url = computed(() => lookupUrl(props.lookup, props.parentValue))
 
@@ -99,7 +99,7 @@ function change(event: Event): void {
         {{ options.isLoading.value ? t('crud.loadingChoices') : t('crud.choose') }}
       </option>
       <option v-if="gone" key="gone" :value="current" selected>
-        {{ t('crud.choiceGone', { value: current }) }}
+        {{ t('crud.choiceGone', {value: current}) }}
       </option>
       <option
         v-for="choice in choices"

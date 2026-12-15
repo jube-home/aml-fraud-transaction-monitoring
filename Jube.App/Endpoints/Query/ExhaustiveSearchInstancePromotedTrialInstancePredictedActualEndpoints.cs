@@ -42,7 +42,8 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("ExhaustiveSearchInstancePromotedTrialInstancePredictedActual");
 
             group.MapGet("{id:int}", GetAsync)
-                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstancePredictedActualService.RequiredPermissions)
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstancePredictedActualService
+                    .RequiredPermissions)
                 .Produces<List<ExhaustiveSearchInstancePromotedTrialInstancePredictedActualDto>>()
                 .WithName("ExhaustiveSearchInstancePromotedTrialInstancePredictedActualGet");
         }

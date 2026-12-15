@@ -42,7 +42,7 @@ namespace Jube.Test.AskJooby.Settings
         private static ScriptedModelClient HangAfterOneCall()
         {
             return new ScriptedModelClient((index, _) =>
-                index >= 2 ? new ScriptStep.Hang() : ScriptedModelClient.Sql($"SELECT {index} AS \"V\""),
+                    index >= 2 ? new ScriptStep.Hang() : ScriptedModelClient.Sql($"SELECT {index} AS \"V\""),
                 "WRAPPED-UP-FROM-EVIDENCE");
         }
 

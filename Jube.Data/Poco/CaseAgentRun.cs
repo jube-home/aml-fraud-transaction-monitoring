@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A recommendation made headlessly and read-only by the case triage agent for one open case. The agent only recommends; an analyst accepts it or overrides it with a reason, and nothing here closes a case.")]
+    [TableComment(
+        "A recommendation made headlessly and read-only by the case triage agent for one open case. The agent only recommends; an analyst accepts it or overrides it with a reason, and nothing here closes a case.")]
     [PrimaryKeyConstraint("PK_CaseAgentRun")]
-    [TableIndex("IX_CaseAgentRun_AskJoobyConversationId", ["AskJoobyConversationId"], Predicate = "\"AskJoobyConversationId\" IS NOT NULL")]
+    [TableIndex("IX_CaseAgentRun_AskJoobyConversationId", ["AskJoobyConversationId"],
+        Predicate = "\"AskJoobyConversationId\" IS NOT NULL")]
     [TableIndex("IX_CaseAgentRun_Case", ["CaseId", "Id DESC"])]
     [TableIndex("IX_CaseAgentRun_Guid", ["Guid"], Unique = true)]
     public class CaseAgentRun
@@ -59,7 +61,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (CaseStatusOutcome) the agent recommends: 1 Confirmed, 2 Not confirmed, 0 inconclusive.")]
+        [ColumnComment(
+            "Enumeration (CaseStatusOutcome) the agent recommends: 1 Confirmed, 2 Not confirmed, 0 inconclusive.")]
         [Key(4)]
         public short RecommendedOutcomeId { get; set; }
 
@@ -108,7 +111,8 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (CaseAgentRunState): 1 Pending, 2 Accepted, 3 Overridden, 4 Superseded by a newer run.")]
+        [ColumnComment(
+            "Enumeration (CaseAgentRunState): 1 Pending, 2 Accepted, 3 Overridden, 4 Superseded by a newer run.")]
         [Key(11)]
         public short StateId { get; set; }
 

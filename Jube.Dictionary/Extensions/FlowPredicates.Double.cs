@@ -165,32 +165,38 @@ namespace Jube.Dictionary.Extensions
             return v.IsRoundAmount(nearest);
         }
 
-        internal static bool DoubleWithinRadiusKm(double v, double longitude1, double latitude2, double longitude2, double radiusKm)
+        internal static bool DoubleWithinRadiusKm(double v, double longitude1, double latitude2, double longitude2,
+            double radiusKm)
         {
             return v.IsWithinRadiusKm(longitude1, latitude2, longitude2, radiusKm);
         }
 
-        internal static bool DoubleOutsideRadiusKm(double v, double longitude1, double latitude2, double longitude2, double radiusKm)
+        internal static bool DoubleOutsideRadiusKm(double v, double longitude1, double latitude2, double longitude2,
+            double radiusKm)
         {
             return v.HaversineDistanceKilometers(longitude1, latitude2, longitude2) > radiusKm;
         }
 
-        internal static bool DoubleDistanceKmAbove(double v, double longitude1, double latitude2, double longitude2, double kilometers)
+        internal static bool DoubleDistanceKmAbove(double v, double longitude1, double latitude2, double longitude2,
+            double kilometers)
         {
             return v.HaversineDistanceKilometers(longitude1, latitude2, longitude2) > kilometers;
         }
 
-        internal static bool DoubleDistanceKmBelow(double v, double longitude1, double latitude2, double longitude2, double kilometers)
+        internal static bool DoubleDistanceKmBelow(double v, double longitude1, double latitude2, double longitude2,
+            double kilometers)
         {
             return v.HaversineDistanceKilometers(longitude1, latitude2, longitude2) < kilometers;
         }
 
-        internal static bool DoubleImpliedSpeedAbove(double v, double longitude1, double latitude2, double longitude2, double hoursElapsed, double kilometersPerHour)
+        internal static bool DoubleImpliedSpeedAbove(double v, double longitude1, double latitude2, double longitude2,
+            double hoursElapsed, double kilometersPerHour)
         {
             return v.ImpliedTravelSpeedKmh(longitude1, latitude2, longitude2, hoursElapsed) > kilometersPerHour;
         }
 
-        internal static bool DoubleImpliedSpeedBelow(double v, double longitude1, double latitude2, double longitude2, double hoursElapsed, double kilometersPerHour)
+        internal static bool DoubleImpliedSpeedBelow(double v, double longitude1, double latitude2, double longitude2,
+            double hoursElapsed, double kilometersPerHour)
         {
             return v.ImpliedTravelSpeedKmh(longitude1, latitude2, longitude2, hoursElapsed) < kilometersPerHour;
         }
@@ -225,32 +231,38 @@ namespace Jube.Dictionary.Extensions
             return thresholds.Any(x => v > x && v <= x + x * (marginPercent / 100.0));
         }
 
-        internal static bool DoubleWithinRadiusMiles(double v, double longitude1, double latitude2, double longitude2, double radiusMiles)
+        internal static bool DoubleWithinRadiusMiles(double v, double longitude1, double latitude2, double longitude2,
+            double radiusMiles)
         {
             return v.HaversineDistanceMiles(longitude1, latitude2, longitude2) <= radiusMiles;
         }
 
-        internal static bool DoubleOutsideRadiusMiles(double v, double longitude1, double latitude2, double longitude2, double radiusMiles)
+        internal static bool DoubleOutsideRadiusMiles(double v, double longitude1, double latitude2, double longitude2,
+            double radiusMiles)
         {
             return v.HaversineDistanceMiles(longitude1, latitude2, longitude2) > radiusMiles;
         }
 
-        internal static bool DoubleDistanceMilesAbove(double v, double longitude1, double latitude2, double longitude2, double miles)
+        internal static bool DoubleDistanceMilesAbove(double v, double longitude1, double latitude2, double longitude2,
+            double miles)
         {
             return v.HaversineDistanceMiles(longitude1, latitude2, longitude2) > miles;
         }
 
-        internal static bool DoubleDistanceMilesBelow(double v, double longitude1, double latitude2, double longitude2, double miles)
+        internal static bool DoubleDistanceMilesBelow(double v, double longitude1, double latitude2, double longitude2,
+            double miles)
         {
             return v.HaversineDistanceMiles(longitude1, latitude2, longitude2) < miles;
         }
 
-        internal static bool DoubleImpliedSpeedMphAbove(double v, double longitude1, double latitude2, double longitude2, double hoursElapsed, double milesPerHour)
+        internal static bool DoubleImpliedSpeedMphAbove(double v, double longitude1, double latitude2,
+            double longitude2, double hoursElapsed, double milesPerHour)
         {
             return FlowPredicates.ImpliedSpeedMph(v, longitude1, latitude2, longitude2, hoursElapsed) > milesPerHour;
         }
 
-        internal static bool DoubleImpliedSpeedMphBelow(double v, double longitude1, double latitude2, double longitude2, double hoursElapsed, double milesPerHour)
+        internal static bool DoubleImpliedSpeedMphBelow(double v, double longitude1, double latitude2,
+            double longitude2, double hoursElapsed, double milesPerHour)
         {
             return FlowPredicates.ImpliedSpeedMph(v, longitude1, latitude2, longitude2, hoursElapsed) < milesPerHour;
         }
@@ -270,7 +282,8 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.InRange(v.RatioOf(denominator), lowerBound, upperBound);
         }
 
-        internal static bool DoubleRatioOfOutsideRange(double v, double denominator, double lowerBound, double upperBound)
+        internal static bool DoubleRatioOfOutsideRange(double v, double denominator, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.RatioOf(denominator), lowerBound, upperBound);
         }
@@ -310,7 +323,8 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.InRange(v.ShareOfSumWith(other), lowerBound, upperBound);
         }
 
-        internal static bool DoubleShareOfSumWithOutsideRange(double v, double other, double lowerBound, double upperBound)
+        internal static bool DoubleShareOfSumWithOutsideRange(double v, double other, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.ShareOfSumWith(other), lowerBound, upperBound);
         }
@@ -350,29 +364,36 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.InRange(v.LogRatioOf(denominator), lowerBound, upperBound);
         }
 
-        internal static bool DoubleLogRatioOfOutsideRange(double v, double denominator, double lowerBound, double upperBound)
+        internal static bool DoubleLogRatioOfOutsideRange(double v, double denominator, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.LogRatioOf(denominator), lowerBound, upperBound);
         }
 
-        internal static bool DoubleRatioOfRatiosAbove(double v, double denominator, double otherNumerator, double otherDenominator, double bound)
+        internal static bool DoubleRatioOfRatiosAbove(double v, double denominator, double otherNumerator,
+            double otherDenominator, double bound)
         {
             return CalculationSupport.Above(v.RatioOfRatios(denominator, otherNumerator, otherDenominator), bound);
         }
 
-        internal static bool DoubleRatioOfRatiosBelow(double v, double denominator, double otherNumerator, double otherDenominator, double bound)
+        internal static bool DoubleRatioOfRatiosBelow(double v, double denominator, double otherNumerator,
+            double otherDenominator, double bound)
         {
             return CalculationSupport.Below(v.RatioOfRatios(denominator, otherNumerator, otherDenominator), bound);
         }
 
-        internal static bool DoubleRatioOfRatiosInRange(double v, double denominator, double otherNumerator, double otherDenominator, double lowerBound, double upperBound)
+        internal static bool DoubleRatioOfRatiosInRange(double v, double denominator, double otherNumerator,
+            double otherDenominator, double lowerBound, double upperBound)
         {
-            return CalculationSupport.InRange(v.RatioOfRatios(denominator, otherNumerator, otherDenominator), lowerBound, upperBound);
+            return CalculationSupport.InRange(v.RatioOfRatios(denominator, otherNumerator, otherDenominator),
+                lowerBound, upperBound);
         }
 
-        internal static bool DoubleRatioOfRatiosOutsideRange(double v, double denominator, double otherNumerator, double otherDenominator, double lowerBound, double upperBound)
+        internal static bool DoubleRatioOfRatiosOutsideRange(double v, double denominator, double otherNumerator,
+            double otherDenominator, double lowerBound, double upperBound)
         {
-            return CalculationSupport.OutsideRange(v.RatioOfRatios(denominator, otherNumerator, otherDenominator), lowerBound, upperBound);
+            return CalculationSupport.OutsideRange(v.RatioOfRatios(denominator, otherNumerator, otherDenominator),
+                lowerBound, upperBound);
         }
 
         internal static bool DoubleInverseRatioOfAbove(double v, double other, double bound)
@@ -390,7 +411,8 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.InRange(v.InverseRatioOf(other), lowerBound, upperBound);
         }
 
-        internal static bool DoubleInverseRatioOfOutsideRange(double v, double other, double lowerBound, double upperBound)
+        internal static bool DoubleInverseRatioOfOutsideRange(double v, double other, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.InverseRatioOf(other), lowerBound, upperBound);
         }
@@ -410,7 +432,8 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.InRange(v.DifferenceFrom(other), lowerBound, upperBound);
         }
 
-        internal static bool DoubleDifferenceFromOutsideRange(double v, double other, double lowerBound, double upperBound)
+        internal static bool DoubleDifferenceFromOutsideRange(double v, double other, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.DifferenceFrom(other), lowerBound, upperBound);
         }
@@ -425,12 +448,14 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.AbsoluteDifferenceFrom(other), bound);
         }
 
-        internal static bool DoubleAbsoluteDifferenceFromInRange(double v, double other, double lowerBound, double upperBound)
+        internal static bool DoubleAbsoluteDifferenceFromInRange(double v, double other, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.InRange(v.AbsoluteDifferenceFrom(other), lowerBound, upperBound);
         }
 
-        internal static bool DoubleAbsoluteDifferenceFromOutsideRange(double v, double other, double lowerBound, double upperBound)
+        internal static bool DoubleAbsoluteDifferenceFromOutsideRange(double v, double other, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.AbsoluteDifferenceFrom(other), lowerBound, upperBound);
         }
@@ -445,12 +470,14 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.PercentDifferenceFrom(other), bound);
         }
 
-        internal static bool DoublePercentDifferenceFromInRange(double v, double other, double lowerBound, double upperBound)
+        internal static bool DoublePercentDifferenceFromInRange(double v, double other, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.InRange(v.PercentDifferenceFrom(other), lowerBound, upperBound);
         }
 
-        internal static bool DoublePercentDifferenceFromOutsideRange(double v, double other, double lowerBound, double upperBound)
+        internal static bool DoublePercentDifferenceFromOutsideRange(double v, double other, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.PercentDifferenceFrom(other), lowerBound, upperBound);
         }
@@ -465,12 +492,14 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.RelativeChangeFrom(previous), bound);
         }
 
-        internal static bool DoubleRelativeChangeFromInRange(double v, double previous, double lowerBound, double upperBound)
+        internal static bool DoubleRelativeChangeFromInRange(double v, double previous, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.InRange(v.RelativeChangeFrom(previous), lowerBound, upperBound);
         }
 
-        internal static bool DoubleRelativeChangeFromOutsideRange(double v, double previous, double lowerBound, double upperBound)
+        internal static bool DoubleRelativeChangeFromOutsideRange(double v, double previous, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.RelativeChangeFrom(previous), lowerBound, upperBound);
         }
@@ -485,12 +514,14 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.GrowthFactorFrom(previous), bound);
         }
 
-        internal static bool DoubleGrowthFactorFromInRange(double v, double previous, double lowerBound, double upperBound)
+        internal static bool DoubleGrowthFactorFromInRange(double v, double previous, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.InRange(v.GrowthFactorFrom(previous), lowerBound, upperBound);
         }
 
-        internal static bool DoubleGrowthFactorFromOutsideRange(double v, double previous, double lowerBound, double upperBound)
+        internal static bool DoubleGrowthFactorFromOutsideRange(double v, double previous, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.GrowthFactorFrom(previous), lowerBound, upperBound);
         }
@@ -505,12 +536,14 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.SlopeFrom(previous, elapsed), bound);
         }
 
-        internal static bool DoubleSlopeFromInRange(double v, double previous, double elapsed, double lowerBound, double upperBound)
+        internal static bool DoubleSlopeFromInRange(double v, double previous, double elapsed, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.InRange(v.SlopeFrom(previous, elapsed), lowerBound, upperBound);
         }
 
-        internal static bool DoubleSlopeFromOutsideRange(double v, double previous, double elapsed, double lowerBound, double upperBound)
+        internal static bool DoubleSlopeFromOutsideRange(double v, double previous, double elapsed, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.SlopeFrom(previous, elapsed), lowerBound, upperBound);
         }
@@ -525,12 +558,14 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.CompoundGrowthRate(previous, periods), bound);
         }
 
-        internal static bool DoubleCompoundGrowthRateInRange(double v, double previous, double periods, double lowerBound, double upperBound)
+        internal static bool DoubleCompoundGrowthRateInRange(double v, double previous, double periods,
+            double lowerBound, double upperBound)
         {
             return CalculationSupport.InRange(v.CompoundGrowthRate(previous, periods), lowerBound, upperBound);
         }
 
-        internal static bool DoubleCompoundGrowthRateOutsideRange(double v, double previous, double periods, double lowerBound, double upperBound)
+        internal static bool DoubleCompoundGrowthRateOutsideRange(double v, double previous, double periods,
+            double lowerBound, double upperBound)
         {
             return CalculationSupport.OutsideRange(v.CompoundGrowthRate(previous, periods), lowerBound, upperBound);
         }
@@ -545,34 +580,42 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.PercentDeviationFromMean(mean), bound);
         }
 
-        internal static bool DoublePercentDeviationFromMeanInRange(double v, double mean, double lowerBound, double upperBound)
+        internal static bool DoublePercentDeviationFromMeanInRange(double v, double mean, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.InRange(v.PercentDeviationFromMean(mean), lowerBound, upperBound);
         }
 
-        internal static bool DoublePercentDeviationFromMeanOutsideRange(double v, double mean, double lowerBound, double upperBound)
+        internal static bool DoublePercentDeviationFromMeanOutsideRange(double v, double mean, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.PercentDeviationFromMean(mean), lowerBound, upperBound);
         }
 
-        internal static bool DoubleModifiedZScoreAbove(double v, double median, double medianAbsoluteDeviation, double bound)
+        internal static bool DoubleModifiedZScoreAbove(double v, double median, double medianAbsoluteDeviation,
+            double bound)
         {
             return CalculationSupport.Above(v.ModifiedZScore(median, medianAbsoluteDeviation), bound);
         }
 
-        internal static bool DoubleModifiedZScoreBelow(double v, double median, double medianAbsoluteDeviation, double bound)
+        internal static bool DoubleModifiedZScoreBelow(double v, double median, double medianAbsoluteDeviation,
+            double bound)
         {
             return CalculationSupport.Below(v.ModifiedZScore(median, medianAbsoluteDeviation), bound);
         }
 
-        internal static bool DoubleModifiedZScoreInRange(double v, double median, double medianAbsoluteDeviation, double lowerBound, double upperBound)
+        internal static bool DoubleModifiedZScoreInRange(double v, double median, double medianAbsoluteDeviation,
+            double lowerBound, double upperBound)
         {
-            return CalculationSupport.InRange(v.ModifiedZScore(median, medianAbsoluteDeviation), lowerBound, upperBound);
+            return CalculationSupport.InRange(v.ModifiedZScore(median, medianAbsoluteDeviation), lowerBound,
+                upperBound);
         }
 
-        internal static bool DoubleModifiedZScoreOutsideRange(double v, double median, double medianAbsoluteDeviation, double lowerBound, double upperBound)
+        internal static bool DoubleModifiedZScoreOutsideRange(double v, double median, double medianAbsoluteDeviation,
+            double lowerBound, double upperBound)
         {
-            return CalculationSupport.OutsideRange(v.ModifiedZScore(median, medianAbsoluteDeviation), lowerBound, upperBound);
+            return CalculationSupport.OutsideRange(v.ModifiedZScore(median, medianAbsoluteDeviation), lowerBound,
+                upperBound);
         }
 
         internal static bool DoubleCoefficientOfVariationAbove(double v, double mean, double bound)
@@ -585,12 +628,14 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.CoefficientOfVariation(mean), bound);
         }
 
-        internal static bool DoubleCoefficientOfVariationInRange(double v, double mean, double lowerBound, double upperBound)
+        internal static bool DoubleCoefficientOfVariationInRange(double v, double mean, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.InRange(v.CoefficientOfVariation(mean), lowerBound, upperBound);
         }
 
-        internal static bool DoubleCoefficientOfVariationOutsideRange(double v, double mean, double lowerBound, double upperBound)
+        internal static bool DoubleCoefficientOfVariationOutsideRange(double v, double mean, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.CoefficientOfVariation(mean), lowerBound, upperBound);
         }
@@ -605,12 +650,14 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.MinMaxNormalise(minimum, maximum), bound);
         }
 
-        internal static bool DoubleMinMaxNormaliseInRange(double v, double minimum, double maximum, double lowerBound, double upperBound)
+        internal static bool DoubleMinMaxNormaliseInRange(double v, double minimum, double maximum, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.InRange(v.MinMaxNormalise(minimum, maximum), lowerBound, upperBound);
         }
 
-        internal static bool DoubleMinMaxNormaliseOutsideRange(double v, double minimum, double maximum, double lowerBound, double upperBound)
+        internal static bool DoubleMinMaxNormaliseOutsideRange(double v, double minimum, double maximum,
+            double lowerBound, double upperBound)
         {
             return CalculationSupport.OutsideRange(v.MinMaxNormalise(minimum, maximum), lowerBound, upperBound);
         }
@@ -625,12 +672,14 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.PercentOfRange(minimum, maximum), bound);
         }
 
-        internal static bool DoublePercentOfRangeInRange(double v, double minimum, double maximum, double lowerBound, double upperBound)
+        internal static bool DoublePercentOfRangeInRange(double v, double minimum, double maximum, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.InRange(v.PercentOfRange(minimum, maximum), lowerBound, upperBound);
         }
 
-        internal static bool DoublePercentOfRangeOutsideRange(double v, double minimum, double maximum, double lowerBound, double upperBound)
+        internal static bool DoublePercentOfRangeOutsideRange(double v, double minimum, double maximum,
+            double lowerBound, double upperBound)
         {
             return CalculationSupport.OutsideRange(v.PercentOfRange(minimum, maximum), lowerBound, upperBound);
         }
@@ -730,29 +779,35 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.InRange(v.SpreadWith(others), lowerBound, upperBound);
         }
 
-        internal static bool DoubleSpreadWithOutsideRange(double v, double lowerBound, double upperBound, double[] others)
+        internal static bool DoubleSpreadWithOutsideRange(double v, double lowerBound, double upperBound,
+            double[] others)
         {
             return CalculationSupport.OutsideRange(v.SpreadWith(others), lowerBound, upperBound);
         }
 
-        internal static bool DoubleWeightedMeanWithAbove(double v, double weight, double other, double otherWeight, double bound)
+        internal static bool DoubleWeightedMeanWithAbove(double v, double weight, double other, double otherWeight,
+            double bound)
         {
             return CalculationSupport.Above(v.WeightedMeanWith(weight, other, otherWeight), bound);
         }
 
-        internal static bool DoubleWeightedMeanWithBelow(double v, double weight, double other, double otherWeight, double bound)
+        internal static bool DoubleWeightedMeanWithBelow(double v, double weight, double other, double otherWeight,
+            double bound)
         {
             return CalculationSupport.Below(v.WeightedMeanWith(weight, other, otherWeight), bound);
         }
 
-        internal static bool DoubleWeightedMeanWithInRange(double v, double weight, double other, double otherWeight, double lowerBound, double upperBound)
+        internal static bool DoubleWeightedMeanWithInRange(double v, double weight, double other, double otherWeight,
+            double lowerBound, double upperBound)
         {
             return CalculationSupport.InRange(v.WeightedMeanWith(weight, other, otherWeight), lowerBound, upperBound);
         }
 
-        internal static bool DoubleWeightedMeanWithOutsideRange(double v, double weight, double other, double otherWeight, double lowerBound, double upperBound)
+        internal static bool DoubleWeightedMeanWithOutsideRange(double v, double weight, double other,
+            double otherWeight, double lowerBound, double upperBound)
         {
-            return CalculationSupport.OutsideRange(v.WeightedMeanWith(weight, other, otherWeight), lowerBound, upperBound);
+            return CalculationSupport.OutsideRange(v.WeightedMeanWith(weight, other, otherWeight), lowerBound,
+                upperBound);
         }
 
         internal static bool DoubleGeometricMeanWithAbove(double v, double other, double bound)
@@ -765,12 +820,14 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.GeometricMeanWith(other), bound);
         }
 
-        internal static bool DoubleGeometricMeanWithInRange(double v, double other, double lowerBound, double upperBound)
+        internal static bool DoubleGeometricMeanWithInRange(double v, double other, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.InRange(v.GeometricMeanWith(other), lowerBound, upperBound);
         }
 
-        internal static bool DoubleGeometricMeanWithOutsideRange(double v, double other, double lowerBound, double upperBound)
+        internal static bool DoubleGeometricMeanWithOutsideRange(double v, double other, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.GeometricMeanWith(other), lowerBound, upperBound);
         }
@@ -790,7 +847,8 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.InRange(v.HarmonicMeanWith(other), lowerBound, upperBound);
         }
 
-        internal static bool DoubleHarmonicMeanWithOutsideRange(double v, double other, double lowerBound, double upperBound)
+        internal static bool DoubleHarmonicMeanWithOutsideRange(double v, double other, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.HarmonicMeanWith(other), lowerBound, upperBound);
         }
@@ -810,7 +868,8 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.InRange(v.ShareOfMax(others), lowerBound, upperBound);
         }
 
-        internal static bool DoubleShareOfMaxOutsideRange(double v, double lowerBound, double upperBound, double[] others)
+        internal static bool DoubleShareOfMaxOutsideRange(double v, double lowerBound, double upperBound,
+            double[] others)
         {
             return CalculationSupport.OutsideRange(v.ShareOfMax(others), lowerBound, upperBound);
         }
@@ -825,12 +884,14 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.HerfindahlWith(others), bound);
         }
 
-        internal static bool DoubleHerfindahlWithInRange(double v, double lowerBound, double upperBound, double[] others)
+        internal static bool DoubleHerfindahlWithInRange(double v, double lowerBound, double upperBound,
+            double[] others)
         {
             return CalculationSupport.InRange(v.HerfindahlWith(others), lowerBound, upperBound);
         }
 
-        internal static bool DoubleHerfindahlWithOutsideRange(double v, double lowerBound, double upperBound, double[] others)
+        internal static bool DoubleHerfindahlWithOutsideRange(double v, double lowerBound, double upperBound,
+            double[] others)
         {
             return CalculationSupport.OutsideRange(v.HerfindahlWith(others), lowerBound, upperBound);
         }
@@ -845,12 +906,14 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.EntropyOfSharesWith(others), bound);
         }
 
-        internal static bool DoubleEntropyOfSharesWithInRange(double v, double lowerBound, double upperBound, double[] others)
+        internal static bool DoubleEntropyOfSharesWithInRange(double v, double lowerBound, double upperBound,
+            double[] others)
         {
             return CalculationSupport.InRange(v.EntropyOfSharesWith(others), lowerBound, upperBound);
         }
 
-        internal static bool DoubleEntropyOfSharesWithOutsideRange(double v, double lowerBound, double upperBound, double[] others)
+        internal static bool DoubleEntropyOfSharesWithOutsideRange(double v, double lowerBound, double upperBound,
+            double[] others)
         {
             return CalculationSupport.OutsideRange(v.EntropyOfSharesWith(others), lowerBound, upperBound);
         }
@@ -910,7 +973,8 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.InRange(v.ShortfallBelow(minimum), lowerBound, upperBound);
         }
 
-        internal static bool DoubleShortfallBelowOutsideRange(double v, double minimum, double lowerBound, double upperBound)
+        internal static bool DoubleShortfallBelowOutsideRange(double v, double minimum, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.ShortfallBelow(minimum), lowerBound, upperBound);
         }
@@ -925,12 +989,14 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.DistanceToThreshold(threshold), bound);
         }
 
-        internal static bool DoubleDistanceToThresholdInRange(double v, double threshold, double lowerBound, double upperBound)
+        internal static bool DoubleDistanceToThresholdInRange(double v, double threshold, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.InRange(v.DistanceToThreshold(threshold), lowerBound, upperBound);
         }
 
-        internal static bool DoubleDistanceToThresholdOutsideRange(double v, double threshold, double lowerBound, double upperBound)
+        internal static bool DoubleDistanceToThresholdOutsideRange(double v, double threshold, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.DistanceToThreshold(threshold), lowerBound, upperBound);
         }
@@ -945,12 +1011,14 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.Below(v.PercentBelowThreshold(threshold), bound);
         }
 
-        internal static bool DoublePercentBelowThresholdInRange(double v, double threshold, double lowerBound, double upperBound)
+        internal static bool DoublePercentBelowThresholdInRange(double v, double threshold, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.InRange(v.PercentBelowThreshold(threshold), lowerBound, upperBound);
         }
 
-        internal static bool DoublePercentBelowThresholdOutsideRange(double v, double threshold, double lowerBound, double upperBound)
+        internal static bool DoublePercentBelowThresholdOutsideRange(double v, double threshold, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.PercentBelowThreshold(threshold), lowerBound, upperBound);
         }
@@ -970,7 +1038,8 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.InRange(v.ImbalanceWith(other), lowerBound, upperBound);
         }
 
-        internal static bool DoubleImbalanceWithOutsideRange(double v, double other, double lowerBound, double upperBound)
+        internal static bool DoubleImbalanceWithOutsideRange(double v, double other, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.ImbalanceWith(other), lowerBound, upperBound);
         }
@@ -990,7 +1059,8 @@ namespace Jube.Dictionary.Extensions
             return CalculationSupport.InRange(v.RetentionAfter(outflow), lowerBound, upperBound);
         }
 
-        internal static bool DoubleRetentionAfterOutsideRange(double v, double outflow, double lowerBound, double upperBound)
+        internal static bool DoubleRetentionAfterOutsideRange(double v, double outflow, double lowerBound,
+            double upperBound)
         {
             return CalculationSupport.OutsideRange(v.RetentionAfter(outflow), lowerBound, upperBound);
         }

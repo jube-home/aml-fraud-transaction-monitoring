@@ -47,7 +47,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelSynchronisationNodeStatusEntries
 
             var entries = await dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
-                            && w.HeartbeatDate >= DateTime.UtcNow.AddHours(-1))
+                                                                   && w.HeartbeatDate >= DateTime.UtcNow.AddHours(-1))
                 .Select(s => new GetEntityAnalysisModelSynchronisationNodeStatusEntriesQueryDto
                 {
                     HeartbeatDate = s.HeartbeatDate.Value,

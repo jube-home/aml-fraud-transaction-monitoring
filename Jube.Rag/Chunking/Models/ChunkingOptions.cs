@@ -38,7 +38,8 @@ namespace Jube.Rag.Chunking.Models
         public string CodeUrlBase { get; init; } =
             "https://github.com/jube-home/aml-fraud-transaction-monitoring/blob/master";
 
-        public string DocumentationUrlBase { get; init; } = "https://jube-home.github.io/aml-fraud-transaction-monitoring";
+        public string DocumentationUrlBase { get; init; } =
+            "https://jube-home.github.io/aml-fraud-transaction-monitoring";
 
         public string DocumentationRoot { get; init; } = "docs";
 

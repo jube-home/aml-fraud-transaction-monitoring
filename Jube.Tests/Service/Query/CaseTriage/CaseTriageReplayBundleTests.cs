@@ -36,7 +36,10 @@ namespace Jube.Test.Service.Query.CaseTriage
             var json = CaseTriageReplayBundle.Build(Candidate(), asOf,
                 [new ReplayArchiveRow { ReferenceDate = asOf.AddMinutes(-5), Json = "{\"amount\":10}" }],
                 [new ReplayNote { CreatedDate = asOf.AddMinutes(-2), Note = "Called." }],
-                [new ReplayPriorOutcome { OutcomeId = 1, Cases = 2 }, new ReplayPriorOutcome { OutcomeId = 2, Cases = 5 }]);
+                [
+                    new ReplayPriorOutcome { OutcomeId = 1, Cases = 2 },
+                    new ReplayPriorOutcome { OutcomeId = 2, Cases = 5 }
+                ]);
 
             using var document = JsonDocument.Parse(json);
             var root = document.RootElement;

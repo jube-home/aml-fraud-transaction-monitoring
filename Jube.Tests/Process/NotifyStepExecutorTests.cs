@@ -81,11 +81,14 @@ namespace Jube.Test.Process
         [Fact]
         public async Task AnOverlongBodyIsRefusedAsync()
         {
-            var outcome = await Executor().ExecuteAsync(Context("jube.notify.email", new Dictionary<string, ProcessVariable>
-            {
-                ["to"] = ProcessVariable.Text("a@example.com"),
-                ["body"] = ProcessVariable.Json("\"" + new string('x', NotifyStepExecutor.MaximumBodyCharacters + 1) + "\"")
-            }), CancellationToken.None);
+            var outcome = await Executor().ExecuteAsync(Context("jube.notify.email",
+                new Dictionary<string, ProcessVariable>
+                {
+                    ["to"] = ProcessVariable.Text("a@example.com"),
+                    ["body"] = ProcessVariable.Json("\"" +
+                                                    new string('x', NotifyStepExecutor.MaximumBodyCharacters + 1) +
+                                                    "\"")
+                }), CancellationToken.None);
 
             outcome.Code.Should().Be(ProcessErrorCodes.StepRefused);
         }
@@ -96,11 +99,12 @@ namespace Jube.Test.Process
         [InlineData("http://localhost/hook")]
         public async Task ACallToALoopbackOrMetadataAddressIsBlockedByTheOutboundPolicyAsync(string url)
         {
-            var outcome = await Executor().ExecuteAsync(Context("jube.notify.http", new Dictionary<string, ProcessVariable>
-            {
-                ["url"] = ProcessVariable.Text(url),
-                ["method"] = ProcessVariable.Text("get")
-            }), CancellationToken.None);
+            var outcome = await Executor().ExecuteAsync(Context("jube.notify.http",
+                new Dictionary<string, ProcessVariable>
+                {
+                    ["url"] = ProcessVariable.Text(url),
+                    ["method"] = ProcessVariable.Text("get")
+                }), CancellationToken.None);
 
             outcome.Kind.Should().Be(StepOutcomeKind.BpmnError);
             outcome.Code.Should().Be(ProcessErrorCodes.GuardBlocked,

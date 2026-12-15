@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -71,7 +70,9 @@ namespace Jube.Test.Audit.Ingestion.Service.Invoke
             var unique = "iso-" + Guid.NewGuid().ToString("N")[..12];
             var body = path == "Archive/Tag"
                 ? [.. "{}"u8]
-                : method == "GET" ? null : Payloads.Example().With("TxnId", unique).With("AccountId", unique).ToBytes();
+                : method == "GET"
+                    ? null
+                    : Payloads.Example().With("TxnId", unique).With("AccountId", unique).ToBytes();
 
             var response = await fixture.Api.SendAsync(method, Route + string.Format(path, scaffold.ModelGuid), user,
                 body, body == null ? null : "application/json");
@@ -109,7 +110,8 @@ namespace Jube.Test.Audit.Ingestion.Service.Invoke
         [Fact]
         public async Task TheBatchRouteAnswersAnUnknownInstanceBeforeItLooksAtTheMediaTypeAsync()
         {
-            var response = await fixture.Api.SendAsync("POST", $"{Route}ExhaustiveSearchInstance/{Guid.NewGuid()}/Batch",
+            var response = await fixture.Api.SendAsync("POST",
+                $"{Route}ExhaustiveSearchInstance/{Guid.NewGuid()}/Batch",
                 fixture.Shared.UserName, Payloads.Example().ToBytes(), "application/json");
 
             response.Status.Should().Be(404);

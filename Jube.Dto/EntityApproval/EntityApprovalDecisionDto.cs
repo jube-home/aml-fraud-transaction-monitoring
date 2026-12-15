@@ -23,7 +23,11 @@ namespace Jube.Dto.EntityApproval
     using System.Collections.Generic;
 
     [MessagePackObject]
-    public sealed record EntityApprovalDecisionDto([property: Key(0)] int Kind, [property: Key(1)] int EntityId, [property: Key(2)] int Version, [property: Key(3)] string? Note);
+    public sealed record EntityApprovalDecisionDto(
+        [property: Key(0)] int Kind,
+        [property: Key(1)] int EntityId,
+        [property: Key(2)] int Version,
+        [property: Key(3)] string? Note);
 
     [MessagePackObject]
     public sealed record EntityApprovalBulkDto([property: Key(0)] int Kind, [property: Key(1)] int EntityId);
@@ -34,7 +38,9 @@ namespace Jube.Dto.EntityApproval
         [property: Key(1)] string? OverrideKeyValue);
 
     [MessagePackObject]
-    public sealed record EntityApprovalBulkResultDto([property: Key(0)] int Approved, [property: Key(1)] IReadOnlyList<string> Refusals);
+    public sealed record EntityApprovalBulkResultDto(
+        [property: Key(0)] int Approved,
+        [property: Key(1)] IReadOnlyList<string> Refusals);
 
     [MessagePackObject]
     public sealed record EntityApprovalActionRequestDto([property: Key(0)] string? Note);

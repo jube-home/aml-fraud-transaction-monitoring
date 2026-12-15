@@ -11,23 +11,23 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { createApp, defineComponent, h, inject, nextTick, provide, ref } from 'vue'
-import { describe, expect, it, vi } from 'vitest'
-import type { RouteLocationNormalized } from 'vue-router'
-import { hubStoryKey, type HubStory } from '../hubStoryKey'
-import { storyPathOwnerKey } from '../storyPathOwnerKey'
+import {createApp, defineComponent, h, inject, nextTick, provide, ref} from 'vue'
+import {describe, expect, it, vi} from 'vitest'
+import type {RouteLocationNormalized} from 'vue-router'
+import {hubStoryKey, type HubStory} from '../hubStoryKey'
+import {storyPathOwnerKey} from '../storyPathOwnerKey'
 
-const router = vi.hoisted(() => ({ replace: vi.fn() }))
+const router = vi.hoisted(() => ({replace: vi.fn()}))
 
 vi.mock('vue-router', () => ({
-  useRoute: () => ({ query: {} }),
+  useRoute: () => ({query: {}}),
   useRouter: () => router,
 }))
 
-import { useStoryPath } from '../useStoryPath'
+import {useStoryPath} from '../useStoryPath'
 
 const location = (path?: string) =>
-  ({ query: path === undefined ? {} : { path } }) as unknown as RouteLocationNormalized
+  ({query: path === undefined ? {} : {path}}) as unknown as RouteLocationNormalized
 
 function inHub(inner: string | undefined) {
   const current = ref(inner)
@@ -69,7 +69,7 @@ function inHub(inner: string | undefined) {
 
   app.mount(document.createElement('div'))
 
-  return { story, current, write, owner: () => owner, unmount: () => app.unmount() }
+  return {story, current, write, owner: () => owner, unmount: () => app.unmount()}
 }
 
 describe('useStoryPath inside a hub', () => {

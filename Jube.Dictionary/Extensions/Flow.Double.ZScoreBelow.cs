@@ -19,93 +19,123 @@ namespace Jube.Dictionary.Extensions
         {
             [Description("True when: the z-score is below the threshold. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchZScoreBelow([Description("The mean of the population.")] double mean,
-                [Description("The standard deviation of the population.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation of the population.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleZScoreBelow(flow.Value, mean, standardDeviation, threshold));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleZScoreBelow(flow.Value, mean, standardDeviation, threshold));
             }
 
             [Description("True when: the z-score is below the threshold. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectZScoreBelow([Description("The mean of the population.")] double mean,
-                [Description("The standard deviation of the population.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation of the population.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleZScoreBelow(flow.Value, mean, standardDeviation, threshold));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleZScoreBelow(flow.Value, mean, standardDeviation, threshold));
             }
 
             [Description("True when: the z-score is below the threshold. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakZScoreBelow([Description("The mean of the population.")] double mean,
-                [Description("The standard deviation of the population.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation of the population.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleZScoreBelow(flow.Value, mean, standardDeviation, threshold));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleZScoreBelow(flow.Value, mean, standardDeviation, threshold));
             }
 
             [Description("True when: the z-score is below the threshold. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireZScoreBelow([Description("The mean of the population.")] double mean,
-                [Description("The standard deviation of the population.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation of the population.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleZScoreBelow(flow.Value, mean, standardDeviation, threshold));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleZScoreBelow(flow.Value, mean, standardDeviation, threshold));
             }
 
             [Description("True when: the z-score is below the threshold. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureZScoreBelow([Description("The mean of the population.")] double mean,
-                [Description("The standard deviation of the population.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation of the population.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleZScoreBelow(flow.Value, mean, standardDeviation, threshold));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleZScoreBelow(flow.Value, mean, standardDeviation, threshold));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the z-score is below the threshold. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the z-score is below the threshold. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchZScoreBelow([Description("The mean of the population.")] double mean,
-                [Description("The standard deviation of the population.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation of the population.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return value.Start().MatchZScoreBelow(mean, standardDeviation, threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: the z-score is below the threshold. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the z-score is below the threshold. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectZScoreBelow([Description("The mean of the population.")] double mean,
-                [Description("The standard deviation of the population.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation of the population.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return value.Start().RejectZScoreBelow(mean, standardDeviation, threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: the z-score is below the threshold. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the z-score is below the threshold. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakZScoreBelow([Description("The mean of the population.")] double mean,
-                [Description("The standard deviation of the population.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation of the population.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return value.Start().BreakZScoreBelow(mean, standardDeviation, threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: the z-score is below the threshold. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the z-score is below the threshold. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireZScoreBelow([Description("The mean of the population.")] double mean,
-                [Description("The standard deviation of the population.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation of the population.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return value.Start().RequireZScoreBelow(mean, standardDeviation, threshold);
             }
 
-            [Description("Begins a pipeline from the value. True when: the z-score is below the threshold. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the z-score is below the threshold. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureZScoreBelow([Description("The mean of the population.")] double mean,
-                [Description("The standard deviation of the population.")] double standardDeviation,
-                [Description("The z-score the value is tested against.")] double threshold)
+                [Description("The standard deviation of the population.")]
+                double standardDeviation,
+                [Description("The z-score the value is tested against.")]
+                double threshold)
             {
                 return value.Start().EnsureZScoreBelow(mean, standardDeviation, threshold);
             }

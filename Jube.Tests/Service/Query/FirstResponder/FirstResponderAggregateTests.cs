@@ -45,7 +45,8 @@ namespace Jube.Test.Service.Query.FirstResponder
         {
             var sql = GetFirstResponderAggregateObservationsQuery.BuildSql(aggregate);
 
-            sql.Should().Contain("FROM \"Sample\" WHERE \"CreatedDate\" >= @From AND \"CreatedDate\" < @To AND (\"Kind\" = 1)");
+            sql.Should()
+                .Contain("FROM \"Sample\" WHERE \"CreatedDate\" >= @From AND \"CreatedDate\" < @To AND (\"Kind\" = 1)");
             sql.Should().Contain("concat_ws(' / ', \"S0\", \"S1\") AS \"Subject\"");
             sql.Should().Contain("GROUP BY \"S0\", \"S1\"");
             sql.Should().Contain("'rows', COUNT(*)::float8");
@@ -141,7 +142,8 @@ namespace Jube.Test.Service.Query.FirstResponder
         public void EveryFamilyIsInTheCatalogueAndEveryAggregateSourceBindsOnlyItsOwnChecks()
         {
             FirstResponderCatalogue.Sources.Select(s => s.Name).Should().BeEquivalentTo(
-                "Runtime", "BackgroundJobs", "Queues", "RespMessageQueues", "ProxyAndNetwork", "Engine", "EngineNodes", "Http", "Postgres",
+                "Runtime", "BackgroundJobs", "Queues", "RespMessageQueues", "ProxyAndNetwork", "Engine", "EngineNodes",
+                "Http", "Postgres",
                 "Resp", "EtcdAndPatroni", "Docker", "ArchiverAndCaseCreation", "Logs", "Security", "Process",
                 "AskJooby", "PaymentHolds");
 

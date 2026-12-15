@@ -23,15 +23,15 @@ namespace Jube.Test.Schema.DoBlocks
         private static string Truth(string condition, string declarations = "")
         {
             var executed = DoBlockHarness.Executed($"""
-                DECLARE {declarations} flag boolean;
-                BEGIN
-                    IF {condition} THEN
-                        EXECUTE 'T';
-                    ELSE
-                        EXECUTE 'F';
-                    END IF;
-                END
-                """);
+                                                    DECLARE {declarations} flag boolean;
+                                                    BEGIN
+                                                        IF {condition} THEN
+                                                            EXECUTE 'T';
+                                                        ELSE
+                                                            EXECUTE 'F';
+                                                        END IF;
+                                                    END
+                                                    """);
 
             return executed.Single();
         }
@@ -113,11 +113,11 @@ namespace Jube.Test.Schema.DoBlocks
         public void AnArrayLiteralHoldsItsElementsInOrder()
         {
             DoBlockHarness.Executed("""
-                DECLARE a text[] := ARRAY['x', 'y']; item text;
-                BEGIN
-                    FOREACH item IN ARRAY a LOOP EXECUTE item; END LOOP;
-                END
-                """).Should().Equal("x", "y");
+                                    DECLARE a text[] := ARRAY['x', 'y']; item text;
+                                    BEGIN
+                                        FOREACH item IN ARRAY a LOOP EXECUTE item; END LOOP;
+                                    END
+                                    """).Should().Equal("x", "y");
         }
 
         [Fact]
@@ -143,12 +143,13 @@ namespace Jube.Test.Schema.DoBlocks
         public void ToRegclassParsesQuotedNamesWithDoubledQuotesAndRefusesMoreThanTwoParts()
         {
             DoBlockHarness.Executed("""
-                BEGIN
-                    IF to_regclass('public."A""B"') IS NOT NULL THEN EXECUTE 'found'; END IF;
-                    IF to_regclass('"public"."A""B"') IS NOT NULL THEN EXECUTE 'found2'; END IF;
-                    IF to_regclass('  public."A""B"  ') IS NOT NULL THEN EXECUTE 'found3'; END IF;
-                END
-                """, """CREATE TABLE "A""B" ("Id" int)""").Should().Equal("found", "found2", "found3");
+                                    BEGIN
+                                        IF to_regclass('public."A""B"') IS NOT NULL THEN EXECUTE 'found'; END IF;
+                                        IF to_regclass('"public"."A""B"') IS NOT NULL THEN EXECUTE 'found2'; END IF;
+                                        IF to_regclass('  public."A""B"  ') IS NOT NULL THEN EXECUTE 'found3'; END IF;
+                                    END
+                                    """, """CREATE TABLE "A""B" ("Id" int)""").Should()
+                .Equal("found", "found2", "found3");
 
             DoBlockHarness.Reason("BEGIN IF to_regclass('a.b.c') IS NOT NULL THEN EXECUTE 'x'; END IF; END")
                 .Should().Contain("relation name");
@@ -158,12 +159,12 @@ namespace Jube.Test.Schema.DoBlocks
         public void ToRegclassOfASchemaQualifiedNameLooksOnlyInThatSchema()
         {
             const string body = """
-                BEGIN
-                    IF to_regclass('s1."T"') IS NOT NULL THEN EXECUTE 's1'; END IF;
-                    IF to_regclass('s2."T"') IS NOT NULL THEN EXECUTE 's2'; END IF;
-                    IF to_regclass('"T"') IS NOT NULL THEN EXECUTE 'search'; END IF;
-                END
-                """;
+                                BEGIN
+                                    IF to_regclass('s1."T"') IS NOT NULL THEN EXECUTE 's1'; END IF;
+                                    IF to_regclass('s2."T"') IS NOT NULL THEN EXECUTE 's2'; END IF;
+                                    IF to_regclass('"T"') IS NOT NULL THEN EXECUTE 'search'; END IF;
+                                END
+                                """;
 
             DoBlockHarness.Executed(body, "CREATE SCHEMA s1", "CREATE SCHEMA s2", """CREATE TABLE s1."T" ("Id" int)""")
                 .Should().Equal("s1");

@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  -->
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
-import { RefreshCw } from 'lucide-vue-next'
+import {useI18n} from 'vue-i18n'
+import {RefreshCw} from 'lucide-vue-next'
 
 defineProps<{ busy: boolean; testid: string }>()
 
 defineEmits<{ refresh: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 </script>
 
 <template>
@@ -38,7 +38,7 @@ const { t } = useI18n()
         :data-testid="`${testid}-spinner`"
         aria-hidden="true"
       ></span>
-      <RefreshCw v-else class="size-4" aria-hidden="true" />
+      <RefreshCw v-else class="size-4" aria-hidden="true"/>
     </button>
   </div>
 </template>

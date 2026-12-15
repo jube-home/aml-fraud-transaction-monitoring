@@ -78,7 +78,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ArchiveKeyReindexRequest");
         }
 
-        private static async Task<IResult> ListAsync(int? statusId, Guid? entityAnalysisModelGuid, int? take, HttpContext httpContext, ILog log,
+        private static async Task<IResult> ListAsync(int? statusId, Guid? entityAnalysisModelGuid, int? take,
+            HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
@@ -199,7 +200,8 @@ namespace Jube.App.Endpoints.Repository
             }
         }
 
-        private static async Task<IResult> GetByFieldAsync(int sourceKindId, Guid sourceGuid, HttpContext httpContext, ILog log,
+        private static async Task<IResult> GetByFieldAsync(int sourceKindId, Guid sourceGuid, HttpContext httpContext,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
@@ -264,7 +266,8 @@ namespace Jube.App.Endpoints.Repository
             }
         }
 
-        private static async Task<IResult> GetByModelAsync(Guid entityAnalysisModelGuid, HttpContext httpContext, ILog log,
+        private static async Task<IResult> GetByModelAsync(Guid entityAnalysisModelGuid, HttpContext httpContext,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {

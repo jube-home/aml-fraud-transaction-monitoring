@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One queued, running or finished compatibility check or benchmark run of a model profile. Platform wide, for the landlord; the run uses the demonstration tenant and changes nothing in the live platform. The profile values are copied onto the row so a later edit of the profile does not rewrite history.")]
+    [TableComment(
+        "One queued, running or finished compatibility check or benchmark run of a model profile. Platform wide, for the landlord; the run uses the demonstration tenant and changes nothing in the live platform. The profile values are copied onto the row so a later edit of the profile does not rewrite history.")]
     [PrimaryKeyConstraint("PK_AskJoobyBenchmarkInstance")]
-    [ForeignKeyConstraint("FK_AskJoobyBenchmarkInstance_AskJoobyModelProfile", ["AskJoobyModelProfileId"], "AskJoobyModelProfile", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyBenchmarkInstance_AskJoobyModelProfile", ["AskJoobyModelProfileId"],
+        "AskJoobyModelProfile", ["Id"])]
     [TableIndex("IX_AskJoobyBenchmarkInstance_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_AskJoobyBenchmarkInstance_Guid", ["Guid"], Unique = true)]
     [TableIndex("IX_AskJoobyBenchmarkInstance_StatusId_CreatedDate", ["StatusId", "CreatedDate"])]
@@ -62,7 +64,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (AskJoobyBenchmarkStatus): 1 Pending, 2 Running, 3 Succeeded, 4 Failed, 5 Cancelled.")]
+        [ColumnComment(
+            "Enumeration (AskJoobyBenchmarkStatus): 1 Pending, 2 Running, 3 Succeeded, 4 Failed, 5 Cancelled.")]
         [Key(4)]
         public short StatusId { get; set; }
 
@@ -76,14 +79,16 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Enumeration (AskJoobyBenchmarkStopCause): 1 Completed, 2 BudgetExhausted, 3 Cancelled, 4 EndpointUnavailable, 5 Stale, 6 Shutdown, 7 Failed. Null until the run ends.")]
+        [ColumnComment(
+            "Enumeration (AskJoobyBenchmarkStopCause): 1 Completed, 2 BudgetExhausted, 3 Cancelled, 4 EndpointUnavailable, 5 Stale, 6 Shutdown, 7 Failed. Null until the run ends.")]
         [Key(6)]
         public short? StopCauseId { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Enumeration (AskJoobyBenchmarkError): 1 EndpointUnavailable, 2 Unauthorised, 3 HostBlocked, 4 ResolvesToBlockedAddress, 5 HostNotResolved, 6 RedirectRefused, 7 KeyUnreadable, 8 DemonstrationDataMissing, 9 StarterNotInDemonstrationTenant, 10 ProfileDeleted, 11 Stale, 12 Unexpected. Never text from a provider or the database.")]
+        [ColumnComment(
+            "Enumeration (AskJoobyBenchmarkError): 1 EndpointUnavailable, 2 Unauthorised, 3 HostBlocked, 4 ResolvesToBlockedAddress, 5 HostNotResolved, 6 RedirectRefused, 7 KeyUnreadable, 8 DemonstrationDataMissing, 9 StarterNotInDemonstrationTenant, 10 ProfileDeleted, 11 Stale, 12 Unexpected. Never text from a provider or the database.")]
         [Key(7)]
         public short? ErrorCodeId { get; set; }
 
@@ -105,7 +110,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("1")]
-        [ColumnComment("Enumeration (ThinkingDialect), copied from the profile: 1 DeepSeek, 2 None, 3 ReasoningEffort, 4 OpenRouterReasoning, 5 EnableThinkingFlag, 6 ChatTemplateKwargs.")]
+        [ColumnComment(
+            "Enumeration (ThinkingDialect), copied from the profile: 1 DeepSeek, 2 None, 3 ReasoningEffort, 4 OpenRouterReasoning, 5 EnableThinkingFlag, 6 ChatTemplateKwargs.")]
         [Key(10)]
         public short ThinkingDialectId { get; set; }
 
@@ -150,7 +156,8 @@ namespace Jube.Data.Poco
         [Column(Order = 17)]
         [ColumnType("character varying(200)")]
         [Nullable]
-        [ColumnComment("Comma separated capability area ids (AskJoobyCapabilityArea) the run is limited to. NULL runs every area.")]
+        [ColumnComment(
+            "Comma separated capability area ids (AskJoobyCapabilityArea) the run is limited to. NULL runs every area.")]
         [Key(16)]
         public string AreaIds { get; set; }
 
@@ -287,7 +294,8 @@ namespace Jube.Data.Poco
         [Column(Order = 35)]
         [ColumnType("character varying(450)")]
         [NotNull]
-        [ColumnComment("The landlord user who confirmed that prompts and demonstration data may be sent to the endpoint.")]
+        [ColumnComment(
+            "The landlord user who confirmed that prompts and demonstration data may be sent to the endpoint.")]
         [Key(34)]
         public string EgressConfirmedUser { get; set; }
 
@@ -329,7 +337,8 @@ namespace Jube.Data.Poco
         [Column(Order = 41)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("UTC. The last time the node running it reported progress; a running row whose heartbeat is old is failed as stale.")]
+        [ColumnComment(
+            "UTC. The last time the node running it reported progress; a running row whose heartbeat is old is failed as stale.")]
         [Key(40)]
         public DateTime? HeartbeatDate { get; set; }
 
@@ -366,7 +375,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("1 when only the first model call of the run, the one that writes the plan, was asked to reason, copied from the profile.")]
+        [ColumnComment(
+            "1 when only the first model call of the run, the one that writes the plan, was asked to reason, copied from the profile.")]
         [Key(45)]
         public short PlanningCallThinking { get; set; }
     }

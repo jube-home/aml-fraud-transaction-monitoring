@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Superseded by AskJoobyPromptAddition, which is per tenant, versioned and edited in the application. The rows here were copied into the first tenant when that table was created. Nothing reads this table any more and it is kept for one release so the record of what the instance was told survives.")]
+    [TableComment(
+        "Superseded by AskJoobyPromptAddition, which is per tenant, versioned and edited in the application. The rows here were copied into the first tenant when that table was created. Nothing reads this table any more and it is kept for one release so the record of what the instance was told survives.")]
     [PrimaryKeyConstraint("PK_AskJoobyErrata")]
     public class AskJoobyErrata
     {
@@ -36,14 +37,16 @@ namespace Jube.Data.Poco
         [Column(Order = 2)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("The agent type this erratum is for, matched exactly against the agent's own system name such as model-admin. Null means every agent receives it.")]
+        [ColumnComment(
+            "The agent type this erratum is for, matched exactly against the agent's own system name such as model-admin. Null means every agent receives it.")]
         [Key(1)]
         public string Affects { get; set; }
 
         [Column(Order = 3)]
         [ColumnType("character varying(4000)")]
         [NotNull]
-        [ColumnComment("The erratum itself, written as plain prompt text addressed to the model: what is wrong, what to do instead, and anything it must not assume.")]
+        [ColumnComment(
+            "The erratum itself, written as plain prompt text addressed to the model: what is wrong, what to do instead, and anything it must not assume.")]
         [Key(2)]
         public string Body { get; set; }
 
@@ -51,7 +54,8 @@ namespace Jube.Data.Poco
         [ColumnType("boolean")]
         [NotNull]
         [ColumnDefault("true")]
-        [ColumnComment("True while the erratum is still in force and is rendered into every agent's prompt; false once the underlying problem is fixed.")]
+        [ColumnComment(
+            "True while the erratum is still in force and is rendered into every agent's prompt; false once the underlying problem is fixed.")]
         [Key(3)]
         public bool Active { get; set; }
 

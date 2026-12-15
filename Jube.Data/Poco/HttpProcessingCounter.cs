@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Request counts by endpoint family for one instance per sampling period, which is the front door view of load.")]
+    [TableComment(
+        "Request counts by endpoint family for one instance per sampling period, which is the front door view of load.")]
     [PrimaryKeyConstraint("PK_HttpProcessingCounter")]
     [TableIndex("IX_HttpProcessingCounter_CreatedDate", ["CreatedDate"])]
     public class HttpProcessingCounter

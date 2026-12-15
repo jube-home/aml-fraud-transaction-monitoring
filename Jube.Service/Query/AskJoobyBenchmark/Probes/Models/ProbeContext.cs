@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.AskJooby.Reasoning.Models;
 using Jube.Service.Query.AskJoobyBenchmark.Models;
 using Microsoft.Extensions.AI;

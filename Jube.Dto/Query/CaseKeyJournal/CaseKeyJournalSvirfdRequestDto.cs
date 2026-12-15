@@ -33,7 +33,8 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Key(1)]
         public long Id { get; set; }
 
-        [Description("The name of the Svirfd entry of the model, or the IP request field it reads when the entry name is not known.")]
+        [Description(
+            "The name of the Svirfd entry of the model, or the IP request field it reads when the entry name is not known.")]
         [Key(2)]
         public string? Field { get; set; }
     }

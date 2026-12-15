@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using MessagePack;
 using System;
 using System.Collections.Generic;
@@ -40,67 +41,38 @@ namespace Jube.GraphRecallProtocol
             RelaxedDistanceToConfirmed = beyond;
         }
 
-        [IgnoreMember]
-        [JsonIgnore] public int Beyond { get; }
-        [Key(0)]
-        [JsonIgnore] public bool ReportTable { get; set; } = true;
+        [IgnoreMember] [JsonIgnore] public int Beyond { get; }
+        [Key(0)] [JsonIgnore] public bool ReportTable { get; set; } = true;
 
-        [Key(1)]
-        public string Value { get; set; } = string.Empty;
-        [Key(2)]
-        public bool Known { get; set; }
-        [Key(3)]
-        public bool Hub { get; set; }
-        [Key(4)]
-        public int Degree { get; set; }
-        [Key(5)]
-        public int DegreeMoney { get; set; }
-        [Key(6)]
-        public int DegreeIdentity { get; set; }
-        [Key(7)]
-        public int HubNeighbourCount { get; set; }
-        [Key(8)]
-        public int DistanceToConfirmed { get; set; }
-        [Key(9)]
-        public int DistanceToNotConfirmed { get; set; }
-        [Key(10)]
-        public int ConfirmedWithin1 { get; set; }
-        [Key(11)]
-        public int ConfirmedWithin2 { get; set; }
-        [Key(12)]
-        public int ConfirmedWithin3 { get; set; }
-        [Key(13)]
-        public long CommunityId { get; set; }
-        [Key(14)]
-        public int CommunitySize { get; set; }
-        [Key(15)]
-        public double CommunityConfirmedRate { get; set; }
-        [Key(16)]
-        public double CommunityRateRatio { get; set; }
-        [Key(17)]
-        public double PageRank { get; set; }
-        [Key(18)]
-        public double HubScore { get; set; }
-        [Key(19)]
-        public double AuthorityScore { get; set; }
-        [Key(20)]
-        public double ClusteringCoefficient { get; set; }
-        [Key(21)]
-        public double PropagationScore { get; set; }
-        [Key(22)]
-        public int CoreNumber { get; set; }
-        [Key(23)]
-        public string NearestTag { get; set; } = string.Empty;
-        [Key(24)]
-        public int NearestTagDistance { get; set; }
-        [Key(25)]
-        public GraphEdgeFacts Edge { get; set; } = new();
-        [Key(26)]
-        public bool BridgesCommunities { get; set; }
-        [Key(27)]
-        public bool BridgesToTagged { get; set; }
-        [Key(28)]
-        public int RelaxedDistanceToConfirmed { get; set; }
+        [Key(1)] public string Value { get; set; } = string.Empty;
+        [Key(2)] public bool Known { get; set; }
+        [Key(3)] public bool Hub { get; set; }
+        [Key(4)] public int Degree { get; set; }
+        [Key(5)] public int DegreeMoney { get; set; }
+        [Key(6)] public int DegreeIdentity { get; set; }
+        [Key(7)] public int HubNeighbourCount { get; set; }
+        [Key(8)] public int DistanceToConfirmed { get; set; }
+        [Key(9)] public int DistanceToNotConfirmed { get; set; }
+        [Key(10)] public int ConfirmedWithin1 { get; set; }
+        [Key(11)] public int ConfirmedWithin2 { get; set; }
+        [Key(12)] public int ConfirmedWithin3 { get; set; }
+        [Key(13)] public long CommunityId { get; set; }
+        [Key(14)] public int CommunitySize { get; set; }
+        [Key(15)] public double CommunityConfirmedRate { get; set; }
+        [Key(16)] public double CommunityRateRatio { get; set; }
+        [Key(17)] public double PageRank { get; set; }
+        [Key(18)] public double HubScore { get; set; }
+        [Key(19)] public double AuthorityScore { get; set; }
+        [Key(20)] public double ClusteringCoefficient { get; set; }
+        [Key(21)] public double PropagationScore { get; set; }
+        [Key(22)] public int CoreNumber { get; set; }
+        [Key(23)] public string NearestTag { get; set; } = string.Empty;
+        [Key(24)] public int NearestTagDistance { get; set; }
+        [Key(25)] public GraphEdgeFacts Edge { get; set; } = new();
+        [Key(26)] public bool BridgesCommunities { get; set; }
+        [Key(27)] public bool BridgesToTagged { get; set; }
+        [Key(28)] public int RelaxedDistanceToConfirmed { get; set; }
+
         [Key(29)]
         public IReadOnlyDictionary<string, GraphTagProximity> Tags
         {

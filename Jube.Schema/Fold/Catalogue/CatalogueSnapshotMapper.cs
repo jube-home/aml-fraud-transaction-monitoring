@@ -28,20 +28,29 @@ namespace Jube.Schema.Fold.Catalogue
             return new CatalogueSnapshot(
                 [.. rows.Schemas.Where(s => s == LogicalSchema || s != application)],
                 [.. rows.Extensions],
-                [.. rows.Relations.Select(r => new CatalogueRelationRow(Logical(r.SchemaName, application),
-                    r.RelationName, r.RelationKind[0],
-                    r.ParentSchemaName == null ? null : Logical(r.ParentSchemaName, application),
-                    r.ParentRelationName, r.PartitionBound, r.PartitionKey,
-                    string.IsNullOrEmpty(r.StorageOptions)
-                        ? []
-                        : r.StorageOptions.Split(GetPostgresSchemaDescriptionQuery.StorageOptionSeparator), r.Comment))],
-                [.. rows.Columns.Select(c => new CatalogueColumnRow(Logical(c.SchemaName, application),
-                    c.RelationName, c.Position, c.ColumnName, c.TypeName, c.NotNull, c.DefaultExpression,
-                    Single(c.Identity), Single(c.Generated), c.Comment))],
-                [.. rows.Constraints.Select(c => new CatalogueConstraintRow(Logical(c.SchemaName, application),
-                    c.RelationName, c.ConstraintName, c.Definition))],
-                [.. rows.Indexes.Select(i => new CatalogueIndexRow(Logical(i.SchemaName, application),
-                    i.RelationName, i.IndexName, LogicalIndex(i.Definition, application), i.Valid, i.Comment))]);
+                [
+                    .. rows.Relations.Select(r => new CatalogueRelationRow(Logical(r.SchemaName, application),
+                        r.RelationName, r.RelationKind[0],
+                        r.ParentSchemaName == null ? null : Logical(r.ParentSchemaName, application),
+                        r.ParentRelationName, r.PartitionBound, r.PartitionKey,
+                        string.IsNullOrEmpty(r.StorageOptions)
+                            ? []
+                            : r.StorageOptions.Split(GetPostgresSchemaDescriptionQuery.StorageOptionSeparator),
+                        r.Comment))
+                ],
+                [
+                    .. rows.Columns.Select(c => new CatalogueColumnRow(Logical(c.SchemaName, application),
+                        c.RelationName, c.Position, c.ColumnName, c.TypeName, c.NotNull, c.DefaultExpression,
+                        Single(c.Identity), Single(c.Generated), c.Comment))
+                ],
+                [
+                    .. rows.Constraints.Select(c => new CatalogueConstraintRow(Logical(c.SchemaName, application),
+                        c.RelationName, c.ConstraintName, c.Definition))
+                ],
+                [
+                    .. rows.Indexes.Select(i => new CatalogueIndexRow(Logical(i.SchemaName, application),
+                        i.RelationName, i.IndexName, LogicalIndex(i.Definition, application), i.Valid, i.Comment))
+                ]);
         }
 
         private static string Logical(string schema, string application)

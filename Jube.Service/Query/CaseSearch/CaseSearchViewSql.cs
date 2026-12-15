@@ -28,13 +28,16 @@ namespace Jube.Service.Query.CaseSearch
             "(\"CaseWorkflow\".\"ResolutionTargetMinutes\" is not null and \"Case\".\"CreatedDate\" < " + Utc +
             " - make_interval(mins => \"CaseWorkflow\".\"ResolutionTargetMinutes\")) " +
             "or (\"CaseWorkflow\".\"FirstViewTargetMinutes\" is not null and not exists (select 1 from \"CaseEvent\" e " +
-            "where e.\"CaseId\" = \"Case\".\"Id\" and e.\"CaseEventTypeId\" in (2, 4, 16)) and \"Case\".\"CreatedDate\" < " + Utc +
+            "where e.\"CaseId\" = \"Case\".\"Id\" and e.\"CaseEventTypeId\" in (2, 4, 16)) and \"Case\".\"CreatedDate\" < " +
+            Utc +
             " - make_interval(mins => \"CaseWorkflow\".\"FirstViewTargetMinutes\")) " +
             "or (\"CaseWorkflow\".\"OwnershipTargetMinutes\" is not null and not exists (select 1 from \"CaseEvent\" e " +
-            "where e.\"CaseId\" = \"Case\".\"Id\" and e.\"CaseEventTypeId\" in (2, 3, 6, 14)) and \"Case\".\"CreatedDate\" < " + Utc +
+            "where e.\"CaseId\" = \"Case\".\"Id\" and e.\"CaseEventTypeId\" in (2, 3, 6, 14)) and \"Case\".\"CreatedDate\" < " +
+            Utc +
             " - make_interval(mins => \"CaseWorkflow\".\"OwnershipTargetMinutes\")) " +
             "or (\"CaseWorkflowStatus\".\"MaxDwellMinutes\" is not null and exists (select 1 from " +
-            "\"CaseStatusTransition\" t where t.\"CaseId\" = \"Case\".\"Id\" and t.\"ExitedDate\" is null and t.\"EnteredDate\" < " + Utc +
+            "\"CaseStatusTransition\" t where t.\"CaseId\" = \"Case\".\"Id\" and t.\"ExitedDate\" is null and t.\"EnteredDate\" < " +
+            Utc +
             " - make_interval(mins => \"CaseWorkflowStatus\".\"MaxDwellMinutes\")))";
 
         private static string Returned =>

@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One run of the background job that expires payload history for a model, recording what the run found and when it finished.")]
+    [TableComment(
+        "One run of the background job that expires payload history for a model, recording what the run found and when it finished.")]
     [PrimaryKeyConstraint("PK_CachePayloadRemovalBatch")]
     [TableIndex("IX_CachePayloadRemovalBatch_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_CachePayloadRemovalBatch_EntityAnalysisModelGuid", ["EntityAnalysisModelGuid"])]

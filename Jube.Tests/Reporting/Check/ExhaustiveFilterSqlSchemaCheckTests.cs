@@ -51,7 +51,8 @@ namespace Jube.Test.Reporting.Check
         {
             var results = new ValidationResult();
 
-            await ExhaustiveFilterSqlSchemaCheck.AppendAsync(results, "\"EntityAnalysisModelId\" = @1 and \"Json\"->>'a' = 'x'",
+            await ExhaustiveFilterSqlSchemaCheck.AppendAsync(results,
+                "\"EntityAnalysisModelId\" = @1 and \"Json\"->>'a' = 'x'",
                 snapshot);
 
             results.Errors.Should().BeEmpty();

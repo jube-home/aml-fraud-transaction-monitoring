@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import { Search } from 'lucide-vue-next'
+import {Search} from 'lucide-vue-next'
 import PanelCard from './PanelCard.vue'
 
 const props = defineProps<{
@@ -35,14 +35,14 @@ function submit(): void {
 <template>
   <PanelCard :title="title" :level="2">
     <template #icon>
-      <Search class="size-4" />
+      <Search class="size-4"/>
     </template>
     <form class="flex min-w-0 flex-col gap-4" :data-testid="formTestid" @submit.prevent="submit">
       <fieldset class="fieldset grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <slot />
+        <slot/>
       </fieldset>
       <div class="flex flex-wrap justify-end gap-2" data-testid="search-actions">
-        <slot name="secondary" />
+        <slot name="secondary"/>
         <span class="inline-flex" :title="disabled ? disabledReason : undefined">
           <button
             type="submit"
@@ -55,7 +55,7 @@ function submit(): void {
           </button>
         </span>
       </div>
-      <slot name="result" />
+      <slot name="result"/>
     </form>
   </PanelCard>
 </template>

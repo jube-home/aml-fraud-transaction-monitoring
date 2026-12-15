@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import { ref, useId } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { KeyRound } from 'lucide-vue-next'
+import {ref, useId} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQueryClient} from '@tanstack/vue-query'
+import {KeyRound} from 'lucide-vue-next'
 import PanelCard from '../components/PanelCard.vue'
-import { useToasts } from '../stores/toasts'
-import { modelBenchmarkApi, profileKey, profilesKey } from './modelBenchmarkApi'
+import {useToasts} from '../stores/toasts'
+import {modelBenchmarkApi, profileKey, profilesKey} from './modelBenchmarkApi'
 
 const props = defineProps<{ guid: string; keySet: boolean }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -30,8 +30,8 @@ const entry = ref('')
 const inputId = useId()
 
 function refresh(): void {
-  void client.invalidateQueries({ queryKey: profilesKey })
-  void client.invalidateQueries({ queryKey: profileKey(props.guid) })
+  void client.invalidateQueries({queryKey: profilesKey})
+  void client.invalidateQueries({queryKey: profileKey(props.guid)})
 }
 
 const store = useMutation({
@@ -67,13 +67,13 @@ function submit(): void {
     :hint="t('askJoobyBenchmark.key.hint')"
   >
     <template #icon>
-      <KeyRound class="size-4" />
+      <KeyRound class="size-4"/>
     </template>
     <template #actions>
       <span
         :class="['badge badge-sm ms-auto', keySet ? 'badge-success' : 'badge-warning']"
         data-testid="model-profile-key-badge"
-        >{{ keySet ? t('askJoobyBenchmark.key.set') : t('askJoobyBenchmark.key.notSet') }}</span
+      >{{ keySet ? t('askJoobyBenchmark.key.set') : t('askJoobyBenchmark.key.notSet') }}</span
       >
     </template>
     <form class="flex flex-wrap items-end gap-2" @submit.prevent="submit">

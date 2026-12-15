@@ -22,7 +22,8 @@ namespace Jube.Service.Query.FormModel
         public static IValidator Build(Type validator)
         {
             var constructor = validator.GetConstructors().OrderByDescending(c => c.GetParameters().Length).First();
-            var arguments = constructor.GetParameters().Select(parameter => parameter.HasDefaultValue ? parameter.DefaultValue : Placeholder(parameter.ParameterType))
+            var arguments = constructor.GetParameters().Select(parameter =>
+                    parameter.HasDefaultValue ? parameter.DefaultValue : Placeholder(parameter.ParameterType))
                 .ToArray();
 
             return (IValidator)constructor.Invoke(arguments);
@@ -48,7 +49,8 @@ namespace Jube.Service.Query.FormModel
             if (type.IsInterface)
             {
                 return typeof(DispatchProxy).GetMethods()
-                    .Single(method => method.Name == nameof(DispatchProxy.Create) && method.GetGenericArguments().Length == 2)
+                    .Single(method =>
+                        method.Name == nameof(DispatchProxy.Create) && method.GetGenericArguments().Length == 2)
                     .MakeGenericMethod(type, typeof(DefaultReturnProxy))
                     .Invoke(null, null);
             }

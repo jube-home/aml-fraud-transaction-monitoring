@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { buildFilterColumns, columnKind, columnText, columnTitle } from '../filterColumns'
-import type { CaseColumn } from '../types'
-import { row } from './fixtures'
+import {describe, expect, it} from 'vitest'
+import {buildFilterColumns, columnKind, columnText, columnTitle} from '../filterColumns'
+import type {CaseColumn} from '../types'
+import {row} from './fixtures'
 
 const words: Record<string, string> = {
   'filterBuilder.yes': 'Yes',
@@ -32,10 +32,10 @@ const context = {
 }
 
 const columns: CaseColumn[] = [
-  { field: 'CreatedDate', label: 'CreatedDate', kindId: columnKind.date },
-  { field: 'ClosedStatusId', label: 'ClosedStatusId', kindId: columnKind.closedStatus },
-  { field: 'Payload.Amount', label: 'Payload.Amount', kindId: columnKind.number },
-  { field: 'Payload.Name', label: 'Payload.Name', kindId: columnKind.text },
+  {field: 'CreatedDate', label: 'CreatedDate', kindId: columnKind.date},
+  {field: 'ClosedStatusId', label: 'ClosedStatusId', kindId: columnKind.closedStatus},
+  {field: 'Payload.Amount', label: 'Payload.Amount', kindId: columnKind.number},
+  {field: 'Payload.Name', label: 'Payload.Name', kindId: columnKind.text},
 ]
 
 describe('filter columns', () => {
@@ -46,7 +46,7 @@ describe('filter columns', () => {
       'Payload.Amount',
       'Payload.Name',
     ])
-    expect(columnTitle({ field: 'DiaryTypeId', label: 'DiaryTypeId', kindId: 7 })).toBe('DiaryType')
+    expect(columnTitle({field: 'DiaryTypeId', label: 'DiaryTypeId', kindId: 7})).toBe('DiaryType')
   })
 
   it('builds one grid column each, in the stored order, none sortable on the page', () => {
@@ -60,7 +60,7 @@ describe('filter columns', () => {
     ])
     expect(new Set(built.map((column) => column.field)).size).toBe(4)
     expect(built.every((column) => column.draw !== undefined)).toBe(true)
-    expect(built[2]).toMatchObject({ align: 'end', mono: true, type: 'number' })
+    expect(built[2]).toMatchObject({align: 'end', mono: true, type: 'number'})
   })
 
   it('writes ids as the words the filter builder uses and numbers and dates through the formatters', () => {
@@ -69,16 +69,16 @@ describe('filter columns', () => {
     expect(columnText(closed, 3, context)).toBe('Closed')
     expect(columnText(closed, 0, context)).toBe('Open')
     expect(
-      columnText({ field: 'Locked', label: 'Locked', kindId: columnKind.yesNo }, 1, context),
+      columnText({field: 'Locked', label: 'Locked', kindId: columnKind.yesNo}, 1, context),
     ).toBe('Yes')
     expect(
-      columnText({ field: 'Diary', label: 'Diary', kindId: columnKind.yesNo }, 0, context),
+      columnText({field: 'Diary', label: 'Diary', kindId: columnKind.yesNo}, 0, context),
     ).toBe('No')
     expect(
-      columnText({ field: 'Priority', label: 'Priority', kindId: columnKind.priority }, 2, context),
+      columnText({field: 'Priority', label: 'Priority', kindId: columnKind.priority}, 2, context),
     ).toBe('High')
     expect(
-      columnText({ field: 'DiaryTypeId', label: 'x', kindId: columnKind.diaryType }, 4, context),
+      columnText({field: 'DiaryTypeId', label: 'x', kindId: columnKind.diaryType}, 4, context),
     ).toBe('Payment hold')
     expect(columnText(columns[2]!, 1250.5, context)).toBe('n:1250.5')
     expect(columnText(columns[0]!, '2026-10-20T09:00:00Z', context)).toBe('d:2026-10-20T09:00:00Z')
@@ -88,7 +88,7 @@ describe('filter columns', () => {
 
   it('draws each cell from the row value at its own position and keeps text in its own direction', () => {
     const built = buildFilterColumns(columns, context)
-    const shown = row({ columnValues: ['2026-10-20T09:00:00Z', 3, 42, 'ابراهيم'] })
+    const shown = row({columnValues: ['2026-10-20T09:00:00Z', 3, 42, 'ابراهيم']})
     const cells = built.map((column) => column.draw!(shown) as HTMLElement)
 
     expect(cells.map((cell) => cell.textContent)).toEqual([

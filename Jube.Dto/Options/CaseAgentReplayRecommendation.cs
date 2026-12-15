@@ -17,14 +17,27 @@ namespace Jube.Dto.Options
 
     public enum CaseAgentReplayRecommendation
     {
-        [Description("Too few cases were scored")] TooFewScored = 1,
-        [Description("Too many answers were unusable")] UnusableAnswers = 2,
+        [Description("Too few cases were scored")]
+        TooFewScored = 1,
+
+        [Description("Too many answers were unusable")]
+        UnusableAnswers = 2,
         [Description("Risk was missed")] MissedRisk = 3,
-        [Description("Too many cases were over-escalated")] OverEscalation = 4,
-        [Description("Too many cases were inconclusive")] Inconclusive = 5,
+
+        [Description("Too many cases were over-escalated")]
+        OverEscalation = 4,
+
+        [Description("Too many cases were inconclusive")]
+        Inconclusive = 5,
         [Description("Agreement is low")] LowAgreement = 6,
-        [Description("Within every threshold")] WithinThresholds = 7,
-        [Description("Disagreements are waiting for an audit")] AuditOutstanding = 8,
-        [Description("The audit sided with the agent")] AnalystQuestioned = 9
+
+        [Description("Within every threshold")]
+        WithinThresholds = 7,
+
+        [Description("Disagreements are waiting for an audit")]
+        AuditOutstanding = 8,
+
+        [Description("The audit sided with the agent")]
+        AnalystQuestioned = 9
     }
 }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using Jube.Data.Schema;
 using LinqToDB.Mapping;
@@ -21,12 +20,15 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Per consumer per node per minute, written only when there was activity: how many dynamic SQL statements (Ask Jooby, dashboards, case forms and checklists, seeded case queries and so on) ran through the guarded read only executor, how many failed, timed out, were cancelled or hit a row cap, and how long they took. Never holds SQL text or parameter values.")]
+    [TableComment(
+        "Per consumer per node per minute, written only when there was activity: how many dynamic SQL statements (Ask Jooby, dashboards, case forms and checklists, seeded case queries and so on) ran through the guarded read only executor, how many failed, timed out, were cancelled or hit a row cap, and how long they took. Never holds SQL text or parameter values.")]
     [PrimaryKeyConstraint("PK_DynamicSqlPerformanceCounter")]
     [TableIndex("IX_DynamicSqlPerformanceCounter_Consumer_CreatedDate", ["Consumer", "CreatedDate"])]
-    [TableIndex("IX_DynamicSqlPerformanceCounter_Consumer_Trgm", ["(lower(\"Consumer\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_DynamicSqlPerformanceCounter_Consumer_Trgm", ["(lower(\"Consumer\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_DynamicSqlPerformanceCounter_CreatedDate", ["CreatedDate"])]
-    [TableIndex("IX_DynamicSqlPerformanceCounter_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_DynamicSqlPerformanceCounter_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"],
+        Method = "gin")]
     public class DynamicSqlPerformanceCounter
     {
         [Column(Order = 1)]
@@ -48,7 +50,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("Stable name of the caller that ran the statements, for example AskJooby, DashboardCard, CaseForm or Other.")]
+        [ColumnComment(
+            "Stable name of the caller that ran the statements, for example AskJooby, DashboardCard, CaseForm or Other.")]
         [Key(2)]
         public string Consumer { get; set; }
 

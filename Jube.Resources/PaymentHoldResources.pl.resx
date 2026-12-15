@@ -81,7 +81,7 @@
     <data name="NotRejected" xml:space="preserve">
         <value>Ponownie można złożyć tylko odrzucony wniosek.</value>
     </data>
-  <data name="FilterInvalid" xml:space="preserve">
+    <data name="FilterInvalid" xml:space="preserve">
     <value>Wartość filtra nie należy do dostępnych.</value>
   </data>
 </root>

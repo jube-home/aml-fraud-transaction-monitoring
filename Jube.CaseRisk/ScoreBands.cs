@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.CaseRisk
 {
     public static class ScoreBands
@@ -27,7 +28,7 @@ namespace Jube.CaseRisk
 
             return
             [
-                ..Enumerable.Range(1, Count - 1)
+                .. Enumerable.Range(1, Count - 1)
                     .Select(i => ordered[(int)Math.Floor((double)i * ordered.Count / Count)])
                     .Where(cut => cut > ordered[0])
                     .Distinct()

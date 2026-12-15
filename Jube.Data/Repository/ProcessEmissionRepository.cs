@@ -33,7 +33,8 @@ namespace Jube.Data.Repository
             return model.Id;
         }
 
-        public Task<List<ProcessEmission>> GetByStatusIdBusinessKeyOrderByIdDescAsync(short? statusId, bool problemsOnly,
+        public Task<List<ProcessEmission>> GetByStatusIdBusinessKeyOrderByIdDescAsync(short? statusId,
+            bool problemsOnly,
             string businessKey, int limit, CancellationToken token = default)
         {
             return dbContext.ProcessEmission

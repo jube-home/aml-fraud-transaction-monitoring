@@ -90,9 +90,11 @@ namespace Jube.Test.AskJooby.Golden
         [Fact]
         public void EveryToolAMatrixRowNamesIsInTheInventoryOrIsANativeTool()
         {
-            var inventory = File.ReadAllText(Path.Combine(CommittedCorpus.RepositoryRoot(), "docs", "AskJooby", "AgentHierarchy",
+            var inventory = File.ReadAllText(Path.Combine(CommittedCorpus.RepositoryRoot(), "docs", "AskJooby",
+                "AgentHierarchy",
                 "tool-inventory.md"));
-            var inventoried = Regex.Matches(inventory, "^\\| `(\\w+)`", RegexOptions.Multiline).Select(m => m.Groups[1].Value)
+            var inventoried = Regex.Matches(inventory, "^\\| `(\\w+)`", RegexOptions.Multiline)
+                .Select(m => m.Groups[1].Value)
                 .ToHashSet();
 
             foreach (var detail in Matrix()["rows"]!.SelectMany(r => r["toolDetail"]!))

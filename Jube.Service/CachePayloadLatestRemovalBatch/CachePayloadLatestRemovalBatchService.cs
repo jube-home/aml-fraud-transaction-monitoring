@@ -57,7 +57,8 @@ namespace Jube.Service.CachePayloadLatestRemovalBatch
         public static IReadOnlyList<int> RequiredPermissions => permissions;
         public static bool RequiresLandlord => true;
 
-        public static Task<CachePayloadLatestRemovalBatchService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        public static Task<CachePayloadLatestRemovalBatchService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
         {
@@ -65,7 +66,8 @@ namespace Jube.Service.CachePayloadLatestRemovalBatch
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<CachePayloadLatestRemovalBatchService> CreateAsync(DbContext dbContext, string? userName,
+        internal static async Task<CachePayloadLatestRemovalBatchService> CreateAsync(DbContext dbContext,
+            string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             ILog auditLog, CancellationToken token = default)
         {
@@ -88,7 +90,8 @@ namespace Jube.Service.CachePayloadLatestRemovalBatch
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"CachePayloadLatestRemovalBatch.Create: user '{userName}' resolves to no tenant; refusing.");
+                    log.Warn(
+                        $"CachePayloadLatestRemovalBatch.Create: user '{userName}' resolves to no tenant; refusing.");
                 }
 
                 throw new NotAuthenticatedException(strings[CachePayloadLatestRemovalBatchResources.NotAuthenticated]);
@@ -121,7 +124,8 @@ namespace Jube.Service.CachePayloadLatestRemovalBatch
             [Description(
                 "Only include rows with CreatedDate on or before this UTC timestamp; defaults to the current time when omitted.")]
             DateTime? to = null,
-            [Description("Case-insensitive contains match against the Entity Analysis Model name, the latest-count key or the model identifier; null or empty matches every row.")]
+            [Description(
+                "Case-insensitive contains match against the Entity Analysis Model name, the latest-count key or the model identifier; null or empty matches every row.")]
             string? search = null,
             [Description(
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row. Omit for the normal most-recent-first behaviour.")]
@@ -129,11 +133,13 @@ namespace Jube.Service.CachePayloadLatestRemovalBatch
             [Description(
                 "Column to sort by (e.g. 'createdDate', 'expiredSortedSetCount', 'key'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("CachePayloadLatestRemovalBatch", "List", userName, tenantRegistryId, auditLog,
+            using var op = OperationScope.Start("CachePayloadLatestRemovalBatch", "List", userName, tenantRegistryId,
+                auditLog,
                 log, serviceChangeBus);
 
             var clampedTake = Math.Clamp(take, 1, MaxListTake);
@@ -157,7 +163,11 @@ namespace Jube.Service.CachePayloadLatestRemovalBatch
                 var rows = await repository.GetLastAsync(clampedTake, from, to, search,
                     clampedSamplePercentage, sortField, sortDirection, token).ConfigureAwait(false);
 
-                var dtos = rows.Select(r => new CachePayloadLatestRemovalBatchDto(r.Id, r.CreatedDate.GetValueOrDefault(), r.ModelName, r.Key, r.ReferenceDate, r.ExpiredSortedSetCount.GetValueOrDefault(), r.FirstExpiredSortedSetReferenceDate, r.LastExpiredSortedSetReferenceDate, r.FinishedDate, r.DurationMilliseconds, r.EntityAnalysisModelGuid)).ToList();
+                var dtos = rows.Select(r => new CachePayloadLatestRemovalBatchDto(r.Id,
+                    r.CreatedDate.GetValueOrDefault(), r.ModelName, r.Key, r.ReferenceDate,
+                    r.ExpiredSortedSetCount.GetValueOrDefault(), r.FirstExpiredSortedSetReferenceDate,
+                    r.LastExpiredSortedSetReferenceDate, r.FinishedDate, r.DurationMilliseconds,
+                    r.EntityAnalysisModelGuid)).ToList();
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);
@@ -211,7 +221,8 @@ namespace Jube.Service.CachePayloadLatestRemovalBatch
                 log.Warn($"{op}: permission denied (landlord only) user={userName}");
             }
 
-            throw new ForbiddenException(strings[CachePayloadLatestRemovalBatchResources.PermissionDenied], permissions);
+            throw new ForbiddenException(strings[CachePayloadLatestRemovalBatchResources.PermissionDenied],
+                permissions);
         }
     }
 }

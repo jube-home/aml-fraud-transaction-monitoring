@@ -21,9 +21,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Audit history for EntityAnalysisModelGatewayRule. On update the superseded EntityAnalysisModelGatewayRule row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelGatewayRuleId points back at the live row. See EntityAnalysisModelGatewayRule for what the columns mean.")]
+    [TableComment(
+        "Audit history for EntityAnalysisModelGatewayRule. On update the superseded EntityAnalysisModelGatewayRule row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelGatewayRuleId points back at the live row. See EntityAnalysisModelGatewayRule for what the columns mean.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelGatewayRuleVersion")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelGatewayRuleVersion_EntityAnalysisModelGat", ["EntityAnalysisModelGatewayRuleId"], "EntityAnalysisModelGatewayRule", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelGatewayRuleVersion_EntityAnalysisModelGat",
+        ["EntityAnalysisModelGatewayRuleId"], "EntityAnalysisModelGatewayRule", ["Id"])]
     public class EntityAnalysisModelGatewayRuleVersion
     {
         [Column(Order = 1)]
@@ -87,7 +89,8 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(9)]
         public byte? Active { get; set; }
 
@@ -106,7 +109,8 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(12)]
         public byte? Deleted { get; set; }
 
@@ -131,7 +135,8 @@ namespace Jube.Data.Poco
         [Column(Order = 17)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(16)]
         public byte? Locked { get; set; }
 
@@ -180,7 +185,8 @@ namespace Jube.Data.Poco
         [Column(Order = 27)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Gateway Rule carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelGatewayRule.")]
+        [ColumnComment(
+            "The Description the Gateway Rule carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelGatewayRule.")]
         [Key(24)]
         public string Description { get; set; }
 

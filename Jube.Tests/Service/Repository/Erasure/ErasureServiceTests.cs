@@ -65,8 +65,10 @@ namespace Jube.Test.Service.Repository.Erasure
             await dbContext.GraphEdge.Where(w => nodes.Contains(w.FromNodeId) || nodes.Contains(w.ToNodeId))
                 .DeleteAsync();
             await dbContext.GraphNode.Where(w => nodes.Contains(w.Id)).DeleteAsync();
-            await dbContext.ArchiveKey.Where(w => entries.Contains(w.EntityAnalysisModelInstanceEntryGuid)).DeleteAsync();
-            await dbContext.ArchiveTag.Where(w => entries.Contains(w.EntityAnalysisModelInstanceEntryGuid)).DeleteAsync();
+            await dbContext.ArchiveKey.Where(w => entries.Contains(w.EntityAnalysisModelInstanceEntryGuid))
+                .DeleteAsync();
+            await dbContext.ArchiveTag.Where(w => entries.Contains(w.EntityAnalysisModelInstanceEntryGuid))
+                .DeleteAsync();
             await dbContext.Archive.Where(w => entries.Contains(w.EntityAnalysisModelInstanceEntryGuid)).DeleteAsync();
             await seeder.CleanAsync(dbContext);
             await dbContext.EntityAnalysisModel.Where(w => models.Contains(w.Id)).DeleteAsync();
@@ -189,8 +191,10 @@ namespace Jube.Test.Service.Repository.Erasure
             run.Executed.Should().BeGreaterThanOrEqualTo(1);
 
             (await dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == gone)).Should().BeFalse();
-            (await dbContext.ArchiveKey.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == gone)).Should().BeFalse();
-            (await dbContext.ArchiveTag.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == gone)).Should().BeFalse();
+            (await dbContext.ArchiveKey.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == gone)).Should()
+                .BeFalse();
+            (await dbContext.ArchiveTag.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == gone)).Should()
+                .BeFalse();
             (await dbContext.GraphNode.AnyAsync(w => w.Id == nodeId)).Should().BeFalse();
             (await dbContext.GraphEdge.AnyAsync(w => w.FromNodeId == nodeId)).Should().BeFalse();
             (await dbContext.GraphNode.AnyAsync(w => w.Id == otherNodeId)).Should().BeTrue();
@@ -300,7 +304,8 @@ namespace Jube.Test.Service.Repository.Erasure
         }
 
         [Fact]
-        public async Task ASubjectUnderLegalHoldIsRefusedWithNothingDeletedAndTheSameErasureExecutesOnceTheHoldIsReleasedAsync()
+        public async Task
+            ASubjectUnderLegalHoldIsRefusedWithNothingDeletedAndTheSameErasureExecutesOnceTheHoldIsReleasedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var tenant = await TenantAsync(dbContext, Requester);
@@ -315,7 +320,8 @@ namespace Jube.Test.Service.Repository.Erasure
             refused.RefusalReasonId.Should().Be((int)ErasureRefusalReason.LegalHold);
             (await dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid)).Should().BeTrue(
                 "nothing is erased while a case of the subject is under legal hold");
-            (await dbContext.ArchiveKey.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid)).Should().BeTrue();
+            (await dbContext.ArchiveKey.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid)).Should()
+                .BeTrue();
 
             await dbContext.Case.Where(w => w.Id == caseId).Set(s => s.LegalHold, (byte)0).UpdateAsync();
 
@@ -339,7 +345,7 @@ namespace Jube.Test.Service.Repository.Erasure
             await FluentActions.Awaiting(() => service.ApproveAsync(new ErasureDecisionDto { Guid = request.Guid }))
                 .Should().ThrowAsync<ConflictException>();
             await FluentActions.Awaiting(() => service.RejectAsync(
-                new ErasureDecisionDto { Guid = request.Guid, Note = "no" }))
+                    new ErasureDecisionDto { Guid = request.Guid, Note = "no" }))
                 .Should().ThrowAsync<ConflictException>();
         }
 
@@ -382,7 +388,7 @@ namespace Jube.Test.Service.Repository.Erasure
                 .Should().ThrowAsync<ConflictException>();
             // ReSharper disable once AccessToDisposedClosure
             await FluentActions.Awaiting(async () => await (await BuildAsync(dbContext, Approver))
-                    .RetractAsync(request.Guid)).Should().ThrowAsync<ConflictException>();
+                .RetractAsync(request.Guid)).Should().ThrowAsync<ConflictException>();
 
             var retracted = await service.RetractAsync(request.Guid);
             retracted.StateId.Should().Be((int)ErasureState.Retracted);
@@ -409,13 +415,13 @@ namespace Jube.Test.Service.Repository.Erasure
             var service = await BuildAsync(dbContext, Requester);
 
             await FluentActions.Awaiting(() => service.RequestAsync(
-                new ErasureRequestCreateDto { KeyName = "", KeyValue = "v", Reason = "r" }))
+                    new ErasureRequestCreateDto { KeyName = "", KeyValue = "v", Reason = "r" }))
                 .Should().ThrowAsync<DtoValidationException>();
             await FluentActions.Awaiting(() => service.RequestAsync(
-                new ErasureRequestCreateDto { KeyName = keyName, KeyValue = new string('v', 501), Reason = "r" }))
+                    new ErasureRequestCreateDto { KeyName = keyName, KeyValue = new string('v', 501), Reason = "r" }))
                 .Should().ThrowAsync<DtoValidationException>();
             await FluentActions.Awaiting(() => service.RequestAsync(
-                new ErasureRequestCreateDto { KeyName = keyName, KeyValue = "v", Reason = " " }))
+                    new ErasureRequestCreateDto { KeyName = keyName, KeyValue = "v", Reason = " " }))
                 .Should().ThrowAsync<DtoValidationException>();
         }
 
@@ -432,7 +438,7 @@ namespace Jube.Test.Service.Repository.Erasure
             await FluentActions.Awaiting(() => service.ExportAsync(Subject(keyName, "a"))).Should()
                 .ThrowAsync<ForbiddenException>();
             await FluentActions.Awaiting(() => service.RequestAsync(
-                new ErasureRequestCreateDto { KeyName = keyName, KeyValue = "a", Reason = "r" })).Should()
+                    new ErasureRequestCreateDto { KeyName = keyName, KeyValue = "a", Reason = "r" })).Should()
                 .ThrowAsync<ForbiddenException>();
         }
 

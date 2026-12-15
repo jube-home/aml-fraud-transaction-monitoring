@@ -69,7 +69,8 @@ namespace Jube.Test.Cache
             var log = new TestLog();
             var cache = Create(log);
             var before = cache.ConnectionHolder.Current;
-            const string unreachable = "secret-host.invalid:59998,password=secret-pass,connectTimeout=300,connectRetry=1";
+            const string unreachable =
+                "secret-host.invalid:59998,password=secret-pass,connectTimeout=300,connectRetry=1";
 
             try
             {

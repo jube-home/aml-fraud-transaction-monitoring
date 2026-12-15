@@ -24,9 +24,7 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
     [MessagePackObject]
     public class AskJoobyRunMonitorNodeDto
     {
-        [Description("The run.")]
-        [Key(0)]
-        public int RunId { get; set; }
+        [Description("The run.")] [Key(0)] public int RunId { get; set; }
 
         [Description("The run that started it, or null for the top level run.")]
         [Key(1)]

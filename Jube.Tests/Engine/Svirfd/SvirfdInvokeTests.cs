@@ -41,7 +41,8 @@ namespace Jube.Test.Engine.Svirfd
             await using var dbContext = database.GetDbContext();
 
             // ReSharper disable once AccessToDisposedClosure
-            await dbContext.EntityAnalysisModelSvirfd.Where(s => s.EntityAnalysisModelId == model.ModelId).DeleteAsync();
+            await dbContext.EntityAnalysisModelSvirfd.Where(s => s.EntityAnalysisModelId == model.ModelId)
+                .DeleteAsync();
             await ModelSync.SyncAsync(fixture.Engine, model);
 
             var without = await fixture.Api.InvokeAsync(model, Payloads.Example()
@@ -125,7 +126,8 @@ namespace Jube.Test.Engine.Svirfd
         private static async Task<List<int>> ConfigureAsync(DbContext dbContext, ModelScaffold model,
             bool responsePayload, bool reportTable)
         {
-            await dbContext.EntityAnalysisModelSvirfd.Where(s => s.EntityAnalysisModelId == model.ModelId).DeleteAsync();
+            await dbContext.EntityAnalysisModelSvirfd.Where(s => s.EntityAnalysisModelId == model.ModelId)
+                .DeleteAsync();
 
             var ipType = await dbContext.EntityAnalysisModelRequestXpath
                 .Where(x => x.EntityAnalysisModelId == model.ModelId && x.Name == "IP")
@@ -159,8 +161,9 @@ namespace Jube.Test.Engine.Svirfd
         private static async Task CleanAsync(DbContext dbContext, List<int> ids)
         {
             await dbContext.EntityApproval.Where(a => a.EntityId != null && ids.Contains(a.EntityId.Value)
-                                                      && a.EntityApprovalKindId ==
-                                                      (int)EntityApprovalKind.EntityAnalysisModelSvirfd).DeleteAsync();
+                                                                         && a.EntityApprovalKindId ==
+                                                                         (int)EntityApprovalKind
+                                                                             .EntityAnalysisModelSvirfd).DeleteAsync();
             await dbContext.EntityAnalysisModelSvirfd.Where(r => ids.Contains(r.Id)).DeleteAsync();
         }
 

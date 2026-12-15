@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { describe as describeSpec, display, isTyping, matches, parseSpec } from '../keys'
+import {describe, expect, it} from 'vitest'
+import {describe as describeSpec, display, isTyping, matches, parseSpec} from '../keys'
 
 function press(init: KeyboardEventInit): KeyboardEvent {
   return new KeyboardEvent('keydown', init)
@@ -21,10 +21,10 @@ function press(init: KeyboardEventInit): KeyboardEvent {
 describe('parseSpec', () => {
   it('reads one step, a chord and modifiers, with friendly names for keys', () => {
     expect(parseSpec('w')).toEqual([
-      { key: 'w', mod: false, ctrl: false, alt: false, shift: false },
+      {key: 'w', mod: false, ctrl: false, alt: false, shift: false},
     ])
     expect(parseSpec('g c').map((step) => step.key)).toEqual(['g', 'c'])
-    expect(parseSpec('mod+shift+1')[0]).toMatchObject({ key: '1', mod: true, shift: true })
+    expect(parseSpec('mod+shift+1')[0]).toMatchObject({key: '1', mod: true, shift: true})
     expect(parseSpec('Esc')[0]!.key).toBe('escape')
   })
 })
@@ -33,36 +33,36 @@ describe('matches', () => {
   it('matches a plain letter whatever the capitals and does not match with a modifier held', () => {
     const [w] = parseSpec('w')
 
-    expect(matches(w!, press({ key: 'w' }), false)).toBe(true)
-    expect(matches(w!, press({ key: 'W', shiftKey: true }), false)).toBe(true)
-    expect(matches(w!, press({ key: 'w', ctrlKey: true }), false)).toBe(false)
-    expect(matches(w!, press({ key: 'w', altKey: true }), false)).toBe(false)
-    expect(matches(w!, press({ key: 'x' }), false)).toBe(false)
+    expect(matches(w!, press({key: 'w'}), false)).toBe(true)
+    expect(matches(w!, press({key: 'W', shiftKey: true}), false)).toBe(true)
+    expect(matches(w!, press({key: 'w', ctrlKey: true}), false)).toBe(false)
+    expect(matches(w!, press({key: 'w', altKey: true}), false)).toBe(false)
+    expect(matches(w!, press({key: 'x'}), false)).toBe(false)
   })
 
   it('matches a punctuation key that needs shift without asking for it', () => {
-    expect(matches(parseSpec('?')[0]!, press({ key: '?', shiftKey: true }), false)).toBe(true)
-    expect(matches(parseSpec('[')[0]!, press({ key: '[' }), false)).toBe(true)
+    expect(matches(parseSpec('?')[0]!, press({key: '?', shiftKey: true}), false)).toBe(true)
+    expect(matches(parseSpec('[')[0]!, press({key: '['}), false)).toBe(true)
   })
 
   it('treats mod as control off a Mac and as command on a Mac', () => {
     const [palette] = parseSpec('mod+k')
 
-    expect(matches(palette!, press({ key: 'k', ctrlKey: true }), false)).toBe(true)
-    expect(matches(palette!, press({ key: 'k', metaKey: true }), false)).toBe(false)
-    expect(matches(palette!, press({ key: 'k', metaKey: true }), true)).toBe(true)
-    expect(matches(palette!, press({ key: 'k', ctrlKey: true }), true)).toBe(false)
+    expect(matches(palette!, press({key: 'k', ctrlKey: true}), false)).toBe(true)
+    expect(matches(palette!, press({key: 'k', metaKey: true}), false)).toBe(false)
+    expect(matches(palette!, press({key: 'k', metaKey: true}), true)).toBe(true)
+    expect(matches(palette!, press({key: 'k', ctrlKey: true}), true)).toBe(false)
   })
 
   it('matches control shift digit by the physical key, whatever symbol shift makes', () => {
     const [slot] = parseSpec('ctrl+shift+1')
 
     expect(
-      matches(slot!, press({ key: '!', code: 'Digit1', ctrlKey: true, shiftKey: true }), false),
+      matches(slot!, press({key: '!', code: 'Digit1', ctrlKey: true, shiftKey: true}), false),
     ).toBe(true)
-    expect(matches(slot!, press({ key: '1', code: 'Digit1', ctrlKey: true }), false)).toBe(false)
+    expect(matches(slot!, press({key: '1', code: 'Digit1', ctrlKey: true}), false)).toBe(false)
     expect(
-      matches(slot!, press({ key: '@', code: 'Digit2', ctrlKey: true, shiftKey: true }), false),
+      matches(slot!, press({key: '@', code: 'Digit2', ctrlKey: true, shiftKey: true}), false),
     ).toBe(false)
   })
 })
@@ -77,7 +77,7 @@ describe('isTyping', () => {
 
     const editable = document.createElement('div')
 
-    Object.defineProperty(editable, 'isContentEditable', { value: true })
+    Object.defineProperty(editable, 'isContentEditable', {value: true})
     expect(isTyping(editable)).toBe(true)
   })
 })

@@ -385,7 +385,8 @@ namespace Jube.App.Endpoints
                     TypedResults.Ok(new PasswordSchemeDto { WirePasswordHash = outcome.WirePasswordHash.Value }),
                 AuthenticationOutcomeKind.Ok when outcome.Response != null => TypedResults.Ok(outcome.Response),
                 AuthenticationOutcomeKind.Ok => TypedResults.Ok(),
-                AuthenticationOutcomeKind.Enrolment when outcome.Enrolment != null => TypedResults.Ok(outcome.Enrolment),
+                AuthenticationOutcomeKind.Enrolment when outcome.Enrolment != null =>
+                    TypedResults.Ok(outcome.Enrolment),
                 AuthenticationOutcomeKind.Accepted => TypedResults.StatusCode(StatusCodes.Status202Accepted),
                 AuthenticationOutcomeKind.Unauthorized => TypedResults.Unauthorized(),
                 AuthenticationOutcomeKind.Forbidden => TypedResults.Forbid(),

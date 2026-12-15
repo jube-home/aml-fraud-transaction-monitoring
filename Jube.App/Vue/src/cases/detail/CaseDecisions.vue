@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { Scale } from 'lucide-vue-next'
-import { formatWhen } from '../../process/instanceApi'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {Scale} from 'lucide-vue-next'
+import {formatWhen} from '../../process/instanceApi'
 import BpmnPreview from '../../process/BpmnPreview.vue'
 import {
   decisionAllKey,
@@ -28,7 +28,7 @@ import {
 
 const props = defineProps<{ caseId: number }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const opened = ref<number | null>(null)
 
 const requests = useQuery({
@@ -51,7 +51,7 @@ const detail = useQuery({
 const markers = computed(() =>
   detail.data.value
     ? progressMarkers(detail.data.value.activities)
-    : { completed: [], active: [], incident: [] },
+    : {completed: [], active: [], incident: []},
 )
 
 function toggle(id: number): void {
@@ -66,7 +66,7 @@ function toggle(id: number): void {
     data-testid="case-decisions"
   >
     <h3 class="flex items-center gap-2 text-sm heading-title">
-      <Scale class="size-4" aria-hidden="true" />
+      <Scale class="size-4" aria-hidden="true"/>
       {{ t('caseDetail.decision.historyTitle') }}
     </h3>
 
@@ -108,7 +108,7 @@ function toggle(id: number): void {
         </div>
 
         <p v-if="row.decisionReason" class="text-xs">
-          {{ t('caseDetail.decision.reason', { reason: row.decisionReason }) }}
+          {{ t('caseDetail.decision.reason', {reason: row.decisionReason}) }}
         </p>
 
         <div
@@ -128,8 +128,8 @@ function toggle(id: number): void {
             {{
               detail.data.value.reviewers.length > 0
                 ? t('caseDetail.decision.reviewers', {
-                    users: detail.data.value.reviewers.map((r) => r.user).join(', '),
-                  })
+                  users: detail.data.value.reviewers.map((r) => r.user).join(', '),
+                })
                 : t('caseDetail.decision.noReviewers')
             }}
           </p>
@@ -151,15 +151,15 @@ function toggle(id: number): void {
             </p>
             <p class="text-base-content/70 flex gap-3 text-xs">
               <span class="inline-flex items-center gap-1"
-                ><span class="bg-success inline-block size-2 rounded-full" aria-hidden="true"></span
-                >{{ t('processInstances.legendCompleted') }}</span
+              ><span class="bg-success inline-block size-2 rounded-full" aria-hidden="true"></span
+              >{{ t('processInstances.legendCompleted') }}</span
               >
               <span class="inline-flex items-center gap-1"
-                ><span class="bg-info inline-block size-2 rounded-full" aria-hidden="true"></span
-                >{{ t('processInstances.legendActive') }}</span
+              ><span class="bg-info inline-block size-2 rounded-full" aria-hidden="true"></span
+              >{{ t('processInstances.legendActive') }}</span
               >
             </p>
-            <BpmnPreview :xml="detail.data.value.diagramXml" :markers="markers" />
+            <BpmnPreview :xml="detail.data.value.diagramXml" :markers="markers"/>
           </template>
         </div>
       </li>

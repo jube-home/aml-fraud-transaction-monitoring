@@ -26,14 +26,20 @@ namespace Jube.Service.Query.FirstResponder.Sources
             return new AggregateCheckSource(Source, FirstResponderFamily.Engine, "engine model counters", false,
             [
                 new FirstResponderAggregateBinding(
-                    new FirstResponderAggregate("EntityAnalysisModelProcessingCounter", "CreatedDate", ["\"Instance\"", "\"EntityAnalysisModelGuid\"::text"],
+                    new FirstResponderAggregate("EntityAnalysisModelProcessingCounter", "CreatedDate",
+                        ["\"Instance\"", "\"EntityAnalysisModelGuid\"::text"],
                         [
                             new FirstResponderMeasure("invokes", FirstResponderMeasureKind.Sum, "\"ModelInvoke\""),
-                            new FirstResponderMeasure("implicit", FirstResponderMeasureKind.Sum, "\"ImplicitAsyncInvoke\""),
-                            new FirstResponderMeasure("timeouts", FirstResponderMeasureKind.Sum, "\"ImplicitAsyncTimeout\""),
-                            new FirstResponderMeasure("faulted", FirstResponderMeasureKind.Sum, "\"ImplicitAsyncFaultedAfterTimeout\""),
-                            new FirstResponderMeasure("maximum", FirstResponderMeasureKind.Maximum, "\"MaxResponseTimeMicroseconds\""),
-                            new FirstResponderMeasure("total", FirstResponderMeasureKind.Sum, "\"ModelTotalResponseTime\"")
+                            new FirstResponderMeasure("implicit", FirstResponderMeasureKind.Sum,
+                                "\"ImplicitAsyncInvoke\""),
+                            new FirstResponderMeasure("timeouts", FirstResponderMeasureKind.Sum,
+                                "\"ImplicitAsyncTimeout\""),
+                            new FirstResponderMeasure("faulted", FirstResponderMeasureKind.Sum,
+                                "\"ImplicitAsyncFaultedAfterTimeout\""),
+                            new FirstResponderMeasure("maximum", FirstResponderMeasureKind.Maximum,
+                                "\"MaxResponseTimeMicroseconds\""),
+                            new FirstResponderMeasure("total", FirstResponderMeasureKind.Sum,
+                                "\"ModelTotalResponseTime\"")
                         ]),
                     [
                         new FirstResponderCheckBinding(
@@ -43,7 +49,8 @@ namespace Jube.Service.Query.FirstResponder.Sources
                                 "The share of the invocations of a model on a node in the window that passed the implicit asynchronous timeout and were answered with a head record. Evaluated only where there were at least twenty."),
                             m => FirstResponderEvaluator.ShareOf(m.Of("timeouts"), m.Of("implicit"), 20)),
                         new FirstResponderCheckBinding(
-                            new FirstResponderCheck("Engine.ImplicitAsyncFaultedAfterTimeout", FirstResponderFamily.Engine,
+                            new FirstResponderCheck("Engine.ImplicitAsyncFaultedAfterTimeout",
+                                FirstResponderFamily.Engine,
                                 FirstResponderSeverity.Alert, FirstResponderComparison.Above, 0, "count",
                                 "Invocations failed after their caller had been answered",
                                 "The number of invocations of a model on a node in the window that timed out for the caller and then failed in the background, so the transaction was not processed."),
@@ -62,7 +69,8 @@ namespace Jube.Service.Query.FirstResponder.Sources
                             m => m.Of("invokes") is >= 20 ? m.Of("total") / m.Of("invokes") / 1000d : null)
                     ]),
                 new FirstResponderAggregateBinding(
-                    new FirstResponderAggregate("ModelInvokeWarning", "CreatedDate", ["\"Instance\"", "\"EntityAnalysisModelName\""],
+                    new FirstResponderAggregate("ModelInvokeWarning", "CreatedDate",
+                        ["\"Instance\"", "\"EntityAnalysisModelName\""],
                         [
                             new FirstResponderMeasure("warnings", FirstResponderMeasureKind.Count)
                         ]),
@@ -75,12 +83,16 @@ namespace Jube.Service.Query.FirstResponder.Sources
                             m => m.Of("warnings"))
                     ]),
                 new FirstResponderAggregateBinding(
-                    new FirstResponderAggregate("EntityAnalysisAsynchronousQueueBalance", "CreatedDate", ["\"Instance\""],
+                    new FirstResponderAggregate("EntityAnalysisAsynchronousQueueBalance", "CreatedDate",
+                        ["\"Instance\""],
                         [
-                            new FirstResponderMeasure("invoke", FirstResponderMeasureKind.Latest, "\"AsynchronousInvoke\""),
-                            new FirstResponderMeasure("overdue", FirstResponderMeasureKind.Maximum, "\"AsynchronousImplicitAsyncOverdue\""),
+                            new FirstResponderMeasure("invoke", FirstResponderMeasureKind.Latest,
+                                "\"AsynchronousInvoke\""),
+                            new FirstResponderMeasure("overdue", FirstResponderMeasureKind.Maximum,
+                                "\"AsynchronousImplicitAsyncOverdue\""),
                             new FirstResponderMeasure("cases", FirstResponderMeasureKind.Latest, "\"CaseCreation\""),
-                            new FirstResponderMeasure("notifications", FirstResponderMeasureKind.Latest, "\"Notification\""),
+                            new FirstResponderMeasure("notifications", FirstResponderMeasureKind.Latest,
+                                "\"Notification\""),
                             new FirstResponderMeasure("webhooks", FirstResponderMeasureKind.Latest, "\"Webhook\""),
                             new FirstResponderMeasure("tagging", FirstResponderMeasureKind.Latest, "\"Tagging\"")
                         ]),

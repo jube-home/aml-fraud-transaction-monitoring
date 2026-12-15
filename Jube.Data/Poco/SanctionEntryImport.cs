@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One import of a sanction source, counting what was inserted, revived, left unchanged, removed and rejected, with the error if it failed.")]
+    [TableComment(
+        "One import of a sanction source, counting what was inserted, revived, left unchanged, removed and rejected, with the error if it failed.")]
     [PrimaryKeyConstraint("PK_SanctionEntryImport")]
-    [ForeignKeyConstraint("FK_SanctionEntryImport_SanctionEntrySourceId_SanctionEntrySourc", ["SanctionEntrySourceId"], "SanctionEntrySource", ["Id"])]
+    [ForeignKeyConstraint("FK_SanctionEntryImport_SanctionEntrySourceId_SanctionEntrySourc", ["SanctionEntrySourceId"],
+        "SanctionEntrySource", ["Id"])]
     [TableIndex("IX_SanctionEntryImport_Guid", ["Guid"])]
     [TableIndex("IX_SanctionEntryImport_SanctionEntrySourceId", ["SanctionEntrySourceId"])]
     [TableIndex("IX_SanctionEntryImport_StatusId", ["StatusId"])]
@@ -125,7 +127,8 @@ namespace Jube.Data.Poco
         [Column(Order = 16)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Enumeration (SanctionEntryImportStatus): 1 Pending, an uploaded file waiting to be imported; 2 Running; 3 Succeeded; 4 Failed. Successful is 1 only for a status of 3.")]
+        [ColumnComment(
+            "Enumeration (SanctionEntryImportStatus): 1 Pending, an uploaded file waiting to be imported; 2 Running; 3 Succeeded; 4 Failed. Successful is 1 only for a status of 3.")]
         [Key(15)]
         public short? StatusId { get; set; }
 
@@ -139,14 +142,16 @@ namespace Jube.Data.Poco
         [Column(Order = 18)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("UTC. The last time the node importing an uploaded file reported progress; a running upload whose heartbeat is old is failed as stale.")]
+        [ColumnComment(
+            "UTC. The last time the node importing an uploaded file reported progress; a running upload whose heartbeat is old is failed as stale.")]
         [Key(17)]
         public DateTime? HeartbeatDate { get; set; }
 
         [Column(Order = 19)]
         [ColumnType("character varying(450)")]
         [Nullable]
-        [ColumnComment("The node that claimed an uploaded file to import it. Empty for a list downloaded by the sanctions loader.")]
+        [ColumnComment(
+            "The node that claimed an uploaded file to import it. Empty for a list downloaded by the sanctions loader.")]
         [Key(18)]
         public string ClaimedBy { get; set; }
     }

@@ -54,7 +54,6 @@ namespace Jube.App.Endpoints.Repository
 
         private static async Task<IResult> ListAsync([FromBody] ProcessDecisionLogSearchDto request,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
@@ -67,7 +66,8 @@ namespace Jube.App.Endpoints.Repository
                 var service = await ProcessDecisionLogService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus, token);
 
-                return TypedResults.Ok(await service.ListAsync(request.CaseId, request.ProcessInstanceId, request.DecisionKey, token));
+                return TypedResults.Ok(await service.ListAsync(request.CaseId, request.ProcessInstanceId,
+                    request.DecisionKey, token));
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {

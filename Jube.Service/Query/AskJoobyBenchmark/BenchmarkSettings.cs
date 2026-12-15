@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Globalization;
 using Jube.AskJooby.Settings;
 using Jube.Data.Poco;

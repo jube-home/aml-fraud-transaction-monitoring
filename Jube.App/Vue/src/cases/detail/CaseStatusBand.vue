@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { Clock } from 'lucide-vue-next'
-import { statusStyle } from '../../caseRecord/statusStyle'
-import { useFormat } from '../../composables/useFormat'
-import { useNow } from '../../composables/useNow'
-import { clockText, relativeText } from '../duration'
-import { diaryTypeKeys, slaDimensionKeys, slaStateKeys, slaTone, toneClass } from '../labels'
-import type { CaseSummary } from '../types'
-import { escalationTarget } from './decide'
-import { closedStatus } from './operationsApi'
-import type { CaseDetail, CaseStatusChoice } from './types'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {Clock} from 'lucide-vue-next'
+import {statusStyle} from '../../caseRecord/statusStyle'
+import {useFormat} from '../../composables/useFormat'
+import {useNow} from '../../composables/useNow'
+import {clockText, relativeText} from '../duration'
+import {diaryTypeKeys, slaDimensionKeys, slaStateKeys, slaTone, toneClass} from '../labels'
+import type {CaseSummary} from '../types'
+import {escalationTarget} from './decide'
+import {closedStatus} from './operationsApi'
+import type {CaseDetail, CaseStatusChoice} from './types'
 
 const statusDwell = 4
 const atRisk = 3
@@ -38,8 +38,8 @@ const props = defineProps<{
   statusName: string
 }>()
 
-const { t } = useI18n()
-const { number, dateTime } = useFormat()
+const {t} = useI18n()
+const {number, dateTime} = useFormat()
 const now = useNow()
 
 const row = computed(() => props.summary?.case)
@@ -91,7 +91,7 @@ const escalation = computed(() => {
       ? 'caseDetail.statusBand.escalatesOnLimit'
       : 'caseDetail.statusBand.escalatesTo'
 
-  return t(key, { status: target.value.name ?? '' })
+  return t(key, {status: target.value.name ?? ''})
 })
 
 const deadlines = computed(() => {
@@ -109,7 +109,7 @@ const deadlines = computed(() => {
 
   const checklistDue = props.summary?.checklist?.nextDueDate
 
-  if (checklistDue) list.push({ name: t('caseDetail.statusBand.checklist'), due: checklistDue })
+  if (checklistDue) list.push({name: t('caseDetail.statusBand.checklist'), due: checklistDue})
 
   if (current?.diary && current.diaryDate) {
     const type = diaryTypeKeys[current.diaryTypeId]
@@ -125,7 +125,7 @@ const deadlines = computed(() => {
   const risk = current?.risk?.nextDeadline
 
   if (risk && !list.some((item) => Date.parse(item.due) === Date.parse(risk)))
-    list.push({ name: t('caseDetail.statusBand.risk'), due: risk })
+    list.push({name: t('caseDetail.statusBand.risk'), due: risk})
 
   return list.sort((a, b) => Date.parse(a.due) - Date.parse(b.due)).slice(0, shownDeadlines)
 })
@@ -143,10 +143,10 @@ const movedText = computed(() => {
 
   const parts: string[] = []
 
-  if (since.value) parts.push(t('caseDetail.statusBand.since', { date: dateTime(since.value) }))
+  if (since.value) parts.push(t('caseDetail.statusBand.since', {date: dateTime(since.value)}))
 
   if (stay.value?.enteredUser)
-    parts.push(t('caseDetail.statusBand.movedBy', { user: stay.value.enteredUser }))
+    parts.push(t('caseDetail.statusBand.movedBy', {user: stay.value.enteredUser}))
 
   return parts.join(' · ')
 })
@@ -162,7 +162,7 @@ const colour = computed(() => statusStyle(props.detail.backColor, props.detail.f
   >
     <div class="flex min-w-0 items-center gap-2" :title="movedText">
       <span class="badge badge-sm max-w-full gap-1 font-semibold" :style="colour">
-        <Clock class="size-3 shrink-0" aria-hidden="true" />
+        <Clock class="size-3 shrink-0" aria-hidden="true"/>
         <span class="truncate" data-testid="case-status">{{ statusName }}</span>
       </span>
       <span v-if="movedText" key="moved" class="sr-only">{{ movedText }}</span>
@@ -170,8 +170,8 @@ const colour = computed(() => statusStyle(props.detail.backColor, props.detail.f
 
     <span v-if="closed" key="done" class="flex flex-wrap items-center gap-x-2">
       <span class="font-semibold">{{
-        t('caseDetail.statusBand.closedAfter', { duration: closedAfter })
-      }}</span>
+          t('caseDetail.statusBand.closedAfter', {duration: closedAfter})
+        }}</span>
       <span class="font-mono text-base-content/70">{{ dateTime(detail.closedDate) }}</span>
     </span>
 
@@ -184,14 +184,15 @@ const colour = computed(() => statusStyle(props.detail.backColor, props.detail.f
       <div class="flex min-w-0 flex-wrap items-center gap-x-2" data-testid="case-status-dwell">
         <span class="text-base-content/70">{{ t('caseDetail.statusBand.inStatus') }}</span>
         <time class="font-semibold tabular-nums" data-testid="case-status-elapsed">{{
-          elapsed === null ? '' : clockText(t, elapsed, number)
-        }}</time>
+            elapsed === null ? '' : clockText(t, elapsed, number)
+          }}
+        </time>
         <span
           v-if="state !== null"
           key="state"
           :class="toneClass[slaTone(state)]"
           data-testid="case-status-sla"
-          >{{ t(slaStateKeys[state] ?? 'cases.sla.onTrack') }}</span
+        >{{ t(slaStateKeys[state] ?? 'cases.sla.onTrack') }}</span
         >
         <template v-if="limit !== null && elapsed !== null">
           <progress
@@ -205,22 +206,22 @@ const colour = computed(() => statusStyle(props.detail.backColor, props.detail.f
             {{
               over
                 ? t('caseDetail.statusBand.over', {
-                    limit: clockText(t, limit, number),
-                    duration: clockText(t, elapsed - limit, number),
-                  })
+                  limit: clockText(t, limit, number),
+                  duration: clockText(t, elapsed - limit, number),
+                })
                 : t('caseDetail.statusBand.limit', {
-                    limit: clockText(t, limit, number),
-                    left: clockText(t, limit - elapsed, number),
-                  })
+                  limit: clockText(t, limit, number),
+                  left: clockText(t, limit - elapsed, number),
+                })
             }}
           </span>
         </template>
         <span v-else key="none" class="text-base-content/70">{{
-          t('caseDetail.statusBand.noLimit')
-        }}</span>
+            t('caseDetail.statusBand.noLimit')
+          }}</span>
         <span v-if="escalation" key="escalation" class="text-base-content/70">{{
-          escalation
-        }}</span>
+            escalation
+          }}</span>
       </div>
 
       <div
@@ -229,15 +230,15 @@ const colour = computed(() => statusStyle(props.detail.backColor, props.detail.f
       >
         <span class="text-base-content/70">{{ t('caseDetail.statusBand.deadlines') }}</span>
         <span v-if="deadlines.length === 0" key="none">{{
-          t('caseDetail.statusBand.noDeadlines')
-        }}</span>
+            t('caseDetail.statusBand.noDeadlines')
+          }}</span>
         <ul v-else key="list" class="flex flex-wrap gap-x-3">
           <li v-for="item in deadlines" :key="`${item.name}-${item.due}`" class="flex gap-1">
             <span>{{ item.name }}</span>
             <span
               class="tabular-nums"
               :class="Date.parse(item.due) < now ? 'font-semibold text-error' : 'font-medium'"
-              >{{ relativeText(t, item.due, now, number) }}</span
+            >{{ relativeText(t, item.due, now, number) }}</span
             >
           </li>
         </ul>

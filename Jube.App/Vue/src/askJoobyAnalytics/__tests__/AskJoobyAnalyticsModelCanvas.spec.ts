@@ -11,32 +11,32 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { defineComponent, h } from 'vue'
-import { createMemoryHistory, createRouter } from 'vue-router'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {defineComponent, h} from 'vue'
+import {createMemoryHistory, createRouter} from 'vue-router'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 
 const model = vi.hoisted(() => vi.fn())
 const versions = vi.hoisted(() => vi.fn())
 
-vi.mock('../api', () => ({ analyticsApi: { model, versions } }))
+vi.mock('../api', () => ({analyticsApi: {model, versions}}))
 
 function stub(testid: string, version = true) {
   return {
     default: defineComponent({
       props: {
-        versionId: { type: Number, default: undefined },
-        modelId: { type: Number, default: undefined },
+        versionId: {type: Number, default: undefined},
+        modelId: {type: Number, default: undefined},
       },
       emits: ['show', 'live'],
       setup:
-        (props, { emit }) =>
-        () =>
-          h('div', {
-            'data-testid': testid,
-            'data-version': String(version ? props.versionId : props.modelId),
-            onClick: () => emit('show', 3),
-          }),
+        (props, {emit}) =>
+          () =>
+            h('div', {
+              'data-testid': testid,
+              'data-version': String(version ? props.versionId : props.modelId),
+              onClick: () => emit('show', 3),
+            }),
     }),
   }
 }
@@ -48,12 +48,12 @@ vi.mock('../AnalyticsDiagram.vue', () => stub('stub-looks'))
 vi.mock('../AnalyticsEvidence.vue', () => stub('stub-evidence'))
 vi.mock('../../components/CanvasIndex.vue', () => ({
   default: defineComponent({
-    props: { items: { type: Array, default: () => [] }, label: { type: String, default: '' } },
+    props: {items: {type: Array, default: () => []}, label: {type: String, default: ''}},
     emits: ['pick'],
     setup: (props) => () =>
       h(
         'nav',
-        { 'aria-label': props.label },
+        {'aria-label': props.label},
         (props.items as { id: string; label: string }[]).map((item) => h('span', item.label)),
       ),
   }),
@@ -61,22 +61,22 @@ vi.mock('../../components/CanvasIndex.vue', () => ({
 vi.mock('../AnalyticsStatusBand.vue', () => ({
   default: defineComponent({
     props: {
-      standing: { type: Object, default: undefined },
-      viewed: { type: Object, default: undefined },
+      standing: {type: Object, default: undefined},
+      viewed: {type: Object, default: undefined},
     },
     emits: ['live'],
     setup:
-      (props, { emit }) =>
-      () =>
-        h(
-          'button',
-          {
-            'data-testid': 'stub-band',
-            'data-viewed': String((props.viewed as { id?: number } | undefined)?.id),
-            onClick: () => emit('live'),
-          },
-          'band',
-        ),
+      (props, {emit}) =>
+        () =>
+          h(
+            'button',
+            {
+              'data-testid': 'stub-band',
+              'data-viewed': String((props.viewed as { id?: number } | undefined)?.id),
+              onClick: () => emit('live'),
+            },
+            'band',
+          ),
   }),
 }))
 
@@ -87,7 +87,7 @@ let harness: Harness | undefined
 function mount(props: Record<string, unknown>): Promise<Harness> {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:path(.*)*', component: { render: () => null } }],
+    routes: [{path: '/:path(.*)*', component: {render: () => null}}],
   })
 
   return mountWith(AskJoobyAnalyticsModelCanvas, props, [], [router])
@@ -114,15 +114,15 @@ beforeEach(() => {
   localStorage.clear()
   model.mockReset()
   versions.mockReset()
-  model.mockResolvedValue({ id: 4, name: 'Fraud model' })
-  versions.mockResolvedValue([version(1), version(2, { isActive: true }), version(3)])
+  model.mockResolvedValue({id: 4, name: 'Fraud model'})
+  versions.mockResolvedValue([version(1), version(2, {isActive: true}), version(3)])
 })
 
 afterEach(() => harness?.unmount())
 
 describe('AskJoobyAnalyticsModelCanvas', () => {
   it('asks for the model and its versions', async () => {
-    harness = await mount({ modelId: 4 })
+    harness = await mount({modelId: 4})
 
     expect(model).toHaveBeenCalledWith(4)
     expect(versions).toHaveBeenCalledWith(4)
@@ -131,7 +131,7 @@ describe('AskJoobyAnalyticsModelCanvas', () => {
   it('shows a loading status until the model arrives', async () => {
     model.mockReturnValue(new Promise(() => undefined))
 
-    harness = await mount({ modelId: 4 })
+    harness = await mount({modelId: 4})
 
     expect(harness.root.querySelector('[role="status"]')?.getAttribute('aria-label')).toBe(
       'Loading the model',
@@ -142,7 +142,7 @@ describe('AskJoobyAnalyticsModelCanvas', () => {
   it('says the model could not be loaded when the request fails', async () => {
     model.mockRejectedValue(new Error('refused'))
 
-    harness = await mount({ modelId: 4 })
+    harness = await mount({modelId: 4})
 
     expect(harness.root.querySelector('[role="alert"]')?.textContent).toContain(
       'The model could not be loaded.',
@@ -151,7 +151,7 @@ describe('AskJoobyAnalyticsModelCanvas', () => {
   })
 
   it('draws the five sections once the model is loaded', async () => {
-    harness = await mount({ modelId: 4 })
+    harness = await mount({modelId: 4})
 
     for (const id of ['versions', 'says', 'performs', 'looks', 'evidence']) {
       expect(harness.byTestId(`canvas-${id}`), id).not.toBeNull()
@@ -163,7 +163,7 @@ describe('AskJoobyAnalyticsModelCanvas', () => {
   })
 
   it('views the live version first and shows it in the hints', async () => {
-    harness = await mount({ modelId: 4 })
+    harness = await mount({modelId: 4})
 
     expect(harness.byTestId('stub-band')?.getAttribute('data-viewed')).toBe('2')
     expect(harness.byTestId('stub-says')?.getAttribute('data-version')).toBe('2')
@@ -173,7 +173,7 @@ describe('AskJoobyAnalyticsModelCanvas', () => {
   it('views the newest version when none is live', async () => {
     versions.mockResolvedValue([version(1), version(3), version(2)])
 
-    harness = await mount({ modelId: 4 })
+    harness = await mount({modelId: 4})
 
     expect(harness.byTestId('stub-band')?.getAttribute('data-viewed')).toBe('3')
   })
@@ -181,7 +181,7 @@ describe('AskJoobyAnalyticsModelCanvas', () => {
   it('says there is no version to show when the model has none', async () => {
     versions.mockResolvedValue([])
 
-    harness = await mount({ modelId: 4 })
+    harness = await mount({modelId: 4})
 
     expect(harness.byTestId('canvas-says')?.textContent).toContain(
       'This model has no version to show.',
@@ -191,7 +191,7 @@ describe('AskJoobyAnalyticsModelCanvas', () => {
   })
 
   it('switches the viewed version when the versions section picks one', async () => {
-    harness = await mount({ modelId: 4 })
+    harness = await mount({modelId: 4})
 
     harness.byTestId('stub-versions')!.click()
     await harness.settle()
@@ -201,7 +201,7 @@ describe('AskJoobyAnalyticsModelCanvas', () => {
   })
 
   it('returns to the live version when the status band asks', async () => {
-    harness = await mount({ modelId: 4 })
+    harness = await mount({modelId: 4})
 
     harness.byTestId('stub-versions')!.click()
     await harness.settle()
@@ -212,7 +212,7 @@ describe('AskJoobyAnalyticsModelCanvas', () => {
   })
 
   it('opens every section for a user who has collapsed none', async () => {
-    harness = await mount({ modelId: 4 })
+    harness = await mount({modelId: 4})
 
     const open = (id: string) =>
       harness!.byTestId(`canvas-${id}`)!.querySelector('details')!.hasAttribute('open')

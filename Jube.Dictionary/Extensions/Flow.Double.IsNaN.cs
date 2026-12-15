@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value is not a number. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is not a number. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchIsNaN()
             {
                 return value.Start().MatchIsNaN();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is not a number. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is not a number. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectIsNaN()
             {
                 return value.Start().RejectIsNaN();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is not a number. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is not a number. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakIsNaN()
             {
                 return value.Start().BreakIsNaN();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is not a number. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is not a number. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireIsNaN()
             {
                 return value.Start().RequireIsNaN();
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is not a number. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is not a number. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureIsNaN()
             {
                 return value.Start().EnsureIsNaN();

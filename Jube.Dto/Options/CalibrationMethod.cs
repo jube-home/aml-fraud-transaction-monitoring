@@ -18,9 +18,16 @@ namespace Jube.Dto.Options
 
     public enum CalibrationMethod
     {
-        [Description("Automatic"), EnumMember(Value = "automatic")] Automatic = 1,
-        [Description("Platt"), EnumMember(Value = "platt")] Platt = 2,
-        [Description("Isotonic"), EnumMember(Value = "isotonic")] Isotonic = 3,
-        [Description("Beta"), EnumMember(Value = "beta")] Beta = 4
+        [Description("Automatic"), EnumMember(Value = "automatic")]
+        Automatic = 1,
+
+        [Description("Platt"), EnumMember(Value = "platt")]
+        Platt = 2,
+
+        [Description("Isotonic"), EnumMember(Value = "isotonic")]
+        Isotonic = 3,
+
+        [Description("Beta"), EnumMember(Value = "beta")]
+        Beta = 4
     }
 }

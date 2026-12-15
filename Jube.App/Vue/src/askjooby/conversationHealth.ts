@@ -86,7 +86,7 @@ export function conversationHealth(rows: RunRow[]): ConversationHealth {
     guardRejections: total(rows, (row) => row.guardRejections),
     toolCalls: total(rows, (row) => row.toolCalls),
     badges: healthFlags
-      .map((flag) => ({ flag, count: rows.filter((row) => row.health.includes(flag)).length }))
+      .map((flag) => ({flag, count: rows.filter((row) => row.health.includes(flag)).length}))
       .filter((entry) => entry.count > 0),
     unaddressed: rows.filter((row) => row.verdict === 'Partial' || row.verdict === 'No').length,
     flagged: rows.filter((row) => row.flagged).length,

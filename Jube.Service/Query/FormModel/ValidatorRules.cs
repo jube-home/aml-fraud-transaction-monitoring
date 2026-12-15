@@ -51,7 +51,8 @@ namespace Jube.Service.Query.FormModel
                 [.. left.Patterns.Concat(right.Patterns).Distinct(StringComparer.Ordinal)]);
         }
 
-        private static MemberRules Summarise(IEnumerable<(IPropertyValidator Validator, IRuleComponent Options)> validators)
+        private static MemberRules Summarise(
+            IEnumerable<(IPropertyValidator Validator, IRuleComponent Options)> validators)
         {
             var required = false;
             var conditional = false;
@@ -92,8 +93,10 @@ namespace Jube.Service.Query.FormModel
                         maxLength = Smallest(maxLength, length.Max > 0 ? length.Max : null);
                         break;
                     case IBetweenValidator between:
-                        min = Tightest(min.Value, min.Exclusive, Number(between.From), validator.Name == "ExclusiveBetweenValidator", true);
-                        max = Tightest(max.Value, max.Exclusive, Number(between.To), validator.Name == "ExclusiveBetweenValidator", false);
+                        min = Tightest(min.Value, min.Exclusive, Number(between.From),
+                            validator.Name == "ExclusiveBetweenValidator", true);
+                        max = Tightest(max.Value, max.Exclusive, Number(between.To),
+                            validator.Name == "ExclusiveBetweenValidator", false);
                         break;
                     case IComparisonValidator { MemberToCompare: null } comparison:
                         var value = Number(comparison.ValueToCompare);

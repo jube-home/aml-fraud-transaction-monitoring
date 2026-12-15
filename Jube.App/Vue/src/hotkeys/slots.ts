@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useJsonPreference } from '../preferences/useJsonPreference'
+import {useJsonPreference} from '../preferences/useJsonPreference'
 
 export const slotNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const
 
@@ -45,10 +45,10 @@ export function parseSlots(json: string | null | undefined): Slots {
 
     if (typeof entry !== 'object' || entry === null) continue
 
-    const { id, title } = entry as Record<string, unknown>
+    const {id, title} = entry as Record<string, unknown>
 
     if (typeof id === 'string' && id !== '' && typeof title === 'string')
-      slots[number] = { id, title }
+      slots[number] = {id, title}
   }
 
   return slots
@@ -63,7 +63,7 @@ export function serialiseSlots(slots: Slots): string {
     if (slot) out[String(number)] = slot
   }
 
-  return JSON.stringify({ version: 1, slots: out })
+  return JSON.stringify({version: 1, slots: out})
 }
 
 export function slotOf(slots: Slots, id: string): number | null {

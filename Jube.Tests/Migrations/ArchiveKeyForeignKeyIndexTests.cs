@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Test.Infrastructure.DatabaseFixture;
@@ -32,15 +31,15 @@ namespace Jube.Test.Migrations
             await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand("""
-                select count(*)
-                from pg_index i
-                where i.indrelid = '"ArchiveKey"'::regclass
-                  and i.indisvalid
-                  and i.indpred is null
-                  and (i.indkey::int2[])[0] = (select a.attnum from pg_attribute a
-                                               where a.attrelid = i.indrelid
-                                                 and a.attname = 'EntityAnalysisModelInstanceEntryGuid')
-                """, connection);
+                                                        select count(*)
+                                                        from pg_index i
+                                                        where i.indrelid = '"ArchiveKey"'::regclass
+                                                          and i.indisvalid
+                                                          and i.indpred is null
+                                                          and (i.indkey::int2[])[0] = (select a.attnum from pg_attribute a
+                                                                                       where a.attrelid = i.indrelid
+                                                                                         and a.attname = 'EntityAnalysisModelInstanceEntryGuid')
+                                                        """, connection);
 
             var usable = (long)(await command.ExecuteScalarAsync())!;
 

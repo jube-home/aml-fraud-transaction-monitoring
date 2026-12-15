@@ -23,25 +23,25 @@ namespace Jube.Data.Query.EraseSubjectQuery
     public class EraseSubjectQuery(DbContext dbContext)
     {
         private const string Sql = $"""
-            WITH subject AS ({ErasureSubjectSql.SubjectEntries}),
-            doomed AS (SELECT a."Id" AS id FROM "Archive" a WHERE a."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)),
-            nodes AS (SELECT "Id" AS id FROM "GraphNode" WHERE "TenantRegistryId" = @tenant AND "Key" = @key AND "Value" = @value),
-            payloads AS (UPDATE "Case" SET "Json" = NULL WHERE ("EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
-                OR ("CaseKey" = @key AND "CaseKeyValue" = @value AND "CaseWorkflowGuid" IN (SELECT "Guid" FROM "CaseWorkflow" WHERE "TenantRegistryId" = @tenant)))
-                AND "Json" IS NOT NULL RETURNING 1),
-            keys AS (DELETE FROM "ArchiveKey" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject) RETURNING 1),
-            key_versions AS (DELETE FROM "ArchiveKeyVersion" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject) RETURNING 1),
-            tag_versions AS (DELETE FROM "ArchiveTagVersion" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject) RETURNING 1),
-            tags AS (DELETE FROM "ArchiveTag" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject) RETURNING 1),
-            versions AS (DELETE FROM "ArchiveVersion" WHERE "ArchiveId" IN (SELECT id FROM doomed) RETURNING 1),
-            archive AS (DELETE FROM "Archive" WHERE "Id" IN (SELECT id FROM doomed) RETURNING 1),
-            edges AS (DELETE FROM "GraphEdge" WHERE "FromNodeId" IN (SELECT id FROM nodes) OR "ToNodeId" IN (SELECT id FROM nodes) RETURNING 1),
-            removed_nodes AS (DELETE FROM "GraphNode" WHERE "Id" IN (SELECT id FROM nodes) RETURNING 1)
-            SELECT (SELECT count(*) FROM archive) AS "ArchiveRowsRemoved",
-                   (SELECT count(*) FROM removed_nodes) AS "GraphNodesRemoved",
-                   (SELECT count(*) FROM edges) AS "GraphEdgesRemoved",
-                   (SELECT count(*) FROM payloads) AS "CasePayloadsNulled"
-            """;
+                                    WITH subject AS ({ErasureSubjectSql.SubjectEntries}),
+                                    doomed AS (SELECT a."Id" AS id FROM "Archive" a WHERE a."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)),
+                                    nodes AS (SELECT "Id" AS id FROM "GraphNode" WHERE "TenantRegistryId" = @tenant AND "Key" = @key AND "Value" = @value),
+                                    payloads AS (UPDATE "Case" SET "Json" = NULL WHERE ("EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
+                                        OR ("CaseKey" = @key AND "CaseKeyValue" = @value AND "CaseWorkflowGuid" IN (SELECT "Guid" FROM "CaseWorkflow" WHERE "TenantRegistryId" = @tenant)))
+                                        AND "Json" IS NOT NULL RETURNING 1),
+                                    keys AS (DELETE FROM "ArchiveKey" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject) RETURNING 1),
+                                    key_versions AS (DELETE FROM "ArchiveKeyVersion" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject) RETURNING 1),
+                                    tag_versions AS (DELETE FROM "ArchiveTagVersion" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject) RETURNING 1),
+                                    tags AS (DELETE FROM "ArchiveTag" WHERE "EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject) RETURNING 1),
+                                    versions AS (DELETE FROM "ArchiveVersion" WHERE "ArchiveId" IN (SELECT id FROM doomed) RETURNING 1),
+                                    archive AS (DELETE FROM "Archive" WHERE "Id" IN (SELECT id FROM doomed) RETURNING 1),
+                                    edges AS (DELETE FROM "GraphEdge" WHERE "FromNodeId" IN (SELECT id FROM nodes) OR "ToNodeId" IN (SELECT id FROM nodes) RETURNING 1),
+                                    removed_nodes AS (DELETE FROM "GraphNode" WHERE "Id" IN (SELECT id FROM nodes) RETURNING 1)
+                                    SELECT (SELECT count(*) FROM archive) AS "ArchiveRowsRemoved",
+                                           (SELECT count(*) FROM removed_nodes) AS "GraphNodesRemoved",
+                                           (SELECT count(*) FROM edges) AS "GraphEdgesRemoved",
+                                           (SELECT count(*) FROM payloads) AS "CasePayloadsNulled"
+                                    """;
 
         public async Task<EraseSubjectQueryDto> ExecuteAsync(int tenantRegistryId, string keyName, string keyValue,
             CancellationToken token = default)

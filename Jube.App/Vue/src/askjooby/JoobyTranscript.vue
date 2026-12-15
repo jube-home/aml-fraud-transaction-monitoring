@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {onBeforeUnmount, onMounted, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
 import 'deep-chat'
-import type { DeepChat } from 'deep-chat'
-import type { ChatSurface } from './controller'
-import { createDeepChatSurface } from './deepChatSurface'
-import { auxiliaryStyle, avatars, chatStyle, inputAreaStyle, messageStyles } from './deepChatTheme'
-import { createTranscriptWriter } from './transcriptWriter'
-import type { TranscriptEntry } from './types'
-import { useDeepChatDecor } from './useDeepChatDecor'
+import type {DeepChat} from 'deep-chat'
+import type {ChatSurface} from './controller'
+import {createDeepChatSurface} from './deepChatSurface'
+import {auxiliaryStyle, avatars, chatStyle, inputAreaStyle, messageStyles} from './deepChatTheme'
+import {createTranscriptWriter} from './transcriptWriter'
+import type {TranscriptEntry} from './types'
+import {useDeepChatDecor} from './useDeepChatDecor'
 
 const props = defineProps<{
   entries: TranscriptEntry[]
@@ -29,8 +29,8 @@ const props = defineProps<{
   fileText?: (id: number) => Promise<string>
 }>()
 
-const { t } = useI18n()
-const { decorate } = useDeepChatDecor()
+const {t} = useI18n()
+const {decorate} = useDeepChatDecor()
 const host = ref<HTMLElement>()
 
 let surface: ChatSurface | undefined
@@ -90,7 +90,7 @@ onMounted(() => {
     messageStyles,
     avatars,
     auxiliaryStyle,
-    textInput: { disabled: true },
+    textInput: {disabled: true},
     onComponentRender: () => whenWritable(element, placeholder),
   })
 

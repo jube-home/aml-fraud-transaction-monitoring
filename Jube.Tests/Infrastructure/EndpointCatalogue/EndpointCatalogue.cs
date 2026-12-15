@@ -73,7 +73,8 @@ namespace Jube.Test.Infrastructure.EndpointCatalogue
                          {
                              var parameters = method.GetParameters();
 
-                             return parameters.Length == 1 && parameters[0].ParameterType == typeof(IEndpointRouteBuilder);
+                             return parameters.Length == 1 &&
+                                    parameters[0].ParameterType == typeof(IEndpointRouteBuilder);
                          }))
             {
                 try
@@ -82,7 +83,8 @@ namespace Jube.Test.Infrastructure.EndpointCatalogue
                 }
                 catch (Exception exception)
                 {
-                    failures.Add($"{method.DeclaringType?.Name}.{method.Name}: {exception.InnerException?.Message ?? exception.Message}");
+                    failures.Add(
+                        $"{method.DeclaringType?.Name}.{method.Name}: {exception.InnerException?.Message ?? exception.Message}");
                 }
             }
 
@@ -99,7 +101,8 @@ namespace Jube.Test.Infrastructure.EndpointCatalogue
                     var parameters = endpoint.Metadata.GetMetadata<MethodInfo>()?.GetParameters()
                         .Select(parameter => parameter.Name ?? string.Empty).ToList() ?? [];
 
-                    return methods.Select(method => new RouteEntry(method, Normalise(endpoint.RoutePattern), parameters));
+                    return methods.Select(method =>
+                        new RouteEntry(method, Normalise(endpoint.RoutePattern), parameters));
                 })
                 .Distinct()
                 .ToList();

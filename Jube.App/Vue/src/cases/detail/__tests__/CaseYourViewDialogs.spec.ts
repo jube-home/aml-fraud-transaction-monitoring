@@ -11,22 +11,22 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useConfirmStore } from '../../../stores/confirm'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {useConfirmStore} from '../../../stores/confirm'
 import {
   installDialogStubs,
   type Harness,
   type StubRoute,
   type stubApi,
 } from '../../checklist/__tests__/support'
-import { mountActions } from './caseActionsSupport'
+import {mountActions} from './caseActionsSupport'
 
-const keyed = { caseKey: 'AccountId', caseKeyValue: 'A-1' }
+const keyed = {caseKey: 'AccountId', caseKeyValue: 'A-1'}
 
-let assessment: object = { current: null, history: [] }
-let tags: object[] = [{ id: 1, caseId: 9041, name: 'Mule' }]
-let legalHold: object = { hold: false, reason: null, user: null, date: null }
-let rating: object = { current: null, history: [] }
+let assessment: object = {current: null, history: []}
+let tags: object[] = [{id: 1, caseId: 9041, name: 'Mule'}]
+let legalHold: object = {hold: false, reason: null, user: null, date: null}
+let rating: object = {current: null, history: []}
 let proposals: object[] = []
 let refuse = false
 
@@ -41,34 +41,34 @@ const evidence = {
 }
 
 function reply(body: unknown): { status: number; body?: unknown } {
-  return refuse ? { status: 400, body: { title: 'No' } } : { status: 200, body }
+  return refuse ? {status: 400, body: {title: 'No'}} : {status: 200, body}
 }
 
 const routes: StubRoute[] = [
   [
     'GET',
     /^\/api\/CaseAnalystAssessment\/ByCaseId\/9041$/,
-    () => ({ status: 200, body: assessment }),
+    () => ({status: 200, body: assessment}),
   ],
   ['POST', /^\/api\/CaseAnalystAssessment\/Record$/, () => reply({})],
   ['POST', /^\/api\/CaseAnalystAssessment\/Withdraw$/, () => reply({})],
-  ['GET', /^\/api\/CaseTag\/ByCaseId\/9041$/, () => ({ status: 200, body: tags })],
+  ['GET', /^\/api\/CaseTag\/ByCaseId\/9041$/, () => ({status: 200, body: tags})],
   [
     'GET',
     /^\/api\/CaseTag\/Choices\/9041$/,
-    () => ({ status: 200, body: ['Mule', 'Victim', 'Reviewed'] }),
+    () => ({status: 200, body: ['Mule', 'Victim', 'Reviewed']}),
   ],
   [
     'POST',
     /^\/api\/CaseTag\/Merge$/,
     (call) =>
-      reply((call.body as { tags: string[] }).tags.map((name, id) => ({ id, caseId: 9041, name }))),
+      reply((call.body as { tags: string[] }).tags.map((name, id) => ({id, caseId: 9041, name}))),
   ],
-  ['GET', /^\/api\/CaseSupervision\/LegalHold\/9041$/, () => ({ status: 200, body: legalHold })],
+  ['GET', /^\/api\/CaseSupervision\/LegalHold\/9041$/, () => ({status: 200, body: legalHold})],
   ['POST', /^\/api\/CaseSupervision\/LegalHold$/, () => reply(null)],
-  ['POST', /^\/api\/EntityRiskRating\/ByKey$/, () => ({ status: 200, body: rating })],
-  ['POST', /^\/api\/EntityRiskRating\/Evidence$/, () => ({ status: 200, body: evidence })],
-  ['GET', /^\/api\/EntityRiskRating\/Requests$/, () => ({ status: 200, body: proposals })],
+  ['POST', /^\/api\/EntityRiskRating\/ByKey$/, () => ({status: 200, body: rating})],
+  ['POST', /^\/api\/EntityRiskRating\/Evidence$/, () => ({status: 200, body: evidence})],
+  ['GET', /^\/api\/EntityRiskRating\/Requests$/, () => ({status: 200, body: proposals})],
   ['POST', /^\/api\/EntityRiskRating\/Set$/, () => reply({})],
 ]
 
@@ -77,10 +77,10 @@ let stub: ReturnType<typeof stubApi> | undefined
 
 beforeEach(() => {
   installDialogStubs()
-  assessment = { current: null, history: [] }
-  tags = [{ id: 1, caseId: 9041, name: 'Mule' }]
-  legalHold = { hold: false, reason: null, user: null, date: null }
-  rating = { current: null, history: [] }
+  assessment = {current: null, history: []}
+  tags = [{id: 1, caseId: 9041, name: 'Mule'}]
+  legalHold = {hold: false, reason: null, user: null, date: null}
+  rating = {current: null, history: []}
   proposals = []
   refuse = false
 })
@@ -98,7 +98,7 @@ async function mount(
     {
       routes,
       permissions: options.permissions ?? [1, 18],
-      detail: { ...keyed, ...options.detail },
+      detail: {...keyed, ...options.detail},
       url: options.url,
     },
   )
@@ -123,7 +123,7 @@ async function type(testid: string, value: string): Promise<void> {
   const field = harness!.byTestId(testid) as HTMLInputElement | HTMLTextAreaElement
 
   field.value = value
-  field.dispatchEvent(new Event('input', { bubbles: true }))
+  field.dispatchEvent(new Event('input', {bubbles: true}))
   await harness!.settle()
 }
 
@@ -131,7 +131,7 @@ async function choose(testid: string, value: string): Promise<void> {
   const field = harness!.byTestId(testid) as HTMLSelectElement
 
   field.value = value
-  field.dispatchEvent(new Event('change', { bubbles: true }))
+  field.dispatchEvent(new Event('change', {bubbles: true}))
   await harness!.settle()
 }
 
@@ -148,7 +148,7 @@ async function refetch(): Promise<void> {
 function escape(testid: string): void {
   harness!
     .byTestId(testid)!
-    .dispatchEvent(new Event('cancel', { bubbles: false, cancelable: true }))
+    .dispatchEvent(new Event('cancel', {bubbles: false, cancelable: true}))
 }
 
 function ask(): ReturnType<typeof vi.spyOn> {
@@ -161,9 +161,9 @@ function problem(testid: string): string {
 
 describe('Your view tiles', () => {
   it('draws a read-only tile with its state line for each card and no field in the pane', async () => {
-    assessment = { current: { guid: 'g', likelihoodId: 3, reason: 'r', mine: true }, history: [] }
-    legalHold = { hold: true, reason: 'Regulator', user: 'sam', date: null }
-    rating = { current: { tierId: 3, reason: null }, history: [] }
+    assessment = {current: {guid: 'g', likelihoodId: 3, reason: 'r', mine: true}, history: []}
+    legalHold = {hold: true, reason: 'Regulator', user: 'sam', date: null}
+    rating = {current: {tierId: 3, reason: null}, history: []}
     await mount()
 
     expect(tile('assessment')!.textContent).toContain('High')
@@ -183,7 +183,7 @@ describe('Your view tiles', () => {
   })
 
   it('hides legal hold and entity rating without permission 18', async () => {
-    await mount({ permissions: [1] })
+    await mount({permissions: [1]})
 
     expect(tile('legalHold')).toBeNull()
     expect(tile('rating')).toBeNull()
@@ -192,20 +192,20 @@ describe('Your view tiles', () => {
   })
 
   it('hides entity rating on a case without a key', async () => {
-    await mount({ detail: { caseKey: null, caseKeyValue: null } })
+    await mount({detail: {caseKey: null, caseKeyValue: null}})
 
     expect(tile('rating')).toBeNull()
   })
 
   it('disables entity rating with the reason when the case is closed or a change is waiting', async () => {
-    await mount({ detail: { closedStatusId: 3 } })
+    await mount({detail: {closedStatusId: 3}})
 
     expect(tile('rating')!.disabled).toBe(true)
     expect(tile('rating')!.parentElement!.getAttribute('data-tip')).toBe('The case is closed.')
 
     harness!.unmount()
     stub!.restore()
-    proposals = [{ stateId: 1, keyName: 'AccountId', keyValue: 'A-1' }]
+    proposals = [{stateId: 1, keyName: 'AccountId', keyValue: 'A-1'}]
     await mount()
 
     expect(tile('rating')!.disabled).toBe(true)
@@ -216,7 +216,7 @@ describe('Your view tiles', () => {
   })
 
   it('does not open a disabled entity rating from a deep link', async () => {
-    await mount({ detail: { closedStatusId: 3 }, url: '/?action=rating' })
+    await mount({detail: {closedStatusId: 3}, url: '/?action=rating'})
 
     expect(isOpen('case-entity-rating-dialog')).toBe(false)
   })
@@ -242,7 +242,7 @@ describe('Your assessment lightbox', () => {
   })
 
   it('opens from a deep link', async () => {
-    await mount({ url: '/?action=assessment' })
+    await mount({url: '/?action=assessment'})
 
     expect(isOpen('case-assessment-dialog')).toBe(true)
   })
@@ -257,9 +257,9 @@ describe('Your assessment lightbox', () => {
 
     const post = stub!.calls.find((call) => call.path.endsWith('/Record'))
 
-    expect(post?.body).toEqual({ caseId: 9041, likelihoodId: 3, reason: 'Known mule pattern' })
+    expect(post?.body).toEqual({caseId: 9041, likelihoodId: 3, reason: 'Known mule pattern'})
 
-    assessment = { current: { guid: 'g', likelihoodId: 3, reason: 'x', mine: true }, history: [] }
+    assessment = {current: {guid: 'g', likelihoodId: 3, reason: 'x', mine: true}, history: []}
     await refetch()
 
     expect(isOpen('case-assessment-dialog')).toBe(false)
@@ -283,7 +283,7 @@ describe('Your assessment lightbox', () => {
   })
 
   it('withdraws an own view', async () => {
-    assessment = { current: { guid: 'g1', likelihoodId: 2, reason: 'x', mine: true }, history: [] }
+    assessment = {current: {guid: 'g1', likelihoodId: 2, reason: 'x', mine: true}, history: []}
     await mount()
     tile('assessment')!.click()
     await harness!.settle()
@@ -304,7 +304,7 @@ describe('Your assessment lightbox', () => {
 
     ;(harness!.byTestId('case-assessment-choice-2') as HTMLInputElement).click()
     await harness!.settle()
-    assessment = { current: { guid: 'g', likelihoodId: 1, reason: 'x', mine: true }, history: [] }
+    assessment = {current: {guid: 'g', likelihoodId: 1, reason: 'x', mine: true}, history: []}
     await refetch()
     escape('case-assessment-dialog')
     await harness!.settle()
@@ -327,7 +327,7 @@ describe('Tags lightbox', () => {
 
     harness!.unmount()
     stub!.restore()
-    await mount({ url: '/?action=tags' })
+    await mount({url: '/?action=tags'})
 
     expect(isOpen('case-tags-dialog')).toBe(true)
   })
@@ -380,8 +380,8 @@ describe('Tags lightbox', () => {
     await choose('case-tags-choice', 'Victim')
     await press('case-tags-add')
     tags = [
-      { id: 1, caseId: 9041, name: 'Mule' },
-      { id: 2, caseId: 9041, name: 'Reviewed' },
+      {id: 1, caseId: 9041, name: 'Mule'},
+      {id: 2, caseId: 9041, name: 'Reviewed'},
     ]
     await refetch()
 
@@ -421,7 +421,7 @@ describe('Legal hold lightbox', () => {
 
     harness!.unmount()
     stub!.restore()
-    await mount({ url: '/?action=legalHold' })
+    await mount({url: '/?action=legalHold'})
 
     expect(isOpen('case-legal-hold-dialog')).toBe(true)
   })
@@ -438,12 +438,12 @@ describe('Legal hold lightbox', () => {
 
     expect(
       stub!.calls.find((call) => call.method === 'POST' && call.path.endsWith('/LegalHold'))?.body,
-    ).toEqual({ caseId: 9041, hold: true, reason: 'Regulator request' })
+    ).toEqual({caseId: 9041, hold: true, reason: 'Regulator request'})
     expect(isOpen('case-legal-hold-dialog')).toBe(false)
   })
 
   it('lifts a hold that is in place', async () => {
-    legalHold = { hold: true, reason: 'Regulator request', user: 'sam', date: null }
+    legalHold = {hold: true, reason: 'Regulator request', user: 'sam', date: null}
     await mount()
     tile('legalHold')!.click()
     await harness!.settle()
@@ -454,7 +454,7 @@ describe('Legal hold lightbox', () => {
 
     expect(
       stub!.calls.find((call) => call.method === 'POST' && call.path.endsWith('/LegalHold'))?.body,
-    ).toEqual({ caseId: 9041, hold: false, reason: null })
+    ).toEqual({caseId: 9041, hold: false, reason: null})
     expect(isOpen('case-legal-hold-dialog')).toBe(false)
   })
 
@@ -499,7 +499,7 @@ describe('Entity rating lightbox', () => {
 
     harness!.unmount()
     stub!.restore()
-    await mount({ url: '/?action=rating' })
+    await mount({url: '/?action=rating'})
 
     expect(isOpen('case-entity-rating-dialog')).toBe(true)
   })
@@ -538,7 +538,7 @@ describe('Entity rating lightbox', () => {
     tile('rating')!.click()
     await harness!.settle()
     await type('case-entity-reason', 'Adverse media')
-    proposals = [{ stateId: 1, keyName: 'AccountId', keyValue: 'A-1' }]
+    proposals = [{stateId: 1, keyName: 'AccountId', keyValue: 'A-1'}]
     await refetch()
 
     expect(problem('case-entity-rating-dialog')).toContain('Change waiting for approval')

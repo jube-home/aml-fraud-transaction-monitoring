@@ -29,14 +29,16 @@ namespace Jube.Data.Repository
 
     public class VisualisationRegistryDatasourceExecutionLogRepository(DbContext dbContext)
     {
-        public async Task<VisualisationRegistryDatasourceExecutionLog> InsertAsync(VisualisationRegistryDatasourceExecutionLog model, CancellationToken token = default)
+        public async Task<VisualisationRegistryDatasourceExecutionLog> InsertAsync(
+            VisualisationRegistryDatasourceExecutionLog model, CancellationToken token = default)
         {
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
 
             return model;
         }
 
-        public async Task<IEnumerable<VisualisationRegistryDatasourceExecutionLogRow>> GetLastAsync(int take, DateTime? from, DateTime? to,
+        public async Task<IEnumerable<VisualisationRegistryDatasourceExecutionLogRow>> GetLastAsync(int take,
+            DateTime? from, DateTime? to,
             string search, double? samplePercentage, string sortField, string sortDirection,
             CancellationToken token = default)
         {
@@ -73,12 +75,14 @@ namespace Jube.Data.Repository
             });
         }
 
-        private IQueryable<VisualisationRegistryDatasourceExecutionLogRow> BuildFilteredQuery(DateTime? from, DateTime? to, string search,
+        private IQueryable<VisualisationRegistryDatasourceExecutionLogRow> BuildFilteredQuery(DateTime? from,
+            DateTime? to, string search,
             double? samplePercentage)
         {
             var query =
                 from l in dbContext.VisualisationRegistryDatasourceExecutionLog
-                join d in dbContext.VisualisationRegistryDatasource on l.VisualisationRegistryDatasourceId equals d.Id into datasources
+                join d in dbContext.VisualisationRegistryDatasource on l.VisualisationRegistryDatasourceId equals d.Id
+                    into datasources
                 from d in datasources.DefaultIfEmpty()
                 join v in dbContext.VisualisationRegistry on d.VisualisationRegistryId equals v.Id into dashboards
                 from v in dashboards.DefaultIfEmpty()
@@ -91,7 +95,9 @@ namespace Jube.Data.Repository
                     CreatedUser = l.CreatedUser,
                     Outcome = l.Error == null || l.Error == string.Empty
                         ? 0
-                        : l.Error.ToLower().Contains("timeout") || l.Error.ToLower().Contains("timed out") ? 2 : 1,
+                        : l.Error.ToLower().Contains("timeout") || l.Error.ToLower().Contains("timed out")
+                            ? 2
+                            : 1,
                     Records = l.Records,
                     ResponseTime = l.ResponseTime,
                     Error = l.Error
@@ -111,7 +117,9 @@ namespace Jube.Data.Repository
             {
                 var term = search.ToLowerInvariant();
 
-                query = query.Where(w => w.DatasourceName.ToLower().Contains(term) || w.DashboardName.ToLower().Contains(term) || w.CreatedUser.ToLower().Contains(term));
+                query = query.Where(w =>
+                    w.DatasourceName.ToLower().Contains(term) || w.DashboardName.ToLower().Contains(term) ||
+                    w.CreatedUser.ToLower().Contains(term));
             }
 
             if (samplePercentage.HasValue)
@@ -122,7 +130,8 @@ namespace Jube.Data.Repository
             return query;
         }
 
-        private static IOrderedQueryable<VisualisationRegistryDatasourceExecutionLogRow> ApplySort(IQueryable<VisualisationRegistryDatasourceExecutionLogRow> query,
+        private static IOrderedQueryable<VisualisationRegistryDatasourceExecutionLogRow> ApplySort(
+            IQueryable<VisualisationRegistryDatasourceExecutionLogRow> query,
             string sortField, string sortDirection)
         {
             var descending = DynamicOrdering.IsDescending(sortDirection);
@@ -142,5 +151,4 @@ namespace Jube.Data.Repository
             };
         }
     }
-
 }

@@ -26,7 +26,8 @@ namespace Jube.Test.Service.Reprocessing
 
         protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
         {
-            return targetMethod == null || targetMethod.ReturnType == typeof(void) || !targetMethod.ReturnType.IsValueType
+            return targetMethod == null || targetMethod.ReturnType == typeof(void) ||
+                   !targetMethod.ReturnType.IsValueType
                 ? null
                 : Activator.CreateInstance(targetMethod.ReturnType);
         }

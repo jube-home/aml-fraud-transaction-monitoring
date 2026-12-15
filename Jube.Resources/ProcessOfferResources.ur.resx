@@ -66,7 +66,7 @@
     <data name="CaseWorkflowNotFound" xml:space="preserve">
     <value>ایسا کوئی کیس ورک فلو نہیں ہے۔</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>عمل {0} ایسی قسم کا ہے جو یہاں استعمال نہیں ہو سکتی۔</value>
   </data>
 </root>

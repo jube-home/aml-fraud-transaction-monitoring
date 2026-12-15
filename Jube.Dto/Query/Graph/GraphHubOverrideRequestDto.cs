@@ -31,6 +31,5 @@ namespace Jube.Dto.Query.Graph
         [Description("Override: 0 None (the hub cycle decides), 1 Never a hub, 2 Always a hub.")]
         [Key(1)]
         public int OverrideId { get; set; }
-
     }
 }

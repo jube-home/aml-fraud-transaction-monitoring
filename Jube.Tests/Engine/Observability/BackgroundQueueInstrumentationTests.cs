@@ -115,7 +115,8 @@ namespace Jube.Test.Engine.Observability
 
             for (var i = 0; i < 3; i++)
             {
-                ApplicationLogCapture.Enqueue(new ApplicationLogCaptureRecord(DateTime.UtcNow, "INFO", "zz", "", "m", ""));
+                ApplicationLogCapture.Enqueue(new ApplicationLogCaptureRecord(DateTime.UtcNow, "INFO", "zz", "", "m",
+                    ""));
             }
 
             var enqueued = ApplicationLogCapture.Sample();

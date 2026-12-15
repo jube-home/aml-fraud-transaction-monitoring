@@ -23,8 +23,10 @@ namespace Jube.Dto.Repository.ProcessDryRun
 {
     [MessagePackObject]
     public sealed record ProcessDryRunOptionDto(
-        [property: Key(0)] [property: Description("The key to give as the choice.")]
+        [property: Key(0)]
+        [property: Description("The key to give as the choice.")]
         string Key,
-        [property: Key(1)] [property: Description("What the choice means, for display.")]
+        [property: Key(1)]
+        [property: Description("What the choice means, for display.")]
         string Label);
 }

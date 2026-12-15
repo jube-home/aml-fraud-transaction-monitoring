@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Net.Mail;
 using System.Text.RegularExpressions;
 
@@ -31,7 +30,8 @@ namespace Jube.Service.CaseDispatch
                 return null;
             }
 
-            var parts = destination.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var parts = destination.Split([',', ';'],
+                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
             if (parts.Length is 0 or > MaximumRecipients)
             {

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-export const svirfdMode = { auto: 1, remote: 2, local: 3, directory: 4 } as const
+export const svirfdMode = {auto: 1, remote: 2, local: 3, directory: 4} as const
 
 export const svirfdState = {
   starting: 1,

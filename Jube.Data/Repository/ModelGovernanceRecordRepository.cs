@@ -34,7 +34,8 @@ namespace Jube.Data.Repository
                 .OrderByDescending(o => o.Version).FirstOrDefaultAsync(token);
         }
 
-        public Task<List<ModelGovernanceRecord>> GetByKindIdModelGuidOrderByVersionDescAsync(short kindId, Guid modelGuid,
+        public Task<List<ModelGovernanceRecord>> GetByKindIdModelGuidOrderByVersionDescAsync(short kindId,
+            Guid modelGuid,
             int take, CancellationToken token = default)
         {
             return dbContext.ModelGovernanceRecord

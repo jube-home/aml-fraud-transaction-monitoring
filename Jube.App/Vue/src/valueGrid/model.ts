@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type { FormValues } from '../formModel/types'
-import { fromLocalInput, toLocalInput } from '../composables/localDateTime'
+import type {FormValues} from '../formModel/types'
+import {fromLocalInput, toLocalInput} from '../composables/localDateTime'
 
 export interface ValueField {
   field: string
@@ -193,7 +193,7 @@ export function draftProblems(draft: Draft, fields: ValueField[]): DraftProblem[
         draft[field.field]!.trim() !== '' &&
         !Number.isFinite(Number(draft[field.field])),
     )
-    .map((field) => ({ field: field.field, code: 'number' as const }))
+    .map((field) => ({field: field.field, code: 'number' as const}))
 }
 
 export function payloadOf(

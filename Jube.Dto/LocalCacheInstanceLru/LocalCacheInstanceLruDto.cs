@@ -27,80 +27,95 @@ namespace Jube.Dto.LocalCacheInstanceLru
     [GridSearch(Label = "Instance contains")]
     [MessagePackObject]
     public sealed record LocalCacheInstanceLruDto(
-        [property: Key(0)] [property:
+        [property: Key(0)]
+        [property:
             Description(
                 "Server-assigned identifier of the row, most recent first when listed.")]
         [property: ListColumn(Hidden = true)]
         long Id,
-        [property: Key(1)] [property:
+        [property: Key(1)]
+        [property:
             Description(
                 "UTC timestamp these local cache figures were flushed.")]
         [property: ListColumn(Order = 10, Title = "Created date")]
         [property: GridTimeRange]
         DateTime CreatedDate,
-        [property: Key(2)] [property:
+        [property: Key(2)]
+        [property:
             Description(
                 "Hostname of the node whose local cache these figures belong to; empty if the cache instance row is "
-                    + "gone.")]
+                + "gone.")]
         [property: ListColumn(Order = 20, Title = "Instance")]
         string? Instance,
-        [property: Key(3)] [property:
+        [property: Key(3)]
+        [property:
             Description(
                 "Size of the local cache at flush time, in bytes.")]
         [property: ListColumn(Order = 30, Title = "Size", Unit = "B", Format = GridFormat.Integer)]
         long Bytes,
-        [property: Key(4)] [property:
+        [property: Key(4)]
+        [property:
             Description(
                 "Number of entries in the local cache at flush time.")]
         [property: ListColumn(Order = 40, Title = "Entries", Format = GridFormat.Integer)]
         long Count,
-        [property: Key(5)] [property:
+        [property: Key(5)]
+        [property:
             Description(
                 "Bytes read from the local cache since the previous flush.")]
         [property: ListColumn(Order = 50, Title = "Requested", Unit = "B", Format = GridFormat.Integer)]
         long RequestBytes,
-        [property: Key(6)] [property:
+        [property: Key(6)]
+        [property:
             Description(
                 "Reads from the local cache since the previous flush.")]
         [property: ListColumn(Order = 60, Title = "Requests", Format = GridFormat.Integer)]
         long RequestCount,
-        [property: Key(7)] [property:
+        [property: Key(7)]
+        [property:
             Description(
                 "Bytes added to the local cache since the previous flush.")]
         [property: ListColumn(Order = 70, Title = "Added", Unit = "B", Format = GridFormat.Integer)]
         long AddBytes,
-        [property: Key(8)] [property:
+        [property: Key(8)]
+        [property:
             Description(
                 "Entries added to the local cache since the previous flush.")]
         [property: ListColumn(Order = 80, Title = "Adds", Format = GridFormat.Integer)]
         long AddCount,
-        [property: Key(9)] [property:
+        [property: Key(9)]
+        [property:
             Description(
                 "Bytes removed from the local cache since the previous flush.")]
         [property: ListColumn(Order = 90, Title = "Removed", Unit = "B", Format = GridFormat.Integer)]
         long RemoveBytes,
-        [property: Key(10)] [property:
+        [property: Key(10)]
+        [property:
             Description(
                 "Entries removed from the local cache since the previous flush.")]
         [property: ListColumn(Order = 100, Title = "Removes", Format = GridFormat.Integer)]
         long RemoveCount,
-        [property: Key(11)] [property:
+        [property: Key(11)]
+        [property:
             Description(
                 "Bytes evicted by the least-recently-used policy since the previous flush because the cache was full.")]
         [property: ListColumn(Order = 110, Title = "Evicted", Unit = "B", Format = GridFormat.Integer)]
         long EvictionBytes,
-        [property: Key(12)] [property:
+        [property: Key(12)]
+        [property:
             Description(
                 "Entries evicted by the least-recently-used policy since the previous flush because the cache was "
-                    + "full.")]
+                + "full.")]
         [property: ListColumn(Order = 120, Title = "Evictions", Format = GridFormat.Integer)]
         long EvictionCount,
-        [property: Key(13)] [property:
+        [property: Key(13)]
+        [property:
             Description(
                 "Bytes replaced by updates since the previous flush.")]
         [property: ListColumn(Order = 130, Title = "Updated", Unit = "B", Format = GridFormat.Integer)]
         long UpdateBytes,
-        [property: Key(14)] [property:
+        [property: Key(14)]
+        [property:
             Description(
                 "Entries replaced by updates since the previous flush.")]
         [property: ListColumn(Order = 140, Title = "Updates", Format = GridFormat.Integer)]

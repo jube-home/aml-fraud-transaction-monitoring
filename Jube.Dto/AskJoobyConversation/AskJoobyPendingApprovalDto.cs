@@ -21,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.AskJoobyConversation
 {
-    [Description("A change Jooby asked to make in a conversation that is held back until the user approves or declines it.")]
+    [Description(
+        "A change Jooby asked to make in a conversation that is held back until the user approves or declines it.")]
     [MessagePackObject]
     public class AskJoobyPendingApprovalDto
     {

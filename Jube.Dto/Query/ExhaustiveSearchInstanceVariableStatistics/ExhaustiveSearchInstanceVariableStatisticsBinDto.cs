@@ -29,7 +29,9 @@ namespace Jube.Dto.Query.ExhaustiveSearchInstanceVariableStatistics
         [Key(0)]
         public double Start { get; set; }
 
-        [Description("End of the bin.")] [Key(1)] public double End { get; set; }
+        [Description("End of the bin.")]
+        [Key(1)]
+        public double End { get; set; }
 
         [Description("Count of values in the bin.")]
         [Key(2)]

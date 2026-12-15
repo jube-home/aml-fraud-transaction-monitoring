@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { AlertCircle, ArrowLeft, KeyRound, User } from 'lucide-vue-next'
-import { oauthAddress } from './methods'
-import { useSignInWizard, type SignInProblem } from './useSignInWizard'
+import {computed, nextTick, onMounted, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {AlertCircle, ArrowLeft, KeyRound, User} from 'lucide-vue-next'
+import {oauthAddress} from './methods'
+import {useSignInWizard, type SignInProblem} from './useSignInWizard'
 import PasswordChecklist from './PasswordChecklist.vue'
 import PasswordField from './PasswordField.vue'
 
 const props = defineProps<{ returnAddress: string }>()
 const emit = defineEmits<{ signedIn: [] }>()
-const { t } = useI18n()
+const {t} = useI18n()
 
 const {
   form,
@@ -123,7 +123,7 @@ watch(busy, async (working) => {
   <div v-else-if="blocked" class="flex flex-col gap-4" data-testid="login-blocked">
     <h1 class="text-2xl heading-title text-primary">{{ t('login.title') }}</h1>
     <div role="alert" class="alert alert-error">
-      <AlertCircle aria-hidden="true" class="size-5 shrink-0" />
+      <AlertCircle aria-hidden="true" class="size-5 shrink-0"/>
       <span>{{ t('login.negotiateFailed') }}</span>
     </div>
     <button
@@ -159,7 +159,7 @@ watch(busy, async (working) => {
       class="alert alert-error alert-vertical items-start sm:alert-horizontal"
       data-testid="login-problem"
     >
-      <AlertCircle aria-hidden="true" class="size-5 shrink-0" />
+      <AlertCircle aria-hidden="true" class="size-5 shrink-0"/>
       <div class="flex flex-col gap-1">
         <span>{{ problemText(problem) }}</span>
         <ul v-if="problem.kind === 'rejected' && problem.messages.length" class="list-disc ps-5">
@@ -173,7 +173,7 @@ watch(busy, async (working) => {
         <div class="flex flex-col gap-1">
           <label class="label" for="login-user-name">{{ t('login.userName') }}</label>
           <label class="input input-sm w-full">
-            <User aria-hidden="true" class="size-4 opacity-70" />
+            <User aria-hidden="true" class="size-4 opacity-70"/>
             <input
               id="login-user-name"
               v-model="form.userName"
@@ -197,7 +197,7 @@ watch(busy, async (working) => {
       <fieldset v-else-if="step === 'mfa'" class="fieldset gap-1 p-0" :disabled="busy">
         <label class="label" for="login-mfa">{{ t('login.mfa.label') }}</label>
         <label class="input input-lg validator w-full">
-          <KeyRound aria-hidden="true" class="size-5 opacity-70" />
+          <KeyRound aria-hidden="true" class="size-5 opacity-70"/>
           <input
             id="login-mfa"
             v-model="form.mfa"
@@ -215,8 +215,8 @@ watch(busy, async (working) => {
         <div v-if="totpAvailable && !negotiated" key="totp" class="flex flex-col gap-2 pt-2">
           <template v-if="!enrolment">
             <label class="label" for="login-enrolment-code">{{
-              t('login.mfa.totp.codeLabel')
-            }}</label>
+                t('login.mfa.totp.codeLabel')
+              }}</label>
             <input
               id="login-enrolment-code"
               v-model="form.enrolmentCode"
@@ -252,8 +252,8 @@ watch(busy, async (working) => {
             />
             <p class="text-xs">{{ t('login.mfa.totp.secretLabel') }}</p>
             <code class="font-mono text-sm break-all" data-testid="login-totp-secret">{{
-              enrolment.secret
-            }}</code>
+                enrolment.secret
+              }}</code>
           </div>
         </div>
       </fieldset>
@@ -286,7 +286,7 @@ watch(busy, async (working) => {
           :disabled="busy"
           @click="startAgain"
         >
-          <ArrowLeft aria-hidden="true" class="size-4 rtl:rotate-180" />
+          <ArrowLeft aria-hidden="true" class="size-4 rtl:rotate-180"/>
           {{ t('login.back') }}
         </button>
         <button type="submit" class="btn btn-primary btn-sm sm:ms-auto" :disabled="busy">

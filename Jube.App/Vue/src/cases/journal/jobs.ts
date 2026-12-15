@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { tagJobState, type TagJob } from './types'
+import {tagJobState, type TagJob} from './types'
 
 export function isActive(job: Pick<TagJob, 'stateId'>): boolean {
   return job.stateId === tagJobState.queued || job.stateId === tagJobState.running

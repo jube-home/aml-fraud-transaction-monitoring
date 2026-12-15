@@ -27,7 +27,8 @@ namespace Jube.Data.Query.CreateOrUpdateVisualisationRegistryDatasourceWithValid
     using IntrospectQuery =
         Jube.Data.Query.IntrospectVisualisationRegistryDatasourceQuery.IntrospectVisualisationRegistryDatasourceQuery;
     using IntrospectColumn =
-        Jube.Data.Query.IntrospectVisualisationRegistryDatasourceQuery.IntrospectVisualisationRegistryDatasourceQueryDto;
+        Jube.Data.Query.IntrospectVisualisationRegistryDatasourceQuery.
+        IntrospectVisualisationRegistryDatasourceQueryDto;
 
     public class CreateOrUpdateVisualisationRegistryDatasourceWithValidationQuery(
         DbContext dbContext,

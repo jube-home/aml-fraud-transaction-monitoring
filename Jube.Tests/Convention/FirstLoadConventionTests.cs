@@ -26,7 +26,8 @@ namespace Jube.Test.Convention;
 [Trait("Category", "Convention")]
 public sealed class FirstLoadConventionTests : IDisposable
 {
-    private readonly string webRoot = Path.Combine(Path.GetTempPath(), "jube-first-load-" + Guid.NewGuid().ToString("N"));
+    private readonly string webRoot =
+        Path.Combine(Path.GetTempPath(), "jube-first-load-" + Guid.NewGuid().ToString("N"));
 
     public FirstLoadConventionTests()
     {

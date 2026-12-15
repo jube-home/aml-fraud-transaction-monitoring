@@ -24,31 +24,22 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery
     [MessagePackObject]
     public sealed class GetAskJoobyRunMonitorTurnFactsQueryModelCallDto
     {
-        [Key(0)]
-        public int Id { get; set; }
+        [Key(0)] public int Id { get; set; }
 
-        [Key(1)]
-        public int RunId { get; set; }
+        [Key(1)] public int RunId { get; set; }
 
-        [Key(2)]
-        public int? InputTokens { get; set; }
+        [Key(2)] public int? InputTokens { get; set; }
 
-        [Key(3)]
-        public int? OutputTokens { get; set; }
+        [Key(3)] public int? OutputTokens { get; set; }
 
-        [Key(4)]
-        public int? CachedInputTokens { get; set; }
+        [Key(4)] public int? CachedInputTokens { get; set; }
 
-        [Key(5)]
-        public byte? FinishReasonId { get; set; }
+        [Key(5)] public byte? FinishReasonId { get; set; }
 
-        [Key(6)]
-        public long? DurationMs { get; set; }
+        [Key(6)] public long? DurationMs { get; set; }
 
-        [Key(7)]
-        public long? FirstChunkMs { get; set; }
+        [Key(7)] public long? FirstChunkMs { get; set; }
 
-        [Key(8)]
-        public DateTime? CreatedDate { get; set; }
+        [Key(8)] public DateTime? CreatedDate { get; set; }
     }
 }

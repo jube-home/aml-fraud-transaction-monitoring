@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
-import { notePlatformHold, platformHeld } from '../../platformHold/platformHoldState'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {createMemoryHistory, createRouter} from 'vue-router'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import {notePlatformHold, platformHeld} from '../../platformHold/platformHoldState'
 import MaintenancePage from '../MaintenancePage.vue'
 
 vi.mock('../../platformHold/platformHoldApi', async (original) => ({
@@ -43,10 +43,10 @@ async function mountAt(location: string) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/maintenance', name: 'maintenance', component: { template: '<div/>' } },
-      { path: '/cases', name: 'cases', component: { template: '<div/>' } },
-      { path: '/ask-jooby', name: 'askJooby', component: { template: '<div/>' } },
-      { path: '/', name: 'login', component: { template: '<div/>' } },
+      {path: '/maintenance', name: 'maintenance', component: {template: '<div/>'}},
+      {path: '/cases', name: 'cases', component: {template: '<div/>'}},
+      {path: '/ask-jooby', name: 'askJooby', component: {template: '<div/>'}},
+      {path: '/', name: 'login', component: {template: '<div/>'}},
     ],
   })
 
@@ -54,8 +54,8 @@ async function mountAt(location: string) {
   await router.isReady()
 
   api = stubApi([
-    ['GET', /^\/api\/PlatformHold\/Status$/, () => ({ status: 200, body: { held } })],
-    ['POST', /^\/api\/Authentication\/Logout$/, () => ({ status: 204 })],
+    ['GET', /^\/api\/PlatformHold\/Status$/, () => ({status: 200, body: {held}})],
+    ['POST', /^\/api\/Authentication\/Logout$/, () => ({status: 204})],
   ])
   harness = await mountWith(MaintenancePage, {}, [], [router])
 

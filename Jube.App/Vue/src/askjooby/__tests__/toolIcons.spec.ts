@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { toolIconBodies, toolIconSvg } from '../toolIcons'
+import {describe, expect, it} from 'vitest'
+import {toolIconBodies, toolIconSvg} from '../toolIcons'
 
 describe('toolIconSvg', () => {
   it('wraps the body of a known icon in a decorative svg', () => {

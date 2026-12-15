@@ -30,7 +30,7 @@ export function submitButton(root: ParentNode | null | undefined): HTMLButtonEle
     'button.btn-primary',
   ]) {
     const found = [...root.querySelectorAll<HTMLButtonElement>(selector)].filter(
-      (button) => button.checkVisibility?.({ visibilityProperty: true }) ?? true,
+      (button) => button.checkVisibility?.({visibilityProperty: true}) ?? true,
     )
 
     if (found.length === 1) return found[0]!

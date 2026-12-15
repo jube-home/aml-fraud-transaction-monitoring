@@ -28,7 +28,8 @@ namespace Jube.Dto.Query.Health
         [Key(0)]
         public int? WindowMinutes { get; set; }
 
-        [Description("Only the checks of these families, by number: 1 Runtime, 2 Engine, 3 Engine nodes, 4 Http, 5 Background jobs, 6 Queues, 7 Postgres, 8 Resp, 9 Proxy and network, 10 Etcd and Patroni, 11 Docker, 12 Archiver and case creation, 13 Logs, 14 Security, 15 Process, 16 Ask Jooby. Omit for every family.")]
+        [Description(
+            "Only the checks of these families, by number: 1 Runtime, 2 Engine, 3 Engine nodes, 4 Http, 5 Background jobs, 6 Queues, 7 Postgres, 8 Resp, 9 Proxy and network, 10 Etcd and Patroni, 11 Docker, 12 Archiver and case creation, 13 Logs, 14 Security, 15 Process, 16 Ask Jooby. Omit for every family.")]
         [Key(1)]
         public List<int>? Family { get; set; }
     }

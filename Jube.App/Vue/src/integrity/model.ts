@@ -23,7 +23,7 @@ import type {
   Severity,
 } from './types'
 
-export const integrityPermission = { view: 60, synchronise: 5 } as const
+export const integrityPermission = {view: 60, synchronise: 5} as const
 
 export type Verdict = 'unsound' | 'warnings' | 'sound'
 
@@ -33,7 +33,7 @@ export function verdictOf(report: { errors: number; warnings: number }): Verdict
   return report.warnings > 0 ? 'warnings' : 'sound'
 }
 
-export const severityRank: Record<Severity, number> = { Error: 0, Warning: 1, Info: 2 }
+export const severityRank: Record<Severity, number> = {Error: 0, Warning: 1, Info: 2}
 
 export interface FindingRow {
   id: string
@@ -258,7 +258,7 @@ export const approvalKinds: ApprovalKindInfo[] = [
     historyRoute: 'EntityAnalysisModelListVersionHistory',
     valueKind: 3,
   },
-  { kind: 3, name: 'List value', endpoint: null, historyRoute: null },
+  {kind: 3, name: 'List value', endpoint: null, historyRoute: null},
   {
     kind: 4,
     name: 'Dictionary',
@@ -266,7 +266,7 @@ export const approvalKinds: ApprovalKindInfo[] = [
     historyRoute: 'EntityAnalysisModelDictionaryVersionHistory',
     valueKind: 5,
   },
-  { kind: 5, name: 'Dictionary pair', endpoint: null, historyRoute: null },
+  {kind: 5, name: 'Dictionary pair', endpoint: null, historyRoute: null},
   {
     kind: 6,
     name: 'Request XPath',
@@ -363,7 +363,7 @@ export const approvalKinds: ApprovalKindInfo[] = [
     endpoint: '/api/EntityAnalysisModelActivationRuleOverride',
     historyRoute: 'EntityAnalysisModelActivationRuleOverrideVersionHistory',
   },
-  { kind: 24, name: 'Held payment request', endpoint: null, historyRoute: null },
+  {kind: 24, name: 'Held payment request', endpoint: null, historyRoute: null},
   {
     kind: 25,
     name: 'Release hook',
@@ -383,7 +383,7 @@ export function approvalKindOf(kind: number): ApprovalKindInfo | undefined {
 export const analyticsInstanceKind = 18
 export const holdDecisionKind = 24
 
-const valueParentKind: Record<number, number> = { 3: 2, 5: 4 }
+const valueParentKind: Record<number, number> = {3: 2, 5: 4}
 
 export interface PendingEntity {
   kind: number
@@ -478,7 +478,7 @@ export function awaitingByRecord(rows: PendingRow[], kind: number): Map<number, 
     let entry = found.get(id)
 
     if (!entry) {
-      entry = { own: false, deletion: false, values: 0 }
+      entry = {own: false, deletion: false, values: 0}
       found.set(id, entry)
     }
 

@@ -108,7 +108,12 @@ namespace Jube.Service.Charts.Datasource
             var template = Pick($"Message.{code}", DataMessages.English[code]);
 
             return string.Format(CultureInfo.CurrentUICulture, template,
-                [.. arguments.Select(a => a is MessageTerm term ? Term(term) : Convert.ToString(a, CultureInfo.InvariantCulture) ?? string.Empty)]);
+            [
+                .. arguments.Select(a =>
+                    a is MessageTerm term
+                        ? Term(term)
+                        : Convert.ToString(a, CultureInfo.InvariantCulture) ?? string.Empty)
+            ]);
         }
 
         public string Message(string code, params object[] arguments)

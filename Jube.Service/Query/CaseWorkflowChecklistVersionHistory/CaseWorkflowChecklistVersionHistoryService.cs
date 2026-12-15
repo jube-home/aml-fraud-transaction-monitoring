@@ -32,8 +32,10 @@ namespace Jube.Service.Query.CaseWorkflowChecklistVersionHistory
         CaseWorkflowChecklistVersionHistoryService, CaseWorkflowChecklistVersion>
     {
         private static readonly int[] permissions = [19];
+
         private static readonly IReadOnlySet<string> exposedFields =
-            VersionHistoryProjection.ExposedFields(typeof(CaseWorkflowChecklistDto), typeof(CaseWorkflowChecklistVersion));
+            VersionHistoryProjection.ExposedFields(typeof(CaseWorkflowChecklistDto),
+                typeof(CaseWorkflowChecklistVersion));
 
         private readonly GetEntityVersionHistoryQuery<CaseWorkflowChecklistVersion> query;
         private readonly CaseWorkflowChecklistRepository parentRepository;
@@ -58,7 +60,8 @@ namespace Jube.Service.Query.CaseWorkflowChecklistVersionHistory
             parentRepository = new CaseWorkflowChecklistRepository(dbContext, tenantRegistryId);
         }
 
-        public static Task<CaseWorkflowChecklistVersionHistoryService> CreateAsync(DbContext dbContext, string? userName,
+        public static Task<CaseWorkflowChecklistVersionHistoryService> CreateAsync(DbContext dbContext,
+            string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, CancellationToken token = default)
         {
             return CreateInternalAsync(dbContext, userName, log, stringLocalizerFactory, token);
@@ -123,7 +126,8 @@ namespace Jube.Service.Query.CaseWorkflowChecklistVersionHistory
             return await query.ByParentIdAsync(parentId, token).ConfigureAwait(false);
         }
 
-        public async Task<List<CaseWorkflowChecklistVersion>> GetByDateRangeAsync(int parentId, DateTime from, DateTime to,
+        public async Task<List<CaseWorkflowChecklistVersion>> GetByDateRangeAsync(int parentId, DateTime from,
+            DateTime to,
             CancellationToken token = default)
         {
             EnsurePermitted("CaseWorkflowChecklistVersionHistory.GetByDateRange");
@@ -158,16 +162,18 @@ namespace Jube.Service.Query.CaseWorkflowChecklistVersionHistory
             return await query.LatestAsync(parentId, token).ConfigureAwait(false);
         }
 
-        [Description("Lists the saved versions of one Case Workflow Checklist in the caller's tenant, newest first and capped at "
-                     + "the newest 200, one row per version with the Case Workflow Checklist's settings as they stood when it was "
-                     + "saved, the version number, who saved it and when. Use it to see what a Case Workflow Checklist used to say "
-                     + "or who changed it; the current Case Workflow Checklist is read with its own Get. Returns an empty list when "
-                     + "the Case Workflow Checklist does not exist or is not in the caller's tenant. Fields the Case Workflow Checklist page does not "
-                     + "show, such as stored secrets, are left out.")]
+        [Description(
+            "Lists the saved versions of one Case Workflow Checklist in the caller's tenant, newest first and capped at "
+            + "the newest 200, one row per version with the Case Workflow Checklist's settings as they stood when it was "
+            + "saved, the version number, who saved it and when. Use it to see what a Case Workflow Checklist used to say "
+            + "or who changed it; the current Case Workflow Checklist is read with its own Get. Returns an empty list when "
+            + "the Case Workflow Checklist does not exist or is not in the caller's tenant. Fields the Case Workflow Checklist page does not "
+            + "show, such as stored secrets, are left out.")]
         [ServiceOperation("CaseWorkflowChecklistListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Case Workflow Checklist whose versions are wanted, the Case Workflow Checklist itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Case Workflow Checklist whose versions are wanted, the Case Workflow Checklist itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

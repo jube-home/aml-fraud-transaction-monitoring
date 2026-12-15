@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Timing for each stage of model invocation on one instance, aggregated per sampling period. StageId names the stage.")]
+    [TableComment(
+        "Timing for each stage of model invocation on one instance, aggregated per sampling period. StageId names the stage.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelStagePerformanceCounter")]
     [TableIndex("IX_EntityAnalysisModelStagePerformanceCounter_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_EntityAnalysisModelStagePerformanceCounter_EntityAnalysisMod", ["EntityAnalysisModelGuid"])]

@@ -20,11 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A request to release or refuse a held payment outside a case. It moves nothing on its own: it is approved in EntityApproval and the approval calls the release hook of the model. Whether it was applied is read from the Hold block of the archived transaction, whose decision carries the id of the request.")]
+    [TableComment(
+        "A request to release or refuse a held payment outside a case. It moves nothing on its own: it is approved in EntityApproval and the approval calls the release hook of the model. Whether it was applied is read from the Hold block of the archived transaction, whose decision carries the id of the request.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelHoldDecision")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelHoldDecision_EntityAnalysisModelId", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelHoldDecision_EntityAnalysisModelId", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
     [TableIndex("IX_EntityAnalysisModelHoldDecision_ModelId_Deleted", ["EntityAnalysisModelId", "Deleted"])]
-    [TableIndex("UX_EntityAnalysisModelHoldDecision_Open", ["EntityAnalysisModelInstanceEntryGuid"], Unique = true, Predicate = "\"Deleted\" = 0")]
+    [TableIndex("UX_EntityAnalysisModelHoldDecision_Open", ["EntityAnalysisModelInstanceEntryGuid"], Unique = true,
+        Predicate = "\"Deleted\" = 0")]
     public class EntityAnalysisModelHoldDecision
     {
         [Column(Order = 1)]
@@ -52,7 +55,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("uuid")]
         [Nullable]
-        [ColumnComment("The held transaction the request is about, matching Archive.EntityAnalysisModelInstanceEntryGuid.")]
+        [ColumnComment(
+            "The held transaction the request is about, matching Archive.EntityAnalysisModelInstanceEntryGuid.")]
         [Key(3)]
         public Guid EntityAnalysisModelInstanceEntryGuid { get; set; }
 
@@ -73,14 +77,16 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("character varying(1000)")]
         [Nullable]
-        [ColumnComment("Why the maker asks for the payment to be released or refused; recorded with the decision when it is applied.")]
+        [ColumnComment(
+            "Why the maker asks for the payment to be released or refused; recorded with the decision when it is applied.")]
         [Key(6)]
         public string Reason { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Name of the response elevation range that held the transaction, as it stood when the request was made.")]
+        [ColumnComment(
+            "Name of the response elevation range that held the transaction, as it stood when the request was made.")]
         [Key(7)]
         public string RangeName { get; set; }
 

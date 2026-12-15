@@ -12,7 +12,7 @@
  */
 
 import process from 'node:process'
-import { defineConfig, devices } from '@playwright/test'
+import {defineConfig, devices} from '@playwright/test'
 
 if (!process.env.JUBE_STACK_PASSWORD) {
   throw new Error(
@@ -26,7 +26,7 @@ export default defineConfig({
   testDir: './e2e-stack',
   outputDir: process.env.JUBE_STACK_OUTPUT ?? 'test-results/stack',
   timeout: 120 * 1000,
-  expect: { timeout: 15 * 1000 },
+  expect: {timeout: 15 * 1000},
   fullyParallel: false,
   workers: 1,
   retries: Number(process.env.JUBE_STACK_RETRIES ?? 0),
@@ -49,17 +49,17 @@ export default defineConfig({
     },
     live
       ? {
-          name: 'live',
-          testMatch: '**/*.live.ts',
-          dependencies: ['stack-users'],
-          retries: 2,
-          use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1000 } },
-        }
+        name: 'live',
+        testMatch: '**/*.live.ts',
+        dependencies: ['stack-users'],
+        retries: 2,
+        use: {...devices['Desktop Chrome'], viewport: {width: 1440, height: 1000}},
+      }
       : {
-          name: 'stack',
-          testMatch: '**/*.spec.ts',
-          dependencies: ['stack-users'],
-          use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1000 } },
-        },
+        name: 'stack',
+        testMatch: '**/*.spec.ts',
+        dependencies: ['stack-users'],
+        use: {...devices['Desktop Chrome'], viewport: {width: 1440, height: 1000}},
+      },
   ],
 })

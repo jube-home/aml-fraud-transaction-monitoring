@@ -22,6 +22,9 @@ namespace Jube.Test.Schema.PocoSchema.Fixtures
     [TableStorage("fillfactor=70", "autovacuum_enabled=false")]
     public class RtStorage
     {
-        [Column(Order = 1)] [ColumnType("integer")] [NotNull] public int Id { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
+        public int Id { get; set; }
     }
 }

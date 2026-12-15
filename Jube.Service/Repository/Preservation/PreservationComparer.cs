@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -347,8 +346,10 @@ namespace Jube.Service.Repository.Preservation
                 .Select(s => s!)
                 .ToList();
 
-            return (missing.Count, [.. missing.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
-                .Take(OrphanNamesShown)]);
+            return (missing.Count, [
+                .. missing.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
+                    .Take(OrphanNamesShown)
+            ]);
         }
 
         private async Task<bool> ImportWouldExceedCallerPrivilegeAsync(JObject payload, CancellationToken token)
@@ -407,7 +408,7 @@ namespace Jube.Service.Repository.Preservation
                 .ExecuteAsync(token).ConfigureAwait(false);
 
             return OverSnapshotCap(Library.EstimateTrainingDetailBytes(sizes) + sizes.UploadContentBytes
-                                                                             + sizes.DatasetBytes);
+                                                                              + sizes.DatasetBytes);
         }
 
         private static JObject Comparable(JObject payload, bool leaveOutLargeSections)
@@ -485,21 +486,31 @@ namespace Jube.Service.Repository.Preservation
                 Unchanged = result.Unchanged,
                 ReferencesIgnored = result.ReferencesIgnored,
                 Truncated = result.Truncated,
-                Sections = [.. result.Sections.Select(s => new PreservationDiffSectionDto
-                {
-                    Name = s.Name, Added = s.Added, Removed = s.Removed, Changed = s.Changed, Unchanged = s.Unchanged
-                })],
-                Entries = [.. result.Entries.Select(e => new PreservationDiffEntryDto
-                {
-                    Section = e.Section,
-                    Path = [.. e.Path],
-                    KindId = (PreservationDiffEntryKind)(byte)e.Kind,
-                    NestedCount = e.NestedCount,
-                    Changes = [.. e.Changes.Select(c => new PreservationDiffChangeDto
+                Sections =
+                [
+                    .. result.Sections.Select(s => new PreservationDiffSectionDto
                     {
-                        Property = c.Property, Before = c.Before, After = c.After
-                    })]
-                })]
+                        Name = s.Name, Added = s.Added, Removed = s.Removed, Changed = s.Changed,
+                        Unchanged = s.Unchanged
+                    })
+                ],
+                Entries =
+                [
+                    .. result.Entries.Select(e => new PreservationDiffEntryDto
+                    {
+                        Section = e.Section,
+                        Path = [.. e.Path],
+                        KindId = (PreservationDiffEntryKind)(byte)e.Kind,
+                        NestedCount = e.NestedCount,
+                        Changes =
+                        [
+                            .. e.Changes.Select(c => new PreservationDiffChangeDto
+                            {
+                                Property = c.Property, Before = c.Before, After = c.After
+                            })
+                        ]
+                    })
+                ]
             };
 
             var repository = new PreservationDiffRepository(dbContext, userName);

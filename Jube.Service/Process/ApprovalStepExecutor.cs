@@ -47,9 +47,12 @@ namespace Jube.Service.Process
         {
             var variables = context.Task.Variables;
 
-            if (Number(variables, "approvalKind") is not { } kindValue || Number(variables, "entityId") is not { } entity
-                || Number(variables, "version") is not { } version
-                || !Enum.IsDefined(typeof(EntityApprovalKind), (int)kindValue))
+            if (Number(variables, "approvalKind") is not { } kindValue || Number(variables, "entityId") is not
+                                                                           { } entity
+                                                                       || Number(variables, "version") is not
+                                                                           { } version
+                                                                       || !Enum.IsDefined(typeof(EntityApprovalKind),
+                                                                           (int)kindValue))
             {
                 return StepOutcome.BpmnError(ProcessErrorCodes.StepRefused,
                     "The process has no change to approve.");

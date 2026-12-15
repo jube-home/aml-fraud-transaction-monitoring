@@ -30,7 +30,8 @@ namespace Jube.Data.Helpers
 
         public static string NotHeldBusinessKey(string businessKeyColumn)
         {
-            return $"NOT EXISTS (SELECT 1 FROM \"Case\" hc WHERE hc.\"LegalHold\" = 1 AND hc.\"Id\"::text = {businessKeyColumn})";
+            return
+                $"NOT EXISTS (SELECT 1 FROM \"Case\" hc WHERE hc.\"LegalHold\" = 1 AND hc.\"Id\"::text = {businessKeyColumn})";
         }
 
         public const string RescreenRunBelowWatermark =
@@ -41,14 +42,16 @@ namespace Jube.Data.Helpers
 
         public static string EvidentialConversation(string conversationIdColumn)
         {
-            return $"(EXISTS (SELECT 1 FROM \"CaseNote\" en WHERE en.\"AskJoobyConversationId\" = {conversationIdColumn}) " +
-                   $"OR EXISTS (SELECT 1 FROM \"CaseAgentRun\" ea WHERE ea.\"AskJoobyConversationId\" = {conversationIdColumn}))";
+            return
+                $"(EXISTS (SELECT 1 FROM \"CaseNote\" en WHERE en.\"AskJoobyConversationId\" = {conversationIdColumn}) " +
+                $"OR EXISTS (SELECT 1 FROM \"CaseAgentRun\" ea WHERE ea.\"AskJoobyConversationId\" = {conversationIdColumn}))";
         }
 
         public static string ConversationNotUnderHold(string conversationIdColumn)
         {
-            return $"NOT EXISTS (SELECT 1 FROM \"CaseNote\" hn JOIN \"Case\" hnc ON hnc.\"Id\" = hn.\"CaseId\" WHERE hn.\"AskJoobyConversationId\" = {conversationIdColumn} AND hnc.\"LegalHold\" = 1) " +
-                   $"AND NOT EXISTS (SELECT 1 FROM \"CaseAgentRun\" ha JOIN \"Case\" hac ON hac.\"Id\" = ha.\"CaseId\" WHERE ha.\"AskJoobyConversationId\" = {conversationIdColumn} AND hac.\"LegalHold\" = 1)";
+            return
+                $"NOT EXISTS (SELECT 1 FROM \"CaseNote\" hn JOIN \"Case\" hnc ON hnc.\"Id\" = hn.\"CaseId\" WHERE hn.\"AskJoobyConversationId\" = {conversationIdColumn} AND hnc.\"LegalHold\" = 1) " +
+                $"AND NOT EXISTS (SELECT 1 FROM \"CaseAgentRun\" ha JOIN \"Case\" hac ON hac.\"Id\" = ha.\"CaseId\" WHERE ha.\"AskJoobyConversationId\" = {conversationIdColumn} AND hac.\"LegalHold\" = 1)";
         }
 
         public static string TelemetryRows(string conversationIdColumn)
@@ -58,7 +61,8 @@ namespace Jube.Data.Helpers
 
         public static string EvidentialRows(string conversationIdColumn)
         {
-            return $"{EvidentialConversation(conversationIdColumn)} AND {ConversationNotUnderHold(conversationIdColumn)}";
+            return
+                $"{EvidentialConversation(conversationIdColumn)} AND {ConversationNotUnderHold(conversationIdColumn)}";
         }
     }
 }

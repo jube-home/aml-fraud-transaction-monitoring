@@ -100,7 +100,8 @@ namespace Jube.Test.Repository
         [Fact]
         public void TwoDistinctApproversSatisfyATwoApproverThreshold()
         {
-            EntityApprovalResolver.EffectiveVersion([Approved(3, "first", required: 2), Approved(3, "second", required: 2)], 3)
+            EntityApprovalResolver
+                .EffectiveVersion([Approved(3, "first", required: 2), Approved(3, "second", required: 2)], 3)
                 .Should().Be(3);
         }
 

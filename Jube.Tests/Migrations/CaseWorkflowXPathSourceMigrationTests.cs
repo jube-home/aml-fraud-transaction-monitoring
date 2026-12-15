@@ -305,9 +305,9 @@ namespace Jube.Test.Migrations
             var rows = new Dictionary<int, (string, short?, Guid?, short, byte)>();
 
             await using var command = new NpgsqlCommand("""
-                SELECT "Id", "XPath", "SourceKindId", "SourceGuid", "SourceMemberId", "Active" FROM "CaseWorkflowXPath"
-                WHERE "Name" LIKE 'XPathSource%'
-                """, connection, transaction);
+                                                        SELECT "Id", "XPath", "SourceKindId", "SourceGuid", "SourceMemberId", "Active" FROM "CaseWorkflowXPath"
+                                                        WHERE "Name" LIKE 'XPathSource%'
+                                                        """, connection, transaction);
             await using var reader = await command.ExecuteReaderAsync();
 
             while (await reader.ReadAsync())

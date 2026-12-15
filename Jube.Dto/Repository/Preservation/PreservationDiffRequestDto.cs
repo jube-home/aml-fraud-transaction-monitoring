@@ -26,11 +26,13 @@ namespace Jube.Dto.Repository.Preservation
     [MessagePackObject]
     public class PreservationDiffRequestDto
     {
-        [Description("Identifier of the snapshot on the left, the earlier state. Left out to compare from the live tenant.")]
+        [Description(
+            "Identifier of the snapshot on the left, the earlier state. Left out to compare from the live tenant.")]
         [Key(0)]
         public int? LeftSnapshotId { get; set; }
 
-        [Description("Identifier of the snapshot on the right, the later state. Left out to compare to the live tenant.")]
+        [Description(
+            "Identifier of the snapshot on the right, the later state. Left out to compare to the live tenant.")]
         [Key(1)]
         public int? RightSnapshotId { get; set; }
     }

@@ -11,21 +11,21 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { useI18n } from 'vue-i18n'
-import { queryKeys } from '../api/queryKeys'
-import { useToasts } from '../stores/toasts'
-import { operationsApi } from './detail/operationsApi'
-import { diaryApi } from './diaryApi'
+import {useMutation, useQueryClient} from '@tanstack/vue-query'
+import {useI18n} from 'vue-i18n'
+import {queryKeys} from '../api/queryKeys'
+import {useToasts} from '../stores/toasts'
+import {operationsApi} from './detail/operationsApi'
+import {diaryApi} from './diaryApi'
 
 export function useDiaryActions(caseId: () => number, onDone?: () => void) {
-  const { t } = useI18n()
+  const {t} = useI18n()
   const toasts = useToasts()
   const client = useQueryClient()
 
   function done(message: string): void {
     toasts.success(message)
-    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+    void client.invalidateQueries({queryKey: queryKeys.service('Case')})
     onDone?.()
   }
 
@@ -48,7 +48,7 @@ export function useDiaryActions(caseId: () => number, onDone?: () => void) {
   })
 
   const resume = useMutation({
-    mutationFn: () => operationsApi.change(caseId(), { closedStatusId: 0 }),
+    mutationFn: () => operationsApi.change(caseId(), {closedStatusId: 0}),
     onSuccess: () => done(t('cases.diary.suspend.resumed')),
     onError: (error) => toasts.apiError(error),
   })
@@ -59,5 +59,5 @@ export function useDiaryActions(caseId: () => number, onDone?: () => void) {
     onError: (error) => toasts.apiError(error),
   })
 
-  return { save, suspend, resume, clear }
+  return {save, suspend, resume, clear}
 }

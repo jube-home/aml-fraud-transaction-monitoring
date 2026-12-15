@@ -78,7 +78,8 @@ namespace Jube.Test.InboundQueue
             IConnection? connection = null)
         {
             var channel = (connection ?? Connect()).CreateModel();
-            var consumer = new AmqpInboundConsumer(channel, TestLog.NoOp, queue, false, prefetch, loaded ?? (() => true),
+            var consumer = new AmqpInboundConsumer(channel, TestLog.NoOp, queue, false, prefetch,
+                loaded ?? (() => true),
                 _ => state, invoke, cancellation.Token, 100);
             consumer.Start();
 
@@ -199,7 +200,7 @@ namespace Jube.Test.InboundQueue
                 seen.Add(Encoding.UTF8.GetString(bytes));
 
                 return Task.FromResult(true);
-            // ReSharper disable once AccessToModifiedClosure
+                // ReSharper disable once AccessToModifiedClosure
             }, loaded: () => Volatile.Read(ref ready));
 
             await Task.Delay(600);

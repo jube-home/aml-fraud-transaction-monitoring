@@ -23,20 +23,25 @@ namespace Jube.Dto.Repository.ProcessDryRun
 {
     [MessagePackObject]
     public sealed record ProcessDryRunRequestDto(
-        [property: Key(0)] [property: Description("The BPMN XML of the draft to walk.")]
+        [property: Key(0)]
+        [property: Description("The BPMN XML of the draft to walk.")]
         string Content,
         [property: Key(1)]
-        [property: Description("The start variables, at most 50: true and false are booleans, numbers are numbers, anything else is " +
+        [property: Description(
+            "The start variables, at most 50: true and false are booleans, numbers are numbers, anything else is " +
             "text.")]
         IReadOnlyList<ProcessDryRunPairDto> Variables,
         [property: Key(2)]
-        [property: Description("The choice to take at a person step or a wait, by element identifier, at most 200. The first choice " +
+        [property: Description(
+            "The choice to take at a person step or a wait, by element identifier, at most 200. The first choice " +
             "is taken where none is given.")]
         IReadOnlyList<ProcessDryRunPairDto> Choices,
         [property: Key(3)]
-        [property: Description("The result a tool, agent or decision table step should return, as JSON by element identifier, at " +
+        [property: Description(
+            "The result a tool, agent or decision table step should return, as JSON by element identifier, at " +
             "most 100. The default is an empty object.")]
         IReadOnlyList<ProcessDryRunPairDto> Results,
-        [property: Key(4)] [property: Description("Identifiers of the steps that should fail, so that their error path is taken.")]
+        [property: Key(4)]
+        [property: Description("Identifiers of the steps that should fail, so that their error path is taken.")]
         IReadOnlyList<string> FailingSteps);
 }

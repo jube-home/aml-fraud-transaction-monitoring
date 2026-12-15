@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The risk rating of an entity key (for example an account or customer id), as supplied by the institution or set by hand. Append only: each change is a new version and the highest version is the current rating, so the rating history is the table itself.")]
+    [TableComment(
+        "The risk rating of an entity key (for example an account or customer id), as supplied by the institution or set by hand. Append only: each change is a new version and the highest version is the current rating, so the rating history is the table itself.")]
     [PrimaryKeyConstraint("PK_EntityRiskRating")]
     [TableIndex("IX_EntityRiskRating_ReviewByDate", ["ReviewByDate"], Predicate = "\"ReviewByDate\" IS NOT NULL")]
     [TableIndex("IX_EntityRiskRating_Version", ["TenantRegistryId", "KeyName", "KeyValue", "Version"], Unique = true)]
@@ -52,7 +53,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("character varying(256)")]
         [NotNull]
-        [ColumnComment("The value of the key exactly as it is stored against transactions and cases, so ciphertext for an encrypted key.")]
+        [ColumnComment(
+            "The value of the key exactly as it is stored against transactions and cases, so ciphertext for an encrypted key.")]
         [Key(3)]
         public string KeyValue { get; set; }
 

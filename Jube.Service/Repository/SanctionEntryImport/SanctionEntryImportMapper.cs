@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.Dto.Options;
 using Jube.Dto.Repository.SanctionEntryImport;
 using Jube.Service.Query.SanctionEntryImport;

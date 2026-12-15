@@ -32,7 +32,8 @@ namespace Jube.Dto.Repository.CaseSuppression
         [Key(1)]
         public string? Note { get; set; }
 
-        [Description("On resubmit only: a new expiry (UTC), in the future. When omitted the previous expiry must still be in the future.")]
+        [Description(
+            "On resubmit only: a new expiry (UTC), in the future. When omitted the previous expiry must still be in the future.")]
         [Key(2)]
         public DateTimeOffset? ExpiryDate { get; set; }
     }

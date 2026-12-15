@@ -58,12 +58,13 @@ namespace Jube.Service.Query.CaseSearch
 
         public static bool RepeatsFlowColumn(string id) => flowFields.Contains(id);
 
-        public static CaseSearchColumnKind KindOfCompletion(string? jQueryBuilderDataType) => jQueryBuilderDataType switch
-        {
-            "integer" or "double" => CaseSearchColumnKind.Number,
-            "datetime" => CaseSearchColumnKind.Date,
-            "boolean" => CaseSearchColumnKind.YesNo,
-            _ => CaseSearchColumnKind.Text
-        };
+        public static CaseSearchColumnKind KindOfCompletion(string? jQueryBuilderDataType) =>
+            jQueryBuilderDataType switch
+            {
+                "integer" or "double" => CaseSearchColumnKind.Number,
+                "datetime" => CaseSearchColumnKind.Date,
+                "boolean" => CaseSearchColumnKind.YesNo,
+                _ => CaseSearchColumnKind.Text
+            };
     }
 }

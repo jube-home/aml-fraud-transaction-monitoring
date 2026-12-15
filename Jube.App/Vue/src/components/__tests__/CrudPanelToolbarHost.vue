@@ -22,8 +22,8 @@ const probeText = 'toolbar'
 <template>
   <CrudPanel v-if="withToolbar" :area="area">
     <template #toolbar
-      ><span data-testid="toolbar-probe">{{ probeText }}</span></template
+    ><span data-testid="toolbar-probe">{{ probeText }}</span></template
     >
   </CrudPanel>
-  <CrudPanel v-else :area="area" />
+  <CrudPanel v-else :area="area"/>
 </template>

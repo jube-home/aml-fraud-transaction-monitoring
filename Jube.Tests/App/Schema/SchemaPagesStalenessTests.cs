@@ -50,7 +50,8 @@ namespace Jube.Test.App.Schema
 
             foreach (var file in Directory.EnumerateFiles(docs, "*.md", SearchOption.AllDirectories))
             {
-                var match = Regex.Match(File.ReadAllText(file), @"\A---\r?\n(?:.*\r?\n)*?title: (?<title>[^\r\n]+)\r?\n",
+                var match = Regex.Match(File.ReadAllText(file),
+                    @"\A---\r?\n(?:.*\r?\n)*?title: (?<title>[^\r\n]+)\r?\n",
                     RegexOptions.None, TimeSpan.FromSeconds(5));
 
                 if (!match.Success)
@@ -68,7 +69,8 @@ namespace Jube.Test.App.Schema
                 list.Add(Path.GetRelativePath(docs, file));
             }
 
-            var parents = SchemaAreas.WithOther.Select(a => a.Title + " Tables").Append(FrontMatter.OverviewTitle).ToList();
+            var parents = SchemaAreas.WithOther.Select(a => a.Title + " Tables").Append(FrontMatter.OverviewTitle)
+                .ToList();
 
             parents.Where(p => titles.GetValueOrDefault(p)?.Count > 1)
                 .Select(p => $"{p}: {string.Join(", ", titles[p])}").Should().BeEmpty(

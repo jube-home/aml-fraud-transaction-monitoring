@@ -22,22 +22,22 @@ namespace Jube.Data.Query.GetArchiveKeyTableStatisticsQuery
     public class GetArchiveKeyTableStatisticsQuery(DbContext dbContext)
     {
         public const string Statement = """
-            select c.relname::text as "TableName",
-                   greatest(c.reltuples, 0)::float8 as "EstimatedRows",
-                   pg_table_size(c.oid)::bigint as "TableSizeBytes",
-                   pg_total_relation_size(c.oid)::bigint as "TotalSizeBytes",
-                   coalesce(s.n_live_tup, 0)::bigint as "LiveTuples",
-                   coalesce(s.n_dead_tup, 0)::bigint as "DeadTuples",
-                   coalesce(s.n_mod_since_analyze, 0)::bigint as "ModificationsSinceAnalyse",
-                   (greatest(s.last_vacuum, s.last_autovacuum) at time zone 'utc') as "LastVacuumDate",
-                   (greatest(s.last_analyze, s.last_autoanalyze) at time zone 'utc') as "LastAnalyseDate"
-            from pg_class c
-            left join pg_stat_user_tables s on s.relid = c.oid
-            where c.relnamespace = current_schema()::regnamespace
-              and c.relkind = 'r'
-              and c.relname in ('ArchiveKey', 'Archive')
-            order by c.relname
-            """;
+                                        select c.relname::text as "TableName",
+                                               greatest(c.reltuples, 0)::float8 as "EstimatedRows",
+                                               pg_table_size(c.oid)::bigint as "TableSizeBytes",
+                                               pg_total_relation_size(c.oid)::bigint as "TotalSizeBytes",
+                                               coalesce(s.n_live_tup, 0)::bigint as "LiveTuples",
+                                               coalesce(s.n_dead_tup, 0)::bigint as "DeadTuples",
+                                               coalesce(s.n_mod_since_analyze, 0)::bigint as "ModificationsSinceAnalyse",
+                                               (greatest(s.last_vacuum, s.last_autovacuum) at time zone 'utc') as "LastVacuumDate",
+                                               (greatest(s.last_analyze, s.last_autoanalyze) at time zone 'utc') as "LastAnalyseDate"
+                                        from pg_class c
+                                        left join pg_stat_user_tables s on s.relid = c.oid
+                                        where c.relnamespace = current_schema()::regnamespace
+                                          and c.relkind = 'r'
+                                          and c.relname in ('ArchiveKey', 'Archive')
+                                        order by c.relname
+                                        """;
 
         public Task<List<GetArchiveKeyTableStatisticsQueryDto>> ExecuteAsync(CancellationToken token = default)
         {

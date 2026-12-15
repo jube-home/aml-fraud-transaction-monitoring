@@ -133,7 +133,8 @@ namespace Jube.Service.Process.Tools
                 : null;
         }
 
-        private async Task<StepOutcome> InvokeAsync(ProcessToolEntry entry, StepContext context, CancellationToken token)
+        private async Task<StepOutcome> InvokeAsync(ProcessToolEntry entry, StepContext context,
+            CancellationToken token)
         {
             await using var dbContext = contextFactory();
 
@@ -228,7 +229,8 @@ namespace Jube.Service.Process.Tools
                 ? key.Raw.Trim()
                 : context.Task.BusinessKey;
 
-            if (string.IsNullOrWhiteSpace(messageName) || messageName.Length > 100 || string.IsNullOrWhiteSpace(businessKey))
+            if (string.IsNullOrWhiteSpace(messageName) || messageName.Length > 100 ||
+                string.IsNullOrWhiteSpace(businessKey))
             {
                 return StepOutcome.BpmnError(ProcessErrorCodes.StepRefused,
                     "A message needs a name of up to 100 characters and a business key to find the waiting process.");

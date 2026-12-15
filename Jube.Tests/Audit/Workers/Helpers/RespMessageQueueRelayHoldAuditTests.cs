@@ -64,7 +64,8 @@ namespace Jube.Test.Audit.Workers.Helpers
 
                     return Task.CompletedTask;
                 }, (_, _) => Task.CompletedTask, name, TestLog.NoOp,
-                stopping.Token, initialBackoff: TimeSpan.FromMilliseconds(20), maximumBackoff: TimeSpan.FromMilliseconds(20));
+                stopping.Token, initialBackoff: TimeSpan.FromMilliseconds(20),
+                maximumBackoff: TimeSpan.FromMilliseconds(20));
 
             try
             {

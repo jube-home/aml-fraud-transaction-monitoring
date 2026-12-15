@@ -17,11 +17,16 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("The value over its denominator, divided by another numerator over its own denominator.")]
         public static double RatioOfRatios(this double @this,
-            [Description("The number the value is divided by.")] double denominator,
-            [Description("The numerator of the other ratio.")] double otherNumerator,
-            [Description("The denominator of the other ratio.")] double otherDenominator)
+            [Description("The number the value is divided by.")]
+            double denominator,
+            [Description("The numerator of the other ratio.")]
+            double otherNumerator,
+            [Description("The denominator of the other ratio.")]
+            double otherDenominator)
         {
-            return otherDenominator == 0 ? double.NaN : CalculationSupport.Finite(@this / denominator / (otherNumerator / otherDenominator));
+            return otherDenominator == 0
+                ? double.NaN
+                : CalculationSupport.Finite(@this / denominator / (otherNumerator / otherDenominator));
         }
     }
 }

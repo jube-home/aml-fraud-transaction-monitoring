@@ -61,10 +61,10 @@ namespace Jube.Test.Audit.Pipeline.Sync
             await using var scaffold = await IsolatedAsync(fixture, async s =>
             {
                 await AuditSyncRows.ScalarAsync("""
-                    INSERT INTO "EntityAnalysisModelActivationRule" ("EntityAnalysisModelId","CoderRuleScript","RuleScriptTypeId",
-                        "Active","Deleted","Version","Guid")
-                    VALUES (@m,'Return True',2,1,0,1,gen_random_uuid()) RETURNING "Id"
-                    """, ("m", s.ModelId));
+                                                INSERT INTO "EntityAnalysisModelActivationRule" ("EntityAnalysisModelId","CoderRuleScript","RuleScriptTypeId",
+                                                    "Active","Deleted","Version","Guid")
+                                                VALUES (@m,'Return True',2,1,0,1,gen_random_uuid()) RETURNING "Id"
+                                                """, ("m", s.ModelId));
             });
 
             var rule = AuditSyncRows.Snapshot(fixture.Engine, scaffold).ModelActivationRules.Single();

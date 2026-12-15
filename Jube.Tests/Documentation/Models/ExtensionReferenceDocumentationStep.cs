@@ -15,5 +15,9 @@ using System.Collections.Generic;
 
 namespace Jube.Test.Documentation.Models
 {
-    internal sealed record ExtensionReferenceDocumentationStep(string Section, string Stem, string Predicate, List<string> ParameterNames);
+    internal sealed record ExtensionReferenceDocumentationStep(
+        string Section,
+        string Stem,
+        string Predicate,
+        List<string> ParameterNames);
 }

@@ -45,8 +45,10 @@ namespace Jube.Schema.Constitution
         public static string Actual(SchemaDescription description)
         {
             return Serialise(description.Schemas, description.Extensions,
-                [.. description.Relations.OrderBy(r => r.Schema, StringComparer.Ordinal)
-                    .ThenBy(r => r.Name, StringComparer.Ordinal)]);
+            [
+                .. description.Relations.OrderBy(r => r.Schema, StringComparer.Ordinal)
+                    .ThenBy(r => r.Name, StringComparer.Ordinal)
+            ]);
         }
 
         private static string Serialise(IEnumerable<string> schemas, IEnumerable<string> extensions,

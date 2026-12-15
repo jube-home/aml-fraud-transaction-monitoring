@@ -158,7 +158,8 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static Task<IResult> StartAsync([FromBody] CaseAgentReplayRequestDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus,
             CancellationToken token)
         {

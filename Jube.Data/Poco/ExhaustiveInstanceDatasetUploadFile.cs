@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The bytes of an uploaded Exhaustive training dataset, held only while its upload is pending or running. When the upload ends the content is emptied and the row is kept.")]
+    [TableComment(
+        "The bytes of an uploaded Exhaustive training dataset, held only while its upload is pending or running. When the upload ends the content is emptied and the row is kept.")]
     [PrimaryKeyConstraint("PK_ExhaustiveInstanceDatasetUploadFile")]
-    [ForeignKeyConstraint("FK_EIDUFile_Upload", ["ExhaustiveInstanceDatasetUploadId"], "ExhaustiveInstanceDatasetUpload", ["Id"])]
+    [ForeignKeyConstraint("FK_EIDUFile_Upload", ["ExhaustiveInstanceDatasetUploadId"],
+        "ExhaustiveInstanceDatasetUpload", ["Id"])]
     [TableIndex("IX_EIDUFile_UploadId", ["ExhaustiveInstanceDatasetUploadId"], Unique = true)]
     public class ExhaustiveInstanceDatasetUploadFile
     {
@@ -59,7 +61,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("1 once the upload the bytes belong to has been logically deleted, in which case the content is emptied in the same statement because bytes are not kept for a deleted upload; null or 0 while it is live.")]
+        [ColumnComment(
+            "1 once the upload the bytes belong to has been logically deleted, in which case the content is emptied in the same statement because bytes are not kept for a deleted upload; null or 0 while it is live.")]
         [Key(4)]
         public byte? Deleted { get; set; }
 

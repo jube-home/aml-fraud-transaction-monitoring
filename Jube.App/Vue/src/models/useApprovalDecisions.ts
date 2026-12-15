@@ -11,26 +11,26 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { describeApiError } from '../api/problems'
-import { integrityApi } from '../integrity/api'
-import type { PendingEntity } from '../integrity/model'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQueryClient} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {describeApiError} from '../api/problems'
+import {integrityApi} from '../integrity/api'
+import type {PendingEntity} from '../integrity/model'
 
 export type DecisionAction = 'approve' | 'reject' | 'values'
 
 export function useApprovalDecisions() {
-  const { t } = useI18n()
+  const {t} = useI18n()
   const client = useQueryClient()
   const problems = ref<string[]>([])
   const note = ref('')
 
   async function refresh(): Promise<void> {
     await Promise.all([
-      client.invalidateQueries({ queryKey: queryKeys.integrityPendingAll() }),
-      client.invalidateQueries({ queryKey: queryKeys.approvalAll() }),
+      client.invalidateQueries({queryKey: queryKeys.integrityPendingAll()}),
+      client.invalidateQueries({queryKey: queryKeys.approvalAll()}),
     ])
   }
 
@@ -41,11 +41,11 @@ export function useApprovalDecisions() {
         action === 'values'
           ? t('integrity.pending.valuesFailed')
           : t('integrity.pending.refusedAction', {
-              action:
-                action === 'approve'
-                  ? t('integrity.pending.approve')
-                  : t('integrity.pending.reject'),
-            }),
+            action:
+              action === 'approve'
+                ? t('integrity.pending.approve')
+                : t('integrity.pending.reject'),
+          }),
       refused: t('integrity.pending.noPermission'),
     })
   }
@@ -70,7 +70,7 @@ export function useApprovalDecisions() {
     mutationFn: (entity: PendingEntity) => integrityApi.approveValues(entity.kind, entity.entityId),
     onSuccess: async (result) => {
       problems.value = result.refusals
-      note.value = t('integrity.pending.approvedValues', { count: result.approved })
+      note.value = t('integrity.pending.approvedValues', {count: result.approved})
       await refresh()
     },
     onError: (error) => failure(error, 'values'),
@@ -78,7 +78,7 @@ export function useApprovalDecisions() {
 
   function act(action: DecisionAction, entity: PendingEntity, checkerNote: string): void {
     if (action === 'values') approveValues.mutate(entity)
-    else decide.mutate({ action, entity, note: checkerNote })
+    else decide.mutate({action, entity, note: checkerNote})
   }
 
   const busyId = computed(() => {
@@ -91,5 +91,5 @@ export function useApprovalDecisions() {
     return entity ? `${entity.kind}|${entity.entityId}` : undefined
   })
 
-  return { problems, note, busyId, act, refresh }
+  return {problems, note, busyId, act, refresh}
 }

@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent, GridColumn, GridTone } from '../components/dataGridTypes'
-import { directionFor } from '../i18n'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import type { ColumnRole } from './state'
-import type { IntrospectionColumn } from './types'
+import type {GridActionEvent, GridColumn, GridTone} from '../components/dataGridTypes'
+import {directionFor} from '../i18n'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import type {ColumnRole} from './state'
+import type {IntrospectionColumn} from './types'
 
 interface ColumnRow {
   ordinal: number
@@ -40,7 +40,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ toggle: [name: string] }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const pagerLabels = usePagerLabels()
 
 const direction = computed(() => directionFor(locale.value))
@@ -49,8 +49,8 @@ function roleLabel(role: ColumnRole | undefined): string {
   if (!role) return t('datasource.columns.unused')
 
   return role.explicit
-    ? t('datasource.columns.chosen', { role: role.name })
-    : t('datasource.columns.byPosition', { role: role.name })
+    ? t('datasource.columns.chosen', {role: role.name})
+    : t('datasource.columns.byPosition', {role: role.name})
 }
 
 const rows = computed<ColumnRow[]>(() =>
@@ -99,8 +99,8 @@ const gridColumns = computed<GridColumn[]>(() => [
     mono: true,
     width: 64,
   },
-  { field: 'name', title: t('datasource.columns.name'), mono: true },
-  { field: 'dataTypeName', title: t('datasource.columns.type'), mono: true },
+  {field: 'name', title: t('datasource.columns.name'), mono: true},
+  {field: 'dataTypeName', title: t('datasource.columns.type'), mono: true},
   {
     field: 'role',
     title: t('datasource.columns.role'),

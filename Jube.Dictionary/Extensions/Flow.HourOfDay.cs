@@ -21,7 +21,8 @@ namespace Jube.Dictionary.Extensions
             return flow.Carry(flow.Value.Hour);
         }
 
-        [Description("Begins a pipeline from the value. Replaces the value being tested with the hour of the day as an integer.")]
+        [Description(
+            "Begins a pipeline from the value. Replaces the value being tested with the hour of the day as an integer.")]
         public static Flow<int> HourOfDay(this DateTime value)
         {
             return value.Start().HourOfDay();

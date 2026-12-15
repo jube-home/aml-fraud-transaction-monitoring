@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
+import {useApi} from '../api/useApi'
 
 export const offerStatusKind = 3
 export const offerWorkflowKind = 4
@@ -40,5 +40,5 @@ export const offerApi = {
   list: (entityKind: number, entityGuid: string) =>
     useApi<Offer[]>(`${base}/ByEntityKindEntityGuid/${entityKind}/${entityGuid}`),
   save: (entityKind: number, entityGuid: string, definitionKeys: string[]) =>
-    useApi<Offer[]>(base, { method: 'PUT', body: { entityKind, entityGuid, definitionKeys } }),
+    useApi<Offer[]>(base, {method: 'PUT', body: {entityKind, entityGuid, definitionKeys}}),
 }

@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One configuration import, holding the bytes imported and the export they came from, with the error if it failed.")]
+    [TableComment(
+        "One configuration import, holding the bytes imported and the export they came from, with the error if it failed.")]
     [PrimaryKeyConstraint("PK_Import")]
-    [ForeignKeyConstraint("FK_Import_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_Import_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry",
+        ["Id"])]
     [TableIndex("IX_Import_Guid", ["Guid"])]
     public class Import
     {

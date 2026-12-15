@@ -94,19 +94,19 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Opis może mieć co najwyżej {0} znaków.</value>
   </data>
-  <data name="ModelRequired" xml:space="preserve">
+    <data name="ModelRequired" xml:space="preserve">
     <value>Model jest wymagany.</value>
   </data>
-  <data name="ModelNotFound" xml:space="preserve">
+    <data name="ModelNotFound" xml:space="preserve">
     <value>Nie znaleziono modelu.</value>
   </data>
-  <data name="FieldNotOnModel" xml:space="preserve">
+    <data name="FieldNotOnModel" xml:space="preserve">
     <value>Pole nie należy do wybranego modelu.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>Wybierz jedną z oferowanych jednostek.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>Podaj liczbę całkowitą od {0} do {1}.</value>
   </data>
 </root>

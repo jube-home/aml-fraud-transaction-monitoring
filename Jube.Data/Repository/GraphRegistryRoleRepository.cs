@@ -74,7 +74,7 @@ namespace Jube.Data.Repository
         {
             var existing = await dbContext.GraphRegistryRole.FirstOrDefaultAsync(w =>
                     w.GraphRegistryGuid == model.GraphRegistryGuid && w.RoleRegistryGuid == model.RoleRegistryGuid
-                    && (w.Deleted == 0 || w.Deleted == null),
+                                                                   && (w.Deleted == 0 || w.Deleted == null),
                 token);
 
             if (existing != null)
@@ -95,7 +95,7 @@ namespace Jube.Data.Repository
             {
                 var raced = await dbContext.GraphRegistryRole.FirstOrDefaultAsync(w =>
                     w.GraphRegistryGuid == model.GraphRegistryGuid && w.RoleRegistryGuid == model.RoleRegistryGuid
-                    && (w.Deleted == 0 || w.Deleted == null), token);
+                                                                   && (w.Deleted == 0 || w.Deleted == null), token);
 
                 if (raced == null)
                 {

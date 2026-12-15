@@ -85,7 +85,7 @@ namespace Jube.AskJooby.Guidance
             return messages.Concat([
                 new ChatMessage(ChatRole.User,
                     Preamble + ", and it takes precedence over your current plan where the two disagree:\n\n"
-                    + text)
+                             + text)
             ]);
         }
     }

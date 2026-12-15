@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
 import ServerChart from '../ServerChart.vue'
 
 let harness: Harness | undefined
@@ -29,13 +29,13 @@ describe('ServerChart', () => {
       [
         'POST',
         /^\/api\/CaseAnalytics\/Chart\/RuleEffort$/,
-        () => ({ status: 200, body: 'There is nothing to chart for this view.' }),
+        () => ({status: 200, body: 'There is nothing to chart for this view.'}),
       ],
     ])
 
     harness = await mountWith(ServerChart, {
       url: '/api/CaseAnalytics/Chart/RuleEffort',
-      body: { dark: false },
+      body: {dark: false},
       label: 'Rule effort',
     })
     await harness.settle()
@@ -51,13 +51,13 @@ describe('ServerChart', () => {
       [
         'POST',
         /^\/api\/CaseAnalytics\/Chart\/RuleEffort$/,
-        () => ({ status: 400, body: 'There is nothing to chart for this view.' }),
+        () => ({status: 400, body: 'There is nothing to chart for this view.'}),
       ],
     ])
 
     harness = await mountWith(ServerChart, {
       url: '/api/CaseAnalytics/Chart/RuleEffort',
-      body: { dark: false },
+      body: {dark: false},
       label: 'Rule effort',
       emptyOnRefusal: true,
     })

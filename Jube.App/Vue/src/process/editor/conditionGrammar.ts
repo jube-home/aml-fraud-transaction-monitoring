@@ -176,7 +176,7 @@ function tokenise(text: string): Token[] {
     if (tokens.length === maximumTokens) refuse()
 
     if (current === '(' || current === ')') {
-      tokens.push({ kind: current === '(' ? 'open' : 'close', value: current })
+      tokens.push({kind: current === '(' ? 'open' : 'close', value: current})
       position++
     } else if (current === "'") {
       const end = text.indexOf("'", position + 1)
@@ -190,7 +190,7 @@ function tokenise(text: string): Token[] {
       for (let index = 0; index < value.length; index++)
         if (!textCharacter.test(value[index]!)) refuse()
 
-      tokens.push({ kind: 'text', value })
+      tokens.push({kind: 'text', value})
       position = end + 1
       delimited()
     } else if (current === '-' || /[0-9]/.test(current)) {
@@ -200,14 +200,14 @@ function tokenise(text: string): Token[] {
 
       if (!numberPattern.test(value)) refuse()
 
-      tokens.push({ kind: 'number', value })
+      tokens.push({kind: 'number', value})
       delimited()
     } else {
       const value = take(/[A-Za-z0-9_]/)
 
       if (value === '' || value.length > maximumNameCharacters) refuse()
 
-      tokens.push({ kind: 'word', value })
+      tokens.push({kind: 'word', value})
       delimited()
     }
   }
@@ -216,7 +216,7 @@ function tokenise(text: string): Token[] {
 }
 
 function node(kind: ConditionKind, value: string, ...children: ConditionNode[]): ConditionNode {
-  return { kind, value, children }
+  return {kind, value, children}
 }
 
 function variable(name: string): ConditionNode {
@@ -354,7 +354,7 @@ export function comparisonOf(source: string): { variable: string; value: string 
     const [left, right] = current.children
 
     if (current.kind === 'eq' && left?.kind === 'variable' && right?.kind === 'text')
-      return { variable: left.value, value: right.value }
+      return {variable: left.value, value: right.value}
 
     queue.push(...current.children)
   }

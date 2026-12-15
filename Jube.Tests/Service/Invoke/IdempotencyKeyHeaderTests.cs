@@ -57,7 +57,8 @@ namespace Jube.Test.Service.Invoke
         public void AKeyLongerThanTheMaximumOrSentTwiceIsRefused()
         {
             Assert.True(IdempotencyKeyHeader.TryParse([new string('k', IdempotencyKeyHeader.MaximumLength)], out _));
-            Assert.False(IdempotencyKeyHeader.TryParse([new string('k', IdempotencyKeyHeader.MaximumLength + 1)], out _));
+            Assert.False(
+                IdempotencyKeyHeader.TryParse([new string('k', IdempotencyKeyHeader.MaximumLength + 1)], out _));
             Assert.False(IdempotencyKeyHeader.TryParse(["a", "b"], out _));
         }
     }

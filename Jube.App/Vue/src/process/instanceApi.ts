@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
-import type { FormSubmission } from '../cases/detail/operationsApi'
-import { intlTag } from '../composables/useFormat'
+import {useApi} from '../api/useApi'
+import type {FormSubmission} from '../cases/detail/operationsApi'
+import {intlTag} from '../composables/useFormat'
 
 export const startPermission = 82
 export const incidentPermission = 84
@@ -118,10 +118,10 @@ export const instanceApi = {
   ) =>
     useApi<{ instanceId: number; alreadyStarted: boolean }>(`${base}/Start`, {
       method: 'POST',
-      body: { definitionKey, businessKey, requestId, variables: {}, entry },
+      body: {definitionKey, businessKey, requestId, variables: {}, entry},
     }),
   cancel: (id: number, reason: string) =>
-    useApi<void>(`${base}/${id}/Cancel`, { method: 'POST', body: { reason } }),
+    useApi<void>(`${base}/${id}/Cancel`, {method: 'POST', body: {reason}}),
   retry: (id: number, incidentId: string) =>
     useApi<void>(`${base}/${id}/Incident/${encodeURIComponent(incidentId)}/Retry`, {
       method: 'POST',
@@ -150,7 +150,7 @@ export function historyMarkers(detail: ProcessInstanceDetail): HistoryMarkers {
 
   for (const id of active) completed.delete(id)
 
-  return { completed: [...completed], active: [...active], incident: [...incident] }
+  return {completed: [...completed], active: [...active], incident: [...incident]}
 }
 
 export function stateClass(state: string): string {

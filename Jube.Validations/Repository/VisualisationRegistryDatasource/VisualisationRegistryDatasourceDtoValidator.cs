@@ -35,9 +35,10 @@ namespace Jube.Validations.Repository.VisualisationRegistryDatasource
             return value;
         }
 
-        private static List<VisualisationRegistryDatasourceMappingEntryDto> Entries(List<VisualisationRegistryDatasourceMappingEntryDto>? mapping)
+        private static List<VisualisationRegistryDatasourceMappingEntryDto> Entries(
+            List<VisualisationRegistryDatasourceMappingEntryDto>? mapping)
         {
-            return [..(mapping ?? []).Where(e => Maybe(e) is not null)];
+            return [.. (mapping ?? []).Where(e => Maybe(e) is not null)];
         }
 
         public VisualisationRegistryDatasourceDtoValidator(
@@ -48,7 +49,8 @@ namespace Jube.Validations.Repository.VisualisationRegistryDatasource
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
                 .WithMessage(_ =>
-                    string.Format(localiser[VisualisationRegistryDatasourceResources.DescriptionMaxLength], MaxDescriptionLength))
+                    string.Format(localiser[VisualisationRegistryDatasourceResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.VisualisationRegistryId)

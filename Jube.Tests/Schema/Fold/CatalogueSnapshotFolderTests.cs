@@ -46,7 +46,8 @@ namespace Jube.Test.Schema.Fold
                     new CatalogueConstraintRow("public", "T", "CK_T", "CHECK ((\"Id\" > 0))")
                 ],
                 [
-                    new CatalogueIndexRow("public", "T", "IX_T_Name", "CREATE INDEX \"IX_T_Name\" ON public.\"T\" USING btree (\"Name\") WHERE (\"Id\" > 0)",
+                    new CatalogueIndexRow("public", "T", "IX_T_Name",
+                        "CREATE INDEX \"IX_T_Name\" ON public.\"T\" USING btree (\"Name\") WHERE (\"Id\" > 0)",
                         true, "index comment")
                 ]);
         }
@@ -71,7 +72,8 @@ namespace Jube.Test.Schema.Fold
                 [new PostgresSchemaDescriptionConstraintRow(application, "T", "PK_T", "PRIMARY KEY (\"Id\")")],
                 [
                     new PostgresSchemaDescriptionIndexRow(application, "T", "IX_T_Id",
-                        $"CREATE INDEX \"IX_T_Id\" ON {application}.\"T\" USING btree (\"Id\") WHERE (\"Id\" > 0)", true,
+                        $"CREATE INDEX \"IX_T_Id\" ON {application}.\"T\" USING btree (\"Id\") WHERE (\"Id\" > 0)",
+                        true,
                         "index comment")
                 ],
                 application);
@@ -100,7 +102,8 @@ namespace Jube.Test.Schema.Fold
                 """ALTER TABLE "T" ADD CONSTRAINT "CK_T" CHECK ("Id" > 0)""",
                 """CREATE INDEX "IX_T_Name" ON "T" ("Name") WHERE "Id" > 0""",
                 """COMMENT ON INDEX "IX_T_Name" IS 'index comment'""", """COMMENT ON TABLE "T" IS 'the table'""",
-                """COMMENT ON COLUMN "T"."Id" IS 'identity'""", """CREATE TABLE "P" ("k" text) PARTITION BY HASH ("k")""",
+                """COMMENT ON COLUMN "T"."Id" IS 'identity'""",
+                """CREATE TABLE "P" ("k" text) PARTITION BY HASH ("k")""",
                 """CREATE TABLE "P_0" PARTITION OF "P" FOR VALUES WITH (MODULUS 2, REMAINDER 0) WITH (fillfactor = 70)""");
 
             live.Unhandled.Should().BeEmpty();
@@ -112,7 +115,8 @@ namespace Jube.Test.Schema.Fold
         {
             var live = CatalogueSnapshotFolder.Fold(Snapshot());
 
-            var differences = SchemaComparer.Compare(FoldSql.Fold("CREATE SCHEMA fluxnova", "CREATE EXTENSION plpgsql"), live);
+            var differences =
+                SchemaComparer.Compare(FoldSql.Fold("CREATE SCHEMA fluxnova", "CREATE EXTENSION plpgsql"), live);
 
             differences.Select(d => d.Facet).Should().Contain(DifferenceFacet.Relation);
             differences.Should().OnlyContain(d => d.Expected == "(absent)" || d.Facet != DifferenceFacet.Relation);

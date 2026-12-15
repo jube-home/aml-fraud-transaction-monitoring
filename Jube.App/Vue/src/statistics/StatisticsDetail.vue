@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import type { StatisticsRow } from './model'
-import { useUiStore } from '../stores/ui'
-import { useFormat } from '../composables/useFormat'
-import { cssColourHex } from '../composables/themeColour'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import type {StatisticsRow} from './model'
+import {useUiStore} from '../stores/ui'
+import {useFormat} from '../composables/useFormat'
+import {cssColourHex} from '../composables/themeColour'
 import GridRowSummary from '../components/GridRowSummary.vue'
 import ServerChart from '../components/ServerChart.vue'
 
 const props = defineProps<{ row: StatisticsRow; area: string }>()
 
-const { t } = useI18n()
-const { fixed, number } = useFormat()
+const {t} = useI18n()
+const {fixed, number} = useFormat()
 const ui = useUiStore()
 
 const request = computed(() => ({
@@ -51,7 +51,7 @@ const request = computed(() => ({
 }))
 
 const stats = computed(() => [
-  { label: t('statistics.range'), value: fixed((props.row.max ?? 0) - (props.row.min ?? 0)) },
+  {label: t('statistics.range'), value: fixed((props.row.max ?? 0) - (props.row.min ?? 0))},
   {
     label: t('statistics.interquartileRange'),
     value: fixed((props.row.thirdQuartile ?? 0) - (props.row.firstQuartile ?? 0)),
@@ -77,7 +77,7 @@ const stats = computed(() => [
       {{ t('statistics.noValues') }}
     </p>
     <template v-else>
-      <GridRowSummary :stats="stats" testid="statistics-summary" />
+      <GridRowSummary :stats="stats" testid="statistics-summary"/>
       <div class="grid min-w-0 gap-4 @3xl:grid-cols-[2fr_1fr]">
         <ServerChart
           url="/api/Chart/PayloadStatistics/Histogram"

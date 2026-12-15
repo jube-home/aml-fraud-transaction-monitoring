@@ -24,42 +24,43 @@ namespace Jube.Data.Query.GetGraphFlowQuery
     public class GetGraphFlowQuery(DbContext dbContext)
     {
         private const string Sql = """
-            WITH RECURSIVE flow("NodeId", "Depth", "At", "Tranche", "Path", "Edges", "Archives") AS (
-                SELECT @seed::bigint, 0, @at::timestamp, @amount::double precision, ARRAY[@seed::bigint],
-                       ARRAY[]::bigint[], ARRAY[]::bigint[]
-                UNION ALL
-                SELECT s."NextNodeId", f."Depth" + 1, s."OccurredDate", s."Amount", f."Path" || s."NextNodeId",
-                       f."Edges" || s."EdgeId", f."Archives" || s."ArchiveId"
-                FROM flow f
-                JOIN LATERAL (
-                    SELECT CASE WHEN @forward THEN e."ToNodeId" ELSE e."FromNodeId" END AS "NextNodeId",
-                           ev."OccurredDate", COALESCE(ev."Amount", 0) AS "Amount", e."Id" AS "EdgeId", ev."ArchiveId"
-                    FROM "GraphEdge" e
-                    JOIN "GraphEdgeEvent" ev ON ev."GraphEdgeId" = e."Id" AND ev."Retracted" = 0
-                    WHERE e."TenantRegistryId" = @tenant AND e."KindId" = 2
-                      AND e."GraphRegistryEdgeGuid" = ANY(@defs::uuid[])
-                      AND (e."Restricted" = 0 OR @restricted)
-                      AND CASE WHEN @forward THEN e."FromNodeId" = f."NodeId" AND e."ToHub" = 0
-                                             ELSE e."ToNodeId" = f."NodeId" AND e."FromHub" = 0 END
-                      AND CASE WHEN @forward THEN ev."OccurredDate" > f."At" AND ev."OccurredDate" <= f."At" + (CASE WHEN f."Depth" = 0 THEN @firstWindow ELSE @window END)::interval
-                                             ELSE ev."OccurredDate" < f."At" AND ev."OccurredDate" >= f."At" - (CASE WHEN f."Depth" = 0 THEN @firstWindow ELSE @window END)::interval END
-                      AND (f."Depth" = 0 OR f."Tranche" <= 0
-                           OR COALESCE(ev."Amount", 0) BETWEEN f."Tranche" * (1 - @tolerance) AND f."Tranche" * (1 + @tolerance * 0.25))
-                    ORDER BY CASE WHEN @forward THEN ev."OccurredDate" END ASC,
-                             CASE WHEN NOT @forward THEN ev."OccurredDate" END DESC
-                    LIMIT @fanout
-                ) s ON NOT s."NextNodeId" = ANY(f."Path")
-                WHERE f."Depth" < @depth
-            )
-            SELECT "NodeId", "Depth", "At", "Tranche",
-                   ARRAY_TO_STRING("Path", ',') AS "NodePath", ARRAY_TO_STRING("Edges", ',') AS "EdgePath",
-                   ARRAY_TO_STRING("Archives", ',') AS "ArchivePath"
-            FROM flow WHERE "Depth" > 0
-            ORDER BY "Depth", "At", "NodeId"
-            LIMIT @limit
-            """;
+                                   WITH RECURSIVE flow("NodeId", "Depth", "At", "Tranche", "Path", "Edges", "Archives") AS (
+                                       SELECT @seed::bigint, 0, @at::timestamp, @amount::double precision, ARRAY[@seed::bigint],
+                                              ARRAY[]::bigint[], ARRAY[]::bigint[]
+                                       UNION ALL
+                                       SELECT s."NextNodeId", f."Depth" + 1, s."OccurredDate", s."Amount", f."Path" || s."NextNodeId",
+                                              f."Edges" || s."EdgeId", f."Archives" || s."ArchiveId"
+                                       FROM flow f
+                                       JOIN LATERAL (
+                                           SELECT CASE WHEN @forward THEN e."ToNodeId" ELSE e."FromNodeId" END AS "NextNodeId",
+                                                  ev."OccurredDate", COALESCE(ev."Amount", 0) AS "Amount", e."Id" AS "EdgeId", ev."ArchiveId"
+                                           FROM "GraphEdge" e
+                                           JOIN "GraphEdgeEvent" ev ON ev."GraphEdgeId" = e."Id" AND ev."Retracted" = 0
+                                           WHERE e."TenantRegistryId" = @tenant AND e."KindId" = 2
+                                             AND e."GraphRegistryEdgeGuid" = ANY(@defs::uuid[])
+                                             AND (e."Restricted" = 0 OR @restricted)
+                                             AND CASE WHEN @forward THEN e."FromNodeId" = f."NodeId" AND e."ToHub" = 0
+                                                                    ELSE e."ToNodeId" = f."NodeId" AND e."FromHub" = 0 END
+                                             AND CASE WHEN @forward THEN ev."OccurredDate" > f."At" AND ev."OccurredDate" <= f."At" + (CASE WHEN f."Depth" = 0 THEN @firstWindow ELSE @window END)::interval
+                                                                    ELSE ev."OccurredDate" < f."At" AND ev."OccurredDate" >= f."At" - (CASE WHEN f."Depth" = 0 THEN @firstWindow ELSE @window END)::interval END
+                                             AND (f."Depth" = 0 OR f."Tranche" <= 0
+                                                  OR COALESCE(ev."Amount", 0) BETWEEN f."Tranche" * (1 - @tolerance) AND f."Tranche" * (1 + @tolerance * 0.25))
+                                           ORDER BY CASE WHEN @forward THEN ev."OccurredDate" END ASC,
+                                                    CASE WHEN NOT @forward THEN ev."OccurredDate" END DESC
+                                           LIMIT @fanout
+                                       ) s ON NOT s."NextNodeId" = ANY(f."Path")
+                                       WHERE f."Depth" < @depth
+                                   )
+                                   SELECT "NodeId", "Depth", "At", "Tranche",
+                                          ARRAY_TO_STRING("Path", ',') AS "NodePath", ARRAY_TO_STRING("Edges", ',') AS "EdgePath",
+                                          ARRAY_TO_STRING("Archives", ',') AS "ArchivePath"
+                                   FROM flow WHERE "Depth" > 0
+                                   ORDER BY "Depth", "At", "NodeId"
+                                   LIMIT @limit
+                                   """;
 
-        public Task<List<GetGraphFlowQueryDto>> ExecuteAsync(int tenantRegistryId, long seed, DateTime at, double amount,
+        public Task<List<GetGraphFlowQueryDto>> ExecuteAsync(int tenantRegistryId, long seed, DateTime at,
+            double amount,
             bool forward, Guid[] definitions, bool includeRestricted, TimeSpan firstWindow, TimeSpan hopWindow,
             double tolerance, int fanOut, int depth, int limit, CancellationToken token = default)
         {

@@ -30,12 +30,13 @@ namespace Jube.Service.Query.FirstResponder.Sources
             [
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("HttpProcessingCounter", "CreatedDate", ["\"Instance\""],
-                        [
-                            new FirstResponderMeasure("all", FirstResponderMeasureKind.Sum, "\"All\""),
-                            new FirstResponderMeasure("errors", FirstResponderMeasureKind.Sum, "\"Error\""),
-                            new FirstResponderMeasure("callbacks", FirstResponderMeasureKind.Sum, "\"Callback\""),
-                            new FirstResponderMeasure("callbackTimeouts", FirstResponderMeasureKind.Sum, "\"CallbackTimeout\"")
-                        ]),
+                    [
+                        new FirstResponderMeasure("all", FirstResponderMeasureKind.Sum, "\"All\""),
+                        new FirstResponderMeasure("errors", FirstResponderMeasureKind.Sum, "\"Error\""),
+                        new FirstResponderMeasure("callbacks", FirstResponderMeasureKind.Sum, "\"Callback\""),
+                        new FirstResponderMeasure("callbackTimeouts", FirstResponderMeasureKind.Sum,
+                            "\"CallbackTimeout\"")
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Http.ErrorShare", FirstResponderFamily.Http,
@@ -51,13 +52,18 @@ namespace Jube.Service.Query.FirstResponder.Sources
                             m => FirstResponderEvaluator.ShareOf(m.Of("callbackTimeouts"), m.Of("callbacks"), 10))
                     ]),
                 new FirstResponderAggregateBinding(
-                    new FirstResponderAggregate("OpenTelemetryMetric", "CreatedDate", ["\"Instance\"", "COALESCE(substring(\"Tags\" from 'http\\.route=([^,]*)'), '(no route)')"],
+                    new FirstResponderAggregate("OpenTelemetryMetric", "CreatedDate",
+                        ["\"Instance\"", "COALESCE(substring(\"Tags\" from 'http\\.route=([^,]*)'), '(no route)')"],
                         [
-                            new FirstResponderMeasure("maximum", FirstResponderMeasureKind.Maximum, $"CASE WHEN {Streaming} THEN NULL ELSE \"Max\" END"),
-                            new FirstResponderMeasure("sum", FirstResponderMeasureKind.Sum, $"CASE WHEN {Streaming} THEN NULL ELSE \"Sum\" END"),
-                            new FirstResponderMeasure("timedCount", FirstResponderMeasureKind.Sum, $"CASE WHEN {Streaming} THEN NULL ELSE \"Count\" END"),
+                            new FirstResponderMeasure("maximum", FirstResponderMeasureKind.Maximum,
+                                $"CASE WHEN {Streaming} THEN NULL ELSE \"Max\" END"),
+                            new FirstResponderMeasure("sum", FirstResponderMeasureKind.Sum,
+                                $"CASE WHEN {Streaming} THEN NULL ELSE \"Sum\" END"),
+                            new FirstResponderMeasure("timedCount", FirstResponderMeasureKind.Sum,
+                                $"CASE WHEN {Streaming} THEN NULL ELSE \"Count\" END"),
                             new FirstResponderMeasure("count", FirstResponderMeasureKind.Sum, "\"Count\""),
-                            new FirstResponderMeasure("errors", FirstResponderMeasureKind.Sum, "CASE WHEN \"Tags\" LIKE '%http.response.status_code=5%' THEN \"Count\" ELSE 0 END")
+                            new FirstResponderMeasure("errors", FirstResponderMeasureKind.Sum,
+                                "CASE WHEN \"Tags\" LIKE '%http.response.status_code=5%' THEN \"Count\" ELSE 0 END")
                         ], "\"MetricName\" = 'http.server.request.duration'"),
                     [
                         new FirstResponderCheckBinding(
@@ -81,9 +87,9 @@ namespace Jube.Service.Query.FirstResponder.Sources
                     ]),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("OpenTelemetryMetric", "CreatedDate", ["\"Instance\""],
-                        [
-                            new FirstResponderMeasure("maximum", FirstResponderMeasureKind.Maximum, "\"Max\"")
-                        ], "\"MetricName\" = 'kestrel.queued_connections'"),
+                    [
+                        new FirstResponderMeasure("maximum", FirstResponderMeasureKind.Maximum, "\"Max\"")
+                    ], "\"MetricName\" = 'kestrel.queued_connections'"),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Http.KestrelQueuedConnectionsMaximum", FirstResponderFamily.Http,
@@ -94,9 +100,9 @@ namespace Jube.Service.Query.FirstResponder.Sources
                     ]),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("OpenTelemetryMetric", "CreatedDate", ["\"Instance\""],
-                        [
-                            new FirstResponderMeasure("maximum", FirstResponderMeasureKind.Maximum, "\"Max\"")
-                        ], "\"MetricName\" = 'kestrel.queued_requests'"),
+                    [
+                        new FirstResponderMeasure("maximum", FirstResponderMeasureKind.Maximum, "\"Max\"")
+                    ], "\"MetricName\" = 'kestrel.queued_requests'"),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Http.KestrelQueuedRequestsMaximum", FirstResponderFamily.Http,
@@ -107,9 +113,9 @@ namespace Jube.Service.Query.FirstResponder.Sources
                     ]),
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("OpenTelemetryMetric", "CreatedDate", ["\"Instance\""],
-                        [
-                            new FirstResponderMeasure("maximum", FirstResponderMeasureKind.Maximum, "\"Max\"")
-                        ], "\"MetricName\" = 'http.server.active_requests'"),
+                    [
+                        new FirstResponderMeasure("maximum", FirstResponderMeasureKind.Maximum, "\"Max\"")
+                    ], "\"MetricName\" = 'http.server.active_requests'"),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Http.ServerActiveRequestsMaximum", FirstResponderFamily.Http,

@@ -28,7 +28,8 @@ namespace Jube.Test.AskJooby
     {
         public static IEnumerable<object[]> Locales()
         {
-            return new[] { "en", "ar", "es", "fr", "hi", "id", "ka", "pl", "sv", "ur" }.Select(locale => new object[] { locale });
+            return new[] { "en", "ar", "es", "fr", "hi", "id", "ka", "pl", "sv", "ur" }.Select(locale =>
+                new object[] { locale });
         }
 
         [Theory]

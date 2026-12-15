@@ -117,9 +117,9 @@ namespace Jube.Data.Repository
 
             var rows = await dbContext.AskJoobyConversation
                 .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId
-                            && (w.TurnClaimToken == null
-                                || w.TurnClaimDate < Sql.DateAdd(Sql.DateParts.Second, -staleSeconds,
-                                    Sql.CurrentTimestampUtc)))
+                                       && (w.TurnClaimToken == null
+                                           || w.TurnClaimDate < Sql.DateAdd(Sql.DateParts.Second, -staleSeconds,
+                                               Sql.CurrentTimestampUtc)))
                 .Set(s => s.TurnClaimToken, claim)
                 .Set(s => s.TurnClaimDate, Sql.CurrentTimestampUtc)
                 .UpdateAsync(token).ConfigureAwait(false);

@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.BackgroundJobs.PlatformHold;
 using Jube.BackgroundJobs.Interfaces;
 using Jube.Data.Context;
@@ -64,7 +65,8 @@ namespace Jube.App.Code
 
             if (log.IsWarnEnabled)
             {
-                log.Warn($"CaseNarrativeRefreshJobs: case {caseId} is not eligible for any of the {users.Count} configured narrative user(s); the requested refresh did nothing.");
+                log.Warn(
+                    $"CaseNarrativeRefreshJobs: case {caseId} is not eligible for any of the {users.Count} configured narrative user(s); the requested refresh did nothing.");
             }
 
             return CaseNarrativeRefreshOutcome.NotEligible;

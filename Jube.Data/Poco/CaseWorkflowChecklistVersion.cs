@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The earlier state of a CaseWorkflowChecklist recorded each time it is updated; the live row is in CaseWorkflowChecklist.")]
+    [TableComment(
+        "The earlier state of a CaseWorkflowChecklist recorded each time it is updated; the live row is in CaseWorkflowChecklist.")]
     [PrimaryKeyConstraint("PK_CaseWorkflowChecklistVersion")]
     [TableIndex("IX_CaseWorkflowChecklistVersion_CaseWorkflowChecklistId", ["CaseWorkflowChecklistId"])]
     public class CaseWorkflowChecklistVersion
@@ -63,7 +64,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Ordering of the checklist among the checklists of its status; a lower number is listed first, as for CaseWorkflowStatus. Ties are broken by Name.")]
+        [ColumnComment(
+            "Ordering of the checklist among the checklists of its status; a lower number is listed first, as for CaseWorkflowStatus. Ties are broken by Name.")]
         [Key(5)]
         public int? Priority { get; set; }
 
@@ -124,14 +126,16 @@ namespace Jube.Data.Poco
         [Column(Order = 16)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(15)]
         public int? ImportId { get; set; }
 
         [Column(Order = 17)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Case Workflow Checklist carried at the moment this superseded version was copied out of the live row in CaseWorkflowChecklist.")]
+        [ColumnComment(
+            "The Description the Case Workflow Checklist carried at the moment this superseded version was copied out of the live row in CaseWorkflowChecklist.")]
         [Key(16)]
         public string Description { get; set; }
     }

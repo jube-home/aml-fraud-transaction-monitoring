@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { isVariableName } from './conditionGrammar'
-import { parseVariables, serialiseVariables, variablesProperty } from './processVariables'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {isVariableName} from './conditionGrammar'
+import {parseVariables, serialiseVariables, variablesProperty} from './processVariables'
 import {
   readProcessProperties,
   writeProcessProperties,
@@ -29,7 +29,7 @@ const props = defineProps<{
   revision: number
 }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const stored = computed(() => {
   void props.revision
@@ -69,7 +69,7 @@ function commit(): void {
     />
     <span class="text-base-content/70 text-xs">{{ t('editor.processVariablesHint') }}</span>
     <span v-if="invalid" role="alert" class="text-error text-xs">{{
-      t('editor.processVariablesInvalid')
-    }}</span>
+        t('editor.processVariablesInvalid')
+      }}</span>
   </label>
 </template>

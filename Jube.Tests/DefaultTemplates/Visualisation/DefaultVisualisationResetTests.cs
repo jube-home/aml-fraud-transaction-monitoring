@@ -101,9 +101,10 @@ namespace Jube.Test.DefaultTemplates.Visualisation
 
             await using var dbContext = fx.GetDbContext();
             (await dbContext.VisualisationRegistryDatasource.CountAsync(c => c.VisualisationRegistryId == edited.Id
-                                                                           && (c.Deleted == null || c.Deleted == 0)))
+                                                                             && (c.Deleted == null || c.Deleted == 0)))
                 .Should().Be(2);
-            (await dbContext.GetTable<VisualisationRegistryVersion>().AnyAsync(a => a.VisualisationRegistryId == edited.Id))
+            (await dbContext.GetTable<VisualisationRegistryVersion>()
+                    .AnyAsync(a => a.VisualisationRegistryId == edited.Id))
                 .Should().BeTrue();
         }
 

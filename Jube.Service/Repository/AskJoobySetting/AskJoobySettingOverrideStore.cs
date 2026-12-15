@@ -30,7 +30,8 @@ namespace Jube.Service.Repository.AskJoobySetting
         public async Task<IReadOnlyList<AskJoobySettingOverride>> ListAsync(int tenantRegistryId,
             CancellationToken token = default)
         {
-            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString(), log);
+            await using var dbContext =
+                DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString(), log);
 
             var rows = await new AskJoobySettingRepository(dbContext, "settings-resolver")
                 .GetByTenantRegistryIdAsync(tenantRegistryId, token).ConfigureAwait(false);

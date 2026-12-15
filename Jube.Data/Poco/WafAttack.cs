@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One request the web application firewall matched against a signature, with where it came from, what matched and what was done about it.")]
+    [TableComment(
+        "One request the web application firewall matched against a signature, with where it came from, what matched and what was done about it.")]
     [PrimaryKeyConstraint("PK_WafAttack")]
     [TableIndex("IX_WafAttack_Action", ["Action"])]
     [TableIndex("IX_WafAttack_Category", ["Category"])]

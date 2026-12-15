@@ -30,8 +30,13 @@ namespace Jube.Dto.Query.ExhaustiveSearchInstancePromotedTrialInstanceVariablePr
         [Key(0)]
         public int Id { get; set; }
 
-        [Description("Name of the variable.")] [Key(1)] public string? Name { get; set; }
-        [Description("Mean of the variable.")] [Key(2)] public double VariableMean { get; set; }
+        [Description("Name of the variable.")]
+        [Key(1)]
+        public string? Name { get; set; }
+
+        [Description("Mean of the variable.")]
+        [Key(2)]
+        public double VariableMean { get; set; }
 
         [Description("Standard deviation of the variable.")]
         [Key(3)]

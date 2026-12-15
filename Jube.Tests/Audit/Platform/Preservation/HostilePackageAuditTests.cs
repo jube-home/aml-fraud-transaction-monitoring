@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Buffers.Binary;
 using FluentAssertions;
@@ -119,7 +118,8 @@ namespace Jube.Test.Audit.Platform.Preservation
             refused.Should().Throw<PackageTooLargeImportException>();
 
             library.ReadPackage(bytes,
-                    new ImportOptions { Password = CurrentFormatPackage.Password, MaximumDecompressedBytes = 2_100_000 })
+                    new ImportOptions
+                        { Password = CurrentFormatPackage.Password, MaximumDecompressedBytes = 2_100_000 })
                 .Payload!.EntityAnalysisModel.Should().ContainSingle();
         }
     }

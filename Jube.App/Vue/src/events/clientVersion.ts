@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { ref } from 'vue'
+import {ref} from 'vue'
 
 const reloadKey = 'jube.build-reload'
 
@@ -75,7 +75,7 @@ export function canReload(target: string): boolean {
 }
 
 export function noteReload(target: string): void {
-  writeRecord({ target, attempts: reloadAttempts(target) + 1 })
+  writeRecord({target, attempts: reloadAttempts(target) + 1})
 }
 
 export function applyTarget(

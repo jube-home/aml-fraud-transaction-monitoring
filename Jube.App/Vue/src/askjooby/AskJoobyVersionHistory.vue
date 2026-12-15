@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { History } from 'lucide-vue-next'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {History} from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
 import PanelCard from '../components/PanelCard.vue'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { directionFor } from '../i18n'
-import type { VersionRow } from './askJoobySettingsApi'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {directionFor} from '../i18n'
+import type {VersionRow} from './askJoobySettingsApi'
 
 const props = defineProps<{
   columns: GridColumn[]
@@ -36,7 +36,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ revert: [version: number] }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
 
@@ -53,7 +53,7 @@ function onAction(event: GridActionEvent): void {
 <template>
   <PanelCard :title="t('askJoobySettings.history')" :level="3" compact flush :data-testid="testid">
     <template #icon>
-      <History class="size-4" />
+      <History class="size-4"/>
     </template>
 
     <ApiAlert v-if="failed" key="failed" class="m-3 text-sm" :data-testid="`${testid}-failed`">

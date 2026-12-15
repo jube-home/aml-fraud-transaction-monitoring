@@ -32,7 +32,8 @@ namespace Jube.Data.Query.GetCaseKeyJournalMatchQuery
         {
             var tokens = new List<object> { entityAnalysisModelId, user };
             var sql = "select a.\"Id\", a.\"EntityAnalysisModelInstanceEntryGuid\" " +
-                      ArchiveKeyLookupSql.Scope(key, tokens) + GetCaseKeyJournalRowsQuery.FilterPredicate(filter, tokens) +
+                      ArchiveKeyLookupSql.Scope(key, tokens) +
+                      GetCaseKeyJournalRowsQuery.FilterPredicate(filter, tokens) +
                       GetCaseKeyJournalRowsQuery.WindowPredicate(tokens, from, to, responseElevation,
                           activationRuleCount);
 
@@ -49,13 +50,12 @@ namespace Jube.Data.Query.GetCaseKeyJournalMatchQuery
 
             return
             [
-                ..records.Select(record => new GetCaseKeyJournalMatchQueryDto
+                .. records.Select(record => new GetCaseKeyJournalMatchQueryDto
                 {
                     Id = Convert.ToInt64(record["Id"], CultureInfo.InvariantCulture),
                     EntityAnalysisModelInstanceEntryGuid = (Guid)record["EntityAnalysisModelInstanceEntryGuid"]
                 })
             ];
         }
-
     }
 }

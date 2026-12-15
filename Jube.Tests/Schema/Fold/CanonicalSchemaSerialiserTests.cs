@@ -70,7 +70,9 @@ namespace Jube.Test.Schema.Fold
         {
             var text = CanonicalSchemaSerialiser.SerialiseRelation(FoldSql.Fold(history).Relation("A"));
 
-            text.Should().Contain("constraint foreign key \"A_BId_fkey\" (\"BId\") references \"public\".\"B\" (\"Id\") on delete cascade on update no action")
+            text.Should()
+                .Contain(
+                    "constraint foreign key \"A_BId_fkey\" (\"BId\") references \"public\".\"B\" (\"Id\") on delete cascade on update no action")
                 .And.Contain("index unique btree \"UX_A\" (\"Id\") where (\"BId\" IS NOT NULL)")
                 .And.Contain("comment line one\\n");
 

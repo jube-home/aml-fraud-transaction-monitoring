@@ -12,23 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { directionFor } from '../i18n'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import type { EngineLoaded } from './types'
-import { entityKindLabel } from './labels'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {directionFor} from '../i18n'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import type {EngineLoaded} from './types'
+import {entityKindLabel} from './labels'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridColumn } from '../components/dataGridTypes'
+import type {GridColumn} from '../components/dataGridTypes'
 import EngineEntitiesDetail from './EngineEntitiesDetail.vue'
 
 const props = defineProps<{ loaded: EngineLoaded[] }>()
 
-const { t, te, locale } = useI18n()
+const {t, te, locale} = useI18n()
 const expandLabels = useGridExpandLabels()
 
 const direction = computed(() => directionFor(locale.value))
-const rows = computed(() => props.loaded.map((entry) => ({ ...entry, id: entry.kind })))
+const rows = computed(() => props.loaded.map((entry) => ({...entry, id: entry.kind})))
 
 const columns = computed<GridColumn[]>(() => [
   {
@@ -37,7 +37,7 @@ const columns = computed<GridColumn[]>(() => [
     minWidth: 200,
     format: (value) => entityKindLabel(t, te, String(value)),
   },
-  { field: 'count', title: t('integrity.engine.count'), align: 'end', mono: true, width: 120 },
+  {field: 'count', title: t('integrity.engine.count'), align: 'end', mono: true, width: 120},
 ])
 </script>
 
@@ -53,7 +53,7 @@ const columns = computed<GridColumn[]>(() => [
       :expand-labels="expandLabels"
     >
       <template #summary="{ id: id }">
-        <EngineEntitiesDetail :entities="rows.find((row) => row.id === id)?.entities ?? []" />
+        <EngineEntitiesDetail :entities="rows.find((row) => row.id === id)?.entities ?? []"/>
       </template>
     </DataGrid>
   </div>

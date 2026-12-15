@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A source a research record relies on. One research has many. The address is stored as written and never fetched.")]
+    [TableComment(
+        "A source a research record relies on. One research has many. The address is stored as written and never fetched.")]
     [PrimaryKeyConstraint("PK_CaseResearchCitation")]
-    [ForeignKeyConstraint("FK_CaseResearchCitation_CaseResearchId_CaseResearch_Id", ["CaseResearchId"], "CaseResearch", ["Id"])]
+    [ForeignKeyConstraint("FK_CaseResearchCitation_CaseResearchId_CaseResearch_Id", ["CaseResearchId"], "CaseResearch",
+        ["Id"])]
     [TableIndex("IX_CaseResearchCitation_CaseResearchId", ["CaseResearchId"])]
     public class CaseResearchCitation
     {
@@ -52,7 +54,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("character varying(2000)")]
         [NotNull]
-        [ColumnComment("The http or https address of the source, up to 2000 characters, no credentials. Never fetched by Jube.")]
+        [ColumnComment(
+            "The http or https address of the source, up to 2000 characters, no credentials. Never fetched by Jube.")]
         [Key(3)]
         public string Url { get; set; }
 

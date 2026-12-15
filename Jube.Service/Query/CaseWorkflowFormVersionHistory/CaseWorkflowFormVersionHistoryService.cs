@@ -33,6 +33,7 @@ namespace Jube.Service.Query.CaseWorkflowFormVersionHistory
         CaseWorkflowFormVersion>
     {
         private static readonly int[] permissions = [21];
+
         private static readonly IReadOnlySet<string> exposedFields =
             VersionHistoryProjection.ExposedFields(typeof(CaseWorkflowFormDto), typeof(CaseWorkflowFormVersion));
 
@@ -159,16 +160,18 @@ namespace Jube.Service.Query.CaseWorkflowFormVersionHistory
             return await query.LatestAsync(parentId, token).ConfigureAwait(false);
         }
 
-        [Description("Lists the saved versions of one Case Workflow Form in the caller's tenant, newest first and capped at "
-                     + "the newest 200, one row per version with the Case Workflow Form's settings as they stood when it was "
-                     + "saved, the version number, who saved it and when. Use it to see what a Case Workflow Form used to say "
-                     + "or who changed it; the current Case Workflow Form is read with its own Get. Returns an empty list when "
-                     + "the Case Workflow Form does not exist or is not in the caller's tenant. Fields the Case Workflow Form page does not "
-                     + "show, such as stored secrets, are left out.")]
+        [Description(
+            "Lists the saved versions of one Case Workflow Form in the caller's tenant, newest first and capped at "
+            + "the newest 200, one row per version with the Case Workflow Form's settings as they stood when it was "
+            + "saved, the version number, who saved it and when. Use it to see what a Case Workflow Form used to say "
+            + "or who changed it; the current Case Workflow Form is read with its own Get. Returns an empty list when "
+            + "the Case Workflow Form does not exist or is not in the caller's tenant. Fields the Case Workflow Form page does not "
+            + "show, such as stored secrets, are left out.")]
         [ServiceOperation("CaseWorkflowFormListVersions", OperationKind.Read, Idempotent = true)]
         public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
-            [Description("Numeric identifier of the Case Workflow Form whose versions are wanted, the Case Workflow Form itself and not one "
-                         + "of its versions.")]
+            [Description(
+                "Numeric identifier of the Case Workflow Form whose versions are wanted, the Case Workflow Form itself and not one "
+                + "of its versions.")]
             int parentId,
             CancellationToken token = default)
         {

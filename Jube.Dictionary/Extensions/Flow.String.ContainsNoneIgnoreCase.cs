@@ -17,40 +17,55 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: present and contains none of the listed strings, ignoring case. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchContainsNoneIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "True when: present and contains none of the listed strings, ignoring case. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchContainsNoneIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Match, FlowPredicates.StringContainsNoneIgnoreCase(flow.Value, values));
             }
 
-            [Description("True when: present and contains none of the listed strings, ignoring case. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectContainsNoneIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "True when: present and contains none of the listed strings, ignoring case. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectContainsNoneIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Reject, FlowPredicates.StringContainsNoneIgnoreCase(flow.Value, values));
             }
 
-            [Description("True when: present and contains none of the listed strings, ignoring case. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakContainsNoneIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "True when: present and contains none of the listed strings, ignoring case. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakContainsNoneIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Break, FlowPredicates.StringContainsNoneIgnoreCase(flow.Value, values));
             }
 
-            [Description("True when: present and contains none of the listed strings, ignoring case. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireContainsNoneIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "True when: present and contains none of the listed strings, ignoring case. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireContainsNoneIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return flow.IsDecided
                     ? flow
                     : flow.Apply(FlowKind.Require, FlowPredicates.StringContainsNoneIgnoreCase(flow.Value, values));
             }
 
-            [Description("True when: present and contains none of the listed strings, ignoring case. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureContainsNoneIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "True when: present and contains none of the listed strings, ignoring case. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureContainsNoneIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return flow.IsDecided
                     ? flow
@@ -60,32 +75,47 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: present and contains none of the listed strings, ignoring case. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchContainsNoneIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: present and contains none of the listed strings, ignoring case. Decides matched if so; otherwise continues.")]
+            public Flow<string?> MatchContainsNoneIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return value.Start().MatchContainsNoneIgnoreCase(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: present and contains none of the listed strings, ignoring case. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectContainsNoneIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: present and contains none of the listed strings, ignoring case. Decides rejected if so; otherwise continues.")]
+            public Flow<string?> RejectContainsNoneIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return value.Start().RejectContainsNoneIgnoreCase(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: present and contains none of the listed strings, ignoring case. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakContainsNoneIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: present and contains none of the listed strings, ignoring case. Decides broken if so; otherwise continues.")]
+            public Flow<string?> BreakContainsNoneIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return value.Start().BreakContainsNoneIgnoreCase(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: present and contains none of the listed strings, ignoring case. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireContainsNoneIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: present and contains none of the listed strings, ignoring case. Continues if so; otherwise decides rejected.")]
+            public Flow<string?> RequireContainsNoneIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return value.Start().RequireContainsNoneIgnoreCase(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: present and contains none of the listed strings, ignoring case. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureContainsNoneIgnoreCase([Description("The texts looked for inside the value.")] params string[] values)
+            [Description(
+                "Begins a pipeline from the value. True when: present and contains none of the listed strings, ignoring case. Continues if so; otherwise decides broken.")]
+            public Flow<string?> EnsureContainsNoneIgnoreCase(
+                [Description("The texts looked for inside the value.")]
+                params string[] values)
             {
                 return value.Start().EnsureContainsNoneIgnoreCase(values);
             }

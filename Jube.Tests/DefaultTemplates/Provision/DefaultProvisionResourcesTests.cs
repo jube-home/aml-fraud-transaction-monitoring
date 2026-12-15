@@ -35,7 +35,7 @@ namespace Jube.Test.DefaultTemplates.Provision
         ];
 
         private static readonly IStringLocalizer localiser = new ResourceManagerStringLocalizerFactory(
-            Options.Create(new LocalizationOptions()), NullLoggerFactory.Instance)
+                Options.Create(new LocalizationOptions()), NullLoggerFactory.Instance)
             .Create(typeof(DefaultProvisionResources));
 
         [Theory]

@@ -81,13 +81,13 @@
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>Le crochet de libération a répondu avec le statut {0} au lieu de 200.</value>
   </data>
-  <data name="NotificationDisabled" xml:space="preserve">
+    <data name="NotificationDisabled" xml:space="preserve">
     <value>La notification est désactivée sur cette plateforme : rien n’a été envoyé.</value>
   </data>
-  <data name="NotificationNoDestination" xml:space="preserve">
+    <data name="NotificationNoDestination" xml:space="preserve">
     <value>La destination n’a donné ni adresse ni numéro : rien n’a été envoyé.</value>
   </data>
-  <data name="NotificationFailed" xml:space="preserve">
+    <data name="NotificationFailed" xml:space="preserve">
     <value>Le message n’a pas pu être envoyé. La décision reste acquise.</value>
   </data>
 </root>

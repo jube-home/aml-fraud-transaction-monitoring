@@ -35,15 +35,23 @@ namespace Jube.Dto.Options
         [Description("Harmonic mean")] HarmonicMean = 18,
         [Description("Trimmed mean")] TrimmedMean = 19,
         [Description("Winsorised mean")] WinsorisedMean = 20,
-        [Description("Exponentially weighted mean")] ExponentialWeightedMean = 21,
+
+        [Description("Exponentially weighted mean")]
+        ExponentialWeightedMean = 21,
         [Description("Root mean square")] RootMeanSquare = 22,
         [Description("Variance")] Variance = 23,
         [Description("Range")] Range = 24,
         [Description("Interquartile range")] InterquartileRange = 25,
         [Description("Percentile")] Percentile = 26,
-        [Description("Median absolute deviation")] MedianAbsoluteDeviation = 27,
-        [Description("Mean absolute deviation")] MeanAbsoluteDeviation = 28,
-        [Description("Coefficient of variation")] CoefficientOfVariation = 29,
+
+        [Description("Median absolute deviation")]
+        MedianAbsoluteDeviation = 27,
+
+        [Description("Mean absolute deviation")]
+        MeanAbsoluteDeviation = 28,
+
+        [Description("Coefficient of variation")]
+        CoefficientOfVariation = 29,
         [Description("Entropy")] Entropy = 30,
         [Description("Gini coefficient")] GiniCoefficient = 31,
         [Description("Nth value")] NthValue = 32,
@@ -55,9 +63,15 @@ namespace Jube.Dto.Options
         [Description("Sum above")] SumAbove = 38,
         [Description("Longest run above")] LongestRunAbove = 39,
         [Description("Last value z-score")] LastValueZScore = 40,
-        [Description("Last value modified z-score")] LastValueModifiedZScore = 41,
-        [Description("Last value percentile rank")] LastValuePercentileRank = 42,
-        [Description("Last value to mean ratio")] LastValueToMeanRatio = 43,
+
+        [Description("Last value modified z-score")]
+        LastValueModifiedZScore = 41,
+
+        [Description("Last value percentile rank")]
+        LastValuePercentileRank = 42,
+
+        [Description("Last value to mean ratio")]
+        LastValueToMeanRatio = 43,
         [Description("Trend slope")] TrendSlope = 44,
         [Description("Autocorrelation")] Autocorrelation = 45,
         [Description("Cursor result")] CursorResult = 46

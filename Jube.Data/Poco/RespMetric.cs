@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A sample of the Redis server as a whole: clients, memory against its limit, operations per second, keyspace hits and misses, evictions and expiries, replication offset and persistence state.")]
+    [TableComment(
+        "A sample of the Redis server as a whole: clients, memory against its limit, operations per second, keyspace hits and misses, evictions and expiries, replication offset and persistence state.")]
     [PrimaryKeyConstraint("PK_RespMetric")]
     [TableIndex("IX_RespMetric_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_RespMetric_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"], Method = "gin")]

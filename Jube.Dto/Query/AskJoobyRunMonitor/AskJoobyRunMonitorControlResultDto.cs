@@ -28,11 +28,13 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(0)]
         public int RootRunId { get; set; }
 
-        [Description("Accepted when the request was queued for the node running the run, Forced when it was a second stop, or AlreadyFinished when the run was no longer live and nothing was done.")]
+        [Description(
+            "Accepted when the request was queued for the node running the run, Forced when it was a second stop, or AlreadyFinished when the run was no longer live and nothing was done.")]
         [Key(1)]
         public string Outcome { get; set; } = string.Empty;
 
-        [Description("The state the run was in when the request was made as an integer: 1 Live, 2 Completed, 3 WrappedUp, 4 Stopped, 5 Failed, 6 Abandoned.")]
+        [Description(
+            "The state the run was in when the request was made as an integer: 1 Live, 2 Completed, 3 WrappedUp, 4 Stopped, 5 Failed, 6 Abandoned.")]
         [Key(2)]
         public int StateId { get; set; }
 

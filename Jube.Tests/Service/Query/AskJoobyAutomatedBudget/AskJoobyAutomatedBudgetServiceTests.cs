@@ -90,7 +90,8 @@ namespace Jube.Test.Service.Query.AskJoobyAutomatedBudget
             var old = DateTime.UtcNow.AddDays(-3);
 
             var runIds = await dbContext.AskJoobyRun
-                .Where(w => w.AskJoobyConversationId != null && conversationIds.Contains(w.AskJoobyConversationId.Value))
+                .Where(w => w.AskJoobyConversationId != null &&
+                            conversationIds.Contains(w.AskJoobyConversationId.Value))
                 .Select(s => s.Id).ToListAsync();
 
             await dbContext.AskJoobyModelCall
@@ -123,7 +124,8 @@ namespace Jube.Test.Service.Query.AskJoobyAutomatedBudget
             var counted = await SpendAsync(user, AskJoobyConversationOrigin.CaseTriage, 1000, 200, 400, 0.25);
             var alsoCounted = await SpendAsync(user, AskJoobyConversationOrigin.CaseTriage, 50, 5);
             var otherOrigin = await SpendAsync(user, AskJoobyConversationOrigin.ProcessStep, 7000, 700, cost: 9);
-            var otherTenant = await SpendAsync(fx.Seed.UserTenantB, AskJoobyConversationOrigin.CaseTriage, 8000, 800, cost: 9);
+            var otherTenant = await SpendAsync(fx.Seed.UserTenantB, AskJoobyConversationOrigin.CaseTriage, 8000, 800,
+                cost: 9);
             var tooOld = await SpendAsync(user, AskJoobyConversationOrigin.CaseTriage, 9000, 900, cost: 9);
 
             try

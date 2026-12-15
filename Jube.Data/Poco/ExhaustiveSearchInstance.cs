@@ -23,13 +23,16 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One Exhaustive model: a neural network searched for automatically over the model's own data, carrying where its training data comes from, the filter and anomaly settings it was given, how far training has got and the score of the best topology found. The fitted network is in ExhaustiveSearchInstancePromotedTrialInstance.")]
+    [TableComment(
+        "One Exhaustive model: a neural network searched for automatically over the model's own data, carrying where its training data comes from, the filter and anomaly settings it was given, how far training has got and the score of the best topology found. The fitted network is in ExhaustiveSearchInstancePromotedTrialInstance.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstance")]
     [ForeignKeyConstraint("FK_ESI_InstanceCsv", ["ExhaustiveInstanceCsvId"], "ExhaustiveInstanceCsv", ["Id"])]
     [ForeignKeyConstraint("FK_ESI_InstanceJson", ["ExhaustiveInstanceJsonId"], "ExhaustiveInstanceJson", ["Id"])]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstance_EntityAnalysisModelId_EntityAnalysi", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstance_EntityAnalysisModelId_EntityAnalysi", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
     [ForeignKeyConstraint("FK_ExhaustiveSearchInstance_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
-    [CheckConstraint("CK_ESI_DatasetReference", "(COALESCE(\"DataSourceId\", 0) = 2 AND ((\"ExhaustiveInstanceCsvId\" IS NOT NULL)::int + (\"ExhaustiveInstanceJsonId\" IS NOT NULL)::int) = 1) OR (COALESCE(\"DataSourceId\", 0) <> 2 AND \"ExhaustiveInstanceCsvId\" IS NULL AND \"ExhaustiveInstanceJsonId\" IS NULL)")]
+    [CheckConstraint("CK_ESI_DatasetReference",
+        "(COALESCE(\"DataSourceId\", 0) = 2 AND ((\"ExhaustiveInstanceCsvId\" IS NOT NULL)::int + (\"ExhaustiveInstanceJsonId\" IS NOT NULL)::int) = 1) OR (COALESCE(\"DataSourceId\", 0) <> 2 AND \"ExhaustiveInstanceCsvId\" IS NULL AND \"ExhaustiveInstanceJsonId\" IS NULL)")]
     [TableIndex("IX_ExhaustiveSearchInstance_EntityAnalysisModelId_Deleted", ["EntityAnalysisModelId", "Deleted"])]
     [TableIndex("IX_ExhaustiveSearchInstance_ExhaustiveInstanceCsvId", ["ExhaustiveInstanceCsvId"])]
     [TableIndex("IX_ExhaustiveSearchInstance_ExhaustiveInstanceJsonId", ["ExhaustiveInstanceJsonId"])]
@@ -61,28 +64,32 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(3)]
         public byte? Active { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(4)]
         public byte? Locked { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
+        [ColumnComment(
+            "Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
         [Key(5)]
         public byte? ReportTable { get; set; }
 
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
+        [ColumnComment(
+            "Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
         [Key(6)]
         public byte? ResponsePayload { get; set; }
 
@@ -107,7 +114,8 @@ namespace Jube.Data.Poco
         [Column(Order = 17)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("How far the training run has got, counting up through the pipeline. 0=Awaiting Server, 1=Query for base case data, 2=Calculating statistics for base case, 3=Normalising data for unsupervised learning, 4=Unsupervised training, 5=Unsupervised training recall, 6=Unsupervised training statistics creation, 7=Query for class filter data, 8=Statistics for class filter data, 9=Shuffling data, 10=Normalising data, 11=Over sampling or symmetric sampling, 12=Storing final data, 13=Correlation analysis, 14=Multicollinearity analysis, 15=Supervised learning, 16=Finished, 17=Finished no class available, 18=Stopping, 19=Stopped, 20=No data found for the configured data source. 16, 17, 19, 20 and anything above 20 are terminal; a run is only picked up by a server while it is still 0. Performance charts are only meaningful from 14 onwards.")]
+        [ColumnComment(
+            "How far the training run has got, counting up through the pipeline. 0=Awaiting Server, 1=Query for base case data, 2=Calculating statistics for base case, 3=Normalising data for unsupervised learning, 4=Unsupervised training, 5=Unsupervised training recall, 6=Unsupervised training statistics creation, 7=Query for class filter data, 8=Statistics for class filter data, 9=Shuffling data, 10=Normalising data, 11=Over sampling or symmetric sampling, 12=Storing final data, 13=Correlation analysis, 14=Multicollinearity analysis, 15=Supervised learning, 16=Finished, 17=Finished no class available, 18=Stopping, 19=Stopped, 20=No data found for the configured data source. 16, 17, 19, 20 and anything above 20 are terminal; a run is only picked up by a server while it is still 0. Performance charts are only meaningful from 14 onwards.")]
         [Key(10)]
         public byte? StatusId { get; set; }
 
@@ -150,7 +158,8 @@ namespace Jube.Data.Poco
         [Column(Order = 24)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(17)]
         public byte? Deleted { get; set; }
 
@@ -350,14 +359,16 @@ namespace Jube.Data.Poco
         [Column(Order = 46)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Exhaustive Search Instance is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Exhaustive Search Instance is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(51)]
         public string Description { get; set; }
 
         [Column(Order = 47)]
         [ColumnType("double precision")]
         [Nullable]
-        [ColumnComment("The score at or above which this Exhaustive Adaptation's score counts as a breach in monitoring and in ThresholdBreach. Null means 0.5. A change is a new version and applies once approved.")]
+        [ColumnComment(
+            "The score at or above which this Exhaustive Adaptation's score counts as a breach in monitoring and in ThresholdBreach. Null means 0.5. A change is a new version and applies once approved.")]
         [Key(52)]
         public double? MonitoringThreshold { get; set; }
     }

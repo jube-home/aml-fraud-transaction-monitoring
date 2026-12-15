@@ -24,11 +24,11 @@ namespace Jube.Data.Query.PurgeExpiredAskJoobyDataCacheQuery
             CancellationToken token = default)
         {
             var sql = $"""
-                DELETE FROM "AskJoobyDataCache"
-                WHERE "Id" IN (SELECT "Id" FROM "AskJoobyDataCache"
-                               WHERE "ExpiresAt" < (now() at time zone 'utc') ORDER BY "Id" LIMIT {chunkSize})
-                RETURNING 1
-                """;
+                       DELETE FROM "AskJoobyDataCache"
+                       WHERE "Id" IN (SELECT "Id" FROM "AskJoobyDataCache"
+                                      WHERE "ExpiresAt" < (now() at time zone 'utc') ORDER BY "Id" LIMIT {chunkSize})
+                       RETURNING 1
+                       """;
 
             var deleted = await dbContext.QueryToListAsync<int>(sql, token).ConfigureAwait(false);
 

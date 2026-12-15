@@ -21,7 +21,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One completed form against one case, with the submitted payload. The individual field values are broken out into CaseWorkflowFormEntryValue.")]
+    [TableComment(
+        "One completed form against one case, with the submitted payload. The individual field values are broken out into CaseWorkflowFormEntryValue.")]
     [PrimaryKeyConstraint("PK_CaseWorkflowFormEntry")]
     [ForeignKeyConstraint("FK_CaseWorkflowFormEntry_CaseId_Case_Id", ["CaseId"], "Case", ["Id"])]
     [TableIndex("IX_CaseWorkflowFormEntry_CaseId", ["CaseId"])]
@@ -80,21 +81,24 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The SQL of the form as it was when the entry was completed, or null for an entry completed before forms were drawn from SQL.")]
+        [ColumnComment(
+            "The SQL of the form as it was when the entry was completed, or null for an entry completed before forms were drawn from SQL.")]
         [Key(20)]
         public string Sql { get; set; }
 
         [Column(Order = 10)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The template text of the form as it was when the entry was completed, so the entry can be drawn exactly as it was completed.")]
+        [ColumnComment(
+            "The template text of the form as it was when the entry was completed, so the entry can be drawn exactly as it was completed.")]
         [Key(21)]
         public string Template { get; set; }
 
         [Column(Order = 11)]
         [ColumnType("jsonb")]
         [Nullable]
-        [ColumnComment("The rows the form's SQL returned for the case at the moment the entry was completed, as a JSON array of objects keyed by column name. The submitted values are in CaseWorkflowFormEntryValue.")]
+        [ColumnComment(
+            "The rows the form's SQL returned for the case at the moment the entry was completed, as a JSON array of objects keyed by column name. The submitted values are in CaseWorkflowFormEntryValue.")]
         [DataType(DataType.BinaryJson)]
         [Key(22)]
         public string Rows { get; set; }

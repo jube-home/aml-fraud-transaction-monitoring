@@ -13,5 +13,10 @@
 
 namespace Jube.Rag.Infrastructure.Models
 {
-    internal sealed record InfrastructureBlock(string KeyPath, string Text, int StartLine, int EndLine, int ChildIndent);
+    internal sealed record InfrastructureBlock(
+        string KeyPath,
+        string Text,
+        int StartLine,
+        int EndLine,
+        int ChildIndent);
 }

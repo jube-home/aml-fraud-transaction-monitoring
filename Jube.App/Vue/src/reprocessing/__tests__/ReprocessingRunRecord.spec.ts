@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import ReprocessingRunRecord from '../ReprocessingRunRecord.vue'
-import type { ReprocessingRun } from '../types'
+import type {ReprocessingRun} from '../types'
 
 let harness: Harness | undefined
 
@@ -59,7 +59,7 @@ describe('ReprocessingRunRecord', () => {
   })
 
   it('says what was not recorded', async () => {
-    harness = await mountWith(ReprocessingRunRecord, { run: run({}) })
+    harness = await mountWith(ReprocessingRunRecord, {run: run({})})
 
     expect(harness.root.textContent).toContain('Not recorded')
     expect(harness.byTestId('reprocessing-failure')).toBeNull()

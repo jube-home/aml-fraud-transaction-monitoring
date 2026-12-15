@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
-import { apiLanguage } from '../api/language'
-import type { GridTone } from '../components/dataGridTypes'
+import {useApi} from '../api/useApi'
+import {apiLanguage} from '../api/language'
+import type {GridTone} from '../components/dataGridTypes'
 
 export interface ArchiveKeyReindex {
   guid: string
@@ -162,16 +162,16 @@ export const listLimit = 2000
 const base = '/api/ArchiveKeyReindex'
 
 export const archiveKeysApi = {
-  list: () => useApi<ArchiveKeyReindex[]>(base, { query: { take: listLimit } }),
+  list: () => useApi<ArchiveKeyReindex[]>(base, {query: {take: listLimit}}),
   get: (guid: string, wait = 0) =>
     useApi<ArchiveKeyReindex>(`${base}/ByGuid/${guid}`, {
-      query: { waitSeconds: wait === 0 ? undefined : wait },
+      query: {waitSeconds: wait === 0 ? undefined : wait},
     }),
   byField: (sourceKindId: number, sourceGuid: string) =>
     useApi<ArchiveKeyFieldStatus>(`${base}/ByField/${sourceKindId}/${sourceGuid}`),
   byModel: (modelGuid: string) => useApi<ArchiveKeyModelSummary>(`${base}/ByModel/${modelGuid}`),
   request: (guid: string) =>
-    useApi<ArchiveKeyReindex>(`${base}/${guid}/Request`, { method: 'POST' }),
+    useApi<ArchiveKeyReindex>(`${base}/${guid}/Request`, {method: 'POST'}),
   statistics: () => useApi<ArchiveKeyStatistics>('/api/ArchiveKeyStatistics'),
 }
 
@@ -231,10 +231,10 @@ export function summaryPill(summary: ArchiveKeyModelSummary): {
   key: 'failed' | 'indexing' | 'indexed'
   count: number
 } {
-  if (summary.failed > 0) return { key: 'failed', count: summary.failed }
-  if (summary.indexing > 0) return { key: 'indexing', count: summary.indexing }
+  if (summary.failed > 0) return {key: 'failed', count: summary.failed}
+  if (summary.indexing > 0) return {key: 'indexing', count: summary.indexing}
 
-  return { key: 'indexed', count: summary.indexed }
+  return {key: 'indexed', count: summary.indexed}
 }
 
 export function liveFields(rows: ArchiveKeyReindex[]): ArchiveKeyReindex[] {
@@ -270,7 +270,7 @@ export function modelsOf(rows: ArchiveKeyReindex[]): { guid: string; name: strin
       )
 
   return [...seen.entries()]
-    .map(([guid, name]) => ({ guid, name }))
+    .map(([guid, name]) => ({guid, name}))
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 

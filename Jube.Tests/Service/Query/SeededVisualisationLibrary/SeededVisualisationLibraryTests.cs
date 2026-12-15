@@ -223,9 +223,10 @@ namespace Jube.Test.Service.Query.SeededVisualisationLibrary
                 .Where(d => ids.Contains(d.VisualisationRegistryId ?? 0)).Select(d => new { d.Name, d.Command })
                 .ToListAsync();
 
-            var offenders = commands.Where(c => (c.Command ?? string.Empty).Contains("\"Object\"", StringComparison.Ordinal) ||
-                                                (c.Command ?? string.Empty).Contains("\"Bytes\"", StringComparison.Ordinal) ||
-                                                (c.Command ?? string.Empty).Contains("\"EncryptedBytes\"", StringComparison.Ordinal))
+            var offenders = commands.Where(c =>
+                    (c.Command ?? string.Empty).Contains("\"Object\"", StringComparison.Ordinal) ||
+                    (c.Command ?? string.Empty).Contains("\"Bytes\"", StringComparison.Ordinal) ||
+                    (c.Command ?? string.Empty).Contains("\"EncryptedBytes\"", StringComparison.Ordinal))
                 .Select(c => c.Name).ToList();
 
             offenders.Should().BeEmpty();

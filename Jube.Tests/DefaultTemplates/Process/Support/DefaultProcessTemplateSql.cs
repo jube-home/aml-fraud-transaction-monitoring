@@ -27,7 +27,8 @@ namespace Jube.Test.DefaultTemplates.Process.Support
 
             foreach (var row in rows)
             {
-                text.Append("INSERT INTO \"DefaultProcessDefinition\" (\"Guid\", \"Key\", \"KindId\", \"ProcessTypeId\", \"Name\", \"Description\", \"Content\", \"ContentHash\", \"GuardVersion\", \"HistoryTimeToLiveDays\", \"TopicsJson\", \"CalledKeysJson\", \"DecisionKeysJson\", \"RunAsUser\", \"SortOrder\", \"CreatedDate\", \"CreatedUser\", \"Deleted\")\n");
+                text.Append(
+                    "INSERT INTO \"DefaultProcessDefinition\" (\"Guid\", \"Key\", \"KindId\", \"ProcessTypeId\", \"Name\", \"Description\", \"Content\", \"ContentHash\", \"GuardVersion\", \"HistoryTimeToLiveDays\", \"TopicsJson\", \"CalledKeysJson\", \"DecisionKeysJson\", \"RunAsUser\", \"SortOrder\", \"CreatedDate\", \"CreatedUser\", \"Deleted\")\n");
                 text.Append("VALUES (");
                 text.Append(Literal(row.Guid.ToString())).Append(", ");
                 text.Append(Literal(row.Key)).Append(", ");

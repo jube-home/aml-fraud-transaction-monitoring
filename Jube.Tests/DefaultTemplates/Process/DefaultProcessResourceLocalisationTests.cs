@@ -27,7 +27,7 @@ namespace Jube.Test.DefaultTemplates.Process
     public sealed class DefaultProcessResourceLocalisationTests
     {
         private static readonly IStringLocalizer localiser = new ResourceManagerStringLocalizerFactory(
-            Options.Create(new LocalizationOptions()), NullLoggerFactory.Instance)
+                Options.Create(new LocalizationOptions()), NullLoggerFactory.Instance)
             .Create(typeof(DefaultProcessResources));
 
         [Fact]
@@ -73,7 +73,8 @@ namespace Jube.Test.DefaultTemplates.Process
 
                         translated.ResourceNotFound.Should().BeFalse($"{key}.{suffix} in {culture}");
                         translated.Value.Should().NotBeNullOrWhiteSpace()
-                            .And.NotBe(suffix == "Name" ? neutral.Name : neutral.Description, $"{key}.{suffix} in {culture}");
+                            .And.NotBe(suffix == "Name" ? neutral.Name : neutral.Description,
+                                $"{key}.{suffix} in {culture}");
                     }
 
                     localiser[$"{key}.Name"].Value.Length.Should().BeLessThanOrEqualTo(100, key);

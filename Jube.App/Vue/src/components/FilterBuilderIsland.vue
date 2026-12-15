@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {onBeforeUnmount, onMounted, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
 import '../assets/ruleBuilder.css'
-import type { SqlFilter, SqlOperator } from '../filterBuilder/filters'
+import type {SqlFilter, SqlOperator} from '../filterBuilder/filters'
 import {
   loadQueryBuilder,
   type QueryBuilderNode,
@@ -24,8 +24,8 @@ import {
   type QueryBuilderSettings,
   type QueryBuilderSql,
 } from '../ruleBuilder/queryBuilderPlugin'
-import { queryBuilderTemplates } from '../ruleBuilder/queryBuilderTemplates'
-import type { BuilderGroup } from '../ruleBuilder/types'
+import {queryBuilderTemplates} from '../ruleBuilder/queryBuilderTemplates'
+import type {BuilderGroup} from '../ruleBuilder/types'
 
 const props = withDefaults(
   defineProps<{
@@ -37,7 +37,7 @@ const props = withDefaults(
     addLabel?: string
     testId?: string
   }>(),
-  { plugins: () => [], columns: false, addLabel: undefined, testId: undefined },
+  {plugins: () => [], columns: false, addLabel: undefined, testId: undefined},
 )
 
 const emit = defineEmits<{
@@ -47,7 +47,7 @@ const emit = defineEmits<{
   loadFailed: []
 }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const host = ref<HTMLElement>()
 const failed = ref(false)
 const loaded = ref(false)
@@ -81,16 +81,16 @@ function settings(): QueryBuilderSettings {
     templates: queryBuilderTemplates,
     filters: props.filters,
     operators: props.operators,
-    icons: { add_group: '', add_rule: '', remove_group: '', remove_rule: '', error: '' },
+    icons: {add_group: '', add_rule: '', remove_group: '', remove_rule: '', error: ''},
     lang: {
       operators: operatorLabels,
-      optgroups: { basic: t('filterBuilder.operatorGroup') },
+      optgroups: {basic: t('filterBuilder.operatorGroup')},
       add_rule: props.addLabel ?? t('ruleBuilder.addRule'),
       add_group: t('ruleBuilder.addGroup'),
       delete_rule: t('ruleBuilder.deleteRule'),
       delete_group: t('ruleBuilder.deleteGroup'),
       invert: t('ruleBuilder.not'),
-      conditions: { AND: t('ruleBuilder.and'), OR: t('ruleBuilder.or') },
+      conditions: {AND: t('ruleBuilder.and'), OR: t('ruleBuilder.or')},
       errors: {
         no_filter: t('filterBuilder.error.noFilter'),
         empty_group: t('filterBuilder.error.emptyGroup'),
@@ -101,7 +101,7 @@ function settings(): QueryBuilderSettings {
         number_not_integer: t('filterBuilder.error.numberNotInteger'),
         number_not_double: t('filterBuilder.error.numberNotDouble'),
         datetime_empty: t('filterBuilder.error.datetimeEmpty'),
-        datetime_invalid: t('filterBuilder.error.datetimeInvalid', { format: '{0}' }),
+        datetime_invalid: t('filterBuilder.error.datetimeInvalid', {format: '{0}'}),
       },
     },
   }
@@ -122,9 +122,9 @@ function hasRules(): boolean {
 function getRules(): BuilderGroup | null {
   if (!instance) return null
 
-  if (!hasRules()) return { condition: 'AND', rules: [] }
+  if (!hasRules()) return {condition: 'AND', rules: []}
 
-  return plugin.queryBuilder('getRules', { allow_invalid: true, skip_empty: true })
+  return plugin.queryBuilder('getRules', {allow_invalid: true, skip_empty: true})
 }
 
 function validate(): boolean {
@@ -160,7 +160,7 @@ function focusFirstError(): void {
     rule.querySelector<HTMLElement>('.rule-value-container :is(input, select)') ??
     rule.querySelector<HTMLElement>('select')
 
-  rule.scrollIntoView({ block: 'nearest' })
+  rule.scrollIntoView({block: 'nearest'})
   target?.focus()
 }
 
@@ -239,7 +239,7 @@ onBeforeUnmount(() => {
   instance = undefined
 })
 
-defineExpose({ getRules, getSql, hasRules, validate, validationMessages, focusFirstError })
+defineExpose({getRules, getSql, hasRules, validate, validationMessages, focusFirstError})
 </script>
 
 <template>

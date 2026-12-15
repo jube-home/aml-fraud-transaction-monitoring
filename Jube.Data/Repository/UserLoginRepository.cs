@@ -25,7 +25,10 @@ using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
-    public class UserLoginRepository(DbContext dbContext, string userName = null, int? scopeToTenantRegistryId = null,
+    public class UserLoginRepository(
+        DbContext dbContext,
+        string userName = null,
+        int? scopeToTenantRegistryId = null,
         bool includeUnattributed = false)
     {
         public async Task<UserLogin> InsertAsync(UserLogin model, CancellationToken token = default)
@@ -71,8 +74,9 @@ namespace Jube.Data.Repository
                 var scopedTenantRegistryId = scopeToTenantRegistryId.Value;
 
                 query = query.Where(w => dbContext.UserInTenant.Any(u =>
-                        u.User == w.CreatedUser && u.TenantRegistryId == scopedTenantRegistryId)
-                    || (includeUnattributed && !dbContext.UserInTenant.Any(u => u.User == w.CreatedUser)));
+                                             u.User == w.CreatedUser && u.TenantRegistryId == scopedTenantRegistryId)
+                                         || (includeUnattributed &&
+                                             !dbContext.UserInTenant.Any(u => u.User == w.CreatedUser)));
             }
 
             if (from.HasValue)

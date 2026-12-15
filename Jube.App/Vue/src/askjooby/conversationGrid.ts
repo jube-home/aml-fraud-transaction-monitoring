@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { GridColumn } from '../components/dataGridTypes'
-import { badgeChips, element, gradeChips, tokensText } from './turnGrid'
+import type {GridColumn} from '../components/dataGridTypes'
+import {badgeChips, element, gradeChips, tokensText} from './turnGrid'
 import {
   excerptParts,
   originClass,
@@ -64,7 +64,7 @@ export function conversationCell(
   const holder = element('div', 'flex flex-col items-start py-0.5 leading-tight whitespace-normal')
   const untitled = context.canReadTranscript
     ? context.t('askJooby.untitled')
-    : context.t('askJoobyConversations.numbered', { id: row.id })
+    : context.t('askJoobyConversations.numbered', {id: row.id})
   const anchor = element('a', 'link', row.title || untitled)
 
   anchor.setAttribute('href', context.href(row.id))
@@ -147,15 +147,15 @@ export function healthCell(row: ConversationRow, context: ConversationGridContex
   return row.healthLevel === null
     ? element('span', 'text-base-content/70', '—')
     : gradeChips(
-        row.healthLevel,
-        row.healthEffort ?? 'Proportionate',
-        context.t,
-        `conversations-health-${row.id}`,
-      )
+      row.healthLevel,
+      row.healthEffort ?? 'Proportionate',
+      context.t,
+      `conversations-health-${row.id}`,
+    )
 }
 
 function turnColumns(context: ConversationGridContext): GridColumn[] {
-  const { t } = context
+  const {t} = context
 
   return [
     {
@@ -186,7 +186,7 @@ function turnColumns(context: ConversationGridContext): GridColumn[] {
 }
 
 export function conversationColumns(context: ConversationGridContext): GridColumn[] {
-  const { t } = context
+  const {t} = context
 
   return [
     {
@@ -219,7 +219,7 @@ export function conversationColumns(context: ConversationGridContext): GridColum
       width: 120,
       type: 'number',
     },
-    { field: 'turns', title: t('askJoobyConversations.col.turns'), width: 100, type: 'number' },
+    {field: 'turns', title: t('askJoobyConversations.col.turns'), width: 100, type: 'number'},
     ...(context.canReadTurns ? turnColumns(context) : []),
     {
       field: 'deleted',
@@ -233,7 +233,7 @@ export function conversationColumns(context: ConversationGridContext): GridColum
       hiddenTitle: t('crud.actions'),
       width: 110,
       pinned: true,
-      actions: () => [{ id: 'open', label: t('crud.open') }],
+      actions: () => [{id: 'open', label: t('crud.open')}],
     },
   ]
 }

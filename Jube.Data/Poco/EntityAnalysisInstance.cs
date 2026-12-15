@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One engine process that has started, identified by a Guid and the instance name it runs under. Everything named Instance elsewhere in the observability tables refers back to this.")]
+    [TableComment(
+        "One engine process that has started, identified by a Guid and the instance name it runs under. Everything named Instance elsewhere in the observability tables refers back to this.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisInstance")]
     [TableIndex("IX_EntityAnalysisInstance_Guid", ["Guid"], Unique = true)]
     public class EntityAnalysisInstance

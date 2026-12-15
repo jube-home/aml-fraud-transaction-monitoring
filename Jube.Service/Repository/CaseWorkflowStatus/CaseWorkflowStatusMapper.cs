@@ -35,7 +35,8 @@ namespace Jube.Service.Repository.CaseWorkflowStatus
                 OutcomeId = rulePoco.OutcomeId,
                 MaxDwellMinutes = rulePoco.MaxDwellMinutes,
                 MaxDwellInterval = rulePoco.MaxDwellValue is null
-                    ? IntervalDuration.FromMinutes(rulePoco.MaxDwellMinutes)?.Interval ?? rulePoco.MaxDwellInterval ?? "h"
+                    ? IntervalDuration.FromMinutes(rulePoco.MaxDwellMinutes)?.Interval ??
+                      rulePoco.MaxDwellInterval ?? "h"
                     : rulePoco.MaxDwellInterval,
                 MaxDwellValue = rulePoco.MaxDwellValue ?? IntervalDuration.FromMinutes(rulePoco.MaxDwellMinutes)?.Value,
                 EscalationTriggerId = rulePoco.EscalationTriggerId,

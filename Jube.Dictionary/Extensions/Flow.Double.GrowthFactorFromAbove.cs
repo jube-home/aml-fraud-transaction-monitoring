@@ -17,85 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the value as a multiple of the previous value is above the bound. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchGrowthFactorFromAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the value as a multiple of the previous value is above the bound. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchGrowthFactorFromAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleGrowthFactorFromAbove(flow.Value, previous, bound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleGrowthFactorFromAbove(flow.Value, previous, bound));
             }
 
-            [Description("True when: the value as a multiple of the previous value is above the bound. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectGrowthFactorFromAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the value as a multiple of the previous value is above the bound. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectGrowthFactorFromAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleGrowthFactorFromAbove(flow.Value, previous, bound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleGrowthFactorFromAbove(flow.Value, previous, bound));
             }
 
-            [Description("True when: the value as a multiple of the previous value is above the bound. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakGrowthFactorFromAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the value as a multiple of the previous value is above the bound. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakGrowthFactorFromAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleGrowthFactorFromAbove(flow.Value, previous, bound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleGrowthFactorFromAbove(flow.Value, previous, bound));
             }
 
-            [Description("True when: the value as a multiple of the previous value is above the bound. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireGrowthFactorFromAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the value as a multiple of the previous value is above the bound. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireGrowthFactorFromAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleGrowthFactorFromAbove(flow.Value, previous, bound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleGrowthFactorFromAbove(flow.Value, previous, bound));
             }
 
-            [Description("True when: the value as a multiple of the previous value is above the bound. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureGrowthFactorFromAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the value as a multiple of the previous value is above the bound. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureGrowthFactorFromAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleGrowthFactorFromAbove(flow.Value, previous, bound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleGrowthFactorFromAbove(flow.Value, previous, bound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value as a multiple of the previous value is above the bound. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchGrowthFactorFromAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a multiple of the previous value is above the bound. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchGrowthFactorFromAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().MatchGrowthFactorFromAbove(previous, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value as a multiple of the previous value is above the bound. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectGrowthFactorFromAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a multiple of the previous value is above the bound. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectGrowthFactorFromAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RejectGrowthFactorFromAbove(previous, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value as a multiple of the previous value is above the bound. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakGrowthFactorFromAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a multiple of the previous value is above the bound. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakGrowthFactorFromAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().BreakGrowthFactorFromAbove(previous, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value as a multiple of the previous value is above the bound. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireGrowthFactorFromAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a multiple of the previous value is above the bound. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireGrowthFactorFromAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RequireGrowthFactorFromAbove(previous, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value as a multiple of the previous value is above the bound. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureGrowthFactorFromAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the value as a multiple of the previous value is above the bound. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureGrowthFactorFromAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().EnsureGrowthFactorFromAbove(previous, bound);
             }

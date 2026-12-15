@@ -85,7 +85,8 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
                 new NullServiceChangeBus(), TestLog.NoOp);
         }
 
-        public async Task<Data.Poco.ArchiveKeyReindex> InsertAsync(ArchiveKeyReindexServiceScenarioModel model, string key,
+        public async Task<Data.Poco.ArchiveKeyReindex> InsertAsync(ArchiveKeyReindexServiceScenarioModel model,
+            string key,
             ArchiveKeyReindexStatus status, short sourceKindId = 6, Action<Data.Poco.ArchiveKeyReindex>? shape = null)
         {
             await using var dbContext = fx.GetDbContext();
@@ -151,7 +152,8 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
             await ExecuteAsync("DELETE FROM \"EntityAnalysisModel\" WHERE \"Id\" = ANY(@ids)", ("ids", ids));
         }
 
-        private static async Task<ArchiveKeyReindexServiceScenarioModel> CreateModelAsync(DbContext dbContext, string user)
+        private static async Task<ArchiveKeyReindexServiceScenarioModel> CreateModelAsync(DbContext dbContext,
+            string user)
         {
             var saved = await new EntityAnalysisModelRepository(dbContext, user).InsertAsync(
                 new Data.Poco.EntityAnalysisModel
@@ -163,7 +165,8 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
                     Deleted = 0
                 });
 
-            return new ArchiveKeyReindexServiceScenarioModel(saved.Id, saved.Guid, saved.TenantRegistryId.GetValueOrDefault(), saved.Name);
+            return new ArchiveKeyReindexServiceScenarioModel(saved.Id, saved.Guid,
+                saved.TenantRegistryId.GetValueOrDefault(), saved.Name);
         }
     }
 }

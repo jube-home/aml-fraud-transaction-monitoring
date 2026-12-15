@@ -39,7 +39,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelsSynchronisationSchedulesByInsta
 
             var scheduled = await dbContext.TenantRegistry
                 .Where(w => w.Active == 1 && (w.Deleted == 0 || w.Deleted == null)
-                            && (scheduledTenants.Contains(w.Id) || modelTenants.Contains(w.Id)))
+                                          && (scheduledTenants.Contains(w.Id) || modelTenants.Contains(w.Id)))
                 .Select(s => s.Id)
                 .OrderBy(o => o)
                 .ToListAsync(token).ConfigureAwait(false);
@@ -47,7 +47,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelsSynchronisationSchedulesByInsta
             var pending = await (from s in dbContext.EntityAnalysisModelSynchronisationSchedule
                     from e in dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry.LeftJoin(e
                         => e.TenantRegistryId == s.TenantRegistryId && e.Instance == instance
-                                                                       && e.Deleted == 0)
+                                                                    && e.Deleted == 0)
                     where s.TenantRegistryId != null
                           && s.ScheduleDate != null
                           && s.ScheduleDate <= now
@@ -61,7 +61,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelsSynchronisationSchedulesByInsta
 
             return
             [
-                ..scheduled.Select(tenantRegistryId =>
+                .. scheduled.Select(tenantRegistryId =>
                 {
                     var rows = pending.Where(w => w.TenantRegistryId == tenantRegistryId).ToList();
                     var wholeTenant = rows.Any(a => a.EntityAnalysisModelId == null);
@@ -73,7 +73,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelsSynchronisationSchedulesByInsta
                         ObservedDate = now,
                         EntityAnalysisModelIds = rows.Count == 0 || wholeTenant
                             ? null
-                            : [..rows.Select(s => s.EntityAnalysisModelId.Value).Distinct()]
+                            : [.. rows.Select(s => s.EntityAnalysisModelId.Value).Distinct()]
                     };
                 })
             ];

@@ -35,7 +35,8 @@ namespace Svirfd
         public TimeSpan? RetryAfter { get; } = retryAfter;
 
         /// <summary>The exception for a failed response, or null when it succeeded. Reads at most the start of the body for the reason.</summary>
-        internal static async Task<SvirfdException?> FromAsync(HttpResponseMessage res, string what, CancellationToken ct)
+        internal static async Task<SvirfdException?> FromAsync(HttpResponseMessage res, string what,
+            CancellationToken ct)
         {
             if (res.IsSuccessStatusCode)
             {
@@ -54,11 +55,15 @@ namespace Svirfd
             var tail = reason.Length > 0 ? $": {reason}" : "";
             return res.StatusCode switch
             {
-                HttpStatusCode.TooManyRequests => new SvirfdRateLimitedException($"svirfd: rate limited on {what}{tail}", reason, wait),
+                HttpStatusCode.TooManyRequests => new SvirfdRateLimitedException(
+                    $"svirfd: rate limited on {what}{tail}", reason, wait),
                 HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden =>
-                    new SvirfdUnauthorizedException(res.StatusCode, $"svirfd: {what} refused the key ({(int)res.StatusCode}){tail}", reason),
-                HttpStatusCode.ServiceUnavailable => new SvirfdUnavailableException($"svirfd: {what} is not ready{tail}", reason, wait),
-                _ => new SvirfdException($"svirfd: {what} answered {(int)res.StatusCode} {res.ReasonPhrase}{tail}", res.StatusCode, reason, wait)
+                    new SvirfdUnauthorizedException(res.StatusCode,
+                        $"svirfd: {what} refused the key ({(int)res.StatusCode}){tail}", reason),
+                HttpStatusCode.ServiceUnavailable => new SvirfdUnavailableException(
+                    $"svirfd: {what} is not ready{tail}", reason, wait),
+                _ => new SvirfdException($"svirfd: {what} answered {(int)res.StatusCode} {res.ReasonPhrase}{tail}",
+                    res.StatusCode, reason, wait)
             };
         }
 
@@ -73,7 +78,8 @@ namespace Svirfd
                 }
 
                 using var doc = JsonDocument.Parse(text);
-                return doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("error", out var e) &&
+                return doc.RootElement.ValueKind == JsonValueKind.Object &&
+                       doc.RootElement.TryGetProperty("error", out var e) &&
                        e.ValueKind == JsonValueKind.String
                     ? e.GetString() ?? ""
                     : "";

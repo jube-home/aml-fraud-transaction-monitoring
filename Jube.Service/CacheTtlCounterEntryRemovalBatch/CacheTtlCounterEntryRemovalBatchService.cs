@@ -57,7 +57,8 @@ namespace Jube.Service.CacheTtlCounterEntryRemovalBatch
         public static IReadOnlyList<int> RequiredPermissions => permissions;
         public static bool RequiresLandlord => true;
 
-        public static Task<CacheTtlCounterEntryRemovalBatchService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        public static Task<CacheTtlCounterEntryRemovalBatchService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
         {
@@ -65,7 +66,8 @@ namespace Jube.Service.CacheTtlCounterEntryRemovalBatch
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<CacheTtlCounterEntryRemovalBatchService> CreateAsync(DbContext dbContext, string? userName,
+        internal static async Task<CacheTtlCounterEntryRemovalBatchService> CreateAsync(DbContext dbContext,
+            string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             ILog auditLog, CancellationToken token = default)
         {
@@ -78,7 +80,8 @@ namespace Jube.Service.CacheTtlCounterEntryRemovalBatch
                     log.Warn("CacheTtlCounterEntryRemovalBatch.Create: no authenticated user; refusing.");
                 }
 
-                throw new NotAuthenticatedException(strings[CacheTtlCounterEntryRemovalBatchResources.NotAuthenticated]);
+                throw new NotAuthenticatedException(
+                    strings[CacheTtlCounterEntryRemovalBatchResources.NotAuthenticated]);
             }
 
             var resolvedTenantRegistryId = await UserInTenantRepository
@@ -88,10 +91,12 @@ namespace Jube.Service.CacheTtlCounterEntryRemovalBatch
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"CacheTtlCounterEntryRemovalBatch.Create: user '{userName}' resolves to no tenant; refusing.");
+                    log.Warn(
+                        $"CacheTtlCounterEntryRemovalBatch.Create: user '{userName}' resolves to no tenant; refusing.");
                 }
 
-                throw new NotAuthenticatedException(strings[CacheTtlCounterEntryRemovalBatchResources.NotAuthenticated]);
+                throw new NotAuthenticatedException(
+                    strings[CacheTtlCounterEntryRemovalBatchResources.NotAuthenticated]);
             }
 
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
@@ -101,15 +106,16 @@ namespace Jube.Service.CacheTtlCounterEntryRemovalBatch
                 permissionValidation, log, auditLog, serviceChangeBus, strings);
         }
 
-        [Description("Lists TTL counter entry removal batches -- each row is one pass of the TTL counter administration "
-                     + "that removed expired hash-set entries of a TTL counter from the cache -- most recent first, with the "
-                     + "counter, its model, the reference date the pass used, how many hash-set entries it removed and the "
-                     + "oldest and newest reference date among them, when it finished and how long it took. Child entry and "
-                     + "response-time detail is not shown. Not scoped to any tenant, capped at 'take' rows (max 100000, "
-                     + "default 100000). Each of from/to defaults independently to the last hour when omitted. Optionally "
-                     + "restrict to a date range (by CreatedDate) and a case-insensitive search. The response also carries "
-                     + "the true Total row count (ignoring 'take') and summary Statistics for this DTO's continuous measured "
-                     + "columns over the full filtered set.")]
+        [Description(
+            "Lists TTL counter entry removal batches -- each row is one pass of the TTL counter administration "
+            + "that removed expired hash-set entries of a TTL counter from the cache -- most recent first, with the "
+            + "counter, its model, the reference date the pass used, how many hash-set entries it removed and the "
+            + "oldest and newest reference date among them, when it finished and how long it took. Child entry and "
+            + "response-time detail is not shown. Not scoped to any tenant, capped at 'take' rows (max 100000, "
+            + "default 100000). Each of from/to defaults independently to the last hour when omitted. Optionally "
+            + "restrict to a date range (by CreatedDate) and a case-insensitive search. The response also carries "
+            + "the true Total row count (ignoring 'take') and summary Statistics for this DTO's continuous measured "
+            + "columns over the full filtered set.")]
         [ServiceOperation("CacheTtlCounterEntryRemovalBatchList", OperationKind.Read, Idempotent = true)]
         public async Task<PayloadResult<CacheTtlCounterEntryRemovalBatchDto>> ListAsync(
             [Description(
@@ -121,7 +127,8 @@ namespace Jube.Service.CacheTtlCounterEntryRemovalBatch
             [Description(
                 "Only include rows with CreatedDate on or before this UTC timestamp; defaults to the current time when omitted.")]
             DateTime? to = null,
-            [Description("Case-insensitive contains match against the TTL counter name, the Entity Analysis Model name or the counter identifier; null or empty matches every row.")]
+            [Description(
+                "Case-insensitive contains match against the TTL counter name, the Entity Analysis Model name or the counter identifier; null or empty matches every row.")]
             string? search = null,
             [Description(
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row. Omit for the normal most-recent-first behaviour.")]
@@ -129,11 +136,13 @@ namespace Jube.Service.CacheTtlCounterEntryRemovalBatch
             [Description(
                 "Column to sort by (e.g. 'createdDate', 'expiredHashSetCount', 'counterName'); omitted sorts most-recent-first, and a name that is not a column of the list is refused.")]
             string? sortField = null,
-            [Description("'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
+            [Description(
+                "'asc' for ascending or 'desc' for descending; omitted sorts descending, and anything else is refused.")]
             string? sortDirection = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("CacheTtlCounterEntryRemovalBatch", "List", userName, tenantRegistryId, auditLog,
+            using var op = OperationScope.Start("CacheTtlCounterEntryRemovalBatch", "List", userName, tenantRegistryId,
+                auditLog,
                 log, serviceChangeBus);
 
             var clampedTake = Math.Clamp(take, 1, MaxListTake);
@@ -157,7 +166,11 @@ namespace Jube.Service.CacheTtlCounterEntryRemovalBatch
                 var rows = await repository.GetLastAsync(clampedTake, from, to, search,
                     clampedSamplePercentage, sortField, sortDirection, token).ConfigureAwait(false);
 
-                var dtos = rows.Select(r => new CacheTtlCounterEntryRemovalBatchDto(r.Id, r.CreatedDate.GetValueOrDefault(), r.CounterName, r.ModelName, r.ReferenceDate, r.ExpiredHashSetCount.GetValueOrDefault(), r.FirstExpiredHashSetReferenceDate, r.LastExpiredHashSetReferenceDate, r.FinishedDate, r.DurationMilliseconds, r.EntityAnalysisModelTtlCounterGuid)).ToList();
+                var dtos = rows.Select(r => new CacheTtlCounterEntryRemovalBatchDto(r.Id,
+                    r.CreatedDate.GetValueOrDefault(), r.CounterName, r.ModelName, r.ReferenceDate,
+                    r.ExpiredHashSetCount.GetValueOrDefault(), r.FirstExpiredHashSetReferenceDate,
+                    r.LastExpiredHashSetReferenceDate, r.FinishedDate, r.DurationMilliseconds,
+                    r.EntityAnalysisModelTtlCounterGuid)).ToList();
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);
@@ -211,7 +224,8 @@ namespace Jube.Service.CacheTtlCounterEntryRemovalBatch
                 log.Warn($"{op}: permission denied (landlord only) user={userName}");
             }
 
-            throw new ForbiddenException(strings[CacheTtlCounterEntryRemovalBatchResources.PermissionDenied], permissions);
+            throw new ForbiddenException(strings[CacheTtlCounterEntryRemovalBatchResources.PermissionDenied],
+                permissions);
         }
     }
 }

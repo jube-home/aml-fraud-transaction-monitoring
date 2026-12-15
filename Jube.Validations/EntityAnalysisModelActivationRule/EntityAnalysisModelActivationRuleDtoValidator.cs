@@ -26,7 +26,9 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
         EntityAnalysisModelActivationRuleDtoValidator : AbstractValidator<EntityAnalysisModelActivationRuleDto>
     {
         private const int MaxDescriptionLength = 500;
-        private static readonly Regex hexColour = new(@"^#[0-9A-Fa-f]{6}\z", RegexOptions.Compiled | RegexOptions.CultureInvariant,
+
+        private static readonly Regex hexColour = new(@"^#[0-9A-Fa-f]{6}\z",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant,
             TimeSpan.FromSeconds(1));
 
         private const int MaxNameLength = 256;
@@ -49,7 +51,8 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
                 .WithMessage(_ =>
-                    string.Format(localiser[EntityAnalysisModelActivationRuleResources.DescriptionMaxLength], MaxDescriptionLength))
+                    string.Format(localiser[EntityAnalysisModelActivationRuleResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.EntityAnalysisModelId)
@@ -154,8 +157,8 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
                     localiser[EntityAnalysisModelActivationRuleResources.CaseWorkflowStatusGuidNotFound])
                 .WithErrorCode("CaseWorkflowStatusGuidNotFound")
                 .When(w => w.EnableCaseWorkflow && w.EntityAnalysisModelId > 0
-                                                 && w.CaseWorkflowGuid != Guid.Empty
-                                                 && w.CaseWorkflowStatusGuid != Guid.Empty);
+                                                && w.CaseWorkflowGuid != Guid.Empty
+                                                && w.CaseWorkflowStatusGuid != Guid.Empty);
 
             RuleFor(p => p.ProcessDefinitionKey)
                 .NotEmpty()
@@ -172,10 +175,11 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
             {
                 RuleFor(p => p.ProcessDefinitionKey)
                     .MustAsync((key, cancellation) => approvedProcessExistsAsync(key!.Trim(), cancellation))
-                    .WithMessage(_ => localiser[EntityAnalysisModelActivationRuleResources.ProcessDefinitionKeyNotApproved])
+                    .WithMessage(_ =>
+                        localiser[EntityAnalysisModelActivationRuleResources.ProcessDefinitionKeyNotApproved])
                     .WithErrorCode("ProcessDefinitionKeyNotApproved")
                     .When(w => w.EnableProcess && !string.IsNullOrWhiteSpace(w.ProcessDefinitionKey)
-                                                && w.ProcessDefinitionKey.Length <= MaxProcessDefinitionKeyLength);
+                                               && w.ProcessDefinitionKey.Length <= MaxProcessDefinitionKeyLength);
             }
 
             if (processTypeAllowedAsync is not null)
@@ -185,7 +189,7 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
                     .WithMessage(_ => localiser[EntityAnalysisModelActivationRuleResources.ProcessTypeMismatch])
                     .WithErrorCode("ProcessTypeMismatch")
                     .When(w => w.EnableProcess && !string.IsNullOrWhiteSpace(w.ProcessDefinitionKey)
-                                                && w.ProcessDefinitionKey.Length <= MaxProcessDefinitionKeyLength);
+                                               && w.ProcessDefinitionKey.Length <= MaxProcessDefinitionKeyLength);
             }
 
             RuleFor(p => p.CaseKey)
@@ -293,7 +297,8 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
 
             RuleFor(p => p.EntityAnalysisModelTtlCounterGuid)
                 .MustAsync((dto, counterGuid, cancellation) =>
-                    repository.ExistsEntityAnalysisModelTtlCounterAsync(dto.EntityAnalysisModelGuidTtlCounter, counterGuid,
+                    repository.ExistsEntityAnalysisModelTtlCounterAsync(dto.EntityAnalysisModelGuidTtlCounter,
+                        counterGuid,
                         cancellation))
                 .WithMessage(_ =>
                     localiser[EntityAnalysisModelActivationRuleResources.EntityAnalysisModelTtlCounterGuidNotFound])

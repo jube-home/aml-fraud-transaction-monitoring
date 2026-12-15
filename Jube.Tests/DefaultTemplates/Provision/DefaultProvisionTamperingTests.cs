@@ -90,13 +90,14 @@ namespace Jube.Test.DefaultTemplates.Provision
             var original = await scenario.CopyOfAsync(scenario.A.TenantId, scenario.Alpha);
 
             await scenario.ExecuteAsync("""
-                INSERT INTO "VisualisationRegistry" ("Name", "CreatedUser", "Active", "Locked", "CreatedDate", "Deleted",
-                    "TenantRegistryId", "Columns", "ColumnWidth", "RowHeight", "Version", "Guid", "ContextKindId",
-                    "Description", "DefaultTemplateGuid", "ShowInDirectory")
-                SELECT @name, 'forger', "Active", "Locked", "CreatedDate", 0, @tenant, "Columns", "ColumnWidth",
-                    "RowHeight", "Version", @guid, "ContextKindId", "Description", "DefaultTemplateGuid", "ShowInDirectory"
-                FROM "VisualisationRegistry" WHERE "Id" = @id
-                """, ("name", forgedName), ("tenant", scenario.B.TenantId), ("guid", forgedGuid), ("id", original.Id));
+                                        INSERT INTO "VisualisationRegistry" ("Name", "CreatedUser", "Active", "Locked", "CreatedDate", "Deleted",
+                                            "TenantRegistryId", "Columns", "ColumnWidth", "RowHeight", "Version", "Guid", "ContextKindId",
+                                            "Description", "DefaultTemplateGuid", "ShowInDirectory")
+                                        SELECT @name, 'forger', "Active", "Locked", "CreatedDate", 0, @tenant, "Columns", "ColumnWidth",
+                                            "RowHeight", "Version", @guid, "ContextKindId", "Description", "DefaultTemplateGuid", "ShowInDirectory"
+                                        FROM "VisualisationRegistry" WHERE "Id" = @id
+                                        """, ("name", forgedName), ("tenant", scenario.B.TenantId),
+                ("guid", forgedGuid), ("id", original.Id));
 
             await using (var dbContext = fx.GetDbContext())
             {

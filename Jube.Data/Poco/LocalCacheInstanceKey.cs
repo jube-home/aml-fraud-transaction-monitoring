@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Per key statistics for one local cache: requests, misses, the cost of going remote on a miss, and the subscription and removal activity behind keeping it coherent.")]
+    [TableComment(
+        "Per key statistics for one local cache: requests, misses, the cost of going remote on a miss, and the subscription and removal activity behind keeping it coherent.")]
     [PrimaryKeyConstraint("PK_LocalCacheInstanceKey")]
-    [ForeignKeyConstraint("FK_LocalCacheInstanceKey_LocalCacheInstanceId_LocalCacheInstanc", ["LocalCacheInstanceId"], "LocalCacheInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_LocalCacheInstanceKey_LocalCacheInstanceId_LocalCacheInstanc", ["LocalCacheInstanceId"],
+        "LocalCacheInstance", ["Id"])]
     [TableIndex("IX_LocalCacheInstanceKey_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_LocalCacheInstanceKey_LocalCacheInstanceId", ["LocalCacheInstanceId"])]
     public class LocalCacheInstanceKey

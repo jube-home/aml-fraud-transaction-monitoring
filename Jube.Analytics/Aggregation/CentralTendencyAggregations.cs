@@ -19,7 +19,8 @@ namespace Jube.Analytics.Aggregation
     public static class CentralTendencyAggregations
     {
         [Aggregation(17)]
-        [Description("Geometric mean: the nth root of the product of the values. Suits ratios and growth rates. Every value must be greater than zero, otherwise the result is zero.")]
+        [Description(
+            "Geometric mean: the nth root of the product of the values. Suits ratios and growth rates. Every value must be greater than zero, otherwise the result is zero.")]
         public static double GeometricMean(double[] values)
         {
             if (values.Length == 0)
@@ -43,7 +44,8 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(18)]
-        [Description("Harmonic mean: the count divided by the sum of reciprocals. Suits rates. Every value must be greater than zero, otherwise the result is zero.")]
+        [Description(
+            "Harmonic mean: the count divided by the sum of reciprocals. Suits rates. Every value must be greater than zero, otherwise the result is zero.")]
         public static double HarmonicMean(double[] values)
         {
             if (values.Length == 0)
@@ -67,7 +69,8 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(19)]
-        [Description("Mean after discarding the lowest and highest share of the sorted values, so a few extreme transactions do not move it.")]
+        [Description(
+            "Mean after discarding the lowest and highest share of the sorted values, so a few extreme transactions do not move it.")]
         public static double TrimmedMean(double[] values,
             [Range(0d, 0.5d, MaximumIsExclusive = true)]
             [Description("Share discarded from each tail, from 0 up to but not including 0.5.")]
@@ -85,7 +88,8 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(20)]
-        [Description("Mean after replacing the lowest and highest share of the sorted values with the nearest retained value, limiting extremes while keeping the count.")]
+        [Description(
+            "Mean after replacing the lowest and highest share of the sorted values with the nearest retained value, limiting extremes while keeping the count.")]
         public static double WinsorisedMean(double[] values,
             [Range(0d, 0.5d, MaximumIsExclusive = true)]
             [Description("Share replaced in each tail, from 0 up to but not including 0.5.")]
@@ -109,10 +113,12 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(21, OrderSensitive = true)]
-        [Description("Exponentially weighted mean in iteration order: the last value has weight 1 and each earlier value counts for less by a constant factor, so under Ascending the most recent transactions dominate.")]
+        [Description(
+            "Exponentially weighted mean in iteration order: the last value has weight 1 and each earlier value counts for less by a constant factor, so under Ascending the most recent transactions dominate.")]
         public static double ExponentialWeightedMean(double[] values,
             [Range(0d, 1d, MinimumIsExclusive = true)]
-            [Description("Smoothing factor, greater than 0 and at most 1. Higher values weight the latest records more heavily.")]
+            [Description(
+                "Smoothing factor, greater than 0 and at most 1. Higher values weight the latest records more heavily.")]
             double alpha = 0.3)
         {
             if (values.Length == 0)
@@ -136,7 +142,8 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(22)]
-        [Description("Root mean square: the square root of the mean of the squared values. A magnitude measure that gives large values more weight than the plain mean.")]
+        [Description(
+            "Root mean square: the square root of the mean of the squared values. A magnitude measure that gives large values more weight than the plain mean.")]
         public static double RootMeanSquare(double[] values)
         {
             return values.Length == 0

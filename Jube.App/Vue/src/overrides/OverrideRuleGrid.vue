@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { directionFor } from '../i18n'
-import { overrideApi } from './api'
-import { choiceCell, expiryCell, switchCell } from './cells'
-import { ruleOverrideArea } from './forceApproval'
-import { useOverrideApprovals } from './useOverrideApprovals'
-import { kindKey, offeredKinds } from './state'
-import type { OverrideSelection } from './selection'
-import type { OverrideActions } from './useOverrideActions'
-import type { OverrideRule, OverrideScope } from './types'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {directionFor} from '../i18n'
+import {overrideApi} from './api'
+import {choiceCell, expiryCell, switchCell} from './cells'
+import {ruleOverrideArea} from './forceApproval'
+import {useOverrideApprovals} from './useOverrideApprovals'
+import {kindKey, offeredKinds} from './state'
+import type {OverrideSelection} from './selection'
+import type {OverrideActions} from './useOverrideActions'
+import type {OverrideRule, OverrideScope} from './types'
 import DataGrid from '../components/DataGrid.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
-import type { GridColumn } from '../components/dataGridTypes'
+import type {GridColumn} from '../components/dataGridTypes'
 
 const props = withDefaults(
   defineProps<{
@@ -37,10 +37,10 @@ const props = withDefaults(
     canForce?: boolean
     selection?: OverrideSelection
   }>(),
-  { canForce: true },
+  {canForce: true},
 )
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 
 const direction = computed(() => directionFor(locale.value))
 
@@ -113,19 +113,19 @@ function draw(field: 'switch' | 'kind' | 'expiry') {
 }
 
 const columns = computed<GridColumn[]>(() => [
-  { field: 'hasOverride', title: t('override.col.override'), width: 110, draw: draw('switch') },
-  { field: 'overrideKind', title: t('override.col.kind'), width: 150, draw: draw('kind') },
+  {field: 'hasOverride', title: t('override.col.override'), width: 110, draw: draw('switch')},
+  {field: 'overrideKind', title: t('override.col.kind'), width: 150, draw: draw('kind')},
   ...(props.selection
     ? []
     : [
-        {
-          field: 'deleteExpiryDate',
-          title: t('override.col.expiry'),
-          width: 230,
-          draw: draw('expiry'),
-        },
-      ]),
-  { field: 'name', title: t('override.col.rule'), minWidth: 200, format: isolate },
+      {
+        field: 'deleteExpiryDate',
+        title: t('override.col.expiry'),
+        width: 230,
+        draw: draw('expiry'),
+      },
+    ]),
+  {field: 'name', title: t('override.col.rule'), minWidth: 200, format: isolate},
   ...approvals.columns.value,
 ])
 </script>

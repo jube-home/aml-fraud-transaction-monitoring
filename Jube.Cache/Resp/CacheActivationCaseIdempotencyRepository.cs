@@ -42,6 +42,7 @@ namespace Jube.Cache.Resp
                         {
                             return false;
                         }
+
                         await resilientRespResilientRespDatabase.SetAddAsync(respJournal, respKey)
                             .ConfigureAwait(false);
                     }

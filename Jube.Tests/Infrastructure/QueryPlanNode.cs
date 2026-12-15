@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Test.Infrastructure
 {
     public sealed record QueryPlanNode(string NodeType, string? Relation, string? Index, long Rows, long Loops)

@@ -71,7 +71,8 @@ namespace Jube.Data.Repository
         {
             return dbContext.EnvironmentSetting
                 .Where(w => w.Instance == instance && w.Version > 0)
-                .Select(s => new EnvironmentSetting { Key = s.Key, OverrideValue = s.OverrideValue, Version = s.Version })
+                .Select(s => new EnvironmentSetting
+                    { Key = s.Key, OverrideValue = s.OverrideValue, Version = s.Version })
                 .ToListAsync(token);
         }
 

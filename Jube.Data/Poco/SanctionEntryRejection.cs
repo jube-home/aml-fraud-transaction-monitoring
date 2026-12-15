@@ -20,10 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row a sanction import could not accept, with the raw data and the reason, so a bad source file can be diagnosed without rerunning it.")]
+    [TableComment(
+        "One row a sanction import could not accept, with the raw data and the reason, so a bad source file can be diagnosed without rerunning it.")]
     [PrimaryKeyConstraint("PK_SanctionEntryRejection")]
-    [ForeignKeyConstraint("FK_SanctionEntryRejection_SanctionEntryImportId_SanctionEntryIm", ["SanctionEntryImportId"], "SanctionEntryImport", ["Id"])]
-    [ForeignKeyConstraint("FK_SanctionEntryRejection_SanctionEntrySourceId_SanctionEntrySo", ["SanctionEntrySourceId"], "SanctionEntrySource", ["Id"])]
+    [ForeignKeyConstraint("FK_SanctionEntryRejection_SanctionEntryImportId_SanctionEntryIm", ["SanctionEntryImportId"],
+        "SanctionEntryImport", ["Id"])]
+    [ForeignKeyConstraint("FK_SanctionEntryRejection_SanctionEntrySourceId_SanctionEntrySo", ["SanctionEntrySourceId"],
+        "SanctionEntrySource", ["Id"])]
     [TableIndex("IX_SanctionEntryRejection_SanctionEntryImportId", ["SanctionEntryImportId"])]
     public class SanctionEntryRejection
     {

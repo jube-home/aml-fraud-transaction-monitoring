@@ -23,7 +23,8 @@ using Newtonsoft.Json.Linq;
 
 namespace Jube.Test.Cache.Orchestrator.Fakes
 {
-    public sealed class FakeEtcdHttpHandler(Func<FakeEtcdHttpRequest, CancellationToken, Task<HttpResponseMessage>> respond)
+    public sealed class FakeEtcdHttpHandler(
+        Func<FakeEtcdHttpRequest, CancellationToken, Task<HttpResponseMessage>> respond)
         : HttpMessageHandler
     {
         public List<FakeEtcdHttpRequest> Requests { get; } = [];

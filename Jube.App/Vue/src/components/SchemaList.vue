@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { directionFor } from '../i18n'
-import { useFormat } from '../composables/useFormat'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { areaListShapes } from '../formModel/areaListShapes'
-import { areaName } from '../formModel/areaName'
-import { optionLabel } from '../formModel/recordFacts'
-import type { FormModel, RecordValues } from '../formModel/types'
-import type { RecordAwaiting } from '../integrity/model'
-import type { StoryStep } from '../story/path'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {directionFor} from '../i18n'
+import {useFormat} from '../composables/useFormat'
+import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {areaListShapes} from '../formModel/areaListShapes'
+import {areaName} from '../formModel/areaName'
+import {optionLabel} from '../formModel/recordFacts'
+import type {FormModel, RecordValues} from '../formModel/types'
+import type {RecordAwaiting} from '../integrity/model'
+import type {StoryStep} from '../story/path'
 import DataGrid from './DataGrid.vue'
 import RecordSummary from './RecordSummary.vue'
-import type { GridActionEvent, GridColumn, GridExpandEvent } from './dataGridTypes'
+import type {GridActionEvent, GridColumn, GridExpandEvent} from './dataGridTypes'
 
 const props = defineProps<{
   model: FormModel
@@ -45,9 +45,9 @@ const emit = defineEmits<{
   glimpse: [steps: StoryStep[]]
 }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const expandLabels = useGridExpandLabels()
-const { dateTime } = useFormat()
+const {dateTime} = useFormat()
 const pagerLabels = usePagerLabels()
 
 const filterField = computed(
@@ -69,7 +69,7 @@ function awaitingLabels(row: RecordValues): string[] {
     ...(found.own
       ? [found.deletion ? t('approval.state.deletionAwaiting') : t('approval.state.awaiting')]
       : []),
-    ...(found.values > 0 ? [t('hierarchy.valuesAwaiting', { count: found.values })] : []),
+    ...(found.values > 0 ? [t('hierarchy.valuesAwaiting', {count: found.values})] : []),
   ]
 }
 
@@ -103,13 +103,13 @@ const awaitingColumn = computed<GridColumn[]>(() =>
   props.awaiting === undefined
     ? []
     : [
-        {
-          field: 'awaitingApproval',
-          title: t('models.col.approval'),
-          width: 230,
-          draw: (row) => awaitingCell(row as RecordValues),
-        },
-      ],
+      {
+        field: 'awaitingApproval',
+        title: t('models.col.approval'),
+        width: 230,
+        draw: (row) => awaitingCell(row as RecordValues),
+      },
+    ],
 )
 
 const dataColumns = computed<GridColumn[]>(() =>
@@ -136,9 +136,9 @@ const dataColumns = computed<GridColumn[]>(() =>
         badge:
           type === 'boolean'
             ? (value) =>
-                value === true
-                  ? { label: t('crud.yes'), tone: 'success' }
-                  : { label: t('crud.no'), tone: 'neutral' }
+              value === true
+                ? {label: t('crud.yes'), tone: 'success'}
+                : {label: t('crud.no'), tone: 'neutral'}
             : undefined,
         format: chosen
           ? (value) => optionLabel(field, value) ?? String(value ?? '')
@@ -155,14 +155,14 @@ const columns = computed<GridColumn[]>(() => [
   ...dataColumns.value.slice(1),
   ...(props.canOpen
     ? [
-        {
-          field: '',
-          title: t('crud.actions'),
-          width: 120,
-          pinned: true,
-          actions: () => [{ id: 'open', label: t('crud.open') }],
-        } satisfies GridColumn,
-      ]
+      {
+        field: '',
+        title: t('crud.actions'),
+        width: 120,
+        pinned: true,
+        actions: () => [{id: 'open', label: t('crud.open')}],
+      } satisfies GridColumn,
+    ]
     : []),
 ])
 

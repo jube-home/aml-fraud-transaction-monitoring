@@ -17,85 +17,110 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<DateTime> flow)
         {
-            [Description("True when: more than the minutes after the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: more than the minutes after the argument. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchMoreThanMinutesAfter([Description("The other date.")] DateTime other,
-                [Description("The number of minutes.")] double minutes)
+                [Description("The number of minutes.")]
+                double minutes)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DateTimeMoreThanMinutesAfter(flow.Value, other, minutes));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DateTimeMoreThanMinutesAfter(flow.Value, other, minutes));
             }
 
-            [Description("True when: more than the minutes after the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: more than the minutes after the argument. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectMoreThanMinutesAfter([Description("The other date.")] DateTime other,
-                [Description("The number of minutes.")] double minutes)
+                [Description("The number of minutes.")]
+                double minutes)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DateTimeMoreThanMinutesAfter(flow.Value, other, minutes));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DateTimeMoreThanMinutesAfter(flow.Value, other, minutes));
             }
 
-            [Description("True when: more than the minutes after the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: more than the minutes after the argument. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakMoreThanMinutesAfter([Description("The other date.")] DateTime other,
-                [Description("The number of minutes.")] double minutes)
+                [Description("The number of minutes.")]
+                double minutes)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DateTimeMoreThanMinutesAfter(flow.Value, other, minutes));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DateTimeMoreThanMinutesAfter(flow.Value, other, minutes));
             }
 
-            [Description("True when: more than the minutes after the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: more than the minutes after the argument. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireMoreThanMinutesAfter([Description("The other date.")] DateTime other,
-                [Description("The number of minutes.")] double minutes)
+                [Description("The number of minutes.")]
+                double minutes)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DateTimeMoreThanMinutesAfter(flow.Value, other, minutes));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DateTimeMoreThanMinutesAfter(flow.Value, other, minutes));
             }
 
-            [Description("True when: more than the minutes after the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: more than the minutes after the argument. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureMoreThanMinutesAfter([Description("The other date.")] DateTime other,
-                [Description("The number of minutes.")] double minutes)
+                [Description("The number of minutes.")]
+                double minutes)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DateTimeMoreThanMinutesAfter(flow.Value, other, minutes));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DateTimeMoreThanMinutesAfter(flow.Value, other, minutes));
             }
         }
 
         extension(DateTime value)
         {
-            [Description("Begins a pipeline from the value. True when: more than the minutes after the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: more than the minutes after the argument. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchMoreThanMinutesAfter([Description("The other date.")] DateTime other,
-                [Description("The number of minutes.")] double minutes)
+                [Description("The number of minutes.")]
+                double minutes)
             {
                 return value.Start().MatchMoreThanMinutesAfter(other, minutes);
             }
 
-            [Description("Begins a pipeline from the value. True when: more than the minutes after the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: more than the minutes after the argument. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectMoreThanMinutesAfter([Description("The other date.")] DateTime other,
-                [Description("The number of minutes.")] double minutes)
+                [Description("The number of minutes.")]
+                double minutes)
             {
                 return value.Start().RejectMoreThanMinutesAfter(other, minutes);
             }
 
-            [Description("Begins a pipeline from the value. True when: more than the minutes after the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: more than the minutes after the argument. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakMoreThanMinutesAfter([Description("The other date.")] DateTime other,
-                [Description("The number of minutes.")] double minutes)
+                [Description("The number of minutes.")]
+                double minutes)
             {
                 return value.Start().BreakMoreThanMinutesAfter(other, minutes);
             }
 
-            [Description("Begins a pipeline from the value. True when: more than the minutes after the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: more than the minutes after the argument. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireMoreThanMinutesAfter([Description("The other date.")] DateTime other,
-                [Description("The number of minutes.")] double minutes)
+                [Description("The number of minutes.")]
+                double minutes)
             {
                 return value.Start().RequireMoreThanMinutesAfter(other, minutes);
             }
 
-            [Description("Begins a pipeline from the value. True when: more than the minutes after the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: more than the minutes after the argument. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureMoreThanMinutesAfter([Description("The other date.")] DateTime other,
-                [Description("The number of minutes.")] double minutes)
+                [Description("The number of minutes.")]
+                double minutes)
             {
                 return value.Start().EnsureMoreThanMinutesAfter(other, minutes);
             }

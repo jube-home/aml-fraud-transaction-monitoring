@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
@@ -66,18 +65,18 @@ namespace Jube.Test.Schema.Diagrams
             var text = TableDiagramRenderer.Render("Part", graph);
 
             text.Should().Contain("""
-                ```mermaid
-                erDiagram
-                    Part {
-                        int Id PK
-                        int WidgetId FK
-                    }
-                    Widget {
-                        int Id PK
-                    }
-                    Part }o--|| Widget : "WidgetId = Id, declared"
-                ```
-                """.ReplaceLineEndings("\n"));
+                                  ```mermaid
+                                  erDiagram
+                                      Part {
+                                          int Id PK
+                                          int WidgetId FK
+                                      }
+                                      Widget {
+                                          int Id PK
+                                      }
+                                      Part }o--|| Widget : "WidgetId = Id, declared"
+                                  ```
+                                  """.ReplaceLineEndings("\n"));
 
             text.Should().Contain("Every entity in the diagram is named exactly as its table.");
         }
@@ -100,7 +99,8 @@ namespace Jube.Test.Schema.Diagrams
             var pages = SchemaPageBuilder.Build(joined);
 
             TableDiagramRenderer.Render("Lonely", ErdHarness.Graph(joined)).Should().BeEmpty();
-            Section(Page(pages, "Lonely"), "Lonely").Should().Contain("The Lonely table has no declared, mapped or by name relationships.")
+            Section(Page(pages, "Lonely"), "Lonely").Should()
+                .Contain("The Lonely table has no declared, mapped or by name relationships.")
                 .And.NotContain("mermaid");
         }
 
@@ -132,7 +132,8 @@ namespace Jube.Test.Schema.Diagrams
         [Fact]
         public void ATableWithFewerNeighboursThanTheCapDrawsAllOfThemAndOmitsNothing()
         {
-            var hood = TableNeighbourhoods.For("Hub", ErdHarness.Graph(ErdHarness.Joined(HubAndSpokes(TableNeighbourhoods.Cap))));
+            var hood = TableNeighbourhoods.For("Hub",
+                ErdHarness.Graph(ErdHarness.Joined(HubAndSpokes(TableNeighbourhoods.Cap))));
 
             hood.Omitted.Should().Be(0);
             hood.Drawn.Should().HaveCount(TableNeighbourhoods.Cap);
@@ -142,7 +143,8 @@ namespace Jube.Test.Schema.Diagrams
         public void WhenTheCapForcesAChoiceDeclaredNeighboursAreDrawnBeforeOthersWhateverTheirNames()
         {
             var sql = HubAndSpokes(TableNeighbourhoods.Cap, false).Append(
-                """CREATE TABLE "ZDeclared" ("Id" integer PRIMARY KEY, "HubId" integer REFERENCES "Hub" ("Id"))""").ToArray();
+                    """CREATE TABLE "ZDeclared" ("Id" integer PRIMARY KEY, "HubId" integer REFERENCES "Hub" ("Id"))""")
+                .ToArray();
 
             var hood = TableNeighbourhoods.For("Hub", ErdHarness.Graph(ErdHarness.Joined(sql)));
 
@@ -257,9 +259,13 @@ namespace Jube.Test.Schema.Diagrams
             var joined = ErdHarness.Joined(sql, [ErdHarness.Mapped("Alpha", ["ModelGuid"], "Beta", ["ModelGuid"])]);
             var section = Section(Page(SchemaPageBuilder.Build(joined), "Beta"), "Beta");
 
-            section.Should().Contain("the keys do not show which table holds the reference, so no cardinality is stated");
-            section.Should().Contain("\"Alpha\".\"ModelGuid\" = \"Beta\".\"ModelGuid\" (mapped in code, no cardinality stated, direction unknown)");
-            section.Should().Contain("Alpha }o..o{ Beta : \"ModelGuid = ModelGuid, mapped in code, direction unknown\"");
+            section.Should()
+                .Contain("the keys do not show which table holds the reference, so no cardinality is stated");
+            section.Should()
+                .Contain(
+                    "\"Alpha\".\"ModelGuid\" = \"Beta\".\"ModelGuid\" (mapped in code, no cardinality stated, direction unknown)");
+            section.Should()
+                .Contain("Alpha }o..o{ Beta : \"ModelGuid = ModelGuid, mapped in code, direction unknown\"");
             section.Should().NotContain("joins to these tables").And.NotContain("join to the Beta table");
         }
 
@@ -294,7 +300,8 @@ namespace Jube.Test.Schema.Diagrams
 
             for (var i = 1; i <= 6; i++)
             {
-                sql.Add($"CREATE TABLE \"UserRegistry{i:00}\" (\"Id\" integer PRIMARY KEY, \"CaseId\" integer REFERENCES \"Case\" (\"Id\"))");
+                sql.Add(
+                    $"CREATE TABLE \"UserRegistry{i:00}\" (\"Id\" integer PRIMARY KEY, \"CaseId\" integer REFERENCES \"Case\" (\"Id\"))");
             }
 
             var joined = ErdHarness.Joined([.. sql]);
@@ -325,7 +332,8 @@ namespace Jube.Test.Schema.Diagrams
                 """CREATE TABLE "CaseNote" ("Id" integer PRIMARY KEY, "UserRegistryId" integer REFERENCES "UserRegistry" ("Id"))"""
             ];
 
-            var overview = SchemaPageBuilder.Build(ErdHarness.Joined(sql)).Single(p => p.Path == PagePath.Overview).Content;
+            var overview = SchemaPageBuilder.Build(ErdHarness.Joined(sql)).Single(p => p.Path == PagePath.Overview)
+                .Content;
             var diagram = MermaidStrictCheck.Blocks(overview).Single();
 
             MermaidStrictCheck.Problems(diagram).Should().BeEmpty();
@@ -337,8 +345,10 @@ namespace Jube.Test.Schema.Diagrams
         public void TheAreaFolderNameOfTheGraphAreaIsRenamedSoItIsNeverAReservedWord()
         {
             var overview = SchemaPageBuilder.Build(ErdHarness.Joined(
-                ["""CREATE TABLE "GraphNode" ("Id" integer PRIMARY KEY)""",
-                    """CREATE TABLE "Case" ("Id" integer PRIMARY KEY, "GraphNodeId" integer REFERENCES "GraphNode" ("Id"))"""]))
+                [
+                    """CREATE TABLE "GraphNode" ("Id" integer PRIMARY KEY)""",
+                    """CREATE TABLE "Case" ("Id" integer PRIMARY KEY, "GraphNodeId" integer REFERENCES "GraphNode" ("Id"))"""
+                ]))
                 .Single(p => p.Path == PagePath.Overview).Content;
 
             MermaidStrictCheck.Problems(MermaidStrictCheck.Blocks(overview).Single()).Should().BeEmpty();
@@ -387,7 +397,9 @@ namespace Jube.Test.Schema.Diagrams
 
             page.Should().Contain("{% raw %}").And.Contain("{% endraw %}");
 
-            var blocks = MermaidStrictCheck.Blocks(MarkdownText.RemoveLiquidProtection(page[page.IndexOf("\n---\n", 4, System.StringComparison.Ordinal)..]));
+            var blocks = MermaidStrictCheck.Blocks(
+                MarkdownText.RemoveLiquidProtection(
+                    page[page.IndexOf("\n---\n", 4, System.StringComparison.Ordinal)..]));
 
             blocks.Should().ContainSingle();
             MermaidStrictCheck.Problems(blocks[0]).Should().BeEmpty();

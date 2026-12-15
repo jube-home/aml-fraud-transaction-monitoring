@@ -10,22 +10,22 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { describe, expect, it } from 'vitest'
-import { renderMessage, stateBadge, stateLine, type Translate } from '../diagramText'
+import {describe, expect, it} from 'vitest'
+import {renderMessage, stateBadge, stateLine, type Translate} from '../diagramText'
 
 const t: Translate = (key, params) =>
   params === undefined ? key : `${key}${JSON.stringify(params)}`
 
 describe('renderMessage', () => {
   it('translates a message without parameters by its key alone', () => {
-    expect(renderMessage(t, { key: 'a.b' })).toBe('a.b{}')
+    expect(renderMessage(t, {key: 'a.b'})).toBe('a.b{}')
   })
 
   it('passes plain parameters through and renders nested messages first', () => {
     expect(
       renderMessage(t, {
         key: 'outer',
-        params: { n: 2, inner: { key: 'inner', params: { x: 'y' } } },
+        params: {n: 2, inner: {key: 'inner', params: {x: 'y'}}},
       }),
     ).toBe('outer{"n":2,"inner":"inner{\\"x\\":\\"y\\"}"}')
   })
@@ -35,44 +35,44 @@ describe('stateLine', () => {
   const locale = 'en'
 
   it('says pending and skipped steps are so, with no further detail', () => {
-    expect(stateLine(t, { state: 'pending' }, locale)).toBe('processDiagram.states.pending')
-    expect(stateLine(t, { state: 'skipped' }, locale)).toBe('processDiagram.states.skipped')
+    expect(stateLine(t, {state: 'pending'}, locale)).toBe('processDiagram.states.pending')
+    expect(stateLine(t, {state: 'skipped'}, locale)).toBe('processDiagram.states.skipped')
   })
 
   it('says a done step without a time just finished', () => {
-    expect(stateLine(t, { state: 'done' }, locale)).toBe('processDiagram.states.doneNow')
+    expect(stateLine(t, {state: 'done'}, locale)).toBe('processDiagram.states.doneNow')
   })
 
   it('says how long ago a done step ended', () => {
     const endedAt = new Date(Date.now() - 10 * 60_000).toISOString()
 
-    expect(stateLine(t, { state: 'done', endedAt }, locale)).toBe(
+    expect(stateLine(t, {state: 'done', endedAt}, locale)).toBe(
       'processDiagram.states.done{"duration":"10 minutes"}',
     )
   })
 
   it('carries the failure message when a step failed and a plain line when none is known', () => {
-    expect(stateLine(t, { state: 'failed', failure: 'boom' }, locale)).toBe(
+    expect(stateLine(t, {state: 'failed', failure: 'boom'}, locale)).toBe(
       'processDiagram.states.failed{"message":"boom"}',
     )
-    expect(stateLine(t, { state: 'failed' }, locale)).toBe('processDiagram.states.failedPlain')
+    expect(stateLine(t, {state: 'failed'}, locale)).toBe('processDiagram.states.failedPlain')
   })
 
   it.each([
     [
-      { waitingKind: 'role', waitingName: 'Analyst' },
+      {waitingKind: 'role', waitingName: 'Analyst'},
       'processDiagram.states.waitingRole{"name":"Analyst"}',
     ],
     [
-      { waitingKind: 'person', waitingName: 'Ada' },
+      {waitingKind: 'person', waitingName: 'Ada'},
       'processDiagram.states.waitingPerson{"name":"Ada"}',
     ],
-    [{ waitingKind: 'role', waitingName: '' }, 'processDiagram.states.waiting'],
-    [{ waitingKind: 'timer' }, 'processDiagram.states.waitingTimer'],
-    [{ waitingKind: 'message' }, 'processDiagram.states.waitingMessage'],
-    [{ waitingKind: null }, 'processDiagram.states.waiting'],
+    [{waitingKind: 'role', waitingName: ''}, 'processDiagram.states.waiting'],
+    [{waitingKind: 'timer'}, 'processDiagram.states.waitingTimer'],
+    [{waitingKind: 'message'}, 'processDiagram.states.waitingMessage'],
+    [{waitingKind: null}, 'processDiagram.states.waiting'],
   ] as const)('says who a waiting step waits on for %j', (detail, expected) => {
-    expect(stateLine(t, { state: 'waiting', ...detail }, locale)).toBe(expected)
+    expect(stateLine(t, {state: 'waiting', ...detail}, locale)).toBe(expected)
   })
 
   it('adds when the wait began and is due, and the overdue flag only when asked for', () => {

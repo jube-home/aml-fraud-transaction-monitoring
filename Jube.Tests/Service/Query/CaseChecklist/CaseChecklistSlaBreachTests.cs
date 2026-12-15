@@ -68,13 +68,15 @@ namespace Jube.Test.Service.Query.CaseChecklist
             (await BreachAuditsAsync(dbContext, caseId)).Should().Be(1);
 
             var audit = await dbContext.CaseChecklistEvent.FirstAsync(w => w.CaseId == caseId
-                && w.ActionId == (byte)CaseChecklistAction.SlaBreached);
+                                                                           && w.ActionId ==
+                                                                           (byte)CaseChecklistAction.SlaBreached);
             audit.Actor.Should().Be("System");
             audit.CaseChecklistItemId.Should().Be(item.Id);
             audit.Detail.Should().Contain(TimedItem);
 
             var timeline = await dbContext.CaseEvent.FirstAsync(w => w.CaseId == caseId
-                && w.CaseEventTypeId == CaseChecklistService.SlaBreachedEventTypeId);
+                                                                     && w.CaseEventTypeId == CaseChecklistService
+                                                                         .SlaBreachedEventTypeId);
             timeline.Before.Should().Be(TimedItem);
             timeline.After.Should().Be(audit.Id.ToString());
             timeline.CreatedUser.Should().Be("System");
@@ -121,7 +123,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
             await service.GetAsync(caseId);
 
             var untimed = await dbContext.CaseChecklistItem.FirstAsync(w => w.CaseId == caseId
-                && w.ItemName == UntimedItem);
+                                                                            && w.ItemName == UntimedItem);
             untimed.DueDate.Should().BeNull();
             untimed.SlaBreachedDate.Should().BeNull();
             (await BreachAuditsAsync(dbContext, caseId)).Should().Be(1);
@@ -211,7 +213,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
 
             (await BreachAuditsAsync(dbContext, caseId)).Should().Be(1);
             (await dbContext.CaseChecklistEvent.FirstAsync(w => w.CaseId == caseId
-                && w.ActionId == (byte)CaseChecklistAction.SlaBreached)).Detail.Should().Contain("ticked by someone");
+                                                                && w.ActionId == (byte)CaseChecklistAction.SlaBreached))
+                .Detail.Should().Contain("ticked by someone");
         }
 
         [Fact]

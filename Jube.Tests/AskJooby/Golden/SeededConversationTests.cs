@@ -100,7 +100,8 @@ namespace Jube.Test.AskJooby.Golden
 
             foreach (var seed in seeds)
             {
-                var messages = await db.AskJoobyMessage.Where(w => w.AskJoobyConversationId == seed.AskJoobyConversationId)
+                var messages = await db.AskJoobyMessage
+                    .Where(w => w.AskJoobyConversationId == seed.AskJoobyConversationId)
                     .OrderBy(o => o.Id).ToListAsync();
 
                 messages.Should().NotBeEmpty(seed.SeedKey);
@@ -138,7 +139,8 @@ namespace Jube.Test.AskJooby.Golden
                 await db.ExecuteAsync(SeedScript.Compose(statement));
             }
 
-            (await CountsAsync()).Should().Be(before, "a seed finds the conversation it already placed and does nothing");
+            (await CountsAsync()).Should()
+                .Be(before, "a seed finds the conversation it already placed and does nothing");
         }
 
         [Fact]
@@ -159,11 +161,13 @@ namespace Jube.Test.AskJooby.Golden
             await using var admin = fx.GetDbContext();
 
             var tenant = await admin.ExecuteAsync<int?>("""
-                select m."TenantRegistryId" from "EntityAnalysisModel" m
-                where m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc'::uuid and coalesce(m."Deleted", 0) = 0
-                """);
+                                                        select m."TenantRegistryId" from "EntityAnalysisModel" m
+                                                        where m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc'::uuid and coalesce(m."Deleted", 0) = 0
+                                                        """);
 
-            tenant.Should().NotBeNull("the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
+            tenant.Should()
+                .NotBeNull(
+                    "the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
 
             await new ProcessLibraryInstaller(admin, new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default),
                 TestLog.NoOp).InstallTenantAsync(tenant!.Value);
@@ -172,8 +176,10 @@ namespace Jube.Test.AskJooby.Golden
             var cases = await admin.Case.CountAsync(c => c.CaseKeyValue == AskJoobyHealthReviewSeeder.WaitingCase
                                                          || c.CaseKeyValue == AskJoobyHealthReviewSeeder.CompletedCase);
 
-            defined.Should().BeTrue("the process library installer installs the platform health review definition for the tenant");
-            cases.Should().Be(2, "the smoke seed creates the two cases the health review runs are linked to on every database");
+            defined.Should()
+                .BeTrue("the process library installer installs the platform health review definition for the tenant");
+            cases.Should().Be(2,
+                "the smoke seed creates the two cases the health review runs are linked to on every database");
 
             await using var db = fx.GetApplicationDbContext();
 
@@ -186,7 +192,8 @@ namespace Jube.Test.AskJooby.Golden
 
             instances.Should().HaveCount(2, "running the seeder again adds nothing");
             instances.Single(s => s.DedupKey == AskJoobyHealthReviewSeeder.WaitingDedupKey).StateId.Should().Be(1);
-            instances.Single(s => s.DedupKey == AskJoobyHealthReviewSeeder.WaitingDedupKey).WaitingOnName.Should().NotBeNullOrEmpty();
+            instances.Single(s => s.DedupKey == AskJoobyHealthReviewSeeder.WaitingDedupKey).WaitingOnName.Should()
+                .NotBeNullOrEmpty();
             instances.Single(s => s.DedupKey == AskJoobyHealthReviewSeeder.CompletedDedupKey).StateId.Should().Be(2);
 
             foreach (var instance in instances)

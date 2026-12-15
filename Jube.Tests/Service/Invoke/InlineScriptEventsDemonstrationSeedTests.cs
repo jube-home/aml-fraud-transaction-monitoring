@@ -41,7 +41,10 @@ namespace Jube.Test.Service.Invoke
         private const string DeclineContent = "Declined by VelocityDecline. Call the number on the back of the card.";
 
         private static readonly Guid seededGuid = Guid.Parse(InlineScriptEventsSeed.ModelGuid);
-        private static readonly ConditionalWeakTable<InvokeModelFixture, StrongBox<ModelScaffold?>> sharedScaffolds = new();
+
+        private static readonly ConditionalWeakTable<InvokeModelFixture, StrongBox<ModelScaffold?>> sharedScaffolds =
+            new();
+
         private static readonly SemaphoreSlim gate = new(1, 1);
 
         private ModelScaffold? model;

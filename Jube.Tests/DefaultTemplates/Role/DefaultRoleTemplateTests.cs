@@ -109,7 +109,8 @@ namespace Jube.Test.DefaultTemplates.Role
 
             grants["ProcessAnalyst"].Should().Equal(1, 37, 68, 77, 83);
             grants["ProcessReviewer"].Should().Equal(live.Except(provisionPermissions));
-            grants["ProcessSupervisor"].Should().Equal(live.Except(provisionPermissions).Except([81, 85, 86, 87, 88, 89, 90, 91, 92]));
+            grants["ProcessSupervisor"].Should()
+                .Equal(live.Except(provisionPermissions).Except([81, 85, 86, 87, 88, 89, 90, 91, 92]));
         }
 
         [Fact]

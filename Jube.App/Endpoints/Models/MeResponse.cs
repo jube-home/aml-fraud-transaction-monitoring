@@ -24,23 +24,14 @@ namespace Jube.App.Endpoints.Models
     [MessagePackObject]
     public class MeResponse
     {
-        [Key(0)]
-        public string UserName { get; init; }
-        [Key(1)]
-        public bool Landlord { get; init; }
-        [Key(2)]
-        public int[] Permissions { get; init; }
-        [Key(3)]
-        public int TenantRegistryId { get; init; }
-        [Key(4)]
-        public bool CanChangePassword { get; init; }
-        [Key(5)]
-        public bool AskJoobyInference { get; init; }
-        [Key(6)]
-        public DateTime? SessionExpiry { get; init; }
-        [Key(7)]
-        public bool Svirfd { get; init; }
-        [Key(8)]
-        public bool ProcessEngine { get; init; }
+        [Key(0)] public string UserName { get; init; }
+        [Key(1)] public bool Landlord { get; init; }
+        [Key(2)] public int[] Permissions { get; init; }
+        [Key(3)] public int TenantRegistryId { get; init; }
+        [Key(4)] public bool CanChangePassword { get; init; }
+        [Key(5)] public bool AskJoobyInference { get; init; }
+        [Key(6)] public DateTime? SessionExpiry { get; init; }
+        [Key(7)] public bool Svirfd { get; init; }
+        [Key(8)] public bool ProcessEngine { get; init; }
     }
 }

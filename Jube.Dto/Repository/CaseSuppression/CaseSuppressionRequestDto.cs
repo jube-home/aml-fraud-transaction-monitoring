@@ -28,7 +28,8 @@ namespace Jube.Dto.Repository.CaseSuppression
         [Key(0)]
         public int CaseId { get; set; }
 
-        [Description("How the key was chosen as an integer: 1 CaseKey (the case key and value of the case itself), 2 Transaction (a value picked from the distinct values of the case key journal). Required.")]
+        [Description(
+            "How the key was chosen as an integer: 1 CaseKey (the case key and value of the case itself), 2 Transaction (a value picked from the distinct values of the case key journal). Required.")]
         [Key(1)]
         public int PathId { get; set; }
 
@@ -36,7 +37,8 @@ namespace Jube.Dto.Repository.CaseSuppression
         [Key(2)]
         public string OverrideKey { get; set; } = string.Empty;
 
-        [Description("The value, chosen from the distinct values the server listed. Required on the transaction path; on the case key path it is the case key value and may be left empty.")]
+        [Description(
+            "The value, chosen from the distinct values the server listed. Required on the transaction path; on the case key path it is the case key value and may be left empty.")]
         [Key(3)]
         public string? OverrideKeyValue { get; set; }
 
@@ -52,11 +54,13 @@ namespace Jube.Dto.Repository.CaseSuppression
         [Key(6)]
         public List<CaseSuppressionTargetRequestDto> Targets { get; set; } = [];
 
-        [Description("Archive ids of the transactions ticked as evidence. Required on the transaction path. Each is verified to be in the case journal and to carry the value.")]
+        [Description(
+            "Archive ids of the transactions ticked as evidence. Required on the transaction path. Each is verified to be in the case journal and to carry the value.")]
         [Key(7)]
         public List<long> ArchiveIds { get; set; } = [];
 
-        [Description("The merged journal keys the case page shows, as a JSON array of key and value pairs, at most three. Optional.")]
+        [Description(
+            "The merged journal keys the case page shows, as a JSON array of key and value pairs, at most three. Optional.")]
         [Key(8)]
         public string? Merge { get; set; }
     }

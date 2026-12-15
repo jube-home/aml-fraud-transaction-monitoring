@@ -24,10 +24,12 @@ namespace Jube.Data.Poco
     [TableComment("A dashboard: the grid a set of datasources are laid out on, with its column count and cell sizing.")]
     [PrimaryKeyConstraint("PK_VisualisationRegistry")]
     [ForeignKeyConstraint("FK_VisualisationRegistry_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
-    [ForeignKeyConstraint("FK_VisualisationRegistry_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_VisualisationRegistry_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
     [TableIndex("IX_VisualisationRegistry_Guid", ["Guid"])]
     [TableIndex("IX_VisualisationRegistry_ImportId", ["ImportId"])]
-    [TableIndex("UX_VisualisationRegistry_TenantRegistryId_Name", ["TenantRegistryId", "(lower(\"Name\"))"], Unique = true, Predicate = "COALESCE(\"Deleted\", 0) = 0")]
+    [TableIndex("UX_VisualisationRegistry_TenantRegistryId_Name", ["TenantRegistryId", "(lower(\"Name\"))"],
+        Unique = true, Predicate = "COALESCE(\"Deleted\", 0) = 0")]
     public class VisualisationRegistry
     {
         [Column(Order = 1)]
@@ -54,14 +56,16 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(3)]
         public byte? Active { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(4)]
         public byte? Locked { get; set; }
 
@@ -74,7 +78,8 @@ namespace Jube.Data.Poco
         [Column(Order = 8)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(7)]
         public byte? Deleted { get; set; }
 
@@ -160,7 +165,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [Nullable]
         [ColumnDefault("1")]
-        [ColumnComment("Where the visualisation is shown: 1 Directory, listed and recalled by the roles it is granted to, 2 Case, embedded as the dashboard of a Case. It replaces the former Show In Directory flag: a registry that was shown in the Directory is 1 and one that was not is 2. A registry shown in a Case receives the built-in SQL parameter @Id, the id of the Case, from which anything else is traced in the SQL.")]
+        [ColumnComment(
+            "Where the visualisation is shown: 1 Directory, listed and recalled by the roles it is granted to, 2 Case, embedded as the dashboard of a Case. It replaces the former Show In Directory flag: a registry that was shown in the Directory is 1 and one that was not is 2. A registry shown in a Case receives the built-in SQL parameter @Id, the id of the Case, from which anything else is traced in the SQL.")]
         [Key(22)]
         public byte? ContextKindId { get; set; }
 
@@ -171,14 +177,16 @@ namespace Jube.Data.Poco
         [Column(Order = 21)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Visualisation Registry is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Visualisation Registry is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(26)]
         public string Description { get; set; }
 
         [Column(Order = 22)]
         [ColumnType("uuid")]
         [Nullable]
-        [ColumnComment("The Guid of the DefaultVisualisationRegistry template this dashboard was copied from when the default dashboards were provisioned or reset. Non-null means the dashboard is a default of the platform; NULL means a person created it, or it is a default the person edited and a reset kept as their own. Never changed by editing the dashboard and never shown in the form.")]
+        [ColumnComment(
+            "The Guid of the DefaultVisualisationRegistry template this dashboard was copied from when the default dashboards were provisioned or reset. Non-null means the dashboard is a default of the platform; NULL means a person created it, or it is a default the person edited and a reset kept as their own. Never changed by editing the dashboard and never shown in the form.")]
         [Key(27)]
         public Guid? DefaultTemplateGuid { get; set; }
 

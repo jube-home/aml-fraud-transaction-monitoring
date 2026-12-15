@@ -29,8 +29,9 @@ namespace Jube.CaseRisk.Analytics
 
                 var opened = facts.Count(f => f.CreatedDate >= start && f.CreatedDate < end);
                 var closed = facts.Count(f => f.ClosedDate.HasValue && f.ClosedDate.Value >= start
-                                                                     && f.ClosedDate.Value < end);
-                var backlog = facts.Count(f => f.CreatedDate < end && (!f.ClosedDate.HasValue || f.ClosedDate.Value >= end));
+                                                                    && f.ClosedDate.Value < end);
+                var backlog = facts.Count(f =>
+                    f.CreatedDate < end && (!f.ClosedDate.HasValue || f.ClosedDate.Value >= end));
 
                 var byStatus = stays
                     .Where(s => s.EnteredDate < end && (!s.ExitedDate.HasValue || s.ExitedDate.Value >= end))

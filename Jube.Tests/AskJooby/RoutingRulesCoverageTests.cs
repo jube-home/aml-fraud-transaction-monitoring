@@ -80,14 +80,21 @@ namespace Jube.Test.AskJooby
             var workflow = RoutingRules.All.Single(rule => rule.AgentType == "case-workflow-admin");
             var platform = RoutingRules.All.Single(rule => rule.AgentType == "platform-ops");
 
-            workflow.Exemplars.Should().Contain(e => e.Contains("process instance", System.StringComparison.OrdinalIgnoreCase));
-            workflow.Exemplars.Should().Contain(e => e.Contains("process task", System.StringComparison.OrdinalIgnoreCase));
-            workflow.Exemplars.Should().Contain(e => e.Contains("process engine", System.StringComparison.OrdinalIgnoreCase));
+            workflow.Exemplars.Should()
+                .Contain(e => e.Contains("process instance", System.StringComparison.OrdinalIgnoreCase));
+            workflow.Exemplars.Should()
+                .Contain(e => e.Contains("process task", System.StringComparison.OrdinalIgnoreCase));
+            workflow.Exemplars.Should()
+                .Contain(e => e.Contains("process engine", System.StringComparison.OrdinalIgnoreCase));
             workflow.Exemplars.Should().Contain(e => e.Contains("approved", System.StringComparison.OrdinalIgnoreCase)
-                                                     && e.Contains("process", System.StringComparison.OrdinalIgnoreCase));
-            workflow.Description.Should().Contain("BPMN").And.Contain("process instances").And.Contain("not to platform-ops");
+                                                     && e.Contains("process",
+                                                         System.StringComparison.OrdinalIgnoreCase));
+            workflow.Description.Should().Contain("BPMN").And.Contain("process instances").And
+                .Contain("not to platform-ops");
 
-            platform.Exemplars.Should().NotContain(e => System.Text.RegularExpressions.Regex.IsMatch(e, @"\bprocess(es)?\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+            platform.Exemplars.Should().NotContain(e =>
+                System.Text.RegularExpressions.Regex.IsMatch(e, @"\bprocess(es)?\b",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase));
             platform.Description.Should().Contain("NOT the BPMN process engine").And.Contain("case-workflow-admin");
         }
 

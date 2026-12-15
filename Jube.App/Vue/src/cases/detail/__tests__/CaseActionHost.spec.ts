@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { activeCommands } from '../../../hotkeys/commands'
-import { handleKeydown } from '../../../hotkeys/dispatcher'
+import {afterEach, beforeEach, describe, expect, it} from 'vitest'
+import {activeCommands} from '../../../hotkeys/commands'
+import {handleKeydown} from '../../../hotkeys/dispatcher'
 import {
   installDialogStubs,
   settle,
   type Harness,
   type stubApi,
 } from '../../checklist/__tests__/support'
-import { mountActions } from './caseActionsSupport'
+import {mountActions} from './caseActionsSupport'
 
 let harness: Harness | undefined
 let stub: ReturnType<typeof stubApi> | undefined
@@ -46,7 +46,7 @@ function isOpen(testid: string): boolean {
 }
 
 function press(key: string): void {
-  handleKeydown(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+  handleKeydown(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}))
 }
 
 describe('CaseActionHost', () => {
@@ -82,14 +82,14 @@ describe('CaseActionHost', () => {
 
     harness!
       .byTestId('case-note-dialog')!
-      .dispatchEvent(new Event('cancel', { cancelable: true, bubbles: false }))
+      .dispatchEvent(new Event('cancel', {cancelable: true, bubbles: false}))
     await settle()
 
     expect(isOpen('case-note-dialog')).toBe(false)
   })
 
   it('lets the pane be hidden without losing the lightboxes', async () => {
-    await mount({ showDecide: false })
+    await mount({showDecide: false})
 
     expect(harness!.byTestId('case-decide')).toBeNull()
     expect(harness!.byTestId('case-note-dialog')).not.toBeNull()
@@ -99,7 +99,7 @@ describe('CaseActionHost', () => {
 
 describe('CaseActionHost keys and commands with the pane hidden', () => {
   it('opens the note lightbox from its key', async () => {
-    await mount({ showDecide: false })
+    await mount({showDecide: false})
 
     press('n')
     await settle()
@@ -108,7 +108,7 @@ describe('CaseActionHost keys and commands with the pane hidden', () => {
   })
 
   it('opens the research lightbox from its palette command', async () => {
-    await mount({ showDecide: false })
+    await mount({showDecide: false})
 
     activeCommands()
       .find((command) => command.id === 'decide.research')!
@@ -128,7 +128,7 @@ describe('CaseActionHost keys and commands with the pane hidden', () => {
 
     harness!.unmount()
     stub!.restore()
-    await mount({ showDecide: false })
+    await mount({showDecide: false})
 
     const hidden = activeCommands()
       .map((command) => command.id)

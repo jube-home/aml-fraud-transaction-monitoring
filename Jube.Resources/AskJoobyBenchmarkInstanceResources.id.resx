@@ -39,151 +39,151 @@
     <data name="NotAuthenticated" xml:space="preserve">
     <value>Anda belum diautentikasi.</value>
   </data>
-<data name="PermissionDenied" xml:space="preserve">
+    <data name="PermissionDenied" xml:space="preserve">
     <value>Hanya landlord yang dapat menjalankan pemeriksaan model dan tolok ukur.</value>
   </data>
-<data name="InstanceNotFound" xml:space="preserve">
+    <data name="InstanceNotFound" xml:space="preserve">
     <value>Proses tidak ditemukan.</value>
   </data>
-<data name="ProfileNotFound" xml:space="preserve">
+    <data name="ProfileNotFound" xml:space="preserve">
     <value>Profil model tidak ditemukan.</value>
   </data>
-<data name="ProfileInactive" xml:space="preserve">
+    <data name="ProfileInactive" xml:space="preserve">
     <value>Profil model tidak aktif.</value>
   </data>
-<data name="InstanceStillActive" xml:space="preserve">
+    <data name="InstanceStillActive" xml:space="preserve">
     <value>Proses sedang menunggu atau berjalan, sehingga tidak dapat dihapus. Hentikan dulu.</value>
   </data>
-<data name="QueueFull" xml:space="preserve">
+    <data name="QueueFull" xml:space="preserve">
     <value>Terlalu banyak proses sudah menunggu. Tunggu salah satunya selesai.</value>
   </data>
-<data name="EgressNotConfirmed" xml:space="preserve">
+    <data name="EgressNotConfirmed" xml:space="preserve">
     <value>Konfirmasikan bahwa prompt proses ini dikirim ke titik akhir profil.</value>
   </data>
-<data name="KindInvalid" xml:space="preserve">
+    <data name="KindInvalid" xml:space="preserve">
     <value>Jenisnya harus 1, pemeriksaan kompatibilitas, atau 2, tolok ukur.</value>
   </data>
-<data name="RepeatsOutOfRange" xml:space="preserve">
+    <data name="RepeatsOutOfRange" xml:space="preserve">
     <value>Pengulangan harus dari 1 sampai {0}.</value>
   </data>
-<data name="AreaUnknown" xml:space="preserve">
+    <data name="AreaUnknown" xml:space="preserve">
     <value>Salah satu area kemampuan tidak dikenal.</value>
   </data>
-<data name="AskUnknown" xml:space="preserve">
+    <data name="AskUnknown" xml:space="preserve">
     <value>Salah satu id permintaan tidak ada di korpus.</value>
   </data>
-<data name="CompatibilityRequired" xml:space="preserve">
+    <data name="CompatibilityRequired" xml:space="preserve">
     <value>Jalankan pemeriksaan kompatibilitas profil ini terlebih dulu. Tolok ukur memerlukan pemeriksaan yang sudah selesai.</value>
   </data>
-<data name="CompatibilityBlocked" xml:space="preserve">
+    <data name="CompatibilityBlocked" xml:space="preserve">
     <value>Pemeriksaan kompatibilitas terbaru profil ini gagal pada probe pemblokir. Perbaiki dan jalankan ulang pemeriksaan sebelum tolok ukur.</value>
   </data>
-<data name="TooManyToCompare" xml:space="preserve">
+    <data name="TooManyToCompare" xml:space="preserve">
     <value>Paling banyak 20 proses dapat dibandingkan sekaligus.</value>
   </data>
-<data name="NothingToCompare" xml:space="preserve">
+    <data name="NothingToCompare" xml:space="preserve">
     <value>Pilih setidaknya satu proses untuk dibandingkan.</value>
   </data>
-<data name="StopCauseCompleted" xml:space="preserve">
+    <data name="StopCauseCompleted" xml:space="preserve">
     <value>Proses selesai.</value>
   </data>
-<data name="StopCauseBudgetExhausted" xml:space="preserve">
+    <data name="StopCauseBudgetExhausted" xml:space="preserve">
     <value>Proses mencapai batas token dan berhenti dengan hasil sebagian.</value>
   </data>
-<data name="StopCauseCancelled" xml:space="preserve">
+    <data name="StopCauseCancelled" xml:space="preserve">
     <value>Proses dihentikan.</value>
   </data>
-<data name="StopCauseEndpointUnavailable" xml:space="preserve">
+    <data name="StopCauseEndpointUnavailable" xml:space="preserve">
     <value>Titik akhir gagal terlalu sering berturut-turut.</value>
   </data>
-<data name="StopCauseStale" xml:space="preserve">
+    <data name="StopCauseStale" xml:space="preserve">
     <value>Node yang menjalankannya berhenti sebelum selesai.</value>
   </data>
-<data name="StopCauseShutdown" xml:space="preserve">
+    <data name="StopCauseShutdown" xml:space="preserve">
     <value>Node yang menjalankannya dimatikan.</value>
   </data>
-<data name="StopCauseFailed" xml:space="preserve">
+    <data name="StopCauseFailed" xml:space="preserve">
     <value>Proses tidak dapat diselesaikan.</value>
   </data>
-<data name="ErrorEndpointUnavailable" xml:space="preserve">
+    <data name="ErrorEndpointUnavailable" xml:space="preserve">
     <value>Titik akhir tidak menjawab dengan benar beberapa kali berturut-turut.</value>
   </data>
-<data name="ErrorUnauthorised" xml:space="preserve">
+    <data name="ErrorUnauthorised" xml:space="preserve">
     <value>Titik akhir menolak kunci.</value>
   </data>
-<data name="ErrorHostBlocked" xml:space="preserve">
+    <data name="ErrorHostBlocked" xml:space="preserve">
     <value>Alamat titik akhir tidak diizinkan.</value>
   </data>
-<data name="ErrorResolvesToBlockedAddress" xml:space="preserve">
+    <data name="ErrorResolvesToBlockedAddress" xml:space="preserve">
     <value>Titik akhir mengarah ke alamat yang tidak diizinkan.</value>
   </data>
-<data name="ErrorHostNotResolved" xml:space="preserve">
+    <data name="ErrorHostNotResolved" xml:space="preserve">
     <value>Nama host titik akhir tidak dapat diselesaikan.</value>
   </data>
-<data name="ErrorRedirectRefused" xml:space="preserve">
+    <data name="ErrorRedirectRefused" xml:space="preserve">
     <value>Titik akhir menjawab dengan pengalihan, yang tidak diikuti.</value>
   </data>
-<data name="ErrorKeyUnreadable" xml:space="preserve">
+    <data name="ErrorKeyUnreadable" xml:space="preserve">
     <value>Kunci yang tersimpan tidak dapat dibaca. Atur kunci lagi.</value>
   </data>
-<data name="ErrorDemonstrationDataMissing" xml:space="preserve">
+    <data name="ErrorDemonstrationDataMissing" xml:space="preserve">
     <value>Data demonstrasi belum terpasang, sehingga tidak ada yang dapat dijadikan acuan tolok ukur.</value>
   </data>
-<data name="ErrorStarterNotInDemonstrationTenant" xml:space="preserve">
+    <data name="ErrorStarterNotInDemonstrationTenant" xml:space="preserve">
     <value>Proses harus dimulai oleh pengguna tenant demonstrasi.</value>
   </data>
-<data name="ErrorProfileDeleted" xml:space="preserve">
+    <data name="ErrorProfileDeleted" xml:space="preserve">
     <value>Profil model dihapus saat proses menunggu.</value>
   </data>
-<data name="ErrorStale" xml:space="preserve">
+    <data name="ErrorStale" xml:space="preserve">
     <value>Node yang menjalankannya berhenti sebelum selesai.</value>
   </data>
-<data name="ErrorUnexpected" xml:space="preserve">
+    <data name="ErrorUnexpected" xml:space="preserve">
     <value>Proses tidak dapat diselesaikan.</value>
   </data>
-<data name="AskErrorNone" xml:space="preserve">
+    <data name="AskErrorNone" xml:space="preserve">
     <value>Tidak ada kesalahan.</value>
   </data>
-<data name="AskErrorRateLimited" xml:space="preserve">
+    <data name="AskErrorRateLimited" xml:space="preserve">
     <value>Titik akhir membatasi laju permintaan.</value>
   </data>
-<data name="AskErrorTimeout" xml:space="preserve">
+    <data name="AskErrorTimeout" xml:space="preserve">
     <value>Permintaan melewati batas waktu.</value>
   </data>
-<data name="AskErrorTransport" xml:space="preserve">
+    <data name="AskErrorTransport" xml:space="preserve">
     <value>Koneksi ke titik akhir gagal.</value>
   </data>
-<data name="AskErrorProviderRejected" xml:space="preserve">
+    <data name="AskErrorProviderRejected" xml:space="preserve">
     <value>Titik akhir menolak permintaan.</value>
   </data>
-<data name="AskErrorBudgetStop" xml:space="preserve">
+    <data name="AskErrorBudgetStop" xml:space="preserve">
     <value>Proses mencapai batas token.</value>
   </data>
-<data name="AskErrorCancelled" xml:space="preserve">
+    <data name="AskErrorCancelled" xml:space="preserve">
     <value>Proses dihentikan saat permintaan berlangsung.</value>
   </data>
-<data name="FailureStopReason" xml:space="preserve">
+    <data name="FailureStopReason" xml:space="preserve">
     <value>Giliran berhenti karena alasan yang tidak diterima permintaan.</value>
   </data>
-<data name="FailureExpectedToolMissing" xml:space="preserve">
+    <data name="FailureExpectedToolMissing" xml:space="preserve">
     <value>Alat yang diharapkan tidak dipanggil.</value>
   </data>
-<data name="FailureToolCallBudget" xml:space="preserve">
+    <data name="FailureToolCallBudget" xml:space="preserve">
     <value>Panggilan alat lebih banyak daripada yang diizinkan permintaan.</value>
   </data>
-<data name="FailureDelegationBudget" xml:space="preserve">
+    <data name="FailureDelegationBudget" xml:space="preserve">
     <value>Delegasi lebih banyak daripada yang diizinkan permintaan.</value>
   </data>
-<data name="FailureRagSearchBudget" xml:space="preserve">
+    <data name="FailureRagSearchBudget" xml:space="preserve">
     <value>Pencarian dokumentasi lebih banyak daripada yang diizinkan permintaan.</value>
   </data>
-<data name="FailureModelCallBudget" xml:space="preserve">
+    <data name="FailureModelCallBudget" xml:space="preserve">
     <value>Panggilan model lebih banyak daripada yang diizinkan permintaan.</value>
   </data>
-<data name="FailureEffortTarget" xml:space="preserve">
+    <data name="FailureEffortTarget" xml:space="preserve">
     <value>Upaya giliran bukan upaya proporsional yang ditargetkan permintaan.</value>
   </data>
-<data name="FailureNoRootRun" xml:space="preserve">
+    <data name="FailureNoRootRun" xml:space="preserve">
     <value>Giliran tidak mencatat proses apa pun.</value>
   </data>
 </root>

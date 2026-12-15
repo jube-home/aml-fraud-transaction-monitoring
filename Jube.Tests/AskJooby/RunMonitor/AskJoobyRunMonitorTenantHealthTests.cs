@@ -63,12 +63,14 @@ namespace Jube.Test.AskJooby.RunMonitor
             var tenant = await seed.TenantAsync();
             var user = await seed.UserAsync(tenant, Read);
             var now = DateTime.UtcNow.AddMinutes(-2);
-            var root = await seed.RunAsync(tenant, user, "general", "how do I set up four eyes", AskJoobyRunStatus.Completed,
+            var root = await seed.RunAsync(tenant, user, "general", "how do I set up four eyes",
+                AskJoobyRunStatus.Completed,
                 now, stop: 1);
 
             for (var i = 1; i <= Searches; i++)
             {
-                await seed.ToolCallAsync(root, "SearchRag", $"{{\"query\":\"four eyes {i}\"}}", $"passage {i}", now.AddSeconds(i));
+                await seed.ToolCallAsync(root, "SearchRag", $"{{\"query\":\"four eyes {i}\"}}", $"passage {i}",
+                    now.AddSeconds(i));
             }
 
             await seed.ModelCallAsync(root, 2000, 100, 0, now.AddSeconds(1));
@@ -93,18 +95,21 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             var detail = await (await ServiceAsync(user, null)).GetAsync(root);
 
-            detail.Summary.HealthEffort.Should().Be("Proportionate", "three searches is below the shipped heavy threshold of four");
+            detail.Summary.HealthEffort.Should().Be("Proportionate",
+                "three searches is below the shipped heavy threshold of four");
         }
 
         [Fact]
         public async Task TheHistoryGradesATurnAgainstTheTenantsOwnThresholdsWhenSettingsAreGivenAsync()
         {
             var (root, user) = await TurnWithSearchesAsync();
-            var settings = new AskJoobyRunMonitorTenantHealthOverrideSettings(new Dictionary<string, string> { ["AskJoobyEffortHeavyRagSearches"] = "2" });
+            var settings = new AskJoobyRunMonitorTenantHealthOverrideSettings(new Dictionary<string, string>
+                { ["AskJoobyEffortHeavyRagSearches"] = "2" });
 
             var detail = await (await ServiceAsync(user, settings)).GetAsync(root);
 
-            detail.Summary.HealthEffort.Should().Be("Heavy", "the tenant set heavy at two searches and the turn made three");
+            detail.Summary.HealthEffort.Should()
+                .Be("Heavy", "the tenant set heavy at two searches and the turn made three");
         }
     }
 }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -272,7 +271,8 @@ namespace Jube.Test.Engine.Queues
                 TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = Unreachable }),
                 QueueProbe.DeadLetters(fx.ConnectionString), TestLog.NoOp);
             var up = new ActivationWatcherQueueWork(
-                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString }),
+                TestDynamicEnvironment.Create(new Dictionary<string, string>
+                    { ["ConnectionString"] = fx.ConnectionString }),
                 QueueProbe.DeadLetters(fx.ConnectionString), TestLog.NoOp);
             var attempts = 0;
 
@@ -293,7 +293,8 @@ namespace Jube.Test.Engine.Queues
             await queue.EnqueueAsync(owner, NewWatcher(null, value), CancellationToken.None);
             await queue.EnqueueAsync(owner, NewWatcher("AccountId", value), CancellationToken.None);
             var work = new ActivationWatcherQueueWork(
-                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString }),
+                TestDynamicEnvironment.Create(new Dictionary<string, string>
+                    { ["ConnectionString"] = fx.ConnectionString }),
                 QueueProbe.DeadLetters(fx.ConnectionString), TestLog.NoOp);
             var batch = await queue.TryDequeueAsync(owner, 100, CancellationToken.None);
 
@@ -319,7 +320,8 @@ namespace Jube.Test.Engine.Queues
                 EntityAnalysisModelInstanceEntryGuid = guid, Tag = ["queued"], UserName = "queue-test"
             }, CancellationToken.None);
             var work = new TagQueueWork(
-                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString }),
+                TestDynamicEnvironment.Create(new Dictionary<string, string>
+                    { ["ConnectionString"] = fx.ConnectionString }),
                 queue, QueueProbe.DeadLetters(fx.ConnectionString), QueueProbe.DrainedArchive(), TestLog.NoOp,
                 retryInterval: TimeSpan.FromMilliseconds(50));
             var attempts = 0;

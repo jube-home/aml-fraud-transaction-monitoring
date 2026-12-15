@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Resources
 {
     public sealed class AskJoobyBenchmarkInstanceResources

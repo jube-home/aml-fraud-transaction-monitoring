@@ -76,7 +76,8 @@ namespace Jube.Test.Preservation
             await using var dbContext = fx.GetDbContext();
             await dbContext.GetTable<CaseChecklistEvent>().Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
             await dbContext.GetTable<CaseChecklistItem>().Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
-            await dbContext.GetTable<CaseWorkflowChecklistItem>().Where(w => checklistItemGuids.Contains(w.Guid)).DeleteAsync();
+            await dbContext.GetTable<CaseWorkflowChecklistItem>().Where(w => checklistItemGuids.Contains(w.Guid))
+                .DeleteAsync();
             await dbContext.GetTable<CaseWorkflowChecklist>().Where(w => checklistGuids.Contains(w.Guid)).DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
@@ -91,7 +92,7 @@ namespace Jube.Test.Preservation
         }
 
         private static Task<int> TenantAsync(DbContext dbContext, CaseRiskSeeded workflow) =>
-dbContext.CaseWorkflow
+            dbContext.CaseWorkflow
                 .Where(w => w.Guid == workflow.WorkflowGuid && (w.Deleted == 0 || w.Deleted == null))
                 .Select(w => w.EntityAnalysisModel.TenantRegistryId ?? 0).FirstAsync();
 
@@ -259,10 +260,13 @@ dbContext.CaseWorkflow
                 CaseId = caseId, ActionId = 1, Actor = Me, CreatedDate = DateTime.UtcNow
             });
 
-            (await new CaseChecklistItemRepository(dbContext, tenant).GetByCaseIdOrderByPriorityAsync(caseId)).Should().ContainSingle();
-            (await new CaseChecklistEventRepository(dbContext, tenant).GetByCaseIdOrderByCreatedDateAsync(caseId)).Should()
+            (await new CaseChecklistItemRepository(dbContext, tenant).GetByCaseIdOrderByPriorityAsync(caseId)).Should()
                 .ContainSingle();
-            (await new CaseChecklistEventRepository(dbContext, tenant).GetByCaseIdOrderByCreatedDateDescAsync(caseId, 10)).Should()
+            (await new CaseChecklistEventRepository(dbContext, tenant).GetByCaseIdOrderByCreatedDateAsync(caseId))
+                .Should()
+                .ContainSingle();
+            (await new CaseChecklistEventRepository(dbContext, tenant).GetByCaseIdOrderByCreatedDateDescAsync(caseId,
+                    10)).Should()
                 .ContainSingle();
         }
 

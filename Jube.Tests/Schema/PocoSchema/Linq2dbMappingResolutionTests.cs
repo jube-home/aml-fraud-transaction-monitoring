@@ -59,8 +59,9 @@ namespace Jube.Test.Schema.PocoSchema
         [Fact]
         public void TheOrderPropertyDoesNotReorderTheColumnsOfTheEntityDescriptor()
         {
-            MappingSchema.Default.GetEntityDescriptor(typeof(ProbeOrdered)).Columns.Select(c => c.ColumnName).Should().Equal(
-                MappingSchema.Default.GetEntityDescriptor(typeof(ProbeBase)).Columns.Select(c => c.ColumnName));
+            MappingSchema.Default.GetEntityDescriptor(typeof(ProbeOrdered)).Columns.Select(c => c.ColumnName).Should()
+                .Equal(
+                    MappingSchema.Default.GetEntityDescriptor(typeof(ProbeBase)).Columns.Select(c => c.ColumnName));
         }
 
         [Fact]
@@ -68,10 +69,12 @@ namespace Jube.Test.Schema.PocoSchema
         {
             var house = MappingSchema.Default.GetEntityDescriptor(typeof(ProbeHouse)).Columns;
 
-            house.Select(c => c.DbType).Should().OnlyContain(t => t == null, "[ColumnType] is not read by linq2db, only [Column(DbType)] is");
+            house.Select(c => c.DbType).Should().OnlyContain(t => t == null,
+                "[ColumnType] is not read by linq2db, only [Column(DbType)] is");
             house.Single(c => c.ColumnName == "Name").CanBeNull.Should().BeFalse();
             house.Single(c => c.ColumnName == "Id").IsPrimaryKey.Should().BeTrue();
-            house.Select(c => c.ColumnName).Should().Equal("Id", "Name", "Note", "Amount", "CreatedDate", "RowGuid", "Flag", "Payload");
+            house.Select(c => c.ColumnName).Should().Equal("Id", "Name", "Note", "Amount", "CreatedDate", "RowGuid",
+                "Flag", "Payload");
         }
 
         [Fact]

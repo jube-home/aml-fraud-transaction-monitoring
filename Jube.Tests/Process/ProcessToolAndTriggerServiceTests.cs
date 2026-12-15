@@ -52,8 +52,10 @@ namespace Jube.Test.Process
             var list = await (await ToolsAsync(author)).ListAsync();
 
             list.Select(t => t.Name).Should().BeEquivalentTo(ProcessToolRegistry.Default.Entries.Select(e => e.Name));
-            list.Should().OnlyContain(t => t.KindId == (int)ProcessToolAccess.Read || t.KindId == (int)ProcessToolAccess.Write);
-            list.Should().Contain(t => t.Name == "CaseNoteInsert" && t.KindId == (int)ProcessToolAccess.Write && t.Group == "Notes");
+            list.Should().OnlyContain(t =>
+                t.KindId == (int)ProcessToolAccess.Read || t.KindId == (int)ProcessToolAccess.Write);
+            list.Should().Contain(t =>
+                t.Name == "CaseNoteInsert" && t.KindId == (int)ProcessToolAccess.Write && t.Group == "Notes");
             list.Should().Contain(t => t.Name == "NotifyEmail" && t.Group == "Notifications");
             list.Select(t => t.Group).Distinct().Should().OnlyContain(g => ProcessToolGroups.Order.Contains(g));
 
@@ -76,7 +78,8 @@ namespace Jube.Test.Process
             seeded.Should().Contain(t => t.KindId == (int)ProcessTriggerKind.Binding);
             (await service.ListAsync("another-process")).Should().BeEmpty();
 
-            var added = await service.AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 3, world.WorkflowId, 1, null));
+            var added = await service.AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 3, world.WorkflowId, 1,
+                null));
 
             added.DefinitionKey.Should().Be(ProcessKey);
             added.EventKind.Should().Be(3);
@@ -84,7 +87,8 @@ namespace Jube.Test.Process
 
             var listed = await service.ListAsync(ProcessKey);
 
-            listed.Should().Contain(t => t.KindId == (int)ProcessTriggerKind.Hook && t.Id == added.Id && t.EventKindId == 3
+            listed.Should().Contain(t => t.KindId == (int)ProcessTriggerKind.Hook && t.Id == added.Id &&
+                                         t.EventKindId == 3
                                          && t.Summary.Contains("Starts a new instance"));
         }
 
@@ -96,16 +100,20 @@ namespace Jube.Test.Process
             var (viewer, _) = await SeedUserAsync(world.Tenant, null, 81);
 
             await Assert.ThrowsAsync<DtoValidationException>(async () =>
-                await (await TriggersAsync(author)).AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 9999, world.WorkflowId, 1, null)));
+                await (await TriggersAsync(author)).AddHookAsync(
+                    new ProcessTriggerRequestDto(ProcessKey, 9999, world.WorkflowId, 1, null)));
 
             await Assert.ThrowsAsync<DtoValidationException>(async () =>
-                await (await TriggersAsync(author)).AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 3, world.WorkflowId, 2, null)));
+                await (await TriggersAsync(author)).AddHookAsync(
+                    new ProcessTriggerRequestDto(ProcessKey, 3, world.WorkflowId, 2, null)));
 
             await Assert.ThrowsAsync<DtoValidationException>(async () =>
-                await (await TriggersAsync(author)).AddHookAsync(new ProcessTriggerRequestDto("no-such-process", 3, world.WorkflowId, 1, null)));
+                await (await TriggersAsync(author)).AddHookAsync(
+                    new ProcessTriggerRequestDto("no-such-process", 3, world.WorkflowId, 1, null)));
 
             await Assert.ThrowsAsync<ForbiddenException>(async () =>
-                await (await TriggersAsync(viewer)).AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 3, world.WorkflowId, 1, null)));
+                await (await TriggersAsync(viewer)).AddHookAsync(
+                    new ProcessTriggerRequestDto(ProcessKey, 3, world.WorkflowId, 1, null)));
 
             await Assert.ThrowsAsync<ForbiddenException>(async () =>
                 await (await TriggersAsync(world.NoPermission)).ListAsync(ProcessKey));
@@ -122,7 +130,8 @@ namespace Jube.Test.Process
 
             var service = await TriggersAsync(author);
 
-            var added = await service.AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 4, world.WorkflowId, 2, "info-in"));
+            var added = await service.AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 4, world.WorkflowId, 2,
+                "info-in"));
 
             added.MessageName.Should().Be("info-in");
 

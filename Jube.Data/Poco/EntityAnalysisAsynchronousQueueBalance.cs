@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Depth of each asynchronous engine queue on one instance at a point in time, which is how a backlog in callbacks, case creation, tagging or notification is seen before it becomes a timeout.")]
+    [TableComment(
+        "Depth of each asynchronous engine queue on one instance at a point in time, which is how a backlog in callbacks, case creation, tagging or notification is seen before it becomes a timeout.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisAsynchronousQueueBalance")]
     [TableIndex("IX_EntityAnalysisAsynchronousQueueBalance_CreatedDate", ["CreatedDate"])]
     public class EntityAnalysisAsynchronousQueueBalance
@@ -91,14 +92,16 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The number of web hook calls waiting in the engine queue when the interval was written, raised by a response elevation range that has a web hook.")]
+        [ColumnComment(
+            "The number of web hook calls waiting in the engine queue when the interval was written, raised by a response elevation range that has a web hook.")]
         [Key(10)]
         public int? Webhook { get; set; }
 
         [Column(Order = 12)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The number of process starts waiting in the engine queue when the interval was written, raised by an activation rule that starts a process.")]
+        [ColumnComment(
+            "The number of process starts waiting in the engine queue when the interval was written, raised by an activation rule that starts a process.")]
         [Key(11)]
         public int? Process { get; set; }
     }

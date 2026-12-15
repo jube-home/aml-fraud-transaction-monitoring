@@ -29,7 +29,8 @@ namespace Jube.Cache.Orchestrator.Topology
                 return nodes;
             }
 
-            foreach (var line in reply.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            foreach (var line in reply.Split('\n',
+                         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
                 if (TryParseLine(line, out var node))
                 {

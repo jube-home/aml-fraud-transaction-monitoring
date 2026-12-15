@@ -42,7 +42,8 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogram");
 
             group.MapGet("{id:int}", GetAsync)
-                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramService.RequiredPermissions)
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramService
+                    .RequiredPermissions)
                 .Produces<List<ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramDto>>()
                 .WithName("ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramGet");
         }

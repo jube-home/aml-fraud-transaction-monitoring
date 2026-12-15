@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { DecisionDetail, DecisionRequest } from './decisionApi'
-import { pendingState, waitingOnPerson, waitingOnRole } from './decisionApi'
+import type {DecisionDetail, DecisionRequest} from './decisionApi'
+import {pendingState, waitingOnPerson, waitingOnRole} from './decisionApi'
 
 export const outcomeWindowHours = 48
 export const dismissedStorageKey = 'jube.decision.dismissed'

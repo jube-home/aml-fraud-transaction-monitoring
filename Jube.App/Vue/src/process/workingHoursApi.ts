@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
+import {useApi} from '../api/useApi'
 
 export const workingHoursPermission = 85
 export const maximumPeriods = 28
@@ -48,7 +48,7 @@ export const workingHoursApi = {
   save: (calendar: WorkingCalendar) =>
     useApi<WorkingCalendar>(base, {
       method: 'PUT',
-      body: { timeZoneId: calendar.timeZoneId, days: calendar.days, holidays: calendar.holidays },
+      body: {timeZoneId: calendar.timeZoneId, days: calendar.days, holidays: calendar.holidays},
     }),
 }
 
@@ -63,7 +63,7 @@ export function minutesOf(text: string, allowMidnightEnd = false): number | null
 }
 
 export function newPeriod(dayOfWeek: number): WorkingPeriod {
-  return { dayOfWeek, start: '09:00', end: '17:00' }
+  return {dayOfWeek, start: '09:00', end: '17:00'}
 }
 
 export function workingHoursIssues(calendar: WorkingCalendar): WorkingHoursIssue[] {

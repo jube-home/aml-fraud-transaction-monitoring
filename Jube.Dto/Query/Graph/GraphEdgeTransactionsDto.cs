@@ -24,9 +24,7 @@ namespace Jube.Dto.Query.Graph
     [MessagePackObject]
     public class GraphEdgeTransactionsDto
     {
-        [Description("The edge.")]
-        [Key(0)]
-        public GraphEdgeDto? Edge { get; set; }
+        [Description("The edge.")] [Key(0)] public GraphEdgeDto? Edge { get; set; }
 
         [Description("Transactions behind the edge within the window, newest first.")]
         [Key(1)]

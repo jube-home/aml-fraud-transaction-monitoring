@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
+import {computed} from 'vue'
 
 const props = defineProps<{ values: readonly number[]; label: string }>()
 

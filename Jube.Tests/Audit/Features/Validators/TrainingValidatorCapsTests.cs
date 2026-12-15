@@ -26,10 +26,13 @@ namespace Jube.Test.Audit.Features.Validators
     {
         private static IReadOnlyList<Type> Validators()
         {
-            return [.. typeof(AdvancedAnalyticsKMeansClustererTrainingService).Assembly.GetTypes()
-                .Where(t => t.Namespace == "Jube.Service.Repository.AdvancedAnalyticsTrainingRun"
-                            && t.Name.EndsWith("TrainingValidator", StringComparison.Ordinal))
-                .OrderBy(t => t.Name, StringComparer.Ordinal)];
+            return
+            [
+                .. typeof(AdvancedAnalyticsKMeansClustererTrainingService).Assembly.GetTypes()
+                    .Where(t => t.Namespace == "Jube.Service.Repository.AdvancedAnalyticsTrainingRun"
+                                && t.Name.EndsWith("TrainingValidator", StringComparison.Ordinal))
+                    .OrderBy(t => t.Name, StringComparer.Ordinal)
+            ];
         }
 
         private static int Constant(Type type, string name)

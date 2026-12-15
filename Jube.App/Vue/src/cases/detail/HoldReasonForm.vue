@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
+import {useI18n} from 'vue-i18n'
 
-const reason = defineModel<string>({ required: true })
+const reason = defineModel<string>({required: true})
 
 defineProps<{
   title: string
@@ -28,7 +28,7 @@ defineProps<{
 
 const emit = defineEmits<{ back: []; confirm: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 </script>
 
 <template>

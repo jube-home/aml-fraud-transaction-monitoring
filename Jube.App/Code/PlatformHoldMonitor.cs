@@ -66,7 +66,8 @@ namespace Jube.App.Code
             {
                 if (log.IsInfoEnabled)
                 {
-                    log.Info("PlatformHoldMonitor: PlatformHoldPollMilliseconds is 0 or less, so the platform hold is not monitored on this node.");
+                    log.Info(
+                        "PlatformHoldMonitor: PlatformHoldPollMilliseconds is 0 or less, so the platform hold is not monitored on this node.");
                 }
 
                 return;
@@ -110,7 +111,8 @@ namespace Jube.App.Code
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"PlatformHoldMonitor: the node could not mark itself stopped ({ex.GetType().Name}); it will be ignored once it has not reported for {EngineInstanceLiveness.ToleranceMinutes} minutes.");
+                    log.Warn(
+                        $"PlatformHoldMonitor: the node could not mark itself stopped ({ex.GetType().Name}); it will be ignored once it has not reported for {EngineInstanceLiveness.ToleranceMinutes} minutes.");
                 }
             }
         }
@@ -136,7 +138,8 @@ namespace Jube.App.Code
             {
                 if (!readFailing && log.IsWarnEnabled)
                 {
-                    log.Warn($"PlatformHoldMonitor: the platform hold could not be read ({ex.GetType().Name}); keeping the last known state.");
+                    log.Warn(
+                        $"PlatformHoldMonitor: the platform hold could not be read ({ex.GetType().Name}); keeping the last known state.");
                 }
 
                 readFailing = true;
@@ -187,7 +190,8 @@ namespace Jube.App.Code
             {
                 if (!writeFailing && log.IsWarnEnabled)
                 {
-                    log.Warn($"PlatformHoldMonitor: the node report could not be written ({ex.GetType().Name}); it will be tried again.");
+                    log.Warn(
+                        $"PlatformHoldMonitor: the node report could not be written ({ex.GetType().Name}); it will be tried again.");
                 }
 
                 writeFailing = true;

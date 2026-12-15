@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
-
 namespace Jube.Service.Query.AskJoobyBenchmark.Probes.Models
 {
     public sealed class ProbeTokenCounter

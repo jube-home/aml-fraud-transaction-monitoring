@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useId } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { Gauge, Send, Square } from 'lucide-vue-next'
-import type { JoobyController } from './controller'
+import {computed, ref, useId} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {Gauge, Send, Square} from 'lucide-vue-next'
+import type {JoobyController} from './controller'
 import TurnHealthPanel from './TurnHealthPanel.vue'
-import { effortClass, isQuiet, levelClass } from './turnHealth'
+import {effortClass, isQuiet, levelClass} from './turnHealth'
 
 const props = defineProps<{ controller: JoobyController }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const state = props.controller.state
 const popId = `turn-health-${useId()}`
 const anchor = computed(() => `anchor-name: --${popId}`)
@@ -51,10 +51,10 @@ function sendGuidance(): void {
       :aria-label="t('turnHealth.chipLabel')"
       data-testid="turn-health-chip"
     >
-      <Gauge aria-hidden="true" class="size-3.5" />
+      <Gauge aria-hidden="true" class="size-3.5"/>
       <span class="badge badge-sm whitespace-nowrap" :class="levelClass(health.level)">{{
-        t(`turnHealth.levels.${health.level}`)
-      }}</span>
+          t(`turnHealth.levels.${health.level}`)
+        }}</span>
       <span
         v-if="health.effort !== 'Proportionate'"
         class="badge badge-sm whitespace-nowrap"
@@ -64,8 +64,8 @@ function sendGuidance(): void {
       </span>
     </button>
     <span class="sr-only" role="status" aria-live="polite">{{
-      t(`turnHealth.levels.${health.level}`)
-    }}</span>
+        t(`turnHealth.levels.${health.level}`)
+      }}</span>
 
     <div
       :id="popId"
@@ -75,7 +75,7 @@ function sendGuidance(): void {
       data-testid="turn-health-popover"
     >
       <h2 class="font-semibold">{{ t('turnHealth.title') }}</h2>
-      <TurnHealthPanel :health="health" />
+      <TurnHealthPanel :health="health"/>
       <p class="text-base-content/70 text-xs">{{ t('turnHealth.observeOnly') }}</p>
 
       <div v-if="state.busy" class="flex flex-col gap-2 border-t border-base-300 pt-2">
@@ -86,7 +86,7 @@ function sendGuidance(): void {
           data-testid="turn-health-stop"
           @click="props.controller.stop()"
         >
-          <Square aria-hidden="true" class="size-4" />
+          <Square aria-hidden="true" class="size-4"/>
           {{ state.stopping ? t('askJooby.forceStop') : t('askJooby.stop') }}
         </button>
         <form class="flex items-center gap-2" @submit.prevent="sendGuidance">
@@ -105,7 +105,7 @@ function sendGuidance(): void {
             :disabled="guidance.trim() === ''"
             data-testid="turn-health-steer"
           >
-            <Send aria-hidden="true" class="size-4" />
+            <Send aria-hidden="true" class="size-4"/>
             {{ t('turnHealth.steer') }}
           </button>
         </form>

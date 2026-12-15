@@ -1,5 +1,6 @@
 // Adapted from Z.ExtensionMethods (https://github.com/zzzprojects/Z.ExtensionMethods), MIT License.
 // See NOTICE.md for full attribution.
+
 namespace Jube.Dictionary.Extensions
 {
     using Double = double;
@@ -23,14 +24,17 @@ namespace Jube.Dictionary.Extensions
             }
 
             [Description("Rounds using specified rounding rules.")]
-            public Double Round([Description("Specification for how to round if it is midway between two other numbers.")] MidpointRounding mode)
+            public Double Round(
+                [Description("Specification for how to round if it is midway between two other numbers.")]
+                MidpointRounding mode)
             {
                 return Math.Round(a, mode);
             }
 
             [Description("Rounds to specified digits using rounding rules.")]
             public Double Round([Description("The number of fractional digits in the return value.")] Int32 digits,
-                [Description("Specification for how to round if it is midway between two other numbers.")] MidpointRounding mode)
+                [Description("Specification for how to round if it is midway between two other numbers.")]
+                MidpointRounding mode)
             {
                 return Math.Round(a, digits, mode);
             }

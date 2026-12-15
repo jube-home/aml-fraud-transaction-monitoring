@@ -32,7 +32,8 @@ namespace Jube.Validations.Repository.SanctionExemption
 
             RuleFor(p => p.ScreenedName)
                 .Must(name => name is null || name.Trim().Length <= MaxNameLength)
-                .WithMessage(_ => string.Format(localiser[SanctionExemptionResources.ScreenedNameMaxLength], MaxNameLength))
+                .WithMessage(_ =>
+                    string.Format(localiser[SanctionExemptionResources.ScreenedNameMaxLength], MaxNameLength))
                 .WithErrorCode("ScreenedNameMaximumLength");
 
             RuleFor(p => p.SanctionEntryReference)
@@ -42,7 +43,8 @@ namespace Jube.Validations.Repository.SanctionExemption
 
             RuleFor(p => p.SanctionEntryReference)
                 .Must(reference => reference is null || reference.Trim().Length <= MaxNameLength)
-                .WithMessage(_ => string.Format(localiser[SanctionExemptionResources.SanctionEntryReferenceMaxLength], MaxNameLength))
+                .WithMessage(_ => string.Format(localiser[SanctionExemptionResources.SanctionEntryReferenceMaxLength],
+                    MaxNameLength))
                 .WithErrorCode("SanctionEntryReferenceMaximumLength");
 
             RuleFor(p => p.Reason)

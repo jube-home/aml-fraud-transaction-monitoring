@@ -66,7 +66,8 @@ namespace Jube.Service.Repository.GraphRegistryRole
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<GraphRegistryRoleService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        internal static async Task<GraphRegistryRoleService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
@@ -98,7 +99,8 @@ namespace Jube.Service.Repository.GraphRegistryRole
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new GraphRegistryRoleService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+            return new GraphRegistryRoleService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation,
                 log, auditLog, serviceChangeBus, strings);
         }
 
@@ -236,7 +238,8 @@ namespace Jube.Service.Repository.GraphRegistryRole
 
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"GraphRegistryRole.Delete: id={id} not found or not visible; nothing to remove user={userName}");
+                    log.Warn(
+                        $"GraphRegistryRole.Delete: id={id} not found or not visible; nothing to remove user={userName}");
                 }
             }
             catch (OperationCanceledException)

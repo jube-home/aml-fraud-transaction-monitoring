@@ -126,10 +126,10 @@
     <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
     <value>Cel rozwiązania nie może być krótszy niż cel pierwszego obejrzenia ani cel przejęcia sprawy.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>Wybierz jedną z oferowanych jednostek.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>Podaj liczbę całkowitą od {0} do {1}.</value>
   </data>
 </root>

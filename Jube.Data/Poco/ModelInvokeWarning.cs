@@ -20,11 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row per invocation that ran slower than its warning threshold, with the elapsed time, the gap since the previous entry and the thread it ran on. Written only on breach.")]
+    [TableComment(
+        "One row per invocation that ran slower than its warning threshold, with the elapsed time, the gap since the previous entry and the thread it ran on. Written only on breach.")]
     [PrimaryKeyConstraint("PK_ModelInvokeWarning")]
     [TableIndex("IX_ModelInvokeWarning_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_ModelInvokeWarning_EntityAnalysisModelGuid", ["EntityAnalysisModelGuid"])]
-    [TableIndex("IX_ModelInvokeWarning_EntityAnalysisModelName_Trgm", ["(lower(\"EntityAnalysisModelName\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_ModelInvokeWarning_EntityAnalysisModelName_Trgm",
+        ["(lower(\"EntityAnalysisModelName\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_ModelInvokeWarning_Message_Trgm", ["(lower(\"Message\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_ModelInvokeWarning_OccurredDate", ["OccurredDate"])]
     public class ModelInvokeWarning

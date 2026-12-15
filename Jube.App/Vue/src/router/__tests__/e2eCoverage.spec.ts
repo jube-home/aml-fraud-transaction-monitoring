@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
-import { QueryClient } from '@tanstack/vue-query'
-import { createMemoryHistory } from 'vue-router'
-import { createAppRouter } from '..'
+import {readdirSync, readFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {describe, expect, it, vi} from 'vitest'
+import {QueryClient} from '@tanstack/vue-query'
+import {createMemoryHistory} from 'vue-router'
+import {createAppRouter} from '..'
 
 const notVisitedByASpec: Record<string, string> = {
   '/app':

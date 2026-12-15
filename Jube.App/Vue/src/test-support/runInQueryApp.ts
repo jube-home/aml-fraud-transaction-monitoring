@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { createApp, defineComponent, h } from 'vue'
-import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import {createApp, defineComponent, h} from 'vue'
+import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
 
 export interface QueryApp<T> {
   result: T
@@ -22,7 +22,7 @@ export interface QueryApp<T> {
 
 export function runInQueryApp<T>(setup: () => T): QueryApp<T> {
   const client = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    defaultOptions: {queries: {retry: false}, mutations: {retry: false}},
   })
 
   let result!: T
@@ -37,7 +37,7 @@ export function runInQueryApp<T>(setup: () => T): QueryApp<T> {
     }),
   )
 
-  app.use(VueQueryPlugin, { queryClient: client })
+  app.use(VueQueryPlugin, {queryClient: client})
   app.mount(document.createElement('div'))
 
   return {

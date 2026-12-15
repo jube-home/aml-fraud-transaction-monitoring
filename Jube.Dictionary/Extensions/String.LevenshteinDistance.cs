@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Returns the edit distance (insertions, deletions, substitutions) between two strings.")]
         public static int LevenshteinDistance(this string? @this,
-            [Description("The string to compare with.")] string? other)
+            [Description("The string to compare with.")]
+            string? other)
         {
             var source = @this ?? "";
             var target = other ?? "";

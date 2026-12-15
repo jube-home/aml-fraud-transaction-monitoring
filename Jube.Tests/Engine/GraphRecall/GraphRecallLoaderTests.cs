@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -61,11 +62,17 @@ namespace Jube.Test.Engine.GraphRecall
                 await dbContext.GraphNodeTag.Where(t => t.Tag == tag).DeleteAsync();
             }
 
-            var nodeIds = dbContext.GraphNode.Where(n => n.Key == seed.AccountKey || n.Key == seed.DeviceKey || n.Key == seed.BeneficiaryKey).Select(n => n.Id);
-            var communityIds = dbContext.GraphNode.Where(n => nodeIds.Contains(n.Id) && n.CommunityId != null).Select(n => n.CommunityId!.Value);
+            var nodeIds = dbContext.GraphNode
+                .Where(n => n.Key == seed.AccountKey || n.Key == seed.DeviceKey || n.Key == seed.BeneficiaryKey)
+                .Select(n => n.Id);
+            var communityIds = dbContext.GraphNode.Where(n => nodeIds.Contains(n.Id) && n.CommunityId != null)
+                .Select(n => n.CommunityId!.Value);
             await dbContext.GraphCommunity.Where(c => communityIds.Contains(c.Id)).DeleteAsync();
             await dbContext.EntityApproval.Where(a => a.EntityId != null && recalls.Contains(a.EntityId.Value)
-                                                      && a.EntityApprovalKindId == (int)EntityApprovalKind.EntityAnalysisModelGraphRecall).DeleteAsync();
+                                                                         && a.EntityApprovalKindId ==
+                                                                         (int)EntityApprovalKind
+                                                                             .EntityAnalysisModelGraphRecall)
+                .DeleteAsync();
             await dbContext.EntityAnalysisModelGraphRecall.Where(r => recalls.Contains(r.Id)).DeleteAsync();
             await dbContext.EntityAnalysisModelRequestXpath.Where(x => xpaths.Contains(x.Id)).DeleteAsync();
             await seed.CleanupAsync(dbContext);
@@ -93,7 +100,9 @@ namespace Jube.Test.Engine.GraphRecall
             snapshot.TenantRegistryId.Should().Be(seed.TenantRegistryId);
             snapshot.NodeKeys.Should().Contain(seed.AccountKey);
             snapshot.Tags.Should().Contain(tag);
-            snapshot.Definitions.Should().Contain(d => d.RegistryGuid == seed.Registry && d.FromNodeKey == seed.AccountKey && d.ToNodeKey == seed.BeneficiaryKey);
+            snapshot.Definitions.Should().Contain(d =>
+                d.RegistryGuid == seed.Registry && d.FromNodeKey == seed.AccountKey &&
+                d.ToNodeKey == seed.BeneficiaryKey);
             snapshot.Connects(seed.AccountKey, seed.BeneficiaryKey, seed.Registry).Should().BeTrue();
             snapshot.TryGetNode(seed.AccountKey, "A3", out var confirmed).Should().BeTrue();
             confirmed.DistanceToConfirmed.Should().Be(0);
@@ -210,12 +219,14 @@ namespace Jube.Test.Engine.GraphRecall
 
             foreach (var nodeKey in snapshot.NodeKeys)
             {
-                var values = await dbContext.GraphNode.Where(n => n.TenantRegistryId == seed.TenantRegistryId && n.Key == nodeKey)
+                var values = await dbContext.GraphNode
+                    .Where(n => n.TenantRegistryId == seed.TenantRegistryId && n.Key == nodeKey)
                     .Select(n => n.Value).ToListAsync();
 
                 foreach (var value in values)
                 {
-                    snapshot.TryGetNode(nodeKey, value, out var node).Should().BeTrue("node {0}={1} is in the database for the tenant but not in the snapshot", nodeKey, value);
+                    snapshot.TryGetNode(nodeKey, value, out var node).Should().BeTrue(
+                        "node {0}={1} is in the database for the tenant but not in the snapshot", nodeKey, value);
                     (await dbContext.GraphNode.FirstAsync(n => n.Id == node.Id)).TenantRegistryId.Should()
                         .Be(seed.TenantRegistryId);
                 }
@@ -328,7 +339,8 @@ namespace Jube.Test.Engine.GraphRecall
                     ReportTable = reportTable, Active = 1, Locked = 0, Deleted = 0, CreatedUser = seed.Me
                 });
                 recalls.Add(recall.Id);
-                await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall, recall.Id, 1, seed.TenantRegistryId);
+                await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelGraphRecall,
+                    recall.Id, 1, seed.TenantRegistryId);
             }
 
             var now = DateTime.UtcNow;
@@ -353,9 +365,12 @@ namespace Jube.Test.Engine.GraphRecall
             var connectionString = fx.ConnectionString;
             await new GraphBuildJob(connectionString, TestLog.NoOp, 5000, 50, 365, 1000, false)
                 .BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions);
-            await new GraphHubJob(connectionString, TestLog.NoOp, 0.999, 50).RunTenantAsync(dbContext, seed.TenantRegistryId);
-            await new GraphCommunityJob(connectionString, TestLog.NoOp, 1.0, 1_000_000).RunTenantAsync(dbContext, seed.TenantRegistryId);
-            await new GraphDistanceJob(connectionString, TestLog.NoOp, 4, 1_000_000).RunTenantAsync(dbContext, seed.TenantRegistryId);
+            await new GraphHubJob(connectionString, TestLog.NoOp, 0.999, 50).RunTenantAsync(dbContext,
+                seed.TenantRegistryId);
+            await new GraphCommunityJob(connectionString, TestLog.NoOp, 1.0, 1_000_000).RunTenantAsync(dbContext,
+                seed.TenantRegistryId);
+            await new GraphDistanceJob(connectionString, TestLog.NoOp, 4, 1_000_000).RunTenantAsync(dbContext,
+                seed.TenantRegistryId);
         }
     }
 }

@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { transferring, type TransferPhase } from './state'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {transferring, type TransferPhase} from './state'
 
 const props = defineProps<{ phase: TransferPhase; fraction: number; testid: string }>()
 
 const emit = defineEmits<{ cancel: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const label = computed(() => {
   switch (props.phase) {

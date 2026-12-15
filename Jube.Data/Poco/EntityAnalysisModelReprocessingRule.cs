@@ -21,10 +21,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A rule selecting archived transactions to be put back through the model, with the sample and the interval it reaches over.")]
+    [TableComment(
+        "A rule selecting archived transactions to be put back through the model, with the sample and the interval it reaches over.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelReprocessingRule")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelReprocessingRule_EntityAnalysisModelId_En", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
-    [TableIndex("IX_EntityAnalysisModelReprocessingRule_EntityAnalysisModelId_De", ["EntityAnalysisModelId", "Deleted"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelReprocessingRule_EntityAnalysisModelId_En", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
+    [TableIndex("IX_EntityAnalysisModelReprocessingRule_EntityAnalysisModelId_De",
+        ["EntityAnalysisModelId", "Deleted"])]
     public class EntityAnalysisModelReprocessingRule
     {
         [Column(Order = 1)]
@@ -76,7 +79,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(7)]
         public byte? Active { get; set; }
 
@@ -95,7 +99,8 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(10)]
         public byte? Deleted { get; set; }
 
@@ -120,7 +125,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(14)]
         public byte? Locked { get; set; }
 
@@ -161,7 +167,8 @@ namespace Jube.Data.Poco
         [Column(Order = 21)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Reprocessing Rule is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Reprocessing Rule is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(21)]
         public string Description { get; set; }
     }

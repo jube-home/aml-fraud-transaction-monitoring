@@ -17,8 +17,11 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the largest of the value and the others is above the bound. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchMaxWithAbove([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "True when: the largest of the value and the others is above the bound. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchMaxWithAbove(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
@@ -26,8 +29,11 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.DoubleMaxWithAbove(flow.Value, bound, others));
             }
 
-            [Description("True when: the largest of the value and the others is above the bound. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectMaxWithAbove([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "True when: the largest of the value and the others is above the bound. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectMaxWithAbove(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
@@ -35,8 +41,11 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleMaxWithAbove(flow.Value, bound, others));
             }
 
-            [Description("True when: the largest of the value and the others is above the bound. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakMaxWithAbove([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "True when: the largest of the value and the others is above the bound. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakMaxWithAbove(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
@@ -44,8 +53,11 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.DoubleMaxWithAbove(flow.Value, bound, others));
             }
 
-            [Description("True when: the largest of the value and the others is above the bound. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireMaxWithAbove([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "True when: the largest of the value and the others is above the bound. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireMaxWithAbove(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
@@ -53,8 +65,11 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.DoubleMaxWithAbove(flow.Value, bound, others));
             }
 
-            [Description("True when: the largest of the value and the others is above the bound. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureMaxWithAbove([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "True when: the largest of the value and the others is above the bound. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureMaxWithAbove(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return flow.IsDecided
@@ -65,36 +80,51 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the largest of the value and the others is above the bound. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchMaxWithAbove([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "Begins a pipeline from the value. True when: the largest of the value and the others is above the bound. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchMaxWithAbove(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().MatchMaxWithAbove(bound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the largest of the value and the others is above the bound. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectMaxWithAbove([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "Begins a pipeline from the value. True when: the largest of the value and the others is above the bound. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectMaxWithAbove(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().RejectMaxWithAbove(bound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the largest of the value and the others is above the bound. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakMaxWithAbove([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "Begins a pipeline from the value. True when: the largest of the value and the others is above the bound. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakMaxWithAbove(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().BreakMaxWithAbove(bound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the largest of the value and the others is above the bound. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireMaxWithAbove([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "Begins a pipeline from the value. True when: the largest of the value and the others is above the bound. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireMaxWithAbove(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().RequireMaxWithAbove(bound, others);
             }
 
-            [Description("Begins a pipeline from the value. True when: the largest of the value and the others is above the bound. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureMaxWithAbove([Description("The bound the calculation is compared with.")] double bound,
+            [Description(
+                "Begins a pipeline from the value. True when: the largest of the value and the others is above the bound. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureMaxWithAbove(
+                [Description("The bound the calculation is compared with.")]
+                double bound,
                 [Description("The other numbers.")] params double[] others)
             {
                 return value.Start().EnsureMaxWithAbove(bound, others);

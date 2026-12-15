@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it, vi } from 'vitest'
-import { createJoobyController, type ChatSurface, type SurfaceMessage } from '../controller'
-import type { JoobyApi } from '../api'
-import { ApiError } from '../../api/useApi'
-import type { StreamItem } from '../types'
+import {describe, expect, it, vi} from 'vitest'
+import {createJoobyController, type ChatSurface, type SurfaceMessage} from '../controller'
+import type {JoobyApi} from '../api'
+import {ApiError} from '../../api/useApi'
+import type {StreamItem} from '../types'
 
 function fakeSurface() {
   const messages: SurfaceMessage[] = []
   const surface: ChatSurface = {
-    add: (message) => messages.push({ ...message }) - 1,
+    add: (message) => messages.push({...message}) - 1,
     update: (index, change) => Object.assign(messages[index]!, change),
     clear: () => {
       messages.length = 0
@@ -28,7 +28,7 @@ function fakeSurface() {
     scrollToBottom: () => undefined,
   }
 
-  return { messages, surface }
+  return {messages, surface}
 }
 
 async function* itemsOf(...items: StreamItem[]): AsyncGenerator<StreamItem> {
@@ -38,7 +38,7 @@ async function* itemsOf(...items: StreamItem[]): AsyncGenerator<StreamItem> {
 function fakeApi(overrides: Partial<Record<keyof JoobyApi, unknown>> = {}): JoobyApi {
   return {
     list: vi.fn(),
-    create: vi.fn().mockResolvedValue({ id: 1, title: null, createdDate: '', updatedDate: null }),
+    create: vi.fn().mockResolvedValue({id: 1, title: null, createdDate: '', updatedDate: null}),
     remove: vi.fn().mockResolvedValue(undefined),
     messages: vi.fn().mockResolvedValue([]),
     approvals: vi.fn().mockResolvedValue([]),
@@ -51,7 +51,7 @@ function fakeApi(overrides: Partial<Record<keyof JoobyApi, unknown>> = {}): Joob
     }),
     guidance: vi.fn().mockResolvedValue(undefined),
     feedback: vi.fn().mockResolvedValue('Noted.'),
-    upload: vi.fn().mockResolvedValue({ id: 9, name: 'a.csv' }),
+    upload: vi.fn().mockResolvedValue({id: 9, name: 'a.csv'}),
     removeFile: vi.fn().mockResolvedValue(undefined),
     fileText: vi.fn(),
     fileUrl: (id: number) => `/f/${id}`,
@@ -71,7 +71,7 @@ function build(
     t?: (key: string) => string
   } = {},
 ) {
-  const { messages, surface } = fakeSurface()
+  const {messages, surface} = fakeSurface()
   const notify = vi.fn()
   const changed = vi.fn()
   const controller = createJoobyController({
@@ -89,7 +89,7 @@ function build(
 
   controller.attach(surface)
 
-  return { controller, messages, notify, changed }
+  return {controller, messages, notify, changed}
 }
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0))
@@ -101,19 +101,19 @@ describe('the Jooby controller', () => {
         .fn()
         .mockResolvedValue(
           itemsOf(
-            { kind: 'Text', text: 'Hel' },
-            { kind: 'Text', text: 'lo', messageId: 5 },
-            { kind: 'Stats', inputTokens: 3, outputTokens: 4 },
+            {kind: 'Text', text: 'Hel'},
+            {kind: 'Text', text: 'lo', messageId: 5},
+            {kind: 'Stats', inputTokens: 3, outputTokens: 4},
           ),
         ),
     })
-    const { controller, messages } = build(api)
+    const {controller, messages} = build(api)
 
     await controller.newConversation(true)
     await settle()
 
     expect(messages.filter((message) => message.role === 'ai')).toEqual([
-      { role: 'ai', text: 'Hello' },
+      {role: 'ai', text: 'Hello'},
     ])
 
     const meta = messages.filter((message) => message.role === 'meta')
@@ -129,11 +129,11 @@ describe('the Jooby controller', () => {
         .fn()
         .mockResolvedValue(
           itemsOf(
-            { kind: 'Text', text: 'The answer ' },
-            { kind: 'Text', text: 'is 42.' },
-            { kind: 'Validation', text: 'Passing this to the checker.' },
-            { kind: 'Text', text: '', messageId: 5 },
-            { kind: 'Stats', inputTokens: 3, outputTokens: 4 },
+            {kind: 'Text', text: 'The answer '},
+            {kind: 'Text', text: 'is 42.'},
+            {kind: 'Validation', text: 'Passing this to the checker.'},
+            {kind: 'Text', text: '', messageId: 5},
+            {kind: 'Stats', inputTokens: 3, outputTokens: 4},
           ),
         ),
     })
@@ -143,7 +143,7 @@ describe('the Jooby controller', () => {
     await settle()
 
     expect(first.messages.filter((message) => message.role === 'ai')).toEqual([
-      { role: 'ai', text: 'The answer is 42.' },
+      {role: 'ai', text: 'The answer is 42.'},
     ])
     expect(first.messages.filter((message) => message.role === 'meta')).toHaveLength(1)
     expect(first.messages.filter((message) => message.role === 'meta')[0]!.html).toContain('↑3')
@@ -153,10 +153,10 @@ describe('the Jooby controller', () => {
         .fn()
         .mockResolvedValue(
           itemsOf(
-            { kind: 'Text', text: 'The answer is 41.' },
-            { kind: 'Validation', text: 'Passing this to the checker.' },
-            { kind: 'Revision', text: 'Revised after the check.' },
-            { kind: 'Text', text: 'The answer is 42.', replace: true, messageId: 6 },
+            {kind: 'Text', text: 'The answer is 41.'},
+            {kind: 'Validation', text: 'Passing this to the checker.'},
+            {kind: 'Revision', text: 'Revised after the check.'},
+            {kind: 'Text', text: 'The answer is 42.', replace: true, messageId: 6},
           ),
         ),
     })
@@ -166,12 +166,12 @@ describe('the Jooby controller', () => {
     await settle()
 
     expect(second.messages.filter((message) => message.role === 'ai')).toEqual([
-      { role: 'ai', text: 'The answer is 42.' },
+      {role: 'ai', text: 'The answer is 42.'},
     ])
   })
 
   it('speaks through the supplied translator and falls back to English for a missing key', async () => {
-    const { controller, messages } = build(fakeApi(), {
+    const {controller, messages} = build(fakeApi(), {
       t: (key) => (key === 'askJooby.errorFileType' ? 'tłumaczenie' : key),
     })
 
@@ -196,14 +196,14 @@ describe('the Jooby controller', () => {
       )
       .mockResolvedValue(itemsOf())
     const decideApproval = vi.fn().mockResolvedValue(undefined)
-    const api = fakeApi({ stream, decideApproval })
-    const { controller } = build(api)
+    const api = fakeApi({stream, decideApproval})
+    const {controller} = build(api)
 
     await controller.newConversation(true)
     await settle()
 
     expect(controller.state.approvals).toEqual([
-      { id: 'abc', tool: 'ListUpdate', summary: 'needs approval', detail: '{"name":"x"}' },
+      {id: 'abc', tool: 'ListUpdate', summary: 'needs approval', detail: '{"name":"x"}'},
     ])
 
     await controller.decideApproval('abc', true)
@@ -214,7 +214,7 @@ describe('the Jooby controller', () => {
     expect(stream).toHaveBeenLastCalledWith(
       'SendMessage',
       1,
-      expect.objectContaining({ text: expect.stringContaining('ListUpdate') }),
+      expect.objectContaining({text: expect.stringContaining('ListUpdate')}),
       expect.anything(),
     )
   })
@@ -230,8 +230,8 @@ describe('the Jooby controller', () => {
     ])
     const decideApproval = vi.fn().mockResolvedValue(undefined)
     const stream = vi.fn().mockResolvedValue(itemsOf())
-    const api = fakeApi({ approvals, decideApproval, stream })
-    const { controller } = build(api)
+    const api = fakeApi({approvals, decideApproval, stream})
+    const {controller} = build(api)
 
     await controller.openConversation(7, false)
     await settle()
@@ -264,10 +264,10 @@ describe('the Jooby controller', () => {
     const stream = vi
       .fn()
       .mockResolvedValue(
-        itemsOf({ kind: 'Approval', approvalId: 'abc', text: 't', agentLabel: 'ListUpdate' }),
+        itemsOf({kind: 'Approval', approvalId: 'abc', text: 't', agentLabel: 'ListUpdate'}),
       )
-    const api = fakeApi({ stream, decideApproval: vi.fn().mockRejectedValue(new Error('boom')) })
-    const { controller, notify } = build(api)
+    const api = fakeApi({stream, decideApproval: vi.fn().mockRejectedValue(new Error('boom'))})
+    const {controller, notify} = build(api)
 
     await controller.newConversation(true)
     await settle()
@@ -284,12 +284,12 @@ describe('the Jooby controller', () => {
         .fn()
         .mockResolvedValue(
           itemsOf(
-            { kind: 'Text', text: 'x ![a](https://evil.example/' },
-            { kind: 'Text', text: 'p.png?d=1) y', messageId: 5 },
+            {kind: 'Text', text: 'x ![a](https://evil.example/'},
+            {kind: 'Text', text: 'p.png?d=1) y', messageId: 5},
           ),
         ),
     })
-    const { controller, messages } = build(api)
+    const {controller, messages} = build(api)
 
     await controller.newConversation(true)
     await settle()
@@ -302,7 +302,7 @@ describe('the Jooby controller', () => {
 
   it('opens a new conversation empty, without calling the model, when the greeting is static', async () => {
     const api = fakeApi()
-    const { controller, messages } = build(api, { greeting: 'static' })
+    const {controller, messages} = build(api, {greeting: 'static'})
 
     await controller.newConversation(true)
     await settle()
@@ -330,7 +330,7 @@ describe('the Jooby controller', () => {
         },
       ]),
     })
-    const { controller } = build(api, { greeting: 'static' })
+    const {controller} = build(api, {greeting: 'static'})
 
     await controller.openConversation(1)
 
@@ -342,10 +342,10 @@ describe('the Jooby controller', () => {
       stream: vi
         .fn()
         .mockResolvedValue(
-          itemsOf({ kind: 'Text', text: '' }, { kind: 'Text', text: 'Answer', messageId: 8 }),
+          itemsOf({kind: 'Text', text: ''}, {kind: 'Text', text: 'Answer', messageId: 8}),
         ),
     })
-    const { controller, messages } = build(api)
+    const {controller, messages} = build(api)
 
     await controller.newConversation(false)
     await controller.send('question', true)
@@ -363,14 +363,14 @@ describe('the Jooby controller', () => {
         .fn()
         .mockResolvedValue(
           itemsOf(
-            { kind: 'Thinking', text: 'hmm ', agentLabel: 'Planner' },
-            { kind: 'Thinking', text: 'right' },
-            { kind: 'Step', text: 'Looked it up', detail: 'q=1', iconId: 3 },
-            { kind: 'Error', text: 'Bad news' },
+            {kind: 'Thinking', text: 'hmm ', agentLabel: 'Planner'},
+            {kind: 'Thinking', text: 'right'},
+            {kind: 'Step', text: 'Looked it up', detail: 'q=1', iconId: 3},
+            {kind: 'Error', text: 'Bad news'},
           ),
         ),
     })
-    const { controller, messages } = build(api)
+    const {controller, messages} = build(api)
 
     await controller.newConversation(false)
     await controller.send('go', true)
@@ -385,15 +385,15 @@ describe('the Jooby controller', () => {
     const first = JSON.stringify({
       revision: 1,
       steps: [
-        { step: 'Find it', status: 'in_progress', specialist: null },
-        { step: 'Explain it', status: 'pending', specialist: null },
+        {step: 'Find it', status: 'in_progress', specialist: null},
+        {step: 'Explain it', status: 'pending', specialist: null},
       ],
     })
     const second = JSON.stringify({
       revision: 2,
       steps: [
-        { step: 'Find it', status: 'done', specialist: null },
-        { step: 'Explain it', status: 'in_progress', specialist: null },
+        {step: 'Find it', status: 'done', specialist: null},
+        {step: 'Explain it', status: 'in_progress', specialist: null},
       ],
     })
     const api = fakeApi({
@@ -401,13 +401,13 @@ describe('the Jooby controller', () => {
         .fn()
         .mockResolvedValue(
           itemsOf(
-            { kind: 'Plan', text: 'Plan: 0 of 2 steps done', detail: first },
-            { kind: 'Step', text: 'Looked it up', detail: 'q=1', iconId: 3 },
-            { kind: 'Plan', text: 'Plan: 1 of 2 steps done', detail: second },
+            {kind: 'Plan', text: 'Plan: 0 of 2 steps done', detail: first},
+            {kind: 'Step', text: 'Looked it up', detail: 'q=1', iconId: 3},
+            {kind: 'Plan', text: 'Plan: 1 of 2 steps done', detail: second},
           ),
         ),
     })
-    const { controller, messages } = build(api)
+    const {controller, messages} = build(api)
 
     await controller.newConversation(false)
     await controller.send('go', true)
@@ -422,13 +422,13 @@ describe('the Jooby controller', () => {
   })
 
   it('starts a new plan card for the next turn', async () => {
-    const detail = JSON.stringify({ revision: 1, steps: [{ step: 'Only', status: 'pending' }] })
+    const detail = JSON.stringify({revision: 1, steps: [{step: 'Only', status: 'pending'}]})
     const api = fakeApi({
       stream: vi
         .fn()
-        .mockImplementation(() => Promise.resolve(itemsOf({ kind: 'Plan', text: 'Plan', detail }))),
+        .mockImplementation(() => Promise.resolve(itemsOf({kind: 'Plan', text: 'Plan', detail}))),
     })
-    const { controller, messages } = build(api)
+    const {controller, messages} = build(api)
 
     await controller.newConversation(false)
     await controller.send('one', true)
@@ -444,10 +444,10 @@ describe('the Jooby controller', () => {
       stream: vi
         .fn()
         .mockResolvedValue(
-          itemsOf({ kind: 'Plan', text: 'Plan: 0 of 2 steps done', detail: 'nonsense' }),
+          itemsOf({kind: 'Plan', text: 'Plan: 0 of 2 steps done', detail: 'nonsense'}),
         ),
     })
-    const { controller, messages } = build(api)
+    const {controller, messages} = build(api)
 
     await controller.newConversation(false)
     await controller.send('go', true)
@@ -460,9 +460,9 @@ describe('the Jooby controller', () => {
   it('replays a stored plan as a single card per turn showing the last version', async () => {
     const earlier = JSON.stringify({
       revision: 1,
-      steps: [{ step: 'Find it', status: 'in_progress' }],
+      steps: [{step: 'Find it', status: 'in_progress'}],
     })
-    const later = JSON.stringify({ revision: 2, steps: [{ step: 'Find it', status: 'done' }] })
+    const later = JSON.stringify({revision: 2, steps: [{step: 'Find it', status: 'done'}]})
     const api = fakeApi({
       messages: vi.fn().mockResolvedValue([
         {
@@ -512,7 +512,7 @@ describe('the Jooby controller', () => {
         },
       ]),
     })
-    const { controller, messages } = build(api)
+    const {controller, messages} = build(api)
 
     await controller.openConversation(1)
 
@@ -525,7 +525,7 @@ describe('the Jooby controller', () => {
 
   it('sends the typed text with the page context and the uploaded file ids', async () => {
     const api = fakeApi()
-    const { controller } = build(api)
+    const {controller} = build(api)
 
     await controller.newConversation(false)
     await controller.attachFile(new File(['x'], 'a.csv'))
@@ -534,14 +534,14 @@ describe('the Jooby controller', () => {
     expect(api.stream).toHaveBeenLastCalledWith(
       'SendMessage',
       1,
-      { text: 'look at this', pageContext: 'ctx', attachmentFileIds: [9] },
+      {text: 'look at this', pageContext: 'ctx', attachmentFileIds: [9]},
       expect.any(AbortSignal),
     )
     expect(controller.state.pending).toEqual([])
   })
 
   it('sends ticked options, joined, and clears the choices', async () => {
-    const { controller } = build(fakeApi())
+    const {controller} = build(fakeApi())
 
     await controller.newConversation(false)
     controller.state.options = ['A', 'B', 'C']
@@ -564,11 +564,11 @@ describe('the Jooby controller', () => {
       stream: vi.fn().mockImplementation(async () =>
         (async function* () {
           await gate
-          yield { kind: 'Text', text: 'late' } as StreamItem
+          yield {kind: 'Text', text: 'late'} as StreamItem
         })(),
       ),
     })
-    const { controller } = build(api)
+    const {controller} = build(api)
 
     await controller.newConversation(false)
     await controller.send('first', true)
@@ -594,12 +594,12 @@ describe('the Jooby controller', () => {
                 reject(new DOMException('aborted', 'AbortError')),
               )
             })
-            yield { kind: 'Title' } as StreamItem
+            yield {kind: 'Title'} as StreamItem
           })(),
         ),
       ),
     })
-    const { controller, messages } = build(api)
+    const {controller, messages} = build(api)
 
     await controller.newConversation(false)
     await controller.send('slow', true)
@@ -615,7 +615,7 @@ describe('the Jooby controller', () => {
     return vi.fn().mockResolvedValue(
       (async function* () {
         await release
-        yield { kind: 'Text', text: 'Answer from the evidence so far.' } as StreamItem
+        yield {kind: 'Text', text: 'Answer from the evidence so far.'} as StreamItem
       })(),
     )
   }
@@ -629,9 +629,9 @@ describe('the Jooby controller', () => {
       stream: slowStream(gate),
       stop: vi
         .fn()
-        .mockResolvedValue({ rootRunId: 5, outcome: 'Accepted', stateId: 1, stopReason: null }),
+        .mockResolvedValue({rootRunId: 5, outcome: 'Accepted', stateId: 1, stopReason: null}),
     })
-    const { controller, messages } = build(api)
+    const {controller, messages} = build(api)
 
     await controller.newConversation(false)
     await controller.send('slow', true)
@@ -660,11 +660,11 @@ describe('the Jooby controller', () => {
     })
     const stop = vi
       .fn()
-      .mockResolvedValueOnce({ rootRunId: 5, outcome: 'Accepted', stateId: 1, stopReason: null })
-      .mockResolvedValueOnce({ rootRunId: 5, outcome: 'Forced', stateId: 1, stopReason: null })
+      .mockResolvedValueOnce({rootRunId: 5, outcome: 'Accepted', stateId: 1, stopReason: null})
+      .mockResolvedValueOnce({rootRunId: 5, outcome: 'Forced', stateId: 1, stopReason: null})
       .mockRejectedValueOnce(new Error('offline'))
-    const api = fakeApi({ stream: slowStream(gate), stop })
-    const { controller, messages } = build(api)
+    const api = fakeApi({stream: slowStream(gate), stop})
+    const {controller, messages} = build(api)
 
     await controller.newConversation(false)
     await controller.send('slow', true)
@@ -684,8 +684,8 @@ describe('the Jooby controller', () => {
   })
 
   it('reports a stream failure as an error row and frees the composer', async () => {
-    const api = fakeApi({ stream: vi.fn().mockRejectedValue(new Error('offline')) })
-    const { controller, messages } = build(api)
+    const api = fakeApi({stream: vi.fn().mockRejectedValue(new Error('offline'))})
+    const {controller, messages} = build(api)
 
     await controller.newConversation(false)
     await controller.send('go', true)
@@ -697,7 +697,7 @@ describe('the Jooby controller', () => {
 
   it('refuses unsupported attachment types without calling the server', async () => {
     const api = fakeApi()
-    const { controller, messages } = build(api)
+    const {controller, messages} = build(api)
 
     await controller.attachFile(new File(['x'], 'diagram.svg'))
 
@@ -707,10 +707,10 @@ describe('the Jooby controller', () => {
 
   it('shows the refusal text the server gave and keeps nothing pending', async () => {
     const refusal = new ApiError(400, {
-      errors: [{ errorMessage: 'The PDF is password protected.' }],
+      errors: [{errorMessage: 'The PDF is password protected.'}],
     })
-    const api = fakeApi({ upload: vi.fn().mockRejectedValue(refusal) })
-    const { controller, messages } = build(api)
+    const api = fakeApi({upload: vi.fn().mockRejectedValue(refusal)})
+    const {controller, messages} = build(api)
 
     await controller.attachFile(new File(['x'], 'a.pdf'))
 
@@ -720,7 +720,7 @@ describe('the Jooby controller', () => {
 
   it('refuses a sixth attachment before the server is asked', async () => {
     const api = fakeApi()
-    const { controller } = build(api)
+    const {controller} = build(api)
 
     for (let index = 0; index < 6; index += 1)
       await controller.attachFile(new File(['x'], `${index}.csv`))
@@ -734,11 +734,11 @@ describe('the Jooby controller', () => {
     const create = vi.fn(() => `blob:${(created += 1)}`)
     const revoke = vi.fn()
 
-    Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke })
+    Object.assign(URL, {createObjectURL: create, revokeObjectURL: revoke})
 
     try {
-      const { controller } = build(fakeApi())
-      const image = (): File => new File(['x'], 'a.png', { type: 'image/png' })
+      const {controller} = build(fakeApi())
+      const image = (): File => new File(['x'], 'a.png', {type: 'image/png'})
 
       await controller.newConversation(false)
       await controller.attachFile(image())
@@ -760,9 +760,9 @@ describe('the Jooby controller', () => {
     const api = fakeApi({
       startupStats: vi
         .fn()
-        .mockResolvedValue({ bites: 1, trails: 2, saltlicks: 3, joobriks: 4, yokes: 5 }),
+        .mockResolvedValue({bites: 1, trails: 2, saltlicks: 3, joobriks: 4, yokes: 5}),
     })
-    const { controller, messages } = build(api, { offline: true })
+    const {controller, messages} = build(api, {offline: true})
 
     await controller.newConversation(true)
     await settle()
@@ -774,7 +774,7 @@ describe('the Jooby controller', () => {
 
   it('greets a user without the permission locally, never calling the server, and cannot send', async () => {
     const api = fakeApi()
-    const { controller, messages } = build(api, { unpermitted: true })
+    const {controller, messages} = build(api, {unpermitted: true})
 
     await controller.newConversation(true)
     await settle()
@@ -822,7 +822,7 @@ describe('the Jooby controller', () => {
         },
       ]),
     })
-    const { controller, messages } = build(api)
+    const {controller, messages} = build(api)
 
     await controller.openConversation(1)
 
@@ -869,22 +869,22 @@ describe('the Jooby controller', () => {
     ]
     const create = vi
       .fn()
-      .mockResolvedValueOnce({ id: 1, title: null, createdDate: '', updatedDate: null })
-      .mockResolvedValueOnce({ id: 2, title: null, createdDate: '', updatedDate: null })
+      .mockResolvedValueOnce({id: 1, title: null, createdDate: '', updatedDate: null})
+      .mockResolvedValueOnce({id: 2, title: null, createdDate: '', updatedDate: null})
     const messagesOf = vi.fn().mockResolvedValue([])
     const api = fakeApi({
       create,
       messages: messagesOf,
       stream: vi.fn().mockResolvedValue(
         (async function* () {
-          yield { kind: 'Text', text: 'Hel' } as StreamItem
+          yield {kind: 'Text', text: 'Hel'} as StreamItem
           await middle
-          yield { kind: 'Text', text: 'lo' } as StreamItem
+          yield {kind: 'Text', text: 'lo'} as StreamItem
           await end
         })(),
       ),
     })
-    const { controller, messages } = build(api)
+    const {controller, messages} = build(api)
 
     await controller.newConversation(false)
     await controller.send('Q', true)
@@ -893,13 +893,13 @@ describe('the Jooby controller', () => {
     messagesOf.mockResolvedValue(transcript)
     await controller.openConversation(1, false)
 
-    const before = messages.map((message) => ({ ...message }))
+    const before = messages.map((message) => ({...message}))
 
     releaseMiddle()
     await settle()
 
     expect(messages.slice(0, before.length)).toEqual(before)
-    expect(messages.at(-1)).toMatchObject({ role: 'ai', text: 'lo' })
+    expect(messages.at(-1)).toMatchObject({role: 'ai', text: 'lo'})
 
     const calls = messagesOf.mock.calls.length
 
@@ -911,7 +911,7 @@ describe('the Jooby controller', () => {
 
   it('creates a conversation once when two things ask for one at the same time', async () => {
     const api = fakeApi()
-    const { controller } = build(api)
+    const {controller} = build(api)
 
     await Promise.all([
       controller.attachFile(new File(['x'], 'a.csv')),
@@ -923,7 +923,7 @@ describe('the Jooby controller', () => {
 
   it('removes the open conversation and clears the transcript', async () => {
     const api = fakeApi()
-    const { controller, messages } = build(api)
+    const {controller, messages} = build(api)
 
     await controller.newConversation(false)
     await controller.send('hi', false)
@@ -937,7 +937,7 @@ describe('the Jooby controller', () => {
     const api = fakeApi({
       feedback: vi.fn().mockRejectedValueOnce(new Error('nope')).mockResolvedValueOnce('Saved.'),
     })
-    const { controller, messages, notify } = build(api)
+    const {controller, messages, notify} = build(api)
 
     await controller.newConversation(false)
 
@@ -949,26 +949,26 @@ describe('the Jooby controller', () => {
 
   describe('continuing a turn that stopped early', () => {
     const stopped = (...extra: StreamItem[]): StreamItem[] => [
-      { kind: 'Text', text: 'Stopped early.', messageId: 5 },
-      { kind: 'Resume', resumeFromRunId: 41 },
+      {kind: 'Text', text: 'Stopped early.', messageId: 5},
+      {kind: 'Resume', resumeFromRunId: 41},
       ...extra,
     ]
 
     it('offers Continue after a reply that ended early and names the run to pick up', async () => {
-      const api = fakeApi({ stream: vi.fn().mockResolvedValue(itemsOf(...stopped())) })
-      const { controller } = build(api)
+      const api = fakeApi({stream: vi.fn().mockResolvedValue(itemsOf(...stopped()))})
+      const {controller} = build(api)
 
       await controller.newConversation(true)
       await settle()
 
-      expect(controller.state.resume).toEqual({ runId: 41 })
+      expect(controller.state.resume).toEqual({runId: 41})
     })
 
     it('offers nothing when the reply completed', async () => {
       const api = fakeApi({
-        stream: vi.fn().mockResolvedValue(itemsOf({ kind: 'Text', text: 'Done.', messageId: 5 })),
+        stream: vi.fn().mockResolvedValue(itemsOf({kind: 'Text', text: 'Done.', messageId: 5})),
       })
-      const { controller } = build(api)
+      const {controller} = build(api)
 
       await controller.newConversation(true)
       await settle()
@@ -980,8 +980,8 @@ describe('the Jooby controller', () => {
       const stream = vi
         .fn()
         .mockResolvedValueOnce(itemsOf(...stopped()))
-        .mockResolvedValueOnce(itemsOf({ kind: 'Text', text: 'Finished.', messageId: 6 }))
-      const { controller, messages } = build(fakeApi({ stream }))
+        .mockResolvedValueOnce(itemsOf({kind: 'Text', text: 'Finished.', messageId: 6}))
+      const {controller, messages} = build(fakeApi({stream}))
 
       await controller.newConversation(true)
       await settle()
@@ -991,11 +991,11 @@ describe('the Jooby controller', () => {
       expect(stream).toHaveBeenLastCalledWith(
         'SendMessage',
         1,
-        { text: 'Continue', pageContext: 'ctx', attachmentFileIds: [], resumeFromRunId: 41 },
+        {text: 'Continue', pageContext: 'ctx', attachmentFileIds: [], resumeFromRunId: 41},
         expect.anything(),
       )
       expect(messages.filter((message) => message.role === 'user')).toEqual([
-        { role: 'user', text: 'Continue' },
+        {role: 'user', text: 'Continue'},
       ])
       expect(controller.state.resume).toBeNull()
     })
@@ -1005,7 +1005,7 @@ describe('the Jooby controller', () => {
         .fn()
         .mockResolvedValueOnce(itemsOf(...stopped()))
         .mockResolvedValueOnce(itemsOf())
-      const { controller } = build(fakeApi({ stream }), {
+      const {controller} = build(fakeApi({stream}), {
         t: (key) => (key === 'askJooby.continueMessage' ? 'Continuer' : key),
       })
 
@@ -1017,14 +1017,14 @@ describe('the Jooby controller', () => {
       expect(stream).toHaveBeenLastCalledWith(
         'SendMessage',
         1,
-        expect.objectContaining({ text: 'Continuer', resumeFromRunId: 41 }),
+        expect.objectContaining({text: 'Continuer', resumeFromRunId: 41}),
         expect.anything(),
       )
     })
 
     it('does nothing when there is nothing to continue', async () => {
       const api = fakeApi()
-      const { controller } = build(api)
+      const {controller} = build(api)
 
       await controller.newConversation(false)
       await controller.continueTurn()
@@ -1037,7 +1037,7 @@ describe('the Jooby controller', () => {
         .fn()
         .mockResolvedValueOnce(itemsOf(...stopped()))
         .mockResolvedValueOnce(itemsOf())
-      const { controller } = build(fakeApi({ stream }))
+      const {controller} = build(fakeApi({stream}))
 
       await controller.newConversation(true)
       await settle()
@@ -1048,21 +1048,21 @@ describe('the Jooby controller', () => {
     })
 
     it('does not offer Continue in an offline conversation', async () => {
-      const { controller } = build(fakeApi(), { offline: true })
+      const {controller} = build(fakeApi(), {offline: true})
 
-      controller.state.resume = { runId: 41 }
+      controller.state.resume = {runId: 41}
       await controller.continueTurn()
 
-      expect(controller.state.resume).toEqual({ runId: 41 })
+      expect(controller.state.resume).toEqual({runId: 41})
     })
   })
 
   describe('flagging an answer as not what was asked', () => {
     it('shows the flag button on an answer that has been saved, beside the thumbs', async () => {
       const api = fakeApi({
-        stream: vi.fn().mockResolvedValue(itemsOf({ kind: 'Text', text: 'Hello', messageId: 5 })),
+        stream: vi.fn().mockResolvedValue(itemsOf({kind: 'Text', text: 'Hello', messageId: 5})),
       })
-      const { controller, messages } = build(api)
+      const {controller, messages} = build(api)
 
       await controller.newConversation(false)
       await controller.send('hi', false)
@@ -1080,9 +1080,9 @@ describe('the Jooby controller', () => {
 
     it('uses the translated label for the button', async () => {
       const api = fakeApi({
-        stream: vi.fn().mockResolvedValue(itemsOf({ kind: 'Text', text: 'Hello', messageId: 5 })),
+        stream: vi.fn().mockResolvedValue(itemsOf({kind: 'Text', text: 'Hello', messageId: 5})),
       })
-      const { controller, messages } = build(api, {
+      const {controller, messages} = build(api, {
         t: (key) => (key === 'askJooby.feedbackFlag' ? 'Pas ce que j’ai demandé' : key),
       })
 
@@ -1098,7 +1098,7 @@ describe('the Jooby controller', () => {
 
     it('records the flag and shows the confirmation as a step', async () => {
       const flag = vi.fn().mockResolvedValue('Thank you.')
-      const { controller, messages } = build(fakeApi({ flag }))
+      const {controller, messages} = build(fakeApi({flag}))
 
       await controller.newConversation(false)
 
@@ -1109,7 +1109,7 @@ describe('the Jooby controller', () => {
 
     it('reports a failure as a notification and leaves the button usable', async () => {
       const flag = vi.fn().mockRejectedValue(new Error('nope'))
-      const { controller, notify } = build(fakeApi({ flag }))
+      const {controller, notify} = build(fakeApi({flag}))
 
       await controller.newConversation(false)
 
@@ -1119,7 +1119,7 @@ describe('the Jooby controller', () => {
 
     it('does nothing without an open conversation', async () => {
       const flag = vi.fn()
-      const { controller } = build(fakeApi({ flag }))
+      const {controller} = build(fakeApi({flag}))
 
       expect(await controller.flagAnswer(5)).toBeUndefined()
       expect(flag).not.toHaveBeenCalled()

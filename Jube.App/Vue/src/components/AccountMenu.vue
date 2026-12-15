@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
-import { BookOpen, KeyRound, LogOut } from 'lucide-vue-next'
-import type { Me } from '../auth/me'
-import { documentationAddress } from '../layout/documentation'
-import { useSessionActions } from '../auth/session'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {RouterLink} from 'vue-router'
+import {BookOpen, KeyRound, LogOut} from 'lucide-vue-next'
+import type {Me} from '../auth/me'
+import {documentationAddress} from '../layout/documentation'
+import {useSessionActions} from '../auth/session'
 import ThemeSwitcher from './ThemeSwitcher.vue'
 import LocaleSwitcher from './LocaleSwitcher.vue'
 
 const props = defineProps<{ me: Me }>()
-const { t } = useI18n()
-const { signOut } = useSessionActions()
+const {t} = useI18n()
+const {signOut} = useSessionActions()
 
 const initials = computed(() => props.me.userName.slice(0, 2).toUpperCase())
 </script>
@@ -55,8 +55,8 @@ const initials = computed(() => props.me.userName.slice(0, 2).toUpperCase())
         <strong class="block truncate font-mono">{{ props.me.userName }}</strong>
       </p>
       <div class="flex items-center justify-between gap-3 border-y border-base-300 py-3">
-        <ThemeSwitcher />
-        <LocaleSwitcher />
+        <ThemeSwitcher/>
+        <LocaleSwitcher/>
       </div>
       <RouterLink
         v-if="props.me.canChangePassword"
@@ -64,7 +64,7 @@ const initials = computed(() => props.me.userName.slice(0, 2).toUpperCase())
         class="btn btn-sm justify-start"
         data-testid="account-change-password"
       >
-        <KeyRound aria-hidden="true" class="size-4" />
+        <KeyRound aria-hidden="true" class="size-4"/>
         {{ t('changePassword.title') }}
       </RouterLink>
       <a
@@ -74,11 +74,11 @@ const initials = computed(() => props.me.userName.slice(0, 2).toUpperCase())
         rel="noopener"
         data-testid="account-documentation"
       >
-        <BookOpen aria-hidden="true" class="size-4" />
+        <BookOpen aria-hidden="true" class="size-4"/>
         {{ t('shell.documentation') }}
       </a>
       <button type="button" class="btn btn-sm justify-start" @click="signOut">
-        <LogOut aria-hidden="true" class="size-4" />
+        <LogOut aria-hidden="true" class="size-4"/>
         {{ t('shell.signOut') }}
       </button>
     </div>

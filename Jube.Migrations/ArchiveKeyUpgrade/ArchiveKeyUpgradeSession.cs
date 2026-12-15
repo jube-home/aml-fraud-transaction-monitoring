@@ -87,7 +87,9 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
             await using var command = Command(sql, parameters);
             var value = await command.ExecuteScalarAsync(Token).ConfigureAwait(false);
 
-            return value is null or DBNull ? default : (T)Convert.ChangeType(value, Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T));
+            return value is null or DBNull
+                ? default
+                : (T)Convert.ChangeType(value, Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T));
         }
 
         public async Task<List<T>> QueryAsync<T>(string sql, Func<NpgsqlDataReader, T> map,

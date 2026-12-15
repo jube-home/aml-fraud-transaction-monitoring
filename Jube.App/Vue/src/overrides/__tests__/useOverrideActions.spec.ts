@@ -10,12 +10,12 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
-import { createI18nInstance } from '../../i18n'
-import { runInApp, type HostedSetup } from '../../test-support/runInApp'
-import { ApiError } from '../../api/useApi'
-import { useOverrideActions, type OverrideActions } from '../useOverrideActions'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
+import {createI18nInstance} from '../../i18n'
+import {runInApp, type HostedSetup} from '../../test-support/runInApp'
+import {ApiError} from '../../api/useApi'
+import {useOverrideActions, type OverrideActions} from '../useOverrideActions'
 
 const api = vi.hoisted(() => ({
   setModel: vi.fn(),
@@ -25,9 +25,9 @@ const api = vi.hoisted(() => ({
   setRuleExpiry: vi.fn(),
 }))
 
-vi.mock('../api', () => ({ overrideApi: api }))
+vi.mock('../api', () => ({overrideApi: api}))
 
-const scope = { overrideKey: 'Account', overrideKeyValue: 'ACC-1' }
+const scope = {overrideKey: 'Account', overrideKeyValue: 'ACC-1'}
 
 let hosted: HostedSetup<OverrideActions> | undefined
 
@@ -37,10 +37,11 @@ afterEach(() => {
   Object.values(api).forEach((mock) => mock.mockReset())
 })
 
-function mounted(onUpdated: () => void = () => {}): OverrideActions {
+function mounted(onUpdated: () => void = () => {
+}): OverrideActions {
   hosted = runInApp(
     () => useOverrideActions(() => scope, onUpdated),
-    [createI18nInstance(), [VueQueryPlugin, { queryClient: new QueryClient() }]],
+    [createI18nInstance(), [VueQueryPlugin, {queryClient: new QueryClient()}]],
   )
 
   return hosted.result
@@ -110,7 +111,8 @@ describe('useOverrideActions', () => {
   })
 
   it('is updating only while a change is in flight', async () => {
-    let finish: () => void = () => {}
+    let finish: () => void = () => {
+    }
     api.setModel.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)))
     const actions = mounted()
 

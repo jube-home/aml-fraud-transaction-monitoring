@@ -46,7 +46,8 @@ namespace Jube.Test.CaseRisk.Journal
         {
             var events = new[]
             {
-                Event(1, Start, amount: 10, counterparty: "A"), Event(2, Start.AddDays(1), amount: 15, counterparty: "A"),
+                Event(1, Start, amount: 10, counterparty: "A"),
+                Event(2, Start.AddDays(1), amount: 15, counterparty: "A"),
                 Event(3, Start.AddDays(2), amount: 7, counterparty: "B")
             }.ToList();
 
@@ -73,7 +74,8 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void OnlyTenAreListedAndAFieldWithNothingInItIsOmitted()
         {
-            var events = Enumerable.Range(0, 15).Select(i => Event(i + 1, Start.AddDays(i), counterparty: $"P{i:00}")).ToList();
+            var events = Enumerable.Range(0, 15).Select(i => Event(i + 1, Start.AddDays(i), counterparty: $"P{i:00}"))
+                .ToList();
 
             CounterpartyCalculator.Compute(events, counterparty).Single().Top.Should().HaveCount(10);
             CounterpartyCalculator.Compute(events, ["Missing"]).Should().BeEmpty();

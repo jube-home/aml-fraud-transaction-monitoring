@@ -55,8 +55,9 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasourceSeries
         [Key(5)]
         public int? RoleOrder { get; set; }
 
-        [Description("When true the column is left out of the grid of the Datasource, while the chart still draws it. " +
-                     "Set by the In grid switch of the Datasource builder.")]
+        [Description(
+            "When true the column is left out of the grid of the Datasource, while the chart still draws it. " +
+            "Set by the In grid switch of the Datasource builder.")]
         [Key(6)]
         public bool GridHidden { get; set; }
     }

@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Durable queue of platform events waiting to be matched to hooks. A host writes a row in the same database transaction as the change that caused it, so the event is never lost, and a background starter drains the table with retry and back-off. Dead rows are visible with a reason code.")]
+    [TableComment(
+        "Durable queue of platform events waiting to be matched to hooks. A host writes a row in the same database transaction as the change that caused it, so the event is never lost, and a background starter drains the table with retry and back-off. Dead rows are visible with a reason code.")]
     [PrimaryKeyConstraint("PK_ProcessOutbox")]
     [TableIndex("IX_ProcessOutbox_CreatedDate", ["CreatedDate"], Predicate = "\"StatusId\" = 3")]
     [TableIndex("IX_ProcessOutbox_StatusId_NextAttemptDate", ["StatusId", "NextAttemptDate"])]
@@ -44,14 +45,16 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("The platform event: 1 case created, 2 case status changed, 3 case closed, 4 case note added, 5 case form submitted, 6 case assigned, 7 case escalated, 8 case checklist SLA breached, 9 case research recorded, 10 case diary changed, 11 case payment hold decided, 12 case macro run, 13 case override requested, 14 case reopened, 15 case override decided, 16 process task overdue, 17 activation rule matched.")]
+        [ColumnComment(
+            "The platform event: 1 case created, 2 case status changed, 3 case closed, 4 case note added, 5 case form submitted, 6 case assigned, 7 case escalated, 8 case checklist SLA breached, 9 case research recorded, 10 case diary changed, 11 case payment hold decided, 12 case macro run, 13 case override requested, 14 case reopened, 15 case override decided, 16 process task overdue, 17 activation rule matched.")]
         [Key(2)]
         public short EventKindId { get; set; }
 
         [Column(Order = 4)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The scope of the event that hooks can be narrowed to, such as the case workflow id. Null when the event has none.")]
+        [ColumnComment(
+            "The scope of the event that hooks can be narrowed to, such as the case workflow id. Null when the event has none.")]
         [Key(3)]
         public int? ScopeId { get; set; }
 
@@ -79,7 +82,8 @@ namespace Jube.Data.Poco
         [Column(Order = 8)]
         [ColumnType("character varying(100)")]
         [Nullable]
-        [ColumnComment("Set when the event was caused by a step of a running process. Hooks that are not re-entrant ignore such events.")]
+        [ColumnComment(
+            "Set when the event was caused by a step of a running process. Hooks that are not re-entrant ignore such events.")]
         [Key(7)]
         public string OriginProcessInstanceId { get; set; }
 
@@ -121,7 +125,8 @@ namespace Jube.Data.Poco
         [Column(Order = 14)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("Until when the starter that picked the event up holds it (UTC), after which another may take it. Null when it is not held.")]
+        [ColumnComment(
+            "Until when the starter that picked the event up holds it (UTC), after which another may take it. Null when it is not held.")]
         [Key(13)]
         public DateTime? LockedUntilDate { get; set; }
 

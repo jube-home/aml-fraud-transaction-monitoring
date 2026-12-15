@@ -29,7 +29,8 @@ namespace Jube.Dto.Repository.Erasure
         [Key(0)]
         public int ArchiveRows { get; set; }
 
-        [Description("When it would be refused: 1 Legal hold, 2 Open case, 3 Inside the retention minimum, 4 Nothing found. Empty when it could proceed.")]
+        [Description(
+            "When it would be refused: 1 Legal hold, 2 Open case, 3 Inside the retention minimum, 4 Nothing found. Empty when it could proceed.")]
         [Key(1)]
         public int? RefusalReasonId { get; set; }
     }

@@ -67,7 +67,7 @@ namespace Jube.Data.Repository
                             && ((w.StatusId == pending && w.EligibleDate <= now)
                                 || (w.StatusId == running
                                     && (w.ClaimedBy == null || w.HeartbeatDate == null
-                                        || w.HeartbeatDate < staleBefore))))
+                                                            || w.HeartbeatDate < staleBefore))))
                 .OrderBy(o => o.Id).ToListAsync(token);
         }
 

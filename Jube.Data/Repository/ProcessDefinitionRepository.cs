@@ -70,7 +70,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.ProcessDefinition
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.KindId == kindId
-                                                                   && w.DefinitionKey == definitionKey)
+                            && w.DefinitionKey == definitionKey)
                 .FirstOrDefaultAsync(token);
         }
 

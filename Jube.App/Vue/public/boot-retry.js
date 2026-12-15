@@ -12,14 +12,20 @@
  */
 
 addEventListener('error', function (e) {
-    if (!e.target || e.target.tagName !== 'SCRIPT') return;
-    var key = 'jube.boot-retry', now = Date.now(), last = 0;
-    try { last = Number(sessionStorage.getItem(key)) || 0; } catch (x) {}
-    if (now - last > 60000) {
-        try { sessionStorage.setItem(key, String(now)); } catch (x) {}
-        location.reload();
-        return;
+  if (!e.target || e.target.tagName !== 'SCRIPT') return;
+  var key = 'jube.boot-retry', now = Date.now(), last = 0;
+  try {
+    last = Number(sessionStorage.getItem(key)) || 0;
+  } catch (x) {
+  }
+  if (now - last > 60000) {
+    try {
+      sessionStorage.setItem(key, String(now));
+    } catch (x) {
     }
-    var s = document.querySelector('#boot-status span');
-    if (s) s.textContent = 'The client application failed to load. Check your connection and reload.';
+    location.reload();
+    return;
+  }
+  var s = document.querySelector('#boot-status span');
+  if (s) s.textContent = 'The client application failed to load. Check your connection and reload.';
 }, true);

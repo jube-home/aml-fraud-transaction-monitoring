@@ -115,9 +115,12 @@ namespace Jube.Schema.Writing
 
             return !Directory.Exists(directory)
                 ? []
-                : [.. Directory.EnumerateFiles(directory, "*.md", SearchOption.AllDirectories)
-                    .Select(f => Path.GetRelativePath(root, f).Replace(Path.DirectorySeparatorChar, '/'))
-                    .OrderBy(f => f, StringComparer.Ordinal)];
+                :
+                [
+                    .. Directory.EnumerateFiles(directory, "*.md", SearchOption.AllDirectories)
+                        .Select(f => Path.GetRelativePath(root, f).Replace(Path.DirectorySeparatorChar, '/'))
+                        .OrderBy(f => f, StringComparer.Ordinal)
+                ];
         }
 
         private static string FullPath(string root, string relative)

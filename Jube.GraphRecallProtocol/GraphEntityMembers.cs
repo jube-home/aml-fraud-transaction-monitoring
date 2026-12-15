@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -35,7 +36,10 @@ namespace Jube.GraphRecallProtocol
         public static readonly IReadOnlyList<string> MethodNames = [TagMethod, PatternMethod];
 
         public static readonly IReadOnlyList<string> ProximityMembers =
-            [nameof(GraphTagProximity.Distance), nameof(GraphTagProximity.Within1), nameof(GraphTagProximity.Within2), nameof(GraphTagProximity.Within3), nameof(GraphTagProximity.Known)];
+        [
+            nameof(GraphTagProximity.Distance), nameof(GraphTagProximity.Within1), nameof(GraphTagProximity.Within2),
+            nameof(GraphTagProximity.Within3), nameof(GraphTagProximity.Known)
+        ];
 
         public static readonly IReadOnlyList<GraphEntityMember> Scalars =
         [
@@ -43,35 +47,64 @@ namespace Jube.GraphRecallProtocol
             new(nameof(GraphEntity.Known), BooleanType, BooleanCast, e => e.Known, (e, v) => e.Known = ToBoolean(v)),
             new(nameof(GraphEntity.Hub), BooleanType, BooleanCast, e => e.Hub, (e, v) => e.Hub = ToBoolean(v)),
             new(nameof(GraphEntity.Degree), IntegerType, IntegerCast, e => e.Degree, (e, v) => e.Degree = ToInt32(v)),
-            new(nameof(GraphEntity.DegreeMoney), IntegerType, IntegerCast, e => e.DegreeMoney, (e, v) => e.DegreeMoney = ToInt32(v)),
-            new(nameof(GraphEntity.DegreeIdentity), IntegerType, IntegerCast, e => e.DegreeIdentity, (e, v) => e.DegreeIdentity = ToInt32(v)),
-            new(nameof(GraphEntity.HubNeighbourCount), IntegerType, IntegerCast, e => e.HubNeighbourCount, (e, v) => e.HubNeighbourCount = ToInt32(v)),
-            new(nameof(GraphEntity.DistanceToConfirmed), IntegerType, IntegerCast, e => e.DistanceToConfirmed, (e, v) => e.DistanceToConfirmed = ToInt32(v)),
-            new(nameof(GraphEntity.DistanceToNotConfirmed), IntegerType, IntegerCast, e => e.DistanceToNotConfirmed, (e, v) => e.DistanceToNotConfirmed = ToInt32(v)),
-            new(nameof(GraphEntity.ConfirmedWithin1), IntegerType, IntegerCast, e => e.ConfirmedWithin1, (e, v) => e.ConfirmedWithin1 = ToInt32(v)),
-            new(nameof(GraphEntity.ConfirmedWithin2), IntegerType, IntegerCast, e => e.ConfirmedWithin2, (e, v) => e.ConfirmedWithin2 = ToInt32(v)),
-            new(nameof(GraphEntity.ConfirmedWithin3), IntegerType, IntegerCast, e => e.ConfirmedWithin3, (e, v) => e.ConfirmedWithin3 = ToInt32(v)),
-            new(nameof(GraphEntity.CommunityId), IntegerType, LongCast, e => e.CommunityId, (e, v) => e.CommunityId = ToInt64(v)),
-            new(nameof(GraphEntity.CommunitySize), IntegerType, IntegerCast, e => e.CommunitySize, (e, v) => e.CommunitySize = ToInt32(v)),
-            new(nameof(GraphEntity.CommunityConfirmedRate), DoubleType, DoubleCast, e => e.CommunityConfirmedRate, (e, v) => e.CommunityConfirmedRate = ToDouble(v)),
-            new(nameof(GraphEntity.CommunityRateRatio), DoubleType, DoubleCast, e => e.CommunityRateRatio, (e, v) => e.CommunityRateRatio = ToDouble(v)),
-            new(nameof(GraphEntity.PageRank), DoubleType, DoubleCast, e => e.PageRank, (e, v) => e.PageRank = ToDouble(v)),
-            new(nameof(GraphEntity.HubScore), DoubleType, DoubleCast, e => e.HubScore, (e, v) => e.HubScore = ToDouble(v)),
-            new(nameof(GraphEntity.AuthorityScore), DoubleType, DoubleCast, e => e.AuthorityScore, (e, v) => e.AuthorityScore = ToDouble(v)),
-            new(nameof(GraphEntity.ClusteringCoefficient), DoubleType, DoubleCast, e => e.ClusteringCoefficient, (e, v) => e.ClusteringCoefficient = ToDouble(v)),
-            new(nameof(GraphEntity.PropagationScore), DoubleType, DoubleCast, e => e.PropagationScore, (e, v) => e.PropagationScore = ToDouble(v)),
-            new(nameof(GraphEntity.CoreNumber), IntegerType, IntegerCast, e => e.CoreNumber, (e, v) => e.CoreNumber = ToInt32(v)),
-            new(nameof(GraphEntity.NearestTag), StringType, string.Empty, e => e.NearestTag, (e, v) => e.NearestTag = ToText(v)),
-            new(nameof(GraphEntity.NearestTagDistance), IntegerType, IntegerCast, e => e.NearestTagDistance, (e, v) => e.NearestTagDistance = ToInt32(v)),
-            new($"{nameof(GraphEntity.Edge)}.{nameof(GraphEdgeFacts.Exists)}", BooleanType, BooleanCast, e => e.Edge.Exists, (e, v) => e.Edge.Exists = ToBoolean(v)),
-            new($"{nameof(GraphEntity.Edge)}.{nameof(GraphEdgeFacts.Count)}", IntegerType, IntegerCast, e => e.Edge.Count, (e, v) => e.Edge.Count = ToInt32(v)),
-            new($"{nameof(GraphEntity.Edge)}.{nameof(GraphEdgeFacts.AmountSum)}", DoubleType, DoubleCast, e => e.Edge.AmountSum, (e, v) => e.Edge.AmountSum = ToDouble(v)),
-            new($"{nameof(GraphEntity.Edge)}.{nameof(GraphEdgeFacts.FirstSeenDays)}", DoubleType, DoubleCast, e => e.Edge.FirstSeenDays, (e, v) => e.Edge.FirstSeenDays = ToDouble(v)),
-            new($"{nameof(GraphEntity.Edge)}.{nameof(GraphEdgeFacts.LastSeenDays)}", DoubleType, DoubleCast, e => e.Edge.LastSeenDays, (e, v) => e.Edge.LastSeenDays = ToDouble(v)),
-            new($"{nameof(GraphEntity.Edge)}.{nameof(GraphEdgeFacts.Kind)}", StringType, string.Empty, e => e.Edge.Kind, (e, v) => e.Edge.Kind = ToText(v)),
-            new(nameof(GraphEntity.BridgesCommunities), BooleanType, BooleanCast, e => e.BridgesCommunities, (e, v) => e.BridgesCommunities = ToBoolean(v)),
-            new(nameof(GraphEntity.BridgesToTagged), BooleanType, BooleanCast, e => e.BridgesToTagged, (e, v) => e.BridgesToTagged = ToBoolean(v)),
-            new(nameof(GraphEntity.RelaxedDistanceToConfirmed), IntegerType, IntegerCast, e => e.RelaxedDistanceToConfirmed, (e, v) => e.RelaxedDistanceToConfirmed = ToInt32(v))
+            new(nameof(GraphEntity.DegreeMoney), IntegerType, IntegerCast, e => e.DegreeMoney,
+                (e, v) => e.DegreeMoney = ToInt32(v)),
+            new(nameof(GraphEntity.DegreeIdentity), IntegerType, IntegerCast, e => e.DegreeIdentity,
+                (e, v) => e.DegreeIdentity = ToInt32(v)),
+            new(nameof(GraphEntity.HubNeighbourCount), IntegerType, IntegerCast, e => e.HubNeighbourCount,
+                (e, v) => e.HubNeighbourCount = ToInt32(v)),
+            new(nameof(GraphEntity.DistanceToConfirmed), IntegerType, IntegerCast, e => e.DistanceToConfirmed,
+                (e, v) => e.DistanceToConfirmed = ToInt32(v)),
+            new(nameof(GraphEntity.DistanceToNotConfirmed), IntegerType, IntegerCast, e => e.DistanceToNotConfirmed,
+                (e, v) => e.DistanceToNotConfirmed = ToInt32(v)),
+            new(nameof(GraphEntity.ConfirmedWithin1), IntegerType, IntegerCast, e => e.ConfirmedWithin1,
+                (e, v) => e.ConfirmedWithin1 = ToInt32(v)),
+            new(nameof(GraphEntity.ConfirmedWithin2), IntegerType, IntegerCast, e => e.ConfirmedWithin2,
+                (e, v) => e.ConfirmedWithin2 = ToInt32(v)),
+            new(nameof(GraphEntity.ConfirmedWithin3), IntegerType, IntegerCast, e => e.ConfirmedWithin3,
+                (e, v) => e.ConfirmedWithin3 = ToInt32(v)),
+            new(nameof(GraphEntity.CommunityId), IntegerType, LongCast, e => e.CommunityId,
+                (e, v) => e.CommunityId = ToInt64(v)),
+            new(nameof(GraphEntity.CommunitySize), IntegerType, IntegerCast, e => e.CommunitySize,
+                (e, v) => e.CommunitySize = ToInt32(v)),
+            new(nameof(GraphEntity.CommunityConfirmedRate), DoubleType, DoubleCast, e => e.CommunityConfirmedRate,
+                (e, v) => e.CommunityConfirmedRate = ToDouble(v)),
+            new(nameof(GraphEntity.CommunityRateRatio), DoubleType, DoubleCast, e => e.CommunityRateRatio,
+                (e, v) => e.CommunityRateRatio = ToDouble(v)),
+            new(nameof(GraphEntity.PageRank), DoubleType, DoubleCast, e => e.PageRank,
+                (e, v) => e.PageRank = ToDouble(v)),
+            new(nameof(GraphEntity.HubScore), DoubleType, DoubleCast, e => e.HubScore,
+                (e, v) => e.HubScore = ToDouble(v)),
+            new(nameof(GraphEntity.AuthorityScore), DoubleType, DoubleCast, e => e.AuthorityScore,
+                (e, v) => e.AuthorityScore = ToDouble(v)),
+            new(nameof(GraphEntity.ClusteringCoefficient), DoubleType, DoubleCast, e => e.ClusteringCoefficient,
+                (e, v) => e.ClusteringCoefficient = ToDouble(v)),
+            new(nameof(GraphEntity.PropagationScore), DoubleType, DoubleCast, e => e.PropagationScore,
+                (e, v) => e.PropagationScore = ToDouble(v)),
+            new(nameof(GraphEntity.CoreNumber), IntegerType, IntegerCast, e => e.CoreNumber,
+                (e, v) => e.CoreNumber = ToInt32(v)),
+            new(nameof(GraphEntity.NearestTag), StringType, string.Empty, e => e.NearestTag,
+                (e, v) => e.NearestTag = ToText(v)),
+            new(nameof(GraphEntity.NearestTagDistance), IntegerType, IntegerCast, e => e.NearestTagDistance,
+                (e, v) => e.NearestTagDistance = ToInt32(v)),
+            new($"{nameof(GraphEntity.Edge)}.{nameof(GraphEdgeFacts.Exists)}", BooleanType, BooleanCast,
+                e => e.Edge.Exists, (e, v) => e.Edge.Exists = ToBoolean(v)),
+            new($"{nameof(GraphEntity.Edge)}.{nameof(GraphEdgeFacts.Count)}", IntegerType, IntegerCast,
+                e => e.Edge.Count, (e, v) => e.Edge.Count = ToInt32(v)),
+            new($"{nameof(GraphEntity.Edge)}.{nameof(GraphEdgeFacts.AmountSum)}", DoubleType, DoubleCast,
+                e => e.Edge.AmountSum, (e, v) => e.Edge.AmountSum = ToDouble(v)),
+            new($"{nameof(GraphEntity.Edge)}.{nameof(GraphEdgeFacts.FirstSeenDays)}", DoubleType, DoubleCast,
+                e => e.Edge.FirstSeenDays, (e, v) => e.Edge.FirstSeenDays = ToDouble(v)),
+            new($"{nameof(GraphEntity.Edge)}.{nameof(GraphEdgeFacts.LastSeenDays)}", DoubleType, DoubleCast,
+                e => e.Edge.LastSeenDays, (e, v) => e.Edge.LastSeenDays = ToDouble(v)),
+            new($"{nameof(GraphEntity.Edge)}.{nameof(GraphEdgeFacts.Kind)}", StringType, string.Empty, e => e.Edge.Kind,
+                (e, v) => e.Edge.Kind = ToText(v)),
+            new(nameof(GraphEntity.BridgesCommunities), BooleanType, BooleanCast, e => e.BridgesCommunities,
+                (e, v) => e.BridgesCommunities = ToBoolean(v)),
+            new(nameof(GraphEntity.BridgesToTagged), BooleanType, BooleanCast, e => e.BridgesToTagged,
+                (e, v) => e.BridgesToTagged = ToBoolean(v)),
+            new(nameof(GraphEntity.RelaxedDistanceToConfirmed), IntegerType, IntegerCast,
+                e => e.RelaxedDistanceToConfirmed, (e, v) => e.RelaxedDistanceToConfirmed = ToInt32(v))
         ];
 
         public static readonly IReadOnlyList<string> Tokens =

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { encode } from '@msgpack/msgpack'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { decoders, typesHash } from '../../generated/wire.generated'
+import {encode} from '@msgpack/msgpack'
+import {beforeEach, describe, expect, it} from 'vitest'
+import {decoders, typesHash} from '../../generated/wire.generated'
 import typesFile from '../../generated/wireTypes.generated.json'
 import {
   decodeWire,
@@ -61,7 +61,7 @@ function make(next: () => number) {
       case 'bytes':
         return new Uint8Array([Math.floor(next() * 256), 1, 2])
       default:
-        return [1, 'two', null, { k: next() < 0.5 }, { nested: [1, 2] }][Math.floor(next() * 5)]
+        return [1, 'two', null, {k: next() < 0.5}, {nested: [1, 2]}][Math.floor(next() * 5)]
     }
   }
 
@@ -71,18 +71,18 @@ function make(next: () => number) {
     if (shape.endsWith('{}#')) {
       const count = Math.floor(next() * 3)
       const columns = ['a', 'b'].map(() =>
-        Array.from({ length: count }, () => (next() < 0.8 ? scalar('any') : null)),
+        Array.from({length: count}, () => (next() < 0.8 ? scalar('any') : null)),
       )
 
       return [count, ['a', 'b'], columns, count > 0 && next() < 0.5 ? [[0, [0]]] : null, null]
     }
 
     if (shape.endsWith('[]')) {
-      return Array.from({ length: Math.floor(next() * 3) }, () => value(shape.slice(0, -2), depth))
+      return Array.from({length: Math.floor(next() * 3)}, () => value(shape.slice(0, -2), depth))
     }
 
     if (shape.endsWith('{}')) {
-      return { k1: value(shape.slice(0, -2), depth), k2: value(shape.slice(0, -2), depth) }
+      return {k1: value(shape.slice(0, -2), depth), k2: value(shape.slice(0, -2), depth)}
     }
 
     const base = shape.endsWith('?') ? shape.slice(0, -1) : shape
@@ -102,7 +102,7 @@ function make(next: () => number) {
   return value
 }
 
-const runtimeSchema: WireSchema = { hash: 'r', types, routes: [] }
+const runtimeSchema: WireSchema = {hash: 'r', types, routes: []}
 
 function bytes(value: unknown): ArrayBuffer {
   const packed = encode(value)
@@ -124,21 +124,21 @@ describe('generated wire decoders', () => {
   })
 
   it('are adopted only when the schema names the hash they were generated for', async () => {
-    const matching: WireSchema = { ...runtimeSchema, typesHash }
+    const matching: WireSchema = {...runtimeSchema, typesHash}
     setWireSchema(matching)
 
     expect(generatedDecodersInUse()).toBe(true)
 
-    const stale: WireSchema = { ...runtimeSchema, typesHash: 'not-the-same' }
+    const stale: WireSchema = {...runtimeSchema, typesHash: 'not-the-same'}
     setWireSchema(stale)
 
     expect(generatedDecodersInUse()).toBe(false)
   })
 
   it('are left unloaded and unused when the server switches them off', async () => {
-    const off: WireSchema = { ...runtimeSchema, typesHash, generatedDecoders: false }
+    const off: WireSchema = {...runtimeSchema, typesHash, generatedDecoders: false}
     const [name] = Object.keys(types)
-    const row = Array.from({ length: 12 }, () => null)
+    const row = Array.from({length: 12}, () => null)
 
     setWireSchema(off)
 
@@ -161,7 +161,7 @@ describe('generated wire decoders', () => {
     for (const name of names) {
       samples.set(
         name,
-        Array.from({ length: 4 }, () => bytes(value(name, 0) ?? value(name, 0))),
+        Array.from({length: 4}, () => bytes(value(name, 0) ?? value(name, 0))),
       )
     }
 
@@ -175,7 +175,7 @@ describe('generated wire decoders', () => {
       )
     }
 
-    const generated: WireSchema = { ...runtimeSchema, typesHash }
+    const generated: WireSchema = {...runtimeSchema, typesHash}
     setWireSchema(generated)
     expect(generatedDecodersInUse()).toBe(true)
 
@@ -194,7 +194,7 @@ describe('generated wire decoders', () => {
     setWireSchema(runtimeSchema)
     const viaRuntime = decodeWire(bytes(list), `${name}[]`)
 
-    const generated: WireSchema = { ...runtimeSchema, typesHash }
+    const generated: WireSchema = {...runtimeSchema, typesHash}
     setWireSchema(generated)
     expect(generatedDecodersInUse()).toBe(true)
 

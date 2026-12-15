@@ -83,7 +83,7 @@ namespace Jube.Test.Preservation
                 "a registry that was not rekeyed is still the right reference, and the model Guid is never a valid fallback");
 
             (await db.VisualisationRegistry.CountAsync(w => w.Guid == live[0].VisualisationRegistryGuid
-                                                             && (w.Deleted == 0 || w.Deleted == null)))
+                                                            && (w.Deleted == 0 || w.Deleted == null)))
                 .Should().Be(1, "the reference must resolve to exactly one live registry");
         }
     }

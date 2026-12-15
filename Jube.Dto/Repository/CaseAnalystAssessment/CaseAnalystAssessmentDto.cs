@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.ComponentModel;
 using MessagePack;
 
@@ -20,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.CaseAnalystAssessment
 {
-    [Description("An analyst's own view of how likely a case is to be confirmed, kept beside the computed likelihood. It never replaces the computed value and never changes the ranking.")]
+    [Description(
+        "An analyst's own view of how likely a case is to be confirmed, kept beside the computed likelihood. It never replaces the computed value and never changes the ranking.")]
     [MessagePackObject]
     public class CaseAnalystAssessmentDto
     {
@@ -40,7 +42,8 @@ namespace Jube.Dto.Repository.CaseAnalystAssessment
         [Key(3)]
         public string? Reason { get; set; }
 
-        [Description("The computed likelihood in force when the view was recorded, 0 to 1; empty when the case had not been assessed. Set by the service.")]
+        [Description(
+            "The computed likelihood in force when the view was recorded, 0 to 1; empty when the case had not been assessed. Set by the service.")]
         [Key(4)]
         public double? ComputedLikelihoodProbability { get; set; }
 

@@ -33,7 +33,9 @@ namespace Jube.Service.Query.FirstResponder
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
             {
-                log.Error("FirstResponderThresholdLoader: the threshold overrides could not be read, so every check uses its default.", ex);
+                log.Error(
+                    "FirstResponderThresholdLoader: the threshold overrides could not be read, so every check uses its default.",
+                    ex);
 
                 return null;
             }

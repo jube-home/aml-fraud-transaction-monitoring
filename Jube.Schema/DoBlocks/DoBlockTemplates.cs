@@ -36,7 +36,9 @@ namespace Jube.Schema.DoBlocks
 
             if (found.Conditional)
             {
-                return found.Dynamic ? DoBlockTemplate.GuardedDynamicStatement : DoBlockTemplate.GuardedLiteralStatement;
+                return found.Dynamic
+                    ? DoBlockTemplate.GuardedDynamicStatement
+                    : DoBlockTemplate.GuardedLiteralStatement;
             }
 
             return DoBlockTemplate.LiteralStatements;

@@ -25,14 +25,17 @@ namespace Jube.Data.Repository
 {
     public class CaseKeyJournalTagJobRowRepository(DbContext dbContext)
     {
-        public Task<List<CaseKeyJournalTagJobRow>> GetByCaseKeyJournalTagJobIdAfterIdOrderByIdAsync(long caseKeyJournalTagJobId, long afterId, int take,
+        public Task<List<CaseKeyJournalTagJobRow>> GetByCaseKeyJournalTagJobIdAfterIdOrderByIdAsync(
+            long caseKeyJournalTagJobId, long afterId, int take,
             CancellationToken token = default)
         {
-            return dbContext.CaseKeyJournalTagJobRow.Where(w => w.CaseKeyJournalTagJobId == caseKeyJournalTagJobId && w.Id > afterId)
+            return dbContext.CaseKeyJournalTagJobRow
+                .Where(w => w.CaseKeyJournalTagJobId == caseKeyJournalTagJobId && w.Id > afterId)
                 .OrderBy(w => w.Id).Take(take).ToListAsync(token);
         }
 
-        public async Task BulkInsertAsync(long caseKeyJournalTagJobId, IReadOnlyCollection<(Guid Transaction, string Previous)> rows,
+        public async Task BulkInsertAsync(long caseKeyJournalTagJobId,
+            IReadOnlyCollection<(Guid Transaction, string Previous)> rows,
             CancellationToken token = default)
         {
             if (rows.Count == 0)

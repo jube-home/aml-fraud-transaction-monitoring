@@ -28,7 +28,8 @@ namespace Jube.Data.Query.GetCaseEventByCaseKeyValueQuery
             CancellationToken token = default)
         {
             var query = from c in dbContext.Case
-                from e in dbContext.CaseEvent.InnerJoin(w => w.CaseId == c.Id && w.CaseKey == key && w.CaseKeyValue == value)
+                from e in dbContext.CaseEvent.InnerJoin(w =>
+                    w.CaseId == c.Id && w.CaseKey == key && w.CaseKeyValue == value)
                 from i in dbContext.CaseWorkflow.InnerJoin(w =>
                     w.Guid == c.CaseWorkflowGuid && (w.Deleted == 0 || w.Deleted == null))
                 from m in dbContext.EntityAnalysisModel.InnerJoin(w =>
@@ -88,7 +89,8 @@ namespace Jube.Data.Query.GetCaseEventByCaseKeyValueQuery
                     CreatedUser = caseEvent.CreatedUser,
                     Before = caseEvent.Before,
                     After = caseEvent.CaseEventTypeId is >= 21 and <= 28 && caseEvent.After != null
-                            && checklistDetails.TryGetValue(caseEvent.After, out var detail)
+                                                                         && checklistDetails.TryGetValue(
+                                                                             caseEvent.After, out var detail)
                         ? detail
                         : caseEvent.CaseEventTypeId is >= 21 and <= 28
                             ? null

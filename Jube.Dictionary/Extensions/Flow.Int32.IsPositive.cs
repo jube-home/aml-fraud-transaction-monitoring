@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: greater than zero. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than zero. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchIsPositive()
             {
                 return value.Start().MatchIsPositive();
             }
 
-            [Description("Begins a pipeline from the value. True when: greater than zero. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than zero. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectIsPositive()
             {
                 return value.Start().RejectIsPositive();
             }
 
-            [Description("Begins a pipeline from the value. True when: greater than zero. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than zero. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakIsPositive()
             {
                 return value.Start().BreakIsPositive();
             }
 
-            [Description("Begins a pipeline from the value. True when: greater than zero. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than zero. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireIsPositive()
             {
                 return value.Start().RequireIsPositive();
             }
 
-            [Description("Begins a pipeline from the value. True when: greater than zero. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than zero. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureIsPositive()
             {
                 return value.Start().EnsureIsPositive();

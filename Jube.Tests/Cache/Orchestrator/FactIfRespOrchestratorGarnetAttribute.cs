@@ -24,7 +24,8 @@ namespace Jube.Test.Cache.Orchestrator
         {
             if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(Variable)))
             {
-                Skip = $"Needs four freshly started throwaway Garnet cluster nodes, which it reconfigures: set {Variable} to their connection string.";
+                Skip =
+                    $"Needs four freshly started throwaway Garnet cluster nodes, which it reconfigures: set {Variable} to their connection string.";
             }
         }
     }

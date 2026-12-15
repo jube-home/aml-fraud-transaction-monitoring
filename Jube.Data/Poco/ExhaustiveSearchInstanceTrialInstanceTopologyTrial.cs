@@ -20,11 +20,15 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One layer and neuron count tried during the topology search, with the score it reached and how many trials had passed without improvement.")]
+    [TableComment(
+        "One layer and neuron count tried during the topology search, with the score it reached and how many trials had passed without improvement.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstanceTrialInstanceTopologyTrial")]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceTrialInstanceTopologyTrial_ImportId_", ["ImportId"], "Import", ["Id"])]
-    [ForeignKeyConstraint("IX_Truncated_ESITITTT_ESITITTT", ["ExhaustiveSearchInstanceTrialInstanceId"], "ExhaustiveSearchInstanceTrialInstance", ["Id"])]
-    [TableIndex("IX_ExhaustiveSearchInstanceTrialInstanceTopologyTrial_Exhaustiv", ["ExhaustiveSearchInstanceTrialInstanceId"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceTrialInstanceTopologyTrial_ImportId_", ["ImportId"], "Import",
+        ["Id"])]
+    [ForeignKeyConstraint("IX_Truncated_ESITITTT_ESITITTT", ["ExhaustiveSearchInstanceTrialInstanceId"],
+        "ExhaustiveSearchInstanceTrialInstance", ["Id"])]
+    [TableIndex("IX_ExhaustiveSearchInstanceTrialInstanceTopologyTrial_Exhaustiv",
+        ["ExhaustiveSearchInstanceTrialInstanceId"])]
     [TableIndex("IX_ExhaustiveSearchInstanceTrialInstanceTopologyTrial_ImportId", ["ImportId"])]
     public class ExhaustiveSearchInstanceTrialInstanceTopologyTrial
     {
@@ -94,7 +98,8 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(10)]
         public byte? Deleted { get; set; }
 

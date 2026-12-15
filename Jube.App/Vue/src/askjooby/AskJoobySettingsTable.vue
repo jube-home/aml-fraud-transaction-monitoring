@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { Search, Server, SlidersHorizontal } from 'lucide-vue-next'
-import { RouterLink } from 'vue-router'
-import { meQueryOptions } from '../auth/me'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {Search, Server, SlidersHorizontal} from 'lucide-vue-next'
+import {RouterLink} from 'vue-router'
+import {meQueryOptions} from '../auth/me'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent } from '../components/dataGridTypes'
+import type {GridActionEvent} from '../components/dataGridTypes'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
-import { directionFor } from '../i18n'
+import {directionFor} from '../i18n'
 import {
   askJoobySettingsApi,
   groupByCategory,
@@ -31,12 +31,12 @@ import {
   settingsKey,
   type AskJoobySetting,
 } from './askJoobySettingsApi'
-import { settingColumns } from './askJoobySettingsGrid'
-import { viewStateFor } from '../story/viewState'
+import {settingColumns} from './askJoobySettingsGrid'
+import {viewStateFor} from '../story/viewState'
 
 const emit = defineEmits<{ open: [key: string] }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 
 const me = useQuery(meQueryOptions)
 
@@ -56,7 +56,7 @@ watch(filterText, (text) => {
 const landlord = computed(() => me.data.value?.landlord === true)
 const canWrite = computed(() => loaded.data.value?.canWrite === true)
 const direction = computed(() => directionFor(locale.value))
-const columns = computed(() => settingColumns({ t, canWrite: canWrite.value }))
+const columns = computed(() => settingColumns({t, canWrite: canWrite.value}))
 
 const help = computed(
   () =>
@@ -87,14 +87,14 @@ function onAction(event: GridActionEvent): void {
 <template>
   <PanelCard :level="2" flush data-testid="settings-card">
     <template #icon>
-      <SlidersHorizontal class="size-4" />
+      <SlidersHorizontal class="size-4"/>
     </template>
     <template #actions>
-      <FieldHelp :label="t('askJoobySettings.title')" :text="help" />
+      <FieldHelp :label="t('askJoobySettings.title')" :text="help"/>
       <span
         class="badge badge-sm badge-primary font-mono tabular-nums"
         data-testid="settings-count"
-        >{{ rows.length }}</span
+      >{{ rows.length }}</span
       >
       <RouterLink
         v-if="landlord"
@@ -103,11 +103,11 @@ function onAction(event: GridActionEvent): void {
         class="btn btn-ghost btn-sm ms-auto"
         data-testid="settings-environment-link"
       >
-        <Server class="size-4" aria-hidden="true" />
+        <Server class="size-4" aria-hidden="true"/>
         {{ t('nav.adminEnvironmentSettings') }}
       </RouterLink>
       <label key="filter" class="input input-sm w-64 max-w-full" :class="{ 'ms-auto': !landlord }">
-        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70" />
+        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70"/>
         <input
           v-model="filterText"
           type="search"

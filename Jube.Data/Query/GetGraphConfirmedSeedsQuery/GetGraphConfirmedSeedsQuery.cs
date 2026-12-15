@@ -23,15 +23,15 @@ namespace Jube.Data.Query.GetGraphConfirmedSeedsQuery
     public class GetGraphConfirmedSeedsQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT n."Id" AS "NodeId",
-                   COUNT(*) FILTER (WHERE s."OutcomeId" = 1)::integer AS "Confirmed",
-                   COUNT(*)::integer AS "Closed"
-            FROM "Case" c
-            JOIN "CaseWorkflowStatus" s ON s."Guid" = c."CaseWorkflowStatusGuid" AND COALESCE(s."Deleted", 0) = 0
-            JOIN "GraphNode" n ON n."TenantRegistryId" = @tenant AND n."Key" = c."CaseKey" AND n."Value" = c."CaseKeyValue"
-            WHERE c."ClosedStatusId" = 3 AND (s."OutcomeId" = 1 OR s."OutcomeId" = 2)
-            GROUP BY n."Id"
-            """;
+                                   SELECT n."Id" AS "NodeId",
+                                          COUNT(*) FILTER (WHERE s."OutcomeId" = 1)::integer AS "Confirmed",
+                                          COUNT(*)::integer AS "Closed"
+                                   FROM "Case" c
+                                   JOIN "CaseWorkflowStatus" s ON s."Guid" = c."CaseWorkflowStatusGuid" AND COALESCE(s."Deleted", 0) = 0
+                                   JOIN "GraphNode" n ON n."TenantRegistryId" = @tenant AND n."Key" = c."CaseKey" AND n."Value" = c."CaseKeyValue"
+                                   WHERE c."ClosedStatusId" = 3 AND (s."OutcomeId" = 1 OR s."OutcomeId" = 2)
+                                   GROUP BY n."Id"
+                                   """;
 
         public Task<List<GetGraphConfirmedSeedsQueryDto>> ExecuteAsync(int tenantRegistryId,
             CancellationToken token = default)

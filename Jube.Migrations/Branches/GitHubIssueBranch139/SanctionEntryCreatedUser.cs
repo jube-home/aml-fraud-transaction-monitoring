@@ -16,7 +16,6 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
     using Announcements;
     using FluentMigrator;
 
-
     [Migration(20260726200900)]
     public class SanctionEntryCreatedUser : AnnouncedMigration
     {
@@ -27,7 +26,6 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
 
         public override void Down()
         {
-
         }
     }
 }

@@ -27,34 +27,40 @@ namespace Jube.Dto.Repository.DynamicSqlQueryLog
     [GridSearch(Label = "User contains")]
     [MessagePackObject]
     public sealed record DynamicSqlQueryLogDto(
-        [property: Key(0)] [property:
+        [property: Key(0)]
+        [property:
             Description(
                 "Server-assigned identifier of the row, most recent first when listed.")]
         [property: ListColumn(Hidden = true)]
         int Id,
-        [property: Key(1)] [property:
+        [property: Key(1)]
+        [property:
             Description(
                 "UTC timestamp the statement finished and its row was written.")]
         [property: ListColumn(Order = 10, Title = "Created date")]
         [property: GridTimeRange]
         DateTime CreatedDate,
-        [property: Key(2)] [property:
+        [property: Key(2)]
+        [property:
             Description(
                 "User whose Ask Jooby conversation ran the statement.")]
         [property: ListColumn(Order = 20, Title = "User")]
         string? CreatedUser,
-        [property: Key(3)] [property:
+        [property: Key(3)]
+        [property:
             Description(
                 "Succeeded when the statement ran, Timed out when the database or the client gave up waiting, "
-                    + "otherwise Failed. The error text itself is not shown.")]
+                + "otherwise Failed. The error text itself is not shown.")]
         [property: ListColumn(Order = 30, Title = "Outcome")]
         string Outcome,
-        [property: Key(4)] [property:
+        [property: Key(4)]
+        [property:
             Description(
                 "Number of rows the statement returned, 0 for a failure.")]
         [property: ListColumn(Order = 40, Title = "Rows", Format = GridFormat.Integer)]
         long RowCount,
-        [property: Key(5)] [property:
+        [property: Key(5)]
+        [property:
             Description(
                 "How long the statement took, in milliseconds, including a failed or timed out one.")]
         [property: ListColumn(Order = 50, Title = "Duration", Unit = "ms", Format = GridFormat.Integer)]

@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Depth and dropped count for each in memory capture queue feeding the observability tables, sampled per instance. A rising DroppedCount means samples are being discarded because the writer cannot keep up, so the observability tables are incomplete for that period.")]
+    [TableComment(
+        "Depth and dropped count for each in memory capture queue feeding the observability tables, sampled per instance. A rising DroppedCount means samples are being discarded because the writer cannot keep up, so the observability tables are incomplete for that period.")]
     [PrimaryKeyConstraint("PK_CaptureQueueHealth")]
     [TableIndex("IX_CaptureQueueHealth_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_CaptureQueueHealth_QueueId", ["QueueId"])]
@@ -38,7 +39,8 @@ namespace Jube.Data.Poco
         [Column(Order = 2)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Which capture queue the health sample is for. 1=Model invoke warning, 2=Case creation warning, 3=Archiver warning, 4=Redis sentinel event, 5=Redis connection event, 6=OpenTelemetry metric.")]
+        [ColumnComment(
+            "Which capture queue the health sample is for. 1=Model invoke warning, 2=Case creation warning, 3=Archiver warning, 4=Redis sentinel event, 5=Redis connection event, 6=OpenTelemetry metric.")]
         [Key(1)]
         public int? QueueId { get; set; }
 

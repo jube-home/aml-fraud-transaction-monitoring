@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("An exemption from a web application firewall signature for a particular route or field, which is how a legitimate pattern is allowed through without disabling the signature.")]
+    [TableComment(
+        "An exemption from a web application firewall signature for a particular route or field, which is how a legitimate pattern is allowed through without disabling the signature.")]
     [PrimaryKeyConstraint("PK_WafException")]
     [TableIndex("IX_WafException_Active", ["Active"])]
     public class WafException
@@ -67,7 +68,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(6)]
         public byte? Active { get; set; }
 

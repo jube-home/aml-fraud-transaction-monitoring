@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import { useDirtyScope } from '../composables/useDirtyScope'
-import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { integrityApi } from '../integrity/api'
-import { analyticsPermission, type InstanceRow } from '../askJoobyAnalytics/model'
-import type { TrainedModel } from '../askJoobyAnalytics/types'
-import { stateOf } from '../approval/model'
-import { hasPermission, meQueryOptions } from '../auth/me'
-import { useApprovalState } from '../composables/useApprovalState'
-import { usePendingCounts } from '../composables/usePendingCounts'
+import {useDirtyScope} from '../composables/useDirtyScope'
+import {computed, defineAsyncComponent, onMounted, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {integrityApi} from '../integrity/api'
+import {analyticsPermission, type InstanceRow} from '../askJoobyAnalytics/model'
+import type {TrainedModel} from '../askJoobyAnalytics/types'
+import {stateOf} from '../approval/model'
+import {hasPermission, meQueryOptions} from '../auth/me'
+import {useApprovalState} from '../composables/useApprovalState'
+import {usePendingCounts} from '../composables/usePendingCounts'
 import {
   approvalKey,
   useRecordApprovals,
   type ApprovalTarget,
 } from '../composables/useRecordApprovals'
-import { formModelApi } from '../formModel/api'
+import {formModelApi} from '../formModel/api'
 import {
   newLevel,
   parentValueOf,
@@ -37,8 +37,8 @@ import {
   type Level,
   type OpenedRecord,
 } from '../formModel/hierarchy'
-import { useFormModels } from '../formModel/useFormModels'
-import type { FormChild, FormModel, RecordValues } from '../formModel/types'
+import {useFormModels} from '../formModel/useFormModels'
+import type {FormChild, FormModel, RecordValues} from '../formModel/types'
 import {
   integrityPermission,
   analyticsInstanceKind,
@@ -47,9 +47,9 @@ import {
   awaitingValuesOf,
   holdDecisionKind,
 } from '../integrity/model'
-import { recordFacts, type FactLabels } from '../story/facts'
-import { useListFacts } from '../story/useListFacts'
-import { whereOf, type Beat, type StoryFact } from '../story/model'
+import {recordFacts, type FactLabels} from '../story/facts'
+import {useListFacts} from '../story/useListFacts'
+import {whereOf, type Beat, type StoryFact} from '../story/model'
 import {
   decodeAddress,
   encodeAddress,
@@ -63,7 +63,7 @@ import CrudPanel from '../components/CrudPanel.vue'
 import ModelOperateCards from './ModelOperateCards.vue'
 import ModelGovernancePanel from '../governance/ModelGovernancePanel.vue'
 import ModelApprovalRequirements from './ModelApprovalRequirements.vue'
-import { operationPermitted } from '../permissions/areaOperations'
+import {operationPermitted} from '../permissions/areaOperations'
 import ModelSample from '../sample/ModelSample.vue'
 import ModelsTable from './ModelsTable.vue'
 import ApiAlert from '../components/ApiAlert.vue'
@@ -77,7 +77,7 @@ import ArchiveKeyRecord from '../archiveKeys/ArchiveKeyRecord.vue'
 import ArchiveKeysList from '../archiveKeys/ArchiveKeysList.vue'
 import NewRecordBeat from '../components/NewRecordBeat.vue'
 import RecordBeat from './RecordBeat.vue'
-import { holdReadPermissions } from './holds/api'
+import {holdReadPermissions} from './holds/api'
 import WorkflowProcessOverview from '../process/WorkflowProcessOverview.vue'
 import StorySpine from '../components/StorySpine.vue'
 
@@ -85,8 +85,8 @@ const loadIntegrity = () => import('./IntegrityPanel.vue')
 const loadHeldPayments = () => import('./holds/HeldPayments.vue')
 const loadAnalyticsInstances = () => import('../askJoobyAnalytics/AskJoobyAnalyticsInstances.vue')
 const loadAnalyticsModel = () => import('../askJoobyAnalytics/AskJoobyAnalyticsModelCanvas.vue')
-const IntegrityPanel = defineAsyncComponent({ loader: loadIntegrity, onError: () => undefined })
-const HeldPayments = defineAsyncComponent({ loader: loadHeldPayments, onError: () => undefined })
+const IntegrityPanel = defineAsyncComponent({loader: loadIntegrity, onError: () => undefined})
+const HeldPayments = defineAsyncComponent({loader: loadHeldPayments, onError: () => undefined})
 const AskJoobyAnalyticsInstances = defineAsyncComponent({
   loader: loadAnalyticsInstances,
   onError: () => undefined,
@@ -104,8 +104,8 @@ const samplePermission = 40
 const governancePermission = 6
 const governedAreas = ['ExhaustiveSearchInstance', 'EntityAnalysisModelHttpAdaptation']
 
-const { t } = useI18n()
-const { models } = useFormModels()
+const {t} = useI18n()
+const {models} = useFormModels()
 const me = useQuery(meQueryOptions)
 
 const model = ref<OpenedRecord>()
@@ -138,8 +138,8 @@ const labels = computed<FactLabels>(() => ({
   active: t('models.active'),
   inactive: t('models.inactive'),
   locked: t('models.locked'),
-  version: (version) => t('models.version', { version }),
-  awaiting: (count) => t('models.awaitingFact', { count }),
+  version: (version) => t('models.version', {version}),
+  awaiting: (count) => t('models.awaitingFact', {count}),
 }))
 
 const modelIds = computed(() => (model.value ? [model.value.id] : []))
@@ -163,7 +163,7 @@ watch(
     if (typeof requestIdleCallback === 'function') requestIdleCallback(preload)
     else setTimeout(preload, 0)
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 function modelOf(area: string): FormModel | undefined {
@@ -174,13 +174,13 @@ const approvalTargets = computed<ApprovalTarget[]>(() => {
   const targets: ApprovalTarget[] = []
   const kind = modelForm.value?.approval?.kind
 
-  if (model.value && kind !== undefined) targets.push({ kind, id: model.value.id })
+  if (model.value && kind !== undefined) targets.push({kind, id: model.value.id})
 
   for (const level of levels.value) {
     const levelKind = modelOf(level.area)?.approval?.kind
 
     if (level.record && levelKind !== undefined)
-      targets.push({ kind: levelKind, id: level.record.id })
+      targets.push({kind: levelKind, id: level.record.id})
   }
 
   return targets
@@ -212,9 +212,9 @@ function addressSteps(): StoryStep[] {
 
   for (const level of levels.value) {
     if (level.record) {
-      steps.push({ area: level.area, id: level.record.id })
+      steps.push({area: level.area, id: level.record.id})
     } else if (level.initialId !== undefined) {
-      return [...steps, { area: level.area, id: level.initialId }, ...pending.value]
+      return [...steps, {area: level.area, id: level.initialId}, ...pending.value]
     }
   }
 
@@ -242,7 +242,7 @@ function approvalFacts(form: FormModel | undefined, id: number): StoryFact[] {
 
   const state = stateOf(status)
 
-  return [{ text: approvalState.label(state), tone: approvalState.tone(state) }]
+  return [{text: approvalState.label(state), tone: approvalState.tone(state)}]
 }
 
 function operateTitle(which: Operate): string {
@@ -324,7 +324,7 @@ const listFacts = useListFacts(levels, modelOf, (level) => {
 function awaitingFacts(count: number | undefined): StoryFact[] {
   return count === undefined || count === 0
     ? []
-    : [{ text: labels.value.awaiting(count), tone: 'warning' }]
+    : [{text: labels.value.awaiting(count), tone: 'warning'}]
 }
 
 function recordAwaitingFacts(form: FormModel | undefined, id: number): StoryFact[] {
@@ -378,7 +378,7 @@ function operateBeats(which: Operate): Beat[] {
       title: t('archiveKeys.field.title'),
       name: loaded?.key,
       facts: loaded
-        ? [{ text: t(statusLabelKey(loaded.statusId)), tone: statusTone(loaded.statusId) }]
+        ? [{text: t(statusLabelKey(loaded.statusId)), tone: statusTone(loaded.statusId)}]
         : [],
     })
   }
@@ -389,17 +389,17 @@ function operateBeats(which: Operate): Beat[] {
 const builtBeats = computed<Beat[]>(() => {
   if (creating.value) {
     return [
-      { id: 'models', title: t('models.title'), name: t('models.newTitle'), facts: [] },
-      { id: 'create', title: t('models.newTitle'), facts: [] },
+      {id: 'models', title: t('models.title'), name: t('models.newTitle'), facts: []},
+      {id: 'create', title: t('models.newTitle'), facts: []},
     ]
   }
 
   const current = model.value
 
-  if (!current) return [{ id: 'models', title: t('models.title'), facts: [] }]
+  if (!current) return [{id: 'models', title: t('models.title'), facts: []}]
 
   const list: Beat[] = [
-    { id: 'models', title: t('models.title'), facts: [] },
+    {id: 'models', title: t('models.title'), facts: []},
     {
       id: 'model',
       title: t('models.modelBeat'),
@@ -427,9 +427,9 @@ const builtBeats = computed<Beat[]>(() => {
         ],
       })
     } else if (level.startNew) {
-      list.push({ id: newBeatId(level), title: level.label, name: t('story.newName'), facts: [] })
+      list.push({id: newBeatId(level), title: level.label, name: t('story.newName'), facts: []})
     } else {
-      list.push({ id: level.key, title: level.label, facts: listFacts(level) })
+      list.push({id: level.key, title: level.label, facts: listFacts(level)})
     }
   }
 
@@ -451,7 +451,7 @@ const builtBeats = computed<Beat[]>(() => {
 
 const beats = computed<Beat[]>(() =>
   builtBeats.value.map((beat, index, all) =>
-    index === all.length - 1 && dirty.value ? { ...beat, unsaved: true } : beat,
+    index === all.length - 1 && dirty.value ? {...beat, unsaved: true} : beat,
   ),
 )
 
@@ -607,7 +607,7 @@ function openGovernance(guid: string | undefined): void {
 }
 
 function openAnalytics(trained: TrainedModel, instance: InstanceRow): void {
-  analytics.value = { model: trained, instance }
+  analytics.value = {model: trained, instance}
 }
 
 function chooseModel(values: RecordValues): void {
@@ -685,7 +685,7 @@ function levelOpened(index: number, record: OpenedRecord): void {
 
   levels.value = [
     ...levels.value.slice(0, index),
-    { ...current, record, startNew: false },
+    {...current, record, startNew: false},
     ...(same ? levels.value.slice(index + 1) : []),
   ]
 
@@ -710,7 +710,7 @@ function levelClosed(index: number): void {
   recordView.value = undefined
   levels.value = [
     ...levels.value.slice(0, index),
-    { ...current, record: undefined, initialId: undefined },
+    {...current, record: undefined, initialId: undefined},
   ]
   publish()
 }
@@ -722,7 +722,7 @@ function startLevelNew(index: number): void {
 
   levels.value = [
     ...levels.value.slice(0, index),
-    { ...current, startNew: true, initialId: undefined },
+    {...current, startNew: true, initialId: undefined},
   ]
   publish()
 }
@@ -735,7 +735,7 @@ function cancelLevelNew(index: number): void {
 
     levels.value = [
       ...levels.value.slice(0, index),
-      { ...current, startNew: false, record: undefined, initialId: undefined },
+      {...current, startNew: false, record: undefined, initialId: undefined},
     ]
     publish()
   })

@@ -65,8 +65,8 @@ namespace Jube.Cache.Resp
                             var dataValue = parts[1];
 
                             var respKeyTtlCounterEntry = $"TtlCounterEntry:{tenantRegistryId}" +
-                                                          $":{entityAnalysisModelGuid:N}:{entityAnalysisModelTtlCounterGuid:N}" +
-                                                          $":{dataName}:{dataValue}";
+                                                         $":{entityAnalysisModelGuid:N}:{entityAnalysisModelTtlCounterGuid:N}" +
+                                                         $":{dataName}:{dataValue}";
 
                             var value = await resilientRespResilientRespDatabase.HashGetAsync(respKeyTtlCounterEntry,
                                 $"{entryTimestamp}",

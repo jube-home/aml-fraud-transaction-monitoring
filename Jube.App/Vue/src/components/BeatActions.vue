@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useBeatActionsHost } from '../story/beatActions'
+import {computed} from 'vue'
+import {useBeatActionsHost} from '../story/beatActions'
 
 const host = useBeatActionsHost()
 const inBeat = host !== undefined
@@ -22,7 +22,7 @@ const target = computed(() => host?.value ?? null)
 
 <template>
   <Teleport v-if="target" key="header" :to="target">
-    <slot />
+    <slot/>
   </Teleport>
   <div
     v-else-if="!inBeat"
@@ -30,6 +30,6 @@ const target = computed(() => host?.value ?? null)
     class="ms-auto flex flex-wrap items-center gap-2"
     data-testid="beat-actions-inline"
   >
-    <slot />
+    <slot/>
   </div>
 </template>

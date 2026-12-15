@@ -30,7 +30,8 @@ namespace Jube.Test.Audit.Features.Exhaustive
         }
 
         [Fact]
-        public void ADeepCloneDuplicatesTheJaggedArrayItsRowsAndThePrivateBaseFieldAndKeepsTheStringAndTheCycleInTheClone()
+        public void
+            ADeepCloneDuplicatesTheJaggedArrayItsRowsAndThePrivateBaseFieldAndKeepsTheStringAndTheCycleInTheClone()
         {
             var original = NewSubject();
 

@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import type { ProcessTool } from '../toolApi'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import type {ProcessTool} from '../toolApi'
 import {
   composePurpose,
   documentEverything,
@@ -36,10 +36,10 @@ const props = withDefaults(
     elements?: ElementLike[]
     tools?: ProcessTool[]
   }>(),
-  { elements: () => [], tools: () => [] },
+  {elements: () => [], tools: () => []},
 )
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 
 const parts = ref<PurposeParts>(parsePurpose(readProcessDocumentation(props.element)))
 const done = ref<number | null>(null)
@@ -137,7 +137,7 @@ const fields = [
         {{
           done === 0
             ? t('editor.docs.nothingToDocument')
-            : t('editor.docs.documented', { count: done })
+            : t('editor.docs.documented', {count: done})
         }}
       </span>
     </div>

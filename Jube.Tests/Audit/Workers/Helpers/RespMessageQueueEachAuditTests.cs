@@ -64,7 +64,8 @@ namespace Jube.Test.Audit.Workers.Helpers
         private Func<RespMessageQueueBatch<TagMessage>, CancellationToken, Task> Each(
             Func<TagMessage, CancellationToken, Task> work) =>
             (batch, token) => RespMessageQueueEach.ProcessAsync(RespMessageQueueName.Tag, batch,
-                QueueProbe.DeadLetters(fx.ConnectionString), work, message => message.EntityAnalysisModelInstanceEntryGuid,
+                QueueProbe.DeadLetters(fx.ConnectionString), work,
+                message => message.EntityAnalysisModelInstanceEntryGuid,
                 token);
 
         [RespFact]

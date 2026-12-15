@@ -11,24 +11,24 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import type { Me } from '../../auth/me'
-import { navigationTargets } from '../navigationTargets'
-import type { MenuNode } from '../menuTree'
+import {describe, expect, it} from 'vitest'
+import type {Me} from '../../auth/me'
+import {navigationTargets} from '../navigationTargets'
+import type {MenuNode} from '../menuTree'
 
 describe('navigationTargets', () => {
   it('lists every menu page once, however many places it appears', () => {
     const items: MenuNode[] = [
-      { key: 'cases', labelKey: 'nav.cases', routeName: 'cases' },
+      {key: 'cases', labelKey: 'nav.cases', routeName: 'cases'},
       {
         key: 'group',
         labelKey: 'nav.admin',
         children: [
-          { key: 'again', labelKey: 'nav.cases', routeName: 'cases' },
-          { key: 'models', label: 'Models', routeName: 'models' },
+          {key: 'again', labelKey: 'nav.cases', routeName: 'cases'},
+          {key: 'models', label: 'Models', routeName: 'models'},
         ],
       },
-      { key: 'nothing', labelKey: 'nav.admin' },
+      {key: 'nothing', labelKey: 'nav.admin'},
     ]
 
     expect(navigationTargets(items, undefined).map((target) => target.routeName)).toEqual([
@@ -38,9 +38,9 @@ describe('navigationTargets', () => {
   })
 
   it('adds the pages an administration hub offers to this person and nothing for a hub they may not open', () => {
-    const me = { permissions: [], landlord: false } as unknown as Me
+    const me = {permissions: [], landlord: false} as unknown as Me
     const items: MenuNode[] = [
-      { key: 'hub', labelKey: 'nav.admin', hub: 'platform' as MenuNode['hub'] },
+      {key: 'hub', labelKey: 'nav.admin', hub: 'platform' as MenuNode['hub']},
     ]
 
     expect(navigationTargets(items, me)).toEqual([])

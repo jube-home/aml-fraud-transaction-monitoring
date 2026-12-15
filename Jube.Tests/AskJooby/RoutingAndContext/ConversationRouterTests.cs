@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -93,7 +92,8 @@ namespace Jube.Test.AskJooby.RoutingAndContext
             var chat = new ScriptedModelClient((_, _) => new ScriptStep.Text("unused"), utilityText: "general");
             var off = After("model-risk", reply) with { StickyEnabled = false };
 
-            await AgentRouter.RouteAsync("please carry on with the analysis you described", chat, null, agents, null, null, null, null, off, new ExemplarEmbeddingCache());
+            await AgentRouter.RouteAsync("please carry on with the analysis you described", chat, null, agents, null,
+                null, null, null, off, new ExemplarEmbeddingCache());
 
             var prompt = chat.UtilityPrompts.Should().ContainSingle().Subject;
 

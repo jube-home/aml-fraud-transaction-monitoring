@@ -18,13 +18,25 @@ namespace Jube.Dto.Options
     public enum CaseCloseReason
     {
         [Description("No reason recorded")] None = 0,
-        [Description("False positive: known customer activity")] FalsePositiveKnownActivity = 1,
-        [Description("False positive: rule too broad")] FalsePositiveRuleTooBroad = 2,
-        [Description("Duplicate of another case")] Duplicate = 3,
+
+        [Description("False positive: known customer activity")]
+        FalsePositiveKnownActivity = 1,
+
+        [Description("False positive: rule too broad")]
+        FalsePositiveRuleTooBroad = 2,
+
+        [Description("Duplicate of another case")]
+        Duplicate = 3,
         [Description("Insufficient evidence")] InsufficientEvidence = 4,
-        [Description("Suspicion confirmed and reported")] SuspicionConfirmedAndReported = 5,
-        [Description("Fraud confirmed, loss prevented")] FraudConfirmedLossPrevented = 6,
-        [Description("Customer contacted and explained")] CustomerExplained = 7,
+
+        [Description("Suspicion confirmed and reported")]
+        SuspicionConfirmedAndReported = 5,
+
+        [Description("Fraud confirmed, loss prevented")]
+        FraudConfirmedLossPrevented = 6,
+
+        [Description("Customer contacted and explained")]
+        CustomerExplained = 7,
         [Description("Other")] Other = 8
     }
 }

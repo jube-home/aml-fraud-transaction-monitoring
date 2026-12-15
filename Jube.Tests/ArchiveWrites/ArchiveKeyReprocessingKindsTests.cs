@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -79,7 +78,8 @@ namespace Jube.Test.ArchiveWrites
         {
             await using var dbContext = fx.GetDbContext();
 
-            return await dbContext.ArchiveKey.Where(k => k.EntityAnalysisModelInstanceEntryGuid == guid && k.Deleted == 0)
+            return await dbContext.ArchiveKey
+                .Where(k => k.EntityAnalysisModelInstanceEntryGuid == guid && k.Deleted == 0)
                 .OrderBy(k => k.ProcessingTypeId).ThenBy(k => k.Key).ToListAsync();
         }
 
@@ -93,11 +93,17 @@ namespace Jube.Test.ArchiveWrites
         public async Task ReprocessingCorrectsTheTtlCounterAndHttpAdaptationKeysToTheValuesItEmitsAsync()
         {
             var guid = await ArchiveAsync(Key(ArchiveKeyProcessingType.TtlCounter, "Counter", number: 3),
-                new ArchiveKey { ProcessingTypeId = (byte)ArchiveKeyProcessingType.HttpAdaptation, Key = "Adapt", KeyValueFloat = 0.1 });
+                new ArchiveKey
+                {
+                    ProcessingTypeId = (byte)ArchiveKeyProcessingType.HttpAdaptation, Key = "Adapt", KeyValueFloat = 0.1
+                });
             var before = await LiveAsync(guid);
 
             await ReplaceAsync(guid, Key(ArchiveKeyProcessingType.TtlCounter, "Counter", number: 5),
-                new ArchiveKey { ProcessingTypeId = (byte)ArchiveKeyProcessingType.HttpAdaptation, Key = "Adapt", KeyValueFloat = 0.9 });
+                new ArchiveKey
+                {
+                    ProcessingTypeId = (byte)ArchiveKeyProcessingType.HttpAdaptation, Key = "Adapt", KeyValueFloat = 0.9
+                });
 
             var after = await LiveAsync(guid);
 

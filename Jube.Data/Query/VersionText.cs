@@ -65,6 +65,5 @@ namespace Jube.Data.Query
                 _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty
             };
         }
-
     }
 }

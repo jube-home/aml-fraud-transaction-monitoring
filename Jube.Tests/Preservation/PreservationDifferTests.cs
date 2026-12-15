@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using FluentAssertions;
 using Jube.Preservation.Diff;
@@ -193,7 +192,8 @@ namespace Jube.Test.Preservation
         [Fact]
         public void ANestedObjectThatIsNotACollectionIsComparedPropertyByProperty()
         {
-            var result = Compare("{\"EntityPermission\":{\"X\":[{\"Name\":\"a\"}]},\"AdvancedAnalytics\":{\"Setting\":1}}",
+            var result = Compare(
+                "{\"EntityPermission\":{\"X\":[{\"Name\":\"a\"}]},\"AdvancedAnalytics\":{\"Setting\":1}}",
                 "{\"EntityPermission\":{\"X\":[{\"Name\":\"a\"}]},\"AdvancedAnalytics\":{\"Setting\":2}}");
 
             result.Changed.Should().Be(1);
@@ -247,17 +247,19 @@ namespace Jube.Test.Preservation
         [Fact]
         public void ProcessRowsThatDifferOnlyInEnvironmentSpecificIdsAndDeploymentAreUnchanged()
         {
-            const string source = "{\"Process\":{\"ProcessDefinition\":[{\"Id\":1,\"Name\":\"Review\",\"DefinitionKey\":\"review\"}]," +
-                                  "\"ProcessDefinitionVersion\":[{\"Id\":4,\"ProcessDefinitionId\":1,\"VersionNumber\":2,\"StatusId\":3," +
-                                  "\"ContentHash\":\"h\",\"DeploymentId\":\"dep-a\",\"EngineDefinitionId\":\"review:2:a\"," +
-                                  "\"DeployedDate\":\"2026-11-02T10:46:00Z\"}]," +
-                                  "\"ProcessHook\":[{\"Id\":7,\"Name\":\"Hook\",\"BindingId\":3,\"ScopeId\":11}]}}";
+            const string source =
+                "{\"Process\":{\"ProcessDefinition\":[{\"Id\":1,\"Name\":\"Review\",\"DefinitionKey\":\"review\"}]," +
+                "\"ProcessDefinitionVersion\":[{\"Id\":4,\"ProcessDefinitionId\":1,\"VersionNumber\":2,\"StatusId\":3," +
+                "\"ContentHash\":\"h\",\"DeploymentId\":\"dep-a\",\"EngineDefinitionId\":\"review:2:a\"," +
+                "\"DeployedDate\":\"2026-11-02T10:46:00Z\"}]," +
+                "\"ProcessHook\":[{\"Id\":7,\"Name\":\"Hook\",\"BindingId\":3,\"ScopeId\":11}]}}";
 
-            const string target = "{\"Process\":{\"ProcessDefinition\":[{\"Id\":9,\"Name\":\"Review\",\"DefinitionKey\":\"review\"}]," +
-                                  "\"ProcessDefinitionVersion\":[{\"Id\":40,\"ProcessDefinitionId\":9,\"VersionNumber\":2,\"StatusId\":3," +
-                                  "\"ContentHash\":\"h\",\"DeploymentId\":null,\"EngineDefinitionId\":null," +
-                                  "\"DeployedDate\":null}]," +
-                                  "\"ProcessHook\":[{\"Id\":70,\"Name\":\"Hook\",\"BindingId\":30,\"ScopeId\":22}]}}";
+            const string target =
+                "{\"Process\":{\"ProcessDefinition\":[{\"Id\":9,\"Name\":\"Review\",\"DefinitionKey\":\"review\"}]," +
+                "\"ProcessDefinitionVersion\":[{\"Id\":40,\"ProcessDefinitionId\":9,\"VersionNumber\":2,\"StatusId\":3," +
+                "\"ContentHash\":\"h\",\"DeploymentId\":null,\"EngineDefinitionId\":null," +
+                "\"DeployedDate\":null}]," +
+                "\"ProcessHook\":[{\"Id\":70,\"Name\":\"Hook\",\"BindingId\":30,\"ScopeId\":22}]}}";
 
             Compare(source, target).Identical.Should().BeTrue();
         }

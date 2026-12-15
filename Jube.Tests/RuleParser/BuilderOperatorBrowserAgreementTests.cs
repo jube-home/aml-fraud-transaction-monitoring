@@ -37,7 +37,8 @@ namespace Jube.Test.RuleParser
                 foreach (var type in definition.RuleTextTypes)
                 {
                     var json = BuilderOperatorCatalogueTests.Json(definition, type);
-                    var parsed = BuilderProfile.Parse(json, BuilderOperatorCatalogueTests.Fields, BuilderTarget.RuleText);
+                    var parsed = BuilderProfile.Parse(json, BuilderOperatorCatalogueTests.Fields,
+                        BuilderTarget.RuleText);
 
                     rows.Add(new JObject
                     {
@@ -51,7 +52,8 @@ namespace Jube.Test.RuleParser
 
             return new JObject
             {
-                ["fields"] = new JObject(BuilderOperatorCatalogueTests.Fields.Values.OrderBy(f => f.Id, StringComparer.Ordinal)
+                ["fields"] = new JObject(BuilderOperatorCatalogueTests.Fields.Values
+                    .OrderBy(f => f.Id, StringComparer.Ordinal)
                     .Select(f => new JProperty(f.Id, f.Type.ToString().ToLowerInvariant()))),
                 ["generated"] = rows
             }.ToString(Formatting.Indented).Replace("\r\n", "\n") + "\n";

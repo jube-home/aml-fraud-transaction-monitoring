@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
 using Microsoft.Extensions.AI;
@@ -31,7 +30,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
             var sink = AIFunctionFactory.CreateDeclaration("RenderChart",
                 "Draws a chart from a table that is already cached. Pass the data pointer of the table.",
                 System.Text.Json.JsonDocument.Parse(
-                    "{\"type\":\"object\",\"properties\":{\"dataPointer\":{\"type\":\"string\",\"description\":\"The data_pointer of a cached table.\"},\"title\":{\"type\":\"string\"}},\"required\":[\"dataPointer\"]}")
+                        "{\"type\":\"object\",\"properties\":{\"dataPointer\":{\"type\":\"string\",\"description\":\"The data_pointer of a cached table.\"},\"title\":{\"type\":\"string\"}},\"required\":[\"dataPointer\"]}")
                     .RootElement.Clone());
 
             var lookup = AIFunctionFactory.CreateDeclaration("RunSalesQuery", "Runs a query and caches the rows.",

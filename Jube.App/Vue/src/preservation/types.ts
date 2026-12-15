@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-export const diffEntryKind = { added: 1, removed: 2, changed: 3 } as const
+export const diffEntryKind = {added: 1, removed: 2, changed: 3} as const
 
 export const diffKind = {
   twoSnapshots: 1,
@@ -178,7 +178,7 @@ export interface SnapshotRequest {
   exhaustiveDatasetRows: boolean
 }
 
-export const operationKind = { importPreview: 1, import: 2, export: 3 } as const
+export const operationKind = {importPreview: 1, import: 2, export: 3} as const
 
 export const operationStatus = {
   pending: 1,

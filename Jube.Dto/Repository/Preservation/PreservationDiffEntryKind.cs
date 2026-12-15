@@ -22,8 +22,13 @@ namespace Jube.Dto.Repository.Preservation
 {
     public enum PreservationDiffEntryKind : byte
     {
-        [Description("Exists on the right but not the left")] Added = 1,
-        [Description("Exists on the left but not the right")] Removed = 2,
-        [Description("Exists on both sides with at least one property different")] Changed = 3
+        [Description("Exists on the right but not the left")]
+        Added = 1,
+
+        [Description("Exists on the left but not the right")]
+        Removed = 2,
+
+        [Description("Exists on both sides with at least one property different")]
+        Changed = 3
     }
 }

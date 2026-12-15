@@ -61,17 +61,19 @@ namespace Jube.Test.Migrations
             await database.MigrateAsync();
 
             (await database.ScalarAsync<int>("""
-                select count(*)::int from "CaseWorkflow" w
-                join "EntityAnalysisModel" m on m."Id" = w."EntityAnalysisModelId"
-                where m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc' and coalesce(w."Deleted", 0) = 0
-                  and w."Name" <> 'Card Payment Cases'
-                """)).Should().Be(0, "nothing is created under the model a person renamed");
+                                             select count(*)::int from "CaseWorkflow" w
+                                             join "EntityAnalysisModel" m on m."Id" = w."EntityAnalysisModelId"
+                                             where m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc' and coalesce(w."Deleted", 0) = 0
+                                               and w."Name" <> 'Card Payment Cases'
+                                             """)).Should()
+                .Be(0, "nothing is created under the model a person renamed");
 
             (await database.ScalarAsync<int>("""
-                select count(*)::int from "CaseWorkflow" w
-                join "EntityAnalysisModel" m on m."Id" = w."EntityAnalysisModelId"
-                where m."Name" like '%(Demonstration)' and coalesce(w."Deleted", 0) = 0
-                """)).Should().BeGreaterThan(0, "the demonstration copy still receives its workflow");
+                                             select count(*)::int from "CaseWorkflow" w
+                                             join "EntityAnalysisModel" m on m."Id" = w."EntityAnalysisModelId"
+                                             where m."Name" like '%(Demonstration)' and coalesce(w."Deleted", 0) = 0
+                                             """)).Should().BeGreaterThan(0,
+                "the demonstration copy still receives its workflow");
         }
 
         [Fact]
@@ -82,19 +84,19 @@ namespace Jube.Test.Migrations
             await database.MigrateAsync();
 
             (await database.ScalarAsync<int>("""
-                select count(*)::int from "VisualisationRegistry"
-                where "Name" = 'Rules: Gateway and Sampling' and coalesce("Deleted", 0) = 0
-                """)).Should().Be(1);
+                                             select count(*)::int from "VisualisationRegistry"
+                                             where "Name" = 'Rules: Gateway and Sampling' and coalesce("Deleted", 0) = 0
+                                             """)).Should().Be(1);
 
             (await database.ScalarAsync<int>("""
-                select count(*)::int from "EntityAnalysisModelList"
-                where "Name" = 'HighRiskCountries' and coalesce("Deleted", 0) = 0
-                """)).Should().Be(1);
+                                             select count(*)::int from "EntityAnalysisModelList"
+                                             where "Name" = 'HighRiskCountries' and coalesce("Deleted", 0) = 0
+                                             """)).Should().Be(1);
 
             (await database.ScalarAsync<int>("""
-                select count(*)::int from "CaseWorkflowStatus"
-                where "Name" = 'Smoke: Admin Only' and coalesce("Deleted", 0) = 0
-                """)).Should().Be(1);
+                                             select count(*)::int from "CaseWorkflowStatus"
+                                             where "Name" = 'Smoke: Admin Only' and coalesce("Deleted", 0) = 0
+                                             """)).Should().Be(1);
         }
     }
 }

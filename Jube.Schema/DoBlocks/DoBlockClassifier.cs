@@ -35,7 +35,8 @@ namespace Jube.Schema.DoBlocks
 
             var state = new State();
 
-            return Walk(function.Body, state) ? state.Temporary ? DoBlockShape.TemporaryObjectsOnly : DoBlockShape.DataOnly
+            return Walk(function.Body, state)
+                ? state.Temporary ? DoBlockShape.TemporaryObjectsOnly : DoBlockShape.DataOnly
                 : DoBlockShape.NeedsInterpretation;
         }
 
@@ -111,9 +112,11 @@ namespace Jube.Schema.DoBlocks
                     state.Names.Add(statement.Value.GetProperty("relation").GetProperty("relname").GetString()!);
 
                     return true;
-                case "CreateTableAsStmt" when Persistence(statement.Value.GetProperty("into").GetProperty("rel")) == "t":
+                case "CreateTableAsStmt"
+                    when Persistence(statement.Value.GetProperty("into").GetProperty("rel")) == "t":
                     state.Temporary = true;
-                    state.Names.Add(statement.Value.GetProperty("into").GetProperty("rel").GetProperty("relname").GetString()!);
+                    state.Names.Add(statement.Value.GetProperty("into").GetProperty("rel").GetProperty("relname")
+                        .GetString()!);
 
                     return true;
                 case "GrantStmt":

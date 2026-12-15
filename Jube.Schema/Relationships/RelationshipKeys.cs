@@ -32,8 +32,10 @@ namespace Jube.Schema.Relationships
 
             return relation.Constraints.Where(c => c.Kind is ConstraintKind.PrimaryKey or ConstraintKind.Unique)
                        .Any(c => c.Columns.OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(wanted)) ||
-                   relation.Indexes.Where(i => i is { Unique: true, Predicate: null } && i.Keys.All(k => k.Column != null))
-                       .Any(i => i.Keys.Select(k => k.Column!).OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(wanted));
+                   relation.Indexes.Where(i =>
+                           i is { Unique: true, Predicate: null } && i.Keys.All(k => k.Column != null))
+                       .Any(i => i.Keys.Select(k => k.Column!).OrderBy(x => x, StringComparer.Ordinal)
+                           .SequenceEqual(wanted));
         }
 
         public static bool AnyNullable(RelationDescription relation, ImmutableArray<string> columns)

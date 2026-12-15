@@ -101,23 +101,28 @@ namespace Jube.Data.Repository
                 where s.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                       && (s.Deleted == 0 || s.Deleted == null)
                       && (c.Deleted == 0 || c.Deleted == null)
-                select new CaseWorkflowChecklistVisibility { Row = c, WorkflowId = s.CaseWorkflowId.Value, StatusId = s.Id };
+                select new CaseWorkflowChecklistVisibility
+                    { Row = c, WorkflowId = s.CaseWorkflowId.Value, StatusId = s.Id };
         }
 
-        private static IOrderedQueryable<CaseWorkflowChecklistVisibility> Ordered(IQueryable<CaseWorkflowChecklistVisibility> source)
+        private static IOrderedQueryable<CaseWorkflowChecklistVisibility> Ordered(
+            IQueryable<CaseWorkflowChecklistVisibility> source)
         {
             return source.OrderBy(o => o.Row.Priority ?? 0).ThenBy(o => o.Row.Name).ThenBy(o => o.Row.Id);
         }
 
         private static List<CaseWorkflowChecklist> Stamp(IEnumerable<CaseWorkflowChecklistVisibility> rows)
         {
-            return [.. rows.Select(r =>
-            {
-                r.Row.CaseWorkflowId = r.WorkflowId;
-                r.Row.CaseWorkflowStatusId = r.StatusId;
+            return
+            [
+                .. rows.Select(r =>
+                {
+                    r.Row.CaseWorkflowId = r.WorkflowId;
+                    r.Row.CaseWorkflowStatusId = r.StatusId;
 
-                return r.Row;
-            })];
+                    return r.Row;
+                })
+            ];
         }
 
         private IQueryable<CaseWorkflowStatus> VisibleStatuses()

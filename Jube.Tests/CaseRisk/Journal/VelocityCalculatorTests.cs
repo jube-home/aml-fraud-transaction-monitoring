@@ -39,7 +39,8 @@ namespace Jube.Test.CaseRisk.Journal
         public void TheBusiestHourIsFoundAgainstTheTypicalOne()
         {
             var events = Enumerable.Range(0, 20).Select(i => Event(i + 1, Start.AddDays(i))).ToList();
-            events.AddRange(Enumerable.Range(0, 6).Select(i => Event(100 + i, Start.AddDays(10).AddMinutes(i * 5 + 1))));
+            events.AddRange(Enumerable.Range(0, 6)
+                .Select(i => Event(100 + i, Start.AddDays(10).AddMinutes(i * 5 + 1))));
 
             // ReSharper disable once CompareOfFloatsByEqualityOperator
             var hour = VelocityCalculator.Compute(events).Bursts.Single(burst => burst.WindowHours == 1);

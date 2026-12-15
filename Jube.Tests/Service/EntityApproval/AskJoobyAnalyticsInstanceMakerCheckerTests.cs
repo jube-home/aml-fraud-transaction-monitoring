@@ -86,7 +86,8 @@ namespace Jube.Test.Service.EntityApproval
         }
 
         private Task<EntityApprovalService> CheckerServiceAsync(DbContext dbContext) =>
-            EntityApprovalService.CreateAsync(dbContext, database.Seed.UserWithPermission, TestLog.NoOp, ApprovalRequirements.Defaults,
+            EntityApprovalService.CreateAsync(dbContext, database.Seed.UserWithPermission, TestLog.NoOp,
+                ApprovalRequirements.Defaults,
                 new Jube.Service.Reactivity.NullServiceChangeBus());
 
         private async Task CheckerApprovesAsync(int entityId, int version)
@@ -304,43 +305,43 @@ namespace Jube.Test.Service.EntityApproval
         });
 
         [Fact]
-        public Task ChangingTheOutputFlagsOfAnApprovedInstanceIsHeldUntilACheckerApprovesItAsync() => RunAsync(
-            async model =>
+        public Task ChangingTheOutputFlagsOfAnApprovedInstanceIsHeldUntilACheckerApprovesItAsync() => RunAsync(async
+            model =>
+        {
+            var instance = await MakerInsertInstanceAsync(model, Unique("ZzFlags"));
+            await CheckerApprovesAsync(instance.Id, 1);
+            var approvedVersion = await VersionOfAsync(instance.Id);
+
+            var fetched = await MakerGetAsync(model, instance.Id);
+            fetched.ResponsePayload = 1;
+            await using (var dbContext = database.GetDbContext())
             {
-                var instance = await MakerInsertInstanceAsync(model, Unique("ZzFlags"));
-                await CheckerApprovesAsync(instance.Id, 1);
-                var approvedVersion = await VersionOfAsync(instance.Id);
+                await new AskJoobyAnalyticsInstanceRepository(dbContext, model.TenantRegistryId, Maker)
+                    .UpdateAsync(fetched);
+            }
 
-                var fetched = await MakerGetAsync(model, instance.Id);
-                fetched.ResponsePayload = 1;
-                await using (var dbContext = database.GetDbContext())
-                {
-                    await new AskJoobyAnalyticsInstanceRepository(dbContext, model.TenantRegistryId, Maker)
-                        .UpdateAsync(fetched);
-                }
+            (await VersionOfAsync(instance.Id)).Should().Be(approvedVersion + 1);
 
-                (await VersionOfAsync(instance.Id)).Should().Be(approvedVersion + 1);
+            await using (var dbContext = database.GetDbContext())
+            {
+                var approved = await new AskJoobyAnalyticsInstanceRepository(dbContext, model.TenantRegistryId,
+                        Maker)
+                    .GetApprovedByEntityAnalysisModelIdOrderByIdAsync(model.ModelId);
 
-                await using (var dbContext = database.GetDbContext())
-                {
-                    var approved = await new AskJoobyAnalyticsInstanceRepository(dbContext, model.TenantRegistryId,
-                            Maker)
-                        .GetApprovedByEntityAnalysisModelIdOrderByIdAsync(model.ModelId);
+                approved.Single(a => a.Id == instance.Id).ResponsePayload.Should().Be(0);
+            }
 
-                    approved.Single(a => a.Id == instance.Id).ResponsePayload.Should().Be(0);
-                }
+            await CheckerApprovesAsync(instance.Id, approvedVersion + 1);
 
-                await CheckerApprovesAsync(instance.Id, approvedVersion + 1);
+            await using (var dbContext = database.GetDbContext())
+            {
+                var approved = await new AskJoobyAnalyticsInstanceRepository(dbContext, model.TenantRegistryId,
+                        Maker)
+                    .GetApprovedByEntityAnalysisModelIdOrderByIdAsync(model.ModelId);
 
-                await using (var dbContext = database.GetDbContext())
-                {
-                    var approved = await new AskJoobyAnalyticsInstanceRepository(dbContext, model.TenantRegistryId,
-                            Maker)
-                        .GetApprovedByEntityAnalysisModelIdOrderByIdAsync(model.ModelId);
-
-                    approved.Single(a => a.Id == instance.Id).ResponsePayload.Should().Be(1);
-                }
-            });
+                approved.Single(a => a.Id == instance.Id).ResponsePayload.Should().Be(1);
+            }
+        });
 
         [Fact]
         public Task AThresholdChangeAloneIsHeldUntilACheckerApprovesItAsync() => RunAsync(async model =>

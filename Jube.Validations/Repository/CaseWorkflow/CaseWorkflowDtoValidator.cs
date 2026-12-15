@@ -45,7 +45,9 @@ namespace Jube.Validations.Repository.CaseWorkflow
                     MaxValueFieldLength))
                 .WithErrorCode("ValueFieldMaximumLength")
                 .MustAsync(async (dto, valueField, cancellation) => string.IsNullOrWhiteSpace(valueField)
-                    || await numericFieldExists(dto.EntityAnalysisModelId, valueField.Trim(), cancellation))
+                                                                    || await numericFieldExists(
+                                                                        dto.EntityAnalysisModelId, valueField.Trim(),
+                                                                        cancellation))
                 .WithMessage(_ => localiser[CaseWorkflowResources.ValueFieldNotFound])
                 .WithErrorCode("ValueFieldNotFound");
 
@@ -192,8 +194,9 @@ namespace Jube.Validations.Repository.CaseWorkflow
                 Interval = p => p.FirstViewTargetInterval,
                 Value = p => p.FirstViewTargetValue,
                 Letters = ["n", "h", "d"],
-                WithinBounds = dto => IntervalDuration.WholeMinutes(dto.FirstViewTargetInterval, dto.FirstViewTargetValue)
-                    is >= 1 and <= MaxServiceLevelMinutes,
+                WithinBounds = dto =>
+                    IntervalDuration.WholeMinutes(dto.FirstViewTargetInterval, dto.FirstViewTargetValue)
+                        is >= 1 and <= MaxServiceLevelMinutes,
                 BoundsCode = "ServiceLevelTargetOutOfRange",
                 BoundsMessage = () => localiser[CaseWorkflowResources.ServiceLevelTargetOutOfRange],
                 IntervalMessage = () => localiser[CaseWorkflowResources.DurationIntervalInvalid],
@@ -207,8 +210,9 @@ namespace Jube.Validations.Repository.CaseWorkflow
                 Interval = p => p.OwnershipTargetInterval,
                 Value = p => p.OwnershipTargetValue,
                 Letters = ["n", "h", "d"],
-                WithinBounds = dto => IntervalDuration.WholeMinutes(dto.OwnershipTargetInterval, dto.OwnershipTargetValue)
-                    is >= 1 and <= MaxServiceLevelMinutes,
+                WithinBounds = dto =>
+                    IntervalDuration.WholeMinutes(dto.OwnershipTargetInterval, dto.OwnershipTargetValue)
+                        is >= 1 and <= MaxServiceLevelMinutes,
                 BoundsCode = "ServiceLevelTargetOutOfRange",
                 BoundsMessage = () => localiser[CaseWorkflowResources.ServiceLevelTargetOutOfRange],
                 IntervalMessage = () => localiser[CaseWorkflowResources.DurationIntervalInvalid],
@@ -222,8 +226,9 @@ namespace Jube.Validations.Repository.CaseWorkflow
                 Interval = p => p.ResolutionTargetInterval,
                 Value = p => p.ResolutionTargetValue,
                 Letters = ["n", "h", "d"],
-                WithinBounds = dto => IntervalDuration.WholeMinutes(dto.ResolutionTargetInterval, dto.ResolutionTargetValue)
-                    is >= 1 and <= MaxServiceLevelMinutes,
+                WithinBounds = dto =>
+                    IntervalDuration.WholeMinutes(dto.ResolutionTargetInterval, dto.ResolutionTargetValue)
+                        is >= 1 and <= MaxServiceLevelMinutes,
                 BoundsCode = "ServiceLevelTargetOutOfRange",
                 BoundsMessage = () => localiser[CaseWorkflowResources.ServiceLevelTargetOutOfRange],
                 IntervalMessage = () => localiser[CaseWorkflowResources.DurationIntervalInvalid],

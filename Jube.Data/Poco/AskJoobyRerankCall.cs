@@ -21,7 +21,8 @@ namespace Jube.Data.Poco
     [Table]
     [MessagePackObject]
     [PrimaryKeyConstraint("PK_AskJoobyRerankCall")]
-    [ForeignKeyConstraint("FK_AskJoobyRerankCall_AskJoobyRunId_AskJoobyRun_Id", ["AskJoobyRunId"], "AskJoobyRun", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyRerankCall_AskJoobyRunId_AskJoobyRun_Id", ["AskJoobyRunId"], "AskJoobyRun",
+        ["Id"])]
     [TableIndex("IX_AskJoobyRerankCall_AskJoobyRunId", ["AskJoobyRunId"])]
     public class AskJoobyRerankCall
     {
@@ -43,7 +44,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("See Jube.Data.Repository.Models.AskJoobyModelType. 0=Unknown, 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3. NULL behaves as 0.")]
+        [ColumnComment(
+            "See Jube.Data.Repository.Models.AskJoobyModelType. 0=Unknown, 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3. NULL behaves as 0.")]
         [Key(2)]
         public byte? ModelTypeId { get; set; }
 
@@ -56,7 +58,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Set only when the reranker's own response reports a token usage figure (see BgeReranker's usage parsing) -- a provider billed per document, such as a self-hosted cross encoder with no usage field, leaves this NULL and DocumentsCompared is the figure to price against instead. See AskJoobyRerankFee.")]
+        [ColumnComment(
+            "Set only when the reranker's own response reports a token usage figure (see BgeReranker's usage parsing) -- a provider billed per document, such as a self-hosted cross encoder with no usage field, leaves this NULL and DocumentsCompared is the figure to price against instead. See AskJoobyRerankFee.")]
         [Key(4)]
         public int? TokensCompared { get; set; }
 

@@ -18,7 +18,8 @@ namespace Jube.Data.Schema
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = true, Inherited = false)]
     public sealed class ForeignKeyConstraintAttribute : Attribute
     {
-        public ForeignKeyConstraintAttribute(string name, string[] columns, string referencedTable, string[] referencedColumns)
+        public ForeignKeyConstraintAttribute(string name, string[] columns, string referencedTable,
+            string[] referencedColumns)
         {
             Name = name;
             Columns = columns;

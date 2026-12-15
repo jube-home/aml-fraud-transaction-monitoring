@@ -52,7 +52,8 @@ namespace Jube.Data.Repository
             }
         }
 
-        public Task<List<UserNotification>> GetByRecipientUserOrderByCreatedDateDescActiveOnlyAsync(string recipientUser, int take,
+        public Task<List<UserNotification>> GetByRecipientUserOrderByCreatedDateDescActiveOnlyAsync(
+            string recipientUser, int take,
             CancellationToken token = default)
         {
             return dbContext.UserNotification
@@ -104,7 +105,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.UserNotification
                 .Where(w => w.TenantRegistryId == tenantRegistryId
-                    && ids.Contains(w.Id) && w.ResolvedDate == null)
+                            && ids.Contains(w.Id) && w.ResolvedDate == null)
                 .Set(s => s.ResolvedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
         }
@@ -113,7 +114,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.UserNotification
                 .Where(w => w.TenantRegistryId == tenantRegistryId
-                    && w.CaseId == caseId && w.ResolvedDate == null)
+                            && w.CaseId == caseId && w.ResolvedDate == null)
                 .Set(s => s.ResolvedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
         }

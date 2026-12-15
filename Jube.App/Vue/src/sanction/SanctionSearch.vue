@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useId, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { describeApiError } from '../api/problems'
-import { ApiError } from '../api/useApi'
-import { queryKeys } from '../api/queryKeys'
-import { directionFor } from '../i18n'
-import { useFormat } from '../composables/useFormat'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { sanctionApi } from './api'
-import { canSearch, paramsOf } from './state'
+import {computed, ref, useId, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {describeApiError} from '../api/problems'
+import {ApiError} from '../api/useApi'
+import {queryKeys} from '../api/queryKeys'
+import {directionFor} from '../i18n'
+import {useFormat} from '../composables/useFormat'
+import {usePagerLabels} from '../composables/usePagerLabels'
+import {sanctionApi} from './api'
+import {canSearch, paramsOf} from './state'
 import {
   sanctionLimits,
   sanctionMatchAlgorithms,
@@ -30,7 +30,7 @@ import {
   type SanctionResult,
 } from './types'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridColumn } from '../components/dataGridTypes'
+import type {GridColumn} from '../components/dataGridTypes'
 import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 import SearchCard from '../components/SearchCard.vue'
@@ -47,7 +47,7 @@ const props = withDefaults(
     showForm?: boolean
     autoRun?: boolean
   }>(),
-  { showForm: true, autoRun: false },
+  {showForm: true, autoRun: false},
 )
 
 const emit = defineEmits<{
@@ -56,8 +56,8 @@ const emit = defineEmits<{
   search: [params: SanctionParams]
 }>()
 
-const { t, locale } = useI18n()
-const { fixed } = useFormat()
+const {t, locale} = useI18n()
+const {fixed} = useFormat()
 const pagerLabels = usePagerLabels()
 const uid = useId()
 
@@ -68,7 +68,7 @@ const submitted = ref<SanctionParams>()
 
 function submit(): void {
   if (canSearch(draft.value)) {
-    submitted.value = { ...draft.value, multiPartString: draft.value.multiPartString.trim() }
+    submitted.value = {...draft.value, multiPartString: draft.value.multiPartString.trim()}
   }
 }
 
@@ -76,7 +76,7 @@ function commit(): void {
   if (!canSearch(draft.value)) return
 
   submit()
-  emit('search', { ...draft.value })
+  emit('search', {...draft.value})
 }
 
 watch(
@@ -94,7 +94,7 @@ watch(
 
     if (props.autoRun) submit()
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 const search = useQuery({
@@ -121,9 +121,9 @@ watch(
 const reasons = computed(() =>
   search.error.value
     ? describeApiError(search.error.value, {
-        failed: t('sanction.failed'),
-        refused: t('sanction.forbidden'),
-      })
+      failed: t('sanction.failed'),
+      refused: t('sanction.forbidden'),
+    })
     : [],
 )
 
@@ -163,19 +163,19 @@ function aggregationColumns(): GridColumn[] {
 }
 
 const entryColumns = computed<GridColumn[]>(() => [
-  { field: 'id', title: t('sanction.col.id'), mono: true, width: 90 },
-  { field: 'distance', title: t('sanction.col.distance'), align: 'end', mono: true, width: 110 },
-  { field: 'value', title: t('sanction.col.element'), minWidth: 200, format: isolate },
-  { field: 'sanctionEntrySourceId', title: t('sanction.col.sourceId'), mono: true, width: 110 },
-  { field: 'source', title: t('sanction.col.source'), minWidth: 160, format: isolate },
-  { field: 'reference', title: t('sanction.col.reference'), minWidth: 160, format: isolate },
+  {field: 'id', title: t('sanction.col.id'), mono: true, width: 90},
+  {field: 'distance', title: t('sanction.col.distance'), align: 'end', mono: true, width: 110},
+  {field: 'value', title: t('sanction.col.element'), minWidth: 200, format: isolate},
+  {field: 'sanctionEntrySourceId', title: t('sanction.col.sourceId'), mono: true, width: 110},
+  {field: 'source', title: t('sanction.col.source'), minWidth: 160, format: isolate},
+  {field: 'reference', title: t('sanction.col.reference'), minWidth: 160, format: isolate},
 ])
 
 const totalColumns = computed(aggregationColumns)
 
 const sourceColumns = computed<GridColumn[]>(() => [
-  { field: 'sourceId', title: t('sanction.col.sourceId'), mono: true, width: 110 },
-  { field: 'sourceName', title: t('sanction.col.source'), minWidth: 160 },
+  {field: 'sourceId', title: t('sanction.col.sourceId'), mono: true, width: 110},
+  {field: 'sourceName', title: t('sanction.col.source'), minWidth: 160},
   ...aggregationColumns(),
 ])
 
@@ -184,7 +184,7 @@ const similarityIgnored = computed(
 )
 
 const sliders = computed(() => [
-  { key: 'distance' as const, label: t('sanction.distance'), limits: sanctionLimits.distance },
+  {key: 'distance' as const, label: t('sanction.distance'), limits: sanctionLimits.distance},
   {
     key: 'maxDistanceRatio' as const,
     label: t('sanction.maxDistanceRatio'),
@@ -232,7 +232,7 @@ const sliders = computed(() => [
               class="badge badge-sm font-mono"
               :for="`${uid}-${slider.key}`"
               :data-testid="`sanction-${slider.key}-value`"
-              >{{ draft[slider.key] }}
+            >{{ draft[slider.key] }}
             </output>
           </div>
           <input
@@ -270,13 +270,13 @@ const sliders = computed(() => [
         <div class="flex flex-col gap-1">
           <div class="flex items-baseline justify-between gap-2">
             <label class="label text-xs" :for="`${uid}-similarity`">{{
-              t('sanction.minimumSimilarity')
-            }}</label>
+                t('sanction.minimumSimilarity')
+              }}</label>
             <output
               class="badge badge-sm font-mono"
               :for="`${uid}-similarity`"
               data-testid="sanction-minimumSimilarity-value"
-              >{{ draft.minimumSimilarity }}
+            >{{ draft.minimumSimilarity }}
             </output>
           </div>
           <input
@@ -326,8 +326,8 @@ const sliders = computed(() => [
         <PanelCard key="entries" :title="t('sanction.entries')" :level="2" compact>
           <template #actions>
             <span class="badge ms-auto" data-testid="sanction-count">{{
-              t('sanction.matches', result.entries.length)
-            }}</span>
+                t('sanction.matches', result.entries.length)
+              }}</span>
           </template>
           <DataGrid
             :columns="entryColumns"

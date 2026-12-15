@@ -37,7 +37,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelNumericRequestXPathNamesQuery
                 .Select(s => s.TenantRegistryId).FirstOrDefault();
         }
 
-        public async Task<IEnumerable<GetEntityAnalysisModelNumericRequestXPathNamesQueryDto>> ExecuteAsync(int entityAnalysisModelId,
+        public async Task<IEnumerable<GetEntityAnalysisModelNumericRequestXPathNamesQueryDto>> ExecuteAsync(
+            int entityAnalysisModelId,
             CancellationToken token = default)
         {
             var repository = new EntityAnalysisModelRequestXpathRepository(dbContext, tenantRegistryId);
@@ -50,7 +51,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelNumericRequestXPathNamesQuery
             return Project(rows);
         }
 
-        public static List<GetEntityAnalysisModelNumericRequestXPathNamesQueryDto> Project(IEnumerable<EntityAnalysisModelRequestXpath> rows)
+        public static List<GetEntityAnalysisModelNumericRequestXPathNamesQueryDto> Project(
+            IEnumerable<EntityAnalysisModelRequestXpath> rows)
         {
             return
             [

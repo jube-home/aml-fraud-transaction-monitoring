@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { instanceColumns, type FirstResponderListContext } from '../firstResponderListGrid'
+import {describe, expect, it} from 'vitest'
+import {instanceColumns, type FirstResponderListContext} from '../firstResponderListGrid'
 
 const context: FirstResponderListContext = {
   t: (key) => key,
@@ -62,8 +62,8 @@ describe('the first responder list columns', () => {
   it('draws the status as a badge with its tone', () => {
     const status = columns.find((column) => column.field === 'statusId')!
 
-    expect(status.badge?.(2)).toEqual({ label: 'firstResponder.states.2', tone: 'info' })
-    expect(status.badge?.(4)).toEqual({ label: 'firstResponder.states.4', tone: 'error' })
+    expect(status.badge?.(2)).toEqual({label: 'firstResponder.states.2', tone: 'info'})
+    expect(status.badge?.(4)).toEqual({label: 'firstResponder.states.4', tone: 'error'})
   })
 
   it('formats the counts through the page', () => {
@@ -80,6 +80,6 @@ describe('the first responder list columns', () => {
     const actions = columns.at(-1)!
 
     expect(actions.pinned).toBe(true)
-    expect(actions.actions?.({})).toEqual([{ id: 'open', label: 'crud.open' }])
+    expect(actions.actions?.({})).toEqual([{id: 'open', label: 'crud.open'}])
   })
 })

@@ -24,7 +24,8 @@ public sealed class ActivationRuleLegacyNotificationTests
     [Fact]
     public void ARuleFromVersionOneWithANotificationNotCarriedSendsItsOwn()
     {
-        ActivationRuleLegacyNotificationExtensions.SendsItsOwnNotification(1, null, "ops@example.com").Should().BeTrue();
+        ActivationRuleLegacyNotificationExtensions.SendsItsOwnNotification(1, null, "ops@example.com").Should()
+            .BeTrue();
     }
 
     [Fact]
@@ -41,6 +42,7 @@ public sealed class ActivationRuleLegacyNotificationTests
     [InlineData((byte)1, null)]
     public void ARuleWithTheNotificationOffOrWithoutADestinationSendsNothing(byte? enable, string? destination)
     {
-        ActivationRuleLegacyNotificationExtensions.SendsItsOwnNotification(enable, null, destination!).Should().BeFalse();
+        ActivationRuleLegacyNotificationExtensions.SendsItsOwnNotification(enable, null, destination!).Should()
+            .BeFalse();
     }
 }

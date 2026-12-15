@@ -35,7 +35,7 @@ namespace Jube.Rag.Chunking
             var split = OversizedChunkSplitter.Apply(combined);
             var deduplication = ChunkDeduplicator.Apply(split);
 
-            List<string> warnings = [..extraction.Warnings, ..deduplication.Warnings];
+            List<string> warnings = [.. extraction.Warnings, .. deduplication.Warnings];
 
             return new ChunkPipelineResult(
                 deduplication.Chunks,

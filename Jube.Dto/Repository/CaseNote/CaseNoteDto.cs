@@ -73,8 +73,9 @@ namespace Jube.Dto.Repository.CaseNote
         [Key(10)]
         public int SourceId { get; set; }
 
-        [Description("What the note is as an integer: 1 Note, 2 Narrative, 4 Document. Server-assigned and read-only; " +
-                     "a value supplied by the caller is ignored and the note is stored as a Note.")]
+        [Description(
+            "What the note is as an integer: 1 Note, 2 Narrative, 4 Document. Server-assigned and read-only; " +
+            "a value supplied by the caller is ignored and the note is stored as a Note.")]
         [Key(11)]
         public int KindId { get; set; }
 

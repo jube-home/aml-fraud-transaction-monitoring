@@ -17,95 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchRetentionAfterInRange([Description("The amount that went out.")] double outflow,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleRetentionAfterInRange(flow.Value, outflow, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleRetentionAfterInRange(flow.Value, outflow, lowerBound, upperBound));
             }
 
-            [Description("True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectRetentionAfterInRange([Description("The amount that went out.")] double outflow,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleRetentionAfterInRange(flow.Value, outflow, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleRetentionAfterInRange(flow.Value, outflow, lowerBound, upperBound));
             }
 
-            [Description("True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakRetentionAfterInRange([Description("The amount that went out.")] double outflow,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleRetentionAfterInRange(flow.Value, outflow, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleRetentionAfterInRange(flow.Value, outflow, lowerBound, upperBound));
             }
 
-            [Description("True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireRetentionAfterInRange([Description("The amount that went out.")] double outflow,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleRetentionAfterInRange(flow.Value, outflow, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleRetentionAfterInRange(flow.Value, outflow, lowerBound, upperBound));
             }
 
-            [Description("True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureRetentionAfterInRange([Description("The amount that went out.")] double outflow,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleRetentionAfterInRange(flow.Value, outflow, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleRetentionAfterInRange(flow.Value, outflow, lowerBound, upperBound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchRetentionAfterInRange([Description("The amount that went out.")] double outflow,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().MatchRetentionAfterInRange(outflow, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectRetentionAfterInRange([Description("The amount that went out.")] double outflow,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RejectRetentionAfterInRange(outflow, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakRetentionAfterInRange([Description("The amount that went out.")] double outflow,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().BreakRetentionAfterInRange(outflow, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireRetentionAfterInRange([Description("The amount that went out.")] double outflow,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RequireRetentionAfterInRange(outflow, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the share of the value kept after the outflow, negative when more went out than came in is between the bounds, both included. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureRetentionAfterInRange([Description("The amount that went out.")] double outflow,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().EnsureRetentionAfterInRange(outflow, lowerBound, upperBound);
             }

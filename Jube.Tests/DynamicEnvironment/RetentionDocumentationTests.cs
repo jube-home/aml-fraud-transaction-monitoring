@@ -27,7 +27,8 @@ namespace Jube.Test.DynamicEnvironment
     [Trait("Category", "Unit")]
     public class RetentionDocumentationTests
     {
-        private static readonly Regex row = new(@"^\|\s*`(?<key>[A-Za-z]+RetentionDays)`\s*\|.*\|\s*(?<default>\d+)\s*\|\s*$",
+        private static readonly Regex row = new(
+            @"^\|\s*`(?<key>[A-Za-z]+RetentionDays)`\s*\|.*\|\s*(?<default>\d+)\s*\|\s*$",
             RegexOptions.Compiled);
 
         private static Dictionary<string, string> Documented()

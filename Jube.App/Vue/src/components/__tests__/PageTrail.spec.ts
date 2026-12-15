@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import PageTrail from '../PageTrail.vue'
 
 let harness: Harness | undefined
@@ -25,17 +25,17 @@ const crumb = (id: number) => ({
   backLabel: `Back to level ${id}`,
   testid: `crumb-${id}`,
 })
-const crumbs = (count: number) => Array.from({ length: count }, (_, index) => crumb(index + 1))
+const crumbs = (count: number) => Array.from({length: count}, (_, index) => crumb(index + 1))
 
 describe('PageTrail', () => {
   it('is a navigation landmark with the given name', async () => {
-    harness = await mountWith(PageTrail, { crumbs: crumbs(2), label: 'Where you are' })
+    harness = await mountWith(PageTrail, {crumbs: crumbs(2), label: 'Where you are'})
 
     expect(harness.root.querySelector('nav')?.getAttribute('aria-label')).toBe('Where you are')
   })
 
   it('marks the last crumb as the current page and the others as buttons', async () => {
-    harness = await mountWith(PageTrail, { crumbs: crumbs(3), label: 'x' })
+    harness = await mountWith(PageTrail, {crumbs: crumbs(3), label: 'x'})
 
     expect(harness.byTestId('crumb-3')?.getAttribute('aria-current')).toBe('page')
     expect(harness.byTestId('crumb-3')?.tagName).toBe('SPAN')
@@ -44,7 +44,7 @@ describe('PageTrail', () => {
   })
 
   it('emits the id of an earlier crumb when it is clicked', async () => {
-    harness = await mountWith(PageTrail, { crumbs: crumbs(3), label: 'x' }, ['select'])
+    harness = await mountWith(PageTrail, {crumbs: crumbs(3), label: 'x'}, ['select'])
 
     harness.byTestId('crumb-2')!.click()
 
@@ -52,14 +52,14 @@ describe('PageTrail', () => {
   })
 
   it('shows every crumb and no overflow button while the trail is short', async () => {
-    harness = await mountWith(PageTrail, { crumbs: crumbs(4), label: 'x' })
+    harness = await mountWith(PageTrail, {crumbs: crumbs(4), label: 'x'})
 
     expect(harness.byTestId('trail-more')).toBeNull()
     for (const id of [1, 2, 3, 4]) expect(harness.byTestId(`crumb-${id}`)).not.toBeNull()
   })
 
   it('keeps the first crumb and the tail and folds the middle into an overflow menu', async () => {
-    harness = await mountWith(PageTrail, { crumbs: crumbs(6), label: 'x' })
+    harness = await mountWith(PageTrail, {crumbs: crumbs(6), label: 'x'})
 
     expect(harness.byTestId('trail-more')?.getAttribute('aria-label')).toBe('Show earlier steps')
 
@@ -81,7 +81,7 @@ describe('PageTrail', () => {
     const hidePopover = vi.fn()
 
     HTMLElement.prototype.hidePopover = hidePopover
-    harness = await mountWith(PageTrail, { crumbs: crumbs(6), label: 'x' }, ['select'])
+    harness = await mountWith(PageTrail, {crumbs: crumbs(6), label: 'x'}, ['select'])
 
     harness.root.querySelector<HTMLElement>('[popover] [data-testid="crumb-3"]')!.click()
 
@@ -90,7 +90,7 @@ describe('PageTrail', () => {
   })
 
   it('keeps as many tail crumbs as asked', async () => {
-    harness = await mountWith(PageTrail, { crumbs: crumbs(7), label: 'x', keepTail: 3 })
+    harness = await mountWith(PageTrail, {crumbs: crumbs(7), label: 'x', keepTail: 3})
 
     const popover = harness.root.querySelector('[popover]')!
 

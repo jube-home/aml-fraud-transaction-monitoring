@@ -23,47 +23,47 @@ namespace Jube.Data.Query.ReplaceCaseSimilarityComponentsQuery
     public class ReplaceCaseSimilarityComponentsQuery(DbContext dbContext)
     {
         public const string Statement = """
-            WITH wanted AS (
-                SELECT DISTINCT t."KindId", t."Component"
-                FROM unnest(@kinds::smallint[], @components::text[]) AS t("KindId", "Component")),
-            before AS (
-                SELECT EXISTS (SELECT 1 FROM "CaseSimilarityComponent" c
-                               WHERE c."CaseId" = @case AND c."Deleted" = 0) AS "Had"),
-            removed AS (
-                UPDATE "CaseSimilarityComponent" c
-                SET "Deleted" = 1, "DeletedDate" = @now, "DeletedUser" = 'CaseSimilarityJob'
-                WHERE c."CaseId" = @case AND c."Deleted" = 0
-                  AND NOT EXISTS (SELECT 1 FROM wanted w
-                                  WHERE w."KindId" = c."KindId" AND w."Component" = c."Component")
-                RETURNING c."KindId", c."Component"),
-            added AS (
-                INSERT INTO "CaseSimilarityComponent" ("CaseId", "CaseWorkflowGuid", "KindId", "Component")
-                SELECT @case, @workflow, w."KindId", w."Component" FROM wanted w
-                ON CONFLICT ("CaseId", "KindId", "Component") DO UPDATE
-                    SET "Deleted" = 0, "DeletedDate" = NULL, "DeletedUser" = NULL
-                    WHERE "CaseSimilarityComponent"."Deleted" = 1
-                RETURNING "KindId", "Component"),
-            stamped AS (
-                UPDATE "Case" SET "SimilarityCheckedDate" = @now WHERE "Id" = @case RETURNING "Id"),
-            deltas AS (
-                SELECT a."KindId", a."Component", 1 AS "Delta" FROM added a
-                UNION ALL
-                SELECT r."KindId", r."Component", -1 FROM removed r
-                UNION ALL
-                SELECT 0::smallint, '',
-                       (CASE WHEN EXISTS (SELECT 1 FROM wanted) THEN 1 ELSE 0 END)
-                       - (CASE WHEN b."Had" THEN 1 ELSE 0 END)
-                FROM before b),
-            counted AS (
-                INSERT INTO "CaseSimilarityComponentFrequency" AS f
-                    ("CaseWorkflowGuid", "KindId", "Component", "CaseCount")
-                SELECT @workflow, d."KindId", d."Component", d."Delta" FROM deltas d WHERE d."Delta" <> 0
-                ON CONFLICT ("CaseWorkflowGuid", "KindId", "Component")
-                    DO UPDATE SET "CaseCount" = GREATEST(0, f."CaseCount" + EXCLUDED."CaseCount")
-                RETURNING f."Id")
-            SELECT (SELECT COUNT(*) FROM added)::integer + (SELECT COUNT(*) FROM removed)::integer
-                   + 0 * (SELECT COUNT(*) FROM stamped)::integer + 0 * (SELECT COUNT(*) FROM counted)::integer
-            """;
+                                        WITH wanted AS (
+                                            SELECT DISTINCT t."KindId", t."Component"
+                                            FROM unnest(@kinds::smallint[], @components::text[]) AS t("KindId", "Component")),
+                                        before AS (
+                                            SELECT EXISTS (SELECT 1 FROM "CaseSimilarityComponent" c
+                                                           WHERE c."CaseId" = @case AND c."Deleted" = 0) AS "Had"),
+                                        removed AS (
+                                            UPDATE "CaseSimilarityComponent" c
+                                            SET "Deleted" = 1, "DeletedDate" = @now, "DeletedUser" = 'CaseSimilarityJob'
+                                            WHERE c."CaseId" = @case AND c."Deleted" = 0
+                                              AND NOT EXISTS (SELECT 1 FROM wanted w
+                                                              WHERE w."KindId" = c."KindId" AND w."Component" = c."Component")
+                                            RETURNING c."KindId", c."Component"),
+                                        added AS (
+                                            INSERT INTO "CaseSimilarityComponent" ("CaseId", "CaseWorkflowGuid", "KindId", "Component")
+                                            SELECT @case, @workflow, w."KindId", w."Component" FROM wanted w
+                                            ON CONFLICT ("CaseId", "KindId", "Component") DO UPDATE
+                                                SET "Deleted" = 0, "DeletedDate" = NULL, "DeletedUser" = NULL
+                                                WHERE "CaseSimilarityComponent"."Deleted" = 1
+                                            RETURNING "KindId", "Component"),
+                                        stamped AS (
+                                            UPDATE "Case" SET "SimilarityCheckedDate" = @now WHERE "Id" = @case RETURNING "Id"),
+                                        deltas AS (
+                                            SELECT a."KindId", a."Component", 1 AS "Delta" FROM added a
+                                            UNION ALL
+                                            SELECT r."KindId", r."Component", -1 FROM removed r
+                                            UNION ALL
+                                            SELECT 0::smallint, '',
+                                                   (CASE WHEN EXISTS (SELECT 1 FROM wanted) THEN 1 ELSE 0 END)
+                                                   - (CASE WHEN b."Had" THEN 1 ELSE 0 END)
+                                            FROM before b),
+                                        counted AS (
+                                            INSERT INTO "CaseSimilarityComponentFrequency" AS f
+                                                ("CaseWorkflowGuid", "KindId", "Component", "CaseCount")
+                                            SELECT @workflow, d."KindId", d."Component", d."Delta" FROM deltas d WHERE d."Delta" <> 0
+                                            ON CONFLICT ("CaseWorkflowGuid", "KindId", "Component")
+                                                DO UPDATE SET "CaseCount" = GREATEST(0, f."CaseCount" + EXCLUDED."CaseCount")
+                                            RETURNING f."Id")
+                                        SELECT (SELECT COUNT(*) FROM added)::integer + (SELECT COUNT(*) FROM removed)::integer
+                                               + 0 * (SELECT COUNT(*) FROM stamped)::integer + 0 * (SELECT COUNT(*) FROM counted)::integer
+                                        """;
 
         public Task<int> ExecuteAsync(int caseId, Guid caseWorkflowGuid, short[] kinds, string[] components,
             DateTime now, CancellationToken token = default)

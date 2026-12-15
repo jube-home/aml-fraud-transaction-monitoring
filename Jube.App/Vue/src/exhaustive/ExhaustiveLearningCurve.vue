@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
+import {useI18n} from 'vue-i18n'
 import ExhaustiveNarrative from './ExhaustiveNarrative.vue'
 import ServerChart from '../components/ServerChart.vue'
 
 defineProps<{ instanceId: number; version: string }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 </script>
 
 <template>
   <div class="flex min-w-0 flex-col gap-3" data-testid="exhaustive-learning">
-    <ExhaustiveNarrative :instance-id="instanceId" group="LearningCurve" :version="version" />
+    <ExhaustiveNarrative :instance-id="instanceId" group="LearningCurve" :version="version"/>
     <div class="grid min-w-0 gap-4 @container @3xl:grid-cols-2">
       <ServerChart
         :url="`/api/Chart/Exhaustive/PromotionHistory/${instanceId}`"

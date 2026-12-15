@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.Data.Query.GetModelDriftScoreIdentityQuery
 {
     using System.Linq;
@@ -21,46 +22,46 @@ namespace Jube.Data.Query.GetModelDriftScoreIdentityQuery
     public class GetModelDriftScoreIdentityQuery(DbContext dbContext)
     {
         private const string Exhaustive = """
-            SELECT 2::smallint AS "ModelKindId", x."Guid" AS "ModelGuid", x."Version" AS "ModelVersion",
-                   15 AS "ApprovalKindId", x."Id" AS "ApprovalEntityId"
-            FROM "ExhaustiveSearchInstance" x
-            WHERE x."EntityAnalysisModelId" = @model AND x."Name" = @name AND (x."Deleted" IS NULL OR x."Deleted" = 0)
-              AND x."Guid" IS NOT NULL
-            ORDER BY x."Id" DESC LIMIT 1
-            """;
+                                          SELECT 2::smallint AS "ModelKindId", x."Guid" AS "ModelGuid", x."Version" AS "ModelVersion",
+                                                 15 AS "ApprovalKindId", x."Id" AS "ApprovalEntityId"
+                                          FROM "ExhaustiveSearchInstance" x
+                                          WHERE x."EntityAnalysisModelId" = @model AND x."Name" = @name AND (x."Deleted" IS NULL OR x."Deleted" = 0)
+                                            AND x."Guid" IS NOT NULL
+                                          ORDER BY x."Id" DESC LIMIT 1
+                                          """;
 
         private const string AdvancedAnalytics = """
-            SELECT 3::smallint AS "ModelKindId", t."Guid" AS "ModelGuid", v."VersionNumber" AS "ModelVersion",
-                   18 AS "ApprovalKindId", i."Id" AS "ApprovalEntityId"
-            FROM "AskJoobyAnalyticsTrainedModel" t
-            JOIN "AskJoobyAnalyticsInstance" i ON i."Id" = t."AskJoobyAnalyticsInstanceId" AND i."Deleted" = 0
-            LEFT JOIN "AskJoobyAnalyticsTrainedModelVersion" v ON v."Id" = t."ActiveVersionId"
-            WHERE i."EntityAnalysisModelId" = @model AND t."Deleted" = 0
-              AND coalesce(replace(t."Name", ' ', '_'), 'AdvancedAnalytics_' || t."Id") = @name
-            ORDER BY t."Id" DESC LIMIT 1
-            """;
+                                                 SELECT 3::smallint AS "ModelKindId", t."Guid" AS "ModelGuid", v."VersionNumber" AS "ModelVersion",
+                                                        18 AS "ApprovalKindId", i."Id" AS "ApprovalEntityId"
+                                                 FROM "AskJoobyAnalyticsTrainedModel" t
+                                                 JOIN "AskJoobyAnalyticsInstance" i ON i."Id" = t."AskJoobyAnalyticsInstanceId" AND i."Deleted" = 0
+                                                 LEFT JOIN "AskJoobyAnalyticsTrainedModelVersion" v ON v."Id" = t."ActiveVersionId"
+                                                 WHERE i."EntityAnalysisModelId" = @model AND t."Deleted" = 0
+                                                   AND coalesce(replace(t."Name", ' ', '_'), 'AdvancedAnalytics_' || t."Id") = @name
+                                                 ORDER BY t."Id" DESC LIMIT 1
+                                                 """;
 
         private const string HttpAdaptation = """
-            SELECT 4::smallint AS "ModelKindId", h."Guid" AS "ModelGuid", h."Version" AS "ModelVersion",
-                   14 AS "ApprovalKindId", h."Id" AS "ApprovalEntityId"
-            FROM "EntityAnalysisModelHttpAdaptation" h
-            WHERE h."EntityAnalysisModelId" = @model AND h."Name" = @name AND (h."Deleted" IS NULL OR h."Deleted" = 0)
-            ORDER BY h."Id" DESC LIMIT 1
-            """;
+                                              SELECT 4::smallint AS "ModelKindId", h."Guid" AS "ModelGuid", h."Version" AS "ModelVersion",
+                                                     14 AS "ApprovalKindId", h."Id" AS "ApprovalEntityId"
+                                              FROM "EntityAnalysisModelHttpAdaptation" h
+                                              WHERE h."EntityAnalysisModelId" = @model AND h."Name" = @name AND (h."Deleted" IS NULL OR h."Deleted" = 0)
+                                              ORDER BY h."Id" DESC LIMIT 1
+                                              """;
 
         private const string Model = """
-            SELECT 1::smallint AS "ModelKindId", m."Guid" AS "ModelGuid", m."Version" AS "ModelVersion",
-                   1 AS "ApprovalKindId", m."Id" AS "ApprovalEntityId"
-            FROM "EntityAnalysisModel" m
-            WHERE m."Id" = @model
-            """;
+                                     SELECT 1::smallint AS "ModelKindId", m."Guid" AS "ModelGuid", m."Version" AS "ModelVersion",
+                                            1 AS "ApprovalKindId", m."Id" AS "ApprovalEntityId"
+                                     FROM "EntityAnalysisModel" m
+                                     WHERE m."Id" = @model
+                                     """;
 
         private const string Approval = """
-            SELECT p."EntityVersion" AS "ModelVersion", p."CreatedDate" AS "ApprovedDate"
-            FROM "EntityApproval" p
-            WHERE p."EntityApprovalKindId" = @kind AND p."EntityId" = @entity AND p."StateId" = 1 AND p."Deleted" = 0
-            ORDER BY p."Id" DESC LIMIT 1
-            """;
+                                        SELECT p."EntityVersion" AS "ModelVersion", p."CreatedDate" AS "ApprovedDate"
+                                        FROM "EntityApproval" p
+                                        WHERE p."EntityApprovalKindId" = @kind AND p."EntityId" = @entity AND p."StateId" = 1 AND p."Deleted" = 0
+                                        ORDER BY p."Id" DESC LIMIT 1
+                                        """;
 
         public async Task<GetModelDriftScoreIdentityQueryDto> ExecuteAsync(int entityAnalysisModelId, short sourceId,
             string name, CancellationToken token = default)

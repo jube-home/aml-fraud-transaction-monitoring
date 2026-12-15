@@ -50,7 +50,8 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(25)]
-        [Description("Interquartile range: the 75th percentile minus the 25th percentile, the spread of the middle half of the values.")]
+        [Description(
+            "Interquartile range: the 75th percentile minus the 25th percentile, the spread of the middle half of the values.")]
         public static double InterquartileRange(double[] values)
         {
             if (values.Length == 0)
@@ -64,7 +65,8 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(26)]
-        [Description("Percentile by linear interpolation between the two nearest sorted values, the spreadsheet PERCENTILE.INC convention.")]
+        [Description(
+            "Percentile by linear interpolation between the two nearest sorted values, the spreadsheet PERCENTILE.INC convention.")]
         public static double Percentile(double[] values,
             [Range(0d, 100d)] [Description("Percentile to return, from 0 to 100. 50 is the median.")]
             double percentile = 95)
@@ -75,9 +77,11 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(27)]
-        [Description("Median absolute deviation: the median distance from the median, a spread measure that extreme values barely move.")]
+        [Description(
+            "Median absolute deviation: the median distance from the median, a spread measure that extreme values barely move.")]
         public static double MedianAbsoluteDeviation(double[] values,
-            [Description("True multiplies by 1.4826 so the result is comparable to a standard deviation for normally distributed data.")]
+            [Description(
+                "True multiplies by 1.4826 so the result is comparable to a standard deviation for normally distributed data.")]
             bool scaleToNormal = true)
         {
             var deviation = AggregationMath.RawMedianAbsoluteDeviation(values);
@@ -102,7 +106,8 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(29)]
-        [Description("Coefficient of variation: the standard deviation divided by the absolute mean, a unit-free measure of how erratic the values are.")]
+        [Description(
+            "Coefficient of variation: the standard deviation divided by the absolute mean, a unit-free measure of how erratic the values are.")]
         public static double CoefficientOfVariation(double[] values,
             [Description(UnbiasedText)] bool unbiased = true)
         {

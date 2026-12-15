@@ -26,7 +26,8 @@ namespace Jube.Dto.EntityAnalysisModelDictionary
 {
     [FormEndpoint("EntityAnalysisModelDictionary")]
     [FormApproval]
-    [FormValues(typeof(EntityAnalysisModelDictionaryKvpDto), nameof(EntityAnalysisModelDictionaryKvpDto.KvpKey), nameof(EntityAnalysisModelDictionaryKvpDto.KvpValue))]
+    [FormValues(typeof(EntityAnalysisModelDictionaryKvpDto), nameof(EntityAnalysisModelDictionaryKvpDto.KvpKey),
+        nameof(EntityAnalysisModelDictionaryKvpDto.KvpValue))]
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityAnalysisModelGuid), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
@@ -41,15 +42,17 @@ namespace Jube.Dto.EntityAnalysisModelDictionary
         [Key(0)]
         public Guid EntityAnalysisModelGuid { get; set; }
 
-        [Description("Name of this Dictionary. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
-                     "every character other than a letter, a digit or _ becomes _, so High risk countries is stored as High_risk_countries. " +
-                     "Unique within the Model (case-insensitive).")]
+        [Description(
+            "Name of this Dictionary. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+            "every character other than a letter, a digit or _ becomes _, so High risk countries is stored as High_risk_countries. " +
+            "Unique within the Model (case-insensitive).")]
         [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. High_risk_countries", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Dictionary is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Dictionary is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(15)]
         public string? Description { get; set; }

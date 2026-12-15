@@ -96,7 +96,8 @@ namespace Jube.Test.CaseRisk
         [Fact]
         public void AnItemWithNoSlaCountsAsCompletedOnlyAndIsNeverBreached()
         {
-            var contact = ChecklistSlaCalculator.Compute(Fixture(), now).Items.Single(i => i.ItemGuid == contactItemGuid);
+            var contact = ChecklistSlaCalculator.Compute(Fixture(), now).Items
+                .Single(i => i.ItemGuid == contactItemGuid);
 
             contact.TargetMinutes.Should().BeNull();
             contact.Completed.Should().Be(1);
@@ -112,7 +113,8 @@ namespace Jube.Test.CaseRisk
         [Fact]
         public void AnOpenItemWithARecordedBreachIsBreachedEvenBeforeItsDueDateIsComparedWithTheClock()
         {
-            var review = ChecklistSlaCalculator.Compute(Fixture(), At(10, 30)).Items.Single(i => i.ItemGuid == reviewItemGuid);
+            var review = ChecklistSlaCalculator.Compute(Fixture(), At(10, 30)).Items
+                .Single(i => i.ItemGuid == reviewItemGuid);
 
             review.Breached.Should().Be(1);
         }

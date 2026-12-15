@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
+import {useI18n} from 'vue-i18n'
 
 withDefaults(defineProps<{ blocks?: string[]; label?: string }>(), {
   blocks: () => ['h-10', 'h-48'],
   label: undefined,
 })
 
-const { t } = useI18n()
+const {t} = useI18n()
 </script>
 
 <template>

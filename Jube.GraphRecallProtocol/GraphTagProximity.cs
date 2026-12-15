@@ -10,9 +10,11 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.GraphRecallProtocol
 {
     using MessagePack;
+
     [MessagePackObject]
     public sealed class GraphTagProximity
     {
@@ -21,16 +23,11 @@ namespace Jube.GraphRecallProtocol
             Distance = beyond;
         }
 
-        [Key(0)]
-        public int Distance { get; set; }
-        [Key(1)]
-        public int Within1 { get; set; }
-        [Key(2)]
-        public int Within2 { get; set; }
-        [Key(3)]
-        public int Within3 { get; set; }
-        [Key(4)]
-        public bool Known { get; set; }
+        [Key(0)] public int Distance { get; set; }
+        [Key(1)] public int Within1 { get; set; }
+        [Key(2)] public int Within2 { get; set; }
+        [Key(3)] public int Within3 { get; set; }
+        [Key(4)] public bool Known { get; set; }
 
         public static GraphTagProximity Unknown(int beyond)
         {

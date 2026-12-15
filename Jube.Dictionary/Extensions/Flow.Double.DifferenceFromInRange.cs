@@ -17,95 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the value minus the other is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: the value minus the other is between the bounds, both included. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchDifferenceFromInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleDifferenceFromInRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleDifferenceFromInRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the value minus the other is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the value minus the other is between the bounds, both included. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectDifferenceFromInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleDifferenceFromInRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleDifferenceFromInRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the value minus the other is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: the value minus the other is between the bounds, both included. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakDifferenceFromInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleDifferenceFromInRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleDifferenceFromInRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the value minus the other is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the value minus the other is between the bounds, both included. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireDifferenceFromInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleDifferenceFromInRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleDifferenceFromInRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: the value minus the other is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: the value minus the other is between the bounds, both included. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureDifferenceFromInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleDifferenceFromInRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleDifferenceFromInRange(flow.Value, other, lowerBound, upperBound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value minus the other is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value minus the other is between the bounds, both included. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchDifferenceFromInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().MatchDifferenceFromInRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value minus the other is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value minus the other is between the bounds, both included. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectDifferenceFromInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RejectDifferenceFromInRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value minus the other is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value minus the other is between the bounds, both included. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakDifferenceFromInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().BreakDifferenceFromInRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value minus the other is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value minus the other is between the bounds, both included. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireDifferenceFromInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RequireDifferenceFromInRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value minus the other is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value minus the other is between the bounds, both included. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureDifferenceFromInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().EnsureDifferenceFromInRange(other, lowerBound, upperBound);
             }

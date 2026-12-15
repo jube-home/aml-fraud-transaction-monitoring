@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Timing and allocation for each stage of the invocation pipeline in sequence, for one model on one instance, which is how the time inside a single invocation is attributed stage by stage.")]
+    [TableComment(
+        "Timing and allocation for each stage of the invocation pipeline in sequence, for one model on one instance, which is how the time inside a single invocation is attributed stage by stage.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelResponseTimePipelineCounter")]
     [TableIndex("IX_EntityAnalysisModelResponseTimePipelineCounter_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_EntityAnalysisModelResponseTimePipelineCounter_EntityAnalysi", ["EntityAnalysisModelGuid"])]

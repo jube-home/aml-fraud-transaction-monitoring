@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: null, empty or only white space. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null, empty or only white space. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchIsNullOrWhiteSpace()
             {
                 return value.Start().MatchIsNullOrWhiteSpace();
             }
 
-            [Description("Begins a pipeline from the value. True when: null, empty or only white space. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null, empty or only white space. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectIsNullOrWhiteSpace()
             {
                 return value.Start().RejectIsNullOrWhiteSpace();
             }
 
-            [Description("Begins a pipeline from the value. True when: null, empty or only white space. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null, empty or only white space. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakIsNullOrWhiteSpace()
             {
                 return value.Start().BreakIsNullOrWhiteSpace();
             }
 
-            [Description("Begins a pipeline from the value. True when: null, empty or only white space. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null, empty or only white space. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireIsNullOrWhiteSpace()
             {
                 return value.Start().RequireIsNullOrWhiteSpace();
             }
 
-            [Description("Begins a pipeline from the value. True when: null, empty or only white space. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null, empty or only white space. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureIsNullOrWhiteSpace()
             {
                 return value.Start().EnsureIsNullOrWhiteSpace();

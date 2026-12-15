@@ -33,52 +33,52 @@ namespace Jube.Test.Schema.DoBlocks
         ];
 
         private const string PatternRename = """
-            DECLARE
-                r record;
-                pattern text := 'OldThing';
-                replacement text := 'NewThing';
-            BEGIN
-                FOR r IN SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-                         WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname ~ pattern LOOP
-                    EXECUTE format('ALTER TABLE public.%I RENAME TO %I', r.relname,
-                        regexp_replace(r.relname, pattern, replacement, 'g'));
-                END LOOP;
+                                             DECLARE
+                                                 r record;
+                                                 pattern text := 'OldThing';
+                                                 replacement text := 'NewThing';
+                                             BEGIN
+                                                 FOR r IN SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                                                          WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname ~ pattern LOOP
+                                                     EXECUTE format('ALTER TABLE public.%I RENAME TO %I', r.relname,
+                                                         regexp_replace(r.relname, pattern, replacement, 'g'));
+                                                 END LOOP;
 
-                FOR r IN SELECT c.relname AS table_name, a.attname AS column_name
-                         FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
-                         WHERE n.nspname = 'public' AND c.relkind = 'r' AND a.attnum > 0 AND NOT a.attisdropped AND a.attname ~ pattern LOOP
-                    EXECUTE format('ALTER TABLE public.%I RENAME COLUMN %I TO %I', r.table_name, r.column_name,
-                        regexp_replace(r.column_name, pattern, replacement, 'g'));
-                END LOOP;
+                                                 FOR r IN SELECT c.relname AS table_name, a.attname AS column_name
+                                                          FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+                                                          WHERE n.nspname = 'public' AND c.relkind = 'r' AND a.attnum > 0 AND NOT a.attisdropped AND a.attname ~ pattern LOOP
+                                                     EXECUTE format('ALTER TABLE public.%I RENAME COLUMN %I TO %I', r.table_name, r.column_name,
+                                                         regexp_replace(r.column_name, pattern, replacement, 'g'));
+                                                 END LOOP;
 
-                FOR r IN SELECT c.relname AS table_name, k.conname FROM pg_constraint k
-                         JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace
-                         WHERE n.nspname = 'public' AND k.conname ~ pattern LOOP
-                    EXECUTE format('ALTER TABLE public.%I RENAME CONSTRAINT %I TO %I', r.table_name, r.conname,
-                        regexp_replace(r.conname, pattern, replacement, 'g'));
-                END LOOP;
+                                                 FOR r IN SELECT c.relname AS table_name, k.conname FROM pg_constraint k
+                                                          JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+                                                          WHERE n.nspname = 'public' AND k.conname ~ pattern LOOP
+                                                     EXECUTE format('ALTER TABLE public.%I RENAME CONSTRAINT %I TO %I', r.table_name, r.conname,
+                                                         regexp_replace(r.conname, pattern, replacement, 'g'));
+                                                 END LOOP;
 
-                FOR r IN SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-                         WHERE n.nspname = 'public' AND c.relkind = 'i' AND c.relname ~ pattern LOOP
-                    EXECUTE format('ALTER INDEX public.%I RENAME TO %I', r.relname, regexp_replace(r.relname, pattern, replacement, 'g'));
-                END LOOP;
+                                                 FOR r IN SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                                                          WHERE n.nspname = 'public' AND c.relkind = 'i' AND c.relname ~ pattern LOOP
+                                                     EXECUTE format('ALTER INDEX public.%I RENAME TO %I', r.relname, regexp_replace(r.relname, pattern, replacement, 'g'));
+                                                 END LOOP;
 
-                FOR r IN SELECT c.relname AS table_name, d.description FROM pg_description d
-                         JOIN pg_class c ON c.oid = d.objoid AND d.objsubid = 0 JOIN pg_namespace n ON n.oid = c.relnamespace
-                         WHERE n.nspname = 'public' AND c.relkind = 'r' AND d.description ~ pattern LOOP
-                    EXECUTE format('COMMENT ON TABLE public.%I IS %L', r.table_name, regexp_replace(r.description, pattern, replacement, 'g'));
-                END LOOP;
+                                                 FOR r IN SELECT c.relname AS table_name, d.description FROM pg_description d
+                                                          JOIN pg_class c ON c.oid = d.objoid AND d.objsubid = 0 JOIN pg_namespace n ON n.oid = c.relnamespace
+                                                          WHERE n.nspname = 'public' AND c.relkind = 'r' AND d.description ~ pattern LOOP
+                                                     EXECUTE format('COMMENT ON TABLE public.%I IS %L', r.table_name, regexp_replace(r.description, pattern, replacement, 'g'));
+                                                 END LOOP;
 
-                FOR r IN SELECT c.relname AS table_name, a.attname AS column_name, d.description FROM pg_description d
-                         JOIN pg_class c ON c.oid = d.objoid AND d.objsubid > 0
-                         JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = d.objsubid
-                         JOIN pg_namespace n ON n.oid = c.relnamespace
-                         WHERE n.nspname = 'public' AND c.relkind = 'r' AND d.description ~ pattern LOOP
-                    EXECUTE format('COMMENT ON COLUMN public.%I.%I IS %L', r.table_name, r.column_name,
-                        regexp_replace(r.description, pattern, replacement, 'g'));
-                END LOOP;
-            END
-            """;
+                                                 FOR r IN SELECT c.relname AS table_name, a.attname AS column_name, d.description FROM pg_description d
+                                                          JOIN pg_class c ON c.oid = d.objoid AND d.objsubid > 0
+                                                          JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = d.objsubid
+                                                          JOIN pg_namespace n ON n.oid = c.relnamespace
+                                                          WHERE n.nspname = 'public' AND c.relkind = 'r' AND d.description ~ pattern LOOP
+                                                     EXECUTE format('COMMENT ON COLUMN public.%I.%I IS %L', r.table_name, r.column_name,
+                                                         regexp_replace(r.description, pattern, replacement, 'g'));
+                                                 END LOOP;
+                                             END
+                                             """;
 
         private static SchemaDescription Folded(params string[] after)
         {
@@ -173,7 +173,8 @@ namespace Jube.Test.Schema.DoBlocks
         [Fact]
         public void ARenameLoopThatFindsNothingToRenameChangesNothing()
         {
-            var description = DoBlockHarness.Fold((1, model), (2, [DoBlockHarness.Do(PatternRename.Replace("'OldThing'", "'Nothing'"))]));
+            var description = DoBlockHarness.Fold((1, model),
+                (2, [DoBlockHarness.Do(PatternRename.Replace("'OldThing'", "'Nothing'"))]));
 
             description.Relations.Select(r => r.Name).Should().Equal("OldThing", "OldThingVersion");
             description.DoBlocks.Single().Disposition.Should().Be(DoBlockDisposition.Evaluated);
@@ -183,12 +184,12 @@ namespace Jube.Test.Schema.DoBlocks
         public void AGuardedRenameRunsOnlyWhileTheOldNameExistsSoRunningTheSameBlockTwiceIsHarmless()
         {
             const string guarded = """
-                BEGIN
-                    IF to_regclass('public."OldThing"') IS NOT NULL AND to_regclass('public."NewThing"') IS NULL THEN
-                        ALTER TABLE "OldThing" RENAME TO "NewThing";
-                    END IF;
-                END
-                """;
+                                   BEGIN
+                                       IF to_regclass('public."OldThing"') IS NOT NULL AND to_regclass('public."NewThing"') IS NULL THEN
+                                           ALTER TABLE "OldThing" RENAME TO "NewThing";
+                                       END IF;
+                                   END
+                                   """;
 
             var description = DoBlockHarness.Fold((1, model), (2, [DoBlockHarness.Do(guarded)]),
                 (3, [DoBlockHarness.Do(guarded)]));
@@ -201,11 +202,11 @@ namespace Jube.Test.Schema.DoBlocks
         public void ABlockThatCannotBeEvaluatedLeavesTheFoldUnchangedAndIsRecordedAsPendingAndUnhandled()
         {
             const string body = """
-                BEGIN
-                    ALTER TABLE "OldThing" ADD COLUMN "Half" integer;
-                    EXECUTE format('%s', now());
-                END
-                """;
+                                BEGIN
+                                    ALTER TABLE "OldThing" ADD COLUMN "Half" integer;
+                                    EXECUTE format('%s', now());
+                                END
+                                """;
 
             var description = DoBlockHarness.Fold((1, model), (2, [DoBlockHarness.Do(body)]));
 
@@ -230,12 +231,12 @@ namespace Jube.Test.Schema.DoBlocks
         public void ATemporaryTableTheBlockCreatesHasNoEffectAndDoesNotLeakIntoTheNextMigration()
         {
             const string body = """
-                BEGIN
-                    CREATE TEMP TABLE scratch (a int) ON COMMIT DROP;
-                    ALTER TABLE scratch ADD COLUMN b int;
-                    INSERT INTO scratch VALUES (1, 2);
-                END
-                """;
+                                BEGIN
+                                    CREATE TEMP TABLE scratch (a int) ON COMMIT DROP;
+                                    ALTER TABLE scratch ADD COLUMN b int;
+                                    INSERT INTO scratch VALUES (1, 2);
+                                END
+                                """;
 
             var description = DoBlockHarness.Fold((1, model), (2, [DoBlockHarness.Do(body)]),
                 (3, ["""CREATE TABLE scratch ("a" integer)"""]));
@@ -248,7 +249,8 @@ namespace Jube.Test.Schema.DoBlocks
         [Fact]
         public void ADeclaredExclusionLeavesTheFoldAloneAndSaysWhy()
         {
-            var exclusion = new DoBlockExclusion(2, 1, 1, DoBlockExclusionReason.DateDependentPartitions, "Because.", "OldThing");
+            var exclusion = new DoBlockExclusion(2, 1, 1, DoBlockExclusionReason.DateDependentPartitions, "Because.",
+                "OldThing");
 
             var description = DoBlockHarness.FoldWith([exclusion], (1, model),
                 (2, [DoBlockHarness.Do("BEGIN EXECUTE format('CREATE TABLE %I (a int)', 'x' || now()); END")]));

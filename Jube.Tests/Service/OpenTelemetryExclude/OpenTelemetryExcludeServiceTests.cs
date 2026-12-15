@@ -265,8 +265,10 @@ namespace Jube.Test.Service.OpenTelemetryExclude
         {
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var a = await service.InsertAsync(new OpenTelemetryExcludeDto { Name = UniqueName("OwnA"), Active = false });
-            var b = await service.InsertAsync(new OpenTelemetryExcludeDto { Name = UniqueName("OwnB"), Active = false });
+            var a = await service.InsertAsync(new OpenTelemetryExcludeDto
+                { Name = UniqueName("OwnA"), Active = false });
+            var b = await service.InsertAsync(new OpenTelemetryExcludeDto
+                { Name = UniqueName("OwnB"), Active = false });
             createdIds.Add(a.Id);
             createdIds.Add(b.Id);
 
@@ -397,7 +399,8 @@ namespace Jube.Test.Service.OpenTelemetryExclude
                 { Name = UniqueName("Verbs"), Active = false });
             createdIds.Add(seeded.Id);
             var tenant = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
-            var dto = new OpenTelemetryExcludeDto { Id = seeded.Id, Name = UniqueName("Hijack"), Active = true, Version = 1 };
+            var dto = new OpenTelemetryExcludeDto
+                { Id = seeded.Id, Name = UniqueName("Hijack"), Active = true, Version = 1 };
 
             await ((Func<Task>)(() => tenant.ListAsync())).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => tenant.GetByIdAsync(seeded.Id))).Should().ThrowAsync<ForbiddenException>();

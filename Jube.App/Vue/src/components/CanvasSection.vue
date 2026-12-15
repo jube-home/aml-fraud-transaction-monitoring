@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import {onBeforeUnmount, onMounted, ref, useTemplateRef} from 'vue'
 import FieldHelp from './FieldHelp.vue'
 
 const props = withDefaults(
   defineProps<{ id: string; title: string; hint?: string; help?: string; open?: boolean }>(),
-  { open: true },
+  {open: true},
 )
 
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
@@ -36,7 +36,7 @@ onMounted(() => {
         observer?.disconnect()
       }
     },
-    { rootMargin: '600px 0px' },
+    {rootMargin: '600px 0px'},
   )
   observer.observe(root.value)
 })
@@ -71,7 +71,7 @@ function toggle(event: Event): void {
         <span v-if="hint" key="hint" class="text-xs font-normal text-secondary">{{ hint }}</span>
       </summary>
       <div class="collapse-content flex min-w-0 flex-col gap-4">
-        <slot v-if="open && near" key="content" />
+        <slot v-if="open && near" key="content"/>
         <div v-else key="pending" class="skeleton h-32 w-full" aria-hidden="true"></div>
       </div>
     </details>
@@ -80,8 +80,8 @@ function toggle(event: Event): void {
       key="tools"
       class="absolute end-12 top-1.5 flex items-center gap-2"
     >
-      <slot name="actions" />
-      <FieldHelp v-if="help" key="help" :label="title" :text="help" />
+      <slot name="actions"/>
+      <FieldHelp v-if="help" key="help" :label="title" :text="help"/>
     </div>
   </section>
 </template>

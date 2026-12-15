@@ -24,12 +24,26 @@ namespace Jube.Test.Schema.PocoSchema.Fixtures
     [UniqueConstraint("UQ_RtComposite_D", ["D"])]
     public class RtComposite
     {
-        [Column(Order = 1)] [ColumnType("integer")] [NotNull] [PrimaryKey(2)] public int A { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
+        [PrimaryKey(2)]
+        public int A { get; set; }
 
-        [Column(Order = 2)] [ColumnType("integer")] [NotNull] [PrimaryKey(1)] public int B { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [NotNull]
+        [PrimaryKey(1)]
+        public int B { get; set; }
 
-        [Column(Order = 3)] [ColumnType("text")] [Nullable] public string C { get; set; }
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        public string C { get; set; }
 
-        [Column(Order = 4)] [ColumnType("text")] [Nullable] public string D { get; set; }
+        [Column(Order = 4)]
+        [ColumnType("text")]
+        [Nullable]
+        public string D { get; set; }
     }
 }

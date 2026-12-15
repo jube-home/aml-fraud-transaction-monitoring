@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { GridColumn } from '../components/dataGridTypes'
-import { kindLabelKey, statusLabelKey, statusTone } from './archiveKeysApi'
+import type {GridColumn} from '../components/dataGridTypes'
+import {kindLabelKey, statusLabelKey, statusTone} from './archiveKeysApi'
 
 export interface ArchiveKeysGridContext {
   t: (key: string, named?: Record<string, unknown>) => string
@@ -22,15 +22,15 @@ export interface ArchiveKeysGridContext {
 }
 
 export function fieldColumns(context: ArchiveKeysGridContext): GridColumn[] {
-  const { t, dateTime, number, percent } = context
+  const {t, dateTime, number, percent} = context
 
   const when = (value: unknown): string => (value ? dateTime(String(value)) : '–')
   const count = (value: unknown): string => number(Number(value ?? 0))
 
   return [
-    { field: 'tenantName', title: t('archiveKeys.columns.tenant'), minWidth: 130 },
-    { field: 'entityAnalysisModelName', title: t('archiveKeys.columns.model'), minWidth: 150 },
-    { field: 'key', title: t('archiveKeys.columns.key'), minWidth: 160, mono: true },
+    {field: 'tenantName', title: t('archiveKeys.columns.tenant'), minWidth: 130},
+    {field: 'entityAnalysisModelName', title: t('archiveKeys.columns.model'), minWidth: 150},
+    {field: 'key', title: t('archiveKeys.columns.key'), minWidth: 160, mono: true},
     {
       field: 'sourceKindId',
       title: t('archiveKeys.columns.kind'),
@@ -94,7 +94,7 @@ export function fieldColumns(context: ArchiveKeysGridContext): GridColumn[] {
       width: 120,
       format: count,
     },
-    { field: 'requestedUser', title: t('archiveKeys.columns.requestedBy'), minWidth: 130 },
+    {field: 'requestedUser', title: t('archiveKeys.columns.requestedBy'), minWidth: 130},
     {
       field: 'requestedDate',
       title: t('archiveKeys.columns.requested'),
@@ -113,7 +113,7 @@ export function fieldColumns(context: ArchiveKeysGridContext): GridColumn[] {
       hiddenTitle: t('crud.actions'),
       width: 110,
       pinned: true,
-      actions: () => [{ id: 'open', label: t('crud.open') }],
+      actions: () => [{id: 'open', label: t('crud.open')}],
     },
   ]
 }
@@ -121,10 +121,10 @@ export function fieldColumns(context: ArchiveKeysGridContext): GridColumn[] {
 export function storageColumns(
   context: ArchiveKeysGridContext & { bytes: (value: number) => string },
 ): GridColumn[] {
-  const { t, number, bytes } = context
+  const {t, number, bytes} = context
 
   return [
-    { field: 'indexName', title: t('archiveKeys.storage.name'), minWidth: 220, mono: true },
+    {field: 'indexName', title: t('archiveKeys.storage.name'), minWidth: 220, mono: true},
     {
       field: 'indexSizeBytes',
       title: t('archiveKeys.storage.size'),
@@ -153,8 +153,8 @@ export function storageColumns(
       width: 130,
       badge: (value) =>
         value
-          ? { label: t('archiveKeys.storage.validYes'), tone: 'success' }
-          : { label: t('archiveKeys.storage.validNo'), tone: 'error' },
+          ? {label: t('archiveKeys.storage.validYes'), tone: 'success'}
+          : {label: t('archiveKeys.storage.validNo'), tone: 'error'},
     },
     {
       field: 'predicate',
@@ -167,10 +167,10 @@ export function storageColumns(
 }
 
 export function estimateColumns(context: ArchiveKeysGridContext): GridColumn[] {
-  const { t, number, percent } = context
+  const {t, number, percent} = context
 
   return [
-    { field: 'key', title: t('archiveKeys.columns.key'), minWidth: 220, mono: true },
+    {field: 'key', title: t('archiveKeys.columns.key'), minWidth: 220, mono: true},
     {
       field: 'frequency',
       title: t('archiveKeys.storage.share'),

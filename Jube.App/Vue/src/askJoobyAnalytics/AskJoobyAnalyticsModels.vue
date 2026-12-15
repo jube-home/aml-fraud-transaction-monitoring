@@ -12,27 +12,27 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { useFormat } from '../composables/useFormat'
-import { directionFor } from '../i18n'
-import { analyticsApi } from './api'
-import { useAnalyticsLabels } from './labels'
-import type { TrainedModel } from './types'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {useFormat} from '../composables/useFormat'
+import {directionFor} from '../i18n'
+import {analyticsApi} from './api'
+import {useAnalyticsLabels} from './labels'
+import type {TrainedModel} from './types'
 import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
 import ProblemAlert from '../components/ProblemAlert.vue'
 
 const props = defineProps<{ instanceId: number }>()
 
 const emit = defineEmits<{ open: [model: TrainedModel] }>()
 
-const { t, locale } = useI18n()
-const { dateTime } = useFormat()
+const {t, locale} = useI18n()
+const {dateTime} = useFormat()
 
-const { kindLabel, sourceLabel } = useAnalyticsLabels()
+const {kindLabel, sourceLabel} = useAnalyticsLabels()
 
 const direction = computed(() => directionFor(locale.value))
 
@@ -45,7 +45,7 @@ const models = useQuery({
 const rows = computed(() => models.data.value ?? [])
 
 const columns = computed<GridColumn[]>(() => [
-  { field: 'name', title: t('analytics.models.name'), minWidth: 200 },
+  {field: 'name', title: t('analytics.models.name'), minWidth: 200},
   {
     field: 'kind',
     title: t('analytics.models.kind'),
@@ -65,8 +65,8 @@ const columns = computed<GridColumn[]>(() => [
     format: (value) => (value ? `v${value}` : t('analytics.models.none')),
     badge: (value) =>
       value
-        ? { label: `v${value}`, tone: 'success' }
-        : { label: t('analytics.models.none'), tone: 'neutral' },
+        ? {label: `v${value}`, tone: 'success'}
+        : {label: t('analytics.models.none'), tone: 'neutral'},
   },
   {
     field: 'createdDate',
@@ -79,7 +79,7 @@ const columns = computed<GridColumn[]>(() => [
     field: 'open',
     title: t('analytics.models.actions'),
     width: 140,
-    actions: () => [{ id: 'open', label: t('analytics.models.open') }],
+    actions: () => [{id: 'open', label: t('analytics.models.open')}],
   },
 ])
 

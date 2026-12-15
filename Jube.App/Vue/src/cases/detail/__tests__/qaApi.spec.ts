@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 const useApi = vi.hoisted(() => vi.fn())
 
-vi.mock('../../../api/useApi', () => ({ useApi }))
+vi.mock('../../../api/useApi', () => ({useApi}))
 
-import { maximumComment, qaApi, qaKey, verdictKeys } from '../qaApi'
+import {maximumComment, qaApi, qaKey, verdictKeys} from '../qaApi'
 
 beforeEach(() => {
   useApi.mockReset()
@@ -37,7 +37,7 @@ describe('qaApi', () => {
 
     expect(useApi).toHaveBeenCalledWith('/api/CaseQaReview/Submit', {
       method: 'POST',
-      body: { caseId: 55, analystVerdictId: 1, agentVerdictId: 2, comment: 'agreed' },
+      body: {caseId: 55, analystVerdictId: 1, agentVerdictId: 2, comment: 'agreed'},
     })
   })
 
@@ -46,7 +46,7 @@ describe('qaApi', () => {
 
     expect(useApi).toHaveBeenCalledWith('/api/CaseQaReview/Submit', {
       method: 'POST',
-      body: { caseId: 55, analystVerdictId: 3, agentVerdictId: null, comment: null },
+      body: {caseId: 55, analystVerdictId: 3, agentVerdictId: null, comment: null},
     })
   })
 

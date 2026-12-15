@@ -24,13 +24,13 @@ namespace Jube.Data.Query.GetGraphEdgeEventTimesQuery
     public class GetGraphEdgeEventTimesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT e."OccurredDate"
-            FROM "GraphEdgeEvent" e
-            WHERE e."GraphEdgeId" = ANY(@edges::bigint[]) AND e."Retracted" = 0
-              AND e."OccurredDate" >= @from AND e."OccurredDate" <= @to
-            ORDER BY e."OccurredDate"
-            LIMIT @limit
-            """;
+                                   SELECT e."OccurredDate"
+                                   FROM "GraphEdgeEvent" e
+                                   WHERE e."GraphEdgeId" = ANY(@edges::bigint[]) AND e."Retracted" = 0
+                                     AND e."OccurredDate" >= @from AND e."OccurredDate" <= @to
+                                   ORDER BY e."OccurredDate"
+                                   LIMIT @limit
+                                   """;
 
         public Task<List<GetGraphEdgeEventTimesQueryDto>> ExecuteAsync(long[] edgeIds, DateTime from, DateTime to,
             int limit, CancellationToken token = default)

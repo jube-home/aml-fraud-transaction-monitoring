@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -38,18 +37,21 @@ namespace Jube.Test.Audit.Platform.Preservation
             await using var before = fixture.GetDbContext();
             var original = await before.EntityAnalysisModel.FirstAsync(f => f.Id == sourceModelId);
 
-            var bytes = await harness.ExportAsync(source, PreservationHarness.ExportOptionsFor(advancedAnalytics: false));
+            var bytes = await harness.ExportAsync(source,
+                PreservationHarness.ExportOptionsFor(advancedAnalytics: false));
             await harness.ImportAsync(target, bytes);
 
             await using var db = fixture.GetDbContext();
-            var imported = await db.EntityAnalysisModel.Where(w => w.TenantRegistryId == target.Id && w.Name == original.Name)
+            var imported = await db.EntityAnalysisModel
+                .Where(w => w.TenantRegistryId == target.Id && w.Name == original.Name)
                 .ToListAsync();
 
             imported.Should().ContainSingle();
             imported[0].Id.Should().NotBe(sourceModelId);
             imported[0].Guid.Should().NotBe(original.Guid, "the import rekeys a guid already present in the database");
 
-            var stillThere = await db.EntityAnalysisModel.Where(w => w.TenantRegistryId == source.Id && w.Name == original.Name)
+            var stillThere = await db.EntityAnalysisModel
+                .Where(w => w.TenantRegistryId == source.Id && w.Name == original.Name)
                 .CountAsync();
             stillThere.Should().Be(1);
         }

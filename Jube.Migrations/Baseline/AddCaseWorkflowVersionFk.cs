@@ -27,7 +27,8 @@ namespace Jube.Migrations.Baseline
             Create.ForeignKey().FromTable("CaseWorkflowVersion").ForeignColumn("CaseWorkflowId")
                 .ToTable("CaseWorkflow").PrimaryColumn("Id");
 
-            Create.ForeignKey().FromTable("CaseWorkflowVersion").ForeignColumn("TenantRegistryId").ToTable("TenantRegistry")
+            Create.ForeignKey().FromTable("CaseWorkflowVersion").ForeignColumn("TenantRegistryId")
+                .ToTable("TenantRegistry")
                 .PrimaryColumn("Id");
         }
 
@@ -39,7 +40,8 @@ namespace Jube.Migrations.Baseline
             Delete.ForeignKey().FromTable("CaseWorkflowVersion").ForeignColumn("CaseWorkflowId")
                 .ToTable("CaseWorkflow").PrimaryColumn("Id");
 
-            Delete.ForeignKey().FromTable("CaseWorkflowVersion").ForeignColumn("TenantRegistryId").ToTable("TenantRegistry")
+            Delete.ForeignKey().FromTable("CaseWorkflowVersion").ForeignColumn("TenantRegistryId")
+                .ToTable("TenantRegistry")
                 .PrimaryColumn("Id");
         }
     }

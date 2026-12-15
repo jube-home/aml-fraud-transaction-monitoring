@@ -134,15 +134,15 @@ namespace Jube.Test.Engine.InlineScriptEvents
 
                 return true;
             }, InlineScriptEventTestHost.Script("Upper", """
-                    [StageEvent(Stage = InvokeStage.Parse)]
-                    public Task<bool> Run(Context context, InlineScriptEvent e)
-                    {
-                        var payload = context.EntityAnalysisModelInstanceEntryPayload.Payload;
-                        payload["Currency"] = new InternalValue(payload["Currency"].AsString().ToUpperInvariant());
+                                                             [StageEvent(Stage = InvokeStage.Parse)]
+                                                             public Task<bool> Run(Context context, InlineScriptEvent e)
+                                                             {
+                                                                 var payload = context.EntityAnalysisModelInstanceEntryPayload.Payload;
+                                                                 payload["Currency"] = new InternalValue(payload["Currency"].AsString().ToUpperInvariant());
 
-                        return Task.FromResult(true);
-                    }
-                """));
+                                                                 return Task.FromResult(true);
+                                                             }
+                                                         """));
 
             await InvokeAsync(model);
 
@@ -160,9 +160,9 @@ namespace Jube.Test.Engine.InlineScriptEvents
 
                 return true;
             }, InlineScriptEventTestHost.Script("Skip", """
-                    [StageEvent(Stage = InvokeStage.Gateway, Phase = EventPhase.Before)]
-                    public Task<bool> Run(Context context, InlineScriptEvent e) { e.Cancel = true; return Task.FromResult(true); }
-                """));
+                                                            [StageEvent(Stage = InvokeStage.Gateway, Phase = EventPhase.Before)]
+                                                            public Task<bool> Run(Context context, InlineScriptEvent e) { e.Cancel = true; return Task.FromResult(true); }
+                                                        """));
 
             var context = await InvokeAsync(model);
 
@@ -188,7 +188,8 @@ namespace Jube.Test.Engine.InlineScriptEvents
             var context = await InvokeAsync(model);
 
             context.EntityAnalysisModelInstanceEntryPayload.MatchedGatewayRule.Should().BeTrue();
-            context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages.Activation.Should().NotBeNull();
+            context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages.Activation.Should()
+                .NotBeNull();
         }
 
         [Fact]
@@ -196,7 +197,9 @@ namespace Jube.Test.Engine.InlineScriptEvents
         {
             var attributes = string.Join("\n", Enum.GetValues<InvokeStage>().SelectMany(stage => new[]
             {
-                stage == InvokeStage.Parse ? string.Empty : $"[StageEvent(Stage = InvokeStage.{stage}, Phase = EventPhase.Before)]",
+                stage == InvokeStage.Parse
+                    ? string.Empty
+                    : $"[StageEvent(Stage = InvokeStage.{stage}, Phase = EventPhase.Before)]",
                 $"[StageEvent(Stage = InvokeStage.{stage})]"
             }));
 

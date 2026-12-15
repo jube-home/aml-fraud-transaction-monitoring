@@ -32,7 +32,8 @@ namespace Jube.Dto.AskJoobyConversation
         [Key(1)]
         public bool HasMore { get; set; }
 
-        [Description("The cursor to pass to get the next page, or null when there is no more. It is made by the server and means nothing to the caller.")]
+        [Description(
+            "The cursor to pass to get the next page, or null when there is no more. It is made by the server and means nothing to the caller.")]
         [Key(2)]
         public string? NextCursor { get; set; }
     }

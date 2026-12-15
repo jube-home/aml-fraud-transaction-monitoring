@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../checklist/__tests__/support'
 import CaseNotesSection from '../CaseNotesSection.vue'
-import type { CaseNoteEntry } from '../types'
+import type {CaseNoteEntry} from '../types'
 
 let harness: Harness | undefined
 
@@ -40,30 +40,30 @@ function narrative(overrides: Partial<CaseNoteEntry> = {}): CaseNoteEntry {
 }
 
 async function mount(props: Record<string, unknown>): Promise<Harness> {
-  return mountWith(CaseNotesSection, { notes: [], loading: false, failed: false, ...props })
+  return mountWith(CaseNotesSection, {notes: [], loading: false, failed: false, ...props})
 }
 
 describe('the narrative states of the notes section', () => {
   it('says the narrative is off for a Workflow that has it off and the case has none', async () => {
-    harness = await mount({ caseId: 7, narrativeEnabled: false, closed: false })
+    harness = await mount({caseId: 7, narrativeEnabled: false, closed: false})
 
     expect(harness.byTestId('case-narrative-off')?.textContent).toContain('Narrative is off')
   })
 
   it('leaves the promise of a narrative to the head of the case for an open case that has none yet', async () => {
-    harness = await mount({ caseId: 7, narrativeEnabled: true, closed: false })
+    harness = await mount({caseId: 7, narrativeEnabled: true, closed: false})
 
     expect(harness.root.querySelector('[data-testid^="case-narrative"]')).toBeNull()
   })
 
   it('says closed cases are not narrated rather than promising one', async () => {
-    harness = await mount({ caseId: 7, narrativeEnabled: true, closed: true })
+    harness = await mount({caseId: 7, narrativeEnabled: true, closed: true})
 
     expect(harness.byTestId('case-narrative-closed')).not.toBeNull()
   })
 
   it('says nothing until the Workflow settings are known, and does not repeat the narrative of this case', async () => {
-    harness = await mount({ caseId: 7, closed: false })
+    harness = await mount({caseId: 7, closed: false})
 
     expect(harness.root.querySelector('[data-testid^="case-narrative-"]')).toBeNull()
     harness.unmount()
@@ -83,7 +83,7 @@ describe('the narrative states of the notes section', () => {
       caseId: 7,
       narrativeEnabled: true,
       closed: true,
-      notes: [narrative({ caseId: 9 })],
+      notes: [narrative({caseId: 9})],
     })
 
     expect(harness.byTestId('case-narrative')).toBeNull()

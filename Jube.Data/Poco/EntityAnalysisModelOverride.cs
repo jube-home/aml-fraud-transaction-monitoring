@@ -20,11 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("An override of a whole model for one key value, suppressing or forcing processing until DeleteExpiryDate. OverrideKind says which.")]
+    [TableComment(
+        "An override of a whole model for one key value, suppressing or forcing processing until DeleteExpiryDate. OverrideKind says which.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelSuppression")]
     [ForeignKeyConstraint("FK_EntityAnalysisModelSuppression_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
     [TableIndex("IX_EntityAnalysisModelOverride_ImportId", ["ImportId"])]
-    [TableIndex("IX_EntityAnalysisModelOverride_Key_Value_Model", ["OverrideKey", "OverrideKeyValue", "EntityAnalysisModelGuid"])]
+    [TableIndex("IX_EntityAnalysisModelOverride_Key_Value_Model",
+        ["OverrideKey", "OverrideKeyValue", "EntityAnalysisModelGuid"])]
     [TableIndex("IX_EntityAnalysisModelSuppression_EntityAnalysisModelGuid", ["EntityAnalysisModelGuid"])]
     [TableIndex("IX_EntityAnalysisModelSuppression_Guid", ["Guid"])]
     public class EntityAnalysisModelOverride
@@ -77,7 +79,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(7)]
         public byte? Deleted { get; set; }
 
@@ -118,7 +121,8 @@ namespace Jube.Data.Poco
         [Column(Order = 17)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Direction of the override. 0=Suppress, preventing the rule from activating; 1=Force, activating it regardless. Force is only available on a rule that opted into it.")]
+        [ColumnComment(
+            "Direction of the override. 0=Suppress, preventing the rule from activating; 1=Force, activating it regardless. Force is only available on a rule that opted into it.")]
         [Key(14)]
         public byte? OverrideKind { get; set; }
 

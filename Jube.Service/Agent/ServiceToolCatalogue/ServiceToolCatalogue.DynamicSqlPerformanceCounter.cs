@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Agent.Models;
 using Jube.Service.DynamicSqlPerformanceCounter;
 
@@ -30,7 +29,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "row carries Executions, Failures, Timeouts, Cancellations, RowLimitHits, Rows and " +
                     "Total/MaximumMilliseconds, never SQL text or parameter values. Answers which caller is slow, " +
                     "failing or timing out. Supports optional date-range and search (consumer or instance) filters, not scoped to any tenant. Also accepts samplePercentage (0-100) to draw an unbiased " +
-                    "random subset of matching rows instead of the most recent ones.", DynamicSqlPerformanceCounterService.RequiredPermissions,
+                    "random subset of matching rows instead of the most recent ones.",
+                    DynamicSqlPerformanceCounterService.RequiredPermissions,
                     DynamicSqlPerformanceCounterService.RequiresLandlord));
         }
     }

@@ -124,8 +124,10 @@ namespace Jube.Test.Service.Query.FirstResponder
             Value(observations, QueueCheckSource.Depth, "node-a / Notification").Should().Be(12000);
             Value(observations, QueueCheckSource.Dropped, "node-a / Notification").Should().Be(3);
             Value(observations, QueueCheckSource.OldestMinutes, "node-a / Notification").Should().Be(30);
-            Value(observations, QueueCheckSource.AmqpBacklogWithoutConsumer, "node-a / AMQP:jubeInbound").Should().Be(40);
-            Value(observations, QueueCheckSource.AmqpBacklogWithoutConsumer, "node-a / AMQP:jubeWebhooks").Should().Be(0);
+            Value(observations, QueueCheckSource.AmqpBacklogWithoutConsumer, "node-a / AMQP:jubeInbound").Should()
+                .Be(40);
+            Value(observations, QueueCheckSource.AmqpBacklogWithoutConsumer, "node-a / AMQP:jubeWebhooks").Should()
+                .Be(0);
             Value(observations, QueueCheckSource.ConnectionPoolBusyShare, "node-a").Should().Be(95);
 
             observations.Should().NotContain(o => o.CheckKey == QueueCheckSource.Depth
@@ -209,7 +211,8 @@ namespace Jube.Test.Service.Query.FirstResponder
         }
 
         private static double Value(
-            System.Collections.Generic.IEnumerable<Jube.Service.Query.FirstResponder.Models.FirstResponderObservation> observations,
+            System.Collections.Generic.IEnumerable<Jube.Service.Query.FirstResponder.Models.FirstResponderObservation>
+                observations,
             string key, string subject)
         {
             return observations.Single(s => s.CheckKey == key && s.Subject == subject).Value;

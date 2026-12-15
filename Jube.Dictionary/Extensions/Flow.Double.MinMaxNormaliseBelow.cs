@@ -17,95 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchMinMaxNormaliseBelow([Description("The value that maps to 0.")] double minimum,
-                [Description("The value that maps to 1.")] double maximum,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The value that maps to 1.")]
+                double maximum,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleMinMaxNormaliseBelow(flow.Value, minimum, maximum, bound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleMinMaxNormaliseBelow(flow.Value, minimum, maximum, bound));
             }
 
-            [Description("True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectMinMaxNormaliseBelow([Description("The value that maps to 0.")] double minimum,
-                [Description("The value that maps to 1.")] double maximum,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The value that maps to 1.")]
+                double maximum,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleMinMaxNormaliseBelow(flow.Value, minimum, maximum, bound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleMinMaxNormaliseBelow(flow.Value, minimum, maximum, bound));
             }
 
-            [Description("True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakMinMaxNormaliseBelow([Description("The value that maps to 0.")] double minimum,
-                [Description("The value that maps to 1.")] double maximum,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The value that maps to 1.")]
+                double maximum,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleMinMaxNormaliseBelow(flow.Value, minimum, maximum, bound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleMinMaxNormaliseBelow(flow.Value, minimum, maximum, bound));
             }
 
-            [Description("True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireMinMaxNormaliseBelow([Description("The value that maps to 0.")] double minimum,
-                [Description("The value that maps to 1.")] double maximum,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The value that maps to 1.")]
+                double maximum,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleMinMaxNormaliseBelow(flow.Value, minimum, maximum, bound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleMinMaxNormaliseBelow(flow.Value, minimum, maximum, bound));
             }
 
-            [Description("True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureMinMaxNormaliseBelow([Description("The value that maps to 0.")] double minimum,
-                [Description("The value that maps to 1.")] double maximum,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The value that maps to 1.")]
+                double maximum,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleMinMaxNormaliseBelow(flow.Value, minimum, maximum, bound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleMinMaxNormaliseBelow(flow.Value, minimum, maximum, bound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchMinMaxNormaliseBelow([Description("The value that maps to 0.")] double minimum,
-                [Description("The value that maps to 1.")] double maximum,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The value that maps to 1.")]
+                double maximum,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().MatchMinMaxNormaliseBelow(minimum, maximum, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectMinMaxNormaliseBelow([Description("The value that maps to 0.")] double minimum,
-                [Description("The value that maps to 1.")] double maximum,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The value that maps to 1.")]
+                double maximum,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RejectMinMaxNormaliseBelow(minimum, maximum, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakMinMaxNormaliseBelow([Description("The value that maps to 0.")] double minimum,
-                [Description("The value that maps to 1.")] double maximum,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The value that maps to 1.")]
+                double maximum,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().BreakMinMaxNormaliseBelow(minimum, maximum, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireMinMaxNormaliseBelow([Description("The value that maps to 0.")] double minimum,
-                [Description("The value that maps to 1.")] double maximum,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The value that maps to 1.")]
+                double maximum,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RequireMinMaxNormaliseBelow(minimum, maximum, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: where the value sits between the minimum (0) and maximum (1) is below the bound. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureMinMaxNormaliseBelow([Description("The value that maps to 0.")] double minimum,
-                [Description("The value that maps to 1.")] double maximum,
-                [Description("The bound the calculation is compared with.")] double bound)
+                [Description("The value that maps to 1.")]
+                double maximum,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().EnsureMinMaxNormaliseBelow(minimum, maximum, bound);
             }

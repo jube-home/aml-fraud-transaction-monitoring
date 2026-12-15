@@ -107,10 +107,12 @@ namespace Jube.Service.Query.Svirfd
                 auditLog, serviceChangeBus, strings, tenantRemoteLookupsEnabled);
         }
 
-        [Description("Looks up one IPv4 or IPv6 address for IP intelligence from svirfd.com: geolocation with the evidence and confidence behind any city, ASN and BGP routing with RPKI, VPN, Tor and relay lists, cloud and connection type, observed traceroutes, ping density and a plain-English narrative. Fails when Svirfd is disabled. Credit svirfd.com wherever the result is shown. Read-only.")]
+        [Description(
+            "Looks up one IPv4 or IPv6 address for IP intelligence from svirfd.com: geolocation with the evidence and confidence behind any city, ASN and BGP routing with RPKI, VPN, Tor and relay lists, cloud and connection type, observed traceroutes, ping density and a plain-English narrative. Fails when Svirfd is disabled. Credit svirfd.com wherever the result is shown. Read-only.")]
         [ServiceOperation("SvirfdLookup", OperationKind.Read, Idempotent = true)]
         public async Task<SvirfdLookupDto> LookupAsync(
-            [Description("The IPv4 or IPv6 address to look up.")] string? ip, CancellationToken token = default)
+            [Description("The IPv4 or IPv6 address to look up.")]
+            string? ip, CancellationToken token = default)
         {
             using var op = OperationScope.Start("Svirfd", "Lookup", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -178,7 +180,8 @@ namespace Jube.Service.Query.Svirfd
             }
         }
 
-        [Description("Returns the state of the Svirfd IP intelligence client: whether it is enabled and ready, the mode in use and the credit that must be shown wherever its data is shown. Read-only.")]
+        [Description(
+            "Returns the state of the Svirfd IP intelligence client: whether it is enabled and ready, the mode in use and the credit that must be shown wherever its data is shown. Read-only.")]
         [ServiceOperation("SvirfdStatus", OperationKind.Read, Idempotent = true)]
         public SvirfdStatusDto Status()
         {

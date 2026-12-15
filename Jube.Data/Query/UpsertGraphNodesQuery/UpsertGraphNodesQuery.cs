@@ -25,22 +25,23 @@ namespace Jube.Data.Query.UpsertGraphNodesQuery
     public class UpsertGraphNodesQuery(DbContext dbContext, int tenantRegistryId)
     {
         private const string UpsertSql = """
-            WITH incoming AS (
-                SELECT k."Key", k."Value", k."FirstSeen", k."LastSeen"
-                FROM unnest(@keys::text[], @values::text[], @firsts::timestamp[], @lasts::timestamp[])
-                    AS k("Key", "Value", "FirstSeen", "LastSeen")
-            ), upserted AS (
-                INSERT INTO "GraphNode" ("TenantRegistryId", "Key", "Value", "FirstSeen", "LastSeen")
-                SELECT @tenant, i."Key", i."Value", i."FirstSeen", i."LastSeen" FROM incoming i
-                ON CONFLICT ("TenantRegistryId", "Key", "Value") DO UPDATE SET
-                    "FirstSeen" = LEAST("GraphNode"."FirstSeen", EXCLUDED."FirstSeen"),
-                    "LastSeen" = GREATEST("GraphNode"."LastSeen", EXCLUDED."LastSeen")
-                RETURNING "Id", "Key", "Value"
-            )
-            SELECT "Id", "Key", "Value" FROM upserted
-            """;
+                                         WITH incoming AS (
+                                             SELECT k."Key", k."Value", k."FirstSeen", k."LastSeen"
+                                             FROM unnest(@keys::text[], @values::text[], @firsts::timestamp[], @lasts::timestamp[])
+                                                 AS k("Key", "Value", "FirstSeen", "LastSeen")
+                                         ), upserted AS (
+                                             INSERT INTO "GraphNode" ("TenantRegistryId", "Key", "Value", "FirstSeen", "LastSeen")
+                                             SELECT @tenant, i."Key", i."Value", i."FirstSeen", i."LastSeen" FROM incoming i
+                                             ON CONFLICT ("TenantRegistryId", "Key", "Value") DO UPDATE SET
+                                                 "FirstSeen" = LEAST("GraphNode"."FirstSeen", EXCLUDED."FirstSeen"),
+                                                 "LastSeen" = GREATEST("GraphNode"."LastSeen", EXCLUDED."LastSeen")
+                                             RETURNING "Id", "Key", "Value"
+                                         )
+                                         SELECT "Id", "Key", "Value" FROM upserted
+                                         """;
 
-        public async Task<Dictionary<(string Key, string Value), long>> ExecuteAsync(IReadOnlyList<GraphNodeTouch> touches, CancellationToken token = default)
+        public async Task<Dictionary<(string Key, string Value), long>> ExecuteAsync(
+            IReadOnlyList<GraphNodeTouch> touches, CancellationToken token = default)
         {
             var result = new Dictionary<(string Key, string Value), long>();
 

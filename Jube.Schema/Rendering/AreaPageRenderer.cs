@@ -29,7 +29,8 @@ namespace Jube.Schema.Rendering
 
             body.Append($"\n# {area.Title} Tables\n\n");
 
-            body.Append($"{area.Description} The {area.Title} area of the database schema has {MarkdownText.Plural(tables.Count, "table")}.\n\n");
+            body.Append(
+                $"{area.Description} The {area.Title} area of the database schema has {MarkdownText.Plural(tables.Count, "table")}.\n\n");
 
             body.Append($"## {area.Title} table list\n\n");
 
@@ -37,14 +38,16 @@ namespace Jube.Schema.Rendering
             {
                 var sentence = MarkdownText.FirstSentence(table.Relation.Comment);
 
-                body.Append($"- [{TablePageRenderer.N(table.Relation.Name)}]({PagePath.FileName(table.Relation.Name)}.md)");
+                body.Append(
+                    $"- [{TablePageRenderer.N(table.Relation.Name)}]({PagePath.FileName(table.Relation.Name)}.md)");
 
                 body.Append(sentence.Length == 0 ? "\n" : ": " + MarkdownText.Escape(sentence) + "\n");
             }
 
             body.Append($"\n## {area.Title} joins\n\n");
 
-            var inArea = relationships.Where(r => names.Contains(r.ChildTable) || names.Contains(r.ParentTable)).ToList();
+            var inArea = relationships.Where(r => names.Contains(r.ChildTable) || names.Contains(r.ParentTable))
+                .ToList();
 
             if (inArea.Count == 0)
             {
@@ -52,17 +55,20 @@ namespace Jube.Schema.Rendering
             }
             else
             {
-                body.Append($"Every declared, mapped or by name join that has a table of the {area.Title} area at either end, " +
-                            "child table first:\n\n");
-                body.Append(MarkdownText.Fence("text", string.Join("\n", inArea.Select(r => TablePageRenderer.Line(r, graph.Denied)))))
+                body.Append(
+                    $"Every declared, mapped or by name join that has a table of the {area.Title} area at either end, " +
+                    "child table first:\n\n");
+                body.Append(MarkdownText.Fence("text",
+                        string.Join("\n", inArea.Select(r => TablePageRenderer.Line(r, graph.Denied)))))
                     .Append("\n\n");
             }
 
             body.Append(AreaDiagramRenderer.Render(area, [.. names], graph));
             body.Append("Back to the [database schema overview](../index.md).\n");
 
-            var content = FrontMatter.Build(area.Title + " Tables", FrontMatter.OverviewTitle, null, area.NavOrder, true) +
-                          MarkdownText.ProtectFromLiquid(body.ToString());
+            var content =
+                FrontMatter.Build(area.Title + " Tables", FrontMatter.OverviewTitle, null, area.NavOrder, true) +
+                MarkdownText.ProtectFromLiquid(body.ToString());
 
             return new GeneratedPage(PagePath.Area(area.Directory), content);
         }

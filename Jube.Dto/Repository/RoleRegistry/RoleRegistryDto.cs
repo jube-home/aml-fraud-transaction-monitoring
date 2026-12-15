@@ -51,7 +51,8 @@ namespace Jube.Dto.Repository.RoleRegistry
         [Key(2)]
         public bool Locked { get; set; }
 
-        [Description("Optional free-text description of what this Role Registry is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Role Registry is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(3)]
         public string? Description { get; set; }

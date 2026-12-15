@@ -51,14 +51,16 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (CaseStatusOutcome) of the status the case closed in: 1 Confirmed, 2 Not confirmed.")]
+        [ColumnComment(
+            "Enumeration (CaseStatusOutcome) of the status the case closed in: 1 Confirmed, 2 Not confirmed.")]
         [Key(3)]
         public short HumanOutcomeId { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Enumeration (CaseStatusOutcome) the model recommended: 1 Confirmed, 2 Not confirmed, 0 inconclusive; empty when the answer was unusable.")]
+        [ColumnComment(
+            "Enumeration (CaseStatusOutcome) the model recommended: 1 Confirmed, 2 Not confirmed, 0 inconclusive; empty when the answer was unusable.")]
         [Key(4)]
         public short? RecommendedOutcomeId { get; set; }
 
@@ -72,21 +74,24 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("character varying(4000)")]
         [Nullable]
-        [ColumnComment("What the model wrote to explain its recommendation, word for word; empty when the answer was unusable or the replay ran before reasons were kept.")]
+        [ColumnComment(
+            "What the model wrote to explain its recommendation, word for word; empty when the answer was unusable or the replay ran before reasons were kept.")]
         [Key(6)]
         public string Rationale { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("character varying(4000)")]
         [Nullable]
-        [ColumnComment("A JSON array of the short citations the model gave of the facts it relied on; empty when it gave none.")]
+        [ColumnComment(
+            "A JSON array of the short citations the model gave of the facts it relied on; empty when it gave none.")]
         [Key(7)]
         public string Evidence { get; set; }
 
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Enumeration (CaseAgentReplayDisposition), the finding of a person who audited this result: 1 The agent was right, 2 The analyst was right, 3 Unclear; empty until somebody has audited it.")]
+        [ColumnComment(
+            "Enumeration (CaseAgentReplayDisposition), the finding of a person who audited this result: 1 The agent was right, 2 The analyst was right, 3 Unclear; empty until somebody has audited it.")]
         [Key(8)]
         public short? DispositionId { get; set; }
 

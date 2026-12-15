@@ -108,28 +108,28 @@
     <data name="PreviewLimitInvalid" xml:space="preserve">
     <value>El número de filas de la vista previa debe estar entre 1 y {0}.</value>
   </data>
-  <data name="CompositionKindInvalid" xml:space="preserve">
+    <data name="CompositionKindInvalid" xml:space="preserve">
     <value>No se reconoce el tipo de composición.</value>
   </data>
-  <data name="CompositionRequired" xml:space="preserve">
+    <data name="CompositionRequired" xml:space="preserve">
     <value>Una extracción compuesta necesita una composición.</value>
   </data>
-  <data name="CompositionInvalid" xml:space="preserve">
+    <data name="CompositionInvalid" xml:space="preserve">
     <value>La composición no es un JSON válido con la estructura esperada.</value>
   </data>
-  <data name="CompositionInputsInvalid" xml:space="preserve">
+    <data name="CompositionInputsInvalid" xml:space="preserve">
     <value>El número de entradas no está permitido para este tipo de composición: Calcular admite una, Casos no admite ninguna y las demás admiten de 1 a 8.</value>
   </data>
-  <data name="CompositionStepInvalid" xml:space="preserve">
+    <data name="CompositionStepInvalid" xml:space="preserve">
     <value>El paso {0} no está permitido aquí, no se ajusta al tipo del valor o no tiene un operando utilizable (0 se refiere al número de pasos).</value>
   </data>
-  <data name="CompositionCaseInvalid" xml:space="preserve">
+    <data name="CompositionCaseInvalid" xml:space="preserve">
     <value>El caso {0} no tiene una condición utilizable (0 se refiere al número de casos).</value>
   </data>
-  <data name="CompositionFieldUnknown" xml:space="preserve">
+    <data name="CompositionFieldUnknown" xml:space="preserve">
     <value>El elemento {0} nombra un campo que no es un campo del modelo del flujo de trabajo.</value>
   </data>
-  <data name="CompositionTextInvalid" xml:space="preserve">
+    <data name="CompositionTextInvalid" xml:space="preserve">
     <value>Una etiqueta, un valor alternativo o un separador está vacío, es demasiado largo, contiene caracteres de control o no está permitido para este tipo (elemento {0}).</value>
   </data>
 </root>

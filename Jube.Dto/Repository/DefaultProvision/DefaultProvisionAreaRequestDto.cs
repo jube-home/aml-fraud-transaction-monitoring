@@ -21,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.DefaultProvision
 {
-    [Description("Names the area of default content an operation is for: 1 Visualisation, 2 Process, 3 Role, 4 Working calendar.")]
+    [Description(
+        "Names the area of default content an operation is for: 1 Visualisation, 2 Process, 3 Role, 4 Working calendar.")]
     [MessagePackObject]
     public class DefaultProvisionAreaRequestDto
     {

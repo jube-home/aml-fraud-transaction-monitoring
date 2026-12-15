@@ -1676,33 +1676,33 @@
         <value>Numéro de version attribué par le serveur, incrémenté à chaque mise à jour. Lecture seule.</value>
         <comment>da32c3e6</comment>
     </data>
-  <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <data name="CaseWorkflow.riskKappa" xml:space="preserve">
     <value>Confiance dans les indices</value>
   </data>
-  <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
     <value>valeur par défaut de l'environnement</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <data name="CaseWorkflow.riskRho" xml:space="preserve">
     <value>Décote de recoupement</value>
   </data>
-  <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
     <value>valeur par défaut de l'environnement</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
     <value>Dossiers a priori</value>
   </data>
-  <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
     <value>valeur par défaut de l'environnement</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
-  <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
     <value>Taux de confirmation a priori</value>
   </data>
-  <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
     <value>valeur par défaut de l'environnement</value>
-    <comment>a0e80ea7</comment>
+        <comment>a0e80ea7</comment>
   </data>
     <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
         <value>Lorsque activé, un message est envoyé après la libération ou le refus d’un paiement traité par ce webhook. Réfléchissez avant d’informer le payeur : si le paiement est retenu pour soupçon de blanchiment, l’informer peut être illégal ; laissez désactivé ou employez une formulation neutre.</value>

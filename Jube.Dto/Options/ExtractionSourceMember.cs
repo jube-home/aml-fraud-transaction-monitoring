@@ -25,9 +25,15 @@ namespace Jube.Dto.Options
         [Description("Label")] HumanLabel = 5,
         [Description("Model name")] ModelName = 10,
         [Description("Response elevation")] ResponseElevationValue = 11,
-        [Description("Response elevation name")] ResponseElevationName = 12,
-        [Description("Response elevation outcome")] ResponseElevationOutcome = 13,
-        [Description("Prevailing activation rule")] PrevailingActivationRuleName = 14,
+
+        [Description("Response elevation name")]
+        ResponseElevationName = 12,
+
+        [Description("Response elevation outcome")]
+        ResponseElevationOutcome = 13,
+
+        [Description("Prevailing activation rule")]
+        PrevailingActivationRuleName = 14,
         [Description("Activation rule count")] ActivationRuleCount = 15,
         [Description("Reference date")] ReferenceDate = 18,
         [Description("Created date")] CreatedDate = 19

@@ -61,16 +61,19 @@ namespace Jube.Test.AskJooby
         {
             var text = Client(_ => false).DescribeSchemaTable("Case");
 
-            text.Should().Contain("dynamic SQL: registered for dynamic SQL, but you do not hold the permission it needs (")
+            text.Should()
+                .Contain("dynamic SQL: registered for dynamic SQL, but you do not hold the permission it needs (")
                 .And.Contain("you cannot query it");
         }
 
         [Fact]
         public void ATableWithNoAccessRuleIsSaidNotToBeOfferedToDynamicSql()
         {
-            var note = AskJoobySqlQueryClient.AccessNote(new Dictionary<string, string>(), new HashSet<string>(), _ => []);
+            var note = AskJoobySqlQueryClient.AccessNote(new Dictionary<string, string>(), new HashSet<string>(),
+                _ => []);
 
-            note("Anything").Should().Be("not offered to dynamic SQL: no access rule is registered for it, so RunSqlQuery cannot read it");
+            note("Anything").Should()
+                .Be("not offered to dynamic SQL: no access rule is registered for it, so RunSqlQuery cannot read it");
         }
 
         [Fact]
@@ -78,8 +81,10 @@ namespace Jube.Test.AskJooby
         {
             var registered = DynamicSqlTableAccess.RegisteredTables.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-            SchemaLookup.Shared.TableNames.Where(t => !SchemaLookup.Shared.Denied.Contains(t) && !registered.Contains(t))
-                .Should().BeEmpty("a table with neither a rule nor a place on the protected list is described by the pages as readable by dynamic SQL, and it is not");
+            SchemaLookup.Shared.TableNames
+                .Where(t => !SchemaLookup.Shared.Denied.Contains(t) && !registered.Contains(t))
+                .Should().BeEmpty(
+                    "a table with neither a rule nor a place on the protected list is described by the pages as readable by dynamic SQL, and it is not");
         }
 
         [Fact]

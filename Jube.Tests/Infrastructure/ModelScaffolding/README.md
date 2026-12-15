@@ -7,16 +7,16 @@ remove everything again.
 Namespace `Jube.Test.Infrastructure.ModelScaffolding`. It is used by the Invoke tests (`Jube.Tests/Service/Invoke`) and
 is tested by `Jube.Tests/Service/ModelScaffolding`.
 
-| Type                   | What it is                                                                              |
-|------------------------|-----------------------------------------------------------------------------------------|
-| `ModelScaffold`        | The handle: a model copy in a tenant, its callers, the id maps, `DisposeAsync` cleanup. |
-| `ModelScaffoldOptions` | Source model, tenant, guid, name prefix, include/exclude tables, flags.                 |
-| `ModelEngineHost`      | The real engine, in process. Owns start, ready-wait and teardown.                       |
-| `ModelSync`            | `SyncAsync(engine, scaffold, timeout)`: triggers the real synchronisation and waits.    |
+| Type                        | What it is                                                                                                                                                                      |
+|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ModelScaffold`             | The handle: a model copy in a tenant, its callers, the id maps, `DisposeAsync` cleanup.                                                                                         |
+| `ModelScaffoldOptions`      | Source model, tenant, guid, name prefix, include/exclude tables, flags.                                                                                                         |
+| `ModelEngineHost`           | The real engine, in process. Owns start, ready-wait and teardown.                                                                                                               |
+| `ModelSync`                 | `SyncAsync(engine, scaffold, timeout)`: triggers the real synchronisation and waits.                                                                                            |
 | `TrainedExhaustiveInstance` | A real approved Exhaustive Search Instance with a promoted trial, its variables, optional calibration and categorical fields, synchronised into the engine; removed on dispose. |
-| `ModelInvokeHost`      | Kestrel host of the Invoke Minimal API, with a typed `InvokeAsync(scaffold, payload)`.  |
-| `Payloads`             | `Payloads.Example()`, the documentation JSON, with `With` / `Without` overrides.        |
-| `ModelScaffoldFixture` | xUnit class fixture: ONE engine, ONE synced shared model, isolated copies on demand.    |
+| `ModelInvokeHost`           | Kestrel host of the Invoke Minimal API, with a typed `InvokeAsync(scaffold, payload)`.                                                                                          |
+| `Payloads`                  | `Payloads.Example()`, the documentation JSON, with `With` / `Without` overrides.                                                                                                |
+| `ModelScaffoldFixture`      | xUnit class fixture: ONE engine, ONE synced shared model, isolated copies on demand.                                                                                            |
 
 ## The short version
 
@@ -156,9 +156,11 @@ them. On timeout it throws `ModelSyncTimeoutException` saying what it was waitin
 move, the schedule rows that exist, whether the engine holds the model or lists the caller, the synchronisation error
 rows added and the engine's recent errors. `ModelSyncResult` reports the elapsed time.
 
-`SyncAsync` returns when the node status moves, which the engine writes before it persists its snapshot and prunes engines
+`SyncAsync` returns when the node status moves, which the engine writes before it persists its snapshot and prunes
+engines
 that have stopped reporting. A test that then seeds a silent engine, or compares what the pass reloaded, calls
-`ModelSync.SettleAsync(tenantRegistryId)` first: it waits for the next heartbeat of the node, which the pass writes last.
+`ModelSync.SettleAsync(tenantRegistryId)` first: it waits for the next heartbeat of the node, which the pass writes
+last.
 
 A test that needs an Exhaustive Search Instance in the engine creates a `TrainedExhaustiveInstance` instead of adding an
 in-memory instance to the snapshot: the engine rebuilds the list from the database at every synchronisation and drops an

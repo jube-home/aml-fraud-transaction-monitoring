@@ -23,9 +23,7 @@ namespace Jube.Dto.ExhaustiveInstanceDataset
     [MessagePackObject]
     public class DatasetDistinctValueDto
     {
-        [Key(0)]
-        public string? Value { get; set; }
-        [Key(1)]
-        public long Count { get; set; }
+        [Key(0)] public string? Value { get; set; }
+        [Key(1)] public long Count { get; set; }
     }
 }

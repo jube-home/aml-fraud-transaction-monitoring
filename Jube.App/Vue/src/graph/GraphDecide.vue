@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
-import { Ban, Bookmark, Eye, FolderInput, Hexagon } from 'lucide-vue-next'
+import {computed, onBeforeUnmount, onMounted, useTemplateRef} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {RouterLink} from 'vue-router'
+import {Ban, Bookmark, Eye, FolderInput, Hexagon} from 'lucide-vue-next'
 import DecideTile from '../cases/detail/DecideTile.vue'
 import PanelCard from '../components/PanelCard.vue'
-import { useFormat } from '../composables/useFormat'
-import { hubOverrides, patternStateKey, patternStates } from './state'
-import { allowedDecisions, injectGraphFindings } from './useGraphFindings'
+import {useFormat} from '../composables/useFormat'
+import {hubOverrides, patternStateKey, patternStates} from './state'
+import {allowedDecisions, injectGraphFindings} from './useGraphFindings'
 
-const { t } = useI18n()
-const { fixed, number } = useFormat()
+const {t} = useI18n()
+const {fixed, number} = useFormat()
 const findings = injectGraphFindings()
 const host = useTemplateRef<HTMLDivElement>('host')
 
@@ -54,8 +54,8 @@ const stateLine = computed(() => {
   const label = stateLabels.value[patternStateKey(pattern.value.stateId)]
 
   return pattern.value.decidedUser
-    ? t('graph.decide.pane.stateBy', { state: label, user: pattern.value.decidedUser })
-    : t('graph.decide.pane.state', { state: label })
+    ? t('graph.decide.pane.stateBy', {state: label, user: pattern.value.decidedUser})
+    : t('graph.decide.pane.state', {state: label})
 })
 
 function reason(stateId: number): string {
@@ -135,7 +135,7 @@ function ask(stateId: number): void {
         class="link text-xs"
         data-testid="graph-decide-case"
       >
-        {{ t('graph.findings.pattern.inCase', { id: pattern.caseId }) }}
+        {{ t('graph.findings.pattern.inCase', {id: pattern.caseId}) }}
       </RouterLink>
     </PanelCard>
 

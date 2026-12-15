@@ -205,7 +205,10 @@
           {
             "id": "Payload.Amount",
             "operator": "between",
-            "value": ["1", "10"]
+            "value": [
+              "1",
+              "10"
+            ]
           }
         ]
       },
@@ -220,7 +223,10 @@
           {
             "id": "Payload.Amount",
             "operator": "not_between",
-            "value": ["1", "10"]
+            "value": [
+              "1",
+              "10"
+            ]
           }
         ]
       },
@@ -1553,7 +1559,10 @@
           {
             "id": "Payload.Country",
             "operator": "in",
-            "value": ["GB", "FR"]
+            "value": [
+              "GB",
+              "FR"
+            ]
           }
         ]
       },
@@ -1808,7 +1817,9 @@
           {
             "id": "Payload.Amount",
             "operator": "between",
-            "value": ["1"]
+            "value": [
+              "1"
+            ]
           }
         ]
       },

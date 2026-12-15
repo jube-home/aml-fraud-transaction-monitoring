@@ -11,29 +11,29 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { defineComponent, h } from 'vue'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {defineComponent, h} from 'vue'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {
   installDialogStubs,
   mountWith,
   stubApi,
   type Harness,
 } from '../../cases/checklist/__tests__/support'
-import { createQueryClient } from '../../api/queryClient'
-import type { AreaRoot } from '../../areaStory/types'
-import type { FormModel } from '../../formModel/types'
+import {createQueryClient} from '../../api/queryClient'
+import type {AreaRoot} from '../../areaStory/types'
+import type {FormModel} from '../../formModel/types'
 
 vi.mock('../SchemaList.vue', () => ({
   default: defineComponent({
     emits: ['open', 'glimpse', 'visible'],
     setup:
-      (_props, { emit }) =>
-      () =>
-        h('button', {
-          type: 'button',
-          'data-testid': 'list-open-12',
-          onClick: () => emit('open', 12),
-        }),
+      (_props, {emit}) =>
+        () =>
+          h('button', {
+            type: 'button',
+            'data-testid': 'list-open-12',
+            onClick: () => emit('open', 12),
+          }),
   }),
 }))
 
@@ -46,8 +46,8 @@ const thing = {
   area: 'Thing',
   endpoint: '/api/Thing',
   operations: ['list', 'read', 'update'],
-  keys: { id: 'id', naturalKey: 'name', parent: null },
-  approval: { kind: 1, historyRoute: '/api/ThingVersionHistory' },
+  keys: {id: 'id', naturalKey: 'name', parent: null},
+  approval: {kind: 1, historyRoute: '/api/ThingVersionHistory'},
   roles: null,
   values: null,
   editors: [],
@@ -88,9 +88,9 @@ const thing = {
   children: [],
 } as unknown as FormModel
 
-const root: AreaRoot = { id: 'things', title: 'Things', singular: 'Thing', hint: '', area: 'Thing' }
+const root: AreaRoot = {id: 'things', title: 'Things', singular: 'Thing', hint: '', area: 'Thing'}
 
-const record = { id: 12, guid: 'g-12', name: 'Velocity', version: 2 }
+const record = {id: 12, guid: 'g-12', name: 'Velocity', version: 2}
 
 const status = {
   kind: 1,
@@ -125,11 +125,11 @@ const reads = (pattern: RegExp): number =>
 beforeEach(() => {
   installDialogStubs()
   stub = stubApi([
-    ['GET', /^\/api\/FormModel$/, () => ({ status: 200, body: [thing] })],
-    ['GET', /^\/api\/Me/, () => ({ status: 200, body: me })],
-    ['GET', /^\/api\/Thing$/, () => ({ status: 200, body: [record] })],
-    ['GET', /^\/api\/Thing\/12$/, () => ({ status: 200, body: record })],
-    ['GET', /^\/api\/EntityApproval\/Status/, () => ({ status: 200, body: status })],
+    ['GET', /^\/api\/FormModel$/, () => ({status: 200, body: [thing]})],
+    ['GET', /^\/api\/Me/, () => ({status: 200, body: me})],
+    ['GET', /^\/api\/Thing$/, () => ({status: 200, body: [record]})],
+    ['GET', /^\/api\/Thing\/12$/, () => ({status: 200, body: record})],
+    ['GET', /^\/api\/EntityApproval\/Status/, () => ({status: 200, body: status})],
   ])
 })
 
@@ -141,7 +141,7 @@ afterEach(() => {
 async function openFromList(): Promise<void> {
   harness = await mountWith(
     AreaStory,
-    { title: 'Reference', roots: [root], views: {}, solo: true },
+    {title: 'Reference', roots: [root], views: {}, solo: true},
     ['path'],
     [],
     createQueryClient(),
@@ -164,7 +164,7 @@ describe('opening a record from a list', () => {
   it('reads the record again when the record has changed on the server', async () => {
     await openFromList()
 
-    await harness!.client.invalidateQueries({ queryKey: ['service', 'Thing'] })
+    await harness!.client.invalidateQueries({queryKey: ['service', 'Thing']})
     await harness!.settle()
 
     harness!.byTestId('record-back')?.click()

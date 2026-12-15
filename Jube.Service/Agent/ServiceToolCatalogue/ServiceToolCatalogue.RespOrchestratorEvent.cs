@@ -26,7 +26,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "Lists RESP orchestrator events, such as failover started (eventTypeId 6) and completed (7) with " +
                     "evidence and estimated loss, failover withheld (5) with its reason, quorum degraded, lost and " +
                     "restored (18, 19, 20) and replica lagging (14). Filter by eventTypeId or partyId; defaults to " +
-                    "the last hour. Use it to establish what happened in a RESP failover.", RespOrchestratorEventService.RequiredPermissions,
+                    "the last hour. Use it to establish what happened in a RESP failover.",
+                    RespOrchestratorEventService.RequiredPermissions,
                     RespOrchestratorEventService.RequiresLandlord));
         }
     }

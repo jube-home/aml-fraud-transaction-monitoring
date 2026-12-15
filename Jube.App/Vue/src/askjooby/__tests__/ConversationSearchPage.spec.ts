@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {createMemoryHistory, createRouter} from 'vue-router'
 import {
   mountWith,
   stubApi,
   type Harness,
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
-import type { SurfaceMessage } from '../controller'
+import type {SurfaceMessage} from '../controller'
 import {
   emptyFilter,
   excerptParts,
@@ -33,15 +33,15 @@ import {
   type ConversationRow,
 } from '../conversationSearchApi'
 import ConversationSearchPage from '../ConversationSearchPage.vue'
-import { decodeConversationAddress, encodeConversationAddress } from '../conversationStoryPath'
-import type { RunRow } from '../askJoobyRunMonitorApi'
-import { runDetail, runRow } from './runFixtures'
+import {decodeConversationAddress, encodeConversationAddress} from '../conversationStoryPath'
+import type {RunRow} from '../askJoobyRunMonitorApi'
+import {runDetail, runRow} from './runFixtures'
 
 const me = vi.fn()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: { queryKey: ['me-askjooby-conversations-test'], queryFn: () => me() },
+  meQueryOptions: {queryKey: ['me-askjooby-conversations-test'], queryFn: () => me()},
 }))
 
 vi.mock('deep-chat', () => ({}))
@@ -64,13 +64,15 @@ if (!customElements.get('deep-chat')) {
         return this.messages
       }
 
-      updateMessage(): void {}
+      updateMessage(): void {
+      }
 
       clearMessages(): void {
         this.messages = []
       }
 
-      scrollToBottom(): void {}
+      scrollToBottom(): void {
+      }
     },
   )
 }
@@ -139,7 +141,7 @@ function list(rows: ConversationRow[], patch: Partial<ConversationList> = {}): C
   }
 }
 
-const runsOnly = { canReadTranscript: false, canReadTurns: true }
+const runsOnly = {canReadTranscript: false, canReadTurns: true}
 
 function detail(
   summary: ConversationRow,
@@ -181,14 +183,14 @@ function detail(
 }
 
 function runsDetail(summary: ConversationRow, turns: RunRow[]): ConversationDetail {
-  return detail(summary, { ...runsOnly, entries: [], turns })
+  return detail(summary, {...runsOnly, entries: [], turns})
 }
 
 function runRoute(body: RunRow): StubRoute {
   return [
     'GET',
     /\/api\/AskJoobyRunMonitor\/\d+(\?.*)?$/,
-    () => ({ status: 200, body: runDetail(body) }),
+    () => ({status: 200, body: runDetail(body)}),
   ]
 }
 
@@ -199,14 +201,14 @@ async function routerAt(location: string) {
       {
         path: '/administration/ask-jooby/conversations',
         name: 'adminAskJoobyConversations',
-        component: { template: '<div/>' },
+        component: {template: '<div/>'},
       },
       {
         path: '/administration/processes/instances/:id',
         name: 'adminProcessInstance',
-        component: { template: '<div/>' },
+        component: {template: '<div/>'},
       },
-      { path: '/cases/:caseId', name: 'caseDetail', component: { template: '<div/>' } },
+      {path: '/cases/:caseId', name: 'caseDetail', component: {template: '<div/>'}},
     ],
   })
 
@@ -218,11 +220,11 @@ async function routerAt(location: string) {
 
 function routes(body: ConversationList, opened?: ConversationDetail): StubRoute[] {
   return [
-    ['POST', /\/api\/AskJoobyConversationSearch$/, () => ({ status: 200, body })],
+    ['POST', /\/api\/AskJoobyConversationSearch$/, () => ({status: 200, body})],
     [
       'GET',
       /\/api\/AskJoobyConversationSearch\/\d+$/,
-      () => (opened ? { status: 200, body: opened } : { status: 404 }),
+      () => (opened ? {status: 200, body: opened} : {status: 404}),
     ],
   ]
 }
@@ -276,12 +278,12 @@ describe('conversation search helpers', () => {
 
   it('splits an excerpt at its match markers and leaves a broken marker as text', () => {
     expect(excerptParts('count [[velocity]] events [[now]]')).toEqual([
-      { text: 'count ', match: false },
-      { text: 'velocity', match: true },
-      { text: ' events ', match: false },
-      { text: 'now', match: true },
+      {text: 'count ', match: false},
+      {text: 'velocity', match: true},
+      {text: ' events ', match: false},
+      {text: 'now', match: true},
     ])
-    expect(excerptParts('open [[marker')).toEqual([{ text: 'open [[marker', match: false }])
+    expect(excerptParts('open [[marker')).toEqual([{text: 'open [[marker', match: false}])
     expect(excerptParts(null)).toEqual([])
   })
 
@@ -300,8 +302,8 @@ describe('conversation search helpers', () => {
     expect(decodeConversationAddress('conversation:0')).toBeUndefined()
     expect(decodeConversationAddress('run:21')).toBeUndefined()
     expect(decodeConversationAddress('conversation:21;drop')).toBeUndefined()
-    expect(decodeConversationAddress('conversation:21/run:0')).toEqual({ conversationId: 21 })
-    expect(decodeConversationAddress('conversation:21/turn:11')).toEqual({ conversationId: 21 })
+    expect(decodeConversationAddress('conversation:21/run:0')).toEqual({conversationId: 21})
+    expect(decodeConversationAddress('conversation:21/turn:11')).toEqual({conversationId: 21})
   })
 
   it('adds only the run filters that were chosen to the query', () => {
@@ -331,25 +333,25 @@ describe('conversation search helpers', () => {
   it('polls only while a live filter or a conversation with a live run is present', () => {
     expect(pollInterval(undefined, emptyFilter)).toBe(false)
     expect(pollInterval(list([row()]), emptyFilter)).toBe(false)
-    expect(pollInterval(list([row({ liveTurns: 1 })]), emptyFilter)).toBe(3000)
-    expect(pollInterval(undefined, { ...emptyFilter, turnState: 1 })).toBe(3000)
-    expect(pollInterval(undefined, { ...emptyFilter, turnState: 2 })).toBe(false)
+    expect(pollInterval(list([row({liveTurns: 1})]), emptyFilter)).toBe(3000)
+    expect(pollInterval(undefined, {...emptyFilter, turnState: 1})).toBe(3000)
+    expect(pollInterval(undefined, {...emptyFilter, turnState: 2})).toBe(false)
   })
 
   it('knows when a filter is about runs', () => {
     expect(filtersTurns(emptyFilter)).toBe(false)
-    expect(filtersTurns({ ...emptyFilter, text: 'x', flagged: true })).toBe(false)
-    expect(filtersTurns({ ...emptyFilter, agent: '  ' })).toBe(false)
+    expect(filtersTurns({...emptyFilter, text: 'x', flagged: true})).toBe(false)
+    expect(filtersTurns({...emptyFilter, agent: '  '})).toBe(false)
 
     for (const patch of [
-      { turnState: 2 },
-      { stopReason: 4 },
-      { health: 8 },
-      { level: 2 },
-      { effort: 2 },
-      { agent: 'general' },
+      {turnState: 2},
+      {stopReason: 4},
+      {health: 8},
+      {level: 2},
+      {effort: 2},
+      {agent: 'general'},
     ])
-      expect(filtersTurns({ ...emptyFilter, ...patch })).toBe(true)
+      expect(filtersTurns({...emptyFilter, ...patch})).toBe(true)
   })
 
   it('matches a run against every run filter at once, grades by the peak', () => {
@@ -362,29 +364,29 @@ describe('conversation search helpers', () => {
     })
 
     expect(turnMatches(run, emptyFilter)).toBe(true)
-    expect(turnMatches(run, { ...emptyFilter, turnState: 3, stopReason: 4, health: 8 })).toBe(true)
-    expect(turnMatches(run, { ...emptyFilter, turnState: 2 })).toBe(false)
-    expect(turnMatches(run, { ...emptyFilter, stopReason: 5 })).toBe(false)
-    expect(turnMatches(run, { ...emptyFilter, health: 1 })).toBe(false)
-    expect(turnMatches(run, { ...emptyFilter, agent: ' general ' })).toBe(true)
-    expect(turnMatches(run, { ...emptyFilter, agent: 'gen' })).toBe(false)
-    expect(turnMatches(run, { ...emptyFilter, level: 2, effort: 2 })).toBe(true)
-    expect(turnMatches(run, { ...emptyFilter, level: 3 })).toBe(false)
-    expect(turnMatches(run, { ...emptyFilter, effort: 3 })).toBe(false)
+    expect(turnMatches(run, {...emptyFilter, turnState: 3, stopReason: 4, health: 8})).toBe(true)
+    expect(turnMatches(run, {...emptyFilter, turnState: 2})).toBe(false)
+    expect(turnMatches(run, {...emptyFilter, stopReason: 5})).toBe(false)
+    expect(turnMatches(run, {...emptyFilter, health: 1})).toBe(false)
+    expect(turnMatches(run, {...emptyFilter, agent: ' general '})).toBe(true)
+    expect(turnMatches(run, {...emptyFilter, agent: 'gen'})).toBe(false)
+    expect(turnMatches(run, {...emptyFilter, level: 2, effort: 2})).toBe(true)
+    expect(turnMatches(run, {...emptyFilter, level: 3})).toBe(false)
+    expect(turnMatches(run, {...emptyFilter, effort: 3})).toBe(false)
   })
 
   it('marks no run unless a run filter is applied', () => {
-    const runs = [runRow(), runRow({ rootRunId: 12, stateId: 3 })]
+    const runs = [runRow(), runRow({rootRunId: 12, stateId: 3})]
 
     expect(matchingTurns(runs, undefined)).toEqual([])
-    expect(matchingTurns(runs, { ...emptyFilter, text: 'x' })).toEqual([])
-    expect(matchingTurns(runs, { ...emptyFilter, turnState: 3 })).toEqual([12])
+    expect(matchingTurns(runs, {...emptyFilter, text: 'x'})).toEqual([])
+    expect(matchingTurns(runs, {...emptyFilter, turnState: 3})).toEqual([12])
   })
 })
 
 describe('ConversationSearchPage', () => {
   it('denies someone with none of permissions 89, 90 and 91 and loads nothing', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [65, 87, 88], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [65, 87, 88], landlord: false})
     api = stubApi(routes(list([])))
     harness = await mountWith(ConversationSearchPage, {}, [], [await routerAt(page)])
 
@@ -395,7 +397,7 @@ describe('ConversationSearchPage', () => {
   })
 
   it('lists each conversation with its owner, origin, marks and the matched words marked', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [91], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [91], landlord: false})
     api = stubApi(
       routes(
         list([
@@ -432,8 +434,8 @@ describe('ConversationSearchPage', () => {
   })
 
   it('sends the filters only when applied and starts again from the first page', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [91], landlord: true })
-    api = stubApi(routes(list([row()], { hasMore: true, nextAfterId: 21, landlord: true })))
+    me.mockResolvedValue({userName: 'x', permissions: [91], landlord: true})
+    api = stubApi(routes(list([row()], {hasMore: true, nextAfterId: 21, landlord: true})))
     harness = await mountWith(ConversationSearchPage, {}, [], [await routerAt(page)])
 
     await click('conversations-older')
@@ -463,7 +465,7 @@ describe('ConversationSearchPage', () => {
   })
 
   it('says so when nothing matches and when the search fails', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [91], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [91], landlord: false})
     api = stubApi(routes(list([])))
     harness = await mountWith(ConversationSearchPage, {}, [], [await routerAt(page)])
 
@@ -471,7 +473,7 @@ describe('ConversationSearchPage', () => {
     harness.unmount()
     api.restore()
 
-    api = stubApi([['POST', /\/api\/AskJoobyConversationSearch$/, () => ({ status: 500 })]])
+    api = stubApi([['POST', /\/api\/AskJoobyConversationSearch$/, () => ({status: 500})]])
     harness = await mountWith(ConversationSearchPage, {}, [], [await routerAt(page)])
 
     expect(harness.byTestId('conversations-failed')).not.toBeNull()
@@ -489,7 +491,7 @@ describe('ConversationSearchPage', () => {
       origin: 'CaseTriage',
     })
 
-    me.mockResolvedValue({ userName: 'x', permissions: [91], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [91], landlord: false})
     api = stubApi(routes(list([opened]), detail(opened)))
     harness = await mountWith(ConversationSearchPage, {}, [], [await routerAt(page)])
 
@@ -523,7 +525,7 @@ describe('ConversationSearchPage', () => {
   })
 
   it('opens the conversation named in the address and says so when it cannot be read', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [91], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [91], landlord: false})
     api = stubApi(routes(list([row()])))
     harness = await mountWith(
       ConversationSearchPage,
@@ -540,7 +542,7 @@ describe('ConversationSearchPage', () => {
 
 describe('runs on the conversations page', () => {
   it('shows someone who reads only what was said no run health, no run filters and no runs grid', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [91], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [91], landlord: false})
     api = stubApi(routes(list([row()]), detail(row())))
     harness = await mountWith(ConversationSearchPage, {}, [], [await routerAt(page)])
 
@@ -572,13 +574,13 @@ describe('runs on the conversations page', () => {
       cachedInputTokens: 1400,
     })
 
-    me.mockResolvedValue({ userName: 'x', permissions: [89], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
     api = stubApi(
       routes(
-        list([listed], { ...runsOnly, liveCount: 1 }),
+        list([listed], {...runsOnly, liveCount: 1}),
         runsDetail(listed, [
-          runRow({ modelMs: 8000, toolMs: 3000, failedToolCalls: 1, health: ['OffAsk'] }),
-          runRow({ rootRunId: 12, stateId: 1, stopReason: null, stopReasonId: null }),
+          runRow({modelMs: 8000, toolMs: 3000, failedToolCalls: 1, health: ['OffAsk']}),
+          runRow({rootRunId: 12, stateId: 1, stopReason: null, stopReasonId: null}),
         ]),
       ),
     )
@@ -630,15 +632,15 @@ describe('runs on the conversations page', () => {
   })
 
   it('sends the run filters when applied and marks the runs that match in the conversation opened', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [89, 91], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [89, 91], landlord: false})
     api = stubApi(
       routes(
-        list([row()], { canReadTurns: true }),
+        list([row()], {canReadTurns: true}),
         detail(row(), {
           canReadTurns: true,
           turns: [
             runRow(),
-            runRow({ rootRunId: 12, stateId: 3, stopReasonId: 4, stopReason: 'WallClock' }),
+            runRow({rootRunId: 12, stateId: 3, stopReasonId: 4, stopReason: 'WallClock'}),
           ],
         }),
       ),
@@ -672,7 +674,7 @@ describe('runs on the conversations page', () => {
     await type('conversations-filter-agent', '')
     await click('conversations-apply')
 
-    expect(searches().at(-1)).toEqual({ turnStateId: 3 })
+    expect(searches().at(-1)).toEqual({turnStateId: 3})
 
     await click('conversations-open-action-21')
 
@@ -683,12 +685,12 @@ describe('runs on the conversations page', () => {
   it('opens a run as a third beat, keeps it in the address and goes back to the conversation', async () => {
     const listed = row()
 
-    me.mockResolvedValue({ userName: 'x', permissions: [89, 91], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [89, 91], landlord: false})
     api = stubApi([
-      runRoute(runRow({ stateId: 3, stopReason: 'WallClock', stopReasonId: 4 })),
+      runRoute(runRow({stateId: 3, stopReason: 'WallClock', stopReasonId: 4})),
       ...routes(
-        list([listed], { canReadTurns: true }),
-        detail(listed, { canReadTurns: true, turns: [runRow()] }),
+        list([listed], {canReadTurns: true}),
+        detail(listed, {canReadTurns: true, turns: [runRow()]}),
       ),
     ])
 
@@ -698,7 +700,7 @@ describe('runs on the conversations page', () => {
 
     await click('conversations-open-action-21')
 
-    expect(router.currentRoute.value.query).toEqual({ keep: '1', path: 'conversation:21' })
+    expect(router.currentRoute.value.query).toEqual({keep: '1', path: 'conversation:21'})
     expect(harness.byTestId('beat-run')).toBeNull()
 
     await click('turns-open-11')
@@ -716,7 +718,7 @@ describe('runs on the conversations page', () => {
 
     await click('run-story-back')
 
-    expect(router.currentRoute.value.query).toEqual({ keep: '1', path: 'conversation:21' })
+    expect(router.currentRoute.value.query).toEqual({keep: '1', path: 'conversation:21'})
     expect(harness.byTestId('beat-run')).toBeNull()
     expect(harness.byTestId('turns-row-11')).not.toBeNull()
 
@@ -726,14 +728,14 @@ describe('runs on the conversations page', () => {
 
     await click('receipt-conversations')
 
-    expect(router.currentRoute.value.query).toEqual({ keep: '1' })
+    expect(router.currentRoute.value.query).toEqual({keep: '1'})
     expect(harness.byTestId('beat-run')).toBeNull()
     expect(harness.byTestId('beat-conversation')).toBeNull()
     expect(harness.byTestId('grid-row-21')).not.toBeNull()
   })
 
   it('goes straight to the run beat when the address names a run', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [89], landlord: false })
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
     api = stubApi([
       runRoute(runRow()),
       ...routes(list([row()], runsOnly), runsDetail(row(), [runRow()])),
@@ -753,8 +755,8 @@ describe('runs on the conversations page', () => {
   })
 
   it('says a conversation has no runs and keeps to the latest when there are more than are shown', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [89], landlord: false })
-    api = stubApi(routes(list([row()], runsOnly), runsDetail(row({ turns: 0 }), [])))
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
+    api = stubApi(routes(list([row()], runsOnly), runsDetail(row({turns: 0}), [])))
     harness = await mountWith(
       ConversationSearchPage,
       {},
@@ -769,7 +771,7 @@ describe('runs on the conversations page', () => {
 
     harness.unmount()
     api.restore()
-    api = stubApi(routes(list([row()], runsOnly), runsDetail(row({ turns: 450 }), [runRow()])))
+    api = stubApi(routes(list([row()], runsOnly), runsDetail(row({turns: 450}), [runRow()])))
     harness = await mountWith(
       ConversationSearchPage,
       {},

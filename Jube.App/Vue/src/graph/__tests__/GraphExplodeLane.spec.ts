@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
-import type { RecordedGrid } from '../../test-support/recordingGrid'
-import type { GraphExplodeLane as Lane } from '../types'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import type {RecordedGrid} from '../../test-support/recordingGrid'
+import type {GraphExplodeLane as Lane} from '../types'
 import GraphExplodeLane from '../GraphExplodeLane.vue'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
@@ -33,7 +33,7 @@ afterEach(() => {
 })
 
 const lane = {
-  node: { id: '7' },
+  node: {id: '7'},
   count: 2,
   total: 10,
   first: '',
@@ -41,7 +41,7 @@ const lane = {
   definitions: [],
   edgeIds: [11, 12],
 } as unknown as Lane
-const window = { from: '2026-01-01T00:00:00Z', to: '2026-02-01T00:00:00Z' }
+const window = {from: '2026-01-01T00:00:00Z', to: '2026-02-01T00:00:00Z'}
 const transaction = (archiveId: number) => ({
   archiveId,
   entityAnalysisModelInstanceEntryGuid: `g-${archiveId}`,
@@ -58,27 +58,27 @@ function server(options: { edge?: (id: number) => object; rows?: object; status?
         const id = (call.body as { edgeId: number }).edgeId
 
         return options.status
-          ? { status: options.status }
+          ? {status: options.status}
           : {
-              status: 200,
-              body: {
-                edge: null,
-                archiveIds: [],
-                transactions:
-                  id === 11 ? [transaction(1), transaction(2)] : [transaction(2), transaction(3)],
-              },
-            }
+            status: 200,
+            body: {
+              edge: null,
+              archiveIds: [],
+              transactions:
+                id === 11 ? [transaction(1), transaction(2)] : [transaction(2), transaction(3)],
+            },
+          }
       },
     ],
     [
       'POST',
       /^\/api\/CaseKeyJournal\/Rows$/,
-      () => ({ status: 200, body: options.rows ?? { columns: [], rows: [] } }),
+      () => ({status: 200, body: options.rows ?? {columns: [], rows: []}}),
     ],
   ])
 }
 
-const props = { lane, window, seedKey: 'Account', seedValue: 'ACC-1' }
+const props = {lane, window, seedKey: 'Account', seedValue: 'ACC-1'}
 
 describe('GraphExplodeLane', () => {
   it('reads the transactions behind each edge of the lane within the window', async () => {
@@ -91,8 +91,8 @@ describe('GraphExplodeLane', () => {
         .filter((call) => call.path === '/api/Graph/Edge/Transactions')
         .map((call) => call.body),
     ).toEqual([
-      { edgeId: 11, from: window.from, to: window.to, limit: 200 },
-      { edgeId: 12, from: window.from, to: window.to, limit: 200 },
+      {edgeId: 11, from: window.from, to: window.to, limit: 200},
+      {edgeId: 12, from: window.from, to: window.to, limit: 200},
     ])
   })
 
@@ -125,13 +125,13 @@ describe('GraphExplodeLane', () => {
     server({
       rows: {
         columns: [
-          { name: 'flag', title: 'Flag', type: 'boolean' },
-          { name: 'amount', title: 'Amount', type: 'number' },
+          {name: 'flag', title: 'Flag', type: 'boolean'},
+          {name: 'amount', title: 'Amount', type: 'number'},
         ],
-        rows: [{ id: 1, flag: true, amount: 12.5 }],
+        rows: [{id: 1, flag: true, amount: 12.5}],
       },
     })
-    harness = await mountWith(GraphExplodeLane, { ...props, workflow: 'wf-1' })
+    harness = await mountWith(GraphExplodeLane, {...props, workflow: 'wf-1'})
     await harness.settle()
     await harness.settle()
 
@@ -157,7 +157,7 @@ describe('GraphExplodeLane', () => {
       [
         'POST',
         /Edge\/Transactions/,
-        () => ({ status: 200, body: { edge: null, archiveIds: [], transactions: [] } }),
+        () => ({status: 200, body: {edge: null, archiveIds: [], transactions: []}}),
       ],
     ])
     harness = await mountWith(GraphExplodeLane, props)
@@ -169,7 +169,7 @@ describe('GraphExplodeLane', () => {
   })
 
   it('says the transactions could not be loaded when the server refuses', async () => {
-    server({ status: 500 })
+    server({status: 500})
     harness = await mountWith(GraphExplodeLane, props)
     await harness.settle()
 
@@ -180,7 +180,7 @@ describe('GraphExplodeLane', () => {
 
   it('fetches nothing for a lane without edges', async () => {
     server()
-    harness = await mountWith(GraphExplodeLane, { ...props, lane: { ...lane, edgeIds: [] } })
+    harness = await mountWith(GraphExplodeLane, {...props, lane: {...lane, edgeIds: []}})
     await harness.settle()
 
     expect(api!.calls).toEqual([])

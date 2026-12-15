@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import AdminHubPage from '../AdminHubPage.vue'
 
 const me = vi.fn()
@@ -20,8 +20,8 @@ const push = vi.fn()
 let hub = 'processes'
 
 vi.mock('vue-router', () => ({
-  useRoute: () => ({ meta: { hub }, query: {} }),
-  useRouter: () => ({ push, replace: vi.fn() }),
+  useRoute: () => ({meta: {hub}, query: {}}),
+  useRouter: () => ({push, replace: vi.fn()}),
 }))
 
 vi.mock('../../auth/me', () => ({
@@ -47,7 +47,7 @@ const cardIds = (): string[] =>
 
 describe('AdminHubPage', () => {
   it('shows every card of the hub to a person who holds every permission', async () => {
-    me.mockResolvedValue({ landlord: false, permissions: [44, 81, 82, 85, 86] })
+    me.mockResolvedValue({landlord: false, permissions: [44, 81, 82, 85, 86]})
     harness = await mountWith(AdminHubPage, {})
 
     expect(cardIds().sort()).toEqual(
@@ -57,7 +57,7 @@ describe('AdminHubPage', () => {
   })
 
   it('flows the cards of a short hub in one grid, in kind order', async () => {
-    me.mockResolvedValue({ landlord: false, permissions: [44, 81, 82, 85, 86] })
+    me.mockResolvedValue({landlord: false, permissions: [44, 81, 82, 85, 86]})
     harness = await mountWith(AdminHubPage, {})
 
     const tiles = harness.byTestId('adminHub-tiles')!
@@ -72,7 +72,7 @@ describe('AdminHubPage', () => {
   })
 
   it('hides the cards a person may not open, and the group that empties', async () => {
-    me.mockResolvedValue({ landlord: false, permissions: [86] })
+    me.mockResolvedValue({landlord: false, permissions: [86]})
     harness = await mountWith(AdminHubPage, {})
 
     expect(cardIds()).toEqual(['status'])
@@ -81,7 +81,7 @@ describe('AdminHubPage', () => {
   })
 
   it('tells a person with no permitted card, and shows no cards', async () => {
-    me.mockResolvedValue({ landlord: false, permissions: [] })
+    me.mockResolvedValue({landlord: false, permissions: []})
     harness = await mountWith(AdminHubPage, {})
 
     expect(cardIds()).toEqual([])
@@ -90,13 +90,13 @@ describe('AdminHubPage', () => {
 
   it('keeps landlord-only cards from a tenant user and gives them to a landlord', async () => {
     hub = 'platform'
-    me.mockResolvedValue({ landlord: false, permissions: [35] })
+    me.mockResolvedValue({landlord: false, permissions: [35]})
     harness = await mountWith(AdminHubPage, {})
 
     expect(cardIds()).toEqual(['security'])
     harness.unmount()
 
-    me.mockResolvedValue({ landlord: true, permissions: [] })
+    me.mockResolvedValue({landlord: true, permissions: []})
     harness = await mountWith(AdminHubPage, {})
 
     expect(cardIds().sort()).toEqual([
@@ -111,16 +111,16 @@ describe('AdminHubPage', () => {
   })
 
   it('opens the page of a card by its route name', async () => {
-    me.mockResolvedValue({ landlord: false, permissions: [85] })
+    me.mockResolvedValue({landlord: false, permissions: [85]})
     harness = await mountWith(AdminHubPage, {})
 
     ;(harness.byTestId('hub-open-workingHours') as HTMLButtonElement).click()
 
-    expect(push).toHaveBeenCalledWith({ name: 'adminWorkingHours' })
+    expect(push).toHaveBeenCalledWith({name: 'adminWorkingHours'})
   })
 
   it('has a heading naming the hub', async () => {
-    me.mockResolvedValue({ landlord: false, permissions: [85] })
+    me.mockResolvedValue({landlord: false, permissions: [85]})
     harness = await mountWith(AdminHubPage, {})
 
     expect(harness.root.querySelector('h1')?.textContent?.trim()).toBe('Processes')

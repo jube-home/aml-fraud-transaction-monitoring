@@ -28,7 +28,8 @@ namespace Jube.CaseRisk
             return type switch
             {
                 CaseDiaryType.PaymentHold => new LaneInputs(now, LiveMoneyDeadline: diaryDate),
-                CaseDiaryType.RegulatoryDeadline => new LaneInputs(now, MandatoryReason: "A regulatory deadline applies.",
+                CaseDiaryType.RegulatoryDeadline => new LaneInputs(now,
+                    MandatoryReason: "A regulatory deadline applies.",
                     NextDeadline: diaryDate, NextDeadlineLabel: "The regulatory deadline"),
                 CaseDiaryType.CustomerResponse => new LaneInputs(now, NextDeadline: diaryDate,
                     NextDeadlineLabel: "The customer response deadline"),

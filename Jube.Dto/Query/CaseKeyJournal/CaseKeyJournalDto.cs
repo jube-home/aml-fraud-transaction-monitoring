@@ -25,7 +25,8 @@ namespace Jube.Dto.Query.CaseKeyJournal
     [MessagePackObject]
     public class CaseKeyJournalDto
     {
-        [Description("What was asked and what was found: the key, the workflow, the lens, the window and the row counts.")]
+        [Description(
+            "What was asked and what was found: the key, the workflow, the lens, the window and the row counts.")]
         [Key(0)]
         public CaseKeyJournalMetaDto Meta { get; set; } = new();
 

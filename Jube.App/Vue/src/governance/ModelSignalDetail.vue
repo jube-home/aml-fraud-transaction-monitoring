@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
 import GridRowSummary from '../components/GridRowSummary.vue'
 import ServerChart from '../components/ServerChart.vue'
-import { useFormat } from '../composables/useFormat'
-import { useUiStore } from '../stores/ui'
+import {useFormat} from '../composables/useFormat'
+import {useUiStore} from '../stores/ui'
 import {
   signalChartPath,
   type DriftObservation,
@@ -43,8 +43,8 @@ const props = defineProps<{
   subject?: InventoryRow
 }>()
 
-const { t } = useI18n()
-const { number, percent, fixed, dateTime } = useFormat()
+const {t} = useI18n()
+const {number, percent, fixed, dateTime} = useFormat()
 const ui = useUiStore()
 
 const scored = computed(() => props.row.sourceId !== activationRuleSource)
@@ -53,7 +53,7 @@ const months = computed(() => monthsOf(props.analysis, props.row.sourceId, props
 const facts = computed(() => {
   const drift = props.drift
 
-  if (!drift) return [{ label: t('governance.drift'), value: t('governance.noObservations') }]
+  if (!drift) return [{label: t('governance.drift'), value: t('governance.noObservations')}]
 
   const readings = [
     {
@@ -110,38 +110,38 @@ const chartBody = computed(() => ({
         data-testid="governance-signal-months"
       >
         <thead>
-          <tr>
-            <th>{{ t('governance.month') }}</th>
-            <th>{{ t('governance.transactions') }}</th>
-            <th v-if="scored" key="scored">{{ t('governance.scored') }}</th>
-            <th>{{ t(scored ? 'governance.breached' : 'governance.activated') }}</th>
-            <th v-for="tag in analysis.tags" :key="tag">{{ tag }}</th>
-            <th>{{ t('governance.untagged') }}</th>
-            <th>{{ t('governance.held') }}</th>
-            <th>{{ t('governance.declined') }}</th>
-          </tr>
+        <tr>
+          <th>{{ t('governance.month') }}</th>
+          <th>{{ t('governance.transactions') }}</th>
+          <th v-if="scored" key="scored">{{ t('governance.scored') }}</th>
+          <th>{{ t(scored ? 'governance.breached' : 'governance.activated') }}</th>
+          <th v-for="tag in analysis.tags" :key="tag">{{ tag }}</th>
+          <th>{{ t('governance.untagged') }}</th>
+          <th>{{ t('governance.held') }}</th>
+          <th>{{ t('governance.declined') }}</th>
+        </tr>
         </thead>
         <tbody>
-          <tr v-for="month in months" :key="month.month">
-            <td class="font-mono">{{ month.month }}</td>
-            <td class="tabular-nums">{{ number(month.transactions) }}</td>
-            <td v-if="scored" key="scored" class="tabular-nums">{{ number(month.observed) }}</td>
-            <td class="tabular-nums">
-              {{ number(month.fired) }}
-              <span class="text-base-content/60 text-xs">{{
+        <tr v-for="month in months" :key="month.month">
+          <td class="font-mono">{{ month.month }}</td>
+          <td class="tabular-nums">{{ number(month.transactions) }}</td>
+          <td v-if="scored" key="scored" class="tabular-nums">{{ number(month.observed) }}</td>
+          <td class="tabular-nums">
+            {{ number(month.fired) }}
+            <span class="text-base-content/60 text-xs">{{
                 part(month.fired, month.observed)
               }}</span>
-            </td>
-            <td v-for="(tag, index) in analysis.tags" :key="tag" class="tabular-nums">
-              {{ number(month.tagCounts[index] ?? 0) }}
-              <span class="text-base-content/60 text-xs">{{
+          </td>
+          <td v-for="(tag, index) in analysis.tags" :key="tag" class="tabular-nums">
+            {{ number(month.tagCounts[index] ?? 0) }}
+            <span class="text-base-content/60 text-xs">{{
                 part(month.tagCounts[index] ?? 0, month.fired)
               }}</span>
-            </td>
-            <td class="tabular-nums">{{ number(month.untagged) }}</td>
-            <td class="tabular-nums">{{ number(month.held) }}</td>
-            <td class="tabular-nums">{{ number(month.declined) }}</td>
-          </tr>
+          </td>
+          <td class="tabular-nums">{{ number(month.untagged) }}</td>
+          <td class="tabular-nums">{{ number(month.held) }}</td>
+          <td class="tabular-nums">{{ number(month.declined) }}</td>
+        </tr>
         </tbody>
       </table>
     </TablePort>
@@ -158,7 +158,7 @@ const chartBody = computed(() => ({
 
     <template v-if="subject">
       <h4 class="text-sm heading-title">{{ t('governance.statement') }}</h4>
-      <ModelGovernanceSubject :key="subject.modelGuid" :row="subject" />
+      <ModelGovernanceSubject :key="subject.modelGuid" :row="subject"/>
     </template>
   </GridRowSummary>
 </template>

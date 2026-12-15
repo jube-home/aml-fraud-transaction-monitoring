@@ -20,11 +20,15 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One checklist item as it stands on one case. A row is created only when the item is first shown on the case, from a CaseWorkflowChecklistItem of the checklists carried by the status the case is in, and is never deleted: an item whose show condition later fails is marked hidden, and a ticked item stays ticked. Names and Priority are copied from the definition when the item is first shown so that the case keeps its history if the definition is edited.")]
+    [TableComment(
+        "One checklist item as it stands on one case. A row is created only when the item is first shown on the case, from a CaseWorkflowChecklistItem of the checklists carried by the status the case is in, and is never deleted: an item whose show condition later fails is marked hidden, and a ticked item stays ticked. Names and Priority are copied from the definition when the item is first shown so that the case keeps its history if the definition is edited.")]
     [PrimaryKeyConstraint("PK_CaseChecklistItem")]
-    [TableIndex("IX_CaseChecklistItem_CaseId_Status_Shown", ["CaseId", "CaseWorkflowStatusGuid"], Predicate = "\"StateId\" = 1")]
-    [TableIndex("IX_CaseChecklistItem_OpenSlaDue", ["DueDate", "Id"], Predicate = "\"StateId\" = 1 AND \"SlaBreachedDate\" IS NULL AND \"DueDate\" IS NOT NULL")]
-    [TableIndex("UX_CaseChecklistItem_CaseId_CaseWorkflowChecklistItemGuid", ["CaseId", "CaseWorkflowChecklistItemGuid"], Unique = true)]
+    [TableIndex("IX_CaseChecklistItem_CaseId_Status_Shown", ["CaseId", "CaseWorkflowStatusGuid"],
+        Predicate = "\"StateId\" = 1")]
+    [TableIndex("IX_CaseChecklistItem_OpenSlaDue", ["DueDate", "Id"],
+        Predicate = "\"StateId\" = 1 AND \"SlaBreachedDate\" IS NULL AND \"DueDate\" IS NOT NULL")]
+    [TableIndex("UX_CaseChecklistItem_CaseId_CaseWorkflowChecklistItemGuid",
+        ["CaseId", "CaseWorkflowChecklistItemGuid"], Unique = true)]
     public class CaseChecklistItem
     {
         [Column(Order = 1)]
@@ -46,21 +50,24 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("uuid")]
         [NotNull]
-        [ColumnComment("The definition the item came from. Joins CaseWorkflowChecklistItem on Guid. A case holds at most one row per definition.")]
+        [ColumnComment(
+            "The definition the item came from. Joins CaseWorkflowChecklistItem on Guid. A case holds at most one row per definition.")]
         [Key(2)]
         public Guid CaseWorkflowChecklistItemGuid { get; set; }
 
         [Column(Order = 4)]
         [ColumnType("uuid")]
         [NotNull]
-        [ColumnComment("The checklist the definition belonged to when the item was first shown. Joins CaseWorkflowChecklist on Guid.")]
+        [ColumnComment(
+            "The checklist the definition belonged to when the item was first shown. Joins CaseWorkflowChecklist on Guid.")]
         [Key(3)]
         public Guid CaseWorkflowChecklistGuid { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("uuid")]
         [NotNull]
-        [ColumnComment("The status the case was in when the item was first shown. Only the items of the status the case is currently in count towards leaving it; rows of earlier statuses are kept as history.")]
+        [ColumnComment(
+            "The status the case was in when the item was first shown. Only the items of the status the case is currently in count towards leaving it; rows of earlier statuses are kept as history.")]
         [Key(4)]
         public Guid CaseWorkflowStatusGuid { get; set; }
 
@@ -89,14 +96,16 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Where the item stands on the case: 1 Shown, the item is required and not yet ticked; 2 Hidden, the item is not required because its show condition is false or its definition is no longer in force; 3 Done, the item has been ticked and stays visible and ticked even if its show condition later fails.")]
+        [ColumnComment(
+            "Where the item stands on the case: 1 Shown, the item is required and not yet ticked; 2 Hidden, the item is not required because its show condition is false or its definition is no longer in force; 3 Done, the item has been ticked and stays visible and ticked even if its show condition later fails.")]
         [Key(8)]
         public byte StateId { get; set; }
 
         [Column(Order = 10)]
         [ColumnType("timestamp without time zone")]
         [NotNull]
-        [ColumnComment("UTC. When the item was first shown on the case. The SLA clock starts here and is not restarted if the item is hidden and shown again.")]
+        [ColumnComment(
+            "UTC. When the item was first shown on the case. The SLA clock starts here and is not restarted if the item is hidden and shown again.")]
         [Key(9)]
         public DateTime FirstShownDate { get; set; }
 
@@ -110,7 +119,8 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("UTC. FirstShownDate plus the SlaMinutes of the definition, fixed when the item is first shown. Blank when the item has no SLA. An item that is not Done after this time has breached its SLA; one that is Done after it was completed late.")]
+        [ColumnComment(
+            "UTC. FirstShownDate plus the SlaMinutes of the definition, fixed when the item is first shown. Blank when the item has no SLA. An item that is not Done after this time has breached its SLA; one that is Done after it was completed late.")]
         [Key(11)]
         public DateTime? DueDate { get; set; }
 
@@ -150,7 +160,8 @@ namespace Jube.Data.Poco
         [Column(Order = 18)]
         [ColumnType("timestamp without time zone")]
         [Nullable]
-        [ColumnComment("The UTC time at which the SLA breach of the item was first recorded, either by a reconcile, by the engine sweep or when the item was ticked after its DueDate. It is set once and never cleared, so the breach is recorded on the case timeline exactly once. Null means no breach has been recorded.")]
+        [ColumnComment(
+            "The UTC time at which the SLA breach of the item was first recorded, either by a reconcile, by the engine sweep or when the item was ticked after its DueDate. It is set once and never cleared, so the breach is recorded on the case timeline exactly once. Null means no breach has been recorded.")]
         [Key(17)]
         public DateTime? SlaBreachedDate { get; set; }
     }

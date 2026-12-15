@@ -25,7 +25,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.DoubleLess(flow.Value, other));
             }
 
-            [Description("True when: the value is less than the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: the value is less than the argument. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectLess([Description("The other number.")] double other)
             {
                 return flow.IsDecided
@@ -41,7 +42,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.DoubleLess(flow.Value, other));
             }
 
-            [Description("True when: the value is less than the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: the value is less than the argument. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireLess([Description("The other number.")] double other)
             {
                 return flow.IsDecided
@@ -60,31 +62,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the value is less than the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is less than the argument. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchLess([Description("The other number.")] double other)
             {
                 return value.Start().MatchLess(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is less than the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is less than the argument. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectLess([Description("The other number.")] double other)
             {
                 return value.Start().RejectLess(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is less than the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is less than the argument. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakLess([Description("The other number.")] double other)
             {
                 return value.Start().BreakLess(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is less than the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is less than the argument. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireLess([Description("The other number.")] double other)
             {
                 return value.Start().RequireLess(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: the value is less than the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the value is less than the argument. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureLess([Description("The other number.")] double other)
             {
                 return value.Start().EnsureLess(other);

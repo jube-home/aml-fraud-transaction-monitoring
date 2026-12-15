@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -50,6 +49,7 @@ namespace Jube.Test.Audit.Platform.Migrations
             found.Should().BeEquivalentTo(reviewed);
         }
 
-        private static readonly Regex destructive = new("drop table|Delete\\.Table|truncate|delete from", RegexOptions.IgnoreCase);
+        private static readonly Regex destructive =
+            new("drop table|Delete\\.Table|truncate|delete from", RegexOptions.IgnoreCase);
     }
 }

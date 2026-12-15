@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { fixedType, previewable, previewByteLimit, previewKind } from '../filePreview'
+import {describe, expect, it} from 'vitest'
+import {fixedType, previewable, previewByteLimit, previewKind} from '../filePreview'
 
 describe('previewKind', () => {
   it.each([

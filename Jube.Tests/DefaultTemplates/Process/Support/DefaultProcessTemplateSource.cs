@@ -52,7 +52,8 @@ namespace Jube.Test.DefaultTemplates.Process.Support
 
             if (!inspected.IsAccepted || inspected.Definition is null)
             {
-                throw new InvalidOperationException($"The library definition '{library.Key}' does not pass the deployment guard.");
+                throw new InvalidOperationException(
+                    $"The library definition '{library.Key}' does not pass the deployment guard.");
             }
 
             var guarded = inspected.Definition;

@@ -23,29 +23,40 @@ namespace Jube.Dto.Repository.ProcessTrigger
 {
     [MessagePackObject]
     public sealed record ProcessTriggerDto(
-        [property: Key(0)] [property: Description("What the trigger is as an integer: 1 Hook for a Process Hook, 2 Binding for a Process Binding.")]
+        [property: Key(0)]
+        [property:
+            Description(
+                "What the trigger is as an integer: 1 Hook for a Process Hook, 2 Binding for a Process Binding.")]
         int KindId,
-        [property: Key(1)] [property: Description("Identifier of the hook or binding.")]
+        [property: Key(1)]
+        [property: Description("Identifier of the hook or binding.")]
         int Id,
-        [property: Key(2)] [property: Description("Name of the hook; Binding for a binding.")]
+        [property: Key(2)]
+        [property: Description("Name of the hook; Binding for a binding.")]
         string Name,
-        [property: Key(3)] [property: Description("What the trigger does and when, in a sentence.")]
+        [property: Key(3)]
+        [property: Description("What the trigger does and when, in a sentence.")]
         string Summary,
         [property: Key(4)]
-        [property: Description("For a hook, the event it answers: 1 Case created, 2 Case status changed, 3 Case closed, 4 Case note " +
+        [property: Description(
+            "For a hook, the event it answers: 1 Case created, 2 Case status changed, 3 Case closed, 4 Case note " +
             "added, 5 Case form submitted, 6 Case assigned, 7 Case escalated, 8 Case checklist SLA breached, 9 " +
             "Case research recorded, 10 Case diary changed, 11 Case payment hold decided, 12 Case macro run, 13 " +
             "Case override requested, 14 Case reopened, 15 Case override decided, 16 Process task overdue, 17 " +
             "Activation rule matched. 0 for a binding.")]
         int EventKindId,
-        [property: Key(5)] [property: Description("1 starts a process, 2 sends a message to a waiting process.")]
+        [property: Key(5)]
+        [property: Description("1 starts a process, 2 sends a message to a waiting process.")]
         int ModeId,
-        [property: Key(6)] [property: Description("For mode 2, the message sent. Null otherwise.")]
+        [property: Key(6)]
+        [property: Description("For mode 2, the message sent. Null otherwise.")]
         string? MessageName,
         [property: Key(7)]
-        [property: Description("For a hook, the scope of the event it is narrowed to, such as a case workflow id. Null when it " +
+        [property: Description(
+            "For a hook, the scope of the event it is narrowed to, such as a case workflow id. Null when it " +
             "answers every scope or for a binding.")]
         int? ScopeId,
-        [property: Key(8)] [property: Description("False when the trigger is switched off.")]
+        [property: Key(8)]
+        [property: Description("False when the trigger is switched off.")]
         bool Enabled);
 }

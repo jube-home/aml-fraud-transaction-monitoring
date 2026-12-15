@@ -57,7 +57,11 @@ namespace Jube.Data.Helpers
             int timeoutSeconds = SummaryStatistics.StatementTimeoutSeconds,
             CancellationToken token = default)
         {
-            return [.. await query.ToBoundedListAsync(dbContext, timeoutSeconds: timeoutSeconds, token: token).ConfigureAwait(false)];
+            return
+            [
+                .. await query.ToBoundedListAsync(dbContext, timeoutSeconds: timeoutSeconds, token: token)
+                    .ConfigureAwait(false)
+            ];
         }
 
         private static bool IsTimeout(Exception exception)

@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<int> flow)
         {
-            [Description("True when: greater than or equal to the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: greater than or equal to the argument. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchGreaterOrEqual([Description("The other integer.")] int other)
             {
                 return flow.IsDecided
@@ -25,7 +26,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.Int32GreaterOrEqual(flow.Value, other));
             }
 
-            [Description("True when: greater than or equal to the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: greater than or equal to the argument. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectGreaterOrEqual([Description("The other integer.")] int other)
             {
                 return flow.IsDecided
@@ -33,7 +35,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.Int32GreaterOrEqual(flow.Value, other));
             }
 
-            [Description("True when: greater than or equal to the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: greater than or equal to the argument. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakGreaterOrEqual([Description("The other integer.")] int other)
             {
                 return flow.IsDecided
@@ -41,7 +44,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.Int32GreaterOrEqual(flow.Value, other));
             }
 
-            [Description("True when: greater than or equal to the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: greater than or equal to the argument. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireGreaterOrEqual([Description("The other integer.")] int other)
             {
                 return flow.IsDecided
@@ -49,7 +53,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.Int32GreaterOrEqual(flow.Value, other));
             }
 
-            [Description("True when: greater than or equal to the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: greater than or equal to the argument. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureGreaterOrEqual([Description("The other integer.")] int other)
             {
                 return flow.IsDecided
@@ -60,31 +65,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: greater than or equal to the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than or equal to the argument. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchGreaterOrEqual([Description("The other integer.")] int other)
             {
                 return value.Start().MatchGreaterOrEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: greater than or equal to the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than or equal to the argument. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectGreaterOrEqual([Description("The other integer.")] int other)
             {
                 return value.Start().RejectGreaterOrEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: greater than or equal to the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than or equal to the argument. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakGreaterOrEqual([Description("The other integer.")] int other)
             {
                 return value.Start().BreakGreaterOrEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: greater than or equal to the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than or equal to the argument. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireGreaterOrEqual([Description("The other integer.")] int other)
             {
                 return value.Start().RequireGreaterOrEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: greater than or equal to the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: greater than or equal to the argument. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureGreaterOrEqual([Description("The other integer.")] int other)
             {
                 return value.Start().EnsureGreaterOrEqual(other);

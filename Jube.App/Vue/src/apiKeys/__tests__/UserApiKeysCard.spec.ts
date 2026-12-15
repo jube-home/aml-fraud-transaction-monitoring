@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 
 const list = vi.hoisted(() => vi.fn())
 
-vi.mock('../api', () => ({ apiKeyApi: { list } }))
+vi.mock('../api', () => ({apiKeyApi: {list}}))
 
 import UserApiKeysCard from '../UserApiKeysCard.vue'
 
@@ -30,9 +30,9 @@ afterEach(() => harness?.unmount())
 
 describe('UserApiKeysCard', () => {
   it('asks for the keys of the user and shows how many there are', async () => {
-    list.mockResolvedValue([{ id: 1 }, { id: 2 }])
+    list.mockResolvedValue([{id: 1}, {id: 2}])
 
-    harness = await mountWith(UserApiKeysCard, { userRegistryId: 12 })
+    harness = await mountWith(UserApiKeysCard, {userRegistryId: 12})
 
     expect(list).toHaveBeenCalledWith(12)
     expect(harness.byTestId('hub-apiKeys')?.textContent).toContain('API keys')
@@ -45,7 +45,7 @@ describe('UserApiKeysCard', () => {
   it('shows zero when the user has no keys', async () => {
     list.mockResolvedValue([])
 
-    harness = await mountWith(UserApiKeysCard, { userRegistryId: 12 })
+    harness = await mountWith(UserApiKeysCard, {userRegistryId: 12})
 
     expect(harness.byTestId('hub-total-apiKeys')?.textContent).toBe('0')
   })
@@ -53,7 +53,7 @@ describe('UserApiKeysCard', () => {
   it('shows that the keys are unavailable when the request fails', async () => {
     list.mockRejectedValue(new Error('refused'))
 
-    harness = await mountWith(UserApiKeysCard, { userRegistryId: 12 })
+    harness = await mountWith(UserApiKeysCard, {userRegistryId: 12})
 
     expect(harness.byTestId('hub-apiKeys')?.textContent).toContain('n/a')
     expect(harness.byTestId('hub-total-apiKeys')).toBeNull()
@@ -62,7 +62,7 @@ describe('UserApiKeysCard', () => {
   it('shows a loading status while the keys are being fetched', async () => {
     list.mockReturnValue(new Promise(() => undefined))
 
-    harness = await mountWith(UserApiKeysCard, { userRegistryId: 12 })
+    harness = await mountWith(UserApiKeysCard, {userRegistryId: 12})
 
     expect(harness.root.querySelector('[role="status"]')).not.toBeNull()
   })
@@ -70,7 +70,7 @@ describe('UserApiKeysCard', () => {
   it('emits open when the card is opened', async () => {
     list.mockResolvedValue([])
 
-    harness = await mountWith(UserApiKeysCard, { userRegistryId: 12 }, ['open'])
+    harness = await mountWith(UserApiKeysCard, {userRegistryId: 12}, ['open'])
     harness.byTestId('hub-open-apiKeys')!.click()
 
     expect(harness.mounted.emitted.open).toHaveLength(1)

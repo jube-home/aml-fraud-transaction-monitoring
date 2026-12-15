@@ -17,95 +17,150 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: the steady growth rate per period that takes the previous value to this one is above the bound. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchCompoundGrowthRateAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The number of periods between the previous value and this one.")] double periods,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the steady growth rate per period that takes the previous value to this one is above the bound. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchCompoundGrowthRateAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The number of periods between the previous value and this one.")]
+                double periods,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleCompoundGrowthRateAbove(flow.Value, previous, periods, bound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleCompoundGrowthRateAbove(flow.Value, previous, periods, bound));
             }
 
-            [Description("True when: the steady growth rate per period that takes the previous value to this one is above the bound. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectCompoundGrowthRateAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The number of periods between the previous value and this one.")] double periods,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the steady growth rate per period that takes the previous value to this one is above the bound. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectCompoundGrowthRateAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The number of periods between the previous value and this one.")]
+                double periods,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleCompoundGrowthRateAbove(flow.Value, previous, periods, bound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleCompoundGrowthRateAbove(flow.Value, previous, periods, bound));
             }
 
-            [Description("True when: the steady growth rate per period that takes the previous value to this one is above the bound. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakCompoundGrowthRateAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The number of periods between the previous value and this one.")] double periods,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the steady growth rate per period that takes the previous value to this one is above the bound. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakCompoundGrowthRateAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The number of periods between the previous value and this one.")]
+                double periods,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleCompoundGrowthRateAbove(flow.Value, previous, periods, bound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleCompoundGrowthRateAbove(flow.Value, previous, periods, bound));
             }
 
-            [Description("True when: the steady growth rate per period that takes the previous value to this one is above the bound. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireCompoundGrowthRateAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The number of periods between the previous value and this one.")] double periods,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the steady growth rate per period that takes the previous value to this one is above the bound. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireCompoundGrowthRateAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The number of periods between the previous value and this one.")]
+                double periods,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleCompoundGrowthRateAbove(flow.Value, previous, periods, bound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleCompoundGrowthRateAbove(flow.Value, previous, periods, bound));
             }
 
-            [Description("True when: the steady growth rate per period that takes the previous value to this one is above the bound. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureCompoundGrowthRateAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The number of periods between the previous value and this one.")] double periods,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "True when: the steady growth rate per period that takes the previous value to this one is above the bound. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureCompoundGrowthRateAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The number of periods between the previous value and this one.")]
+                double periods,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleCompoundGrowthRateAbove(flow.Value, previous, periods, bound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleCompoundGrowthRateAbove(flow.Value, previous, periods, bound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: the steady growth rate per period that takes the previous value to this one is above the bound. Decides matched if so; otherwise continues.")]
-            public Flow<double> MatchCompoundGrowthRateAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The number of periods between the previous value and this one.")] double periods,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the steady growth rate per period that takes the previous value to this one is above the bound. Decides matched if so; otherwise continues.")]
+            public Flow<double> MatchCompoundGrowthRateAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The number of periods between the previous value and this one.")]
+                double periods,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().MatchCompoundGrowthRateAbove(previous, periods, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the steady growth rate per period that takes the previous value to this one is above the bound. Decides rejected if so; otherwise continues.")]
-            public Flow<double> RejectCompoundGrowthRateAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The number of periods between the previous value and this one.")] double periods,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the steady growth rate per period that takes the previous value to this one is above the bound. Decides rejected if so; otherwise continues.")]
+            public Flow<double> RejectCompoundGrowthRateAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The number of periods between the previous value and this one.")]
+                double periods,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RejectCompoundGrowthRateAbove(previous, periods, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the steady growth rate per period that takes the previous value to this one is above the bound. Decides broken if so; otherwise continues.")]
-            public Flow<double> BreakCompoundGrowthRateAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The number of periods between the previous value and this one.")] double periods,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the steady growth rate per period that takes the previous value to this one is above the bound. Decides broken if so; otherwise continues.")]
+            public Flow<double> BreakCompoundGrowthRateAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The number of periods between the previous value and this one.")]
+                double periods,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().BreakCompoundGrowthRateAbove(previous, periods, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the steady growth rate per period that takes the previous value to this one is above the bound. Continues if so; otherwise decides rejected.")]
-            public Flow<double> RequireCompoundGrowthRateAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The number of periods between the previous value and this one.")] double periods,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the steady growth rate per period that takes the previous value to this one is above the bound. Continues if so; otherwise decides rejected.")]
+            public Flow<double> RequireCompoundGrowthRateAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The number of periods between the previous value and this one.")]
+                double periods,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().RequireCompoundGrowthRateAbove(previous, periods, bound);
             }
 
-            [Description("Begins a pipeline from the value. True when: the steady growth rate per period that takes the previous value to this one is above the bound. Continues if so; otherwise decides broken.")]
-            public Flow<double> EnsureCompoundGrowthRateAbove([Description("The earlier value the change is measured from.")] double previous,
-                [Description("The number of periods between the previous value and this one.")] double periods,
-                [Description("The bound the calculation is compared with.")] double bound)
+            [Description(
+                "Begins a pipeline from the value. True when: the steady growth rate per period that takes the previous value to this one is above the bound. Continues if so; otherwise decides broken.")]
+            public Flow<double> EnsureCompoundGrowthRateAbove(
+                [Description("The earlier value the change is measured from.")]
+                double previous,
+                [Description("The number of periods between the previous value and this one.")]
+                double periods,
+                [Description("The bound the calculation is compared with.")]
+                double bound)
             {
                 return value.Start().EnsureCompoundGrowthRateAbove(previous, periods, bound);
             }

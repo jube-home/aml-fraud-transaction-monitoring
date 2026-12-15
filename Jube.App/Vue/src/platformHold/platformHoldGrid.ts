@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { GridColumn } from '../components/dataGridTypes'
+import type {GridColumn} from '../components/dataGridTypes'
 
 export interface PlatformHoldGridContext {
   t: (key: string, named?: Record<string, unknown>) => string
@@ -20,22 +20,22 @@ export interface PlatformHoldGridContext {
 }
 
 export function nodeColumns(context: PlatformHoldGridContext): GridColumn[] {
-  const { t, dateTime, number } = context
+  const {t, dateTime, number} = context
 
   const count = (value: unknown): string => number(Number(value ?? 0))
 
   return [
-    { field: 'instance', title: t('platformHold.columns.instance'), minWidth: 180 },
+    {field: 'instance', title: t('platformHold.columns.instance'), minWidth: 180},
     {
       field: 'state',
       title: t('platformHold.columns.state'),
       width: 160,
       badge: (value) => {
-        if (value === 'stopped') return { label: t('platformHold.stateStopped'), tone: 'warning' }
+        if (value === 'stopped') return {label: t('platformHold.stateStopped'), tone: 'warning'}
         if (value === 'notResponding')
-          return { label: t('platformHold.stateNotResponding'), tone: 'error' }
+          return {label: t('platformHold.stateNotResponding'), tone: 'error'}
 
-        return { label: t('platformHold.stateLive'), tone: 'success' }
+        return {label: t('platformHold.stateLive'), tone: 'success'}
       },
     },
     {

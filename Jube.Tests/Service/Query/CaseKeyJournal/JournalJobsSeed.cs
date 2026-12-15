@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -81,7 +80,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 CaseWorkflowId = workflowId,
                 Name = name,
                 SourceKindId = 6,
-                SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId, ArchiveKeySeed.NameOf($"$.payload.{name}"), archiveKey: drill),
+                SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId,
+                    ArchiveKeySeed.NameOf($"$.payload.{name}"), archiveKey: drill),
                 Active = 1,
                 Locked = 0,
                 Deleted = 0,

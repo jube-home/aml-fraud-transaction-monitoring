@@ -125,7 +125,8 @@ namespace Jube.Test.Audit.Platform.Middlewares
 
             second.Succeeded.Should().BeTrue();
             second.Principal!.Identity!.Name.Should().Be(first.Principal!.Identity!.Name);
-            second.Principal.FindFirst("jube_iat_ms")!.Value.Should().Be(first.Principal.FindFirst("jube_iat_ms")!.Value);
+            second.Principal.FindFirst("jube_iat_ms")!.Value.Should()
+                .Be(first.Principal.FindFirst("jube_iat_ms")!.Value);
         }
 
         [Fact]

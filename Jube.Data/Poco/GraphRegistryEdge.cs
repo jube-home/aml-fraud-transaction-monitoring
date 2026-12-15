@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One kind of edge derived for a GraphRegistry: two report keys (ArchiveKey.Key names) that occur on the same archived transaction make an edge between their values. Everything else about the graph (nodes, weights, hubs, communities, features) is derived from these rows by the graph jobs.")]
+    [TableComment(
+        "One kind of edge derived for a GraphRegistry: two report keys (ArchiveKey.Key names) that occur on the same archived transaction make an edge between their values. Everything else about the graph (nodes, weights, hubs, communities, features) is derived from these rows by the graph jobs.")]
     [PrimaryKeyConstraint("PK_GraphRegistryEdge")]
-    [ForeignKeyConstraint("FK_GraphRegistryEdge_GraphRegistryId_GraphRegistry_Id", ["GraphRegistryId"], "GraphRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_GraphRegistryEdge_GraphRegistryId_GraphRegistry_Id", ["GraphRegistryId"], "GraphRegistry",
+        ["Id"])]
     [TableIndex("IX_GraphRegistryEdge_GraphRegistryId_Deleted", ["GraphRegistryId", "Deleted"])]
     [TableIndex("IX_GraphRegistryEdge_Guid", ["Guid"])]
     public class GraphRegistryEdge
@@ -53,14 +55,16 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Edge type as shown in the legend and the edge filter, such as Shares device or Pays. Unique within the registry.")]
+        [ColumnComment(
+            "Edge type as shown in the legend and the edge filter, such as Shares device or Pays. Unique within the registry.")]
         [Key(3)]
         public string Name { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Kind of edge, as GraphEdgeKind: 1 Identity link (undirected, a key shares an identifier), 2 Money flow (directed, from pays to), 3 Ownership (directed), 4 Resolution (same entity, written by the resolver and never configured).")]
+        [ColumnComment(
+            "Kind of edge, as GraphEdgeKind: 1 Identity link (undirected, a key shares an identifier), 2 Money flow (directed, from pays to), 3 Ownership (directed), 4 Resolution (same entity, written by the resolver and never configured).")]
         [Key(4)]
         public byte? KindId { get; set; }
 
@@ -74,14 +78,16 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The ArchiveKey.Key whose value is the to node, such as a device id, an IP or a beneficiary account.")]
+        [ColumnComment(
+            "The ArchiveKey.Key whose value is the to node, such as a device id, an IP or a beneficiary account.")]
         [Key(6)]
         public string ToKey { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The node type the from value is stored under; null means FromKey. Lets a counterparty field such as ToAccountId land on the same node type as AccountId so chains connect.")]
+        [ColumnComment(
+            "The node type the from value is stored under; null means FromKey. Lets a counterparty field such as ToAccountId land on the same node type as AccountId so chains connect.")]
         [Key(27)]
         public string FromNodeKey { get; set; }
 
@@ -102,28 +108,32 @@ namespace Jube.Data.Poco
         [Column(Order = 30)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Lucide icon name for the node type of the from node; null lets the graph choose one from the node key name.")]
+        [ColumnComment(
+            "Lucide icon name for the node type of the from node; null lets the graph choose one from the node key name.")]
         [Key(30)]
         public string FromNodeIcon { get; set; }
 
         [Column(Order = 31)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Lucide icon name for the node type of the to node; null lets the graph choose one from the node key name.")]
+        [ColumnComment(
+            "Lucide icon name for the node type of the to node; null lets the graph choose one from the node key name.")]
         [Key(31)]
         public string ToNodeIcon { get; set; }
 
         [Column(Order = 10)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("For money flow, the ArchiveKey.Key holding the amount; the field must itself be flagged Report Table on the model.")]
+        [ColumnComment(
+            "For money flow, the ArchiveKey.Key holding the amount; the field must itself be flagged Report Table on the model.")]
         [Key(7)]
         public string AmountKey { get; set; }
 
         [Column(Order = 11)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Calculated by the application from HalfLifeInterval and HalfLifeValue on every write; kept for queries. Half-life in days of the recency decay applied to the edge weight.")]
+        [ColumnComment(
+            "Calculated by the application from HalfLifeInterval and HalfLifeValue on every write; kept for queries. Half-life in days of the recency decay applied to the edge weight.")]
         [Key(8)]
         public int? HalfLifeDays { get; set; }
 
@@ -137,7 +147,8 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Distinct from-nodes above which a to-node is a hub; null means the 99.9th percentile of the degree distribution, recomputed hourly.")]
+        [ColumnComment(
+            "Distinct from-nodes above which a to-node is a hub; null means the 99.9th percentile of the degree distribution, recomputed hourly.")]
         [Key(10)]
         public int? HubThreshold { get; set; }
 
@@ -151,7 +162,8 @@ namespace Jube.Data.Poco
         [Column(Order = 15)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("1 when the link is hard evidence of the same controller (national id, card, bank account, phone) and collapses into one resolved entity; 0 for a soft link (device, IP, address) that stays a weighted edge.")]
+        [ColumnComment(
+            "1 when the link is hard evidence of the same controller (national id, card, bank account, phone) and collapses into one resolved entity; 0 for a soft link (device, IP, address) that stays a weighted edge.")]
         [Key(12)]
         public byte? Hard { get; set; }
 
@@ -233,7 +245,8 @@ namespace Jube.Data.Poco
         [Column(Order = 28)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(25)]
         public int? ImportId { get; set; }
 
@@ -244,21 +257,24 @@ namespace Jube.Data.Poco
         [Column(Order = 32)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Graph Registry Edge is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Graph Registry Edge is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(32)]
         public string Description { get; set; }
 
         [Column(Order = 33)]
         [ColumnType("uuid")]
         [Nullable]
-        [ColumnComment("The model whose transactions make this edge. Null means every model of the tenant that carries both fields: rows written before this column existed, and the system case edge.")]
+        [ColumnComment(
+            "The model whose transactions make this edge. Null means every model of the tenant that carries both fields: rows written before this column existed, and the system case edge.")]
         [Key(33)]
         public Guid? EntityAnalysisModelGuid { get; set; }
 
         [Column(Order = 34)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Unit of the half-life of the recency decay: d days, m months of 30 days, y years of 365 days. Read with HalfLifeValue.")]
+        [ColumnComment(
+            "Unit of the half-life of the recency decay: d days, m months of 30 days, y years of 365 days. Read with HalfLifeValue.")]
         [Key(34)]
         public string HalfLifeInterval { get; set; }
 

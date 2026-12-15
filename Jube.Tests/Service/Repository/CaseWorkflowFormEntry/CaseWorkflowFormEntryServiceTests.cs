@@ -527,7 +527,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             var caseId = await CreateCaseAsync(dbContext, workflowGuid, statusGuid, "account", caseKeyValue);
             var formId = await CreateWorkflowFormAsync(dbContext, fx.Seed.UserWithPermission, workflowGuid,
-                html: "<select name=\"outcome\"><option value=\"escalate\">E</option></select><input type=\"number\" name=\"amount\">");
+                html:
+                "<select name=\"outcome\"><option value=\"escalate\">E</option></select><input type=\"number\" name=\"amount\">");
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
             var act = () => service.InsertAsync(new CaseWorkflowFormEntryDto
@@ -556,7 +557,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             var caseId = await CreateCaseAsync(dbContext, workflowGuid, statusGuid, "account", caseKeyValue);
             var formId = await CreateWorkflowFormAsync(dbContext, fx.Seed.UserWithPermission, workflowGuid,
-                html: "<select name=\"reason\"><option value=\"other\">O</option><option value=\"fraud\">F</option></select><input v-if=\"Form.reason == 'other'\" name=\"detail\">");
+                html:
+                "<select name=\"reason\"><option value=\"other\">O</option><option value=\"fraud\">F</option></select><input v-if=\"Form.reason == 'other'\" name=\"detail\">");
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
             var saved = await service.InsertAsync(new CaseWorkflowFormEntryDto
@@ -682,7 +684,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 html: "<input name=\"firstName\"><input name=\"age\" type=\"number\">");
 
             await AddValidatorAsync(dbContext, formId, 9, "age",
-                sql: "select @value::numeric > 10 and @CaseKeyValue = \"CaseKeyValue\" from \"Case\" where \"Id\" = @CaseId");
+                sql:
+                "select @value::numeric > 10 and @CaseKeyValue = \"CaseKeyValue\" from \"Case\" where \"Id\" = @CaseId");
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
@@ -747,7 +750,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             var caseId = await CreateCaseAsync(dbContext, workflowGuid, statusGuid, "account", caseKeyValue);
             var formId = await CreateWorkflowFormAsync(dbContext, fx.Seed.UserWithPermission, workflowGuid,
-                html: "<p>[@ rows[0].ckv @]</p><input name=\"field\">", sql: "select \"CaseKeyValue\" as ckv from \"Case\" where \"Id\" = @Id");
+                html: "<p>[@ rows[0].ckv @]</p><input name=\"field\">",
+                sql: "select \"CaseKeyValue\" as ckv from \"Case\" where \"Id\" = @Id");
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
             var saved = await service.InsertAsync(new CaseWorkflowFormEntryDto
@@ -806,7 +810,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             var caseId = await CreateCaseAsync(dbContext, workflowGuid, statusGuid, "account", caseKeyValue);
             var formId = await CreateWorkflowFormAsync(dbContext, fx.Seed.UserWithPermission, workflowGuid,
-                enableNotification: 1, html: "<input name=\"field\">", sql: "select \"CaseKeyValue\" as ckv from \"Case\" where \"Id\" = @Id",
+                enableNotification: 1, html: "<input name=\"field\">",
+                sql: "select \"CaseKeyValue\" as ckv from \"Case\" where \"Id\" = @Id",
                 destination: "[@ rows[0].ckv @]");
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 

@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useCollapsedCards } from '../preferences/useCollapsedCards'
-import { useQuery } from '@tanstack/vue-query'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useCollapsedCards} from '../preferences/useCollapsedCards'
+import {useQuery} from '@tanstack/vue-query'
 import ApprovalChanges from '../components/ApprovalChanges.vue'
 import ApprovalDecisionCard from '../components/ApprovalDecisionCard.vue'
-import { approvalBusinessKey } from '../integrity/approvalStep'
-import { approvalKindOf, type PendingEntity } from '../integrity/model'
+import {approvalBusinessKey} from '../integrity/approvalStep'
+import {approvalKindOf, type PendingEntity} from '../integrity/model'
 import PendingEntitySummary from '../integrity/PendingEntitySummary.vue'
-import { taskApi, taskListKey } from '../process/taskApi'
-import type { StoryStep } from '../story/path'
+import {taskApi, taskListKey} from '../process/taskApi'
+import type {StoryStep} from '../story/path'
 import PendingApprovalStep from './PendingApprovalStep.vue'
-import type { DecisionAction } from './useApprovalDecisions'
+import type {DecisionAction} from './useApprovalDecisions'
 
 const props = defineProps<{ entity: PendingEntity; bound?: boolean; busy?: boolean }>()
 
@@ -34,10 +34,10 @@ const emit = defineEmits<{
   open: [steps: StoryStep[]]
 }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const cards = useCollapsedCards()
 
-const tasks = useQuery({ queryKey: taskListKey, queryFn: taskApi.list, retry: false })
+const tasks = useQuery({queryKey: taskListKey, queryFn: taskApi.list, retry: false})
 
 const decidedByTask = computed(() => {
   const key = approvalBusinessKey(props.entity.kind, props.entity.entityId, props.entity.version)
@@ -70,7 +70,7 @@ const suffix = computed(() => `${props.entity.kind}-${props.entity.entityId}`)
       :entity-id="entity.entityId"
       :version="entity.version"
     />
-    <PendingApprovalStep :entity="entity" :bound="bound" @changed="emit('changed')" />
+    <PendingApprovalStep :entity="entity" :bound="bound" @changed="emit('changed')"/>
     <details
       class="group collapse collapse-arrow border border-base-300 bg-base-100"
       :data-testid="`waiting-record-${suffix}`"
@@ -83,7 +83,7 @@ const suffix = computed(() => `${props.entity.kind}-${props.entity.entityId}`)
         {{ t('approval.fullRecord') }}
       </summary>
       <div class="collapse-content min-w-0 pt-4">
-        <PendingEntitySummary :entity="entity" @open="(steps) => emit('open', steps)" />
+        <PendingEntitySummary :entity="entity" @open="(steps) => emit('open', steps)"/>
       </div>
     </details>
   </div>

@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A BPMN process or DMN decision table a tenant has put in the catalogue, identified by its kind and its process or decision id (DefinitionKey). The catalogue, not the process engine, is the source of truth for definitions: the engine holds only what was deployed from here, and a rebuilt engine is repopulated from the approved versions. One row per key; every edit is a new ProcessDefinitionVersion.")]
+    [TableComment(
+        "A BPMN process or DMN decision table a tenant has put in the catalogue, identified by its kind and its process or decision id (DefinitionKey). The catalogue, not the process engine, is the source of truth for definitions: the engine holds only what was deployed from here, and a rebuilt engine is repopulated from the approved versions. One row per key; every edit is a new ProcessDefinitionVersion.")]
     [PrimaryKeyConstraint("PK_ProcessDefinition")]
-    [TableIndex("UX_ProcessDefinition_Tenant_Kind_Key", ["TenantRegistryId", "KindId", "DefinitionKey"], Unique = true, Predicate = "\"Deleted\" = 0")]
+    [TableIndex("UX_ProcessDefinition_Tenant_Kind_Key", ["TenantRegistryId", "KindId", "DefinitionKey"], Unique = true,
+        Predicate = "\"Deleted\" = 0")]
     public class ProcessDefinition
     {
         [Column(Order = 1)]
@@ -82,7 +84,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(8)]
         public byte Deleted { get; set; }
 
@@ -96,28 +99,32 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("The user who logically deleted the row, or the user who ran the Preservation import that cleared it.")]
+        [ColumnComment(
+            "The user who logically deleted the row, or the user who ran the Preservation import that cleared it.")]
         [Key(10)]
         public string DeletedUser { get; set; }
 
         [Column(Order = 12)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that logically deleted the row as the first step of replacing the tenant's process configuration, or that created it, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that logically deleted the row as the first step of replacing the tenant's process configuration, or that created it, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(11)]
         public int? ImportId { get; set; }
 
         [Column(Order = 13)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("What the process is for, which decides where it is offered and which steps it may use: 1 a case (case events, case forms, case and decision steps), 2 the approval of a change to a model (approval steps), 3 Ask Jooby (agent steps, no case and no forms), 4 a transaction matched by an activation rule (no case and no forms). Null for a process with no type, which is offered everywhere except to a model approval. Set when the process is first saved and never changed.")]
+        [ColumnComment(
+            "What the process is for, which decides where it is offered and which steps it may use: 1 a case (case events, case forms, case and decision steps), 2 the approval of a change to a model (approval steps), 3 Ask Jooby (agent steps, no case and no forms), 4 a transaction matched by an activation rule (no case and no forms). Null for a process with no type, which is offered everywhere except to a model approval. Set when the process is first saved and never changed.")]
         [Key(12)]
         public short? ProcessTypeId { get; set; }
 
         [Column(Order = 14)]
         [ColumnType("uuid")]
         [Nullable]
-        [ColumnComment("The Guid of the DefaultProcessDefinition template this definition was copied from or adopted into when the default processes were provisioned or reset. Non-null means the definition is a default of the platform; NULL means a person authored it. Never changed by editing the definition and never shown in the form.")]
+        [ColumnComment(
+            "The Guid of the DefaultProcessDefinition template this definition was copied from or adopted into when the default processes were provisioned or reset. Non-null means the definition is a default of the platform; NULL means a person authored it. Never changed by editing the definition and never shown in the form.")]
         [Key(13)]
         public Guid? DefaultTemplateGuid { get; set; }
     }

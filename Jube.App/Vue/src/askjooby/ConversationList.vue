@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useInfiniteQuery } from '@tanstack/vue-query'
-import { Search, Trash2 } from 'lucide-vue-next'
-import { useConfirmStore } from '../stores/confirm'
-import { joobyApi } from './api'
-import { relativeTime } from './format'
-import { conversationsKey } from './useJooby'
+import {computed, onBeforeUnmount, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useInfiniteQuery} from '@tanstack/vue-query'
+import {Search, Trash2} from 'lucide-vue-next'
+import {useConfirmStore} from '../stores/confirm'
+import {joobyApi} from './api'
+import {relativeTime} from './format'
+import {conversationsKey} from './useJooby'
 
 const props = defineProps<{ selectedId: number | null; disabled?: boolean }>()
 const emit = defineEmits<{ select: [id: number, title: string | null]; remove: [id: number] }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const confirm = useConfirmStore()
 const search = ref('')
 const debounced = ref('')
@@ -43,7 +43,7 @@ watch(search, (value) => {
 
 const loaded = useInfiniteQuery({
   queryKey: computed(() => [...conversationsKey, debounced.value] as const),
-  queryFn: ({ pageParam }) => joobyApi.list(debounced.value, pageParam),
+  queryFn: ({pageParam}) => joobyApi.list(debounced.value, pageParam),
   initialPageParam: '',
   getNextPageParam: (last) => (last.hasMore && last.nextCursor ? last.nextCursor : undefined),
   staleTime: 0,
@@ -66,7 +66,7 @@ watch(sentinel, (element) => {
     (entries) => {
       if (entries.some((entry) => entry.isIntersecting)) older()
     },
-    { root: list.value, rootMargin: '200px' },
+    {root: list.value, rootMargin: '200px'},
   )
   observer.observe(element)
 })
@@ -81,7 +81,7 @@ watch(
 
     if (element.getBoundingClientRect().top <= root.getBoundingClientRect().bottom + 200) older()
   },
-  { flush: 'post' },
+  {flush: 'post'},
 )
 
 onBeforeUnmount(() => {
@@ -104,7 +104,7 @@ async function askDelete(id: number): Promise<void> {
 <template>
   <section :aria-label="t('askJooby.conversations')" class="flex h-full min-h-0 flex-col gap-3">
     <label class="input input-sm w-full">
-      <Search aria-hidden="true" class="size-4 opacity-70" />
+      <Search aria-hidden="true" class="size-4 opacity-70"/>
       <input
         v-model="search"
         type="search"
@@ -136,8 +136,8 @@ async function askDelete(id: number): Promise<void> {
           >
             <span class="w-full truncate">{{ conversation.title || t('askJooby.untitled') }}</span>
             <span class="badge badge-ghost badge-xs font-mono">{{
-              relativeTime(conversation.updatedDate ?? conversation.createdDate, Date.now(), locale)
-            }}</span>
+                relativeTime(conversation.updatedDate ?? conversation.createdDate, Date.now(), locale)
+              }}</span>
           </button>
           <button
             type="button"
@@ -145,7 +145,7 @@ async function askDelete(id: number): Promise<void> {
             :aria-label="t('askJooby.deleteConversation')"
             @click="askDelete(conversation.id)"
           >
-            <Trash2 aria-hidden="true" class="size-4" />
+            <Trash2 aria-hidden="true" class="size-4"/>
           </button>
         </div>
       </li>

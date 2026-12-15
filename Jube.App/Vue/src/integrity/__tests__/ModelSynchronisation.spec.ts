@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
-import { startAppEvents, stopAppEvents } from '../../events/appEvents'
-import { FakeEventSource, serviceChange } from '../../test-support/fakeEventSource'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import {startAppEvents, stopAppEvents} from '../../events/appEvents'
+import {FakeEventSource, serviceChange} from '../../test-support/fakeEventSource'
 import ModelSynchronisation from '../ModelSynchronisation.vue'
 
 const nodeArea = 'EntityAnalysisModelSynchronisationNodeStatusEntries'
@@ -38,12 +38,12 @@ function server() {
     [
       'GET',
       /^\/api\/GetEntityAnalysisModelSynchronisationNodeStatusEntries$/,
-      () => ({ status: 200, body: nodes }),
+      () => ({status: 200, body: nodes}),
     ],
     [
       'GET',
       /^\/api\/EntityAnalysisModelSynchronisationSchedule\/ByCurrent/,
-      () => ({ status: 200, body: { scheduleDate: null } }),
+      () => ({status: 200, body: {scheduleDate: null}}),
     ],
   ])
 }
@@ -62,7 +62,7 @@ async function mountPage(): Promise<Harness> {
 
 function openStream(): FakeEventSource {
   const mounted = harness!
-  startAppEvents({ client: mounted.client, onNotification: vi.fn(), onRevoked: vi.fn() })
+  startAppEvents({client: mounted.client, onNotification: vi.fn(), onRevoked: vi.fn()})
   const stream = FakeEventSource.instances[0]!
   stream.open()
 
@@ -132,7 +132,7 @@ describe('ModelSynchronisation', () => {
   })
 
   it('polls while the stream is closed and stops when it is open and nothing is pending', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    vi.useFakeTimers({toFake: ['setInterval', 'clearInterval']})
     harness = await mountPage()
     const initial = nodeReads()
 
@@ -149,7 +149,7 @@ describe('ModelSynchronisation', () => {
   })
 
   it('keeps polling with the stream open while a row is pending', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    vi.useFakeTimers({toFake: ['setInterval', 'clearInterval']})
     nodes = [node('node-a', true)]
     harness = await mountPage()
     openStream()

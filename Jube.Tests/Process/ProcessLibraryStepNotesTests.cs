@@ -47,7 +47,8 @@ namespace Jube.Test.Process
                 {
                     var note = element.Element(bpmn + "documentation")?.Value;
 
-                    note.Should().NotBeNullOrWhiteSpace($"{library.Key}.{(string?)element.Attribute("id")} has no description");
+                    note.Should()
+                        .NotBeNullOrWhiteSpace($"{library.Key}.{(string?)element.Attribute("id")} has no description");
                     note!.Length.Should().BeLessThanOrEqualTo(600, $"{library.Key}.{(string?)element.Attribute("id")}");
                     checkedSteps++;
                 }
@@ -59,7 +60,8 @@ namespace Jube.Test.Process
         [Fact]
         public void AFailureRouteSaysItIsAFailureRouteAndAStartSaysWhatStartsIt()
         {
-            var xml = XDocument.Parse(ProcessLibrary.Definitions.Single(d => d.Key == ProcessLibrary.DecisionReviewKey).Xml);
+            var xml = XDocument.Parse(ProcessLibrary.Definitions.Single(d => d.Key == ProcessLibrary.DecisionReviewKey)
+                .Xml);
 
             xml.Descendants(bpmn + "boundaryEvent").Single(e => (string?)e.Attribute("id") == "applyFailed")
                 .Element(bpmn + "documentation")!.Value.Should().Be(ProcessLibraryNotes.StepFailed);
@@ -71,7 +73,8 @@ namespace Jube.Test.Process
         [Fact]
         public void AnEndingNamesWhatHappenedInThePlainWordsOfTheAuthor()
         {
-            var xml = XDocument.Parse(ProcessLibrary.Definitions.Single(d => d.Key == ProcessLibrary.DecisionReviewKey).Xml);
+            var xml = XDocument.Parse(ProcessLibrary.Definitions.Single(d => d.Key == ProcessLibrary.DecisionReviewKey)
+                .Xml);
 
             xml.Descendants(bpmn + "endEvent").Single(e => (string?)e.Attribute("id") == "doneExpired")
                 .Element(bpmn + "documentation")!.Value.Should().Contain("expired");

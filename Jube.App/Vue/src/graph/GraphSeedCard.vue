@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import { ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { Search } from 'lucide-vue-next'
+import {ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {Search} from 'lucide-vue-next'
 import PanelCard from '../components/PanelCard.vue'
 
 const props = withDefaults(
   defineProps<{ keyChoices: string[]; seedKey?: string; seedValue?: string; leading?: boolean }>(),
-  { seedKey: '', seedValue: '', leading: false },
+  {seedKey: '', seedValue: '', leading: false},
 )
 
 const emit = defineEmits<{ draw: [seed: { key: string; value: string }] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const keyDraft = ref(props.seedKey)
 const valueDraft = ref(props.seedValue)
@@ -42,7 +42,7 @@ watch(
   (choices) => {
     if (keyDraft.value === '' && choices.length > 0) keyDraft.value = choices[0]!
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 function draw(): void {
@@ -51,7 +51,7 @@ function draw(): void {
 
   if (key === '' || value === '') return
 
-  emit('draw', { key, value })
+  emit('draw', {key, value})
 }
 </script>
 
@@ -64,7 +64,7 @@ function draw(): void {
     data-testid="graph-seed-card"
   >
     <template #icon>
-      <Search class="size-4" />
+      <Search class="size-4"/>
     </template>
     <form class="flex min-w-0 flex-wrap items-end gap-3" @submit.prevent="draw">
       <label class="flex min-w-40 flex-col gap-1 text-xs">
@@ -103,7 +103,7 @@ function draw(): void {
         :class="leading ? 'btn-primary' : ''"
         data-testid="graph-seed-go"
       >
-        <Search class="size-4" aria-hidden="true" />
+        <Search class="size-4" aria-hidden="true"/>
         {{ t('graph.findings.seed.draw') }}
       </button>
     </form>

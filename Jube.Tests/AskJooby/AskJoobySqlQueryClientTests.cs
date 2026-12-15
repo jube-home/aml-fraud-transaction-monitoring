@@ -212,7 +212,8 @@ namespace Jube.Test.AskJooby
             var act = () => client.ExecuteAsync("SELECT CAST(chr(65 + g) AS integer) FROM generate_series(1, 1) g");
             await act.Should().ThrowAsync<InvalidOperationException>();
 
-            var logRow = await dbContext.DynamicSqlQueryLog.SingleAsync(w => w.AskJoobyConversationId == conversationId);
+            var logRow =
+                await dbContext.DynamicSqlQueryLog.SingleAsync(w => w.AskJoobyConversationId == conversationId);
 
             logRow.Succeeded.Should().BeFalse();
             logRow.ErrorMessage.Should().NotBeNull().And.EndWith("[22P02]").And.NotContain("\"B\"");
@@ -260,7 +261,8 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
-        public async Task ARunToolThatRequiresValidationRefusesAnUnvalidatedStatementWithTheFindingWhenItIsNotValidAsync()
+        public async Task
+            ARunToolThatRequiresValidationRefusesAnUnvalidatedStatementWithTheFindingWhenItIsNotValidAsync()
         {
             await using var dbContext = fx.GetDbContext();
 

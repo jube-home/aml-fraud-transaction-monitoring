@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Service.Repository.AskJoobySetting.Models
 {
     public sealed record AskJoobyEmbeddingEngine(string Endpoint, string? ApiKey, string Model);

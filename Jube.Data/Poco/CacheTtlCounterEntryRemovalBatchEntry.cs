@@ -20,10 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The individual entries one counter removal batch expired, with the decrement applied and the count that remained.")]
+    [TableComment(
+        "The individual entries one counter removal batch expired, with the decrement applied and the count that remained.")]
     [PrimaryKeyConstraint("PK_CacheTtlCounterEntryRemovalBatchEntry")]
-    [ForeignKeyConstraint("FK_CacheTtlCounterEntryRemovalBatchEntry_CacheTtlCounterEntryRe", ["CacheTtlCounterEntryRemovalBatchId"], "CacheTtlCounterEntryRemovalBatch", ["Id"])]
-    [TableIndex("IX_CacheTtlCounterEntryRemovalBatchEntry_CacheTtlCounterEntryRe", ["CacheTtlCounterEntryRemovalBatchId"])]
+    [ForeignKeyConstraint("FK_CacheTtlCounterEntryRemovalBatchEntry_CacheTtlCounterEntryRe",
+        ["CacheTtlCounterEntryRemovalBatchId"], "CacheTtlCounterEntryRemovalBatch", ["Id"])]
+    [TableIndex("IX_CacheTtlCounterEntryRemovalBatchEntry_CacheTtlCounterEntryRe",
+        ["CacheTtlCounterEntryRemovalBatchId"])]
     public class CacheTtlCounterEntryRemovalBatchEntry
     {
         [Column(Order = 1)]

@@ -23,10 +23,8 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery
     [MessagePackObject]
     public sealed class GetAskJoobyRunMonitorTurnFactsQueryCostDto
     {
-        [Key(0)]
-        public int RunId { get; set; }
+        [Key(0)] public int RunId { get; set; }
 
-        [Key(1)]
-        public double? TotalCost { get; set; }
+        [Key(1)] public double? TotalCost { get; set; }
     }
 }

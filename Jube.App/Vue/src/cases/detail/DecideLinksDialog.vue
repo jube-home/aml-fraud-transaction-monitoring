@@ -12,27 +12,27 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Link2, X } from 'lucide-vue-next'
-import { RouterLink } from 'vue-router'
-import { describeApiError } from '../../api/problems'
-import { queryKeys } from '../../api/queryKeys'
-import { ApiError } from '../../api/useApi'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {Link2, X} from 'lucide-vue-next'
+import {RouterLink} from 'vue-router'
+import {describeApiError} from '../../api/problems'
+import {queryKeys} from '../../api/queryKeys'
+import {ApiError} from '../../api/useApi'
 import PanelCard from '../../components/PanelCard.vue'
-import { useToasts } from '../../stores/toasts'
-import { caseLabel } from '../labels'
-import { caseSubtitle } from './caseSubtitle'
+import {useToasts} from '../../stores/toasts'
+import {caseLabel} from '../labels'
+import {caseSubtitle} from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
-import { linksApi, linksKey, maximumReason, parseCaseNumber } from './linksApi'
-import type { CaseDetail } from './types'
+import {linksApi, linksKey, maximumReason, parseCaseNumber} from './linksApi'
+import type {CaseDetail} from './types'
 
 const props = defineProps<{ open: boolean; detail: CaseDetail }>()
 
 const emit = defineEmits<{ close: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -65,7 +65,7 @@ watch(
 )
 
 function refresh(): void {
-  void client.invalidateQueries({ queryKey: queryKeys.service('CaseLink') })
+  void client.invalidateQueries({queryKey: queryKeys.service('CaseLink')})
 }
 
 function refused(error: unknown): void {
@@ -147,15 +147,16 @@ function submit(): void {
           :data-testid="`case-link-${entry.otherCaseId}`"
         >
           <RouterLink class="link" :to="`/cases/${entry.otherCaseId}`"
-            ><bdi>{{ caseLabel(entry.otherCaseId) }}</bdi>
+          >
+            <bdi>{{ caseLabel(entry.otherCaseId) }}</bdi>
           </RouterLink>
           <span class="min-w-0 grow truncate" dir="auto" :title="entry.reason ?? ''">
             {{ entry.caseKeyValue ?? '' }}
             <span v-if="entry.reason" class="text-base-content/70">- {{ entry.reason }}</span>
           </span>
           <span v-if="entry.closedStatusId === 3" class="badge badge-ghost badge-sm">{{
-            t('caseDetail.links.closed')
-          }}</span>
+              t('caseDetail.links.closed')
+            }}</span>
           <button
             type="button"
             class="btn btn-ghost btn-xs btn-circle"
@@ -164,7 +165,7 @@ function submit(): void {
             :data-testid="`case-link-remove-${entry.otherCaseId}`"
             @click="unlink.mutate(entry.otherCaseId)"
           >
-            <X class="size-3" aria-hidden="true" />
+            <X class="size-3" aria-hidden="true"/>
           </button>
         </li>
       </ul>

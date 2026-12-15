@@ -42,7 +42,8 @@ namespace Jube.Test.Audit.Pipeline.Parser
         private static Task<EntityAnalysisModelActivationRule.Match> LoadAsync()
         {
             var environment = RuleParseTests.Environment();
-            environment.RequestXPaths["Amount"] = new RuleParseEnvironmentRequestXPathDto { DataTypeId = 3, Cache = true };
+            environment.RequestXPaths["Amount"] = new RuleParseEnvironmentRequestXPathDto
+                { DataTypeId = 3, Cache = true };
             environment.TtlCounters = ["V"];
             environment.AbstractionRules = ["A"];
             environment.AbstractionCalculations = ["C"];
@@ -72,7 +73,8 @@ namespace Jube.Test.Audit.Pipeline.Parser
                 Payload = new DictionaryNoBoxing<string>(),
                 TtlCounter = new PooledDictionary<string, double> { ["V"] = change == "ttl" ? 99 : 1 },
                 Abstraction = new PooledDictionary<string, double> { ["A"] = change == "abstraction" ? 99 : 2 },
-                AbstractionCalculation = new PooledDictionary<string, double> { ["C"] = change == "calculation" ? 99 : 3 },
+                AbstractionCalculation = new PooledDictionary<string, double>
+                    { ["C"] = change == "calculation" ? 99 : 3 },
                 Dictionary = new PooledDictionary<string, double> { ["D"] = change == "dictionary" ? 99 : 4 },
                 Sanction = new PooledDictionary<string, double> { ["S"] = change == "sanction" ? 99 : 5 },
                 ExhaustiveAdaptation = new PooledDictionary<string, double> { ["E"] = change == "exhaustive" ? 99 : 6 },

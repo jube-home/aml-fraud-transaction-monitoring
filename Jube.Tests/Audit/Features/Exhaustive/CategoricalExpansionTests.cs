@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
@@ -107,7 +108,7 @@ namespace Jube.Test.Audit.Features.Exhaustive
             var appended = expanded.Where(w => w.Key >= 2).OrderBy(o => o.Key).ToList();
             appended.Select(s => s.Key).Should().Equal(Enumerable.Range(2, plan.IndicatorCount));
             appended.Should().OnlyContain(c => c.Value.ProcessingTypeId == 1 && c.Value.ValueJsonPath == "$.Country"
-                                                                              && c.Value.CategoricalEncoder != null);
+                                                                             && c.Value.CategoricalEncoder != null);
             appended.Select(s => s.Value.CategoricalIndicatorIndex).Should()
                 .Equal(Enumerable.Range(0, plan.IndicatorCount));
         }

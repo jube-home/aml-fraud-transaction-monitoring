@@ -212,7 +212,7 @@ namespace Jube.Test.Repository
         public void TheRepositoryOffersNoWayToChangeOrRemoveAnAssessment()
         {
             var verbs = typeof(CaseRiskAssessmentRepository).GetMethods(BindingFlags.Public | BindingFlags.Instance
-                                                                         | BindingFlags.DeclaredOnly)
+                    | BindingFlags.DeclaredOnly)
                 .Select(m => m.Name).ToList();
 
             verbs.Should().NotContain(n => n.StartsWith("Update") || n.StartsWith("Delete")

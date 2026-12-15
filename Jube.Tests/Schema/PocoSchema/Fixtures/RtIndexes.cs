@@ -22,7 +22,8 @@ namespace Jube.Test.Schema.PocoSchema.Fixtures
     [Table]
     [PrimaryKeyConstraint("PK_RtIndexes")]
     [TableIndex("IX_RtIndexes_Created_Desc", ["Created DESC", "Id"], Comment = "it's \"quoted\" {{ and\nnewline")]
-    [TableIndex("UX_RtIndexes_Name", ["Name"], Unique = true, Include = ["Created"], Predicate = "\"Deleted\" = 0 AND \"Name\" <> 'a)b'")]
+    [TableIndex("UX_RtIndexes_Name", ["Name"], Unique = true, Include = ["Created"],
+        Predicate = "\"Deleted\" = 0 AND \"Name\" <> 'a)b'")]
     [TableIndex("IX_RtIndexes_Lower_Trgm", ["(lower(\"Name\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_RtIndexes_Doc", ["Doc jsonb_path_ops"], Method = "gin")]
     [TableIndex("IX_RtIndexes_Vec", ["Vec vector_cosine_ops"], Method = "hnsw")]
@@ -33,18 +34,40 @@ namespace Jube.Test.Schema.PocoSchema.Fixtures
     [TableIndex("UX_RtIndexes_NullsNotDistinct", ["Name"], Unique = true, NullsNotDistinct = true)]
     public class RtIndexes
     {
-        [Column(Order = 1)] [ColumnType("integer")] [PrimaryKey] public int Id { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [PrimaryKey]
+        public int Id { get; set; }
 
-        [Column(Order = 2)] [ColumnType("text")] [Nullable] public string Name { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        public string Name { get; set; }
 
-        [Column(Order = 3)] [ColumnType("timestamp without time zone")] [Nullable] public DateTime? Created { get; set; }
+        [Column(Order = 3)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        public DateTime? Created { get; set; }
 
-        [Column(Order = 4)] [ColumnType("jsonb")] [Nullable] public string Doc { get; set; }
+        [Column(Order = 4)]
+        [ColumnType("jsonb")]
+        [Nullable]
+        public string Doc { get; set; }
 
-        [Column(Order = 5)] [ColumnType("vector(3)")] [Nullable] public float[] Vec { get; set; }
+        [Column(Order = 5)]
+        [ColumnType("vector(3)")]
+        [Nullable]
+        public float[] Vec { get; set; }
 
-        [Column(Order = 6)] [ColumnType("smallint")] [NotNull] [ColumnDefault("0")] public short Deleted { get; set; }
+        [Column(Order = 6)]
+        [ColumnType("smallint")]
+        [NotNull]
+        [ColumnDefault("0")]
+        public short Deleted { get; set; }
 
-        [Column(Name = "Weird Col", Order = 7)] [ColumnType("text")] [Nullable] public string WeirdCol { get; set; }
+        [Column(Name = "Weird Col", Order = 7)]
+        [ColumnType("text")]
+        [Nullable]
+        public string WeirdCol { get; set; }
     }
 }

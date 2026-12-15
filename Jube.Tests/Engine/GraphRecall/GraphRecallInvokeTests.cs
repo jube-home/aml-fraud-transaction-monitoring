@@ -108,8 +108,9 @@ namespace Jube.Test.Engine.GraphRecall
             finally
             {
                 await dbContext.EntityApproval.Where(a => a.EntityId != null && recallIds.Contains(a.EntityId.Value)
-                                                          && a.EntityApprovalKindId ==
-                                                          (int)EntityApprovalKind.EntityAnalysisModelGraphRecall)
+                                                                             && a.EntityApprovalKindId ==
+                                                                             (int)EntityApprovalKind
+                                                                                 .EntityAnalysisModelGraphRecall)
                     .DeleteAsync();
                 await dbContext.EntityAnalysisModelGraphRecall.Where(r => recallIds.Contains(r.Id)).DeleteAsync();
                 await dbContext.GraphNode.Where(n => n.TenantRegistryId == tenantRegistryId).DeleteAsync();

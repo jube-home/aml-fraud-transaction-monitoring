@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.Charting.Diagrams.Icons.Models
 {
     public sealed record IconElement(string Tag, (string Name, string Value)[] Attributes);

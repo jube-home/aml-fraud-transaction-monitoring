@@ -25,7 +25,8 @@ namespace Jube.Data.Repository
 
     public class CaseKeyJournalReplayRepository(DbContext dbContext, string userName)
     {
-        public Task<List<CaseKeyJournalReplay>> GetByCaseIdOrderByCreatedDateDescAsync(int caseId, CancellationToken token = default)
+        public Task<List<CaseKeyJournalReplay>> GetByCaseIdOrderByCreatedDateDescAsync(int caseId,
+            CancellationToken token = default)
         {
             return dbContext.CaseKeyJournalReplay.Where(w => w.CaseId == caseId && w.Deleted == 0)
                 .OrderByDescending(w => w.CreatedDate).ThenByDescending(w => w.Id).ToListAsync(token);

@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { Info, TriangleAlert } from 'lucide-vue-next'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {Info, TriangleAlert} from 'lucide-vue-next'
 import DataGrid from '../components/DataGrid.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import GridSection from '../components/GridSection.vue'
-import type { GridColumn } from '../components/dataGridTypes'
-import { buttonCell, wrappedCell } from '../components/gridCells'
-import { directionFor } from '../i18n'
-import { useFormat } from '../composables/useFormat'
-import { outcomeKey, percent, replayApi, replayCompareKey, type Replay } from './replayApi'
+import type {GridColumn} from '../components/dataGridTypes'
+import {buttonCell, wrappedCell} from '../components/gridCells'
+import {directionFor} from '../i18n'
+import {useFormat} from '../composables/useFormat'
+import {outcomeKey, percent, replayApi, replayCompareKey, type Replay} from './replayApi'
 
 const props = defineProps<{ first: string; second: string }>()
 
 const emit = defineEmits<{ open: [guid: string, id: number] }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 const format = useFormat()
 
 const loaded = useQuery({
@@ -45,9 +45,9 @@ const sides = computed(() => {
 
   return now
     ? [
-        { name: t('replay.first'), replay: now.first, agreed: now.firstAgreed },
-        { name: t('replay.second'), replay: now.second, agreed: now.secondAgreed },
-      ]
+      {name: t('replay.first'), replay: now.first, agreed: now.firstAgreed},
+      {name: t('replay.second'), replay: now.second, agreed: now.secondAgreed},
+    ]
     : []
 })
 
@@ -82,8 +82,8 @@ const sideRows = computed(() =>
 )
 
 const sideColumns = computed<GridColumn[]>(() => [
-  { field: 'name', title: '', hiddenTitle: t('replay.comparing') },
-  { field: 'requested', title: t('replay.requested'), minWidth: 160 },
+  {field: 'name', title: '', hiddenTitle: t('replay.comparing')},
+  {field: 'requested', title: t('replay.requested'), minWidth: 160},
   {
     field: 'prompt',
     title: t('replay.prompt'),
@@ -93,12 +93,12 @@ const sideColumns = computed<GridColumn[]>(() => [
       return wrappedCell(row.prompt, row.hash)
     },
   },
-  { field: 'model', title: t('replay.model') },
-  { field: 'scored', title: t('replay.scored'), mono: true },
-  { field: 'missed', title: t('replay.missed'), mono: true },
-  { field: 'over', title: t('replay.over'), mono: true },
-  { field: 'rate', title: t('replay.rate'), mono: true },
-  { field: 'agreed', title: t('replay.agreedCommon'), mono: true },
+  {field: 'model', title: t('replay.model')},
+  {field: 'scored', title: t('replay.scored'), mono: true},
+  {field: 'missed', title: t('replay.missed'), mono: true},
+  {field: 'over', title: t('replay.over'), mono: true},
+  {field: 'rate', title: t('replay.rate'), mono: true},
+  {field: 'agreed', title: t('replay.agreedCommon'), mono: true},
 ])
 
 type Difference = NonNullable<typeof comparison.value>['differences'][number]
@@ -151,7 +151,7 @@ const differenceColumns = computed<GridColumn[]>(() => [
       class="alert alert-error text-sm"
       data-testid="replay-compare-failed"
     >
-      <TriangleAlert class="size-5" aria-hidden="true" />
+      <TriangleAlert class="size-5" aria-hidden="true"/>
       <span>{{ t('replay.compareFailed') }}</span>
     </p>
 
@@ -166,26 +166,26 @@ const differenceColumns = computed<GridColumn[]>(() => [
     <template v-else-if="comparison">
       <GridSection key="summary">
         <template #actions>
-          <FieldHelp :label="t('replay.comparing')" :text="t('replay.compareHint')" />
+          <FieldHelp :label="t('replay.comparing')" :text="t('replay.compareHint')"/>
         </template>
         <div
           role="note"
           class="alert alert-soft alert-info text-sm"
           data-testid="replay-comparison"
         >
-          <Info class="size-5" aria-hidden="true" />
+          <Info class="size-5" aria-hidden="true"/>
           <div class="flex flex-col gap-1">
             <span>{{
-              t('replay.comparison', {
-                common: comparison.commonCases,
-                same: comparison.sameRecommendation,
-                first: comparison.firstAgreed,
-                second: comparison.secondAgreed,
-              })
-            }}</span>
+                t('replay.comparison', {
+                  common: comparison.commonCases,
+                  same: comparison.sameRecommendation,
+                  first: comparison.firstAgreed,
+                  second: comparison.secondAgreed,
+                })
+              }}</span>
             <span class="font-semibold" data-testid="replay-comparison-verdict">{{
-              t(`replay.better.${verdict}`)
-            }}</span>
+                t(`replay.better.${verdict}`)
+              }}</span>
           </div>
         </div>
 
@@ -209,8 +209,8 @@ const differenceColumns = computed<GridColumn[]>(() => [
       >
         <template #actions>
           <span class="badge badge-sm font-mono tabular-nums">{{
-            comparison.differences.length
-          }}</span>
+              comparison.differences.length
+            }}</span>
         </template>
 
         <p

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using Jube.Data.Schema;
 using LinqToDB.Mapping;
@@ -21,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The template of the working calendar the platform ships: the time zone and, in DefaultWorkingCalendarDay, the working hours that are copied into WorkingCalendar when a tenant is given its default working calendar. Global, so it holds no tenant, and written only when the database is migrated. A tenant has at most one live working calendar, so there is one template.")]
+    [TableComment(
+        "The template of the working calendar the platform ships: the time zone and, in DefaultWorkingCalendarDay, the working hours that are copied into WorkingCalendar when a tenant is given its default working calendar. Global, so it holds no tenant, and written only when the database is migrated. A tenant has at most one live working calendar, so there is one template.")]
     [PrimaryKeyConstraint("PK_DefaultWorkingCalendar")]
     [TableIndex("UX_DefaultWorkingCalendar_Guid", ["Guid"], Unique = true)]
     [TableIndex("UX_DefaultWorkingCalendar_Key", ["Key"], Unique = true)]
@@ -39,7 +39,8 @@ namespace Jube.Data.Poco
         [Column(Order = 2)]
         [ColumnType("uuid")]
         [NotNull]
-        [ColumnComment("The stable identity of the template, the same on every install: the md5 of the template table name and Key as a Guid, written as a literal in the seed.")]
+        [ColumnComment(
+            "The stable identity of the template, the same on every install: the md5 of the template table name and Key as a Guid, written as a literal in the seed.")]
         [Key(1)]
         public Guid Guid { get; set; }
 
@@ -53,7 +54,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("character varying(100)")]
         [NotNull]
-        [ColumnComment("The IANA time zone name the copy takes, such as UTC. A reset leaves the time zone of a tenant alone, because it is a fact about the tenant.")]
+        [ColumnComment(
+            "The IANA time zone name the copy takes, such as UTC. A reset leaves the time zone of a tenant alone, because it is a fact about the tenant.")]
         [Key(3)]
         public string TimeZoneId { get; set; }
 
@@ -75,7 +77,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the template is shipped, 1 once it has been withdrawn. A withdrawn template is not copied.")]
+        [ColumnComment(
+            "0 while the template is shipped, 1 once it has been withdrawn. A withdrawn template is not copied.")]
         [Key(6)]
         public byte Deleted { get; set; }
 

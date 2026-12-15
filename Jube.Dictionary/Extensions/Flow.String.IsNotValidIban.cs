@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: null or fails the IBAN checksum. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or fails the IBAN checksum. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchIsNotValidIban()
             {
                 return value.Start().MatchIsNotValidIban();
             }
 
-            [Description("Begins a pipeline from the value. True when: null or fails the IBAN checksum. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or fails the IBAN checksum. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectIsNotValidIban()
             {
                 return value.Start().RejectIsNotValidIban();
             }
 
-            [Description("Begins a pipeline from the value. True when: null or fails the IBAN checksum. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or fails the IBAN checksum. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakIsNotValidIban()
             {
                 return value.Start().BreakIsNotValidIban();
             }
 
-            [Description("Begins a pipeline from the value. True when: null or fails the IBAN checksum. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or fails the IBAN checksum. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireIsNotValidIban()
             {
                 return value.Start().RequireIsNotValidIban();
             }
 
-            [Description("Begins a pipeline from the value. True when: null or fails the IBAN checksum. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: null or fails the IBAN checksum. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureIsNotValidIban()
             {
                 return value.Start().EnsureIsNotValidIban();

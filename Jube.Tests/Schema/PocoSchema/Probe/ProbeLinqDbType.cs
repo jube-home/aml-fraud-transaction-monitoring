@@ -22,20 +22,32 @@ namespace Jube.Test.Schema.PocoSchema.Probe
     [Table(Schema = ProbeDatabase.Schema, Name = "Probe")]
     public class ProbeLinqDbType
     {
-        [Column(DbType = "integer")] [PrimaryKey] [Identity] public int Id { get; set; }
+        [Column(DbType = "integer")]
+        [PrimaryKey]
+        [Identity]
+        public int Id { get; set; }
 
-        [Column(DbType = "character varying(255)")] public string Name { get; set; }
+        [Column(DbType = "character varying(255)")]
+        public string Name { get; set; }
 
         [Column(DbType = "text")] [Nullable] public string Note { get; set; }
 
-        [Column(DbType = "double precision")] [Nullable] public double? Amount { get; set; }
+        [Column(DbType = "double precision")]
+        [Nullable]
+        public double? Amount { get; set; }
 
-        [Column(DbType = "timestamp without time zone")] public DateTime CreatedDate { get; set; }
+        [Column(DbType = "timestamp without time zone")]
+        public DateTime CreatedDate { get; set; }
 
         [Column(DbType = "uuid")] public Guid RowGuid { get; set; }
 
-        [Column(DbType = "smallint")] [NotNull] public short Flag { get; set; }
+        [Column(DbType = "smallint")]
+        [NotNull]
+        public short Flag { get; set; }
 
-        [Column(DbType = "jsonb")] [DataType(DataType.BinaryJson)] [Nullable] public string Payload { get; set; }
+        [Column(DbType = "jsonb")]
+        [DataType(DataType.BinaryJson)]
+        [Nullable]
+        public string Payload { get; set; }
     }
 }

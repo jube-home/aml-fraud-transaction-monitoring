@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Moves by Monday-to-Friday days, skipping weekends; negative moves backward.")]
         public static DateTime AddBusinessDays(this DateTime @this,
-            [Description("The number of Monday-to-Friday days to move; negative moves backward.")] int businessDays)
+            [Description("The number of Monday-to-Friday days to move; negative moves backward.")]
+            int businessDays)
         {
             var date = @this;
 

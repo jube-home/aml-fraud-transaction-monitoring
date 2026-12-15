@@ -36,7 +36,8 @@ namespace Jube.Rag.Building
                 EndLine = chunk.EndLine,
                 QualifiedName = chunk.QualifiedName,
                 Content = chunk.Markdown,
-                EmbeddingStateId = (byte)(chunk.IsMatchTarget ? RagEmbeddingState.Pending : RagEmbeddingState.NotAMatchTarget)
+                EmbeddingStateId =
+                    (byte)(chunk.IsMatchTarget ? RagEmbeddingState.Pending : RagEmbeddingState.NotAMatchTarget)
             };
         }
 
@@ -62,7 +63,8 @@ namespace Jube.Rag.Building
             return context.Length <= SourceRouteLength ? context : context[..SourceRouteLength];
         }
 
-        private static byte Resolve(bool known, byte id, List<string> unknownIds, string field, string value, string hash)
+        private static byte Resolve(bool known, byte id, List<string> unknownIds, string field, string value,
+            string hash)
         {
             if (known)
             {

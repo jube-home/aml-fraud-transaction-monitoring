@@ -20,11 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A detailed sample of one StackExchange.Redis multiplexer: outstanding work, completion counts and socket state on both the interactive and subscription connections. This is where a Redis timeout is diagnosed rather than merely observed.")]
+    [TableComment(
+        "A detailed sample of one StackExchange.Redis multiplexer: outstanding work, completion counts and socket state on both the interactive and subscription connections. This is where a Redis timeout is diagnosed rather than merely observed.")]
     [PrimaryKeyConstraint("PK_RespConnectionMultiplexerMetric")]
-    [TableIndex("IX_RespConnectionMultiplexerMetric_ClientName_Trgm", ["(lower(\"ClientName\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_RespConnectionMultiplexerMetric_ClientName_Trgm", ["(lower(\"ClientName\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_RespConnectionMultiplexerMetric_CreatedDate", ["CreatedDate"])]
-    [TableIndex("IX_RespConnectionMultiplexerMetric_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_RespConnectionMultiplexerMetric_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"],
+        Method = "gin")]
     public class RespConnectionMultiplexerMetric
     {
         [Column(Order = 1)]

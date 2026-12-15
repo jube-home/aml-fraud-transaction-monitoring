@@ -630,7 +630,8 @@ namespace Jube.Service.Repository.CaseWorkflowDisplay
 
                 if (!sqlGuard.MayAuthor(model.Sql, null))
                 {
-                    throw new ForbiddenException(strings[CaseWorkflowDisplayResources.PermissionDenied], [CaseSqlGuard.SqlPermission]);
+                    throw new ForbiddenException(strings[CaseWorkflowDisplayResources.PermissionDenied],
+                        [CaseSqlGuard.SqlPermission]);
                 }
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
@@ -762,7 +763,8 @@ namespace Jube.Service.Repository.CaseWorkflowDisplay
 
                 if (!sqlGuard.MayAuthor(model.Sql, existingSql))
                 {
-                    throw new ForbiddenException(strings[CaseWorkflowDisplayResources.PermissionDenied], [CaseSqlGuard.SqlPermission]);
+                    throw new ForbiddenException(strings[CaseWorkflowDisplayResources.PermissionDenied],
+                        [CaseSqlGuard.SqlPermission]);
                 }
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);

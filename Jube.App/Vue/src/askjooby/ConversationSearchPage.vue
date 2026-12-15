@@ -12,25 +12,25 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { ShieldAlert } from 'lucide-vue-next'
-import { hasPermission, meQueryOptions } from '../auth/me'
-import { useStoryPath } from '../composables/useStoryPath'
-import { conversationsPermissions, emptyFilter } from './conversationSearchApi'
-import type { ConversationsView } from './conversationGrid'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {ShieldAlert} from 'lucide-vue-next'
+import {hasPermission, meQueryOptions} from '../auth/me'
+import {useStoryPath} from '../composables/useStoryPath'
+import {conversationsPermissions, emptyFilter} from './conversationSearchApi'
+import type {ConversationsView} from './conversationGrid'
 import ConversationStory from './ConversationStory.vue'
 
-const { t } = useI18n()
+const {t} = useI18n()
 const me = useQuery(meQueryOptions)
-const { start, generation, remember } = useStoryPath()
+const {start, generation, remember} = useStoryPath()
 
 const allowed = computed(() =>
   conversationsPermissions.some((permission) => hasPermission(me.data.value, permission)),
 )
 
-const view = ref<ConversationsView>({ applied: { ...emptyFilter }, cursors: [null] })
+const view = ref<ConversationsView>({applied: {...emptyFilter}, cursors: [null]})
 </script>
 
 <template>
@@ -56,7 +56,7 @@ const view = ref<ConversationsView>({ applied: { ...emptyFilter }, cursors: [nul
       class="alert alert-error"
       data-testid="conversations-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
+      <ShieldAlert class="size-5" aria-hidden="true"/>
       <span>{{ t('askJoobyConversations.denied') }}</span>
     </div>
 

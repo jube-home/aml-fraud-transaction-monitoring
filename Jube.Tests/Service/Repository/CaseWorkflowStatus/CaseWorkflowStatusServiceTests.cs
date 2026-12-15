@@ -153,7 +153,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
             });
         }
 
-        private static async Task GrantStatusRoleAsync(DbContext dbContext, Guid caseWorkflowStatusGuid, string userName)
+        private static async Task GrantStatusRoleAsync(DbContext dbContext, Guid caseWorkflowStatusGuid,
+            string userName)
         {
             var roleRegistryGuid = await dbContext.UserRegistry
                 .Where(u => u.Name == userName).Select(u => u.RoleRegistryGuid).FirstAsync();

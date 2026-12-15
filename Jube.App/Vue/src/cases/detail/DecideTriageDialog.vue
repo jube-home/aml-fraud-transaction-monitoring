@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Bot } from 'lucide-vue-next'
-import { describeApiError } from '../../api/problems'
-import { queryKeys } from '../../api/queryKeys'
+import {computed, nextTick, ref, useTemplateRef, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {Bot} from 'lucide-vue-next'
+import {describeApiError} from '../../api/problems'
+import {queryKeys} from '../../api/queryKeys'
 import PanelCard from '../../components/PanelCard.vue'
-import { useToasts } from '../../stores/toasts'
+import {useToasts} from '../../stores/toasts'
 import {
   acceptedState,
   agentApi,
@@ -29,16 +29,16 @@ import {
   overriddenState,
   pendingState,
 } from './agentApi'
-import { acceptedNote } from './agentNote'
-import { caseSubtitle } from './caseSubtitle'
+import {acceptedNote} from './agentNote'
+import {caseSubtitle} from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
-import type { CaseDetail } from './types'
+import type {CaseDetail} from './types'
 
 const props = defineProps<{ open: boolean; detail: CaseDetail }>()
 
 const emit = defineEmits<{ close: []; accepted: [note: string] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -88,7 +88,7 @@ const decide = useMutation({
     const recommended = run.value
 
     toasts.success(t('caseDetail.agent.recorded'))
-    void client.invalidateQueries({ queryKey: queryKeys.service('CaseAgentRun') })
+    void client.invalidateQueries({queryKey: queryKeys.service('CaseAgentRun')})
 
     if (accept && recommended && recommended.recommendedOutcomeId !== 0)
       emit('accepted', acceptedNote(recommended.recommendedOutcomeId, recommended.rationale))
@@ -157,7 +157,7 @@ function submit(): void {
           class="text-sm text-base-content/70"
           data-testid="case-agent-accepted"
         >
-          {{ t('caseDetail.agent.acceptedBy', { user: run.decidedUser ?? '' }) }}
+          {{ t('caseDetail.agent.acceptedBy', {user: run.decidedUser ?? ''}) }}
         </p>
         <p
           v-else-if="run.stateId === overriddenState"

@@ -36,18 +36,21 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
         public const int UsRestrictedPartiesSkip = 1;
 
         public static readonly string UsRestrictedPartiesSql = $"""
-                                             INSERT INTO "SanctionEntrySource" ("Name", "Severity", "DirectoryLocation", "Delimiter", "MultiPartStringIndex",
-                                                 "ReferenceIndex", "EnableDirectoryLocation", "EnableHttpLocation", "HttpLocation", "Skip")
-                                             SELECT '{UsRestrictedPartiesName}', 1, '', ',', '{UsRestrictedPartiesMultiPartStringIndex}', {UsRestrictedPartiesReferenceIndex}, 0, 1, '{UsRestrictedPartiesHttpLocation}', {UsRestrictedPartiesSkip}
-                                             WHERE NOT EXISTS (SELECT 1 FROM "SanctionEntrySource" s
-                                                               WHERE lower(s."Name") = lower('{UsRestrictedPartiesName}') OR lower(s."HttpLocation") = lower('{UsRestrictedPartiesHttpLocation}'));
-                                             """;
+                                                                INSERT INTO "SanctionEntrySource" ("Name", "Severity", "DirectoryLocation", "Delimiter", "MultiPartStringIndex",
+                                                                    "ReferenceIndex", "EnableDirectoryLocation", "EnableHttpLocation", "HttpLocation", "Skip")
+                                                                SELECT '{UsRestrictedPartiesName}', 1, '', ',', '{UsRestrictedPartiesMultiPartStringIndex}', {UsRestrictedPartiesReferenceIndex}, 0, 1, '{UsRestrictedPartiesHttpLocation}', {UsRestrictedPartiesSkip}
+                                                                WHERE NOT EXISTS (SELECT 1 FROM "SanctionEntrySource" s
+                                                                                  WHERE lower(s."Name") = lower('{UsRestrictedPartiesName}') OR lower(s."HttpLocation") = lower('{UsRestrictedPartiesHttpLocation}'));
+                                                                """;
 
         public static void PointTheUnitedKingdomListAtItsNewAddress(Migration migration)
         {
             migration.Update.Table("SanctionEntrySource")
                 .Set(new { HttpLocation = "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv" })
-                .Where(new { Name = "BOE", HttpLocation = "https://ofsistorage.blob.core.windows.net/publishlive/ConList.csv" });
+                .Where(new
+                {
+                    Name = "BOE", HttpLocation = "https://ofsistorage.blob.core.windows.net/publishlive/ConList.csv"
+                });
         }
 
         public static void CorrectTheUnitedKingdomAndAlternateNamesMappings(Migration migration)

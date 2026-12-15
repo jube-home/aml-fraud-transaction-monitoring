@@ -267,14 +267,14 @@ namespace Jube.Test.Service.Query.ArchiveKeyReindex
                 var name = $"ZzFail{scenario.Suffix}";
 
                 await scenario.ExecuteAsync($"""
-                    CREATE OR REPLACE FUNCTION "{name}"() RETURNS trigger AS $$
-                    BEGIN RAISE EXCEPTION 'secret database text' USING ERRCODE = 'JB001'; END $$ LANGUAGE plpgsql
-                    """);
+                                             CREATE OR REPLACE FUNCTION "{name}"() RETURNS trigger AS $$
+                                             BEGIN RAISE EXCEPTION 'secret database text' USING ERRCODE = 'JB001'; END $$ LANGUAGE plpgsql
+                                             """);
 
                 await scenario.ExecuteAsync($"""
-                    CREATE TRIGGER "{name}" BEFORE INSERT ON "ArchiveKey" FOR EACH ROW
-                    WHEN (NEW."EntityAnalysisModelInstanceEntryGuid" = '{scenario.Guids[0]}') EXECUTE FUNCTION "{name}"()
-                    """);
+                                             CREATE TRIGGER "{name}" BEFORE INSERT ON "ArchiveKey" FOR EACH ROW
+                                             WHEN (NEW."EntityAnalysisModelInstanceEntryGuid" = '{scenario.Guids[0]}') EXECUTE FUNCTION "{name}"()
+                                             """);
 
                 try
                 {
@@ -305,7 +305,8 @@ namespace Jube.Test.Service.Query.ArchiveKeyReindex
                 await using var holder = new NpgsqlConnection(fx.ConnectionString);
                 await TransientStep.OpenAsync(holder);
 
-                await using (var take = new NpgsqlCommand($"select pg_advisory_lock({ArchiveKeyReindexJob.AdvisoryLockKey})",
+                await using (var take = new NpgsqlCommand(
+                                 $"select pg_advisory_lock({ArchiveKeyReindexJob.AdvisoryLockKey})",
                                  holder))
                 {
                     await take.ExecuteNonQueryAsync();

@@ -36,7 +36,8 @@ namespace Jube.Dto.Repository.AskJoobyPromptAddition
         [Key(2)]
         public string Body { get; set; } = string.Empty;
 
-        [Description("Optional free text describing what the addition is for and why it was added, up to 500 characters. Never sent to the model.")]
+        [Description(
+            "Optional free text describing what the addition is for and why it was added, up to 500 characters. Never sent to the model.")]
         [Key(3)]
         public string? Description { get; set; }
 
@@ -44,7 +45,8 @@ namespace Jube.Dto.Repository.AskJoobyPromptAddition
         [Key(4)]
         public bool Active { get; set; }
 
-        [Description("The version of the addition, which a change must quote so two edits cannot overwrite each other.")]
+        [Description(
+            "The version of the addition, which a change must quote so two edits cannot overwrite each other.")]
         [Key(5)]
         public int Version { get; set; }
 

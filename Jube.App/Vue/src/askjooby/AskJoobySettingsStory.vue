@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
+import {computed, onMounted, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
 import StorySpine from '../components/StorySpine.vue'
-import { useDirtyGuard } from '../composables/useDirtyGuard'
-import { useConfirmStore } from '../stores/confirm'
-import type { Beat } from '../story/model'
+import {useDirtyGuard} from '../composables/useDirtyGuard'
+import {useConfirmStore} from '../stores/confirm'
+import type {Beat} from '../story/model'
 import AskJoobySettingRecord from './AskJoobySettingRecord.vue'
 import AskJoobySettingsTable from './AskJoobySettingsTable.vue'
 import {
@@ -35,10 +35,10 @@ const props = defineProps<{ path?: string }>()
 
 const emit = defineEmits<{ path: [text: string] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const confirm = useConfirmStore()
 
-const address = ref<AskJoobySettingAddress>({ kind: 'list' })
+const address = ref<AskJoobySettingAddress>({kind: 'list'})
 const dirty = ref(false)
 
 useDirtyGuard(dirty, () => t('crud.leave'))
@@ -65,16 +65,16 @@ const beats = computed<Beat[]>(() => {
         settings === undefined
           ? []
           : [
-              { text: t('hierarchy.total', { count: settings.length }) },
-              ...(changed > 0
-                ? [
-                    {
-                      text: t('askJoobySettings.changed', { count: changed }),
-                      tone: 'info' as const,
-                    },
-                  ]
-                : []),
-            ],
+            {text: t('hierarchy.total', {count: settings.length})},
+            ...(changed > 0
+              ? [
+                {
+                  text: t('askJoobySettings.changed', {count: changed}),
+                  tone: 'info' as const,
+                },
+              ]
+              : []),
+          ],
     },
   ]
 
@@ -88,11 +88,11 @@ const beats = computed<Beat[]>(() => {
       name: found?.label ?? key,
       facts: found
         ? [
-            {
-              text: t(`askJoobySettings.sources.${found.source}`),
-              tone: sourceTone(found.source),
-            },
-          ]
+          {
+            text: t(`askJoobySettings.sources.${found.source}`),
+            tone: sourceTone(found.source),
+          },
+        ]
         : [],
       unsaved: dirty.value,
     })
@@ -119,7 +119,7 @@ async function leave(): Promise<void> {
   )
     return
 
-  show({ kind: 'list' })
+  show({kind: 'list'})
 }
 
 function reopen(index: number): void {

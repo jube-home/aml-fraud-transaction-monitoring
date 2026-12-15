@@ -111,13 +111,13 @@
     <data name="ModeStarting" xml:space="preserve">
     <value>El modo 1 es el único modo para un proceso que se inicia cuando se utiliza la entidad.</value>
   </data>
-  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <data name="DurationIntervalInvalid" xml:space="preserve">
     <value>Elija una de las unidades ofrecidas.</value>
   </data>
-  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <data name="DurationValueOutOfRange" xml:space="preserve">
     <value>Introduzca un número entero de {0} a {1}.</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>El proceso {0} es de un tipo que no puede utilizarse aquí.</value>
   </data>
 </root>

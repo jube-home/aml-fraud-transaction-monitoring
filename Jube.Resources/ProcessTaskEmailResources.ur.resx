@@ -36,7 +36,7 @@
             PublicKeyToken=b77a5c561934e089
         </value>
     </resheader>
-        <data name="SubjectCreated" xml:space="preserve">
+    <data name="SubjectCreated" xml:space="preserve">
         <value>Jube: آپ کو اب یہ کرنا ہے: {0}</value>
     </data>
     <data name="SubjectOverdue" xml:space="preserve">

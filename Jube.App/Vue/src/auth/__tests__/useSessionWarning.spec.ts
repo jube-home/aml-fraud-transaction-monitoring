@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { runInApp, type HostedSetup } from '../../test-support/runInApp'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {runInApp, type HostedSetup} from '../../test-support/runInApp'
 
 const useApi = vi.hoisted(() => vi.fn())
 
-vi.mock('../../api/useApi', () => ({ useApi }))
+vi.mock('../../api/useApi', () => ({useApi}))
 
-import { forgetSessionExpiry, sessionExpiresAt } from '../sessionExpiry'
-import { useSessionWarning, warningThresholdMs } from '../useSessionWarning'
+import {forgetSessionExpiry, sessionExpiresAt} from '../sessionExpiry'
+import {useSessionWarning, warningThresholdMs} from '../useSessionWarning'
 
 let hosted: HostedSetup<ReturnType<typeof useSessionWarning>> | undefined
 
@@ -100,13 +100,13 @@ describe('useSessionWarning', () => {
     sessionExpiresAt.value = Date.now() + 3_600_000
     mount()
 
-    document.body.dispatchEvent(new Event('click', { bubbles: true }))
-    document.body.dispatchEvent(new Event('change', { bubbles: true }))
+    document.body.dispatchEvent(new Event('click', {bubbles: true}))
+    document.body.dispatchEvent(new Event('change', {bubbles: true}))
 
     expect(useApi).toHaveBeenCalledTimes(1)
 
     vi.advanceTimersByTime(3 * 60_000)
-    document.body.dispatchEvent(new Event('submit', { bubbles: true }))
+    document.body.dispatchEvent(new Event('submit', {bubbles: true}))
 
     expect(useApi).toHaveBeenCalledTimes(2)
   })
@@ -114,7 +114,7 @@ describe('useSessionWarning', () => {
   it('does not ping on activity when no session expiry is known', () => {
     mount()
 
-    document.body.dispatchEvent(new Event('click', { bubbles: true }))
+    document.body.dispatchEvent(new Event('click', {bubbles: true}))
 
     expect(useApi).not.toHaveBeenCalled()
   })
@@ -125,7 +125,7 @@ describe('useSessionWarning', () => {
     hosted?.unmount()
     hosted = undefined
 
-    document.body.dispatchEvent(new Event('click', { bubbles: true }))
+    document.body.dispatchEvent(new Event('click', {bubbles: true}))
 
     expect(useApi).not.toHaveBeenCalled()
   })

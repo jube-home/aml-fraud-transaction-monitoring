@@ -24,17 +24,17 @@ namespace Jube.Data.Query.GetGraphEdgeWindowQuery
     public class GetGraphEdgeWindowQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT e."GraphEdgeId",
-                   COUNT(*)::integer AS "WindowCount",
-                   COALESCE(SUM(e."Amount"), 0) AS "WindowAmount",
-                   MIN(e."OccurredDate") AS "WindowFirst",
-                   MAX(e."OccurredDate") AS "WindowLast",
-                   ARRAY_TO_STRING((ARRAY_AGG(e."ArchiveId" ORDER BY e."OccurredDate" DESC))[1:@limit], ',') AS "ArchiveIds"
-            FROM "GraphEdgeEvent" e
-            WHERE e."GraphEdgeId" = ANY(@edges::bigint[]) AND e."Retracted" = 0
-              AND e."OccurredDate" >= @from AND e."OccurredDate" <= @to
-            GROUP BY e."GraphEdgeId"
-            """;
+                                   SELECT e."GraphEdgeId",
+                                          COUNT(*)::integer AS "WindowCount",
+                                          COALESCE(SUM(e."Amount"), 0) AS "WindowAmount",
+                                          MIN(e."OccurredDate") AS "WindowFirst",
+                                          MAX(e."OccurredDate") AS "WindowLast",
+                                          ARRAY_TO_STRING((ARRAY_AGG(e."ArchiveId" ORDER BY e."OccurredDate" DESC))[1:@limit], ',') AS "ArchiveIds"
+                                   FROM "GraphEdgeEvent" e
+                                   WHERE e."GraphEdgeId" = ANY(@edges::bigint[]) AND e."Retracted" = 0
+                                     AND e."OccurredDate" >= @from AND e."OccurredDate" <= @to
+                                   GROUP BY e."GraphEdgeId"
+                                   """;
 
         public Task<List<GetGraphEdgeWindowQueryDto>> ExecuteAsync(long[] edgeIds, DateTime from, DateTime to,
             int archiveIdLimit, CancellationToken token = default)

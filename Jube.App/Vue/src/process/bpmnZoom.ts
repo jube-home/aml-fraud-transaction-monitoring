@@ -51,7 +51,7 @@ export function attachZoom(
     })
   }
 
-  const options = { capture: true, passive: false }
+  const options = {capture: true, passive: false}
 
   container.addEventListener('wheel', wheel, options)
 

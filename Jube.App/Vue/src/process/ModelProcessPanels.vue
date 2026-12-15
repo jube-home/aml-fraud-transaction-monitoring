@@ -12,20 +12,20 @@
   see <https://www.gnu.org/licenses/>.
 -->
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { hasPermission, meQueryOptions } from '../auth/me'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {hasPermission, meQueryOptions} from '../auth/me'
 import ApiAlert from '../components/ApiAlert.vue'
 import EmptyState from '../components/EmptyState.vue'
 import ProcessMapHosts from './ProcessMapHosts.vue'
 import ProcessMapGraph from './ProcessMapGraph.vue'
-import { mapApi, mapKey, mapPermission, mapRowsOf } from './mapApi'
-import { useProcessEngine } from './useProcessEngine'
+import {mapApi, mapKey, mapPermission, mapRowsOf} from './mapApi'
+import {useProcessEngine} from './useProcessEngine'
 
 const props = defineProps<{ guid: string }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const me = useQuery(meQueryOptions)
 const engine = useProcessEngine()
 const allowed = computed(() => hasPermission(me.data.value, mapPermission))
@@ -51,8 +51,8 @@ const attached = computed(() => (map.data.value?.nodes ?? []).length > 0)
         class="flex min-w-0 flex-col gap-3"
         data-testid="model-workflows"
       >
-        <ProcessMapGraph :path="mapApi.modelSvgPath(guid)" />
-        <ProcessMapHosts :rows="mapRowsOf(map.data.value!, false)" />
+        <ProcessMapGraph :path="mapApi.modelSvgPath(guid)"/>
+        <ProcessMapHosts :rows="mapRowsOf(map.data.value!, false)"/>
       </div>
       <EmptyState v-else-if="map.isSuccess.value" key="none">{{ t('processMap.none') }}</EmptyState>
     </template>

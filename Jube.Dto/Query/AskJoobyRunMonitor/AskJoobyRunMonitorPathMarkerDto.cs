@@ -28,7 +28,8 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(0)]
         public int Sequence { get; set; }
 
-        [Description("UnplannedSpecialist when the plan did not name the specialist, DuplicateDelegation when it repeated an earlier task.")]
+        [Description(
+            "UnplannedSpecialist when the plan did not name the specialist, DuplicateDelegation when it repeated an earlier task.")]
         [Key(1)]
         public string Reason { get; set; } = string.Empty;
 

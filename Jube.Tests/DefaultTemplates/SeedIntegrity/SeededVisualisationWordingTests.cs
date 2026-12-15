@@ -19,6 +19,7 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity;
 
 [Trait("Category", "Unit")]
@@ -63,10 +64,12 @@ public sealed class SeededVisualisationWordingTests
     [Fact]
     public void EverySeriesNameFitsAPostgresIdentifierAndIsUniqueInItsDatasource()
     {
-        var offenders = library.Datasources.SelectMany(d => d.Series.Where(s => System.Text.Encoding.UTF8.GetByteCount(s.Name) > 63 || s.Name.Length == 0)
+        var offenders = library.Datasources.SelectMany(d => d.Series
+            .Where(s => System.Text.Encoding.UTF8.GetByteCount(s.Name) > 63 || s.Name.Length == 0)
             .Select(s => d.Display + " / " + s.Name)).ToList();
 
-        offenders.AddRange(library.Datasources.Where(d => d.Series.GroupBy(s => s.Name, StringComparer.Ordinal).Any(g => g.Count() > 1))
+        offenders.AddRange(library.Datasources
+            .Where(d => d.Series.GroupBy(s => s.Name, StringComparer.Ordinal).Any(g => g.Count() > 1))
             .Select(d => d.Display + " duplicate series"));
 
         offenders.Should().BeEmpty();
@@ -94,6 +97,7 @@ public sealed class SeededVisualisationWordingTests
         var templates = library.Datasources.Where(d => d.TemplateText is not null).ToList();
 
         templates.Should().NotBeEmpty();
-        templates.Where(d => d.TemplateText!.Trim().Length == 0 || d.TemplateText.Length > 20000).Select(d => d.Display).Should().BeEmpty();
+        templates.Where(d => d.TemplateText!.Trim().Length == 0 || d.TemplateText.Length > 20000).Select(d => d.Display)
+            .Should().BeEmpty();
     }
 }

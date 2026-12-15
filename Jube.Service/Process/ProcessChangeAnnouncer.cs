@@ -22,7 +22,10 @@ using log4net;
 namespace Jube.Service.Process
 {
     public sealed class ProcessChangeAnnouncer(
-        IServiceChangeBus bus, TimeSpan window, ILog? log = null, TimeSpan? settle = null)
+        IServiceChangeBus bus,
+        TimeSpan window,
+        ILog? log = null,
+        TimeSpan? settle = null)
     {
         public const string Actor = "process-engine";
         public const string TaskArea = "ProcessTask";
@@ -171,7 +174,8 @@ namespace Jube.Service.Process
             }
         }
 
-        private async Task TrailAsync(int tenantRegistryId, string area, ProcessChangeAnnouncementState slot, TimeSpan wait)
+        private async Task TrailAsync(int tenantRegistryId, string area, ProcessChangeAnnouncementState slot,
+            TimeSpan wait)
         {
             using var run = bus.BackgroundJobs.Register("ProcessChangeAnnouncerTrail", oneShot: true).Start();
 

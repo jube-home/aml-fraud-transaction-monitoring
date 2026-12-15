@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Globalization;
 using Jube.Dto.Repository.Preservation;
 using Jube.Preservation.Models;
@@ -25,7 +26,11 @@ namespace Jube.Service.Repository.Preservation
         {
             return instances.Count == 0
                 ? []
-                : [Warning(strings, "InstancesNotFinished", PreservationResources.WarningInstancesNotFinished, instances)];
+                :
+                [
+                    Warning(strings, "InstancesNotFinished", PreservationResources.WarningInstancesNotFinished,
+                        instances)
+                ];
         }
 
         public static List<PreservationImportWarningDto> ForImport(IStringLocalizer strings,

@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { Info, Plus, X } from 'lucide-vue-next'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {Info, Plus, X} from 'lucide-vue-next'
 import ExtractionCasesEditor from './ExtractionCasesEditor.vue'
 import ExtractionFieldSelect from './ExtractionFieldSelect.vue'
 import ExtractionStepRow from './ExtractionStepRow.vue'
@@ -31,7 +31,7 @@ import {
   type CompositionStep,
   type ValueType,
 } from './extractionComposition'
-import type { SourceField } from './extractionSourceApi'
+import type {SourceField} from './extractionSourceApi'
 
 const props = defineProps<{
   kindId: number
@@ -42,7 +42,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ change: [composition: Composition] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const removed = ref<{ count: number; type: ValueType }>()
 
@@ -51,7 +51,7 @@ const maximumInputs = computed(() => (props.kindId === kind.calculate ? 1 : maxi
 const inputs = computed(() => {
   const list = props.composition.inputs.slice(0, maximumInputs.value)
 
-  return list.length ? list : [{ id: '' }]
+  return list.length ? list : [{id: ''}]
 })
 
 const chosen = computed(() =>
@@ -71,11 +71,11 @@ function dataType(id: number): string {
 }
 
 function update(patch: Partial<Composition>): void {
-  emit('change', { ...props.composition, ...patch })
+  emit('change', {...props.composition, ...patch})
 }
 
 function shape(patch: Partial<Composition>): void {
-  const next = { ...props.composition, ...patch }
+  const next = {...props.composition, ...patch}
 
   if (!props.fields.length) {
     emit('change', next)
@@ -85,24 +85,24 @@ function shape(patch: Partial<Composition>): void {
 
   const settled = reconcile(props.kindId, next, props.fields)
 
-  removed.value = settled.removed ? { count: settled.removed, type: settled.type } : undefined
+  removed.value = settled.removed ? {count: settled.removed, type: settled.type} : undefined
   emit('change', settled.composition)
 }
 
 function setInput(index: number, id: string): void {
-  shape({ inputs: inputs.value.map((input, at) => (at === index ? { id } : input)) })
+  shape({inputs: inputs.value.map((input, at) => (at === index ? {id} : input))})
 }
 
 function removeInput(index: number): void {
-  shape({ inputs: inputs.value.filter((_, at) => at !== index) })
+  shape({inputs: inputs.value.filter((_, at) => at !== index)})
 }
 
 function setStep(index: number, step: CompositionStep): void {
-  shape({ steps: props.composition.steps.map((item, at) => (at === index ? step : item)) })
+  shape({steps: props.composition.steps.map((item, at) => (at === index ? step : item))})
 }
 
 function removeStep(index: number): void {
-  shape({ steps: props.composition.steps.filter((_, at) => at !== index) })
+  shape({steps: props.composition.steps.filter((_, at) => at !== index)})
 }
 
 function moved(index: number, by: number): CompositionStep[] | undefined {
@@ -115,7 +115,7 @@ function moved(index: number, by: number): CompositionStep[] | undefined {
   steps[index] = to
   steps[index + by] = from
 
-  return reconcile(props.kindId, { ...props.composition, steps }, props.fields).removed
+  return reconcile(props.kindId, {...props.composition, steps}, props.fields).removed
     ? undefined
     : steps
 }
@@ -123,7 +123,7 @@ function moved(index: number, by: number): CompositionStep[] | undefined {
 function moveStep(index: number, by: number): void {
   const steps = moved(index, by)
 
-  if (steps) shape({ steps })
+  if (steps) shape({steps})
 }
 
 function others(index: number): string[] {
@@ -133,7 +133,7 @@ function others(index: number): string[] {
 function addStep(): void {
   const definition = nextSteps.value[0]
 
-  if (definition) shape({ steps: [...props.composition.steps, newStep(definition)] })
+  if (definition) shape({steps: [...props.composition.steps, newStep(definition)]})
 }
 
 function text(event: Event): string {
@@ -199,7 +199,7 @@ function text(event: Event): string {
               :title="t('extractionSource.composition.remove')"
               @click="removeInput(index)"
             >
-              <X aria-hidden="true" class="size-4" />
+              <X aria-hidden="true" class="size-4"/>
             </button>
           </li>
         </ol>
@@ -213,7 +213,7 @@ function text(event: Event): string {
           data-testid="extraction-add-input"
           @click="update({ inputs: [...inputs, { id: '' }] })"
         >
-          <Plus aria-hidden="true" class="size-4" />
+          <Plus aria-hidden="true" class="size-4"/>
           {{ t('extractionSource.composition.addInput') }}
         </button>
 
@@ -238,7 +238,7 @@ function text(event: Event): string {
         <h4 class="heading-title text-sm">
           {{ t('extractionSource.composition.steps') }}
           <span class="badge badge-ghost badge-xs tabular-nums">
-            {{ t('extractionSource.of', { count: composition.steps.length, total: maximumParts }) }}
+            {{ t('extractionSource.of', {count: composition.steps.length, total: maximumParts}) }}
           </span>
         </h4>
         <div
@@ -247,7 +247,7 @@ function text(event: Event): string {
           class="alert alert-info alert-soft text-sm"
           data-testid="extraction-steps-removed"
         >
-          <Info aria-hidden="true" class="size-4" />
+          <Info aria-hidden="true" class="size-4"/>
           <span>
             {{
               t('extractionSource.composition.stepsRemoved', {
@@ -262,7 +262,7 @@ function text(event: Event): string {
             :aria-label="t('extractionSource.composition.dismiss')"
             @click="removed = undefined"
           >
-            <X aria-hidden="true" class="size-4" />
+            <X aria-hidden="true" class="size-4"/>
           </button>
         </div>
         <ol v-if="composition.steps.length" class="flex flex-col gap-2">
@@ -291,7 +291,7 @@ function text(event: Event): string {
             data-testid="extraction-add-step"
             @click="addStep"
           >
-            <Plus aria-hidden="true" class="size-4" />
+            <Plus aria-hidden="true" class="size-4"/>
             {{ t('extractionSource.composition.addStep') }}
           </button>
           <span

@@ -87,7 +87,7 @@
     <data name="DeleteExpiryDateMustBeFuture" xml:space="preserve">
     <value>La fecha de caducidad de la eliminación debe ser posterior a la fecha y hora actuales.</value>
   </data>
-  <data name="RemovalAwaitingApproval" xml:space="preserve">
+    <data name="RemovalAwaitingApproval" xml:space="preserve">
     <value>Esta anulación se está retirando y su retirada está pendiente de aprobación, por lo que sigue aplicándose. Haga que la retirada se apruebe, o que se rechace y se retracte, antes de añadirla de nuevo.</value>
   </data>
 </root>

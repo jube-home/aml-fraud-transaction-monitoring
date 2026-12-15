@@ -23,11 +23,11 @@ namespace Jube.Data.Query.PurgeExpiredAskJoobyMemoryQuery
         public async Task<long> ExecuteAsync(int chunkSize, CancellationToken token = default)
         {
             var sql = $"""
-                DELETE FROM "AskJoobyMemory"
-                WHERE "Id" IN (SELECT "Id" FROM "AskJoobyMemory"
-                               WHERE "ExpiresAt" < (now() at time zone 'utc') ORDER BY "Id" LIMIT {chunkSize})
-                RETURNING 1
-                """;
+                       DELETE FROM "AskJoobyMemory"
+                       WHERE "Id" IN (SELECT "Id" FROM "AskJoobyMemory"
+                                      WHERE "ExpiresAt" < (now() at time zone 'utc') ORDER BY "Id" LIMIT {chunkSize})
+                       RETURNING 1
+                       """;
 
             var deleted = await dbContext.QueryToListAsync<int>(sql, token).ConfigureAwait(false);
 

@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
+import {computed, onMounted, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
 import StorySpine from '../components/StorySpine.vue'
-import { useDirtyScope } from '../composables/useDirtyScope'
-import { useDiscardAsk } from '../composables/useDiscardAsk'
-import type { Beat, FactTone } from '../story/model'
-import { runKey, runMonitorApi, runStateNames } from './askJoobyRunMonitorApi'
-import type { ConversationsView } from './conversationGrid'
+import {useDirtyScope} from '../composables/useDirtyScope'
+import {useDiscardAsk} from '../composables/useDiscardAsk'
+import type {Beat, FactTone} from '../story/model'
+import {runKey, runMonitorApi, runStateNames} from './askJoobyRunMonitorApi'
+import type {ConversationsView} from './conversationGrid'
 import ConversationRecord from './ConversationRecord.vue'
-import type { ConversationRow } from './conversationSearchApi'
-import { decodeConversationAddress, encodeConversationAddress } from './conversationStoryPath'
+import type {ConversationRow} from './conversationSearchApi'
+import {decodeConversationAddress, encodeConversationAddress} from './conversationStoryPath'
 import ConversationsTable from './ConversationsTable.vue'
 import RunDetailPage from './RunDetailPage.vue'
 
@@ -31,9 +31,9 @@ const props = defineProps<{ path?: string }>()
 
 const emit = defineEmits<{ path: [text: string] }>()
 
-const view = defineModel<ConversationsView>('view', { required: true })
+const view = defineModel<ConversationsView>('view', {required: true})
 
-const { t } = useI18n()
+const {t} = useI18n()
 const childDirty = useDirtyScope()
 const discard = useDiscardAsk()
 
@@ -71,7 +71,7 @@ const beats = computed<Beat[]>(() => {
       id: 'conversations',
       title: t('askJoobyConversations.title'),
       facts:
-        shown.value === undefined ? [] : [{ text: t('hierarchy.shown', { count: shown.value }) }],
+        shown.value === undefined ? [] : [{text: t('hierarchy.shown', {count: shown.value})}],
     },
   ]
 
@@ -85,11 +85,11 @@ const beats = computed<Beat[]>(() => {
     name: summary?.title || String(conversationId.value),
     facts: summary
       ? [
-          { text: t(`askJoobyConversations.origins.${summary.origin}`) },
-          ...(summary.deleted
-            ? [{ text: t('askJoobyConversations.marks.deleted'), tone: 'error' as const }]
-            : []),
-        ]
+        {text: t(`askJoobyConversations.origins.${summary.origin}`)},
+        ...(summary.deleted
+          ? [{text: t('askJoobyConversations.marks.deleted'), tone: 'error' as const}]
+          : []),
+      ]
       : [],
   })
 
@@ -102,7 +102,7 @@ const beats = computed<Beat[]>(() => {
     title: t('askJoobyConversations.runs.one'),
     name: String(rootRunId.value),
     facts: stateId
-      ? [{ text: t(`askJoobyRuns.states.${runStateNames[stateId]}`), tone: stateTones[stateId] }]
+      ? [{text: t(`askJoobyRuns.states.${runStateNames[stateId]}`), tone: stateTones[stateId]}]
       : [],
   })
 

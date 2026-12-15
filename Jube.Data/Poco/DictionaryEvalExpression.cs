@@ -19,7 +19,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Named expressions available to the rule dictionary, with the compiled form and any compilation error. Static platform data rather than tenant configuration.")]
+    [TableComment(
+        "Named expressions available to the rule dictionary, with the compiled form and any compilation error. Static platform data rather than tenant configuration.")]
     [PrimaryKeyConstraint("PK_DictionaryEvalExpression")]
     public class DictionaryEvalExpression
     {

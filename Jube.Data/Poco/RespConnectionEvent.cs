@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Connection level Redis events, such as a failure or a restoration, with the endpoint, the retry count and backoff, and how many transactions were affected.")]
+    [TableComment(
+        "Connection level Redis events, such as a failure or a restoration, with the endpoint, the retry count and backoff, and how many transactions were affected.")]
     [PrimaryKeyConstraint("PK_RespConnectionEvent")]
     [TableIndex("IX_RespConnectionEvent_ConnectionTypeId", ["ConnectionTypeId"])]
     [TableIndex("IX_RespConnectionEvent_CreatedDate", ["CreatedDate"])]

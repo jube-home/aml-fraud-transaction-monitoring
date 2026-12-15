@@ -26,7 +26,10 @@ using log4net;
 namespace Jube.Service.Process.Library
 {
     public sealed class ApprovalProcessDemonstrationStarter(
-        DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog log)
+        DbContext dbContext,
+        IProcessEngine engine,
+        IProcessTenantMapper tenantMapper,
+        ILog log)
     {
         public const string Maker = "Analyst";
         public const string ChangeName = "approval_demonstration";
@@ -102,19 +105,21 @@ namespace Jube.Service.Process.Library
             var key = ApprovalProcessService.BusinessKey(Kind, entityId, 1);
 
             await new ProcessStarter(dbContext, tenant, engine, tenantMapper).StartAsync(
-                new StartProcessCommand(binding.DefinitionKey, key, $"demonstration:{key}", new Dictionary<string, object?>
-                {
-                    ["approvalKind"] = (int)Kind,
-                    ["approvalKindName"] = Kind.ToString(),
-                    ["entityId"] = entityId,
-                    ["version"] = 1,
-                    ["modelId"] = modelId,
-                    ["maker"] = Maker,
-                    ["requester"] = Maker,
-                    ["requiredApprovers"] = Math.Max(1, binding.RequiredApprovers)
-                }, Maker, null), token).ConfigureAwait(false);
+                new StartProcessCommand(binding.DefinitionKey, key, $"demonstration:{key}",
+                    new Dictionary<string, object?>
+                    {
+                        ["approvalKind"] = (int)Kind,
+                        ["approvalKindName"] = Kind.ToString(),
+                        ["entityId"] = entityId,
+                        ["version"] = 1,
+                        ["modelId"] = modelId,
+                        ["maker"] = Maker,
+                        ["requester"] = Maker,
+                        ["requiredApprovers"] = Math.Max(1, binding.RequiredApprovers)
+                    }, Maker, null), token).ConfigureAwait(false);
 
-            log.Info($"ApprovalProcessDemonstration: change {entityId} on model {modelId} sent to '{binding.DefinitionKey}'.");
+            log.Info(
+                $"ApprovalProcessDemonstration: change {entityId} on model {modelId} sent to '{binding.DefinitionKey}'.");
 
             return true;
         }

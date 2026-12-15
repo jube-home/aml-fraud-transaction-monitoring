@@ -209,7 +209,8 @@ namespace Jube.App.Endpoints.Repository
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"{method} {route}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
+                    log.Warn(
+                        $"{method} {route}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
                 }
 
                 return TypedResults.Conflict(new

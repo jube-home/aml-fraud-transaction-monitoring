@@ -22,13 +22,13 @@ namespace Jube.Data.Query.ConfirmUserRegistryTotpEnrolmentByNameQuery
     public class ConfirmUserRegistryTotpEnrolmentByNameQuery(DbContext dbContext)
     {
         private const string Sql = """
-            UPDATE "UserRegistry"
-            SET "TotpLastAcceptedStep" = @step, "TotpEnrolledDate" = @now, "TotpEnrolmentCodeHash" = NULL,
-                "TotpEnrolmentCodeIssuedDate" = NULL
-            WHERE "Name" = @user AND "TotpSecret" IS NOT NULL AND "TotpEnrolledDate" IS NULL
-              AND "TotpEnrolmentCodeHash" IS NOT NULL AND "TotpEnrolmentCodeIssuedDate" >= @notBefore
-              AND ("Deleted" IS NULL OR "Deleted" = 0)
-            """;
+                                   UPDATE "UserRegistry"
+                                   SET "TotpLastAcceptedStep" = @step, "TotpEnrolledDate" = @now, "TotpEnrolmentCodeHash" = NULL,
+                                       "TotpEnrolmentCodeIssuedDate" = NULL
+                                   WHERE "Name" = @user AND "TotpSecret" IS NOT NULL AND "TotpEnrolledDate" IS NULL
+                                     AND "TotpEnrolmentCodeHash" IS NOT NULL AND "TotpEnrolmentCodeIssuedDate" >= @notBefore
+                                     AND ("Deleted" IS NULL OR "Deleted" = 0)
+                                   """;
 
         public Task<int> ExecuteAsync(string userName, long step, DateTime now, DateTime notBefore,
             CancellationToken token = default)

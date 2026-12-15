@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using FluentAssertions;
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark;
@@ -23,7 +22,9 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
     [Trait("Category", "Unit")]
     public sealed class PresentationCheckTests
     {
-        private const string Svg = "```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"10\" height=\"10\"/></svg>\n```";
+        private const string Svg =
+            "```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"10\" height=\"10\"/></svg>\n```";
+
         private const string Table = "| Name | Amount |\n| --- | ---: |\n| a | 1 |\n| b | 2 |";
 
         [Fact]
@@ -65,7 +66,8 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
         [Fact]
         public void RawHtmlInTheProseFails()
         {
-            PresentationCheck.Check($"<div>hi</div>\n\n{Table}\n\n{Svg}").Finding.Should().Be(PresentationFinding.RawHtml);
+            PresentationCheck.Check($"<div>hi</div>\n\n{Table}\n\n{Svg}").Finding.Should()
+                .Be(PresentationFinding.RawHtml);
         }
 
         [Fact]

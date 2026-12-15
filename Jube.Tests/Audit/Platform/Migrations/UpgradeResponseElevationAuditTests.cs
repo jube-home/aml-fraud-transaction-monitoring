@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Test.Audit.Platform.Support;
@@ -27,9 +26,9 @@ namespace Jube.Test.Audit.Platform.Migrations
         public async Task TheElevationColumnBecomesAnIntegerAsync()
         {
             (await fixture.Database.ScalarAsync<string>("""
-                select data_type from information_schema.columns
-                where table_name = 'EntityAnalysisModelActivationRule' and column_name = 'ResponseElevation'
-                """)).Should().Be("integer");
+                                                        select data_type from information_schema.columns
+                                                        where table_name = 'EntityAnalysisModelActivationRule' and column_name = 'ResponseElevation'
+                                                        """)).Should().Be("integer");
         }
 
         [Theory]
@@ -40,23 +39,23 @@ namespace Jube.Test.Audit.Platform.Migrations
         public async Task AFractionalElevationIsRoundedAndKeepsItsRuleAsync(string name, int expected)
         {
             (await fixture.Database.ScalarAsync<int>($"""
-                select "ResponseElevation" from "EntityAnalysisModelActivationRule"
-                where "EntityAnalysisModelId" = {fixture.ModelId} and "Name" = '{name}' and "EnableResponseElevation" = 1
-                """)).Should().Be(expected);
+                                                      select "ResponseElevation" from "EntityAnalysisModelActivationRule"
+                                                      where "EntityAnalysisModelId" = {fixture.ModelId} and "Name" = '{name}' and "EnableResponseElevation" = 1
+                                                      """)).Should().Be(expected);
         }
 
         [Fact]
         public async Task ANullElevationStaysNullAndNoRuleIsLostAsync()
         {
             (await fixture.Database.ScalarAsync<int>($"""
-                select count(*) from "EntityAnalysisModelActivationRule"
-                where "EntityAnalysisModelId" = {fixture.ModelId} and "Name" like 'ZzTestElev%'
-                """)).Should().Be(5);
+                                                      select count(*) from "EntityAnalysisModelActivationRule"
+                                                      where "EntityAnalysisModelId" = {fixture.ModelId} and "Name" like 'ZzTestElev%'
+                                                      """)).Should().Be(5);
 
             (await fixture.Database.ScalarAsync<int>($"""
-                select count(*) from "EntityAnalysisModelActivationRule"
-                where "EntityAnalysisModelId" = {fixture.ModelId} and "Name" = 'ZzTestElevNull' and "ResponseElevation" is null
-                """)).Should().Be(1);
+                                                      select count(*) from "EntityAnalysisModelActivationRule"
+                                                      where "EntityAnalysisModelId" = {fixture.ModelId} and "Name" = 'ZzTestElevNull' and "ResponseElevation" is null
+                                                      """)).Should().Be(1);
         }
     }
 }

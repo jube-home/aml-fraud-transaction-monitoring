@@ -20,10 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A named, typed column a template tile is expected to return and the chart role it takes, copied into VisualisationRegistryDatasourceSeries. Global, written only when the database is migrated. Has no Guid because the table it is copied into has none.")]
+    [TableComment(
+        "A named, typed column a template tile is expected to return and the chart role it takes, copied into VisualisationRegistryDatasourceSeries. Global, written only when the database is migrated. Has no Guid because the table it is copied into has none.")]
     [PrimaryKeyConstraint("PK_DefaultVisualisationRegistryDatasourceSeries")]
-    [ForeignKeyConstraint("FK_DefaultVisualisationRegistryDatasourceSeries_DefaultVisualis", ["DefaultVisualisationRegistryDatasourceId"], "DefaultVisualisationRegistryDatasource", ["Id"])]
-    [TableIndex("IX_DefaultVisualisationRegistryDatasourceSeries_DatasourceId", ["DefaultVisualisationRegistryDatasourceId"])]
+    [ForeignKeyConstraint("FK_DefaultVisualisationRegistryDatasourceSeries_DefaultVisualis",
+        ["DefaultVisualisationRegistryDatasourceId"], "DefaultVisualisationRegistryDatasource", ["Id"])]
+    [TableIndex("IX_DefaultVisualisationRegistryDatasourceSeries_DatasourceId",
+        ["DefaultVisualisationRegistryDatasourceId"])]
     public class DefaultVisualisationRegistryDatasourceSeries
     {
         [Column(Order = 1)]
@@ -66,7 +69,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The chart role the column is explicitly assigned to, or null. See VisualisationRegistryDatasourceSeries.RoleId.")]
+        [ColumnComment(
+            "The chart role the column is explicitly assigned to, or null. See VisualisationRegistryDatasourceSeries.RoleId.")]
         [Key(5)]
         public int? RoleId { get; set; }
 
@@ -116,7 +120,8 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("1 when the column is left out of the grid of the template tile, NULL or 0 when it is shown. Copied into VisualisationRegistryDatasourceSeries.GridHidden; see that column.")]
+        [ColumnComment(
+            "1 when the column is left out of the grid of the template tile, NULL or 0 when it is shown. Copied into VisualisationRegistryDatasourceSeries.GridHidden; see that column.")]
         [Key(12)]
         public byte? GridHidden { get; set; }
     }

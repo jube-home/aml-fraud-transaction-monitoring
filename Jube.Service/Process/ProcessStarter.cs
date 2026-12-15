@@ -25,7 +25,10 @@ using Jube.Service.Repository.ProcessDefinition;
 namespace Jube.Service.Process
 {
     public sealed class ProcessStarter(
-        DbContext dbContext, int tenantRegistryId, IProcessEngine engine, IProcessTenantMapper tenantMapper,
+        DbContext dbContext,
+        int tenantRegistryId,
+        IProcessEngine engine,
+        IProcessTenantMapper tenantMapper,
         ProcessChangeAnnouncer? announcer = null)
     {
         private readonly ProcessDefinitionRepository definitions = new(dbContext, tenantRegistryId, "process-starter");
@@ -42,7 +45,8 @@ namespace Jube.Service.Process
                 throw new NotFoundException($"There is no process with the key '{command.DefinitionKey}'.");
             }
 
-            var version = await versions.GetLastApprovedByProcessDefinitionIdAsync(definition.Id, token).ConfigureAwait(false);
+            var version = await versions.GetLastApprovedByProcessDefinitionIdAsync(definition.Id, token)
+                .ConfigureAwait(false);
 
             if (version is null)
             {
@@ -108,7 +112,8 @@ namespace Jube.Service.Process
                         ? ProcessVariable.Empty
                         : ProcessVariable.Text(version.RunAsUser);
                     variables["jubeDefinitionVersion"] = ProcessVariable.Integer(version.VersionNumber);
-                    variables[ProcessEngineInstanceFinder.IdentityVariable] = ProcessVariable.Text(row!.Guid.ToString());
+                    variables[ProcessEngineInstanceFinder.IdentityVariable] =
+                        ProcessVariable.Text(row!.Guid.ToString());
 
                     var started = await engine.StartAsync(
                         new StartProcessRequest(engineTenant, command.DefinitionKey, command.BusinessKey, variables),

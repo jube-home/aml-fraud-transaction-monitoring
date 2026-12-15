@@ -17,15 +17,32 @@ namespace Jube.Dto.Options
 
     public enum ProcessBindingDecisionKind
     {
-        [Description("Start a process when it is used")] StartProcess = 0,
+        [Description("Start a process when it is used")]
+        StartProcess = 0,
         [Description("Decide closing a case")] CloseCase = 1,
-        [Description("Decide moving a case into the status")] MoveCaseIntoStatus = 2,
-        [Description("Decide reopening a case")] ReopenCase = 3,
-        [Description("Decide releasing a held payment")] ReleaseHeldPayment = 4,
-        [Description("Decide refusing a held payment")] RefuseHeldPayment = 5,
-        [Description("Decide submitting the form")] SubmitForm = 6,
-        [Description("Decide running the macro")] RunMacro = 7,
-        [Description("Decide adding a note with the action")] AddNoteWithAction = 8,
-        [Description("Decide approval of the model's changes")] ApproveModelChanges = 9
+
+        [Description("Decide moving a case into the status")]
+        MoveCaseIntoStatus = 2,
+
+        [Description("Decide reopening a case")]
+        ReopenCase = 3,
+
+        [Description("Decide releasing a held payment")]
+        ReleaseHeldPayment = 4,
+
+        [Description("Decide refusing a held payment")]
+        RefuseHeldPayment = 5,
+
+        [Description("Decide submitting the form")]
+        SubmitForm = 6,
+
+        [Description("Decide running the macro")]
+        RunMacro = 7,
+
+        [Description("Decide adding a note with the action")]
+        AddNoteWithAction = 8,
+
+        [Description("Decide approval of the model's changes")]
+        ApproveModelChanges = 9
     }
 }

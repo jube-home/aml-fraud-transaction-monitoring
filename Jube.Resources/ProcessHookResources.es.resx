@@ -90,25 +90,25 @@
     <data name="HookNotFound" xml:space="preserve">
     <value>No existe el evento de caso {0}.</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>El proceso {0} es de un tipo que no puede utilizarse aquí.</value>
   </data>
-  <data name="CaseWorkflowRequired" xml:space="preserve">
+    <data name="CaseWorkflowRequired" xml:space="preserve">
     <value>Un evento de caso pertenece a un flujo de trabajo de casos: créelo en el flujo de trabajo de casos.</value>
   </data>
-  <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <data name="CaseWorkflowNotFound" xml:space="preserve">
     <value>El flujo de trabajo de casos no existe.</value>
   </data>
-  <data name="EventSetOnActivationRule" xml:space="preserve">
+    <data name="EventSetOnActivationRule" xml:space="preserve">
     <value>«Regla de activación coincidente» se configura en la regla de activación, no como un evento de caso.</value>
   </data>
-  <data name="EventKindFixed" xml:space="preserve">
+    <data name="EventKindFixed" xml:space="preserve">
     <value>El evento de un evento de caso no puede cambiarse. Cree un nuevo evento de caso.</value>
   </data>
-  <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
+    <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
     <value>Todos los flujos de trabajo de casos</value>
   </data>
-  <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
+    <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
     <value>Este flujo de trabajo de casos</value>
   </data>
 </root>

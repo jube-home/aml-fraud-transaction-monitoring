@@ -268,8 +268,11 @@ namespace Jube.CLI.MessageQueue
 
             await using var dbContext = DbContext();
 
-            return [.. await new ArchiveRepository(dbContext)
-                .GetExistingEntityAnalysisModelInstanceEntryGuidsAsync(guids, token).ConfigureAwait(false)];
+            return
+            [
+                .. await new ArchiveRepository(dbContext)
+                    .GetExistingEntityAnalysisModelInstanceEntryGuidsAsync(guids, token).ConfigureAwait(false)
+            ];
         }
 
         private DbContext DbContext()

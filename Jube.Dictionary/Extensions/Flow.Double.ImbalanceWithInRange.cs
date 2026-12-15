@@ -17,95 +17,130 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<double> flow)
         {
-            [Description("True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchImbalanceWithInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.DoubleImbalanceWithInRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Match,
+                        FlowPredicates.DoubleImbalanceWithInRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectImbalanceWithInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.DoubleImbalanceWithInRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Reject,
+                        FlowPredicates.DoubleImbalanceWithInRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakImbalanceWithInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.DoubleImbalanceWithInRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Break,
+                        FlowPredicates.DoubleImbalanceWithInRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireImbalanceWithInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.DoubleImbalanceWithInRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Require,
+                        FlowPredicates.DoubleImbalanceWithInRange(flow.Value, other, lowerBound, upperBound));
             }
 
-            [Description("True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureImbalanceWithInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return flow.IsDecided
                     ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.DoubleImbalanceWithInRange(flow.Value, other, lowerBound, upperBound));
+                    : flow.Apply(FlowKind.Ensure,
+                        FlowPredicates.DoubleImbalanceWithInRange(flow.Value, other, lowerBound, upperBound));
             }
         }
 
         extension(double value)
         {
-            [Description("Begins a pipeline from the value. True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Decides matched if so; otherwise continues.")]
             public Flow<double> MatchImbalanceWithInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().MatchImbalanceWithInRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Decides rejected if so; otherwise continues.")]
             public Flow<double> RejectImbalanceWithInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RejectImbalanceWithInRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Decides broken if so; otherwise continues.")]
             public Flow<double> BreakImbalanceWithInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().BreakImbalanceWithInRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Continues if so; otherwise decides rejected.")]
             public Flow<double> RequireImbalanceWithInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().RequireImbalanceWithInRange(other, lowerBound, upperBound);
             }
 
-            [Description("Begins a pipeline from the value. True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: how one sided the value and the other are, from -1 (all the other) through 0 to 1 (all this value) is between the bounds, both included. Continues if so; otherwise decides broken.")]
             public Flow<double> EnsureImbalanceWithInRange([Description("The other number.")] double other,
-                [Description("The lower bound the calculation is compared with.")] double lowerBound,
-                [Description("The upper bound the calculation is compared with.")] double upperBound)
+                [Description("The lower bound the calculation is compared with.")]
+                double lowerBound,
+                [Description("The upper bound the calculation is compared with.")]
+                double upperBound)
             {
                 return value.Start().EnsureImbalanceWithInRange(other, lowerBound, upperBound);
             }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
 
@@ -25,7 +24,8 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
 
         protected override async Task<ProbeResult> ExecuteAsync(ProbeContext context, CancellationToken token)
         {
-            var own = await ThinkingTrial.RunAsync(context, context.ThinkingDialect, false, token).ConfigureAwait(false);
+            var own = await ThinkingTrial.RunAsync(context, context.ThinkingDialect, false, token)
+                .ConfigureAwait(false);
 
             if (own is { Rejected: false, Reply: { } reply } && !ThinkingTrial.Reasoned(reply))
             {

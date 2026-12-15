@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.CaseRisk.Analytics.Models;
 
 namespace Jube.CaseRisk.Analytics

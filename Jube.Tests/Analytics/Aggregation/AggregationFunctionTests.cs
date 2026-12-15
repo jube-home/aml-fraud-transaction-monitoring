@@ -31,7 +31,8 @@ namespace Jube.Test.Analytics.Aggregation
             CentralTendencyAggregations.HarmonicMean([1, 2, 4]).Should().BeApproximately(12d / 7d, Tight);
             CentralTendencyAggregations.TrimmedMean([100, 1, 4, 2, 3], 0.2).Should().BeApproximately(3, Tight);
             CentralTendencyAggregations.WinsorisedMean([100, 1, 4, 2, 3], 0.2).Should().BeApproximately(3, Tight);
-            CentralTendencyAggregations.ExponentialWeightedMean([10, 20, 30], 0.5).Should().BeApproximately(42.5 / 1.75, Tight);
+            CentralTendencyAggregations.ExponentialWeightedMean([10, 20, 30], 0.5).Should()
+                .BeApproximately(42.5 / 1.75, Tight);
             CentralTendencyAggregations.ExponentialWeightedMean([10, 20, 30], 1).Should().Be(30);
             CentralTendencyAggregations.RootMeanSquare([3, 4]).Should().BeApproximately(Math.Sqrt(12.5), Tight);
         }
@@ -58,7 +59,8 @@ namespace Jube.Test.Analytics.Aggregation
             DispersionAggregations.MedianAbsoluteDeviation(textbook).Should().BeApproximately(0.741301109252801, Tight);
             DispersionAggregations.MeanAbsoluteDeviation(textbook).Should().BeApproximately(1.5, Tight);
             DispersionAggregations.MeanAbsoluteDeviation(textbook, true).Should().BeApproximately(1.5, Tight);
-            DispersionAggregations.CoefficientOfVariation(textbook).Should().BeApproximately(Math.Sqrt(32d / 7d) / 5d, Tight);
+            DispersionAggregations.CoefficientOfVariation(textbook).Should()
+                .BeApproximately(Math.Sqrt(32d / 7d) / 5d, Tight);
         }
 
         [Fact]

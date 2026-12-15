@@ -35,7 +35,8 @@ namespace Jube.Schema.Diagrams
             return $"{relationship.JoinLine} ({string.Join(", ", notes)})";
         }
 
-        public static string DiagramLabel(SchemaRelationship relationship, IReadOnlySet<string> denied, bool columns = true)
+        public static string DiagramLabel(SchemaRelationship relationship, IReadOnlySet<string> denied,
+            bool columns = true)
         {
             var notes = new List<string> { relationship.Label };
 

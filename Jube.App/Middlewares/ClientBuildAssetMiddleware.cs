@@ -21,7 +21,9 @@ using Microsoft.AspNetCore.StaticFiles;
 
 namespace Jube.App.Middlewares
 {
-    public class ClientBuildAssetMiddleware(RequestDelegate next, ClientAssetStore store,
+    public class ClientBuildAssetMiddleware(
+        RequestDelegate next,
+        ClientAssetStore store,
         IWebHostEnvironment webHostEnvironment)
     {
         private static readonly FileExtensionContentTypeProvider contentTypes = new();

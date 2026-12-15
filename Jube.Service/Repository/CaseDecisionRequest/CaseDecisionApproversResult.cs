@@ -14,7 +14,11 @@
 namespace Jube.Service.Repository.CaseDecisionRequest
 {
     public sealed record CaseDecisionApproversResult(
-        bool Known, int Count, IReadOnlyList<string> Names, bool RequesterIsOnlyApprover, bool ViewerCanApprove)
+        bool Known,
+        int Count,
+        IReadOnlyList<string> Names,
+        bool RequesterIsOnlyApprover,
+        bool ViewerCanApprove)
     {
         public static CaseDecisionApproversResult Unknown { get; } = new(false, 0, [], false, false);
     }

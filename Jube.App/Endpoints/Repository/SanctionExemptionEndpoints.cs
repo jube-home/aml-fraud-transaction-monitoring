@@ -123,12 +123,13 @@ namespace Jube.App.Endpoints.Repository
             IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, async service =>
-            {
-                await service.DecideAsync(model, true, token);
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
+                async service =>
+                {
+                    await service.DecideAsync(model, true, token);
 
-                return TypedResults.NoContent();
-            }, token);
+                    return TypedResults.NoContent();
+                }, token);
         }
 
         private static Task<IResult> RejectAsync([FromBody] SanctionExemptionDecisionDto model,
@@ -136,12 +137,13 @@ namespace Jube.App.Endpoints.Repository
             IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, async service =>
-            {
-                await service.DecideAsync(model, false, token);
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
+                async service =>
+                {
+                    await service.DecideAsync(model, false, token);
 
-                return TypedResults.NoContent();
-            }, token);
+                    return TypedResults.NoContent();
+                }, token);
         }
 
         private static Task<IResult> RetractAsync(int id, HttpContext httpContext, ILog log,
@@ -149,12 +151,13 @@ namespace Jube.App.Endpoints.Repository
             IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, async service =>
-            {
-                await service.RetractAsync(id, token);
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
+                async service =>
+                {
+                    await service.RetractAsync(id, token);
 
-                return TypedResults.NoContent();
-            }, token);
+                    return TypedResults.NoContent();
+                }, token);
         }
 
         private static async Task<IResult> ExecuteAsync(HttpContext httpContext, ILog log,

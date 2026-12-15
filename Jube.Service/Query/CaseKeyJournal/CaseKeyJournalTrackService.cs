@@ -102,7 +102,8 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             return new CaseKeyJournalTrackService(dbContext, userName, resolvedTenantRegistryId.Value,
                 permissionValidation, log, auditLog, serviceChangeBus, strings, search,
-                dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString")
+                dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString ??
+                dynamicEnvironment.AppSettings("ConnectionString")
                 ?? throw new InvalidOperationException("No report or primary connection string is available."));
         }
 
@@ -150,7 +151,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                 var minimum = request.MinimumKilometres ?? JournalTravel.MinimumKilometres;
 
                 var modelId = (await new CaseWorkflowRepository(dbContext, tenantRegistryId)
-                    .GetByGuidAsync(request.CaseWorkflowGuid, token).ConfigureAwait(false))?.EntityAnalysisModelId
+                                  .GetByGuidAsync(request.CaseWorkflowGuid, token).ConfigureAwait(false))
+                              ?.EntityAnalysisModelId
                               ?? throw new NotFoundException(strings[CaseKeyJournalResources.WorkflowNotFound]);
 
                 var xPaths = (await new GetCaseWorkflowXPathByCaseWorkflowIdQuery(dbContext, userName)
@@ -356,11 +358,13 @@ namespace Jube.Service.Query.CaseKeyJournal
             }
 
             var onWorkflow = (await new CaseRepository(dbContext, tenantRegistryId)
-                .GetByIdAsync(request.CaseId.Value, token).ConfigureAwait(false))?.CaseWorkflowGuid == request.CaseWorkflowGuid;
+                                 .GetByIdAsync(request.CaseId.Value, token).ConfigureAwait(false))?.CaseWorkflowGuid ==
+                             request.CaseWorkflowGuid;
 
             return onWorkflow
                 ? (await new CaseKeyJournalPinRepository(dbContext, userName)
-                    .ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(request.CaseId.Value, token).ConfigureAwait(false)).ToHashSet()
+                    .ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(request.CaseId.Value, token)
+                    .ConfigureAwait(false)).ToHashSet()
                 : new HashSet<Guid>();
         }
 

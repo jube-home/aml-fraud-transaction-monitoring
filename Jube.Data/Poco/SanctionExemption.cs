@@ -20,9 +20,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A good-guy entry: a screened name that an analyst has judged is not the sanctioned entity it matched. Needs a second person to approve before it takes effect. While approved and unexpired, that entry is left out of the matches for that name in that tenant.")]
+    [TableComment(
+        "A good-guy entry: a screened name that an analyst has judged is not the sanctioned entity it matched. Needs a second person to approve before it takes effect. While approved and unexpired, that entry is left out of the matches for that name in that tenant.")]
     [PrimaryKeyConstraint("PK_SanctionExemption")]
-    [TableIndex("IX_SanctionExemption_Live", ["TenantRegistryId", "NameKey", "SanctionEntrySourceId", "SanctionEntryReference"], Unique = true, Predicate = "\"StateId\" IN (1, 2)")]
+    [TableIndex("IX_SanctionExemption_Live",
+        ["TenantRegistryId", "NameKey", "SanctionEntrySourceId", "SanctionEntryReference"], Unique = true,
+        Predicate = "\"StateId\" IN (1, 2)")]
     [TableIndex("IX_SanctionExemption_Tenant", ["TenantRegistryId", "StateId"])]
     public class SanctionExemption
     {
@@ -57,7 +60,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("character varying(500)")]
         [NotNull]
-        [ColumnComment("The screened name folded and tokenised the way the matcher does, tokens sorted, so spelling variants in case, punctuation and word order are the same key.")]
+        [ColumnComment(
+            "The screened name folded and tokenised the way the matcher does, tokens sorted, so spelling variants in case, punctuation and word order are the same key.")]
         [Key(4)]
         public string NameKey { get; set; }
 
@@ -92,7 +96,8 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (SanctionExemptionState): 1 Pending approval, 2 Approved, 3 Rejected, 4 Retracted.")]
+        [ColumnComment(
+            "Enumeration (SanctionExemptionState): 1 Pending approval, 2 Approved, 3 Rejected, 4 Retracted.")]
         [Key(9)]
         public short StateId { get; set; }
 
@@ -113,7 +118,8 @@ namespace Jube.Data.Poco
         [Column(Order = 13)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Who approved or rejected it. Never overwritten by a retraction, so an approved exemption that is later retracted still says who approved it. Null while it is undecided.")]
+        [ColumnComment(
+            "Who approved or rejected it. Never overwritten by a retraction, so an approved exemption that is later retracted still says who approved it. Null while it is undecided.")]
         [Key(12)]
         public string DecidedUser { get; set; }
 
@@ -134,7 +140,8 @@ namespace Jube.Data.Poco
         [Column(Order = 16)]
         [ColumnType("character varying")]
         [Nullable]
-        [ColumnComment("Who retracted it, whether it was still pending or already approved. Null while it has not been retracted.")]
+        [ColumnComment(
+            "Who retracted it, whether it was still pending or already approved. Null while it has not been retracted.")]
         [Key(15)]
         public string RetractedUser { get; set; }
 

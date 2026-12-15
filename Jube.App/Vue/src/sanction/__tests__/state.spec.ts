@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { canSearch, paramsOf, sanctionQuery } from '../state'
+import {describe, expect, it} from 'vitest'
+import {canSearch, paramsOf, sanctionQuery} from '../state'
 
 describe('paramsOf', () => {
   it('fills the old page defaults for anything not supplied', () => {
-    expect(paramsOf({ multiPartString: 'Ivan' })).toEqual({
+    expect(paramsOf({multiPartString: 'Ivan'})).toEqual({
       multiPartString: 'Ivan',
       distance: 2,
       maxDistanceRatio: 0.3,
@@ -28,7 +28,7 @@ describe('paramsOf', () => {
   })
 
   it('keeps what a host supplies, including a zero', () => {
-    expect(paramsOf({ multiPartString: 'x', distance: 0, maxDistanceRatio: 0 })).toMatchObject({
+    expect(paramsOf({multiPartString: 'x', distance: 0, maxDistanceRatio: 0})).toMatchObject({
       distance: 0,
       maxDistanceRatio: 0,
     })
@@ -38,8 +38,8 @@ describe('paramsOf', () => {
 describe('canSearch', () => {
   it('needs some text that is not only white space', () => {
     expect(canSearch(paramsOf({}))).toBe(false)
-    expect(canSearch(paramsOf({ multiPartString: '   ' }))).toBe(false)
-    expect(canSearch(paramsOf({ multiPartString: ' Ivan ' }))).toBe(true)
+    expect(canSearch(paramsOf({multiPartString: '   '}))).toBe(false)
+    expect(canSearch(paramsOf({multiPartString: ' Ivan '}))).toBe(true)
   })
 })
 
@@ -62,7 +62,7 @@ describe('sanctionQuery', () => {
   })
 
   it('sends the four parameters the Invoke endpoint reads, with the text trimmed', () => {
-    expect(sanctionQuery(paramsOf({ multiPartString: '  Ivan Petrov ' }))).toEqual({
+    expect(sanctionQuery(paramsOf({multiPartString: '  Ivan Petrov '}))).toEqual({
       multiPartString: 'Ivan Petrov',
       distance: 2,
       maxDistanceRatio: 0.3,

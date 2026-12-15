@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Who claimed a process task and when, so a task held too long can be released and a supervisor can see how long it has been held. A row exists only while the task is claimed.")]
+    [TableComment(
+        "Who claimed a process task and when, so a task held too long can be released and a supervisor can see how long it has been held. A row exists only while the task is claimed.")]
     [PrimaryKeyConstraint("PK_ProcessTaskClaim")]
-    [TableIndex("UX_ProcessTaskClaim_Task", ["TenantRegistryId", "EngineTaskId"], Unique = true, Predicate = "\"Deleted\" = 0")]
+    [TableIndex("UX_ProcessTaskClaim_Task", ["TenantRegistryId", "EngineTaskId"], Unique = true,
+        Predicate = "\"Deleted\" = 0")]
     public class ProcessTaskClaim
     {
         [Column(Order = 1)]
@@ -65,7 +67,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
+        [ColumnComment(
+            "0 while the row is in use, 1 once it has been logically deleted. The application database role has no DELETE grant, so nothing in this table is ever removed physically except by erasure; every read filters on Deleted = 0.")]
         [Key(5)]
         public byte Deleted { get; set; }
 
@@ -79,7 +82,8 @@ namespace Jube.Data.Poco
         [Column(Order = 8)]
         [ColumnType("character varying(255)")]
         [Nullable]
-        [ColumnComment("The user who logically deleted the row, or the user who ran the Preservation import that cleared it.")]
+        [ColumnComment(
+            "The user who logically deleted the row, or the user who ran the Preservation import that cleared it.")]
         [Key(7)]
         public string DeletedUser { get; set; }
     }

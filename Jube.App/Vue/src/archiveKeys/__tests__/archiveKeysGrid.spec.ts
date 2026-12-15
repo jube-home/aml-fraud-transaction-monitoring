@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import { fieldColumns, storageColumns } from '../archiveKeysGrid'
+import {describe, expect, it} from 'vitest'
+import {fieldColumns, storageColumns} from '../archiveKeysGrid'
 
 const context = {
   t: (key: string) => key,
@@ -50,8 +50,8 @@ describe('the Archive Key field columns', () => {
     const status = columns.find((column) => column.field === 'statusId')!
 
     expect(kind.format?.(13)).toBe('archiveKeys.kinds.13')
-    expect(status.badge?.(4)).toEqual({ label: 'archiveKeys.states.4', tone: 'success' })
-    expect(status.badge?.(5)).toEqual({ label: 'archiveKeys.states.5', tone: 'error' })
+    expect(status.badge?.(4)).toEqual({label: 'archiveKeys.states.4', tone: 'success'})
+    expect(status.badge?.(5)).toEqual({label: 'archiveKeys.states.5', tone: 'error'})
   })
 
   it('reads the progress as a percentage of one hundred and shows a dash for a missing date', () => {
@@ -64,7 +64,7 @@ describe('the Archive Key field columns', () => {
     const actions = columns.at(-1)!
 
     expect(actions.pinned).toBe(true)
-    expect(actions.actions?.({})).toEqual([{ id: 'open', label: 'crud.open' }])
+    expect(actions.actions?.({})).toEqual([{id: 'open', label: 'crud.open'}])
   })
 })
 

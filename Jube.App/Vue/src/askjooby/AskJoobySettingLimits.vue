@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
-import { rangeText, type AskJoobySetting } from './askJoobySettingsApi'
+import {useI18n} from 'vue-i18n'
+import {rangeText, type AskJoobySetting} from './askJoobySettingsApi'
 
 defineProps<{ setting: AskJoobySetting }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 </script>
 
 <template>
@@ -26,13 +26,13 @@ const { t } = useI18n()
     :data-testid="`settings-limits-${setting.key}`"
   >
     <span v-if="setting.default !== null">{{
-      t('askJoobySettings.defaultIs', { value: setting.default })
-    }}</span>
+        t('askJoobySettings.defaultIs', {value: setting.default})
+      }}</span>
     <span v-if="rangeText(setting)">{{
-      t('askJoobySettings.range', { range: rangeText(setting) })
-    }}</span>
+        t('askJoobySettings.range', {range: rangeText(setting)})
+      }}</span>
     <span v-if="setting.ceiling !== null" :data-testid="`settings-ceiling-${setting.key}`">{{
-      t('askJoobySettings.ceiling', { value: setting.ceiling })
-    }}</span>
+        t('askJoobySettings.ceiling', {value: setting.ceiling})
+      }}</span>
   </p>
 </template>

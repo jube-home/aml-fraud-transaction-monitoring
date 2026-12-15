@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 const api = vi.hoisted(() => ({
   approve: vi.fn(),
@@ -20,11 +20,11 @@ const api = vi.hoisted(() => ({
   resubmit: vi.fn(),
 }))
 
-vi.mock('../api', () => ({ suppressionApi: api }))
+vi.mock('../api', () => ({suppressionApi: api}))
 
-import { ApiError } from '../../api/useApi'
-import { suppressionApprovalSource, suppressionRows, suppressionStatus } from '../approvalSource'
-import type { CaseSuppression } from '../types'
+import {ApiError} from '../../api/useApi'
+import {suppressionApprovalSource, suppressionRows, suppressionStatus} from '../approvalSource'
+import type {CaseSuppression} from '../types'
 
 function item(patch: Partial<CaseSuppression> = {}): CaseSuppression {
   return {
@@ -63,7 +63,7 @@ const text = {
   failed: 'Failed',
 }
 
-const expiry = () => ({ value: '2099-01-01T00:00:00Z', valid: true })
+const expiry = () => ({value: '2099-01-01T00:00:00Z', valid: true})
 
 beforeEach(() => {
   for (const call of Object.values(api)) call.mockReset().mockResolvedValue({})
@@ -82,31 +82,31 @@ describe('suppressionApprovalSource', () => {
       approvalsRequired: 2,
       canApprove: true,
     })
-    expect(suppressionStatus(item({ stateId: 2 }))).toMatchObject({ effectiveVersion: 2 })
-    expect(suppressionStatus(item({ stateId: 3 }))).toMatchObject({ rejected: true })
-    expect(suppressionStatus(item({ stateId: 4 }))).toMatchObject({ draft: true })
+    expect(suppressionStatus(item({stateId: 2}))).toMatchObject({effectiveVersion: 2})
+    expect(suppressionStatus(item({stateId: 3}))).toMatchObject({rejected: true})
+    expect(suppressionStatus(item({stateId: 4}))).toMatchObject({draft: true})
   })
 
   it('puts the current request above the decisions and has no versions', async () => {
     const source = suppressionApprovalSource(item(), text, expiry)
     const rows = suppressionRows(item(), text.decision)
 
-    expect(rows[0]).toMatchObject({ pending: false, decision: '' })
-    expect(rows[1]).toMatchObject({ decision: 'decision 2', note: 'No', by: 'sam' })
+    expect(rows[0]).toMatchObject({pending: false, decision: ''})
+    expect(rows[1]).toMatchObject({decision: 'decision 2', note: 'No', by: 'sam'})
     expect(await source.versions()).toEqual([])
     expect(source.actions!(rows[0]!)).toEqual([])
     expect(source.actions!(rows[1]!)).toEqual([])
   })
 
   it('offers no decision as a row action whoever the caller is', () => {
-    const blocked = item({ canApprove: false, applyBlockId: 4, applyBlockPermissionId: 2 })
+    const blocked = item({canApprove: false, applyBlockId: 4, applyBlockPermissionId: 2})
     const source = suppressionApprovalSource(blocked, text, expiry)
     const row = suppressionRows(blocked, text.decision)[0]!
 
     expect(source.actions!(row)).toEqual([])
-    expect(suppressionStatus(blocked)).toMatchObject({ pending: true, canApprove: true })
+    expect(suppressionStatus(blocked)).toMatchObject({pending: true, canApprove: true})
 
-    const own = item({ canDecide: false, canApprove: false, decideBlockId: 3 })
+    const own = item({canDecide: false, canApprove: false, decideBlockId: 3})
 
     expect(
       suppressionApprovalSource(own, text, expiry).actions!(
@@ -116,7 +116,7 @@ describe('suppressionApprovalSource', () => {
   })
 
   it('offers the maker only what they can do', () => {
-    const mine = item({ canDecide: false, canRetract: true, canResubmit: true })
+    const mine = item({canDecide: false, canRetract: true, canResubmit: true})
     const source = suppressionApprovalSource(mine, text, expiry)
     const row = suppressionRows(mine, text.decision)[0]!
 
@@ -125,7 +125,7 @@ describe('suppressionApprovalSource', () => {
 
   it('sends the id, note and expiry', async () => {
     const source = suppressionApprovalSource(item(), text, expiry)
-    const body = { id: 5, note: 'ok', expiryDate: '2099-01-01T00:00:00Z' }
+    const body = {id: 5, note: 'ok', expiryDate: '2099-01-01T00:00:00Z'}
 
     await source.decide('Approve', 2, 'ok')
     await source.decide('Reject', 2, 'ok')
@@ -136,15 +136,15 @@ describe('suppressionApprovalSource', () => {
   })
 
   it('refuses a resubmit with a past expiry and shows a conflict as a refusal', async () => {
-    const past = suppressionApprovalSource(item(), text, () => ({ value: null, valid: false }))
+    const past = suppressionApprovalSource(item(), text, () => ({value: null, valid: false}))
 
-    await expect(past.act('Resubmit', null)).rejects.toMatchObject({ status: 400 })
+    await expect(past.act('Resubmit', null)).rejects.toMatchObject({status: 400})
     expect(api.resubmit).not.toHaveBeenCalled()
 
-    api.approve.mockRejectedValue(new ApiError(409, { message: 'Already approved' }))
+    api.approve.mockRejectedValue(new ApiError(409, {message: 'Already approved'}))
 
     await expect(
       suppressionApprovalSource(item(), text, expiry).decide('Approve', 2, null),
-    ).rejects.toMatchObject({ status: 400, body: { message: 'Already approved' } })
+    ).rejects.toMatchObject({status: 400, body: {message: 'Already approved'}})
   })
 })

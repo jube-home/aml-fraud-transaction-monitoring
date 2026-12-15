@@ -133,7 +133,8 @@ namespace Jube.Migrations.Branches.VueVapor
 
         private string UnknownPasswordHash()
         {
-            return HashPassword.Argon2(HashPassword.CreateSecurePassword(48), dynamicEnvironment.AppSettings("PasswordHashingKey"));
+            return HashPassword.Argon2(HashPassword.CreateSecurePassword(48),
+                dynamicEnvironment.AppSettings("PasswordHashingKey"));
         }
     }
 }

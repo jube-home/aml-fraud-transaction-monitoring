@@ -56,7 +56,10 @@ namespace Jube.App.Code
         {
             var result = await next(context);
 
-            if (result is IValueHttpResult { Value: null } and IStatusCodeHttpResult { StatusCode: StatusCodes.Status200OK }
+            if (result is IValueHttpResult { Value: null } and IStatusCodeHttpResult
+                {
+                    StatusCode: StatusCodes.Status200OK
+                }
                 && context.HttpContext.GetEndpoint() is RouteEndpoint endpoint
                 && IsRowLookup(endpoint.RoutePattern, endpoint.Metadata))
             {
@@ -81,7 +84,8 @@ namespace Jube.App.Code
                 {
                     case AllowMissingRowMetadata:
                         return false;
-                    case HttpMethodMetadata httpMethodMetadata when httpMethodMetadata.HttpMethods.Any(HttpMethods.IsGet):
+                    case HttpMethodMetadata httpMethodMetadata
+                        when httpMethodMetadata.HttpMethods.Any(HttpMethods.IsGet):
                         get = true;
                         break;
                 }

@@ -23,11 +23,13 @@ namespace Jube.Data.Poco
     [TableComment("A parameter a dashboard prompts for, with its datatype, default and whether it is required.")]
     [PrimaryKeyConstraint("PK_VisualisationRegistryParameter")]
     [ForeignKeyConstraint("FK_VisualisationRegistryParameter_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
-    [ForeignKeyConstraint("FK_VisualisationRegistryParameter_VisualisationRegistryId_Visua", ["VisualisationRegistryId"], "VisualisationRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_VisualisationRegistryParameter_VisualisationRegistryId_Visua",
+        ["VisualisationRegistryId"], "VisualisationRegistry", ["Id"])]
     [TableIndex("IX_VisualisationRegistryParameter_Guid", ["Guid"])]
     [TableIndex("IX_VisualisationRegistryParameter_ImportId", ["ImportId"])]
     [TableIndex("IX_VisualisationRegistryParameter_VisualisationRegistryId", ["VisualisationRegistryId"])]
-    [TableIndex("UX_VisualisationRegistryParameter_VisualisationRegistryId_Name", ["VisualisationRegistryId", "(lower(\"Name\"))"], Unique = true, Predicate = "COALESCE(\"Deleted\", 0) = 0")]
+    [TableIndex("UX_VisualisationRegistryParameter_VisualisationRegistryId_Name",
+        ["VisualisationRegistryId", "(lower(\"Name\"))"], Unique = true, Predicate = "COALESCE(\"Deleted\", 0) = 0")]
     public class VisualisationRegistryParameter
     {
         [Column(Order = 1)]
@@ -54,14 +56,16 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(3)]
         public byte? Active { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(4)]
         public byte? Locked { get; set; }
 
@@ -92,7 +96,8 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(9)]
         public byte? Deleted { get; set; }
 
@@ -157,7 +162,8 @@ namespace Jube.Data.Poco
         [Column(Order = 20)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("Optional free text the user enters to describe what this Visualisation Registry Parameter is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [ColumnComment(
+            "Optional free text the user enters to describe what this Visualisation Registry Parameter is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
         [Key(26)]
         public string Description { get; set; }
     }

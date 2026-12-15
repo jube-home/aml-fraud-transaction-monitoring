@@ -25,7 +25,8 @@ namespace Jube.Dto.Repository.CaseAgentReplay
     [MessagePackObject]
     public class CaseAgentReplayRecommendationDto
     {
-        [Description("1 Too few cases were scored, 2 Too many answers were unusable, 3 Risk was missed, 4 Too many cases were over-escalated, 5 Too many cases were inconclusive, 6 Agreement is low, 7 Within every threshold, 8 Disagreements are waiting for an audit, 9 The audit sided with the agent.")]
+        [Description(
+            "1 Too few cases were scored, 2 Too many answers were unusable, 3 Risk was missed, 4 Too many cases were over-escalated, 5 Too many cases were inconclusive, 6 Agreement is low, 7 Within every threshold, 8 Disagreements are waiting for an audit, 9 The audit sided with the agent.")]
         [Key(0)]
         public int RecommendationId { get; set; }
 
@@ -33,7 +34,8 @@ namespace Jube.Dto.Repository.CaseAgentReplay
         [Key(1)]
         public int Cases { get; set; }
 
-        [Description("The measured figure, a rate between 0 and 1 except for recommendation 1 where it is a count; empty for 8 and 9.")]
+        [Description(
+            "The measured figure, a rate between 0 and 1 except for recommendation 1 where it is a count; empty for 8 and 9.")]
         [Key(2)]
         public double? Value { get; set; }
 

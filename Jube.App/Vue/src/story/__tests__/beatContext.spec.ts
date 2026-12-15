@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { createApp, defineComponent, h, nextTick, ref, type App } from 'vue'
+import {afterEach, describe, expect, it} from 'vitest'
+import {createApp, defineComponent, h, nextTick, ref, type App} from 'vue'
 import {
   provideBeatContexts,
   provideBeatId,
@@ -32,14 +32,14 @@ interface Held {
 }
 
 function mount(setup: () => () => ReturnType<typeof h>): void {
-  app = createApp(defineComponent({ setup }))
+  app = createApp(defineComponent({setup}))
   app.mount(document.createElement('div'))
 }
 
 function holder(sink: (held: Held) => void) {
   return defineComponent({
     setup() {
-      sink(useBeatContext<Held>('probe', () => ({ count: 0 })))
+      sink(useBeatContext<Held>('probe', () => ({count: 0})))
 
       return () => h('span')
     },

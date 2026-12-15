@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { adaptationSource, type Adaptation, type ContributionItem } from './types'
+import {adaptationSource, type Adaptation, type ContributionItem} from './types'
 
 export const staleDays = 365
 

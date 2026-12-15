@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The prepared training matrix for an Exhaustive model: the dependent value, the anomaly score and the independent values for one row, after filtering, normalisation and sampling.")]
+    [TableComment(
+        "The prepared training matrix for an Exhaustive model: the dependent value, the anomaly score and the independent values for one row, after filtering, normalisation and sampling.")]
     [PrimaryKeyConstraint("PK_ExhaustiveSearchInstanceData")]
-    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceData_ExhaustiveSearchInstanceId_Exha", ["ExhaustiveSearchInstanceId"], "ExhaustiveSearchInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceData_ExhaustiveSearchInstanceId_Exha",
+        ["ExhaustiveSearchInstanceId"], "ExhaustiveSearchInstance", ["Id"])]
     [ForeignKeyConstraint("FK_ExhaustiveSearchInstanceData_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
     [TableIndex("IX_ExhaustiveSearchInstanceData_ExhaustiveSearchInstanceId", ["ExhaustiveSearchInstanceId"])]
     [TableIndex("IX_ExhaustiveSearchInstanceData_ImportId", ["ImportId"])]
@@ -70,7 +72,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(7)]
         public byte? Deleted { get; set; }
 

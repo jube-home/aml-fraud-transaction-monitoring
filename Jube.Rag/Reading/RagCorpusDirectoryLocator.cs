@@ -33,7 +33,8 @@ namespace Jube.Rag.Reading
                 return beside;
             }
 
-            for (var directory = new DirectoryInfo(applicationDirectory); directory is not null;
+            for (var directory = new DirectoryInfo(applicationDirectory);
+                 directory is not null;
                  directory = directory.Parent)
             {
                 var candidate = Path.Combine(directory.FullName, "Jube.App", ImageDirectoryName, CorpusDirectoryName);

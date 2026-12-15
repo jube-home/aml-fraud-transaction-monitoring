@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { Plus, Search, X } from 'lucide-vue-next'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useMutation, useQueryClient} from '@tanstack/vue-query'
+import {Plus, Search, X} from 'lucide-vue-next'
 import PanelCard from '../../components/PanelCard.vue'
-import { useToasts } from '../../stores/toasts'
-import { attachFiles, type FailedFile } from './attachFiles'
+import {useToasts} from '../../stores/toasts'
+import {attachFiles, type FailedFile} from './attachFiles'
 import CaseFilesCard from './CaseFilesCard.vue'
-import { caseSubtitle } from './caseSubtitle'
+import {caseSubtitle} from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
 import FailedFilesCard from './FailedFilesCard.vue'
-import { splitFieldErrors } from './fieldErrors'
-import { operationsApi } from './operationsApi'
-import { refusalText } from './refusalText'
+import {splitFieldErrors} from './fieldErrors'
+import {operationsApi} from './operationsApi'
+import {refusalText} from './refusalText'
 import {
   emptySource,
   isBlank,
@@ -38,8 +38,8 @@ import {
   toCitations,
   type SourceRow,
 } from './researchSources'
-import type { CaseDetail } from './types'
-import { queryKeys } from '../../api/queryKeys'
+import type {CaseDetail} from './types'
+import {queryKeys} from '../../api/queryKeys'
 import TablePort from '../../components/TablePort.vue'
 
 const props = defineProps<{
@@ -55,7 +55,7 @@ interface AttachState {
   failed: FailedFile[]
 }
 
-const { t } = useI18n()
+const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -99,7 +99,7 @@ function attach(researchId: number, chosen: File[]): Promise<FailedFile[]> {
 }
 
 function refresh(): void {
-  void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+  void client.invalidateQueries({queryKey: queryKeys.service('Case')})
 }
 
 function showRefusal(error: unknown): void {
@@ -145,7 +145,7 @@ const save = useMutation({
       sources: toCitations(sent),
     })
 
-    return { researchId: saved.id, total: chosen.length, failed: await attach(saved.id, chosen) }
+    return {researchId: saved.id, total: chosen.length, failed: await attach(saved.id, chosen)}
   },
   onMutate: () => {
     fieldProblems.value = {}
@@ -200,7 +200,7 @@ function removeSource(key: number): void {
 function edited(key: number): void {
   if (rowProblems.value[key] === undefined) return
 
-  const rest = { ...rowProblems.value }
+  const rest = {...rowProblems.value}
 
   delete rest[key]
   rowProblems.value = rest
@@ -211,7 +211,7 @@ function rowReason(row: SourceRow): string {
 
   if (found === null) return rowProblems.value[row.key] ?? ''
 
-  return t(`caseDetail.decide.sourceProblem.${found}`, { max: maximumTitleLength })
+  return t(`caseDetail.decide.sourceProblem.${found}`, {max: maximumTitleLength})
 }
 
 const missing = computed(() =>
@@ -223,7 +223,7 @@ const missing = computed(() =>
 
 const reason = computed(() => {
   if (missing.value.length > 0) {
-    return t('caseDetail.decide.researchMissing', { fields: missing.value.join(', ') })
+    return t('caseDetail.decide.researchMissing', {fields: missing.value.join(', ')})
   }
 
   return sourcesValid(sources.value) ? '' : t('caseDetail.decide.researchSourcesWrong')
@@ -287,8 +287,8 @@ function submit(): void {
       <PanelCard compact class="min-w-0" :title="t('caseDetail.decide.researchWhat')">
         <fieldset class="fieldset">
           <label class="label" for="case-research-topic">{{
-            t('caseDetail.decide.researchTopic')
-          }}</label>
+              t('caseDetail.decide.researchTopic')
+            }}</label>
           <input
             id="case-research-topic"
             v-model="topic"
@@ -304,8 +304,8 @@ function submit(): void {
         </fieldset>
         <fieldset class="fieldset">
           <label class="label" for="case-research-findings">{{
-            t('caseDetail.decide.researchFindings')
-          }}</label>
+              t('caseDetail.decide.researchFindings')
+            }}</label>
           <textarea
             id="case-research-findings"
             v-model="findings"
@@ -319,8 +319,8 @@ function submit(): void {
             {{ fieldProblems.Findings }}
           </p>
           <span class="label ms-auto font-mono text-xs">{{
-            t('caseDetail.decide.noteCount', { n: findings.length, max: maximumFindingsLength })
-          }}</span>
+              t('caseDetail.decide.noteCount', {n: findings.length, max: maximumFindingsLength})
+            }}</span>
         </fieldset>
       </PanelCard>
       <PanelCard
@@ -339,7 +339,7 @@ function submit(): void {
             data-testid="case-research-source-add"
             @click="addSource"
           >
-            <Plus class="size-4" aria-hidden="true" />
+            <Plus class="size-4" aria-hidden="true"/>
             {{ t('caseDetail.decide.addSource') }}
           </button>
         </template>
@@ -349,7 +349,7 @@ function submit(): void {
           class="text-xs text-base-content/70"
           data-testid="case-research-sources-limit"
         >
-          {{ t('caseDetail.decide.sourcesLimit', { max: maximumSources }) }}
+          {{ t('caseDetail.decide.sourcesLimit', {max: maximumSources}) }}
         </p>
         <p v-if="fieldProblems.Sources" key="many" class="text-sm text-error" role="alert">
           {{ fieldProblems.Sources }}
@@ -357,83 +357,83 @@ function submit(): void {
         <TablePort>
           <table class="table table-sm table-zebra table-pin-rows jube-table">
             <thead>
-              <tr>
-                <th class="w-52">
-                  {{ t('caseDetail.decide.sourceColumns.title') }}
-                </th>
-                <th class="px-1 text-base-content">
-                  {{ t('caseDetail.decide.sourceColumns.address') }}
-                </th>
-                <th class="w-40">
-                  {{ t('caseDetail.decide.sourceColumns.retrieved') }}
-                </th>
-                <td class="w-8"></td>
-              </tr>
+            <tr>
+              <th class="w-52">
+                {{ t('caseDetail.decide.sourceColumns.title') }}
+              </th>
+              <th class="px-1 text-base-content">
+                {{ t('caseDetail.decide.sourceColumns.address') }}
+              </th>
+              <th class="w-40">
+                {{ t('caseDetail.decide.sourceColumns.retrieved') }}
+              </th>
+              <td class="w-8"></td>
+            </tr>
             </thead>
             <tbody>
-              <tr
-                v-for="(row, index) in sources"
-                :key="row.key"
-                class="align-top"
-                data-testid="case-research-source"
-              >
-                <td class="px-1">
-                  <input
-                    v-model="row.title"
-                    type="text"
-                    class="input input-sm w-full min-w-36"
-                    :maxlength="maximumTitleLength"
-                    :placeholder="t('caseDetail.decide.sourceTitlePlaceholder')"
-                    :aria-label="t('caseDetail.decide.sourceTitle', { n: index + 1 })"
-                    data-testid="case-research-source-title"
-                    @input="edited(row.key)"
-                  />
-                </td>
-                <td class="px-1">
-                  <input
-                    v-model="row.url"
-                    type="url"
-                    class="input input-sm w-full min-w-48"
-                    :placeholder="t('caseDetail.decide.sourceUrlPlaceholder')"
-                    :aria-label="t('caseDetail.decide.sourceUrl', { n: index + 1 })"
-                    :aria-invalid="rowReason(row) !== ''"
-                    :aria-describedby="
+            <tr
+              v-for="(row, index) in sources"
+              :key="row.key"
+              class="align-top"
+              data-testid="case-research-source"
+            >
+              <td class="px-1">
+                <input
+                  v-model="row.title"
+                  type="text"
+                  class="input input-sm w-full min-w-36"
+                  :maxlength="maximumTitleLength"
+                  :placeholder="t('caseDetail.decide.sourceTitlePlaceholder')"
+                  :aria-label="t('caseDetail.decide.sourceTitle', { n: index + 1 })"
+                  data-testid="case-research-source-title"
+                  @input="edited(row.key)"
+                />
+              </td>
+              <td class="px-1">
+                <input
+                  v-model="row.url"
+                  type="url"
+                  class="input input-sm w-full min-w-48"
+                  :placeholder="t('caseDetail.decide.sourceUrlPlaceholder')"
+                  :aria-label="t('caseDetail.decide.sourceUrl', { n: index + 1 })"
+                  :aria-invalid="rowReason(row) !== ''"
+                  :aria-describedby="
                       rowReason(row) !== '' ? `case-research-source-error-${row.key}` : undefined
                     "
-                    data-testid="case-research-source-url"
-                    @input="edited(row.key)"
-                  />
-                  <p
-                    v-if="rowReason(row) !== ''"
-                    :id="`case-research-source-error-${row.key}`"
-                    class="pt-1 text-xs text-error"
-                    role="alert"
-                    data-testid="case-research-source-error"
-                  >
-                    {{ rowReason(row) }}
-                  </p>
-                </td>
-                <td class="px-1">
-                  <input
-                    v-model="row.retrieved"
-                    type="date"
-                    class="input input-sm w-full min-w-36"
-                    :aria-label="t('caseDetail.decide.sourceRetrieved', { n: index + 1 })"
-                    data-testid="case-research-source-date"
-                  />
-                </td>
-                <td class="px-1">
-                  <button
-                    type="button"
-                    class="btn btn-ghost btn-sm btn-square"
-                    :aria-label="t('caseDetail.decide.removeSource', { n: index + 1 })"
-                    data-testid="case-research-source-remove"
-                    @click="removeSource(row.key)"
-                  >
-                    <X class="size-4" aria-hidden="true" />
-                  </button>
-                </td>
-              </tr>
+                  data-testid="case-research-source-url"
+                  @input="edited(row.key)"
+                />
+                <p
+                  v-if="rowReason(row) !== ''"
+                  :id="`case-research-source-error-${row.key}`"
+                  class="pt-1 text-xs text-error"
+                  role="alert"
+                  data-testid="case-research-source-error"
+                >
+                  {{ rowReason(row) }}
+                </p>
+              </td>
+              <td class="px-1">
+                <input
+                  v-model="row.retrieved"
+                  type="date"
+                  class="input input-sm w-full min-w-36"
+                  :aria-label="t('caseDetail.decide.sourceRetrieved', { n: index + 1 })"
+                  data-testid="case-research-source-date"
+                />
+              </td>
+              <td class="px-1">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm btn-square"
+                  :aria-label="t('caseDetail.decide.removeSource', { n: index + 1 })"
+                  data-testid="case-research-source-remove"
+                  @click="removeSource(row.key)"
+                >
+                  <X class="size-4" aria-hidden="true"/>
+                </button>
+              </td>
+            </tr>
             </tbody>
           </table>
         </TablePort>

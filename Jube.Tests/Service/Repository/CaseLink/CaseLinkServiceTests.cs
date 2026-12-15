@@ -51,7 +51,8 @@ namespace Jube.Test.Service.Repository.CaseLink
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            await dbContext.CaseLink.Where(w => seeder.CaseIds.Contains(w.CaseIdLow) || seeder.CaseIds.Contains(w.CaseIdHigh))
+            await dbContext.CaseLink
+                .Where(w => seeder.CaseIds.Contains(w.CaseIdLow) || seeder.CaseIds.Contains(w.CaseIdHigh))
                 .DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
@@ -144,9 +145,10 @@ namespace Jube.Test.Service.Repository.CaseLink
             await ((Func<Task>)(() => service.LinkAsync(new CaseLinkRequestDto { CaseId = 0, OtherCaseId = b })))
                 .Should().ThrowAsync<DtoValidationException>();
             await ((Func<Task>)(() => service.LinkAsync(new CaseLinkRequestDto
-                { CaseId = a, OtherCaseId = b, Reason = new string('x', 501) }))).Should()
+                    { CaseId = a, OtherCaseId = b, Reason = new string('x', 501) }))).Should()
                 .ThrowAsync<DtoValidationException>();
-            await ((Func<Task>)(() => service.LinkAsync(new CaseLinkRequestDto { CaseId = a, OtherCaseId = int.MaxValue })))
+            await ((Func<Task>)(() =>
+                    service.LinkAsync(new CaseLinkRequestDto { CaseId = a, OtherCaseId = int.MaxValue })))
                 .Should().ThrowAsync<NotFoundException>();
 
             (await service.ListAsync(a)).Should().BeEmpty();
@@ -207,7 +209,8 @@ namespace Jube.Test.Service.Repository.CaseLink
             using var cancellation = new CancellationTokenSource();
             await cancellation.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAsync(int.MaxValue, cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                service.ListAsync(int.MaxValue, cancellation.Token));
         }
 
         [Fact]

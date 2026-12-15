@@ -44,14 +44,14 @@ namespace Jube.Service.Process.Library
 
         private static readonly (string Name, ProcessEventKind Event, string Process, ProcessHookMode Mode,
             string? Message, bool Enabled)[] demonstrationHooks =
-        [
-            ("Escalate on checklist breach", ProcessEventKind.CaseChecklistBreached,
-                ProcessLibrary.EscalateOnBreachKey, ProcessHookMode.Start, null, false),
-            ("Triage new cases", ProcessEventKind.CaseCreated, ProcessLibrary.TriageNewCaseKey,
-                ProcessHookMode.Start, null, false),
-            ("Information received", ProcessEventKind.CaseNoteAdded, ProcessLibrary.RequestInformationKey,
-                ProcessHookMode.Correlate, InformationReceivedMessage, true)
-        ];
+            [
+                ("Escalate on checklist breach", ProcessEventKind.CaseChecklistBreached,
+                    ProcessLibrary.EscalateOnBreachKey, ProcessHookMode.Start, null, false),
+                ("Triage new cases", ProcessEventKind.CaseCreated, ProcessLibrary.TriageNewCaseKey,
+                    ProcessHookMode.Start, null, false),
+                ("Information received", ProcessEventKind.CaseNoteAdded, ProcessLibrary.RequestInformationKey,
+                    ProcessHookMode.Correlate, InformationReceivedMessage, true)
+            ];
 
         public async Task<int> InstallAsync(CancellationToken token = default)
         {
@@ -194,7 +194,8 @@ namespace Jube.Service.Process.Library
         {
             foreach (var draft in ProcessLibrary.DemonstrationDrafts)
             {
-                if (await definitions.GetByKeyAsync((byte)draft.Kind, draft.Key, token).ConfigureAwait(false) is not null)
+                if (await definitions.GetByKeyAsync((byte)draft.Kind, draft.Key, token).ConfigureAwait(false) is not
+                    null)
                 {
                     continue;
                 }
@@ -282,7 +283,8 @@ namespace Jube.Service.Process.Library
             var inserted = await InsertVersionAsync(existing.Id, latest.VersionNumber + 1, library,
                 inspected.Definition, versions, token).ConfigureAwait(false);
 
-            await versions.MarkApprovedVersionsAsync(existing.Id, inserted.Id, ProcessDefinitionVersionStatus.Superseded,
+            await versions.MarkApprovedVersionsAsync(existing.Id, inserted.Id,
+                ProcessDefinitionVersionStatus.Superseded,
                 token).ConfigureAwait(false);
 
             log.Info($"ProcessLibrary: '{library.Key}' of tenant {existing.TenantRegistryId} was upgraded to " +

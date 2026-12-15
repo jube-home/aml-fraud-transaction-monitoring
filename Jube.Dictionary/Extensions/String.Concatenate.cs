@@ -22,7 +22,8 @@ namespace Jube.Dictionary.Extensions
 
         [Description("Concatenates the text the function returns for each item.")]
         public static string Concatenate<T>(this IEnumerable<T> source,
-            [Description("The function that gives the text for each item.")] Func<T, string> func)
+            [Description("The function that gives the text for each item.")]
+            Func<T, string> func)
         {
             var sb = new StringBuilder();
 

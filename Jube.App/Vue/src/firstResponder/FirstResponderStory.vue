@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
+import {computed, onMounted, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
 import StorySpine from '../components/StorySpine.vue'
-import { useFormat } from '../composables/useFormat'
-import type { Beat } from '../story/model'
+import {useFormat} from '../composables/useFormat'
+import type {Beat} from '../story/model'
 import {
   decodeFirstResponderAddress,
   encodeFirstResponderAddress,
@@ -39,10 +39,10 @@ const props = defineProps<{ path?: string }>()
 
 const emit = defineEmits<{ path: [text: string]; threshold: [key: string] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 const format = useFormat()
 
-const address = ref<FirstResponderAddress>({ kind: 'list' })
+const address = ref<FirstResponderAddress>({kind: 'list'})
 const shown = ref<number | undefined>(undefined)
 
 onMounted(() => {
@@ -77,12 +77,12 @@ const beats = computed<Beat[]>(() => {
       id: 'instances',
       title: t('firstResponder.title'),
       facts:
-        shown.value === undefined ? [] : [{ text: t('hierarchy.shown', { count: shown.value }) }],
+        shown.value === undefined ? [] : [{text: t('hierarchy.shown', {count: shown.value})}],
     },
   ]
 
   if (now.kind === 'start')
-    result.push({ id: 'start', title: t('firstResponder.run'), facts: [], unsaved: true })
+    result.push({id: 'start', title: t('firstResponder.run'), facts: [], unsaved: true})
   if (now.kind !== 'instance' && now.kind !== 'result') return result
 
   const loaded = instance.data.value
@@ -92,7 +92,7 @@ const beats = computed<Beat[]>(() => {
     title: t('firstResponder.one'),
     name: loaded ? format.dateTime(loaded.createdDate) : undefined,
     facts: loaded
-      ? [{ text: t(statusLabelKey(loaded.statusId)), tone: statusTone(loaded.statusId) }]
+      ? [{text: t(statusLabelKey(loaded.statusId)), tone: statusTone(loaded.statusId)}]
       : [],
   })
 
@@ -105,7 +105,7 @@ const beats = computed<Beat[]>(() => {
     title: t('firstResponder.result.title'),
     name: row?.title ?? String(now.id),
     facts: row
-      ? [{ text: t(severityLabelKey(row.severityId)), tone: severityTone(row.severityId) }]
+      ? [{text: t(severityLabelKey(row.severityId)), tone: severityTone(row.severityId)}]
       : [],
   })
 
@@ -120,9 +120,9 @@ function show(next: FirstResponderAddress): void {
 function reopen(index: number): void {
   const beat = beats.value[index]
 
-  if (beat?.id === 'instances') show({ kind: 'list' })
+  if (beat?.id === 'instances') show({kind: 'list'})
   if (beat?.id === 'instance' && instanceGuid.value !== undefined)
-    show({ kind: 'instance', guid: instanceGuid.value })
+    show({kind: 'instance', guid: instanceGuid.value})
 }
 </script>
 

@@ -106,7 +106,8 @@ namespace Jube.Test.Service.RespMessageQueuePerformanceCounter
         {
             await using var dbContext = fx.GetDbContext();
 
-            foreach (var user in new[] { fx.Seed.UserWithPermission, fx.Seed.UserWithoutPermission, fx.Seed.UserTenantB })
+            foreach (var user in new[]
+                         { fx.Seed.UserWithPermission, fx.Seed.UserWithoutPermission, fx.Seed.UserTenantB })
             {
                 var service = await BuildServiceAsync(dbContext, user);
 

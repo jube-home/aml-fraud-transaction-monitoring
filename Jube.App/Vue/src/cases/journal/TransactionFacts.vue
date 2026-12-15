@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
+import {useI18n} from 'vue-i18n'
 import ModelFacts from './ModelFacts.vue'
-import type { Adaptation } from './types'
-import { useCollapsedCards } from '../../preferences/useCollapsedCards'
+import type {Adaptation} from './types'
+import {useCollapsedCards} from '../../preferences/useCollapsedCards'
 
 const props = defineProps<{ workflow: string; id: number; models: Adaptation[] }>()
 
 const cards = useCollapsedCards()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const now = new Date()
 
@@ -34,7 +34,7 @@ function jump(index: number): void {
 
   if (model) void cards.remember(`journalFacts:${model.name}`, true)
 
-  document.getElementById(anchor(index))?.scrollIntoView?.({ block: 'nearest' })
+  document.getElementById(anchor(index))?.scrollIntoView?.({block: 'nearest'})
 }
 </script>
 
@@ -75,7 +75,7 @@ function jump(index: number): void {
       >
         <summary class="collapse-title text-sm font-semibold">{{ model.name }}</summary>
         <div class="collapse-content">
-          <ModelFacts :adaptation="model" :workflow="workflow" :id="id" :now="now" />
+          <ModelFacts :adaptation="model" :workflow="workflow" :id="id" :now="now"/>
         </div>
       </details>
     </template>

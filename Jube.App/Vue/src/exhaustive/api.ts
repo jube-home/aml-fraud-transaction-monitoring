@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { useApi } from '../api/useApi'
+import {useApi} from '../api/useApi'
 import type {
   BatchResult,
   ExhaustiveInstance,
@@ -32,13 +32,13 @@ export const instanceActivatePermission = 16
 
 export const exhaustiveApi = {
   instance: (id: number) => useApi<ExhaustiveInstance>(`${instances}/${id}`),
-  stop: (guid: string) => useApi(`${instances}/stop/${guid}`, { method: 'PUT', body: {} }),
+  stop: (guid: string) => useApi(`${instances}/stop/${guid}`, {method: 'PUT', body: {}}),
   setActive: (id: number, active: boolean) =>
-    useApi(`${instances}/${id}/active`, { method: 'PUT', body: { active } }),
+    useApi(`${instances}/${id}/active`, {method: 'PUT', body: {active}}),
   setMonitoringThreshold: (id: number, monitoringThreshold: number | null) =>
     useApi(`${instances}/${id}/monitoringThreshold`, {
       method: 'PUT',
-      body: { monitoringThreshold },
+      body: {monitoringThreshold},
     }),
   narrative: (id: number) => useApi<NarrativeResult>(`/api/Chart/Exhaustive/Narrative/${id}`),
   variables: (id: number) =>
@@ -52,7 +52,7 @@ export const exhaustiveApi = {
   setPromotedActive: (id: number, active: boolean) =>
     useApi('/api/ExhaustiveSearchInstancePromotedTrialInstance', {
       method: 'PUT',
-      body: { id, active },
+      body: {id, active},
     }),
   prescriptions: (promotedId: number) =>
     useApi<PrescriptionRow[]>(

@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Application log lines captured from log4net into the database for the observability pages. One row per log event, with the level, the logger that raised it, the message and any exception. High volume and purged on a schedule, so it is a recent window rather than the whole history.")]
+    [TableComment(
+        "Application log lines captured from log4net into the database for the observability pages. One row per log event, with the level, the logger that raised it, the message and any exception. High volume and purged on a schedule, so it is a recent window rather than the whole history.")]
     [PrimaryKeyConstraint("PK_ApplicationLogEntry")]
     [TableIndex("IX_ApplicationLogEntry_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_ApplicationLogEntry_Exception_Trgm", ["(lower(\"Exception\")) gin_trgm_ops"], Method = "gin")]

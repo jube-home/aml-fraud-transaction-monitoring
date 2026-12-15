@@ -108,28 +108,28 @@
     <data name="PreviewLimitInvalid" xml:space="preserve">
     <value>გადასახედი სტრიქონების რაოდენობა უნდა იყოს 1-დან {0}-მდე.</value>
   </data>
-  <data name="CompositionKindInvalid" xml:space="preserve">
+    <data name="CompositionKindInvalid" xml:space="preserve">
     <value>კომპოზიციის სახეობა ამოუცნობია.</value>
   </data>
-  <data name="CompositionRequired" xml:space="preserve">
+    <data name="CompositionRequired" xml:space="preserve">
     <value>შედგენილ ამოღებას კომპოზიცია სჭირდება.</value>
   </data>
-  <data name="CompositionInvalid" xml:space="preserve">
+    <data name="CompositionInvalid" xml:space="preserve">
     <value>კომპოზიცია არ არის მოსალოდნელი ფორმის ვალიდური JSON.</value>
   </data>
-  <data name="CompositionInputsInvalid" xml:space="preserve">
+    <data name="CompositionInputsInvalid" xml:space="preserve">
     <value>შესატანების რაოდენობა დაუშვებელია ამ სახეობისთვის: გამოთვლა იღებს ერთს, შემთხვევები არცერთს, დანარჩენები 1-დან 8-მდე.</value>
   </data>
-  <data name="CompositionStepInvalid" xml:space="preserve">
+    <data name="CompositionStepInvalid" xml:space="preserve">
     <value>ნაბიჯი {0} აქ დაუშვებელია, არ შეესაბამება მნიშვნელობის ტიპს ან არ აქვს გამოსადეგი ოპერანდი (0 ნიშნავს ნაბიჯების რაოდენობას).</value>
   </data>
-  <data name="CompositionCaseInvalid" xml:space="preserve">
+    <data name="CompositionCaseInvalid" xml:space="preserve">
     <value>შემთხვევას {0} არ აქვს გამოსადეგი პირობა (0 ნიშნავს შემთხვევების რაოდენობას).</value>
   </data>
-  <data name="CompositionFieldUnknown" xml:space="preserve">
+    <data name="CompositionFieldUnknown" xml:space="preserve">
     <value>ელემენტი {0} ასახელებს ველს, რომელიც სამუშაო პროცესის მოდელის ველი არ არის.</value>
   </data>
-  <data name="CompositionTextInvalid" xml:space="preserve">
+    <data name="CompositionTextInvalid" xml:space="preserve">
     <value>ჭდე, წინააღმდეგ შემთხვევაში მნიშვნელობა ან გამყოფი ცარიელია, ძალიან გრძელია, შეიცავს საკონტროლო სიმბოლოებს ან ამ სახეობისთვის დაუშვებელია (ელემენტი {0}).</value>
   </data>
 </root>

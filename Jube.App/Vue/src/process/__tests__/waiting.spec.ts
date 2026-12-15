@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { describe, expect, it } from 'vitest'
-import { untilDuration, waitingDuration } from '../waiting'
+import {describe, expect, it} from 'vitest'
+import {untilDuration, waitingDuration} from '../waiting'
 
 const now = Date.parse('2026-03-10T12:00:00Z')
 const ago = (minutes: number) => new Date(now - minutes * 60_000).toISOString()

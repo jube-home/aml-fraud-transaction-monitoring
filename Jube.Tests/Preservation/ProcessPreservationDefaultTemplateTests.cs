@@ -53,7 +53,8 @@ namespace Jube.Test.Preservation
             await using (var dbContext = fx.GetDbContext())
             {
                 await dbContext.ProcessDefinition
-                    .Where(w => w.TenantRegistryId == source.Tenant.Id && w.DefinitionKey == ProcessPreservationSeed.ReviewKey)
+                    .Where(w => w.TenantRegistryId == source.Tenant.Id &&
+                                w.DefinitionKey == ProcessPreservationSeed.ReviewKey)
                     .Set(s => s.DefaultTemplateGuid, templateGuid)
                     .UpdateAsync();
             }

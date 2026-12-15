@@ -29,7 +29,7 @@ namespace Jube.Data.Reporting
         {
             var substitution = SqlParameterSubstitution.Apply(sql ?? string.Empty);
 
-            return [..RealOccurrences(substitution).Select(index => substitution.Names[index])];
+            return [.. RealOccurrences(substitution).Select(index => substitution.Names[index])];
         }
 
         public static bool Mentions(string sql, string token)
@@ -60,7 +60,7 @@ namespace Jube.Data.Reporting
 
             var rewritten = builder.ToString();
 
-            Verify(sql, rewritten, [..real.Select(index => substitution.Names[index])], from, to);
+            Verify(sql, rewritten, [.. real.Select(index => substitution.Names[index])], from, to);
 
             return rewritten;
         }
@@ -139,7 +139,7 @@ namespace Jube.Data.Reporting
                 throw new InvalidOperationException("The SQL statement mixes positional and named parameters.");
             }
 
-            return [..numbers.Select(number => number - 1).Order()];
+            return [.. numbers.Select(number => number - 1).Order()];
         }
 
         private static void CollectParameterNumbers(IMessage root, List<int> numbers)

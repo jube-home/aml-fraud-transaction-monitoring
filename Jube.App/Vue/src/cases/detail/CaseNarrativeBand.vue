@@ -12,13 +12,13 @@
 -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { FileText } from 'lucide-vue-next'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {FileText} from 'lucide-vue-next'
 import CaseNarrativeCard from './CaseNarrativeCard.vue'
 import NarrativeRefreshButton from './NarrativeRefreshButton.vue'
-import { narrativeChains } from './noteGroups'
-import type { CaseNoteEntry } from './types'
+import {narrativeChains} from './noteGroups'
+import type {CaseNoteEntry} from './types'
 
 const props = defineProps<{
   caseId: number
@@ -27,7 +27,7 @@ const props = defineProps<{
   narrativeEnabled?: boolean
 }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const chain = computed(
   () => narrativeChains(props.notes).find((entry) => entry.caseId === props.caseId) ?? null,
@@ -44,7 +44,7 @@ const waiting = computed(
     :aria-label="t('caseDetail.narrativeBand.label')"
     data-testid="case-narrative-band"
   >
-    <CaseNarrativeCard :chain="chain" :closed="closed" />
+    <CaseNarrativeCard :chain="chain" :closed="closed"/>
   </section>
   <section
     v-else-if="waiting"
@@ -52,8 +52,8 @@ const waiting = computed(
     :aria-label="t('caseDetail.narrativeBand.label')"
     data-testid="case-narrative-band-waiting"
   >
-    <FileText class="size-4 text-base-content/70" aria-hidden="true" />
+    <FileText class="size-4 text-base-content/70" aria-hidden="true"/>
     <span class="text-base-content/70">{{ t('caseDetail.notes.narrative.status.waiting') }}</span>
-    <span class="ms-auto"><NarrativeRefreshButton :case-id="caseId" :closed="closed" /></span>
+    <span class="ms-auto"><NarrativeRefreshButton :case-id="caseId" :closed="closed"/></span>
   </section>
 </template>

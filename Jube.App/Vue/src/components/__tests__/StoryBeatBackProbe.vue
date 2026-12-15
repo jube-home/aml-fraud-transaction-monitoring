@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import { useBeatBack } from '../../story/beatBack'
+import {useBeatBack} from '../../story/beatBack'
 
 const props = defineProps<{ run: () => void }>()
 
-useBeatBack(() => ({ label: 'Models', testid: 'back-models', run: props.run }))
+useBeatBack(() => ({label: 'Models', testid: 'back-models', run: props.run}))
 
 const body = 'Body'
 </script>

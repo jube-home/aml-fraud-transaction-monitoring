@@ -19,8 +19,10 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Checks if the time falls within a given hour range (start inclusive, end exclusive).")]
         public static bool IsWithinBusinessHours(this DateTime @this,
-            [Description("The first hour (0-23) considered within business hours.")] int startHour,
-            [Description("The first hour (0-23) no longer considered within business hours.")] int endHour)
+            [Description("The first hour (0-23) considered within business hours.")]
+            int startHour,
+            [Description("The first hour (0-23) no longer considered within business hours.")]
+            int endHour)
         {
             var hour = @this.Hour;
 

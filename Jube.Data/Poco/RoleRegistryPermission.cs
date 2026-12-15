@@ -23,8 +23,10 @@ namespace Jube.Data.Poco
     [TableComment("One permission granted to one role, referencing PermissionSpecification.")]
     [PrimaryKeyConstraint("PK_RoleRegistryPermission")]
     [ForeignKeyConstraint("FK_RoleRegistryPermission_ImportId_Import_Id", ["ImportId"], "Import", ["Id"])]
-    [ForeignKeyConstraint("FK_RoleRegistryPermission_PermissionSpecificationId_PermissionS", ["PermissionSpecificationId"], "PermissionSpecification", ["Id"])]
-    [ForeignKeyConstraint("FK_RoleRegistryPermission_RoleRegistryId_RoleRegistry_Id", ["RoleRegistryId"], "RoleRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_RoleRegistryPermission_PermissionSpecificationId_PermissionS",
+        ["PermissionSpecificationId"], "PermissionSpecification", ["Id"])]
+    [ForeignKeyConstraint("FK_RoleRegistryPermission_RoleRegistryId_RoleRegistry_Id", ["RoleRegistryId"],
+        "RoleRegistry", ["Id"])]
     [TableIndex("IX_RoleRegistryPermission_Guid", ["Guid"])]
     [TableIndex("IX_RoleRegistryPermission_ImportId", ["ImportId"])]
     [TableIndex("IX_RoleRegistryPermission_RoleRegistryId", ["RoleRegistryId"])]
@@ -60,14 +62,16 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(4)]
         public byte? Active { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(5)]
         public byte? Locked { get; set; }
 
@@ -98,7 +102,8 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(10)]
         public byte? Deleted { get; set; }
 

@@ -69,7 +69,8 @@ namespace Jube.Test.DefaultTemplates.Process
 
             await (await scenario.ServiceAsync(dbContext, scenario.A.User)).ProvisionAsync(Area);
 
-            (await scenario.DefinitionsAsync(scenario.B.TenantId)).Count(c => c.DefaultTemplateGuid != null).Should().Be(0);
+            (await scenario.DefinitionsAsync(scenario.B.TenantId)).Count(c => c.DefaultTemplateGuid != null).Should()
+                .Be(0);
             (await scenario.LatchAsync(scenario.B.TenantId)).Should().BeNull();
         }
 
@@ -169,7 +170,8 @@ namespace Jube.Test.DefaultTemplates.Process
             var fixture = await scenario.InsertFixtureTemplateAsync("fail" + Guid.NewGuid().ToString("N")[..6]);
 
             await scenario.ExecuteAsync(
-                "UPDATE \"DefaultProcessDefinition\" SET \"Description\" = 'zzfail' WHERE \"Key\" = @key", ("key", fixture.Key));
+                "UPDATE \"DefaultProcessDefinition\" SET \"Description\" = 'zzfail' WHERE \"Key\" = @key",
+                ("key", fixture.Key));
             await scenario.ExecuteAsync("""
                                         ALTER TABLE "ProcessDefinitionVersion" ADD CONSTRAINT zz_default_process_fail
                                             CHECK ("DecisionReason" IS NULL OR "DecisionReason" NOT LIKE '%zzfail%') NOT VALID
@@ -190,14 +192,17 @@ namespace Jube.Test.DefaultTemplates.Process
             }
             finally
             {
-                await scenario.ExecuteAsync("ALTER TABLE \"ProcessDefinitionVersion\" DROP CONSTRAINT IF EXISTS zz_default_process_fail");
+                await scenario.ExecuteAsync(
+                    "ALTER TABLE \"ProcessDefinitionVersion\" DROP CONSTRAINT IF EXISTS zz_default_process_fail");
             }
         }
 
         [Fact]
-        public void TheProcessResetToolDescriptionStatesThatNothingAPersonChangedIsLostAndTheProcessToolsNameOnlyTheProcessPermissions()
+        public void
+            TheProcessResetToolDescriptionStatesThatNothingAPersonChangedIsLostAndTheProcessToolsNameOnlyTheProcessPermissions()
         {
-            var tools = ServiceToolCatalogue.All.Where(t => t.Name.StartsWith("DefaultProvisionProcess", StringComparison.Ordinal))
+            var tools = ServiceToolCatalogue.All
+                .Where(t => t.Name.StartsWith("DefaultProvisionProcess", StringComparison.Ordinal))
                 .ToDictionary(t => t.Name);
 
             tools["DefaultProvisionProcessReset"].Description.Should().Contain("nothing a person changed is lost");

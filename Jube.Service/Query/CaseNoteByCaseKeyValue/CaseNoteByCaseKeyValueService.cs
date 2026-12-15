@@ -135,6 +135,7 @@ namespace Jube.Service.Query.CaseNoteByCaseKeyValue
                 {
                     dto.Files = files.GetValueOrDefault(dto.Id) ?? [];
                 }
+
                 op.Rows(dtos.Count);
 
                 if (log.IsDebugEnabled)

@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import {afterEach, describe, expect, it, vi} from 'vitest'
 import {
   mountWith,
   stubApi,
   type Harness,
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
-import type { FormModel } from '../../formModel/types'
+import type {FormModel} from '../../formModel/types'
 import ApprovalChanges from '../ApprovalChanges.vue'
 
 vi.mock('../DataGrid.vue', async () => ({
@@ -53,8 +53,8 @@ function field(name: string, label: string, patch: object = {}) {
 const model = {
   area: 'Rule',
   endpoint: '/api/Rule',
-  approval: { kind: 3, historyRoute: '/api/RuleVersionHistory' },
-  keys: { id: 'id', parent: 'parentId', naturalKey: 'name' },
+  approval: {kind: 3, historyRoute: '/api/RuleVersionHistory'},
+  keys: {id: 'id', parent: 'parentId', naturalKey: 'name'},
   groups: [],
   lockFields: [],
   listColumns: [],
@@ -63,22 +63,22 @@ const model = {
     {
       kind: 'ruleBuilder',
       parseType: 1,
-      roles: { coder: 'script', scriptType: 'scriptType' },
+      roles: {coder: 'script', scriptType: 'scriptType'},
       reads: {},
     },
   ],
   fields: [
-    field('name', 'Name', { order: 1 }),
+    field('name', 'Name', {order: 1}),
     field('severity', 'Severity', {
       order: 2,
       type: 'integer',
       options: [
-        { value: 1, label: 'Low' },
-        { value: 2, label: 'High' },
+        {value: 1, label: 'Low'},
+        {value: 2, label: 'High'},
       ],
     }),
-    field('script', 'Script', { order: 3 }),
-    field('scriptType', 'Script type', { order: 4, type: 'integer' }),
+    field('script', 'Script', {order: 3}),
+    field('scriptType', 'Script type', {order: 4, type: 'integer'}),
   ],
 } as unknown as FormModel
 
@@ -102,20 +102,20 @@ const changed = {
   outcome: 'Changed',
   against: 1,
   changes: [
-    { field: 'Severity', before: '1', after: '2', status: 'Changed', lines: [] },
-    { field: 'Unlisted', before: 'a', after: 'b', status: 'Changed', lines: [] },
+    {field: 'Severity', before: '1', after: '2', status: 'Changed', lines: []},
+    {field: 'Unlisted', before: 'a', after: 'b', status: 'Changed', lines: []},
     {
       field: 'Script',
       before: 'let a = 1;\nreturn a;',
       after: 'let a = 2;\nreturn a;',
       status: 'Changed',
       lines: [
-        { kind: 'Removed', text: 'let a = 1;' },
-        { kind: 'Added', text: 'let a = 2;' },
-        { kind: 'Same', text: 'return a;' },
+        {kind: 'Removed', text: 'let a = 1;'},
+        {kind: 'Added', text: 'let a = 2;'},
+        {kind: 'Same', text: 'return a;'},
       ],
     },
-    { field: 'ScriptType', before: '2', after: '2', status: 'Changed', lines: [] },
+    {field: 'ScriptType', before: '2', after: '2', status: 'Changed', lines: []},
   ],
 }
 
@@ -125,14 +125,14 @@ async function mount(
   statusPatch: object = {},
 ): Promise<Harness> {
   const routes: StubRoute[] = [
-    ['GET', /^\/api\/FormModel$/, () => ({ status: 200, body: [model] })],
-    ['GET', /^\/api\/EntityApproval\/Status/, () => ({ status: 200, body: status(statusPatch) })],
-    ['GET', /^\/api\/EntityApproval\/Changes/, () => ({ status: 200, body })],
+    ['GET', /^\/api\/FormModel$/, () => ({status: 200, body: [model]})],
+    ['GET', /^\/api\/EntityApproval\/Status/, () => ({status: 200, body: status(statusPatch)})],
+    ['GET', /^\/api\/EntityApproval\/Changes/, () => ({status: 200, body})],
   ]
 
   stub = stubApi(routes)
 
-  return mountWith(ApprovalChanges, { kind: 3, entityId: 7, version })
+  return mountWith(ApprovalChanges, {kind: 3, entityId: 7, version})
 }
 
 describe('ApprovalChanges', () => {
@@ -148,7 +148,7 @@ describe('ApprovalChanges', () => {
   })
 
   it('leaves the baseline to the server when the version is not newer than the running one', async () => {
-    harness = await mount(2, changed, { effectiveVersion: 2 })
+    harness = await mount(2, changed, {effectiveVersion: 2})
 
     expect(stub!.calls.find((call) => call.path.includes('/Changes'))!.path).not.toContain(
       'against',
@@ -184,20 +184,20 @@ describe('ApprovalChanges', () => {
   })
 
   it('says Created, with no difference, for a first version', async () => {
-    harness = await mount(1, { outcome: 'Created', against: null, changes: [] })
+    harness = await mount(1, {outcome: 'Created', against: null, changes: []})
 
     expect(harness.byTestId('approval-created')!.textContent).toContain('Created')
     expect(harness.root.querySelector('table')).toBeNull()
   })
 
   it('says so when the version deletes the record', async () => {
-    harness = await mount(2, { outcome: 'Deleted', against: 1, changes: [] })
+    harness = await mount(2, {outcome: 'Deleted', against: 1, changes: []})
 
     expect(harness.byTestId('approval-deleted')).not.toBeNull()
   })
 
   it('says so when the version restores a deleted one, and still lists the change', async () => {
-    harness = await mount(2, { ...changed, outcome: 'Restored' })
+    harness = await mount(2, {...changed, outcome: 'Restored'})
 
     expect(harness.byTestId('approval-restored')).not.toBeNull()
     expect(harness.byTestId('approval-change-severity')).not.toBeNull()
@@ -207,7 +207,7 @@ describe('ApprovalChanges', () => {
     harness = await mount(2, {
       outcome: 'Changed',
       against: 1,
-      changes: [{ field: 'Unlisted', before: 'a', after: 'b', status: 'Changed', lines: [] }],
+      changes: [{field: 'Unlisted', before: 'a', after: 'b', status: 'Changed', lines: []}],
     })
 
     expect(harness.byTestId('approval-no-change')).not.toBeNull()
@@ -215,11 +215,11 @@ describe('ApprovalChanges', () => {
 
   it('says the changes could not be loaded when the endpoint refuses', async () => {
     stub = stubApi([
-      ['GET', /^\/api\/FormModel$/, () => ({ status: 200, body: [model] })],
-      ['GET', /^\/api\/EntityApproval\/Status/, () => ({ status: 200, body: status() })],
-      ['GET', /^\/api\/EntityApproval\/Changes/, () => ({ status: 403 })],
+      ['GET', /^\/api\/FormModel$/, () => ({status: 200, body: [model]})],
+      ['GET', /^\/api\/EntityApproval\/Status/, () => ({status: 200, body: status()})],
+      ['GET', /^\/api\/EntityApproval\/Changes/, () => ({status: 403})],
     ])
-    harness = await mountWith(ApprovalChanges, { kind: 3, entityId: 7, version: 2 })
+    harness = await mountWith(ApprovalChanges, {kind: 3, entityId: 7, version: 2})
 
     expect(harness.root.textContent).toContain('could not be loaded')
   })

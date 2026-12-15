@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import type { FirstResponderResult } from '../firstResponderApi'
+import {describe, expect, it} from 'vitest'
+import type {FirstResponderResult} from '../firstResponderApi'
 import {
   changeCell,
   comparisonCell,
@@ -63,14 +63,14 @@ describe('comparisonCell', () => {
 
 describe('changeCell', () => {
   it('shows the signed change from the value before', () => {
-    expect(changeCell(result({ value: 3, contrastValue: 1 }), context).textContent).toBe('+~2')
-    expect(changeCell(result({ value: 1, contrastValue: 3 }), context).textContent).toBe('~-2')
+    expect(changeCell(result({value: 3, contrastValue: 1}), context).textContent).toBe('+~2')
+    expect(changeCell(result({value: 1, contrastValue: 3}), context).textContent).toBe('~-2')
     expect(changeCell(result(), context).dataset.testid).toBe('first-responder-result-change-11')
   })
 
   it('is empty when there was nothing to evaluate before', () => {
     expect(
-      changeCell(result({ contrastValue: null, contrastMatched: null }), context).textContent,
+      changeCell(result({contrastValue: null, contrastMatched: null}), context).textContent,
     ).toBe('')
   })
 })
@@ -99,8 +99,8 @@ describe('the first responder result columns', () => {
   it('draws the severity as a badge, an alert as an error and a note as information', () => {
     const severity = columns.find((column) => column.field === 'severityId')!
 
-    expect(severity.badge?.(1)).toEqual({ label: 'firstResponder.severities.1', tone: 'error' })
-    expect(severity.badge?.(2)).toEqual({ label: 'firstResponder.severities.2', tone: 'info' })
+    expect(severity.badge?.(1)).toEqual({label: 'firstResponder.severities.1', tone: 'error'})
+    expect(severity.badge?.(2)).toEqual({label: 'firstResponder.severities.2', tone: 'info'})
   })
 
   it('badges a row as new unless it also matched before', () => {
@@ -152,13 +152,13 @@ describe('the first responder result columns', () => {
   it('draws the comparison through its cell', () => {
     const comparison = columns.find((column) => column.field === 'comparisonId')!
 
-    expect(comparison.draw?.(result({ comparisonId: 2 })).textContent).toBe('<')
+    expect(comparison.draw?.(result({comparisonId: 2})).textContent).toBe('<')
   })
 
   it('keeps one pinned Actions column with Open', () => {
     const actions = columns.at(-1)!
 
     expect(actions.pinned).toBe(true)
-    expect(actions.actions?.({})).toEqual([{ id: 'open', label: 'crud.open' }])
+    expect(actions.actions?.({})).toEqual([{id: 'open', label: 'crud.open'}])
   })
 })

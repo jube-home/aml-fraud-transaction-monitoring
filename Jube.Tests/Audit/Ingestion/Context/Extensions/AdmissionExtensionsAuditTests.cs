@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using FluentAssertions;
 using Jube.BackgroundJobs.PlatformHold;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions;

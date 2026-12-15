@@ -30,7 +30,7 @@ namespace Jube.AskJooby.Settings
 
         public string Stamp { get; }
 
-        public IReadOnlyCollection<ResolvedAskJoobySetting> All => [..values.Values];
+        public IReadOnlyCollection<ResolvedAskJoobySetting> All => [.. values.Values];
 
         public static AskJoobySettingsSnapshot FromEnvironment(Func<string, string?>? explicitEnvironment)
         {

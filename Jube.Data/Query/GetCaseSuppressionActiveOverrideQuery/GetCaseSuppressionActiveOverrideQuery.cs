@@ -31,12 +31,12 @@ namespace Jube.Data.Query.GetCaseSuppressionActiveOverrideQuery
             {
                 return dbContext.EntityAnalysisModelOverride
                     .Where(w => w.EntityAnalysisModelGuid == entityAnalysisModelGuid && w.OverrideKey == overrideKey
-                                                                                    && w.OverrideKeyValue ==
-                                                                                    overrideKeyValue
-                                                                                    && (w.Deleted == 0 ||
-                                                                                        w.Deleted == null)
-                                                                                    && (w.DeleteExpiryDate == null ||
-                                                                                        w.DeleteExpiryDate > now))
+                        && w.OverrideKeyValue ==
+                        overrideKeyValue
+                        && (w.Deleted == 0 ||
+                            w.Deleted == null)
+                        && (w.DeleteExpiryDate == null ||
+                            w.DeleteExpiryDate > now))
                     .Select(s => new GetCaseSuppressionActiveOverrideQueryDto
                     {
                         Id = s.Id, OverrideKindId = s.OverrideKind ?? 0
@@ -45,15 +45,15 @@ namespace Jube.Data.Query.GetCaseSuppressionActiveOverrideQuery
 
             return dbContext.EntityAnalysisModelActivationRuleOverride
                 .Where(w => w.EntityAnalysisModelGuid == entityAnalysisModelGuid && w.OverrideKey == overrideKey
-                                                                                && w.OverrideKeyValue ==
-                                                                                overrideKeyValue
-                                                                                && w
-                                                                                    .EntityAnalysisModelActivationRuleName ==
-                                                                                ruleName
-                                                                                && (w.Deleted == 0 ||
-                                                                                    w.Deleted == null)
-                                                                                && (w.DeleteExpiryDate == null ||
-                                                                                    w.DeleteExpiryDate > now))
+                    && w.OverrideKeyValue ==
+                    overrideKeyValue
+                    && w
+                        .EntityAnalysisModelActivationRuleName ==
+                    ruleName
+                    && (w.Deleted == 0 ||
+                        w.Deleted == null)
+                    && (w.DeleteExpiryDate == null ||
+                        w.DeleteExpiryDate > now))
                 .Select(s => new GetCaseSuppressionActiveOverrideQueryDto
                 {
                     Id = s.Id, OverrideKindId = s.OverrideKind ?? 0

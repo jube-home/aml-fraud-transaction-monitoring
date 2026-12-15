@@ -39,7 +39,8 @@ namespace Jube.Service.Query.FirstResponder.Sources
             Alert(FailureShare, FirstResponderComparison.Above, 50, "percent",
                 "Most runs of a background job failed",
                 "The share of the runs a background job made in the window that failed."),
-            FirstResponderSourceChecks.Freshness(Source, FirstResponderFamily.BackgroundJobs, "background job counters"),
+            FirstResponderSourceChecks.Freshness(Source, FirstResponderFamily.BackgroundJobs,
+                "background job counters"),
             FirstResponderSourceChecks.Failed(Source, FirstResponderFamily.BackgroundJobs, "background jobs")
         ];
 

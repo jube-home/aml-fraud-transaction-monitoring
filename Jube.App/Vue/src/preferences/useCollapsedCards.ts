@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useQueryClient } from '@tanstack/vue-query'
-import { preferenceApi, preferenceKey, type Preference } from './api'
-import { useJsonPreference } from './useJsonPreference'
+import {useQueryClient} from '@tanstack/vue-query'
+import {preferenceApi, preferenceKey, type Preference} from './api'
+import {useJsonPreference} from './useJsonPreference'
 
 const key = 'collapsedCards'
 const maximumLength = 20000
@@ -72,5 +72,5 @@ export function useCollapsedCards() {
       void remember(card, details.open, startsClosed)
   }
 
-  return { isOpen, remember, toggled }
+  return {isOpen, remember, toggled}
 }

@@ -67,7 +67,8 @@ namespace Jube.Test.Service.Reprocessing
 
             var after = await model.ArchiveAsync(entry);
 
-            after.ResponseElevation.Should().Be(6, "VelocityDecline changed after the archive, so what it contributed is unknown");
+            after.ResponseElevation.Should().Be(6,
+                "VelocityDecline changed after the archive, so what it contributed is unknown");
             after.Json["activation"]!.Children<JProperty>().Select(p => p.Name).Should()
                 .Contain("VelocityDecline").And.NotContain("CustomerGroupReview");
         }
@@ -174,7 +175,8 @@ namespace Jube.Test.Service.Reprocessing
 
             var after = await model.ArchiveAsync(entry);
 
-            after.ActivationRuleCount.Should().Be(3, "VelocityDecline is kept, CustomerGroupReview and the new rule are re-evaluated, and CountLargePayment is kept but not visible");
+            after.ActivationRuleCount.Should().Be(3,
+                "VelocityDecline is kept, CustomerGroupReview and the new rule are re-evaluated, and CountLargePayment is kept but not visible");
             after.ResponseElevation.Should().Be(6);
         }
 
@@ -216,7 +218,8 @@ namespace Jube.Test.Service.Reprocessing
         }
 
         [Fact]
-        public async Task AnAbstractionRuleWithNoArchivedValueIsWrittenAndCountedAsPartialHistoryWhenTheCacheDoesNotCoverItAsync()
+        public async Task
+            AnAbstractionRuleWithNoArchivedValueIsWrittenAndCountedAsPartialHistoryWhenTheCacheDoesNotCoverItAsync()
         {
             await using var model = await fixture.CreateReplayModelAsync();
 

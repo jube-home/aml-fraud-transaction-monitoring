@@ -11,9 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Test.Process
 {
     internal sealed record CaseDecisionRequestWorld(
-        int CaseId, string Requester, string Colleague, string Administrator, string Outsider, string NoPermission);
+        int CaseId,
+        string Requester,
+        string Colleague,
+        string Administrator,
+        string Outsider,
+        string NoPermission);
 }

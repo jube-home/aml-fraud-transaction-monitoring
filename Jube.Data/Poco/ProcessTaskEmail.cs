@@ -20,10 +20,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One row for each email the process task notifier has sent, or tried to send, to one person about one process user task. A row is written before the email is sent, so a restart can never send the same email twice: a task is told about at most once per person per kind. Used only when the ProcessTaskEmail setting is True. Holds no email text and no address.")]
+    [TableComment(
+        "One row for each email the process task notifier has sent, or tried to send, to one person about one process user task. A row is written before the email is sent, so a restart can never send the same email twice: a task is told about at most once per person per kind. Used only when the ProcessTaskEmail setting is True. Holds no email text and no address.")]
     [PrimaryKeyConstraint("PK_ProcessTaskEmail")]
     [TableIndex("IX_ProcessTaskEmail_CreatedDate", ["CreatedDate"])]
-    [TableIndex("UX_ProcessTaskEmail_Tenant_Task_Recipient_Kind", ["TenantRegistryId", "EngineTaskId", "RecipientUser", "KindId"], Unique = true)]
+    [TableIndex("UX_ProcessTaskEmail_Tenant_Task_Recipient_Kind",
+        ["TenantRegistryId", "EngineTaskId", "RecipientUser", "KindId"], Unique = true)]
     public class ProcessTaskEmail
     {
         [Column(Order = 1)]
@@ -59,7 +61,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Why the email was sent: 1 the task was created for the person or their role, 2 the task became overdue.")]
+        [ColumnComment(
+            "Why the email was sent: 1 the task was created for the person or their role, 2 the task became overdue.")]
         [Key(4)]
         public short KindId { get; set; }
 

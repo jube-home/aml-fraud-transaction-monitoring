@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useI18n } from 'vue-i18n'
-import type { RouteLocationNormalized } from 'vue-router'
-import { useConfirmStore } from '../stores/confirm'
+import {useI18n} from 'vue-i18n'
+import type {RouteLocationNormalized} from 'vue-router'
+import {useConfirmStore} from '../stores/confirm'
 
 const answered = new WeakSet<RouteLocationNormalized>()
 
@@ -21,7 +21,7 @@ export function useDiscardAsk(): (
   message?: string,
   target?: RouteLocationNormalized,
 ) => Promise<boolean> {
-  const { t } = useI18n()
+  const {t} = useI18n()
 
   return async (message, target) => {
     if (target && answered.has(target)) return true

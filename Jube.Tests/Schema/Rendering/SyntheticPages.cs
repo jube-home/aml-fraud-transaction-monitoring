@@ -36,7 +36,8 @@ namespace Jube.Test.Schema.Rendering
 
         public static GeneratedPage TablePage(string table, params string[] statements)
         {
-            return Pages(statements).Single(p => p.Path.EndsWith("/" + PagePath.FileName(table) + ".md", System.StringComparison.Ordinal));
+            return Pages(statements).Single(p =>
+                p.Path.EndsWith("/" + PagePath.FileName(table) + ".md", System.StringComparison.Ordinal));
         }
 
         public static (string Expected, string Actual) RoundTrip(params string[] statements)

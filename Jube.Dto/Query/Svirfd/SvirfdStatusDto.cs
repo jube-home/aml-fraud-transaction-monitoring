@@ -53,7 +53,8 @@ namespace Jube.Dto.Query.Svirfd
         [Key(6)]
         public string LicenceUrl { get; set; } = string.Empty;
 
-        [Description("The client state as an integer: 1 Starting, 2 Remote, 3 LocalReady, 4 FellBackToRemote, 5 Stale, 6 Failed. FellBackToRemote means the Local snapshot could not be loaded and lookups are answered by the public API while Local is retried.")]
+        [Description(
+            "The client state as an integer: 1 Starting, 2 Remote, 3 LocalReady, 4 FellBackToRemote, 5 Stale, 6 Failed. FellBackToRemote means the Local snapshot could not be loaded and lookups are answered by the public API while Local is retried.")]
         [Key(7)]
         public int StateId { get; set; }
 
@@ -69,7 +70,8 @@ namespace Jube.Dto.Query.Svirfd
         [Key(10)]
         public long? StalenessSeconds { get; set; }
 
-        [Description("False when the platform operator has switched remote Svirfd lookups off for the caller's tenant: no IP address of the tenant's transactions or lookups is sent to the Svirfd service, while local and directory lookups are unaffected.")]
+        [Description(
+            "False when the platform operator has switched remote Svirfd lookups off for the caller's tenant: no IP address of the tenant's transactions or lookups is sent to the Svirfd service, while local and directory lookups are unaffected.")]
         [Key(11)]
         public bool TenantRemoteLookupsEnabled { get; set; } = true;
     }

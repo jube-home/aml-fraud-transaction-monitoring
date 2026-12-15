@@ -10,24 +10,24 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { queryKeys } from '../../api/queryKeys'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {queryKeys} from '../../api/queryKeys'
 import {
   installDialogStubs,
   mountWith,
   stubApi,
   type Harness,
 } from '../../cases/checklist/__tests__/support'
-import type { RecordedGrid } from '../../test-support/recordingGrid'
-import type { OverrideActions } from '../useOverrideActions'
-import type { OverrideRule } from '../types'
+import type {RecordedGrid} from '../../test-support/recordingGrid'
+import type {OverrideActions} from '../useOverrideActions'
+import type {OverrideRule} from '../types'
 import OverrideRuleGrid from '../OverrideRuleGrid.vue'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
 
 vi.mock('../../components/DataGrid.vue', async () => {
-  const { defineComponent: define, h: render } = await import('vue')
-  const { recordingGrid } = await import('../../test-support/recordingGrid')
+  const {defineComponent: define, h: render} = await import('vue')
+  const {recordingGrid} = await import('../../test-support/recordingGrid')
   const inner = recordingGrid(grids)
 
   return {
@@ -35,22 +35,22 @@ vi.mock('../../components/DataGrid.vue', async () => {
       props: ['columns', 'rows', 'rowKey', 'emptyText', 'label'],
       emits: ['action', 'input'],
       setup:
-        (props, { emit }) =>
-        () =>
-          render('div', [
-            render(inner, props as never),
-            ...['approve', 'reject', 'resubmit', 'retract'].map((id) =>
+        (props, {emit}) =>
+          () =>
+            render('div', [
+              render(inner, props as never),
+              ...['approve', 'reject', 'resubmit', 'retract'].map((id) =>
+                render('button', {
+                  'data-testid': `act-${id}`,
+                  onClick: () => emit('action', {id, row: props.rows[0]}),
+                }),
+              ),
               render('button', {
-                'data-testid': `act-${id}`,
-                onClick: () => emit('action', { id, row: props.rows[0] }),
+                'data-testid': 'act-note',
+                onClick: () =>
+                  emit('input', {field: 'note', value: 'Looks right', row: props.rows[0]}),
               }),
-            ),
-            render('button', {
-              'data-testid': 'act-note',
-              onClick: () =>
-                emit('input', { field: 'note', value: 'Looks right', row: props.rows[0] }),
-            }),
-          ]),
+            ]),
     }),
   }
 })
@@ -65,7 +65,7 @@ afterEach(() => {
   grids.length = 0
 })
 
-const scope = { overrideKey: 'Account', overrideKeyValue: 'ACC-1' }
+const scope = {overrideKey: 'Account', overrideKeyValue: 'ACC-1'}
 
 function rule(patch: Partial<OverrideRule> = {}): OverrideRule {
   return {
@@ -84,8 +84,8 @@ function rule(patch: Partial<OverrideRule> = {}): OverrideRule {
 
 function actions(): OverrideActions {
   return {
-    problems: { value: [] },
-    updating: { value: false },
+    problems: {value: []},
+    updating: {value: false},
     reportTooEarly: vi.fn(),
     setModel: vi.fn(),
     setModelExpiry: vi.fn(),
@@ -105,7 +105,7 @@ async function mount(
     [
       'GET',
       /^\/api\/GetEntityAnalysisModelActivationRuleOverrideQuery/,
-      () => (rules === null ? { status: 500 } : { status: 200, body: rules }),
+      () => (rules === null ? {status: 500} : {status: 200, body: rules}),
     ],
     [
       'GET',
@@ -129,7 +129,7 @@ async function mount(
         },
       }),
     ],
-    ['POST', /^\/api\/EntityApproval\/(Approve|Reject)/, () => ({ status: 200, body: {} })],
+    ['POST', /^\/api\/EntityApproval\/(Approve|Reject)/, () => ({status: 200, body: {}})],
   ])
 
   const given = actions()
@@ -186,7 +186,7 @@ describe('OverrideRuleGrid', () => {
   })
 
   it('offers force only for a rule that enables it and only to a user who may force', async () => {
-    await mount([rule({ enableForce: true }), rule({ name: 'Amount', enableForce: false })])
+    await mount([rule({enableForce: true}), rule({name: 'Amount', enableForce: false})])
 
     const kinds = (index: number) =>
       [...(column('overrideKind').draw!(grids[0]!.rows[index]!) as HTMLSelectElement).options].map(
@@ -198,7 +198,7 @@ describe('OverrideRuleGrid', () => {
 
     harness!.unmount()
     grids.length = 0
-    await mount([rule()], { canForce: false })
+    await mount([rule()], {canForce: false})
 
     expect(
       [...(column('overrideKind').draw!(grids[0]!.rows[0]!) as HTMLSelectElement).options].map(
@@ -218,7 +218,7 @@ describe('OverrideRuleGrid', () => {
   })
 
   it('disables the kind and expiry of a rule that has no override or is waiting to be removed', async () => {
-    await mount([rule({ hasOverride: false }), rule({ name: 'Amount', pendingRemoval: true })])
+    await mount([rule({hasOverride: false}), rule({name: 'Amount', pendingRemoval: true})])
 
     for (const row of grids[0]!.rows) {
       expect((column('overrideKind').draw!(row) as HTMLSelectElement).disabled).toBe(true)
@@ -233,7 +233,7 @@ describe('OverrideRuleGrid', () => {
   })
 
   it('shows the state, progress and maker, and offers approve and reject with a checker note, for a change waiting on this user', async () => {
-    await mount([rule({ overrideId: 8 })], {}, { pending: true, canApprove: true })
+    await mount([rule({overrideId: 8})], {}, {pending: true, canApprove: true})
 
     expect(grids[0]!.rows[0]).toMatchObject({
       approvalLabel: 'Awaiting approval',
@@ -243,11 +243,11 @@ describe('OverrideRuleGrid', () => {
     expect(
       column('approvalActions').actions!(grids[0]!.rows[0]!).map((action) => action.id),
     ).toEqual(['approve', 'reject'])
-    expect(column('note').input!(grids[0]!.rows[0]!)).toMatchObject({ value: '' })
+    expect(column('note').input!(grids[0]!.rows[0]!)).toMatchObject({value: ''})
   })
 
   it('sends the approval with the current version and the checker note, then marks every pending list as stale', async () => {
-    await mount([rule({ overrideId: 8 })], {}, { pending: true, canApprove: true })
+    await mount([rule({overrideId: 8})], {}, {pending: true, canApprove: true})
     harness!.client.setQueryData(queryKeys.integrityPending(12), [])
 
     harness!.byTestId('act-note')!.click()
@@ -267,7 +267,7 @@ describe('OverrideRuleGrid', () => {
   })
 
   it('offers resubmit, and retract where a baseline exists, for a rejected change', async () => {
-    await mount([rule({ overrideId: 8 })], {}, { rejected: true, effectiveVersion: 2 })
+    await mount([rule({overrideId: 8})], {}, {rejected: true, effectiveVersion: 2})
 
     expect(
       column('approvalActions').actions!(grids[0]!.rows[0]!).map((action) => action.id),
@@ -275,7 +275,7 @@ describe('OverrideRuleGrid', () => {
   })
 
   it('adds no approval columns where no override exists to approve', async () => {
-    await mount([rule({ hasOverride: false, overrideId: 0 })])
+    await mount([rule({hasOverride: false, overrideId: 0})])
 
     expect(grids[0]!.columns.map((entry) => entry.field)).toEqual([
       'hasOverride',
@@ -283,7 +283,7 @@ describe('OverrideRuleGrid', () => {
       'deleteExpiryDate',
       'name',
     ])
-    expect(grids[0]!.rows[0]).toMatchObject({ approvalLabel: '', progress: '' })
+    expect(grids[0]!.rows[0]).toMatchObject({approvalLabel: '', progress: ''})
   })
 
   it('shows only override and kind, from the selection, when choosing for a new override', async () => {
@@ -292,14 +292,14 @@ describe('OverrideRuleGrid', () => {
       kindOfRule: () => 1,
     }
 
-    await mount([rule({ hasOverride: false, overrideKind: 0 })], { selection })
+    await mount([rule({hasOverride: false, overrideKind: 0})], {selection})
 
     expect(grids[0]!.columns.map((entry) => entry.field)).toEqual([
       'hasOverride',
       'overrideKind',
       'name',
     ])
-    expect(grids[0]!.rows[0]).toMatchObject({ hasOverride: true, overrideKind: 1 })
+    expect(grids[0]!.rows[0]).toMatchObject({hasOverride: true, overrideKind: 1})
   })
 
   it('says the rules could not be loaded when the server refuses', async () => {

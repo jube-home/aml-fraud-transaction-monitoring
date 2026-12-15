@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { createApp, defineComponent, h, inject, provide } from 'vue'
-import { describe, expect, it } from 'vitest'
-import { storyPathOwnerKey, type StoryPathOwner } from '../storyPathOwnerKey'
+import {createApp, defineComponent, h, inject, provide} from 'vue'
+import {describe, expect, it} from 'vitest'
+import {storyPathOwnerKey, type StoryPathOwner} from '../storyPathOwnerKey'
 
 describe('storyPathOwnerKey', () => {
   it('is a symbol named for the story path owner', () => {

@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Log lines captured from container standard output and standard error for the observability pages, one row per line, with the container it came from.")]
+    [TableComment(
+        "Log lines captured from container standard output and standard error for the observability pages, one row per line, with the container it came from.")]
     [PrimaryKeyConstraint("PK_ContainerLogEntry")]
     [TableIndex("IX_ContainerLogEntry_ContainerName_Trgm", ["(lower(\"ContainerName\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_ContainerLogEntry_CreatedDate", ["CreatedDate"])]

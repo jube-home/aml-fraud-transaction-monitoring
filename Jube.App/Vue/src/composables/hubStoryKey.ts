@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type { InjectionKey } from 'vue'
-import type { Beat } from '../story/model'
+import type {InjectionKey} from 'vue'
+import type {Beat} from '../story/model'
 
 export interface HubStory {
   lead: () => Beat[]
@@ -31,14 +31,14 @@ export interface HubPath {
 
 export function splitHubPath(text: string | undefined): HubPath {
   if (text === undefined || !text.startsWith('section:'))
-    return { section: undefined, inner: undefined }
+    return {section: undefined, inner: undefined}
 
   const body = text.slice('section:'.length)
   const at = body.indexOf(joint)
   const section = at < 0 ? body : body.slice(0, at)
   const inner = at < 0 ? '' : body.slice(at + 1)
 
-  return { section: section === '' ? undefined : section, inner: inner === '' ? undefined : inner }
+  return {section: section === '' ? undefined : section, inner: inner === '' ? undefined : inner}
 }
 
 export function joinHubPath(section: string, inner: string | undefined): string {

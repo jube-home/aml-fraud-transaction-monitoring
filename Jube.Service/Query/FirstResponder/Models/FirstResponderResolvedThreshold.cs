@@ -15,5 +15,8 @@ using Jube.Dto.Options;
 
 namespace Jube.Service.Query.FirstResponder.Models
 {
-    public sealed record FirstResponderResolvedThreshold(double Value, FirstResponderThresholdSource Source, bool Active);
+    public sealed record FirstResponderResolvedThreshold(
+        double Value,
+        FirstResponderThresholdSource Source,
+        bool Active);
 }

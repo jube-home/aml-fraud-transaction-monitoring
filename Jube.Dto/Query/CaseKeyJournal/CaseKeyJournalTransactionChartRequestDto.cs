@@ -32,7 +32,8 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Key(1)]
         public string? Adaptation { get; set; }
 
-        [Description("Source of the adaptation as an integer, where the transaction carries the same name from more than one source: 1 Exhaustive, 2 Advanced, 3 Http; any source when omitted.")]
+        [Description(
+            "Source of the adaptation as an integer, where the transaction carries the same name from more than one source: 1 Exhaustive, 2 Advanced, 3 Http; any source when omitted.")]
         [Key(2)]
         public int? SourceId { get; set; }
 

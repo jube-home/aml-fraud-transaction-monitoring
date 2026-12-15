@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -58,10 +57,10 @@ namespace Jube.Test.Audit.Platform.Migrations
         public async Task TheUpgradedDatabaseHasTheSameColumnsAsAFreshlyMigratedOneAsync()
         {
             const string sql = """
-                select table_name, column_name, data_type, is_nullable, coalesce(character_maximum_length::text, '')
-                from information_schema.columns where table_schema = (select table_schema from information_schema.tables where table_name = 'TenantRegistry' order by table_schema = 'public' limit 1)
-                and table_name not like 'seedstate%' and table_name not like 'pg_stat%' and table_name not in ('VersionInfo', 'VisualisationRegistryDatasourceRole', 'VisualisationRegistryParameterRole') and table_name !~ '_[0-9]{6}$'
-                """;
+                               select table_name, column_name, data_type, is_nullable, coalesce(character_maximum_length::text, '')
+                               from information_schema.columns where table_schema = (select table_schema from information_schema.tables where table_name = 'TenantRegistry' order by table_schema = 'public' limit 1)
+                               and table_name not like 'seedstate%' and table_name not like 'pg_stat%' and table_name not in ('VersionInfo', 'VisualisationRegistryDatasourceRole', 'VisualisationRegistryParameterRole') and table_name !~ '_[0-9]{6}$'
+                               """;
 
             var upgraded = await ReadAsync(fixture.Database.ConnectionString, sql);
             var fresh = await ReadAsync(FreshConnectionString(), sql);
@@ -77,10 +76,10 @@ namespace Jube.Test.Audit.Platform.Migrations
         public async Task TheUpgradedDatabaseHasTheSameIndexesAsAFreshlyMigratedOneAsync()
         {
             const string sql = """
-                select tablename, replace(indexdef, schemaname || '.', '') from pg_indexes
-                where schemaname = (select table_schema from information_schema.tables where table_name = 'TenantRegistry' order by table_schema = 'public' limit 1) and tablename !~ '_[0-9]{6}$'
-                and tablename not in ('VisualisationRegistryDatasourceRole', 'VisualisationRegistryParameterRole')
-                """;
+                               select tablename, replace(indexdef, schemaname || '.', '') from pg_indexes
+                               where schemaname = (select table_schema from information_schema.tables where table_name = 'TenantRegistry' order by table_schema = 'public' limit 1) and tablename !~ '_[0-9]{6}$'
+                               and tablename not in ('VisualisationRegistryDatasourceRole', 'VisualisationRegistryParameterRole')
+                               """;
 
             var upgraded = await ReadAsync(fixture.Database.ConnectionString, sql);
             var fresh = await ReadAsync(FreshConnectionString(), sql);

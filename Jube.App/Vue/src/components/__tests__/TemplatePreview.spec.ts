@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {nextTick} from 'vue'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import TemplatePreview from '../TemplatePreview.vue'
 
 let harness: Harness | undefined
@@ -26,7 +26,7 @@ const frame = () => harness!.byTestId('template-preview') as HTMLIFrameElement
 
 describe('TemplatePreview', () => {
   it('draws the template in a frame that may not run script and has no address', async () => {
-    harness = await mountWith(TemplatePreview, { html: '<p>first</p>', label: 'Preview' })
+    harness = await mountWith(TemplatePreview, {html: '<p>first</p>', label: 'Preview'})
 
     expect(frame().getAttribute('sandbox')).toBe('allow-same-origin')
     expect(frame().getAttribute('srcdoc')).toContain('first')
@@ -35,9 +35,9 @@ describe('TemplatePreview', () => {
   })
 
   it('redraws once typing has paused', async () => {
-    harness = await mountWith(TemplatePreview, { html: '<p>first</p>', label: 'Preview' })
+    harness = await mountWith(TemplatePreview, {html: '<p>first</p>', label: 'Preview'})
     vi.useFakeTimers()
-    harness.mounted.setProps({ html: '<p>second</p>' })
+    harness.mounted.setProps({html: '<p>second</p>'})
     await nextTick()
 
     expect(frame().getAttribute('srcdoc')).toContain('first')

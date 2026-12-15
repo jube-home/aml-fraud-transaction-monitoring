@@ -79,7 +79,8 @@ namespace Jube.Test.App.Code
                 await dbContext.PlatformHoldNode.Where(w => w.Instance == instance).DeleteAsync();
             }
 
-            (await monitor.PollOnceAsync(instance)).Should().BeFalse("the same connection string and the same report write nothing");
+            (await monitor.PollOnceAsync(instance)).Should()
+                .BeFalse("the same connection string and the same report write nothing");
             (await NodeRowsAsync()).Should().Be(0);
 
             environment.Apply(new Dictionary<string, string>
@@ -87,7 +88,8 @@ namespace Jube.Test.App.Code
                 ["ConnectionString"] = connectionString.TrimEnd(';') + ";Application Name=ZzTestMonitorSwitch"
             });
 
-            (await monitor.PollOnceAsync(instance)).Should().BeTrue("a node pointed at a new database writes its row there once");
+            (await monitor.PollOnceAsync(instance)).Should()
+                .BeTrue("a node pointed at a new database writes its row there once");
             (await NodeRowsAsync()).Should().Be(1);
             (await monitor.PollOnceAsync(instance)).Should().BeFalse("and then only when the report changes");
         }

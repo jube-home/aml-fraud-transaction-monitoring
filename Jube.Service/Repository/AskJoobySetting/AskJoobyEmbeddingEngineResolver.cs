@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Repository.AskJoobySetting.Models;
 
 namespace Jube.Service.Repository.AskJoobySetting

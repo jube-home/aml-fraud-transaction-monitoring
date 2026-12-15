@@ -20,7 +20,8 @@ namespace Jube.Analytics.Aggregation
         private const double ModifiedZScoreConstant = 0.6745;
 
         [Aggregation(40, OrderSensitive = true)]
-        [Description("How many standard deviations the last value in iteration order sits from the mean of the values before it. Under Ascending the last value is the current transaction, so this scores it against its own history. Needs at least three values.")]
+        [Description(
+            "How many standard deviations the last value in iteration order sits from the mean of the values before it. Under Ascending the last value is the current transaction, so this scores it against its own history. Needs at least three values.")]
         public static double LastValueZScore(double[] values)
         {
             if (values.Length < 3)
@@ -34,7 +35,8 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(41, OrderSensitive = true)]
-        [Description("Robust score of the last value in iteration order against the values before it, using their median and median absolute deviation, so earlier extremes do not hide a new one. Needs at least three values.")]
+        [Description(
+            "Robust score of the last value in iteration order against the values before it, using their median and median absolute deviation, so earlier extremes do not hide a new one. Needs at least three values.")]
         public static double LastValueModifiedZScore(double[] values)
         {
             if (values.Length < 3)
@@ -49,7 +51,8 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(42, OrderSensitive = true)]
-        [Description("The percentage, from 0 to 100, of the values before the last one in iteration order that are less than or equal to it. 100 means the last value is the largest seen.")]
+        [Description(
+            "The percentage, from 0 to 100, of the values before the last one in iteration order that are less than or equal to it. 100 means the last value is the largest seen.")]
         public static double LastValuePercentileRank(double[] values)
         {
             if (values.Length < 2)
@@ -72,7 +75,8 @@ namespace Jube.Analytics.Aggregation
         }
 
         [Aggregation(43, OrderSensitive = true)]
-        [Description("The last value in iteration order divided by the mean of the values before it. 3 means the last value is three times the earlier average.")]
+        [Description(
+            "The last value in iteration order divided by the mean of the values before it. 3 means the last value is three times the earlier average.")]
         public static double LastValueToMeanRatio(double[] values)
         {
             return values.Length < 2

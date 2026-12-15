@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The earlier state of an EntityAnalysisModelResponseElevationRange recorded each time it is updated or deleted; the live row is in EntityAnalysisModelResponseElevationRange.")]
+    [TableComment(
+        "The earlier state of an EntityAnalysisModelResponseElevationRange recorded each time it is updated or deleted; the live row is in EntityAnalysisModelResponseElevationRange.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelResponseElevationRangeVersion")]
-    [TableIndex("IX_EntityAnalysisModelResponseElevationRangeVersion_EntityAnaly", ["EntityAnalysisModelResponseElevationRangeId"])]
+    [TableIndex("IX_EntityAnalysisModelResponseElevationRangeVersion_EntityAnaly",
+        ["EntityAnalysisModelResponseElevationRangeId"])]
     public class EntityAnalysisModelResponseElevationRangeVersion
     {
         [Column(Order = 1)]
@@ -57,28 +59,32 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The lowest response elevation level, inclusive, that falls in this range. The receiving system expects an integer.")]
+        [ColumnComment(
+            "The lowest response elevation level, inclusive, that falls in this range. The receiving system expects an integer.")]
         [Key(4)]
         public int? Minimum { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The highest response elevation level, inclusive, that falls in this range; equal to Minimum for a single level.")]
+        [ColumnComment(
+            "The highest response elevation level, inclusive, that falls in this range; equal to Minimum for a single level.")]
         [Key(5)]
         public int? Maximum { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("When 1 the outcome of reaching this range is a decline. A decline never holds, so Decline and Hold are never both 1.")]
+        [ColumnComment(
+            "When 1 the outcome of reaching this range is a decline. A decline never holds, so Decline and Hold are never both 1.")]
         [Key(6)]
         public byte? Decline { get; set; }
 
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("When 1 the outcome of reaching this range is that the payment is held for review. Never 1 together with Decline.")]
+        [ColumnComment(
+            "When 1 the outcome of reaching this range is that the payment is held for review. Never 1 together with Decline.")]
         [Key(7)]
         public byte? Hold { get; set; }
 
@@ -97,7 +103,8 @@ namespace Jube.Data.Poco
         [Column(Order = 12)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Free text served in the response when this range is reached, for example the message to show the customer.")]
+        [ColumnComment(
+            "Free text served in the response when this range is reached, for example the message to show the customer.")]
         [Key(10)]
         public string Content { get; set; }
 
@@ -111,14 +118,16 @@ namespace Jube.Data.Poco
         [Column(Order = 14)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The fore colour, as hex, sent to the Activation Watcher and in the response when this range is reached.")]
+        [ColumnComment(
+            "The fore colour, as hex, sent to the Activation Watcher and in the response when this range is reached.")]
         [Key(12)]
         public string ForeColor { get; set; }
 
         [Column(Order = 15)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("The back colour, as hex, sent to the Activation Watcher and in the response when this range is reached.")]
+        [ColumnComment(
+            "The back colour, as hex, sent to the Activation Watcher and in the response when this range is reached.")]
         [Key(13)]
         public string BackColor { get; set; }
 
@@ -241,35 +250,40 @@ namespace Jube.Data.Poco
         [Column(Order = 33)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
+        [ColumnComment(
+            "The Preservation import that created the row, or that logically deleted it as the first step of replacing the configuration, so a rolled back or restored import can find what it touched. Null for a row neither created nor deleted by an import.")]
         [Key(32)]
         public int? ImportId { get; set; }
 
         [Column(Order = 34)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Optional name of the request header that carries a credential on the web hook call, for example Authorization or X-Api-Key. Set together with HttpEndpointCredentialVariable.")]
+        [ColumnComment(
+            "Optional name of the request header that carries a credential on the web hook call, for example Authorization or X-Api-Key. Set together with HttpEndpointCredentialVariable.")]
         [Key(33)]
         public string HttpEndpointHeaderName { get; set; }
 
         [Column(Order = 35)]
         [ColumnType("text")]
         [Nullable]
-        [ColumnComment("Optional name of the environment variable, which must start with JUBE_HOOK_T followed by the number of the tenant and an underscore, whose value is sent in the header named by HttpEndpointHeaderName. The credential itself is never stored in the database.")]
+        [ColumnComment(
+            "Optional name of the environment variable, which must start with JUBE_HOOK_T followed by the number of the tenant and an underscore, whose value is sent in the header named by HttpEndpointHeaderName. The credential itself is never stored in the database.")]
         [Key(34)]
         public string HttpEndpointCredentialVariable { get; set; }
 
         [Column(Order = 36)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Response Elevation Range carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelResponseElevationRange.")]
+        [ColumnComment(
+            "The Description the Response Elevation Range carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelResponseElevationRange.")]
         [Key(35)]
         public string Description { get; set; }
 
         [Column(Order = 37)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("Calculated by the application from HoldPeriodInterval and HoldPeriodValue on every write. The hours after the hold by which a held transaction should be released or refused, stamped on it as its due time; nothing is released or refused when it passes. NULL for no due time.")]
+        [ColumnComment(
+            "Calculated by the application from HoldPeriodInterval and HoldPeriodValue on every write. The hours after the hold by which a held transaction should be released or refused, stamped on it as its due time; nothing is released or refused when it passes. NULL for no due time.")]
         [Key(36)]
         public int? HoldPeriodHours { get; set; }
 
@@ -283,7 +297,8 @@ namespace Jube.Data.Poco
         [Column(Order = 39)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("How many HoldPeriodInterval units the hold period lasts. NULL means a held transaction has no due time.")]
+        [ColumnComment(
+            "How many HoldPeriodInterval units the hold period lasts. NULL means a held transaction has no due time.")]
         [Key(38)]
         public int? HoldPeriodValue { get; set; }
     }

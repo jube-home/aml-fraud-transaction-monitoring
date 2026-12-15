@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { asFilterSort } from './labels'
+import {asFilterSort} from './labels'
 
 export const defaultView = 6
 export const defaultSort = 0
@@ -48,7 +48,7 @@ export function sortOnChoosing(current: number, source: CaseSource): number {
 
 export const defaultState: CasesPageState = {
   workflow: '',
-  source: { kind: 'view', view: defaultView },
+  source: {kind: 'view', view: defaultView},
   sort: defaultSort,
   caseId: null,
   tab: defaultTab,
@@ -83,10 +83,10 @@ export function parseState(query: Query): CasesPageState {
   const view = integer(first(query.view), 1, 9)
 
   const source: CaseSource = workflowFilter
-    ? { kind: 'workflow', guid: workflowFilter }
+    ? {kind: 'workflow', guid: workflowFilter}
     : own
-      ? { kind: 'own', guid: own }
-      : { kind: 'view', view: view ?? defaultView }
+      ? {kind: 'own', guid: own}
+      : {kind: 'view', view: view ?? defaultView}
 
   const tab = first(query.tab)
 
@@ -167,7 +167,7 @@ export function mergeState(query: Query, state: CasesPageState): Record<string, 
     if (!stateKeys.includes(key) && single !== undefined) kept[key] = single
   }
 
-  return { ...kept, ...serialiseState(state) }
+  return {...kept, ...serialiseState(state)}
 }
 
 export function tabStep(key: string, rtl: boolean): number {

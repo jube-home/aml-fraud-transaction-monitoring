@@ -65,35 +65,40 @@ namespace Jube.Dictionary.Extensions
 
         extension(int value)
         {
-            [Description("Begins a pipeline from the value. True when: strictly between the bounds. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the bounds. Decides matched if so; otherwise continues.")]
             public Flow<int> MatchBetween([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().MatchBetween(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: strictly between the bounds. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the bounds. Decides rejected if so; otherwise continues.")]
             public Flow<int> RejectBetween([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().RejectBetween(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: strictly between the bounds. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the bounds. Decides broken if so; otherwise continues.")]
             public Flow<int> BreakBetween([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().BreakBetween(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: strictly between the bounds. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the bounds. Continues if so; otherwise decides rejected.")]
             public Flow<int> RequireBetween([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {
                 return value.Start().RequireBetween(minimum, maximum);
             }
 
-            [Description("Begins a pipeline from the value. True when: strictly between the bounds. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: strictly between the bounds. Continues if so; otherwise decides broken.")]
             public Flow<int> EnsureBetween([Description("The lower bound.")] int minimum,
                 [Description("The upper bound.")] int maximum)
             {

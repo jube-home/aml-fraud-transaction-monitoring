@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../checklist/__tests__/support'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {mountWith, type Harness} from '../../checklist/__tests__/support'
 import CaseFilePreview from '../CaseFilePreview.vue'
 
 let harness: Harness | undefined
@@ -30,7 +30,7 @@ afterEach(() => harness?.unmount())
 
 const mount = async (content: string, type: string) => {
   harness = await mountWith(CaseFilePreview, {
-    blob: new Blob([content], { type }),
+    blob: new Blob([content], {type}),
     name: 'evidence',
   })
   await harness.settle()

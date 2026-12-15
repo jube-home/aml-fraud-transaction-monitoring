@@ -24,7 +24,11 @@ using log4net;
 namespace Jube.Service.Process
 {
     public sealed class ProcessTaskEmailer(
-        DbContext dbContext, int tenantRegistryId, ProcessTaskEmailOptions options, ILog log, CultureInfo? culture = null)
+        DbContext dbContext,
+        int tenantRegistryId,
+        ProcessTaskEmailOptions options,
+        ILog log,
+        CultureInfo? culture = null)
     {
         private static readonly ResourceManager strings = new(typeof(ProcessTaskEmailResources));
 
@@ -78,7 +82,8 @@ namespace Jube.Service.Process
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    log.Warn($"ProcessTaskEmailer: an email about task {engineTaskId} could not be sent ({ex.GetType().Name}).");
+                    log.Warn(
+                        $"ProcessTaskEmailer: an email about task {engineTaskId} could not be sent ({ex.GetType().Name}).");
                     ok = false;
                 }
 
@@ -139,16 +144,19 @@ namespace Jube.Service.Process
                 parts.Add($"<p>{WebUtility.HtmlEncode(instruction)}</p>");
             }
 
-            parts.Add($"<p>{string.Format(language, Text(ProcessTaskEmailResources.Process), WebUtility.HtmlEncode(processName))}</p>");
+            parts.Add(
+                $"<p>{string.Format(language, Text(ProcessTaskEmailResources.Process), WebUtility.HtmlEncode(processName))}</p>");
 
             if (caseId is { } id)
             {
-                parts.Add($"<p>{string.Format(language, Text(ProcessTaskEmailResources.Case), id.ToString(CultureInfo.InvariantCulture))}</p>");
+                parts.Add(
+                    $"<p>{string.Format(language, Text(ProcessTaskEmailResources.Case), id.ToString(CultureInfo.InvariantCulture))}</p>");
             }
 
             if (dueUtc is { } due)
             {
-                parts.Add($"<p>{string.Format(language, Text(ProcessTaskEmailResources.Due), due.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture))}</p>");
+                parts.Add(
+                    $"<p>{string.Format(language, Text(ProcessTaskEmailResources.Due), due.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture))}</p>");
             }
 
             parts.Add(Link(caseId));

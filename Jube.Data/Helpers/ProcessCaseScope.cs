@@ -23,30 +23,30 @@ namespace Jube.Data.Helpers
         public static IQueryable<Case> TenantCases(DbContext dbContext, int tenantRegistryId)
         {
             return from c in dbContext.Case
-                   join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
-                   from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId).DefaultIfEmpty()
-                   where (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                         && (w.Deleted == 0 || w.Deleted == null)
-                   select c;
+                join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
+                from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId).DefaultIfEmpty()
+                where (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
+                      && (w.Deleted == 0 || w.Deleted == null)
+                select c;
         }
 
         public static IQueryable<Case> VisibleCases(DbContext dbContext, int tenantRegistryId, string userName)
         {
             return from c in TenantCases(dbContext, tenantRegistryId)
-                   where dbContext.CaseWorkflowRole
-                             .Where(r => r.CaseWorkflowGuid == c.CaseWorkflowGuid && (r.Deleted == 0 || r.Deleted == null))
-                             .Any(r => dbContext.RoleRegistry
-                                 .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                                 .Any(rr => dbContext.UserRegistry
-                                     .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                         && dbContext.CaseWorkflowStatusRole
-                             .Where(r => r.CaseWorkflowStatusGuid == c.CaseWorkflowStatusGuid
-                                         && (r.Deleted == 0 || r.Deleted == null))
-                             .Any(r => dbContext.RoleRegistry
-                                 .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                                 .Any(rr => dbContext.UserRegistry
-                                     .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                   select c;
+                where dbContext.CaseWorkflowRole
+                          .Where(r => r.CaseWorkflowGuid == c.CaseWorkflowGuid && (r.Deleted == 0 || r.Deleted == null))
+                          .Any(r => dbContext.RoleRegistry
+                              .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
+                              .Any(rr => dbContext.UserRegistry
+                                  .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
+                      && dbContext.CaseWorkflowStatusRole
+                          .Where(r => r.CaseWorkflowStatusGuid == c.CaseWorkflowStatusGuid
+                                      && (r.Deleted == 0 || r.Deleted == null))
+                          .Any(r => dbContext.RoleRegistry
+                              .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
+                              .Any(rr => dbContext.UserRegistry
+                                  .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
+                select c;
         }
 
         public static IQueryable<string> HiddenBusinessKeys(DbContext dbContext, int tenantRegistryId, string userName)
@@ -54,8 +54,8 @@ namespace Jube.Data.Helpers
             var visible = VisibleCases(dbContext, tenantRegistryId, userName).Select(c => c.Id);
 
             return from c in TenantCases(dbContext, tenantRegistryId)
-                   where !visible.Contains(c.Id)
-                   select Sql.ConvertTo<string>.From(c.Id);
+                where !visible.Contains(c.Id)
+                select Sql.ConvertTo<string>.From(c.Id);
         }
     }
 }

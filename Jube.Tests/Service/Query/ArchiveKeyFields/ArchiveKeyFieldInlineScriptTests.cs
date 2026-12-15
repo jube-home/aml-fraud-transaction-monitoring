@@ -73,7 +73,8 @@ namespace Jube.Test.Service.Query.ArchiveKeyFields
 
         private static string UniqueName(string label)
         {
-            return $"{DatabaseFixture.Prefix}{label}{Guid.NewGuid():N}"[..(DatabaseFixture.Prefix.Length + label.Length + 12)];
+            return $"{DatabaseFixture.Prefix}{label}{Guid.NewGuid():N}"[
+                ..(DatabaseFixture.Prefix.Length + label.Length + 12)];
         }
 
         private async Task<Data.Poco.EntityAnalysisModel> CreateModelAsync(DbContext dbContext)

@@ -218,8 +218,10 @@ namespace Jube.Test.Service.Agent
         {
             var tools = AgentDefinitions.HierarchyToolNames["case-lookup-and-notes"];
 
-            tools.Should().Contain(["CaseNoteInsert", "CaseNoteValidate", "CaseWorkflowActionListByWorkflowGuidActiveOnly",
-                "CaseWorkflowPriorityList"]);
+            tools.Should().Contain([
+                "CaseNoteInsert", "CaseNoteValidate", "CaseWorkflowActionListByWorkflowGuidActiveOnly",
+                "CaseWorkflowPriorityList"
+            ]);
 
             var catalogue = ServiceToolCatalogue.All.ToDictionary(t => t.Name);
 
@@ -242,7 +244,8 @@ namespace Jube.Test.Service.Agent
 
                 if (!declared.SequenceEqual(expected))
                 {
-                    mismatches.Add($"{slug}: declares [{string.Join(",", declared)}], tools need [{string.Join(",", expected)}]");
+                    mismatches.Add(
+                        $"{slug}: declares [{string.Join(",", declared)}], tools need [{string.Join(",", expected)}]");
                 }
             }
 

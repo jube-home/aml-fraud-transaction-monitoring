@@ -158,7 +158,8 @@ namespace Jube.Test.AskJooby
         public async Task TheQuestionShownToTheOutputJudgeIsCutToItsLimitAndCannotPlantAPlaceholderAsync()
         {
             var judge = new RecordingOutputJudgeChatClient();
-            var question = "{topics} {history} " + new string('x', AskJoobyInjectionGuard.OutputQuestionExcerptCharacters * 2);
+            var question = "{topics} {history} " +
+                           new string('x', AskJoobyInjectionGuard.OutputQuestionExcerptCharacters * 2);
             var pipeline = BuildOutputPipeline(judge, question);
 
             await pipeline.RunAsync(new GuardrailContext
@@ -168,7 +169,8 @@ namespace Jube.Test.AskJooby
             });
 
             judge.SystemPrompt.Should().Contain("(topics) (history) xxx");
-            judge.SystemPrompt.Should().NotContain(new string('x', AskJoobyInjectionGuard.OutputQuestionExcerptCharacters));
+            judge.SystemPrompt.Should()
+                .NotContain(new string('x', AskJoobyInjectionGuard.OutputQuestionExcerptCharacters));
         }
 
         private static string[] GetAllowedTopics()

@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A parameter a template dashboard prompts for, copied into VisualisationRegistryParameter with the dashboard. Global, written only when the database is migrated.")]
+    [TableComment(
+        "A parameter a template dashboard prompts for, copied into VisualisationRegistryParameter with the dashboard. Global, written only when the database is migrated.")]
     [PrimaryKeyConstraint("PK_DefaultVisualisationRegistryParameter")]
-    [ForeignKeyConstraint("FK_DefaultVisualisationRegistryParameter_DefaultVisualisationRe", ["DefaultVisualisationRegistryId"], "DefaultVisualisationRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_DefaultVisualisationRegistryParameter_DefaultVisualisationRe",
+        ["DefaultVisualisationRegistryId"], "DefaultVisualisationRegistry", ["Id"])]
     [TableIndex("IX_DefaultVisualisationRegistryParameter_RegistryId", ["DefaultVisualisationRegistryId"])]
     [TableIndex("UX_DefaultVisualisationRegistryParameter_Guid", ["Guid"], Unique = true)]
     [TableIndex("UX_DefaultVisualisationRegistryParameter_Key", ["Key"], Unique = true)]
@@ -54,14 +56,16 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("character varying(200)")]
         [NotNull]
-        [ColumnComment("A readable dotted path that begins with the Key of the template dashboard, such as Cases.Registers.From.")]
+        [ColumnComment(
+            "A readable dotted path that begins with the Key of the template dashboard, such as Cases.Registers.From.")]
         [Key(3)]
         public string Key { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("text")]
         [NotNull]
-        [ColumnComment("The parameter name, which is the token the SQL of the datasources binds, such as From. Never localised, because translating it would break the SQL.")]
+        [ColumnComment(
+            "The parameter name, which is the token the SQL of the datasources binds, such as From. Never localised, because translating it would break the SQL.")]
         [Key(4)]
         public string Name { get; set; }
 

@@ -29,13 +29,17 @@ namespace Jube.Dto.Query.ExhaustiveSearchInstanceVariable
         [Key(0)]
         public int Id { get; set; }
 
-        [Description("Mean of the variable.")] [Key(1)] public double Mean { get; set; }
+        [Description("Mean of the variable.")]
+        [Key(1)]
+        public double Mean { get; set; }
 
         [Description("Standard deviation of the variable.")]
         [Key(2)]
         public double StandardDeviation { get; set; }
 
-        [Description("Name of the variable.")] [Key(3)] public string? Name { get; set; }
+        [Description("Name of the variable.")]
+        [Key(3)]
+        public string? Name { get; set; }
 
         [Description("Processing type the variable is currently read from at recall: Payload (1), Dictionary (2), " +
                      "TtlCounter (3), Sanction (4), Abstraction (5) or AbstractionCalculation (6).")]

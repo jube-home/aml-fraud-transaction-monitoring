@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.Service.Repository.CaseFile.Models;
 
 namespace Jube.Service.Repository.CaseFile
@@ -69,7 +70,7 @@ namespace Jube.Service.Repository.CaseFile
             var text = string.IsNullOrWhiteSpace(configured) ? fallback : configured;
 
             var items = text.Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries |
-                                                      StringSplitOptions.TrimEntries)
+                                                    StringSplitOptions.TrimEntries)
                 .Select(s => extension ? s.TrimStart('.') : s)
                 .Select(s => s.ToLowerInvariant())
                 .ToHashSet(StringComparer.Ordinal);

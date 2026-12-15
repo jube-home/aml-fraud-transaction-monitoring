@@ -20,10 +20,13 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One distinct value of a search key within a calculation pass, with its entry count and when its abstraction matches were last refreshed.")]
+    [TableComment(
+        "One distinct value of a search key within a calculation pass, with its entry count and when its abstraction matches were last refreshed.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelSearchKeyDistinctValueCalculationInstance")]
-    [ForeignKeyConstraint("FK_Truncated_EAMSKDVCI_EAMSKCI", ["EntityAnalysisModelSearchKeyCalculationInstanceId"], "EntityAnalysisModelSearchKeyCalculationInstance", ["Id"])]
-    [TableIndex("IX_EntityAnalysisModelSearchKeyDistinctValueCalculationInstance", ["EntityAnalysisModelSearchKeyCalculationInstanceId"])]
+    [ForeignKeyConstraint("FK_Truncated_EAMSKDVCI_EAMSKCI", ["EntityAnalysisModelSearchKeyCalculationInstanceId"],
+        "EntityAnalysisModelSearchKeyCalculationInstance", ["Id"])]
+    [TableIndex("IX_EntityAnalysisModelSearchKeyDistinctValueCalculationInstance",
+        ["EntityAnalysisModelSearchKeyCalculationInstanceId"])]
     public class EntityAnalysisModelSearchKeyDistinctValueCalculationInstance
     {
         [Column("Id", Order = 1)]

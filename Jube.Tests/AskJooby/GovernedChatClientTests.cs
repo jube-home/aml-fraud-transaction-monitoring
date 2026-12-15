@@ -124,7 +124,8 @@ namespace Jube.Test.AskJooby
         {
             var governor = Governor(new TurnGovernorOptions(MaxModelCalls: 1), out _);
             var channel = Channel.CreateUnbounded<AgentStreamItem>();
-            var client = new GovernedChatClient(new GovernedChatClientCapturingChatClient(), governor, channel.Writer, "[Jooby]");
+            var client = new GovernedChatClient(new GovernedChatClientCapturingChatClient(), governor, channel.Writer,
+                "[Jooby]");
 
             await client.GetResponseAsync([new ChatMessage(ChatRole.User, "a")], WithATool());
             await client.GetResponseAsync([new ChatMessage(ChatRole.User, "b")], WithATool());

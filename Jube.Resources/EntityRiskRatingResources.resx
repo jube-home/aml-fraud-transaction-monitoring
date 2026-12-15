@@ -96,7 +96,7 @@
     <data name="RatingChangedByAnotherUser" xml:space="preserve">
     <value>The rating was changed by someone else; send it again.</value>
   </data>
-  <data name="CaseNotFound" xml:space="preserve">
+    <data name="CaseNotFound" xml:space="preserve">
     <value>The case was not found, or it has no key to rate.</value>
   </data>
 </root>

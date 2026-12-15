@@ -20,11 +20,14 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("An override of one Ask Jooby setting, made in the application rather than in the environment. Each row applies to one tenant only. The value a turn uses is the tenant row, else an environment variable that was explicitly set, else the built in default. The meaning, range and default of each key are held in the code catalogue of settings, not in this table. Resetting a setting to its default logically deletes the row; nothing is removed physically.")]
+    [TableComment(
+        "An override of one Ask Jooby setting, made in the application rather than in the environment. Each row applies to one tenant only. The value a turn uses is the tenant row, else an environment variable that was explicitly set, else the built in default. The meaning, range and default of each key are held in the code catalogue of settings, not in this table. Resetting a setting to its default logically deletes the row; nothing is removed physically.")]
     [PrimaryKeyConstraint("PK_AskJoobySetting")]
-    [ForeignKeyConstraint("FK_AskJoobySetting_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobySetting_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"],
+        "TenantRegistry", ["Id"])]
     [TableIndex("IX_AskJoobySetting_TenantRegistryId", ["TenantRegistryId"])]
-    [TableIndex("UX_AskJoobySetting_Tenant_Key", ["(COALESCE(\"TenantRegistryId\", 0))", "Key"], Unique = true, Predicate = "\"Deleted\" = 0")]
+    [TableIndex("UX_AskJoobySetting_Tenant_Key", ["(COALESCE(\"TenantRegistryId\", 0))", "Key"], Unique = true,
+        Predicate = "\"Deleted\" = 0")]
     public class AskJoobySetting
     {
         [Column(Order = 1)]
@@ -46,21 +49,24 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("character varying(100)")]
         [NotNull]
-        [ColumnComment("The name of the setting, the same as its environment variable, such as AskJoobyRootWallClockSeconds. A key the catalogue does not know is ignored.")]
+        [ColumnComment(
+            "The name of the setting, the same as its environment variable, such as AskJoobyRootWallClockSeconds. A key the catalogue does not know is ignored.")]
         [Key(2)]
         public string Key { get; set; }
 
         [Column(Order = 4)]
         [ColumnType("character varying(2000)")]
         [NotNull]
-        [ColumnComment("The overriding value as invariant culture text: a whole number, a decimal with a full stop, or True or False. A value outside the range the catalogue allows is ignored and shown as invalid.")]
+        [ColumnComment(
+            "The overriding value as invariant culture text: a whole number, a decimal with a full stop, or True or False. A value outside the range the catalogue allows is ignored and shown as invalid.")]
         [Key(3)]
         public string Value { get; set; }
 
         [Column(Order = 5)]
         [ColumnType("integer")]
         [NotNull]
-        [ColumnComment("The number of the latest change made to this key for this tenant or globally, counting every set, reset and revert. It continues to increase after a reset, so the history of a key never repeats a number.")]
+        [ColumnComment(
+            "The number of the latest change made to this key for this tenant or globally, counting every set, reset and revert. It continues to increase after a reset, so the history of a key never repeats a number.")]
         [Key(4)]
         public int Version { get; set; }
 
@@ -92,7 +98,8 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [NotNull]
         [ColumnDefault("0")]
-        [ColumnComment("0 while the override is in force, 1 once it has been reset to the default. The application database role has no DELETE grant, so nothing in this table is ever removed physically.")]
+        [ColumnComment(
+            "0 while the override is in force, 1 once it has been reset to the default. The application database role has no DELETE grant, so nothing in this table is ever removed physically.")]
         [Key(9)]
         public byte Deleted { get; set; }
 

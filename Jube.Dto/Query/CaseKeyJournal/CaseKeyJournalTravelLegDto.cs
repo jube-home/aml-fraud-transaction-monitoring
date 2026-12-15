@@ -25,8 +25,9 @@ namespace Jube.Dto.Query.CaseKeyJournal
     [MessagePackObject]
     public class CaseKeyJournalTravelLegDto
     {
-        [Description("The trail the leg belongs to, a single letter; A is the key the track was asked for, and a merged key has " +
-                     "a letter of its own.")]
+        [Description(
+            "The trail the leg belongs to, a single letter; A is the key the track was asked for, and a merged key has " +
+            "a letter of its own.")]
         [Key(0)]
         public string Lane { get; set; } = "A";
 

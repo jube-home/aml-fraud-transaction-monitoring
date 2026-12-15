@@ -18,8 +18,12 @@ namespace Jube.Dto.Options
     public enum DatasourceRoleAccepts
     {
         [Description("Any column")] Any = 1,
-        [Description("Integer, decimal or flag columns")] Numeric = 2,
+
+        [Description("Integer, decimal or flag columns")]
+        Numeric = 2,
         [Description("Date and time columns")] Time = 3,
-        [Description("Numeric or date and time columns")] NumericOrTime = 4
+
+        [Description("Numeric or date and time columns")]
+        NumericOrTime = 4
     }
 }

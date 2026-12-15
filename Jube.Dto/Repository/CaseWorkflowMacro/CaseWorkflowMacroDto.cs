@@ -51,7 +51,8 @@ namespace Jube.Dto.Repository.CaseWorkflowMacro
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Case Workflow Macro is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Case Workflow Macro is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(2)]
         public string? Description { get; set; }
@@ -67,7 +68,8 @@ namespace Jube.Dto.Repository.CaseWorkflowMacro
         [Key(4)]
         public bool Locked { get; set; }
 
-        [Description("Image location kept with the Macro. Optional. The Case page does not show it on the Macro's button.")]
+        [Description(
+            "Image location kept with the Macro. Optional. The Case page does not show it on the Macro's button.")]
         [FormField(Group = "Identity", Order = 40)]
         [Key(6)]
         public string? ImageLocation { get; set; }
@@ -121,7 +123,8 @@ namespace Jube.Dto.Repository.CaseWorkflowMacro
         public string? NotificationSubject { get; set; }
 
         [Description("Notification body. Supports token substitution from the Macro's Case.")]
-        [FormField(Group = "Notification", Order = 50, Widget = "textarea", Placeholder = "Please review the case for [@Payload.AccountId@].")]
+        [FormField(Group = "Notification", Order = 50, Widget = "textarea",
+            Placeholder = "Please review the case for [@Payload.AccountId@].")]
         [VisibleWhen(nameof(EnableNotification), true)]
         [Key(14)]
         public string? NotificationBody { get; set; }
@@ -134,7 +137,8 @@ namespace Jube.Dto.Repository.CaseWorkflowMacro
 
         [Description("Optional message shown to the analyst as a notice on the Case page when the Macro could not " +
                      "be run. Plain text, up to 300 characters. When empty the Case page shows its standard notice.")]
-        [FormField(Group = "Message", Order = 20, Placeholder = "e.g. The relationship manager could not be told; call the branch")]
+        [FormField(Group = "Message", Order = 20,
+            Placeholder = "e.g. The relationship manager could not be told; call the branch")]
         [Key(26)]
         public string? FailureMessage { get; set; }
 

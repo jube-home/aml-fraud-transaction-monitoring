@@ -17,7 +17,8 @@ namespace Jube.Dto.Options
 
     public enum GraphEntityMatchSource
     {
-        [Description("Shared hard identifier")] HardIdentifier = 1,
+        [Description("Shared hard identifier")]
+        HardIdentifier = 1,
         [Description("Fuzzy comparison")] Fuzzy = 2
     }
 }

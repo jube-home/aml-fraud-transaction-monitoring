@@ -10,12 +10,12 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { describe, expect, it } from 'vitest'
-import { fieldState } from '../conditions'
-import type { FormCondition, FormField } from '../types'
+import {describe, expect, it} from 'vitest'
+import {fieldState} from '../conditions'
+import type {FormCondition, FormField} from '../types'
 
 const whenOn: FormCondition[] = [
-  { property: 'EnableProcess', op: 'equals', values: [true], matchMode: 'all' },
+  {property: 'EnableProcess', op: 'equals', values: [true], matchMode: 'all'},
 ]
 
 const select: FormField = {
@@ -56,7 +56,7 @@ const select: FormField = {
 
 describe('activation rule Process group', () => {
   it('hides the process select, and does not require it, while the switch is off', () => {
-    expect(fieldState(select, { EnableProcess: false })).toEqual({
+    expect(fieldState(select, {EnableProcess: false})).toEqual({
       visible: false,
       required: false,
       enabled: true,
@@ -64,7 +64,7 @@ describe('activation rule Process group', () => {
   })
 
   it('shows and requires the process select once the switch is on', () => {
-    expect(fieldState(select, { EnableProcess: true })).toEqual({
+    expect(fieldState(select, {EnableProcess: true})).toEqual({
       visible: true,
       required: true,
       enabled: true,

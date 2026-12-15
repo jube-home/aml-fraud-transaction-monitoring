@@ -25,7 +25,8 @@ namespace Jube.Dto.Repository.ArchiveKeyReindex
     [MessagePackObject]
     public class ArchiveKeyReindexFieldRequestDto
     {
-        [Description("The kind of field: 1 Entry key, 6 Request XPath, 7 Inline script, 8 Inline function, 11 Abstraction rule, 12 Abstraction calculation, 13 TTL counter, 14 HTTP adaptation, 16 Activation rule.")]
+        [Description(
+            "The kind of field: 1 Entry key, 6 Request XPath, 7 Inline script, 8 Inline function, 11 Abstraction rule, 12 Abstraction calculation, 13 TTL counter, 14 HTTP adaptation, 16 Activation rule.")]
         [Key(0)]
         public int SourceKindId { get; set; }
 

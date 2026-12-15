@@ -27,14 +27,15 @@ namespace Jube.Service.Query.FirstResponder.Sources
             [
                 new FirstResponderAggregateBinding(
                     new FirstResponderAggregate("DockerContainerMetric", "CreatedDate", ["\"Name\""],
-                        [
-                            new FirstResponderMeasure("restarts", FirstResponderMeasureKind.Increase, "\"RestartCount\""),
-                            new FirstResponderMeasure("oom", FirstResponderMeasureKind.Latest, "\"OomKilled\"::int"),
-                            new FirstResponderMeasure("memory", FirstResponderMeasureKind.Maximum, "\"MemoryPercent\""),
-                            new FirstResponderMeasure("pids", FirstResponderMeasureKind.Maximum, "\"PidsCurrent\""),
-                            new FirstResponderMeasure("pidsLimit", FirstResponderMeasureKind.Maximum, "\"PidsLimit\""),
-                            new FirstResponderMeasure("unhealthy", FirstResponderMeasureKind.Latest, "CASE WHEN \"HealthStatus\" = 'unhealthy' THEN 1 ELSE 0 END")
-                        ]),
+                    [
+                        new FirstResponderMeasure("restarts", FirstResponderMeasureKind.Increase, "\"RestartCount\""),
+                        new FirstResponderMeasure("oom", FirstResponderMeasureKind.Latest, "\"OomKilled\"::int"),
+                        new FirstResponderMeasure("memory", FirstResponderMeasureKind.Maximum, "\"MemoryPercent\""),
+                        new FirstResponderMeasure("pids", FirstResponderMeasureKind.Maximum, "\"PidsCurrent\""),
+                        new FirstResponderMeasure("pidsLimit", FirstResponderMeasureKind.Maximum, "\"PidsLimit\""),
+                        new FirstResponderMeasure("unhealthy", FirstResponderMeasureKind.Latest,
+                            "CASE WHEN \"HealthStatus\" = 'unhealthy' THEN 1 ELSE 0 END")
+                    ]),
                     [
                         new FirstResponderCheckBinding(
                             new FirstResponderCheck("Docker.ContainerRestarts", FirstResponderFamily.Docker,

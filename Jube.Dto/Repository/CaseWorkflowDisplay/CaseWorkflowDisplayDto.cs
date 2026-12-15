@@ -47,7 +47,8 @@ namespace Jube.Dto.Repository.CaseWorkflowDisplay
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Optional free-text description of what this Case Workflow Display is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Case Workflow Display is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(2)]
         public string? Description { get; set; }

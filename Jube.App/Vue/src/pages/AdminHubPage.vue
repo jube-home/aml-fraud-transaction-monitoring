@@ -12,31 +12,31 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, defineAsyncComponent, ref, watch, type Component } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
-import { useQuery } from '@tanstack/vue-query'
-import { ShieldAlert } from 'lucide-vue-next'
-import { meQueryOptions } from '../auth/me'
+import {computed, defineAsyncComponent, ref, watch, type Component} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useRoute, useRouter} from 'vue-router'
+import {useQuery} from '@tanstack/vue-query'
+import {ShieldAlert} from 'lucide-vue-next'
+import {meQueryOptions} from '../auth/me'
 import HubDeck from '../components/HubDeck.vue'
 import HubSection from '../components/HubSection.vue'
 import HubTile from '../components/HubTile.vue'
 import StorySpine from '../components/StorySpine.vue'
-import { joinHubPath, splitHubPath, type HubStory } from '../composables/hubStoryKey'
-import { useDirtyScope } from '../composables/useDirtyScope'
-import { useDiscardAsk } from '../composables/useDiscardAsk'
-import { useStoryPath } from '../composables/useStoryPath'
-import { adminCardKinds, adminHubs } from '../layout/adminHubs'
-import { visibleCards } from '../layout/menu'
-import type { Beat } from '../story/model'
+import {joinHubPath, splitHubPath, type HubStory} from '../composables/hubStoryKey'
+import {useDirtyScope} from '../composables/useDirtyScope'
+import {useDiscardAsk} from '../composables/useDiscardAsk'
+import {useStoryPath} from '../composables/useStoryPath'
+import {adminCardKinds, adminHubs} from '../layout/adminHubs'
+import {visibleCards} from '../layout/menu'
+import type {Beat} from '../story/model'
 
-const { t } = useI18n()
+const {t} = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
 const childDirty = useDirtyScope()
 const discard = useDiscardAsk()
-const { start, generation, remember } = useStoryPath()
+const {start, generation, remember} = useStoryPath()
 
 const pages: Record<string, Component> = {
   preservation: defineAsyncComponent(() => import('./AdminPreservationPage.vue')),
@@ -71,7 +71,7 @@ const hub = computed(() => adminHubs.find((candidate) => candidate.key === route
 const cards = computed(() => (hub.value ? visibleCards(hub.value, me.data.value) : []))
 const groups = computed(() =>
   adminCardKinds
-    .map((kind) => ({ kind, cards: cards.value.filter((card) => card.kind === kind) }))
+    .map((kind) => ({kind, cards: cards.value.filter((card) => card.kind === kind)}))
     .filter((group) => group.cards.length > 0),
 )
 
@@ -104,7 +104,7 @@ const entry = computed<Beat>(() => ({
 
 const beats = computed<Beat[]>(() =>
   card.value
-    ? [entry.value, { id: `section:${card.value.key}`, title: t(card.value.labelKey), facts: [] }]
+    ? [entry.value, {id: `section:${card.value.key}`, title: t(card.value.labelKey), facts: []}]
     : [entry.value],
 )
 
@@ -138,7 +138,7 @@ function open(key: string, routeName: string): void {
     return
   }
 
-  void router.push({ name: routeName })
+  void router.push({name: routeName})
 }
 
 function reopen(index: number): void {
@@ -169,17 +169,17 @@ function reopen(index: number): void {
       class="alert alert-error"
       data-testid="adminHub-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
+      <ShieldAlert class="size-5" aria-hidden="true"/>
       <span>{{ t('adminHub.denied') }}</span>
     </div>
 
     <HubSection v-else-if="card && story" :key="card.key" :story="hosted">
-      <component :is="story" />
+      <component :is="story"/>
     </HubSection>
 
     <StorySpine v-else :key="generation" :beats="beats" @reopen="reopen">
       <template #default>
-        <component :is="page" v-if="card && page" />
+        <component :is="page" v-if="card && page"/>
 
         <HubDeck v-else key="deck">
           <div

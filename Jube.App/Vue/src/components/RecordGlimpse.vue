@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { ChevronRight, ListTree } from 'lucide-vue-next'
-import { queryKeys } from '../api/queryKeys'
-import { formModelApi } from '../formModel/api'
-import { useFormModel } from '../formModel/useFormModels'
-import { parentValueOf, recordName, summariseChildren } from '../formModel/hierarchy'
-import type { FormChild, RecordValues } from '../formModel/types'
-import type { StoryStep } from '../story/path'
-import { viewStateFor } from '../story/viewState'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {ChevronRight, ListTree} from 'lucide-vue-next'
+import {queryKeys} from '../api/queryKeys'
+import {formModelApi} from '../formModel/api'
+import {useFormModel} from '../formModel/useFormModels'
+import {parentValueOf, recordName, summariseChildren} from '../formModel/hierarchy'
+import type {FormChild, RecordValues} from '../formModel/types'
+import type {StoryStep} from '../story/path'
+import {viewStateFor} from '../story/viewState'
 import ChildHubCard from './ChildHubCard.vue'
 import HubDeck from './HubDeck.vue'
 
@@ -35,7 +35,7 @@ const emit = defineEmits<{ open: [steps: StoryStep[]] }>()
 
 const shown = 25
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const model = useFormModel(() => props.child.area)
 
@@ -57,7 +57,7 @@ const lockName = computed(() => model.data.value?.lockFields[0])
 
 const kept = viewStateFor('glimpses')
 const glimpseKey = `${props.child.area}:${props.parentValue ?? ''}`
-const mine = (kept.glimpses[glimpseKey] ??= { open: false, rows: [] })
+const mine = (kept.glimpses[glimpseKey] ??= {open: false, rows: []})
 const expanded = ref(mine.open)
 const opened = ref<number[]>([...mine.rows])
 
@@ -96,7 +96,7 @@ function toggle(row: RecordValues): void {
 }
 
 function open(row: RecordValues, below: StoryStep[] = []): void {
-  emit('open', [{ area: props.child.area, id: idOf(row) }, ...below])
+  emit('open', [{area: props.child.area, id: idOf(row)}, ...below])
 }
 </script>
 
@@ -123,7 +123,7 @@ function open(row: RecordValues, below: StoryStep[] = []): void {
         :data-testid="`glimpse-${child.area}-toggle`"
         @click="expanded = !expanded"
       >
-        <ListTree aria-hidden="true" class="size-4" :class="expanded ? 'text-primary' : ''" />
+        <ListTree aria-hidden="true" class="size-4" :class="expanded ? 'text-primary' : ''"/>
       </button>
     </ChildHubCard>
     <ul
@@ -142,24 +142,24 @@ function open(row: RecordValues, below: StoryStep[] = []): void {
           <div class="flex min-w-0 items-center gap-2">
             <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
               <span class="truncate text-sm" dir="auto" :title="nameOf(row)">{{
-                nameOf(row)
-              }}</span>
+                  nameOf(row)
+                }}</span>
               <template v-if="summary.active !== null">
                 <span
                   v-if="row.active === true"
                   key="active"
                   class="badge badge-sm badge-success"
-                  >{{ t('models.active') }}</span
+                >{{ t('models.active') }}</span
                 >
                 <span v-else key="inactive" class="badge badge-soft badge-sm">{{
-                  t('models.inactive')
-                }}</span>
+                    t('models.inactive')
+                  }}</span>
               </template>
               <span
                 v-if="lockName && row[lockName] === true"
                 key="locked"
                 class="badge badge-sm badge-warning"
-                >{{ t('models.locked') }}</span
+              >{{ t('models.locked') }}</span
               >
             </div>
             <button
@@ -210,7 +210,7 @@ function open(row: RecordValues, below: StoryStep[] = []): void {
         </div>
       </li>
       <li v-if="summary.total > shown" key="more" class="px-3 py-1.5 text-xs text-secondary">
-        {{ t('crud.summaryMore', { count: summary.total - shown }) }}
+        {{ t('crud.summaryMore', {count: summary.total - shown}) }}
       </li>
     </ul>
   </li>

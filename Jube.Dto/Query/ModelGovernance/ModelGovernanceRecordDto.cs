@@ -25,7 +25,8 @@ namespace Jube.Dto.Query.ModelGovernance
     [MessagePackObject]
     public class ModelGovernanceRecordDto
     {
-        [Description("1 Entity analysis model, 2 Exhaustive adaptation, 3 Advanced Analytics trained model, 4 HTTP Adaptation. Required.")]
+        [Description(
+            "1 Entity analysis model, 2 Exhaustive adaptation, 3 Advanced Analytics trained model, 4 HTTP Adaptation. Required.")]
         [Key(0)]
         public int KindId { get; set; }
 
@@ -37,7 +38,8 @@ namespace Jube.Dto.Query.ModelGovernance
         [Key(2)]
         public int Version { get; set; }
 
-        [Description("The name of the user accountable for the model; one of the names ModelGovernanceListOwners returns.")]
+        [Description(
+            "The name of the user accountable for the model; one of the names ModelGovernanceListOwners returns.")]
         [Key(3)]
         public string OwnerUser { get; set; } = string.Empty;
 

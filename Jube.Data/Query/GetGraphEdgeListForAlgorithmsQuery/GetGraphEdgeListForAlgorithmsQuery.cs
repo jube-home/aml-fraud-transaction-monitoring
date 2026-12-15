@@ -23,12 +23,12 @@ namespace Jube.Data.Query.GetGraphEdgeListForAlgorithmsQuery
     public class GetGraphEdgeListForAlgorithmsQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT e."FromNodeId", e."ToNodeId", e."Weight", e."KindId"
-            FROM "GraphEdge" e
-            WHERE e."TenantRegistryId" = @tenant AND e."FromHub" = 0 AND e."ToHub" = 0 AND e."Restricted" = 0
-            ORDER BY e."Id"
-            LIMIT @limit
-            """;
+                                   SELECT e."FromNodeId", e."ToNodeId", e."Weight", e."KindId"
+                                   FROM "GraphEdge" e
+                                   WHERE e."TenantRegistryId" = @tenant AND e."FromHub" = 0 AND e."ToHub" = 0 AND e."Restricted" = 0
+                                   ORDER BY e."Id"
+                                   LIMIT @limit
+                                   """;
 
         public Task<List<GetGraphEdgeListForAlgorithmsQueryDto>> ExecuteAsync(int tenantRegistryId, int limit,
             CancellationToken token = default)

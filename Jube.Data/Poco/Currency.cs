@@ -19,7 +19,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Reference list of currencies with a symbol and an exchange rate to the base currency. Static reference data, not tenant owned.")]
+    [TableComment(
+        "Reference list of currencies with a symbol and an exchange rate to the base currency. Static reference data, not tenant owned.")]
     [PrimaryKeyConstraint("PK_Currency")]
     public class Currency
     {

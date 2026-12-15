@@ -23,16 +23,18 @@ namespace Jube.Data.Query.GetEntityAnalysisModelsWithRecentArchiveQuery
     public class GetEntityAnalysisModelsWithRecentArchiveQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT DISTINCT a."EntityAnalysisModelId" AS "ModelId", m."TenantRegistryId", m."Name"
-            FROM "Archive" a
-            JOIN "EntityAnalysisModel" m ON m."Id" = a."EntityAnalysisModelId"
-                AND (m."Deleted" IS NULL OR m."Deleted" = 0) AND m."TenantRegistryId" IS NOT NULL
-            WHERE a."ReferenceDate" >= @since
-            """;
+                                   SELECT DISTINCT a."EntityAnalysisModelId" AS "ModelId", m."TenantRegistryId", m."Name"
+                                   FROM "Archive" a
+                                   JOIN "EntityAnalysisModel" m ON m."Id" = a."EntityAnalysisModelId"
+                                       AND (m."Deleted" IS NULL OR m."Deleted" = 0) AND m."TenantRegistryId" IS NOT NULL
+                                   WHERE a."ReferenceDate" >= @since
+                                   """;
 
-        public Task<List<GetEntityAnalysisModelsWithRecentArchiveQueryDto>> ExecuteAsync(DateTime since, CancellationToken token = default)
+        public Task<List<GetEntityAnalysisModelsWithRecentArchiveQueryDto>> ExecuteAsync(DateTime since,
+            CancellationToken token = default)
         {
-            return dbContext.QueryToListAsync<GetEntityAnalysisModelsWithRecentArchiveQueryDto>(Sql, token, new DataParameter("since", since));
+            return dbContext.QueryToListAsync<GetEntityAnalysisModelsWithRecentArchiveQueryDto>(Sql, token,
+                new DataParameter("since", since));
         }
     }
 }

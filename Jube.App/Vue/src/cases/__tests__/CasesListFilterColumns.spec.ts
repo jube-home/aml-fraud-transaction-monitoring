@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {
   installDialogStubs,
   mountWith,
@@ -19,11 +19,11 @@ import {
   type Harness,
 } from '../checklist/__tests__/support'
 import CasesList from '../CasesList.vue'
-import type { CaseColumn, CasePage } from '../types'
-import { row } from './fixtures'
+import type {CaseColumn, CasePage} from '../types'
+import {row} from './fixtures'
 
 vi.mock('../../components/DataGrid.vue', async () => {
-  const { defineComponent, h } = await import('vue')
+  const {defineComponent, h} = await import('vue')
 
   interface DrawnColumn {
     field: string
@@ -34,17 +34,17 @@ vi.mock('../../components/DataGrid.vue', async () => {
   return {
     default: defineComponent({
       props: {
-        columns: { type: Array, default: () => [] },
-        rows: { type: Array, default: () => [] },
+        columns: {type: Array, default: () => []},
+        rows: {type: Array, default: () => []},
       },
       setup: (props) => () => {
         const columns = props.columns as DrawnColumn[]
 
-        return h('div', { 'data-testid': 'grid-stub' }, [
+        return h('div', {'data-testid': 'grid-stub'}, [
           h(
             'div',
-            { 'data-testid': 'grid-titles' },
-            columns.map((column) => h('span', { key: column.field }, column.title)),
+            {'data-testid': 'grid-titles'},
+            columns.map((column) => h('span', {key: column.field}, column.title)),
           ),
           ...(props.rows as { caseId: number }[]).map((record) =>
             h('div', {
@@ -67,7 +67,7 @@ let api: ReturnType<typeof stubApi> | undefined
 
 beforeEach(() => {
   installDialogStubs()
-  api = stubApi([['GET', /\/api\/Me/, () => ({ status: 200, body: { permissions: [] } })]])
+  api = stubApi([['GET', /\/api\/Me/, () => ({status: 200, body: {permissions: []}})]])
 })
 
 afterEach(() => {
@@ -79,8 +79,8 @@ afterEach(() => {
 })
 
 const stored: CaseColumn[] = [
-  { field: 'CreatedDate', label: 'CreatedDate', kindId: 3 },
-  { field: 'Payload.Amount', label: 'Payload.Amount', kindId: 2 },
+  {field: 'CreatedDate', label: 'CreatedDate', kindId: 3},
+  {field: 'Payload.Amount', label: 'Payload.Amount', kindId: 2},
 ]
 
 function page(overrides: Partial<CasePage> = {}): CasePage {
@@ -90,7 +90,7 @@ function page(overrides: Partial<CasePage> = {}): CasePage {
     skip: 0,
     sort: 7,
     generatedAt: '2026-11-21T09:00:00Z',
-    rows: [row({ caseId: 11, columnValues: ['2026-10-20T09:00:00Z', 1250] })],
+    rows: [row({caseId: 11, columnValues: ['2026-10-20T09:00:00Z', 1250]})],
     columns: stored,
     filterSorted: true,
     ...overrides,
@@ -146,7 +146,7 @@ describe('Cases list with a filter that stores columns', () => {
   })
 
   it('shows the sort that was picked and still offers As filter to go back to', async () => {
-    const picked = await mountList(page({ sort: 3 }), 3)
+    const picked = await mountList(page({sort: 3}), 3)
 
     expect(sortSelect().value).toBe('3')
     expect([...sortSelect().options].map((option) => option.value)).toContain('7')
@@ -158,7 +158,7 @@ describe('Cases list with a filter that stores columns', () => {
   })
 
   it('offers no As filter and shows Triage for a filter that stores no sort', async () => {
-    await mountList(page({ sort: 0, columns: [], filterSorted: false }), 7)
+    await mountList(page({sort: 0, columns: [], filterSorted: false}), 7)
 
     expect([...sortSelect().options].map((option) => option.value)).not.toContain('7')
     expect(sortSelect().value).toBe('0')
@@ -166,7 +166,7 @@ describe('Cases list with a filter that stores columns', () => {
   })
 
   it('keeps a stored sort that shows no column of its own selected as the filter', async () => {
-    await mountList(page({ columns: [] }), 7)
+    await mountList(page({columns: []}), 7)
 
     expect(sortSelect().value).toBe('7')
   })

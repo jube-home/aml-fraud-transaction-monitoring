@@ -21,10 +21,12 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Postgres backed store of recent request payloads keyed by model and entry, used where Redis is not the cache and read when a rule needs history for the same entity.")]
+    [TableComment(
+        "Postgres backed store of recent request payloads keyed by model and entry, used where Redis is not the cache and read when a rule needs history for the same entity.")]
     [PrimaryKeyConstraint("PK_CachePayload")]
     [TableIndex("IX_CachePayload_EntityAnalysisModelId_CreatedDate", ["EntityAnalysisModelId", "CreatedDate DESC"])]
-    [TableIndex("IX_CachePayload_EntityAnalysisModelInstanceEntryGuid", ["EntityAnalysisModelInstanceEntryGuid"], Unique = true)]
+    [TableIndex("IX_CachePayload_EntityAnalysisModelInstanceEntryGuid", ["EntityAnalysisModelInstanceEntryGuid"],
+        Unique = true)]
     public class CachePayload
     {
         [Column(Order = 1)]

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -32,24 +31,24 @@ namespace Jube.Test.Audit.Platform.Migrations
             var tenantId = await database.ScalarAsync<int>("select min(\"Id\") from \"TenantRegistry\"");
 
             var modelId = await database.ScalarAsync<int>($"""
-                insert into "EntityAnalysisModel" ("Name","TenantRegistryId","Active","Deleted","Version","Guid","CreatedDate","CreatedUser")
-                values ('ZzTestDuplicateApprovals', {tenantId}, 1, 0, 2, '{Guid.NewGuid()}', now(), 'ZzTest') returning "Id"
-                """);
+                                                           insert into "EntityAnalysisModel" ("Name","TenantRegistryId","Active","Deleted","Version","Guid","CreatedDate","CreatedUser")
+                                                           values ('ZzTestDuplicateApprovals', {tenantId}, 1, 0, 2, '{Guid.NewGuid()}', now(), 'ZzTest') returning "Id"
+                                                           """);
 
             // ReSharper disable once AccessToDisposedClosure
             var duplicate = async () => await database.ExecuteAsync($"""
-                insert into "EntityApproval" ("TenantRegistryId","EntityApprovalKindId","EntityId","EntityVersion","StateId","CreatedDate","CreatedUser","Guid")
-                values ({tenantId}, 1, {modelId}, 2, 1, now(), 'ZzTestDuplicate', '{Guid.NewGuid()}'),
-                       ({tenantId}, 1, {modelId}, 2, 1, now(), 'ZzTestDuplicate', '{Guid.NewGuid()}');
-                """);
+                                                                     insert into "EntityApproval" ("TenantRegistryId","EntityApprovalKindId","EntityId","EntityVersion","StateId","CreatedDate","CreatedUser","Guid")
+                                                                     values ({tenantId}, 1, {modelId}, 2, 1, now(), 'ZzTestDuplicate', '{Guid.NewGuid()}'),
+                                                                            ({tenantId}, 1, {modelId}, 2, 1, now(), 'ZzTestDuplicate', '{Guid.NewGuid()}');
+                                                                     """);
 
             (await duplicate.Should().ThrowAsync<PostgresException>()).Which.SqlState.Should().Be("23505");
 
             await database.MigrateAsync();
 
             (await database.ScalarAsync<int>($"""
-                select count(*) from "EntityApproval" where "EntityId" = {modelId} and "CreatedUser" = 'ZzTestDuplicate'
-                """)).Should().Be(0);
+                                              select count(*) from "EntityApproval" where "EntityId" = {modelId} and "CreatedUser" = 'ZzTestDuplicate'
+                                              """)).Should().Be(0);
         }
     }
 }

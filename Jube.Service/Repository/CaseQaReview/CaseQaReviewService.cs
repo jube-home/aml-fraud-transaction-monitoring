@@ -103,7 +103,8 @@ namespace Jube.Service.Repository.CaseQaReview
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new CaseQaReviewService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+            return new CaseQaReviewService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+                log,
                 auditLog, serviceChangeBus, strings);
         }
 
@@ -123,7 +124,8 @@ namespace Jube.Service.Repository.CaseQaReview
                 EnsurePermitted("CaseQaReview.List");
                 await EnsureVisibleAsync("CaseQaReview.List", caseId, token).ConfigureAwait(false);
 
-                var reviews = await new CaseQaReviewRepository(dbContext).GetByCaseIdOrderByIdDescAsync(caseId, 20, token)
+                var reviews = await new CaseQaReviewRepository(dbContext)
+                    .GetByCaseIdOrderByIdDescAsync(caseId, 20, token)
                     .ConfigureAwait(false);
 
                 var target = await new CaseRepository(dbContext, tenantRegistryId)
@@ -173,7 +175,8 @@ namespace Jube.Service.Repository.CaseQaReview
                      "not eligible for review by the caller.")]
         [ServiceOperation("CaseQaReviewSubmit", OperationKind.Write)]
         public async Task SubmitAsync(
-            [Description("The review: the numeric case id, the analyst verdict (1 Pass, 2 Fail, 3 Not applicable), the agent verdict (same values, empty when there was no recommendation) and an optional comment of at most 1000 characters.")]
+            [Description(
+                "The review: the numeric case id, the analyst verdict (1 Pass, 2 Fail, 3 Not applicable), the agent verdict (same values, empty when there was no recommendation) and an optional comment of at most 1000 characters.")]
             CaseQaReviewDto? model,
             CancellationToken token = default)
         {
@@ -229,7 +232,8 @@ namespace Jube.Service.Repository.CaseQaReview
 
                 if (model.AgentVerdictId is not null)
                 {
-                    var latest = (await new CaseAgentRunRepository(dbContext).GetByCaseIdOrderByIdDescAsync(model.CaseId, 10, token)
+                    var latest = (await new CaseAgentRunRepository(dbContext)
+                        .GetByCaseIdOrderByIdDescAsync(model.CaseId, 10, token)
                         .ConfigureAwait(false)).FirstOrDefault(r => r.StateId != (short)CaseAgentRunState.Superseded);
 
                     if (latest is null)

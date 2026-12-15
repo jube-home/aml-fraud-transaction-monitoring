@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { Component } from 'vue'
+import type {Component} from 'vue'
 import {
   Activity,
   Archive,
@@ -37,7 +37,7 @@ import {
   Waypoints,
   Workflow,
 } from 'lucide-vue-next'
-import type { LandlordRule } from './menuTree'
+import type {LandlordRule} from './menuTree'
 
 export type AdminHubKey = 'platform' | 'data' | 'governance' | 'processes' | 'askJooby'
 
@@ -333,7 +333,7 @@ export function hubMeta(routeName: string): { hub: AdminHubKey; menuRoute: strin
 
   if (!hub) throw new Error(`No Administration hub holds ${routeName}`)
 
-  return { hub: hub.key, menuRoute: hub.routeName }
+  return {hub: hub.key, menuRoute: hub.routeName}
 }
 
 export function hubPermissions(hub: AdminHub): number[] {

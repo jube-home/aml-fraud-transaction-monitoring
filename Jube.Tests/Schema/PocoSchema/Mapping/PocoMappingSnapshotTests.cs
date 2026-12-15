@@ -34,7 +34,8 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
             "CacheReferenceDate", "CacheSanction", "CacheTtlCounter", "CacheTtlCounterEntry", "CaseExecutionLog"
         ];
 
-        private static Dictionary<string, Dictionary<string, string>> Parse(string text, Dictionary<string, List<string>> order,
+        private static Dictionary<string, Dictionary<string, string>> Parse(string text,
+            Dictionary<string, List<string>> order,
             Dictionary<string, List<string>> associations)
         {
             var types = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
@@ -48,7 +49,8 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
                 {
                     case "TYPE":
                         current = parts[1];
-                        types[current] = new Dictionary<string, string>(StringComparer.Ordinal) { ["#table"] = parts[2] };
+                        types[current] = new Dictionary<string, string>(StringComparer.Ordinal)
+                            { ["#table"] = parts[2] };
                         order[current] = [];
                         associations[current] = [];
 
@@ -75,7 +77,8 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
 
         private static Dictionary<string, string> Fields(string columnFacts)
         {
-            return columnFacts.Split(' ').Select(s => s.Split('=', 2)).ToDictionary(s => s[0], s => s[1], StringComparer.Ordinal);
+            return columnFacts.Split(' ').Select(s => s.Split('=', 2))
+                .ToDictionary(s => s[0], s => s[1], StringComparer.Ordinal);
         }
 
         [Fact]
@@ -91,17 +94,21 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
                 return;
             }
 
-            var expected = File.ReadAllText(Path.Combine(PocoMappingSnapshot.SnapshotsDirectory(), "poco-mapping.snapshot.txt"));
+            var expected =
+                File.ReadAllText(Path.Combine(PocoMappingSnapshot.SnapshotsDirectory(), "poco-mapping.snapshot.txt"));
 
             var changed = current.Split('\n').Except(expected.Split('\n')).Take(20).ToList();
 
-            changed.Should().BeEmpty($"the linq2db mapping of the classes must equal poco-mapping.snapshot.txt; a deliberate change is captured by setting {CaptureVariable} to that file's path while running this test");
+            changed.Should()
+                .BeEmpty(
+                    $"the linq2db mapping of the classes must equal poco-mapping.snapshot.txt; a deliberate change is captured by setting {CaptureVariable} to that file's path while running this test");
 
             current.Should().Be(expected);
         }
 
         [Fact]
-        public void TheMappingDiffersFromTheOneTakenBeforeTheCodeFirstPassOnlyByNullabilityStatedFromTheDatabaseAddedSkipOnWriteColumnsAndNewClasses()
+        public void
+            TheMappingDiffersFromTheOneTakenBeforeTheCodeFirstPassOnlyByNullabilityStatedFromTheDatabaseAddedSkipOnWriteColumnsAndNewClasses()
         {
             var directory = PocoMappingSnapshot.SnapshotsDirectory();
             var beforeOrder = new Dictionary<string, List<string>>(StringComparer.Ordinal);
@@ -109,15 +116,21 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
             var afterOrder = new Dictionary<string, List<string>>(StringComparer.Ordinal);
             var afterAssociations = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 
-            var before = Parse(File.ReadAllText(Path.Combine(directory, "poco-mapping.before-s2.txt")), beforeOrder, beforeAssociations);
-            var after = Parse(File.ReadAllText(Path.Combine(directory, "poco-mapping.snapshot.txt")), afterOrder, afterAssociations);
+            var before = Parse(File.ReadAllText(Path.Combine(directory, "poco-mapping.before-s2.txt")), beforeOrder,
+                beforeAssociations);
+            var after = Parse(File.ReadAllText(Path.Combine(directory, "poco-mapping.snapshot.txt")), afterOrder,
+                afterAssociations);
 
             var relations = fx.Description.Relations.ToDictionary(r => r.Name, StringComparer.Ordinal);
             var problems = new List<string>();
 
-            before.Keys.Except(after.Keys).Where(k => !PocoChangesSinceTheMechanicalPass.RemovedClasses.Contains(k)).Select(k => $"{k} was removed").ToList().ForEach(problems.Add);
+            before.Keys.Except(after.Keys).Where(k => !PocoChangesSinceTheMechanicalPass.RemovedClasses.Contains(k))
+                .Select(k => $"{k} was removed").ToList().ForEach(problems.Add);
 
-            after.Keys.Except(before.Keys).Where(k => !classesWithoutATableBeforeThePass.Contains(k) && !PocoChangesSinceTheMechanicalPass.AddedClasses.ContainsKey(k)).Select(k => $"{k} is a new class that is not one of the eight tables that had none")
+            after.Keys.Except(before.Keys)
+                .Where(k => !classesWithoutATableBeforeThePass.Contains(k) &&
+                            !PocoChangesSinceTheMechanicalPass.AddedClasses.ContainsKey(k)).Select(k =>
+                    $"{k} is a new class that is not one of the eight tables that had none")
                 .ToList().ForEach(problems.Add);
 
             foreach (var (type, columns) in before)
@@ -137,11 +150,13 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
                     problems.Add($"{type}: table changed from {columns["#table"]} to {now["#table"]}");
                 }
 
-                beforeAssociations[type].Should().Equal(afterAssociations[type], $"{type} associations must not change");
+                beforeAssociations[type].Should()
+                    .Equal(afterAssociations[type], $"{type} associations must not change");
 
                 var shared = beforeOrder[type];
 
-                afterOrder[type].Where(shared.Contains).Should().Equal(shared, $"{type} column order in the descriptor must not change");
+                afterOrder[type].Where(shared.Contains).Should()
+                    .Equal(shared, $"{type} column order in the descriptor must not change");
 
                 if (!relations.TryGetValue(Truncate(columns["#table"].Split(' ')[1]), out var relation))
                 {
@@ -167,7 +182,8 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
 
                         var column = relation.Columns.FirstOrDefault(c => c.Name == was["column"]);
 
-                        if (key == "null" && was[key] == "True" && nowFields[key] == "False" && column is { NotNull: true })
+                        if (key == "null" && was[key] == "True" && nowFields[key] == "False" &&
+                            column is { NotNull: true })
                         {
                             continue;
                         }
@@ -182,12 +198,14 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
 
                     if (added["skipInsert"] != "True" || added["skipUpdate"] != "True" || added["null"] != "True")
                     {
-                        problems.Add($"{type}.{member}: an added column must be nullable and skip insert and update ({now[member]})");
+                        problems.Add(
+                            $"{type}.{member}: an added column must be nullable and skip insert and update ({now[member]})");
                     }
 
                     if (!PocoSqlSample.WithAddedColumns.Contains(type))
                     {
-                        problems.Add($"{type}.{member}: an added column on a class missing from PocoSqlSample.WithAddedColumns");
+                        problems.Add(
+                            $"{type}.{member}: an added column on a class missing from PocoSqlSample.WithAddedColumns");
                     }
                 }
             }

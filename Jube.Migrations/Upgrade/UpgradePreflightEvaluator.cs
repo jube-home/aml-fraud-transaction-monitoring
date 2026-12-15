@@ -25,13 +25,15 @@ namespace Jube.Migrations.Upgrade
         {
             if (probe.ServerVersionNum < MinimumServerVersionNum)
             {
-                refusals.Add($"PostgreSQL {probe.ServerVersion ?? probe.ServerVersionNum.ToString(CultureInfo.InvariantCulture)} is below 16. The upgrade needs PostgreSQL 16 or later, because the archive key walk casts archived values with pg_input_is_valid. Upgrade PostgreSQL first.");
+                refusals.Add(
+                    $"PostgreSQL {probe.ServerVersion ?? probe.ServerVersionNum.ToString(CultureInfo.InvariantCulture)} is below 16. The upgrade needs PostgreSQL 16 or later, because the archive key walk casts archived values with pg_input_is_valid. Upgrade PostgreSQL first.");
             }
 
             var available = new HashSet<string>(probe.AvailableExtensions);
 
             refusals.AddRange(RequiredExtensions.Where(e => !available.Contains(e))
-                .Select(e => $"The extension {e} is not available on this server (it is not in pg_available_extensions). Install it on the server before the upgrade."));
+                .Select(e =>
+                    $"The extension {e} is not available on this server (it is not in pg_available_extensions). Install it on the server before the upgrade."));
 
             if (!probe.VersionOneDatabase)
             {
@@ -60,7 +62,9 @@ namespace Jube.Migrations.Upgrade
             if (probe.RowCounts.Count > 0)
             {
                 notices.Add("Rows the migration rewrites or scans, which set its duration: " +
-                            string.Join(", ", probe.RowCounts.Select(c => $"{c.Key} {c.Value.ToString("N0", CultureInfo.InvariantCulture)}")) + ".");
+                            string.Join(", ",
+                                probe.RowCounts.Select(c =>
+                                    $"{c.Key} {c.Value.ToString("N0", CultureInfo.InvariantCulture)}")) + ".");
             }
 
             AddCount(notices, probe.FractionalElevationRules,
@@ -70,7 +74,8 @@ namespace Jube.Migrations.Upgrade
 
             if (probe.CaseWorkflowForms.HasValue || probe.CaseWorkflowDisplays.HasValue)
             {
-                notices.Add($"{probe.CaseWorkflowForms ?? 0} case workflow forms and {probe.CaseWorkflowDisplays ?? 0} case workflow displays exist; markup written for version 1 is marked as such and still renders as version 1 read it; a change saved to it must be written in the version 2 template dialect.");
+                notices.Add(
+                    $"{probe.CaseWorkflowForms ?? 0} case workflow forms and {probe.CaseWorkflowDisplays ?? 0} case workflow displays exist; markup written for version 1 is marked as such and still renders as version 1 read it; a change saved to it must be written in the version 2 template dialect.");
             }
 
             AddCount(notices, probe.CaseWorkflowXPaths,
@@ -82,13 +87,15 @@ namespace Jube.Migrations.Upgrade
 
             if (probe.RuleScriptsNotCompiling is { Count: > 0 })
             {
-                notices.Add($"{probe.RuleScriptsNotCompiling.Count.ToString(CultureInfo.InvariantCulture)} rule scripts do not compile with the version 2 rule wrapper, so the engine will not load them until they are corrected: " +
-                            string.Join("; ", probe.RuleScriptsNotCompiling) + ".");
+                notices.Add(
+                    $"{probe.RuleScriptsNotCompiling.Count.ToString(CultureInfo.InvariantCulture)} rule scripts do not compile with the version 2 rule wrapper, so the engine will not load them until they are corrected: " +
+                    string.Join("; ", probe.RuleScriptsNotCompiling) + ".");
             }
 
             if (probe.Skipped.Count > 0)
             {
-                notices.Add("Not checked, because the tables or columns are not in this database: " + string.Join("; ", probe.Skipped) + ".");
+                notices.Add("Not checked, because the tables or columns are not in this database: " +
+                            string.Join("; ", probe.Skipped) + ".");
             }
         }
 

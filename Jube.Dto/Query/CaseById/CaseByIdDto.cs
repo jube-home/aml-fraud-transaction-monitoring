@@ -86,7 +86,9 @@ namespace Jube.Dto.Query.CaseById
         [Key(14)]
         public string? DiaryUser { get; set; }
 
-        [Description("Rating of the case.")] [Key(15)] public int Rating { get; set; }
+        [Description("Rating of the case.")]
+        [Key(15)]
+        public int Rating { get; set; }
 
         [Description("Value of the case key for this case.")]
         [Key(16)]

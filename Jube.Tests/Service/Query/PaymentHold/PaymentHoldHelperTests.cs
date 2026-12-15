@@ -73,7 +73,8 @@ namespace Jube.Test.Service.Query.PaymentHold
         public void WithNoCaseTheDefaultBodyNamesThePaymentHoldAndCarriesNoCaseMember()
         {
             var entry = Guid.NewGuid();
-            var body = JObject.Parse(PaymentHoldHookBody.Default("release", entry, null, "Level 4", 4, " why ", "maker"));
+            var body = JObject.Parse(
+                PaymentHoldHookBody.Default("release", entry, null, "Level 4", 4, " why ", "maker"));
 
             body["source"]!.ToString().Should().Be("paymentHold");
             body["entityAnalysisModelInstanceEntryGuid"]!.ToString().Should().Be(entry.ToString());

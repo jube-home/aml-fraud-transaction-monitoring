@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(DateTime value)
         {
-            [Description("Begins a pipeline from the value. True when: Monday to Friday. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: Monday to Friday. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchIsWeekday()
             {
                 return value.Start().MatchIsWeekday();
             }
 
-            [Description("Begins a pipeline from the value. True when: Monday to Friday. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: Monday to Friday. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectIsWeekday()
             {
                 return value.Start().RejectIsWeekday();
             }
 
-            [Description("Begins a pipeline from the value. True when: Monday to Friday. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: Monday to Friday. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakIsWeekday()
             {
                 return value.Start().BreakIsWeekday();
             }
 
-            [Description("Begins a pipeline from the value. True when: Monday to Friday. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: Monday to Friday. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireIsWeekday()
             {
                 return value.Start().RequireIsWeekday();
             }
 
-            [Description("Begins a pipeline from the value. True when: Monday to Friday. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: Monday to Friday. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureIsWeekday()
             {
                 return value.Start().EnsureIsWeekday();

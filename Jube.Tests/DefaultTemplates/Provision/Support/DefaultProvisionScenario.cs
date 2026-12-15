@@ -95,7 +95,8 @@ namespace Jube.Test.DefaultTemplates.Provision.Support
             await GrantProvisionAsync(dbContext, scenario.A);
             await GrantProvisionAsync(dbContext, scenario.B);
 
-            scenario.BaselineTemplateCount = await dbContext.DefaultVisualisationRegistry.CountAsync(c => c.Deleted == 0);
+            scenario.BaselineTemplateCount =
+                await dbContext.DefaultVisualisationRegistry.CountAsync(c => c.Deleted == 0);
 
             if (insertTemplates)
             {
@@ -207,7 +208,10 @@ namespace Jube.Test.DefaultTemplates.Provision.Support
 
             var result = await command.ExecuteScalarAsync();
 
-            return result is null or DBNull ? default! : (T)Convert.ChangeType(result, Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T), CultureInfo.InvariantCulture);
+            return result is null or DBNull
+                ? default!
+                : (T)Convert.ChangeType(result, Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T),
+                    CultureInfo.InvariantCulture);
         }
 
         public async Task<int> AddAdministratorRoleAsync(int tenantId)
@@ -244,7 +248,8 @@ namespace Jube.Test.DefaultTemplates.Provision.Support
         {
             await using var dbContext = Fx.GetDbContext();
 
-            return await dbContext.TenantRegistry.Where(w => w.Landlord == 1 && w.Name.StartsWith(DatabaseFixture.Prefix))
+            return await dbContext.TenantRegistry
+                .Where(w => w.Landlord == 1 && w.Name.StartsWith(DatabaseFixture.Prefix))
                 .Select(s => s.Id).FirstAsync();
         }
 
@@ -334,7 +339,8 @@ namespace Jube.Test.DefaultTemplates.Provision.Support
 
             Alpha = await InsertRegistryAsync(dbContext, $"ZzTestFx{Suffix}.Alpha", $"{NamePrefix} Alpha",
                 "Alpha description", 12, 120, 100, 1, 1, now);
-            Beta = await InsertRegistryAsync(dbContext, $"ZzTestFx{Suffix}.Beta", $"{NamePrefix} Beta", null, 6, 100, 90,
+            Beta = await InsertRegistryAsync(dbContext, $"ZzTestFx{Suffix}.Beta", $"{NamePrefix} Beta", null, 6, 100,
+                90,
                 2, 2, now);
 
             await InsertParameterAsync(dbContext, Alpha, AlphaFromKey, "From", "Days back", 4, "30", 0, now);

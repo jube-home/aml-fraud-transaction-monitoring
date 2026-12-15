@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
-import type { PendingRow } from '../../integrity/types'
-import { awaitingOverrides, isOverrideKind } from '../pendingScope'
+import {describe, expect, it} from 'vitest'
+import type {PendingRow} from '../../integrity/types'
+import {awaitingOverrides, isOverrideKind} from '../pendingScope'
 
 const rows = [
   ['AccountId', 'A1'],
@@ -21,7 +21,7 @@ const rows = [
   ['AccountId', 'A10'],
   ['IP', 'A1'],
   ['Odd = key / value', 'x / y = z'],
-].map(([scopeKey, scopeValue]) => ({ scopeKey, scopeValue }) as PendingRow)
+].map(([scopeKey, scopeValue]) => ({scopeKey, scopeValue}) as PendingRow)
 
 describe('overrides awaiting approval by spine level', () => {
   it('counts everything at the top, then by key, then by exact value', () => {
@@ -32,7 +32,7 @@ describe('overrides awaiting approval by spine level', () => {
 
   it('narrows the exact value to the model the override sits on', () => {
     const onModels = [1, 1, 2].map(
-      (modelId) => ({ scopeKey: 'AccountId', scopeValue: 'A1', modelId }) as PendingRow,
+      (modelId) => ({scopeKey: 'AccountId', scopeValue: 'A1', modelId}) as PendingRow,
     )
 
     expect(awaitingOverrides(onModels, 'AccountId', 'A1', 1)).toBe(2)

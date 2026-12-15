@@ -81,13 +81,15 @@ namespace Jube.Test.Service.Agent
 
             var writable = PageAgentToolBinder.Bind(
                 new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, services, false,
-                    CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString")), ["EntityAnalysisModelTagCreate"],
+                    CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString")),
+                ["EntityAnalysisModelTagCreate"],
                 TestLog.NoOp);
 
             writable.Should().ContainSingle().Which.RequiresSnapshot.Should().BeTrue();
 
             var readOnly = PageAgentToolBinder.Bind(
-                new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, services, true, CancellationToken.None), ["EntityAnalysisModelTagCreate"], TestLog.NoOp);
+                new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, services, true,
+                    CancellationToken.None), ["EntityAnalysisModelTagCreate"], TestLog.NoOp);
 
             readOnly.Should().BeEmpty();
         }
@@ -150,7 +152,8 @@ namespace Jube.Test.Service.Agent
         }
 
         [Fact]
-        public async Task ThePreservationSummaryAndTheVersionReadsAreBoundReadsAndTheUnlockAndShadowVariantAreBoundWritesAsync()
+        public async Task
+            ThePreservationSummaryAndTheVersionReadsAreBoundReadsAndTheUnlockAndShadowVariantAreBoundWritesAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -158,11 +161,11 @@ namespace Jube.Test.Service.Agent
                 CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString"));
 
             var tools = PageAgentToolBinder.Bind(context,
-                [
-                    "PreservationSummary", "EntityAnalysisModelUnlock",
-                    "EntityAnalysisModelActivationRuleSaveShadowVariant", "EntityAnalysisModelSvirfdListVersions",
-                    "EntityAnalysisModelTagListVersions"
-                ], TestLog.NoOp).ToDictionary(t => t.Function.Name);
+            [
+                "PreservationSummary", "EntityAnalysisModelUnlock",
+                "EntityAnalysisModelActivationRuleSaveShadowVariant", "EntityAnalysisModelSvirfdListVersions",
+                "EntityAnalysisModelTagListVersions"
+            ], TestLog.NoOp).ToDictionary(t => t.Function.Name);
 
             tools.Keys.Should().BeEquivalentTo("PreservationSummary",
                 "EntityAnalysisModelUnlock", "EntityAnalysisModelActivationRuleSaveShadowVariant",
@@ -197,7 +200,8 @@ namespace Jube.Test.Service.Agent
 
             try
             {
-                var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, BuildServices(), false,
+                var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, BuildServices(),
+                    false,
                     CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString"));
 
                 var tool = PageAgentToolBinder.Bind(context, ["EntityAnalysisModelTagCreate"], TestLog.NoOp).Single();
@@ -231,7 +235,8 @@ namespace Jube.Test.Service.Agent
         {
             await using var dbContext = fx.GetDbContext();
 
-            var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithoutPermission, BuildServices(), false,
+            var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithoutPermission, BuildServices(),
+                false,
                 CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString"));
 
             var tool = PageAgentToolBinder.Bind(context, ["EntityAnalysisModelTagList"], TestLog.NoOp).Single();

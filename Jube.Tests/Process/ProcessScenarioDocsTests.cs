@@ -67,13 +67,18 @@ namespace Jube.Test.Process
 
         private static HashSet<string> Anchors(string file)
         {
-            return [.. File.ReadAllLines(file).Where(l => Regex.IsMatch(l, @"^#{1,6}\s")).Select(l => Slug(l.TrimStart('#')))];
+            return
+            [
+                .. File.ReadAllLines(file).Where(l => Regex.IsMatch(l, @"^#{1,6}\s"))
+                    .Select(l => Slug(l.TrimStart('#')))
+            ];
         }
 
         private static HashSet<string> RoutePatterns()
         {
             var source = File.ReadAllText(Path.Combine(Root(), "Jube.App", "Vue", "src", "router", "index.ts"));
-            var patterns = Regex.Matches(source, @"path:\s*['`]([^'`]+)['`]").Select(m => m.Groups[1].Value).ToHashSet();
+            var patterns = Regex.Matches(source, @"path:\s*['`]([^'`]+)['`]").Select(m => m.Groups[1].Value)
+                .ToHashSet();
 
             var hubs = File.ReadAllText(Path.Combine(Root(), "Jube.App", "Vue", "src", "layout", "adminHubs.ts"));
 
@@ -94,9 +99,10 @@ namespace Jube.Test.Process
                 path = "/";
             }
 
-            return patterns.Any(p => Regex.IsMatch(path, "^" + Regex.Replace(Regex.Escape(p.Replace("/:caseId(\\d+)", "/\u0001")
-                .Replace("/:versionId(\\d+)?", "(/\u0002)?").Replace("/:id(\\d+)", "/\u0001")
-                .Replace("/:guid", "/\u0001")), "[\u0001\u0002]", "[^/]+") + "$"))
+            return patterns.Any(p => Regex.IsMatch(path, "^" + Regex.Replace(Regex.Escape(p
+                       .Replace("/:caseId(\\d+)", "/\u0001")
+                       .Replace("/:versionId(\\d+)?", "(/\u0002)?").Replace("/:id(\\d+)", "/\u0001")
+                       .Replace("/:guid", "/\u0001")), "[\u0001\u0002]", "[^/]+") + "$"))
                    || patterns.Contains(path);
         }
 
@@ -144,7 +150,8 @@ namespace Jube.Test.Process
             var page = Page(slug);
             var patterns = RoutePatterns();
             var routes = Regex.Matches(page, @"route=(/\S*)").Select(m => m.Groups[1].Value)
-                .Concat(Regex.Matches(page, @"`(/(?:cases|models|tasks|administration)[A-Za-z0-9/_-]*)`").Select(m => m.Groups[1].Value))
+                .Concat(Regex.Matches(page, @"`(/(?:cases|models|tasks|administration)[A-Za-z0-9/_-]*)`")
+                    .Select(m => m.Groups[1].Value))
                 .Distinct().ToList();
 
             routes.Should().NotBeEmpty(slug);
@@ -160,7 +167,8 @@ namespace Jube.Test.Process
             foreach (Match marker in Regex.Matches(Page(slug),
                          @"\{% comment %\}SHOT\s+(?<body>[\s\S]*?)\{% endcomment %\}"))
             {
-                var keys = Regex.Matches(marker.Groups["body"].Value, @"(?:^|\n)\s*(?<k>[a-z]+)=").Select(m => m.Groups["k"].Value)
+                var keys = Regex.Matches(marker.Groups["body"].Value, @"(?:^|\n)\s*(?<k>[a-z]+)=")
+                    .Select(m => m.Groups["k"].Value)
                     .ToList();
 
                 problems.AddRange(shotKeys.Where(k => !keys.Contains(k)).Select(k => $"missing {k}"));
@@ -184,7 +192,8 @@ namespace Jube.Test.Process
             steps.Select(s => int.Parse(s.Groups[1].Value)).Should().Equal(Enumerable.Range(1, steps.Count), slug);
             steps[0].Groups[2].Value.Should().Contain("Sign in as", slug);
 
-            var named = Regex.Matches(walkthrough, @"(?:[Ss]ign in as|as) `(?<user>Administrator|Reviewer|Supervisor|Analyst)`")
+            var named = Regex.Matches(walkthrough,
+                    @"(?:[Ss]ign in as|as) `(?<user>Administrator|Reviewer|Supervisor|Analyst)`")
                 .Select(m => m.Groups["user"].Value).Distinct().ToList();
 
             named.Should().OnlyContain(u => scenario.Signers.Contains(u), slug);
@@ -212,7 +221,8 @@ namespace Jube.Test.Process
         public void EveryStepsTableMarkerNamesAProcessTheScenarioDeclaresAndTheLibraryHolds(string slug)
         {
             var scenario = ProcessScenarioCatalogue.All.Single(s => s.Slug == slug);
-            var keys = Regex.Matches(Page(slug), @"<!-- steps:(?<key>[a-z-]+) -->").Select(m => m.Groups["key"].Value).ToList();
+            var keys = Regex.Matches(Page(slug), @"<!-- steps:(?<key>[a-z-]+) -->").Select(m => m.Groups["key"].Value)
+                .ToList();
             var library = ProcessLibrary.Definitions.Select(d => d.Key).ToHashSet();
 
             keys.Should().NotBeEmpty(slug);
@@ -222,7 +232,8 @@ namespace Jube.Test.Process
         [Fact]
         public void EveryScenarioDirectoryHasACatalogueEntryAndEveryEntryADirectory()
         {
-            var directories = Directory.GetDirectories(Path.Combine(Root(), "docs", "Configuration", "Models", "Processes", "Scenarios"))
+            var directories = Directory
+                .GetDirectories(Path.Combine(Root(), "docs", "Configuration", "Models", "Processes", "Scenarios"))
                 .Select(Path.GetFileName).ToList();
 
             directories.Should().BeEquivalentTo(ProcessScenarioCatalogue.All.Select(s => s.Slug));

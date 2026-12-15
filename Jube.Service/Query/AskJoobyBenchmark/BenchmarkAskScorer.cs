@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Agent.Models;
 using Jube.Service.Query.AskJoobyBenchmark.Models;
 
@@ -22,7 +21,9 @@ namespace Jube.Service.Query.AskJoobyBenchmark
         public static BenchmarkAskScore Score(GoldenAsk ask, GoldenRunRecord record,
             Func<string, OperationKind?> kindOf)
         {
-            var expected = record.Mode == "scripted" && ask.ScriptedTools.Count > 0 ? ask.ScriptedTools : ask.ExpectedTools;
+            var expected = record.Mode == "scripted" && ask.ScriptedTools.Count > 0
+                ? ask.ScriptedTools
+                : ask.ExpectedTools;
             var expectedSet = expected.ToHashSet(StringComparer.Ordinal);
             var called = record.ToolCalls.Select(s => s.Tool).ToHashSet(StringComparer.Ordinal);
 

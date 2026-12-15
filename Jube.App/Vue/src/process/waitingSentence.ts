@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { waitKinds, type SearchRow } from './searchApi'
-import type { Translate } from './diagramText'
-import { waitingDuration } from './waiting'
+import {waitKinds, type SearchRow} from './searchApi'
+import type {Translate} from './diagramText'
+import {waitingDuration} from './waiting'
 
 export function waitingSentence(t: Translate, locale: string, row: SearchRow): string {
   const who =
     row.waitingOnKindId === waitKinds.role
-      ? t('processInstances.waitingRole', { name: row.waitingOnName ?? '' })
+      ? t('processInstances.waitingRole', {name: row.waitingOnName ?? ''})
       : row.waitingOnKindId === waitKinds.person
-        ? t('processInstances.waitingPerson', { name: row.waitingOnName ?? '' })
+        ? t('processInstances.waitingPerson', {name: row.waitingOnName ?? ''})
         : row.waitingOnKindId === waitKinds.timer
           ? t('processInstances.waitingTimer')
           : row.waitingOnKindId === waitKinds.message
@@ -30,5 +30,5 @@ export function waitingSentence(t: Translate, locale: string, row: SearchRow): s
   const step = row.stepName ? `: ${row.stepName}` : ''
   const since = waitingDuration(row.waitingSince, locale)
 
-  return `${who}${step}${since === '' ? '' : `, ${t('processInstances.waitingFor', { duration: since })}`}`
+  return `${who}${step}${since === '' ? '' : `, ${t('processInstances.waitingFor', {duration: since})}`}`
 }

@@ -54,7 +54,8 @@ namespace Jube.Data.Repository
                 .FirstOrDefaultAsync(token);
         }
 
-        public async Task<AskJoobyPromptAdditionWriteResult> UpsertAsync(Guid? guid, string scope, string body, string description, bool active, string changeNote,
+        public async Task<AskJoobyPromptAdditionWriteResult> UpsertAsync(Guid? guid, string scope, string body,
+            string description, bool active, string changeNote,
             AskJoobyPromptAdditionAction action, int? revertedFromVersion, int? expectedVersion,
             CancellationToken token = default)
         {

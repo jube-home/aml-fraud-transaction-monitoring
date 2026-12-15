@@ -23,30 +23,31 @@ namespace Jube.Data.Query.GetGraphTagSeedsQuery
     public class GetGraphTagSeedsQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT DISTINCT x."Tag", x."NodeId" FROM (
-                SELECT t."Name" AS "Tag", e."FromNodeId" AS "NodeId"
-                FROM "ArchiveTag" t
-                JOIN "GraphEdgeEvent" ev ON ev."EntityAnalysisModelInstanceEntryGuid" = t."EntityAnalysisModelInstanceEntryGuid"
-                    AND ev."TenantRegistryId" = @tenant AND ev."Retracted" = 0
-                JOIN "GraphEdge" e ON e."Id" = ev."GraphEdgeId"
-                WHERE COALESCE(t."Deleted", 0) = 0
-                UNION ALL
-                SELECT t."Name", e."ToNodeId"
-                FROM "ArchiveTag" t
-                JOIN "GraphEdgeEvent" ev ON ev."EntityAnalysisModelInstanceEntryGuid" = t."EntityAnalysisModelInstanceEntryGuid"
-                    AND ev."TenantRegistryId" = @tenant AND ev."Retracted" = 0
-                JOIN "GraphEdge" e ON e."Id" = ev."GraphEdgeId"
-                WHERE COALESCE(t."Deleted", 0) = 0
-                UNION ALL
-                SELECT t."Name", n."Id"
-                FROM "CaseTag" t
-                JOIN "GraphNode" n ON n."TenantRegistryId" = @tenant AND n."Key" = 'Case' AND n."Value" = t."CaseId"::text
-                WHERE COALESCE(t."Deleted", 0) = 0
-            ) x
-            ORDER BY x."Tag", x."NodeId"
-            """;
+                                   SELECT DISTINCT x."Tag", x."NodeId" FROM (
+                                       SELECT t."Name" AS "Tag", e."FromNodeId" AS "NodeId"
+                                       FROM "ArchiveTag" t
+                                       JOIN "GraphEdgeEvent" ev ON ev."EntityAnalysisModelInstanceEntryGuid" = t."EntityAnalysisModelInstanceEntryGuid"
+                                           AND ev."TenantRegistryId" = @tenant AND ev."Retracted" = 0
+                                       JOIN "GraphEdge" e ON e."Id" = ev."GraphEdgeId"
+                                       WHERE COALESCE(t."Deleted", 0) = 0
+                                       UNION ALL
+                                       SELECT t."Name", e."ToNodeId"
+                                       FROM "ArchiveTag" t
+                                       JOIN "GraphEdgeEvent" ev ON ev."EntityAnalysisModelInstanceEntryGuid" = t."EntityAnalysisModelInstanceEntryGuid"
+                                           AND ev."TenantRegistryId" = @tenant AND ev."Retracted" = 0
+                                       JOIN "GraphEdge" e ON e."Id" = ev."GraphEdgeId"
+                                       WHERE COALESCE(t."Deleted", 0) = 0
+                                       UNION ALL
+                                       SELECT t."Name", n."Id"
+                                       FROM "CaseTag" t
+                                       JOIN "GraphNode" n ON n."TenantRegistryId" = @tenant AND n."Key" = 'Case' AND n."Value" = t."CaseId"::text
+                                       WHERE COALESCE(t."Deleted", 0) = 0
+                                   ) x
+                                   ORDER BY x."Tag", x."NodeId"
+                                   """;
 
-        public Task<List<GetGraphTagSeedsQueryDto>> ExecuteAsync(int tenantRegistryId, CancellationToken token = default)
+        public Task<List<GetGraphTagSeedsQueryDto>> ExecuteAsync(int tenantRegistryId,
+            CancellationToken token = default)
         {
             return dbContext.QueryToListAsync<GetGraphTagSeedsQueryDto>(Sql, token,
                 new DataParameter("tenant", tenantRegistryId, DataType.Int32));

@@ -38,7 +38,8 @@ namespace Jube.Test.Rag.Building
         [Fact]
         public void ALongSourcePathIsCutToItsFirstHundredAndTwentyCharactersATildeAndEightHexadecimalCharacters()
         {
-            var source = "Jube.Tests/" + string.Join("/", Enumerable.Repeat("VeryDeeplyNestedDirectory", 8)) + "/File.cs";
+            var source = "Jube.Tests/" + string.Join("/", Enumerable.Repeat("VeryDeeplyNestedDirectory", 8)) +
+                         "/File.cs";
 
             var directory = RagCorpusPaths.DirectoryFor(source);
 

@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One execution of a compiled case search, with how long it took and how many records it returned. This is where a slow case page is attributed to a particular filter.")]
+    [TableComment(
+        "One execution of a compiled case search, with how long it took and how many records it returned. This is where a slow case page is attributed to a particular filter.")]
     [PrimaryKeyConstraint("PK_SessionCaseSearchCompiledSqlExecution")]
     [TableIndex("IX_SessionCaseSearchCompiledSqlExecution_CreatedDate", ["CreatedDate"])]
     public class SessionCaseSearchCompiledSqlExecution

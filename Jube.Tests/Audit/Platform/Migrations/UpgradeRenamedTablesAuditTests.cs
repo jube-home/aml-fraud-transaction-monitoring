@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Test.Audit.Platform.Support;
@@ -30,7 +29,7 @@ namespace Jube.Test.Audit.Platform.Migrations
         public async Task TheMasterTableNamesNoLongerExistAfterTheUpgradeAsync(string table)
         {
             (await fixture.Database.ScalarAsync<int>(
-                $"select count(*) from information_schema.tables where table_schema = 'public' and table_name = '{table}'"))
+                    $"select count(*) from information_schema.tables where table_schema = 'public' and table_name = '{table}'"))
                 .Should().Be(0);
         }
 
@@ -40,13 +39,14 @@ namespace Jube.Test.Audit.Platform.Migrations
             var db = fixture.Database;
 
             (await db.ScalarAsync<int>(
-                "select \"ConnectedClients\" from \"RespMetric\" where \"Instance\" = 'ZzTestInstance'")).Should().Be(7);
+                    "select \"ConnectedClients\" from \"RespMetric\" where \"Instance\" = 'ZzTestInstance'")).Should()
+                .Be(7);
             (await db.ScalarAsync<long>(
                 "select \"TotalKeys\" from \"RespMetric\" where \"Instance\" = 'ZzTestInstance'")).Should().Be(123);
             (await db.ScalarAsync<long>(
                 "select \"Count\" from \"RespCallCounter\" where \"Call\" = 'ZzTestGet'")).Should().Be(42);
             (await db.ScalarAsync<string>(
-                $"select \"Name\" from \"AskJoobyAnalyticsInstance\" where \"Guid\" = '{fixture.AnalyticsInstanceGuid}'"))
+                    $"select \"Name\" from \"AskJoobyAnalyticsInstance\" where \"Guid\" = '{fixture.AnalyticsInstanceGuid}'"))
                 .Should().Be("ZzTestAnalytics");
         }
     }

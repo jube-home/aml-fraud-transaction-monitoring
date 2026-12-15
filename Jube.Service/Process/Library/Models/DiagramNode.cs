@@ -14,5 +14,11 @@
 namespace Jube.Service.Process.Library.Models
 {
     internal sealed record DiagramNode(
-        string Id, string Kind, int Column, int Row, string? Host, int Slot, string ElementXml);
+        string Id,
+        string Kind,
+        int Column,
+        int Row,
+        string? Host,
+        int Slot,
+        string ElementXml);
 }

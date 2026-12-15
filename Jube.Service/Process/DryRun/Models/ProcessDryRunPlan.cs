@@ -21,5 +21,6 @@ using Jube.Service.Process.Models;
 namespace Jube.Service.Process.DryRun.Models
 {
     public sealed record ProcessDryRunPlan(
-        ProcessDiagramModel Model, IReadOnlyDictionary<string, TaskPolicy> Policies);
+        ProcessDiagramModel Model,
+        IReadOnlyDictionary<string, TaskPolicy> Policies);
 }

@@ -41,7 +41,7 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers.ExtractionSources
 
             if (source is null && rest.Count > 1 && Facet(segments[0]) == Payload && Facet(rest[0]) == Dictionary)
             {
-                return Find(Dictionary, [..rest.Skip(1)]);
+                return Find(Dictionary, [.. rest.Skip(1)]);
             }
 
             return source;

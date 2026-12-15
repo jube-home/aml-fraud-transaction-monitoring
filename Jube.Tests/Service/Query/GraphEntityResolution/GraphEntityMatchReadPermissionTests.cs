@@ -43,11 +43,13 @@ namespace Jube.Test.Service.Query.GraphEntityResolution
 
             card.Success.Should().BeTrue();
 
-            var revealing = card.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            var revealing = card.Groups[1].Value
+                .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
                 .Select(int.Parse).ToList();
 
             revealing.Should().Contain(51);
-            revealing.Should().OnlyContain(permission => GraphEntityMatchService.RequiredPermissions.Contains(permission));
+            revealing.Should()
+                .OnlyContain(permission => GraphEntityMatchService.RequiredPermissions.Contains(permission));
         }
     }
 }

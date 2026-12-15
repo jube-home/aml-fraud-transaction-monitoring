@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 
 type Loader = typeof import('../queryBuilderPlugin').loadQueryBuilder
 
@@ -23,7 +23,7 @@ beforeEach(async () => {
   vi.spyOn(document.head, 'append').mockImplementation((...nodes: (Node | string)[]) => {
     for (const node of nodes) if (node instanceof HTMLScriptElement) scripts.push(node)
   })
-  ;({ loadQueryBuilder } = await import('../queryBuilderPlugin'))
+  ;({loadQueryBuilder} = await import('../queryBuilderPlugin'))
 })
 
 afterEach(() => {

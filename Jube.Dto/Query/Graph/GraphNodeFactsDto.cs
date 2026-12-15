@@ -24,9 +24,7 @@ namespace Jube.Dto.Query.Graph
     [MessagePackObject]
     public class GraphNodeFactsDto
     {
-        [Description("The node.")]
-        [Key(0)]
-        public GraphNodeDto Node { get; set; } = new();
+        [Description("The node.")] [Key(0)] public GraphNodeDto Node { get; set; } = new();
 
         [Description("Edge definitions the node takes part in, with counts.")]
         [Key(1)]

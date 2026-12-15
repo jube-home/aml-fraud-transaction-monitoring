@@ -330,7 +330,8 @@ namespace Jube.Test.Service.ModelScaffolding
             Assert.NotEqual(first.ModelGuid, second.ModelGuid);
             Assert.NotEqual(first.ModelId, second.ModelId);
             Assert.NotEqual(first.TenantRegistryId, second.TenantRegistryId);
-            Assert.Equal(first.CopiedRows.OrderBy(k => k.Key, StringComparer.Ordinal), second.CopiedRows.OrderBy(k => k.Key, StringComparer.Ordinal));
+            Assert.Equal(first.CopiedRows.OrderBy(k => k.Key, StringComparer.Ordinal),
+                second.CopiedRows.OrderBy(k => k.Key, StringComparer.Ordinal));
 
             await second.DisposeAsync();
 

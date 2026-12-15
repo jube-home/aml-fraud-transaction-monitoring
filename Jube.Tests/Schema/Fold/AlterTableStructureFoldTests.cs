@@ -48,10 +48,12 @@ namespace Jube.Test.Schema.Fold
         [Fact]
         public void AColumnAddedWithAReferencesClauseGetsItsForeignKey()
         {
-            var relation = FoldSql.Fold(Create, """ALTER TABLE "T" ADD COLUMN "ParentId" integer REFERENCES "T" ("Id")""")
+            var relation = FoldSql
+                .Fold(Create, """ALTER TABLE "T" ADD COLUMN "ParentId" integer REFERENCES "T" ("Id")""")
                 .Relation("T");
 
-            relation.Constraints.Should().Contain(c => c.Kind == ConstraintKind.ForeignKey && c.Name == "T_ParentId_fkey");
+            relation.Constraints.Should()
+                .Contain(c => c.Kind == ConstraintKind.ForeignKey && c.Name == "T_ParentId_fkey");
         }
 
         [Fact]
@@ -114,7 +116,8 @@ namespace Jube.Test.Schema.Fold
             var description = FoldSql.Fold(Create, """ALTER TABLE "T" ENABLE ROW LEVEL SECURITY""",
                 """ALTER TABLE "T" SET (fillfactor = 70)""");
 
-            description.Unhandled.Select(u => u.Kind).Should().OnlyContain(k => k == UnhandledKind.UnsupportedAlterCommand);
+            description.Unhandled.Select(u => u.Kind).Should()
+                .OnlyContain(k => k == UnhandledKind.UnsupportedAlterCommand);
             description.Unhandled.Should().HaveCount(2);
         }
     }

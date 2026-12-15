@@ -69,7 +69,8 @@ namespace Jube.Service.Repository.ProcessDecisionLog
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<ProcessDecisionLogService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        internal static async Task<ProcessDecisionLogService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
@@ -101,7 +102,8 @@ namespace Jube.Service.Repository.ProcessDecisionLog
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new ProcessDecisionLogService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+            return new ProcessDecisionLogService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation,
                 log, auditLog, serviceChangeBus, strings);
         }
 
@@ -109,7 +111,13 @@ namespace Jube.Service.Repository.ProcessDecisionLog
                      "the rules that matched. Use it to explain why a process decided as it did.")]
         [ServiceOperation("ProcessDecisionLogList", OperationKind.Read, Idempotent = true)]
         public async Task<List<ProcessDecisionLogDto>> ListAsync(
-            [Description("Numeric identifier of the case.")] int caseId, [Description("Optional numeric id of a process instance to narrow to.")] long? processInstanceId, [Description("Optional key of one decision definition to narrow to.")] string? decisionKey, CancellationToken token = default)
+            [Description("Numeric identifier of the case.")]
+            int caseId,
+            [Description("Optional numeric id of a process instance to narrow to.")]
+            long? processInstanceId,
+            [Description("Optional key of one decision definition to narrow to.")]
+            string? decisionKey,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("ProcessDecisionLog", "List", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -122,7 +130,8 @@ namespace Jube.Service.Repository.ProcessDecisionLog
 
                 if (key is { Length: > MaximumKeyCharacters })
                 {
-                    throw Invalid("DecisionKey", ProcessDecisionLogResources.DecisionKeyMaxLength, "DecisionKeyMaximumLength", MaximumKeyCharacters);
+                    throw Invalid("DecisionKey", ProcessDecisionLogResources.DecisionKeyMaxLength,
+                        "DecisionKeyMaximumLength", MaximumKeyCharacters);
                 }
 
                 if (!(await new GetProcessVisibleCaseIdsQuery(dbContext, tenantRegistryId, userName)
@@ -186,7 +195,8 @@ namespace Jube.Service.Repository.ProcessDecisionLog
         {
             if (log.IsWarnEnabled)
             {
-                log.Warn($"ProcessDecisionLog: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+                log.Warn(
+                    $"ProcessDecisionLog: validation failed user={userName} props=[{propertyName}] code={errorCode}");
             }
 
             return new DtoValidationException(new ValidationResult(

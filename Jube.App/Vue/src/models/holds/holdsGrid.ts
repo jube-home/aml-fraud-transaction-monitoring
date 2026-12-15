@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { GridColumn } from '../../components/dataGridTypes'
-import { isPast, stateClass, stateText } from '../../cases/detail/holdText'
-import { requestStatusKey, type ModelHold } from './api'
+import type {GridColumn} from '../../components/dataGridTypes'
+import {isPast, stateClass, stateText} from '../../cases/detail/holdText'
+import {requestStatusKey, type ModelHold} from './api'
 
 export interface HoldGridContext {
   t: (key: string) => string
@@ -24,14 +24,14 @@ export function isOverdue(hold: ModelHold): boolean {
   return hold.stateId === 1 && !!hold.dueDate && isPast(hold.dueDate)
 }
 
-export function holdColumns({ t, dateTime }: HoldGridContext): GridColumn[] {
+export function holdColumns({t, dateTime}: HoldGridContext): GridColumn[] {
   return [
     {
       field: 'stateId',
       title: t('models.holds.filter'),
       width: 120,
       draw: (row) => {
-        const { stateId } = row as ModelHold
+        const {stateId} = row as ModelHold
         const badge = document.createElement('span')
 
         badge.className = `badge badge-sm ${stateClass(stateId)}`
@@ -40,8 +40,8 @@ export function holdColumns({ t, dateTime }: HoldGridContext): GridColumn[] {
         return badge
       },
     },
-    { field: 'entryKeyValue', title: t('models.holds.key'), mono: true, minWidth: 160 },
-    { field: 'rangeName', title: t('models.holds.range'), minWidth: 140 },
+    {field: 'entryKeyValue', title: t('models.holds.key'), mono: true, minWidth: 160},
+    {field: 'rangeName', title: t('models.holds.range'), minWidth: 140},
     {
       field: 'elevation',
       title: t('models.holds.elevation'),

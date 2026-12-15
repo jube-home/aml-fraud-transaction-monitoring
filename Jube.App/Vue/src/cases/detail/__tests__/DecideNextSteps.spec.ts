@@ -11,20 +11,20 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../checklist/__tests__/support'
 import DecideNextSteps from '../DecideNextSteps.vue'
 
 let harness: Harness | undefined
 
 afterEach(() => harness?.unmount())
 
-const first = { taskId: 'n1', name: 'Ask for the information', assignee: null, claimedByMe: false }
-const second = { taskId: 'n2', name: 'Check the account', assignee: 'sam', claimedByMe: false }
+const first = {taskId: 'n1', name: 'Ask for the information', assignee: null, claimedByMe: false}
+const second = {taskId: 'n2', name: 'Check the account', assignee: 'sam', claimedByMe: false}
 
 describe('DecideNextSteps', () => {
   it('says that nothing waits when there is no task', async () => {
-    harness = await mountWith(DecideNextSteps, { tasks: [] })
+    harness = await mountWith(DecideNextSteps, {tasks: []})
 
     expect(harness.byTestId('case-decide-next-steps-empty')!.textContent).toContain(
       'Nothing is waiting for you on this case',
@@ -32,7 +32,7 @@ describe('DecideNextSteps', () => {
   })
 
   it('has a tile per task, says who else it is assigned to and hands back the task', async () => {
-    harness = await mountWith(DecideNextSteps, { tasks: [first, second] }, ['select'])
+    harness = await mountWith(DecideNextSteps, {tasks: [first, second]}, ['select'])
 
     expect(harness.byTestId('case-decide-next-steps-empty')).toBeNull()
     expect(harness.byTestId('case-decide-tab-nextstep-n1')!.textContent).toContain(

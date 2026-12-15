@@ -85,27 +85,37 @@ namespace Jube.Test.Charting.Datasource
                 Rows(9, i => [$"R{i / 3}", $"C{i % 3}", i * 1.0]));
 
             all[DatasourceDisplayKind.BoxPlot] = Frame(
-                [day, ("Min", SeriesDataType.Decimal), ("Q1", SeriesDataType.Decimal),
-                    ("Med", SeriesDataType.Decimal), ("Q3", SeriesDataType.Decimal), ("Max", SeriesDataType.Decimal)],
+                [
+                    day, ("Min", SeriesDataType.Decimal), ("Q1", SeriesDataType.Decimal),
+                    ("Med", SeriesDataType.Decimal), ("Q3", SeriesDataType.Decimal), ("Max", SeriesDataType.Decimal)
+                ],
                 Rows(4, i => [$"G{i}", 1.0 + i, 2.0 + i, 3.0 + i, 4.0 + i, 5.0 + i]));
 
             all[DatasourceDisplayKind.Candlestick] = Frame(
-                [day, ("Open", SeriesDataType.Decimal), ("High", SeriesDataType.Decimal),
-                    ("Low", SeriesDataType.Decimal), ("Close", SeriesDataType.Decimal)],
+                [
+                    day, ("Open", SeriesDataType.Decimal), ("High", SeriesDataType.Decimal),
+                    ("Low", SeriesDataType.Decimal), ("Close", SeriesDataType.Decimal)
+                ],
                 Rows(6, i => [$"D{i}", 10.0 + i, 14.0 + i, 8.0 + i, 12.0 + i]));
 
-            all[DatasourceDisplayKind.Gauge] = Frame([("Score", SeriesDataType.Decimal), ("Goal", SeriesDataType.Decimal)],
+            all[DatasourceDisplayKind.Gauge] = Frame(
+                [("Score", SeriesDataType.Decimal), ("Goal", SeriesDataType.Decimal)],
                 [62.0, 80.0]);
 
             all[DatasourceDisplayKind.Map] = Frame(
-                [("Latitude", SeriesDataType.Decimal), ("Longitude", SeriesDataType.Decimal),
-                    ("Visits", SeriesDataType.Integer)],
+                [
+                    ("Latitude", SeriesDataType.Decimal), ("Longitude", SeriesDataType.Decimal),
+                    ("Visits", SeriesDataType.Integer)
+                ],
                 Rows(5, i => [10.0 + i * 8, -60.0 + i * 25, 5 + i * 3]));
 
             all[DatasourceDisplayKind.Gantt] = Frame(
                 [("Task", SeriesDataType.Text), ("Start", SeriesDataType.DateTime), ("End", SeriesDataType.DateTime)],
-                Rows(3, i => [$"T{i}", new DateTime(2026, 1, 1 + i * 3, 0, 0, 0, DateTimeKind.Utc),
-                    new DateTime(2026, 1, 3 + i * 3, 0, 0, 0, DateTimeKind.Utc)]));
+                Rows(3, i =>
+                [
+                    $"T{i}", new DateTime(2026, 1, 1 + i * 3, 0, 0, 0, DateTimeKind.Utc),
+                    new DateTime(2026, 1, 3 + i * 3, 0, 0, 0, DateTimeKind.Utc)
+                ]));
 
             return all;
         }
@@ -128,7 +138,9 @@ namespace Jube.Test.Charting.Datasource
             registered.Select(k => k.Kind).Should().OnlyHaveUniqueItems();
             registered.Select(k => k.Name).Should().OnlyHaveUniqueItems();
             DrawableKinds().Should().BeSubsetOf(registered.Select(k => k.Kind));
-            registered.Should().OnlyContain(k => (k.Roles.Count > 0 || k.Kind == DatasourceDisplayKind.Template) && !string.IsNullOrWhiteSpace(k.Description));
+            registered.Should().OnlyContain(k =>
+                (k.Roles.Count > 0 || k.Kind == DatasourceDisplayKind.Template) &&
+                !string.IsNullOrWhiteSpace(k.Description));
             registered.Should().OnlyContain(k => k.Roles.Select(r => r.Role).Distinct().Count() == k.Roles.Count);
         }
 
@@ -358,7 +370,6 @@ namespace Jube.Test.Charting.Datasource
             svg.Should().NotContain("<script");
         }
 
-
         [Fact]
         public void APointMapFindsItsLatitudeAndLongitudeByColumnNameAndSizesByTheNextNumber()
         {
@@ -390,7 +401,8 @@ namespace Jube.Test.Charting.Datasource
 
             var act = () => DatasourceChartRenderer.Render(DatasourceDisplayKind.Map, frame, null, external);
 
-            act.Should().Throw<DatasourceChartException>().WithMessage("*latitude and a longitude column, or a country column*");
+            act.Should().Throw<DatasourceChartException>()
+                .WithMessage("*latitude and a longitude column, or a country column*");
         }
 
         [Fact]
@@ -431,8 +443,10 @@ namespace Jube.Test.Charting.Datasource
         public void AnExplicitCountryStopsLatitudeAndLongitudeNamedColumnsTurningACountryMapIntoAPointMap()
         {
             var frame = Frame(
-                [("Where", SeriesDataType.Text), ("Latitude", SeriesDataType.Decimal),
-                    ("Longitude", SeriesDataType.Decimal), ("Score", SeriesDataType.Decimal)],
+                [
+                    ("Where", SeriesDataType.Text), ("Latitude", SeriesDataType.Decimal),
+                    ("Longitude", SeriesDataType.Decimal), ("Score", SeriesDataType.Decimal)
+                ],
                 ["FRA", 48.9, 2.4, 3.0]);
 
             var kind = DatasourceChartKinds.Get(DatasourceDisplayKind.Map);

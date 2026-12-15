@@ -24,11 +24,13 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasource
     [MessagePackObject]
     public class VisualisationRegistryDatasourcePreviewRequestDto
     {
-        [Description("Identifier of the Visualisation Registry the Datasource belongs to; its parameters bind to the SQL and it must belong to the caller's tenant.")]
+        [Description(
+            "Identifier of the Visualisation Registry the Datasource belongs to; its parameters bind to the SQL and it must belong to the caller's tenant.")]
         [Key(0)]
         public int VisualisationRegistryId { get; set; }
 
-        [Description("The SQL SELECT statement to run and draw. It is checked and limited exactly as on save and never stored.")]
+        [Description(
+            "The SQL SELECT statement to run and draw. It is checked and limited exactly as on save and never stored.")]
         [Key(1)]
         public string? Command { get; set; }
 
@@ -64,7 +66,8 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasource
         [Key(9)]
         public int RowSpan { get; set; }
 
-        [Description("Names of the result columns to leave out of the grid. The grid keeps the order of the SQL; names the SQL does not return are ignored.")]
+        [Description(
+            "Names of the result columns to leave out of the grid. The grid keeps the order of the SQL; names the SQL does not return are ignored.")]
         [Key(10)]
         public List<string> GridHidden { get; set; } = [];
     }

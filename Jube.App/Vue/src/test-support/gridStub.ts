@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { defineComponent, h, type Component } from 'vue'
+import {defineComponent, h, type Component} from 'vue'
 
 interface StubAction {
   id: string
@@ -37,22 +37,22 @@ export function gridStub(
 ): Component {
   return defineComponent({
     props: {
-      columns: { type: Array, default: () => [] },
-      rows: { type: Array, default: () => [] },
-      rowKey: { type: String, default: 'id' },
-      emptyText: { type: String, default: '' },
-      rowTestId: { type: Function, default: undefined },
+      columns: {type: Array, default: () => []},
+      rows: {type: Array, default: () => []},
+      rowKey: {type: String, default: 'id'},
+      emptyText: {type: String, default: ''},
+      rowTestId: {type: Function, default: undefined},
     },
     emits: ['action'],
     setup:
-      (props, { emit, slots }) =>
-      () =>
-        h(
-          'div',
-          { 'data-testid': 'grid-stub' },
-          (props.rows as Record<string, unknown>[]).length === 0
-            ? props.emptyText
-            : flatten(props.rows as Record<string, unknown>[]).map((row) =>
+      (props, {emit, slots}) =>
+        () =>
+          h(
+            'div',
+            {'data-testid': 'grid-stub'},
+            (props.rows as Record<string, unknown>[]).length === 0
+              ? props.emptyText
+              : flatten(props.rows as Record<string, unknown>[]).map((row) =>
                 h(
                   'div',
                   {
@@ -82,14 +82,14 @@ export function gridStub(
                           type: 'button',
                           disabled: action.disabled === true,
                           'data-testid': actionTestId(action.id, row),
-                          onClick: () => emit('action', { id: action.id, row }),
+                          onClick: () => emit('action', {id: action.id, row}),
                         },
                         action.label,
                       ),
                     )
-                    .concat(slots.summary ? (slots.summary({ row }) as never) : []),
+                    .concat(slots.summary ? (slots.summary({row}) as never) : []),
                 ),
               ),
-        ),
+          ),
   })
 }

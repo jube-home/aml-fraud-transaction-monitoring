@@ -21,14 +21,18 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Archive shaped rows served by the mock endpoints for demonstration and testing. Not real traffic, and the mock endpoints are switched off in any environment being scanned or measured.")]
+    [TableComment(
+        "Archive shaped rows served by the mock endpoints for demonstration and testing. Not real traffic, and the mock endpoints are switched off in any environment being scanned or measured.")]
     [PrimaryKeyConstraint("PK_MockArchive")]
-    [ForeignKeyConstraint("FK_MockArchive_EntityAnalysisModelId_EntityAnalysisModel_Id", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [ForeignKeyConstraint("FK_MockArchive_EntityAnalysisModelId_EntityAnalysisModel_Id", ["EntityAnalysisModelId"],
+        "EntityAnalysisModel", ["Id"])]
     [TableIndex("IX_MockArchive_CreatedDate", ["CreatedDate DESC"])]
-    [TableIndex("IX_MockArchive_EntityAnalysisModelId_EntityAnalysisModelActivat", ["EntityAnalysisModelId", "EntityAnalysisModelActivationRuleId", "ActivationRuleCount"])]
+    [TableIndex("IX_MockArchive_EntityAnalysisModelId_EntityAnalysisModelActivat",
+        ["EntityAnalysisModelId", "EntityAnalysisModelActivationRuleId", "ActivationRuleCount"])]
     [TableIndex("IX_MockArchive_EntityAnalysisModelId_EntryKeyValue", ["EntityAnalysisModelId", "EntryKeyValue"])]
     [TableIndex("IX_MockArchive_EntityAnalysisModelId_ReferenceDate", ["EntityAnalysisModelId", "ReferenceDate DESC"])]
-    [TableIndex("IX_MockArchive_EntityAnalysisModelInstanceEntryGuid", ["EntityAnalysisModelInstanceEntryGuid"], Unique = true)]
+    [TableIndex("IX_MockArchive_EntityAnalysisModelInstanceEntryGuid", ["EntityAnalysisModelInstanceEntryGuid"],
+        Unique = true)]
     [TableIndex("IX_MockArchive_EntryKeyValue_EntityAnalysisModelId", ["EntryKeyValue", "EntityAnalysisModelId DESC"])]
     [TableIndex("IX_MockArchive_Json", ["Json"], Method = "gin")]
     [TableIndex("IX_MockArchive_ReferenceDate", ["ReferenceDate DESC"])]

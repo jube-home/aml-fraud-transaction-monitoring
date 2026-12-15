@@ -18,7 +18,8 @@ using Microsoft.Extensions.Localization;
 
 namespace Jube.Validations.Repository.EnvironmentSetting
 {
-    public sealed class EnvironmentSettingOverrideRequestDtoValidator : AbstractValidator<EnvironmentSettingOverrideRequestDto>
+    public sealed class
+        EnvironmentSettingOverrideRequestDtoValidator : AbstractValidator<EnvironmentSettingOverrideRequestDto>
     {
         public const int MaxInstanceLength = 255;
         public const int MaxOverrideLength = 4000;

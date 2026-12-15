@@ -23,7 +23,6 @@ namespace Jube.Test.AskJooby.Planning
     [Trait("Category", "Unit")]
     public sealed class PlanningThinkingAndChildAskTests
     {
-
         [Fact]
         public async Task OnlyTheFirstCallIsGivenTheThinkingOptionsAndTheCallersOptionsAreNotChangedAsync()
         {

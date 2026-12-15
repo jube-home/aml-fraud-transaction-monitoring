@@ -99,7 +99,8 @@ namespace Jube.Test.Service.EntityApproval
         }
 
         private Task<EntityApprovalService> CheckerServiceAsync(DbContext dbContext) =>
-            EntityApprovalService.CreateAsync(dbContext, database.Seed.UserWithPermission, TestLog.NoOp, ApprovalRequirements.Defaults,
+            EntityApprovalService.CreateAsync(dbContext, database.Seed.UserWithPermission, TestLog.NoOp,
+                ApprovalRequirements.Defaults,
                 new Jube.Service.Reactivity.NullServiceChangeBus());
 
         private async Task CheckerApprovesAsync(EntityApprovalKind kind, int entityId, int version)
@@ -469,7 +470,7 @@ namespace Jube.Test.Service.EntityApproval
                 {
                     var service = await EntityApprovalService.CreateAsync(dbContext, database.Seed.LandlordUser,
                         TestLog.NoOp, ApprovalRequirements.Defaults,
-                new Jube.Service.Reactivity.NullServiceChangeBus());
+                        new Jube.Service.Reactivity.NullServiceChangeBus());
 
                     await service.ApproveAsync(EntityApprovalKind.EntityAnalysisModel, model.ModelId, editedVersion);
                 }

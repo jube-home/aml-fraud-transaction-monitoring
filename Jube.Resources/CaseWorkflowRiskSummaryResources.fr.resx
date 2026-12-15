@@ -36,13 +36,13 @@
             PublicKeyToken=b77a5c561934e089
         </value>
     </resheader>
-  <data name="PermissionDenied" xml:space="preserve">
+    <data name="PermissionDenied" xml:space="preserve">
     <value>Vous n'avez pas la permission de lire les paramètres de risque des dossiers.</value>
   </data>
-  <data name="NotAuthenticated" xml:space="preserve">
+    <data name="NotAuthenticated" xml:space="preserve">
     <value>L'authentification est requise.</value>
   </data>
-  <data name="NotFound" xml:space="preserve">
+    <data name="NotFound" xml:space="preserve">
     <value>Le flux de travail des dossiers est introuvable.</value>
   </data>
 </root>

@@ -52,7 +52,8 @@ namespace Jube.Test.RuleParser
         [Fact]
         public void BlankingKeepsEveryLineItsLengthAndItsLineEnding()
         {
-            const string rule = "Static n As Integer = 5\r\n  Dim m As Double = n * 2\rDim k As String\nMatched = m > 1";
+            const string rule =
+                "Static n As Integer = 5\r\n  Dim m As Double = n * 2\rDim k As String\nMatched = m > 1";
 
             var reading = RuleVariableDeclarations.Read(rule);
 
@@ -112,7 +113,8 @@ namespace Jube.Test.RuleParser
             RuleVariableEmitter.HasScan([]).Should().BeFalse();
             RuleVariableEmitter.HasScan(null).Should().BeFalse();
 
-            RuleVariableEmitter.Entry("AbstractionRule", "Public Shared Function Match(Data As X,Log as ILog) As Boolean")
+            RuleVariableEmitter.Entry("AbstractionRule",
+                    "Public Shared Function Match(Data As X,Log as ILog) As Boolean")
                 .Should().Equal(
                     "Public Shared Function Match(Data As X,Log as ILog) As Boolean",
                     "Dim Scan As AbstractionRule = Nothing",

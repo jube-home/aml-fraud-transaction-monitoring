@@ -40,13 +40,9 @@ namespace Jube.Dto.Query.Graph
         [Key(3)]
         public int KindId { get; set; }
 
-        [Description("From node.")]
-        [Key(4)]
-        public long FromNodeId { get; set; }
+        [Description("From node.")] [Key(4)] public long FromNodeId { get; set; }
 
-        [Description("To node.")]
-        [Key(5)]
-        public long ToNodeId { get; set; }
+        [Description("To node.")] [Key(5)] public long ToNodeId { get; set; }
 
         [Description("Archived transactions behind the edge over its lifetime.")]
         [Key(6)]

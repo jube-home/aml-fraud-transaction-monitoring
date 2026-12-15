@@ -725,8 +725,10 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
 
             resubmitted.Version.Should().Be(3);
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelGatewayRule>()
-                .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(1,
-                "resubmitting a rejected delete must re-open approval without un-deleting it");
+                    .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault()
+                .Should()
+                .Be(1,
+                    "resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -818,7 +820,8 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
 
             retracted.Version.Should().Be(3);
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelGatewayRule>()
-                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(0,
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                0,
                 "retracting a rejected delete undeletes the record");
 
             await AssertRetractedVersionIsNotPendingAsync(dbContext, saved.Id, retracted.Version,
@@ -852,7 +855,8 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
 
             retracted.Version.Should().Be(4);
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelGatewayRule>()
-                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(1,
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                1,
                 "the last approved baseline was itself a delete, so retracting the rejected revive must restore " +
                 "that deleted state rather than refusing with 'no approved version to retract to'");
 

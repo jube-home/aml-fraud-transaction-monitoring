@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("The in process local cache held by one engine instance, with how it filled at startup and its current size against the managed heap.")]
+    [TableComment(
+        "The in process local cache held by one engine instance, with how it filled at startup and its current size against the managed heap.")]
     [PrimaryKeyConstraint("PK_LocalCacheInstance")]
     public class LocalCacheInstance
     {

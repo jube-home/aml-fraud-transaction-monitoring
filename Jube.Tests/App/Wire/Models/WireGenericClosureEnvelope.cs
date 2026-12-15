@@ -18,10 +18,8 @@ namespace Jube.Test.App.Wire.Models
     [MessagePackObject]
     public sealed class WireGenericClosureEnvelope<T>
     {
-        [Key(0)]
-        public T? Value { get; set; }
+        [Key(0)] public T? Value { get; set; }
 
-        [Key(1)]
-        public int Count { get; set; }
+        [Key(1)] public int Count { get; set; }
     }
 }

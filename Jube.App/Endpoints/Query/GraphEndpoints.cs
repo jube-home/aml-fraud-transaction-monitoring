@@ -253,16 +253,19 @@ namespace Jube.App.Endpoints.Query
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/Explorations", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
+            return ExecuteAsync("GET", $"{Base}/Explorations", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory,
                 serviceChangeBus, async service => TypedResults.Ok(await service.GetExplorationsAsync(token)), token);
         }
 
-        private static Task<IResult> ExplorationSaveAsync([FromBody] GraphExplorationDto request, HttpContext httpContext,
+        private static Task<IResult> ExplorationSaveAsync([FromBody] GraphExplorationDto request,
+            HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return ExecuteAsync("PUT", $"{Base}/Explorations", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
+            return ExecuteAsync("PUT", $"{Base}/Explorations", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory,
                 serviceChangeBus, async service => TypedResults.Ok(await service.SaveExplorationAsync(request, token)),
                 token);
         }
@@ -410,11 +413,13 @@ namespace Jube.App.Endpoints.Query
             IServiceChangeBus serviceChangeBus, Func<GraphService, Task<IResult>> action, CancellationToken token)
         {
             return GuardAsync(method, route, httpContext, log, dynamicEnvironment, async (dbContext, user) =>
-                await action(await GraphService.CreateAsync(dbContext, user, log, stringLocalizerFactory, serviceChangeBus,
+                await action(await GraphService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
+                    serviceChangeBus,
                     token)));
         }
 
-        private static Task<IResult> ExecuteAnalyticsAsync(string method, string route, HttpContext httpContext, ILog log,
+        private static Task<IResult> ExecuteAnalyticsAsync(string method, string route, HttpContext httpContext,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, Func<GraphAnalyticsService, Task<IResult>> action,
             CancellationToken token)

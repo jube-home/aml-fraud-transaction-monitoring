@@ -187,7 +187,8 @@ namespace Jube.Test.AskJooby
             var tenantsWithout = await db.TenantRegistry.Where(w => !tenantsWithMembers.Contains(w.Id))
                 .OrderBy(o => o.Id).Take(3).Select(s => s.Id).ToListAsync();
 
-            foreach (var table in DynamicSqlRowSecurityFrozenTemplates.Previous.Keys.OrderBy(o => o, StringComparer.Ordinal))
+            foreach (var table in DynamicSqlRowSecurityFrozenTemplates.Previous.Keys.OrderBy(o => o,
+                         StringComparer.Ordinal))
             {
                 foreach (var name in names)
                 {
@@ -482,14 +483,16 @@ namespace Jube.Test.AskJooby
             {
                 graphNodeIds.Add(await db.InsertWithInt64IdentityAsync(new GraphNode
                 {
-                    TenantRegistryId = tenantId, Key = "RowSecKey", Value = "rowsec" + tenantId, FirstSeen = DateTime.UtcNow,
+                    TenantRegistryId = tenantId, Key = "RowSecKey", Value = "rowsec" + tenantId,
+                    FirstSeen = DateTime.UtcNow,
                     LastSeen = DateTime.UtcNow
                 }));
             }
 
             var subjects = new[] { full, none, workflowOnly, statusOnly, twoTenants, outsider, tenant2User };
 
-            foreach (var table in DynamicSqlRowSecurityFrozenTemplates.Previous.Keys.OrderBy(o => o, StringComparer.Ordinal))
+            foreach (var table in DynamicSqlRowSecurityFrozenTemplates.Previous.Keys.OrderBy(o => o,
+                         StringComparer.Ordinal))
             {
                 foreach (var user in subjects)
                 {
@@ -532,7 +535,8 @@ namespace Jube.Test.AskJooby
                 var expectedCaseIds = expectedCases[user].Select(s => (long)cases[s]).Order().ToList();
                 var expectedArchiveIds = expectedArchives[user].Select(s => archives[s]).Order().ToList();
 
-                foreach (var (label, template) in new[] { ("new", NewTemplate("Case", user)), ("old", OldTemplate("Case", user)) })
+                foreach (var (label, template) in new[]
+                             { ("new", NewTemplate("Case", user)), ("old", OldTemplate("Case", user)) })
                 {
                     var visible = (await IdsAsync(db, template)).Where(w => cases.ContainsValue((int)w)).ToList();
                     visible.Should().Equal(expectedCaseIds, $"{label} Case template for {user}");
@@ -545,7 +549,8 @@ namespace Jube.Test.AskJooby
                     childIds.Should().Be(oldChildIds, $"{childTable} for {user}");
                 }
 
-                foreach (var (label, template) in new[] { ("new", NewTemplate("Archive", user)), ("old", OldTemplate("Archive", user)) })
+                foreach (var (label, template) in new[]
+                             { ("new", NewTemplate("Archive", user)), ("old", OldTemplate("Archive", user)) })
                 {
                     var visible = (await IdsAsync(db, template)).Where(archives.ContainsValue).ToList();
                     visible.Should().Equal(expectedArchiveIds, $"{label} Archive template for {user}");

@@ -21,7 +21,8 @@ namespace Jube.Data.Poco
     [Table]
     [MessagePackObject]
     [PrimaryKeyConstraint("PK_AskJoobyEmbeddingCall")]
-    [ForeignKeyConstraint("FK_AskJoobyEmbeddingCall_AskJoobyRunId_AskJoobyRun_Id", ["AskJoobyRunId"], "AskJoobyRun", ["Id"])]
+    [ForeignKeyConstraint("FK_AskJoobyEmbeddingCall_AskJoobyRunId_AskJoobyRun_Id", ["AskJoobyRunId"], "AskJoobyRun",
+        ["Id"])]
     [TableIndex("IX_AskJoobyEmbeddingCall_AskJoobyRunId", ["AskJoobyRunId"])]
     public class AskJoobyEmbeddingCall
     {
@@ -43,7 +44,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("See Jube.Data.Repository.Models.AskJoobyModelType. 0=Unknown, 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3. NULL behaves as 0.")]
+        [ColumnComment(
+            "See Jube.Data.Repository.Models.AskJoobyModelType. 0=Unknown, 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3. NULL behaves as 0.")]
         [Key(2)]
         public byte? ModelTypeId { get; set; }
 

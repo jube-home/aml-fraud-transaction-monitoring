@@ -24,11 +24,11 @@ namespace Jube.Test.AskJooby.Drift
         private static PlanSnapshot Plan()
         {
             return new PlanSnapshot(1,
-                [
-                    new PlanStepState(1, "Count the rows", null, null, "A count returns", PlanStepStatus.Done),
-                    new PlanStepState(2, "Name the largest model", null, null, "A name returns",
-                        PlanStepStatus.InProgress)
-                ], null);
+            [
+                new PlanStepState(1, "Count the rows", null, null, "A count returns", PlanStepStatus.Done),
+                new PlanStepState(2, "Name the largest model", null, null, "A name returns",
+                    PlanStepStatus.InProgress)
+            ], null);
         }
 
         [Fact]

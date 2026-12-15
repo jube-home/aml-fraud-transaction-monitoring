@@ -29,7 +29,8 @@ namespace Jube.Data.Repository
 
     public class LocalCacheInstanceKeyRepository(DbContext dbContext)
     {
-        public async Task<LocalCacheInstanceKey> InsertAsync(LocalCacheInstanceKey model, CancellationToken token = default)
+        public async Task<LocalCacheInstanceKey> InsertAsync(LocalCacheInstanceKey model,
+            CancellationToken token = default)
         {
             model.CreatedDate = DateTime.UtcNow;
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
@@ -69,15 +70,18 @@ namespace Jube.Data.Repository
 
             var unpackResponseTime = entries.Select(s => (double)s.UnpackResponseTime.GetValueOrDefault()).ToArray();
 
-            var hashSetSubscriptions = entries.Select(s => (double)s.HashSetSubscriptions.GetValueOrDefault()).ToArray();
+            var hashSetSubscriptions =
+                entries.Select(s => (double)s.HashSetSubscriptions.GetValueOrDefault()).ToArray();
 
             var hashRemove = entries.Select(s => (double)s.HashRemove.GetValueOrDefault()).ToArray();
 
             var hashRemoveMiss = entries.Select(s => (double)s.HashRemoveMiss.GetValueOrDefault()).ToArray();
 
-            var hashRemoveSubscription = entries.Select(s => (double)s.HashRemoveSubscription.GetValueOrDefault()).ToArray();
+            var hashRemoveSubscription =
+                entries.Select(s => (double)s.HashRemoveSubscription.GetValueOrDefault()).ToArray();
 
-            var hashRemoveSubscriptionMiss = entries.Select(s => (double)s.HashRemoveSubscriptionMiss.GetValueOrDefault()).ToArray();
+            var hashRemoveSubscriptionMiss =
+                entries.Select(s => (double)s.HashRemoveSubscriptionMiss.GetValueOrDefault()).ToArray();
 
             var dualMiss = entries.Select(s => (double)s.DualMiss.GetValueOrDefault()).ToArray();
 
@@ -168,5 +172,4 @@ namespace Jube.Data.Repository
             };
         }
     }
-
 }

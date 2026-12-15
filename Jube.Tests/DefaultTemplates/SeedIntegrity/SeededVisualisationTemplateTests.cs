@@ -64,7 +64,8 @@ public sealed class SeededVisualisationTemplateTests
             var referenced = Regex.Matches(text, @"\brow\.([A-Za-z_]\w*)").Select(m => m.Groups[1].Value)
                 .Concat(Regex.Matches(text, """\brow\[['"]([^'"]+)['"]\]""").Select(m => m.Groups[1].Value));
 
-            offenders.AddRange(referenced.Where(c => !columns.Contains(c)).Distinct().Select(c => d.Display + " / " + c));
+            offenders.AddRange(
+                referenced.Where(c => !columns.Contains(c)).Distinct().Select(c => d.Display + " / " + c));
         }
 
         offenders.Should().BeEmpty();
@@ -73,7 +74,8 @@ public sealed class SeededVisualisationTemplateTests
     [Fact]
     public void NoTemplateCarriesAScriptAnInlineStyleOrAnEventHandler()
     {
-        Templates.Where(d => Regex.IsMatch(d.TemplateText!, @"<script|\sstyle\s*=|\son[a-z]+\s*=|javascript:", RegexOptions.IgnoreCase))
+        Templates.Where(d => Regex.IsMatch(d.TemplateText!, @"<script|\sstyle\s*=|\son[a-z]+\s*=|javascript:",
+                RegexOptions.IgnoreCase))
             .Select(d => d.Display).Should().BeEmpty();
     }
 }

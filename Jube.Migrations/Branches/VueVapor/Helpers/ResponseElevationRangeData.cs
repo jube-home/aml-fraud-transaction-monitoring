@@ -18,87 +18,87 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
     public static class ResponseElevationRangeData
     {
         public const string CarryRuleNotificationsSql = """
-                                  DO $$
-                                  DECLARE
-                                      candidate record;
-                                      target integer;
-                                      target_guid uuid;
-                                      notifying integer;
-                                  BEGIN
-                                      FOR candidate IN
-                                          SELECT r."Id", r."Name", r."EntityAnalysisModelId" AS model,
-                                                 r."EnableResponseElevation", round(r."ResponseElevation"::numeric)::integer AS level,
-                                                 r."NotificationTypeId", r."NotificationDestination",
-                                                 r."NotificationSubject", r."NotificationBody"
-                                          FROM "EntityAnalysisModelActivationRule" r
-                                          WHERE coalesce(r."Deleted", 0) = 0 AND r."EnableNotification" = 1
-                                          ORDER BY r."EntityAnalysisModelId", r."Id"
-                                      LOOP
-                                          IF candidate."EnableResponseElevation" IS DISTINCT FROM 1 OR candidate.level IS NULL
-                                             OR candidate.model IS NULL THEN
-                                              RAISE NOTICE 'Model %: the notification of activation rule % (%) was not carried onto a response elevation range because the rule does not elevate the response; the rule still sends it on each activation, as in version 1.',
-                                                  candidate.model, candidate."Id", candidate."Name";
-                                              CONTINUE;
-                                          END IF;
+                                                        DO $$
+                                                        DECLARE
+                                                            candidate record;
+                                                            target integer;
+                                                            target_guid uuid;
+                                                            notifying integer;
+                                                        BEGIN
+                                                            FOR candidate IN
+                                                                SELECT r."Id", r."Name", r."EntityAnalysisModelId" AS model,
+                                                                       r."EnableResponseElevation", round(r."ResponseElevation"::numeric)::integer AS level,
+                                                                       r."NotificationTypeId", r."NotificationDestination",
+                                                                       r."NotificationSubject", r."NotificationBody"
+                                                                FROM "EntityAnalysisModelActivationRule" r
+                                                                WHERE coalesce(r."Deleted", 0) = 0 AND r."EnableNotification" = 1
+                                                                ORDER BY r."EntityAnalysisModelId", r."Id"
+                                                            LOOP
+                                                                IF candidate."EnableResponseElevation" IS DISTINCT FROM 1 OR candidate.level IS NULL
+                                                                   OR candidate.model IS NULL THEN
+                                                                    RAISE NOTICE 'Model %: the notification of activation rule % (%) was not carried onto a response elevation range because the rule does not elevate the response; the rule still sends it on each activation, as in version 1.',
+                                                                        candidate.model, candidate."Id", candidate."Name";
+                                                                    CONTINUE;
+                                                                END IF;
 
-                                          SELECT count(*) INTO notifying
-                                          FROM "EntityAnalysisModelActivationRule" o
-                                          WHERE coalesce(o."Deleted", 0) = 0 AND o."EnableNotification" = 1
-                                            AND o."EnableResponseElevation" = 1
-                                            AND o."EntityAnalysisModelId" = candidate.model
-                                            AND round(o."ResponseElevation"::numeric)::integer = candidate.level;
+                                                                SELECT count(*) INTO notifying
+                                                                FROM "EntityAnalysisModelActivationRule" o
+                                                                WHERE coalesce(o."Deleted", 0) = 0 AND o."EnableNotification" = 1
+                                                                  AND o."EnableResponseElevation" = 1
+                                                                  AND o."EntityAnalysisModelId" = candidate.model
+                                                                  AND round(o."ResponseElevation"::numeric)::integer = candidate.level;
 
-                                          IF notifying <> 1 THEN
-                                              RAISE NOTICE 'Model %: % activation rules at response elevation level % have a notification, so none was carried onto its range (rule % is one of them); each rule still sends its own, as in version 1.',
-                                                  candidate.model, notifying, candidate.level, candidate."Id";
-                                              CONTINUE;
-                                          END IF;
+                                                                IF notifying <> 1 THEN
+                                                                    RAISE NOTICE 'Model %: % activation rules at response elevation level % have a notification, so none was carried onto its range (rule % is one of them); each rule still sends its own, as in version 1.',
+                                                                        candidate.model, notifying, candidate.level, candidate."Id";
+                                                                    CONTINUE;
+                                                                END IF;
 
-                                          IF coalesce(candidate."NotificationDestination", '') = '' OR candidate."NotificationTypeId" IS NULL THEN
-                                              RAISE NOTICE 'Model %: the notification of activation rule % (%) names no channel or destination and was not carried onto a range; it is not sent.',
-                                                  candidate.model, candidate."Id", candidate."Name";
-                                              CONTINUE;
-                                          END IF;
+                                                                IF coalesce(candidate."NotificationDestination", '') = '' OR candidate."NotificationTypeId" IS NULL THEN
+                                                                    RAISE NOTICE 'Model %: the notification of activation rule % (%) names no channel or destination and was not carried onto a range; it is not sent.',
+                                                                        candidate.model, candidate."Id", candidate."Name";
+                                                                    CONTINUE;
+                                                                END IF;
 
-                                          SELECT g."Id", g."Guid" INTO target, target_guid
-                                          FROM "EntityAnalysisModelResponseElevationRange" g
-                                          WHERE g."EntityAnalysisModelId" = candidate.model
-                                            AND coalesce(g."Deleted", 0) = 0
-                                            AND g."Minimum" = candidate.level AND g."Maximum" = candidate.level
-                                            AND coalesce(g."EnableNotification", 0) = 0
-                                            AND coalesce(g."NotificationDestination", '') = ''
-                                          ORDER BY g."Id"
-                                          LIMIT 1;
+                                                                SELECT g."Id", g."Guid" INTO target, target_guid
+                                                                FROM "EntityAnalysisModelResponseElevationRange" g
+                                                                WHERE g."EntityAnalysisModelId" = candidate.model
+                                                                  AND coalesce(g."Deleted", 0) = 0
+                                                                  AND g."Minimum" = candidate.level AND g."Maximum" = candidate.level
+                                                                  AND coalesce(g."EnableNotification", 0) = 0
+                                                                  AND coalesce(g."NotificationDestination", '') = ''
+                                                                ORDER BY g."Id"
+                                                                LIMIT 1;
 
-                                          IF target IS NULL THEN
-                                              RAISE NOTICE 'Model %: the notification of activation rule % was not carried because level % has no range of its own that is free of a notification; the rule still sends it on each activation, as in version 1.',
-                                                  candidate.model, candidate."Id", candidate.level;
-                                              CONTINUE;
-                                          END IF;
+                                                                IF target IS NULL THEN
+                                                                    RAISE NOTICE 'Model %: the notification of activation rule % was not carried because level % has no range of its own that is free of a notification; the rule still sends it on each activation, as in version 1.',
+                                                                        candidate.model, candidate."Id", candidate.level;
+                                                                    CONTINUE;
+                                                                END IF;
 
-                                          UPDATE "EntityAnalysisModelResponseElevationRange"
-                                          SET "EnableNotification" = 1,
-                                              "NotificationTypeId" = candidate."NotificationTypeId",
-                                              "NotificationDestination" = candidate."NotificationDestination",
-                                              "NotificationSubject" = candidate."NotificationSubject",
-                                              "NotificationBody" = candidate."NotificationBody",
-                                              "UpdatedDate" = now() at time zone 'utc',
-                                              "UpdatedUser" = 'Administrator'
-                                          WHERE "Id" = target;
+                                                                UPDATE "EntityAnalysisModelResponseElevationRange"
+                                                                SET "EnableNotification" = 1,
+                                                                    "NotificationTypeId" = candidate."NotificationTypeId",
+                                                                    "NotificationDestination" = candidate."NotificationDestination",
+                                                                    "NotificationSubject" = candidate."NotificationSubject",
+                                                                    "NotificationBody" = candidate."NotificationBody",
+                                                                    "UpdatedDate" = now() at time zone 'utc',
+                                                                    "UpdatedUser" = 'Administrator'
+                                                                WHERE "Id" = target;
 
-                                          UPDATE "EntityAnalysisModelActivationRule"
-                                          SET "NotificationCarriedToRangeGuid" = target_guid
-                                          WHERE "Id" = candidate."Id";
+                                                                UPDATE "EntityAnalysisModelActivationRule"
+                                                                SET "NotificationCarriedToRangeGuid" = target_guid
+                                                                WHERE "Id" = candidate."Id";
 
-                                          UPDATE "EntityAnalysisModelActivationRuleVersion"
-                                          SET "NotificationCarriedToRangeGuid" = target_guid
-                                          WHERE "EntityAnalysisModelActivationRuleId" = candidate."Id";
+                                                                UPDATE "EntityAnalysisModelActivationRuleVersion"
+                                                                SET "NotificationCarriedToRangeGuid" = target_guid
+                                                                WHERE "EntityAnalysisModelActivationRuleId" = candidate."Id";
 
-                                          RAISE NOTICE 'Model %: the notification of activation rule % (%) was carried onto the response elevation range of level %.',
-                                              candidate.model, candidate."Id", candidate."Name", candidate.level;
-                                      END LOOP;
-                                  END $$;
-                                  """;
+                                                                RAISE NOTICE 'Model %: the notification of activation rule % (%) was carried onto the response elevation range of level %.',
+                                                                    candidate.model, candidate."Id", candidate."Name", candidate.level;
+                                                            END LOOP;
+                                                        END $$;
+                                                        """;
 
         public static void CarryResponseElevationsOntoRanges(Migration migration)
         {

@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One login attempt, successful or not, with the addresses and user agent it came from and why it failed.")]
+    [TableComment(
+        "One login attempt, successful or not, with the addresses and user agent it came from and why it failed.")]
     [PrimaryKeyConstraint("PK_UserLogin")]
     [TableIndex("IX_UserLogin_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_UserLogin_CreatedUser", ["CreatedUser"])]

@@ -67,7 +67,8 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             try
             {
                 rabbitMqConnection = CreateRabbitMqConnection();
-                Engine = await ModelEngineHost.StartAsync(EngineSettings, null, rabbitMqConnection).ConfigureAwait(false);
+                Engine = await ModelEngineHost.StartAsync(EngineSettings, null, rabbitMqConnection)
+                    .ConfigureAwait(false);
                 SharedSync = await ModelSync.SyncAsync(Engine, Shared).ConfigureAwait(false);
                 Api = await ModelInvokeHost.StartAsync(Engine).ConfigureAwait(false);
             }

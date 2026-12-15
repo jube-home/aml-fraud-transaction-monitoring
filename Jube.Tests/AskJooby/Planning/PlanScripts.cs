@@ -27,7 +27,8 @@ namespace Jube.Test.AskJooby.Planning
             return Build(reason, null, steps);
         }
 
-        public static ScriptStep.ToolCall WritePlanForStable(string? reason, params (string Step, string Status)[] steps)
+        public static ScriptStep.ToolCall WritePlanForStable(string? reason,
+            params (string Step, string Status)[] steps)
         {
             return Build(reason, Stable, steps);
         }
@@ -51,7 +52,8 @@ namespace Jube.Test.AskJooby.Planning
             return new ScriptStep.ToolCall("WritePlan", arguments);
         }
 
-        public static ScriptStep.ToolCall WritePlanMixed(params (string Step, string Status, string? Specialist)[] steps)
+        public static ScriptStep.ToolCall WritePlanMixed(
+            params (string Step, string Status, string? Specialist)[] steps)
         {
             var arguments = new Dictionary<string, object?>
             {

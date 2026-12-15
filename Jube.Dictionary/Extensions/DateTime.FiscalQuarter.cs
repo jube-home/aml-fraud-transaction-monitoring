@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("The fiscal quarter, 1 to 4, for a fiscal year starting in a given month.")]
         public static int FiscalQuarter(this DateTime @this,
-            [Description("The month the fiscal year starts in, 1 to 12.")] int fiscalYearStartMonth)
+            [Description("The month the fiscal year starts in, 1 to 12.")]
+            int fiscalYearStartMonth)
         {
             if (fiscalYearStartMonth is < 1 or > 12)
             {

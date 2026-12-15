@@ -15,8 +15,11 @@ using Jube.Dto.Options;
 
 namespace Jube.Service.Exceptions.Repository.Preservation
 {
-    public sealed class ExportRefusedPreservationException(string message, PreservationExportRefusal reason,
-        string optionKey, Exception inner) : ServiceException(message, inner)
+    public sealed class ExportRefusedPreservationException(
+        string message,
+        PreservationExportRefusal reason,
+        string optionKey,
+        Exception inner) : ServiceException(message, inner)
     {
         public override string Code => "ExportRefused";
         public PreservationExportRefusal Reason { get; } = reason;

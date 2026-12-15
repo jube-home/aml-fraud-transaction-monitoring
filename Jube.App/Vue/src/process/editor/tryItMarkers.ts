@@ -12,9 +12,9 @@
  */
 
 import './tryIt.css'
-import type { ElementLike } from './moddleAccess'
-import type { ModelerHandle } from './useBpmnModeler'
-import type { BacktestResult, DryRunResult } from './tryItApi'
+import type {ElementLike} from './moddleAccess'
+import type {ModelerHandle} from './useBpmnModeler'
+import type {BacktestResult, DryRunResult} from './tryItApi'
 
 interface CanvasLike {
   addMarker: (id: string, className: string) => void
@@ -103,7 +103,7 @@ export function createMarkers(handle: Pick<ModelerHandle, 'modeler'>): TryItMark
     }
 
     if (typeof found.overlays?.remove === 'function')
-      found.overlays.remove({ type: countOverlayType })
+      found.overlays.remove({type: countOverlayType})
   }
 
   function dryRun(result: DryRunResult): void {
@@ -149,7 +149,7 @@ export function createMarkers(handle: Pick<ModelerHandle, 'modeler'>): TryItMark
         typeof found.overlays?.add === 'function'
       ) {
         found.overlays.add(branch.flowId, countOverlayType, {
-          position: { left: 0, top: 0 },
+          position: {left: 0, top: 0},
           html: countElement(String(branch.count)),
         })
       }
@@ -160,5 +160,5 @@ export function createMarkers(handle: Pick<ModelerHandle, 'modeler'>): TryItMark
     }
   }
 
-  return { dryRun, backtest, clear }
+  return {dryRun, backtest, clear}
 }

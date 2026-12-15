@@ -23,7 +23,8 @@ namespace Jube.Data.Poco
     [TableComment("One execution of a dashboard tile's query, with how long it took and how many records it returned.")]
     [PrimaryKeyConstraint("PK_VisualisationRegistryDatasourceExecutionLog")]
     [TableIndex("IX_VisualisationRegistryDatasourceExecutionLog_CreatedDate", ["CreatedDate"])]
-    [TableIndex("IX_VisualisationRegistryDatasourceExecutionLog_VisualisationReg", ["VisualisationRegistryDatasourceId"])]
+    [TableIndex("IX_VisualisationRegistryDatasourceExecutionLog_VisualisationReg",
+        ["VisualisationRegistryDatasourceId"])]
     public class VisualisationRegistryDatasourceExecutionLog
     {
         [Column(Order = 1)]

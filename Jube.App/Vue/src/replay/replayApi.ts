@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
-import type { GridTone } from '../components/dataGridTypes'
+import {useApi} from '../api/useApi'
+import type {GridTone} from '../components/dataGridTypes'
 
 export interface Recommendation {
   recommendationId: number
@@ -119,7 +119,7 @@ export const replayNotesKey = (id: number) => [...replayKey, 'notes', id] as con
 export const replayCompareKey = (first: string, second: string) =>
   [...replayKey, 'compare', first, second] as const
 
-export const replayState = { pending: 1, running: 2, completed: 3, failed: 4 } as const
+export const replayState = {pending: 1, running: 2, completed: 3, failed: 4} as const
 export const replayVerdict = {
   agreed: 1,
   missedRisk: 2,
@@ -138,7 +138,7 @@ export const replayApi = {
   start: (fromDate: string, toDate: string, maximumCases: number, asOfMinutes: number) =>
     useApi<string>(`${base}/Start`, {
       method: 'POST',
-      body: { fromDate, toDate, maximumCases, asOfMinutes },
+      body: {fromDate, toDate, maximumCases, asOfMinutes},
     }),
   compare: (first: string, second: string) =>
     useApi<Comparison>(`${base}/Compare/${first}/${second}`),
@@ -147,10 +147,10 @@ export const replayApi = {
   setDisposition: (resultId: number, dispositionId: number) =>
     useApi<ReplayResult>(`${base}/Result/Disposition`, {
       method: 'POST',
-      body: { resultId, dispositionId },
+      body: {resultId, dispositionId},
     }),
   addNote: (resultId: number, note: string) =>
-    useApi<ReplayNote>(`${base}/Result/Note`, { method: 'POST', body: { resultId, note } }),
+    useApi<ReplayNote>(`${base}/Result/Note`, {method: 'POST', body: {resultId, note}}),
 }
 
 export function percent(rate: number | null): string {
@@ -276,8 +276,8 @@ export function encodeReplayAddress(address: ReplayAddress): string {
 }
 
 export function decodeReplayAddress(text: string | undefined): ReplayAddress {
-  if (!text) return { kind: 'list' }
-  if (text === 'start') return { kind: 'start' }
+  if (!text) return {kind: 'list'}
+  if (text === 'start') return {kind: 'start'}
 
   const [head, tail] = text.split('/')
   const [kind, value] = (head ?? '').split(':')
@@ -286,20 +286,20 @@ export function decodeReplayAddress(text: string | undefined): ReplayAddress {
     const [first, second] = value.split('+')
 
     return first !== undefined &&
-      second !== undefined &&
-      guid.test(first) &&
-      guid.test(second) &&
-      first !== second
-      ? { kind: 'compare', first, second }
-      : { kind: 'list' }
+    second !== undefined &&
+    guid.test(first) &&
+    guid.test(second) &&
+    first !== second
+      ? {kind: 'compare', first, second}
+      : {kind: 'list'}
   }
 
-  if (kind !== 'replay' || value === undefined || !guid.test(value)) return { kind: 'list' }
-  if (tail === undefined) return { kind: 'replay', guid: value }
+  if (kind !== 'replay' || value === undefined || !guid.test(value)) return {kind: 'list'}
+  if (tail === undefined) return {kind: 'replay', guid: value}
 
   const [part, id] = tail.split(':')
 
   return part === 'result' && id !== undefined && identifier.test(id)
-    ? { kind: 'result', guid: value, id: Number(id) }
-    : { kind: 'replay', guid: value }
+    ? {kind: 'result', guid: value, id: Number(id)}
+    : {kind: 'replay', guid: value}
 }

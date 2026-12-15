@@ -27,10 +27,13 @@ namespace Jube.Test.Audit.Platform.Migrations
 
         private static (long Version, string ClassName)[] Current()
         {
-            return [.. Assembly.Load("Jube.Migrations").GetTypes()
-                .Select(t => (Type: t, Attribute: t.GetCustomAttribute<MigrationAttribute>()))
-                .Where(p => p.Attribute != null)
-                .Select(p => (p.Attribute!.Version, p.Type.Name))];
+            return
+            [
+                .. Assembly.Load("Jube.Migrations").GetTypes()
+                    .Select(t => (Type: t, Attribute: t.GetCustomAttribute<MigrationAttribute>()))
+                    .Where(p => p.Attribute != null)
+                    .Select(p => (p.Attribute!.Version, p.Type.Name))
+            ];
         }
 
         [Fact]

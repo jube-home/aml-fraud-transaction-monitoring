@@ -7,9 +7,23 @@
 --   CREATE USER jube_app WITH PASSWORD '...';
 -- then point JubeTestApplicationConnectionString at the test database as jube_app. JubeTestConnectionString stays the
 -- superuser, which seeds data and cleans up.
-SELECT CASE WHEN to_regclass('public."VersionInfo"') IS NOT NULL THEN 'public' ELSE 'jube' END AS jube_schema \gset
-GRANT USAGE ON SCHEMA public TO jube_app;
-GRANT USAGE ON SCHEMA :"jube_schema" TO jube_app;
-GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA :"jube_schema" TO jube_app;
+SELECT CASE
+           WHEN to_regclass('public."VersionInfo"') IS NOT NULL THEN 'public'
+           ELSE 'jube' END AS jube_schema \gset GRANT USAGE
+ON SCHEMA public TO jube_app;
+GRANT
+USAGE
+ON
+SCHEMA
+:"jube_schema" TO jube_app;
+GRANT
+SELECT,
+INSERT
+,
+UPDATE
+    ON ALL TABLES IN SCHEMA :"jube_schema" TO jube_app;
 REVOKE INSERT, UPDATE ON "DefaultVisualisationRegistry", "DefaultVisualisationRegistryParameter", "DefaultVisualisationRegistryDatasource", "DefaultVisualisationRegistryDatasourceSeries", "DefaultProcessDefinition", "DefaultRoleRegistry", "DefaultRoleRegistryPermission", "DefaultWorkingCalendar", "DefaultWorkingCalendarDay" FROM jube_app;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA :"jube_schema" TO jube_app;
+GRANT
+USAGE,
+SELECT
+ON ALL SEQUENCES IN SCHEMA :"jube_schema" TO jube_app;

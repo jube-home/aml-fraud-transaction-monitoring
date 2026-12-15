@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { Download, FileArchive, MessagesSquare } from 'lucide-vue-next'
-import { meQueryOptions } from '../auth/me'
+import {computed, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {Download, FileArchive, MessagesSquare} from 'lucide-vue-next'
+import {meQueryOptions} from '../auth/me'
 import ApiAlert from '../components/ApiAlert.vue'
 import PanelCard from '../components/PanelCard.vue'
-import { useBeatBack } from '../story/beatBack'
+import {useBeatBack} from '../story/beatBack'
 import ConversationCards from './ConversationCards.vue'
 import ConversationHealthStrip from './ConversationHealthStrip.vue'
 import ConversationTurns from './ConversationTurns.vue'
-import { conversationWhen } from './conversationWhen'
+import {conversationWhen} from './conversationWhen'
 import JoobyTranscript from './JoobyTranscript.vue'
 import {
   conversationKey,
@@ -32,7 +32,7 @@ import {
   type ConversationFilter,
   type ConversationRow,
 } from './conversationSearchApi'
-import { livePollMilliseconds, runStateIds } from './askJoobyRunMonitorApi'
+import {livePollMilliseconds, runStateIds} from './askJoobyRunMonitorApi'
 
 const props = defineProps<{ conversationId: number; filter?: ConversationFilter }>()
 
@@ -47,7 +47,7 @@ const emit = defineEmits<{
   turn: [rootRunId: number]
 }>()
 
-const { t, locale } = useI18n()
+const {t, locale} = useI18n()
 
 useBeatBack(() => ({
   label: t('askJoobyConversations.title'),
@@ -75,7 +75,7 @@ watch(
   (value) => {
     if (value) emit('loaded', value)
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 const me = useQuery(meQueryOptions)
@@ -111,17 +111,17 @@ const when = (value: string | null | undefined): string => conversationWhen(valu
         data-testid="conversation-deleted"
       >
         <span>{{
-          t('askJoobyConversations.deletedBy', {
-            user: summary.deletedUser ?? '—',
-            when: when(summary.deletedDate),
-          })
-        }}</span>
+            t('askJoobyConversations.deletedBy', {
+              user: summary.deletedUser ?? '—',
+              when: when(summary.deletedDate),
+            })
+          }}</span>
       </div>
 
-      <ConversationCards :summary="summary" />
+      <ConversationCards :summary="summary"/>
 
       <template v-if="detail.canReadTurns">
-        <ConversationHealthStrip v-if="detail.turns.length > 0" key="strip" :turns="detail.turns" />
+        <ConversationHealthStrip v-if="detail.turns.length > 0" key="strip" :turns="detail.turns"/>
 
         <ConversationTurns
           :conversation-id="summary.id"
@@ -150,7 +150,7 @@ const when = (value: string | null | undefined): string => conversationWhen(valu
         :hint="t('askJoobyConversations.record.hint')"
       >
         <template #icon>
-          <MessagesSquare class="size-4" />
+          <MessagesSquare class="size-4"/>
         </template>
         <template #actions>
           <a
@@ -158,7 +158,7 @@ const when = (value: string | null | undefined): string => conversationWhen(valu
             :href="conversationSearchApi.transcriptUrl(summary.id)"
             data-testid="conversation-download"
           >
-            <Download class="size-4" aria-hidden="true" />
+            <Download class="size-4" aria-hidden="true"/>
             {{ t('askJooby.downloadTranscript') }}
           </a>
           <a
@@ -168,7 +168,7 @@ const when = (value: string | null | undefined): string => conversationWhen(valu
             :href="conversationSearchApi.auditUrl(summary.id)"
             data-testid="conversation-audit"
           >
-            <FileArchive class="size-4" aria-hidden="true" />
+            <FileArchive class="size-4" aria-hidden="true"/>
             {{ t('askJooby.downloadAudit') }}
           </a>
         </template>
@@ -183,7 +183,7 @@ const when = (value: string | null | undefined): string => conversationWhen(valu
         </p>
 
         <div v-else key="entries" data-testid="conversation-entries">
-          <JoobyTranscript :entries="detail.entries" :file-url="fileUrl" :file-text="fileText" />
+          <JoobyTranscript :entries="detail.entries" :file-url="fileUrl" :file-text="fileText"/>
         </div>
       </PanelCard>
     </div>

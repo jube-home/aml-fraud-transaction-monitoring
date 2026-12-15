@@ -22,13 +22,15 @@ namespace Jube.Data.Query.GetCaseSuppressionOverrideKeysQuery
 
     public class GetCaseSuppressionOverrideKeysQuery(DbContext dbContext)
     {
-        public Task<List<GetCaseSuppressionOverrideKeysQueryDto>> ExecuteAsync(int entityAnalysisModelId, CancellationToken token = default)
+        public Task<List<GetCaseSuppressionOverrideKeysQueryDto>> ExecuteAsync(int entityAnalysisModelId,
+            CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModelRequestXpath
                 .Where(w => w.EntityAnalysisModelId == entityAnalysisModelId && w.EnableOverride == 1
                                                                              && (w.Deleted == 0 || w.Deleted == null)
                                                                              && w.Name != null)
-                .Select(s => s.Name).Distinct().OrderBy(o => o).Select(n => new GetCaseSuppressionOverrideKeysQueryDto { Name = n })
+                .Select(s => s.Name).Distinct().OrderBy(o => o)
+                .Select(n => new GetCaseSuppressionOverrideKeysQueryDto { Name = n })
                 .ToListAsync(token);
         }
     }

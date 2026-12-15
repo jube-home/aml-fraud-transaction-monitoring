@@ -250,8 +250,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
             await cases.UpdateAsync(Move(caseId, current, 0, Users.Holder));
 
             (await dbContext.CaseChecklistItem.Where(w => w.CaseId == caseId
-                                                         && w.StateId == (byte)CaseChecklistItemState.Shown)
-                .OrderBy(o => o.Priority).Select(s => s.ItemName).ToListAsync())
+                                                          && w.StateId == (byte)CaseChecklistItemState.Shown)
+                    .OrderBy(o => o.Priority).Select(s => s.ItemName).ToListAsync())
                 .Should().Equal("Review the triggering transactions", "Record an investigation note");
             (await dbContext.CaseChecklistEvent.Where(w => w.CaseId == caseId).Select(s => s.Actor).Distinct()
                 .ToListAsync()).Should().Equal(Users.Holder);
@@ -327,7 +327,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
             await cases.UpdateAsync(Move(claimed, current, 0, Users.Holder));
 
             claimBus.Published.Should().Contain(c => c.Area == "CaseChecklist" && c.EntityId == claimed
-                                                     && c.Actor == Users.Holder);
+                                                                               && c.Actor == Users.Holder);
         }
     }
 }

@@ -29,7 +29,8 @@ namespace Jube.Data.Repository
 
     public class CachePayloadRemovalBatchRepository(DbContext dbContext)
     {
-        public async Task<CachePayloadRemovalBatch> InsertAsync(CachePayloadRemovalBatch model, CancellationToken token = default)
+        public async Task<CachePayloadRemovalBatch> InsertAsync(CachePayloadRemovalBatch model,
+            CancellationToken token = default)
         {
             model.CreatedDate = DateTime.UtcNow;
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
@@ -71,9 +72,11 @@ namespace Jube.Data.Repository
 
             var entries = await query.ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
-            var expiredSortedSetCount = entries.Select(s => (double)s.ExpiredSortedSetCount.GetValueOrDefault()).ToArray();
+            var expiredSortedSetCount =
+                entries.Select(s => (double)s.ExpiredSortedSetCount.GetValueOrDefault()).ToArray();
 
-            var durationMilliseconds = entries.Where(s => s.DurationMilliseconds.HasValue).Select(s => (double)s.DurationMilliseconds!.Value).ToArray();
+            var durationMilliseconds = entries.Where(s => s.DurationMilliseconds.HasValue)
+                .Select(s => (double)s.DurationMilliseconds!.Value).ToArray();
 
             return SummaryStatistics.Build(new Dictionary<string, double[]>
             {
@@ -119,7 +122,9 @@ namespace Jube.Data.Repository
             {
                 var term = search.ToLowerInvariant();
 
-                query = query.Where(w => w.ModelName.ToLower().Contains(term) || w.EntityAnalysisModelGuid.ToString().ToLower().Contains(term));
+                query = query.Where(w =>
+                    w.ModelName.ToLower().Contains(term) ||
+                    w.EntityAnalysisModelGuid.ToString().ToLower().Contains(term));
             }
 
             if (samplePercentage.HasValue)
@@ -130,7 +135,8 @@ namespace Jube.Data.Repository
             return query;
         }
 
-        private static IOrderedQueryable<CachePayloadRemovalBatchRow> ApplySort(IQueryable<CachePayloadRemovalBatchRow> query,
+        private static IOrderedQueryable<CachePayloadRemovalBatchRow> ApplySort(
+            IQueryable<CachePayloadRemovalBatchRow> query,
             string sortField, string sortDirection)
         {
             var descending = DynamicOrdering.IsDescending(sortDirection);
@@ -141,8 +147,10 @@ namespace Jube.Data.Repository
                 "modelName" => query.OrderByField(o => o.ModelName, descending),
                 "referenceDate" => query.OrderByField(o => o.ReferenceDate, descending),
                 "expiredSortedSetCount" => query.OrderByField(o => o.ExpiredSortedSetCount, descending),
-                "firstExpiredSortedSetReferenceDate" => query.OrderByField(o => o.FirstExpiredSortedSetReferenceDate, descending),
-                "lastExpiredSortedSetReferenceDate" => query.OrderByField(o => o.LastExpiredSortedSetReferenceDate, descending),
+                "firstExpiredSortedSetReferenceDate" => query.OrderByField(o => o.FirstExpiredSortedSetReferenceDate,
+                    descending),
+                "lastExpiredSortedSetReferenceDate" => query.OrderByField(o => o.LastExpiredSortedSetReferenceDate,
+                    descending),
                 "finishedDate" => query.OrderByField(o => o.FinishedDate, descending),
                 "durationMilliseconds" => query.OrderByField(o => o.DurationMilliseconds, descending),
                 null or "" => query.OrderByField(o => o.Id, true),
@@ -150,5 +158,4 @@ namespace Jube.Data.Repository
             };
         }
     }
-
 }

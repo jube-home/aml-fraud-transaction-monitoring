@@ -177,7 +177,8 @@ namespace Jube.Service.Repository.AskJoobySetting
 
                 var normalised = ValidateForWrite(definition, request?.Value);
 
-                var outcome = await new AskJoobySettingRepository(dbContext, userName).SetAsync(tenantRegistryId, definition.Key,
+                var outcome = await new AskJoobySettingRepository(dbContext, userName).SetAsync(tenantRegistryId,
+                    definition.Key,
                     normalised, Note(request?.ChangeNote), AskJoobySettingAction.Set, null, request?.ExpectedVersion,
                     token).ConfigureAwait(false);
 
@@ -231,7 +232,8 @@ namespace Jube.Service.Repository.AskJoobySetting
 
                 EnsureMayOverride(definition);
 
-                var outcome = await new AskJoobySettingRepository(dbContext, userName).ResetAsync(tenantRegistryId, definition.Key,
+                var outcome = await new AskJoobySettingRepository(dbContext, userName).ResetAsync(tenantRegistryId,
+                    definition.Key,
                     Note(request?.ChangeNote), request?.ExpectedVersion, token).ConfigureAwait(false);
 
                 return await FinishAsync(definition.Key, outcome, token).ConfigureAwait(false);
@@ -282,24 +284,28 @@ namespace Jube.Service.Repository.AskJoobySetting
 
                 if (request is null)
                 {
-                    throw Invalid("AskJoobySetting.Revert", nameof(request), AskJoobySettingServiceResources.VersionRequired, "VersionRequired");
+                    throw Invalid("AskJoobySetting.Revert", nameof(request),
+                        AskJoobySettingServiceResources.VersionRequired, "VersionRequired");
                 }
 
                 var definition = Definition(key);
 
                 var source = await new AskJoobySettingVersionRepository(dbContext)
-                    .GetByTenantRegistryIdKeyVersionAsync(tenantRegistryId, definition.Key, request.Version, token).ConfigureAwait(false)
-                    ?? throw new NotFoundException(strings[AskJoobySettingServiceResources.VersionNotFound]);
+                                 .GetByTenantRegistryIdKeyVersionAsync(tenantRegistryId, definition.Key,
+                                     request.Version, token).ConfigureAwait(false)
+                             ?? throw new NotFoundException(strings[AskJoobySettingServiceResources.VersionNotFound]);
 
                 if (source.Value is null)
                 {
-                    throw Invalid("AskJoobySetting.Revert", nameof(request.Version), AskJoobySettingServiceResources.VersionWasReset,
+                    throw Invalid("AskJoobySetting.Revert", nameof(request.Version),
+                        AskJoobySettingServiceResources.VersionWasReset,
                         "VersionWasReset");
                 }
 
                 var normalised = ValidateForWrite(definition, source.Value);
 
-                var outcome = await new AskJoobySettingRepository(dbContext, userName).SetAsync(tenantRegistryId, definition.Key,
+                var outcome = await new AskJoobySettingRepository(dbContext, userName).SetAsync(tenantRegistryId,
+                    definition.Key,
                     normalised, Note(request.ChangeNote), AskJoobySettingAction.Revert, source.Version,
                     request.ExpectedVersion, token).ConfigureAwait(false);
 
@@ -341,7 +347,8 @@ namespace Jube.Service.Repository.AskJoobySetting
         public async Task<List<AskJoobySettingVersionDto>> VersionsAsync(string key,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("AskJoobySetting", "Versions", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("AskJoobySetting", "Versions", userName, tenantRegistryId, auditLog,
+                log,
                 serviceChangeBus);
 
             try
@@ -352,18 +359,22 @@ namespace Jube.Service.Repository.AskJoobySetting
                 var definition = Definition(key);
 
                 var rows = await new AskJoobySettingVersionRepository(dbContext)
-                    .GetByTenantRegistryIdKeyOrderByVersionDescAsync(tenantRegistryId, definition.Key, MaximumHistory, token).ConfigureAwait(false);
+                    .GetByTenantRegistryIdKeyOrderByVersionDescAsync(tenantRegistryId, definition.Key, MaximumHistory,
+                        token).ConfigureAwait(false);
 
-                return [.. rows.Select(r => new AskJoobySettingVersionDto
-                {
-                    Version = r.Version,
-                    ActionId = r.ActionId,
-                    Value = definition.Secret ? null : r.Value,
-                    RevertedFromVersion = r.RevertedFromVersion,
-                    ChangeNote = r.ChangeNote,
-                    CreatedUser = r.CreatedUser,
-                    CreatedDate = r.CreatedDate
-                })];
+                return
+                [
+                    .. rows.Select(r => new AskJoobySettingVersionDto
+                    {
+                        Version = r.Version,
+                        ActionId = r.ActionId,
+                        Value = definition.Secret ? null : r.Value,
+                        RevertedFromVersion = r.RevertedFromVersion,
+                        ChangeNote = r.ChangeNote,
+                        CreatedUser = r.CreatedUser,
+                        CreatedDate = r.CreatedDate
+                    })
+                ];
             }
             catch (ForbiddenException)
             {
@@ -394,7 +405,8 @@ namespace Jube.Service.Repository.AskJoobySetting
 
             return trimmed.Length > MaximumNoteCharacters
                 ? throw Invalid("AskJoobySetting.Note", nameof(AskJoobySettingChangeDto.ChangeNote),
-                    AskJoobySettingServiceResources.ChangeNoteMaxLength, "ChangeNoteMaximumLength", MaximumNoteCharacters)
+                    AskJoobySettingServiceResources.ChangeNoteMaxLength, "ChangeNoteMaximumLength",
+                    MaximumNoteCharacters)
                 : trimmed;
         }
 
@@ -548,7 +560,8 @@ namespace Jube.Service.Repository.AskJoobySetting
             var rows = await new AskJoobySettingRepository(dbContext, userName)
                 .GetByTenantRegistryIdAsync(tenantRegistryId, token).ConfigureAwait(false);
 
-            var latest = await new AskJoobySettingVersionRepository(dbContext).GetLastVersionsByTenantRegistryIdAsync(tenantRegistryId, token)
+            var latest = await new AskJoobySettingVersionRepository(dbContext)
+                .GetLastVersionsByTenantRegistryIdAsync(tenantRegistryId, token)
                 .ConfigureAwait(false);
 
             var snapshot = AskJoobySettingResolver.Resolve(
@@ -563,8 +576,11 @@ namespace Jube.Service.Repository.AskJoobySetting
                 CanWrite = canWrite,
                 Landlord = permissionValidation.Landlord,
                 CacheSeconds = CacheSeconds,
-                Settings = [.. ListedDefinitions.Select(d =>
-                    View(d, snapshot.Get(d.Key), canWrite, latest.GetValueOrDefault(d.Key)))]
+                Settings =
+                [
+                    .. ListedDefinitions.Select(d =>
+                        View(d, snapshot.Get(d.Key), canWrite, latest.GetValueOrDefault(d.Key)))
+                ]
             };
         }
 
@@ -579,7 +595,9 @@ namespace Jube.Service.Repository.AskJoobySetting
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn("The other nodes could not be told that an Ask Jooby setting changed. They pick it up when their cache expires.", ex);
+                    log.Warn(
+                        "The other nodes could not be told that an Ask Jooby setting changed. They pick it up when their cache expires.",
+                        ex);
                 }
             }
         }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Interfaces;
 
 namespace Jube.Service.Query.AskJoobyBenchmark.Probes

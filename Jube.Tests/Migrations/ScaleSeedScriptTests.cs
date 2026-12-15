@@ -63,7 +63,9 @@ namespace Jube.Test.Migrations
         {
             context = fx.GetDbContext();
 
-            var existing = await Db.ExecuteAsync<int>("select count(*)::int from \"Archive\" where \"EntryKeyValue\" like 'SCL-TXN-%'");
+            var existing =
+                await Db.ExecuteAsync<int>(
+                    "select count(*)::int from \"Archive\" where \"EntryKeyValue\" like 'SCL-TXN-%'");
 
             protectedData = existing > Archive;
 
@@ -97,11 +99,15 @@ namespace Jube.Test.Migrations
         private async Task<bool> ExampleModelAsync()
         {
             return await Db.ExecuteAsync<int>(
-                       "select count(*)::int from \"EntityAnalysisModel\" m where m.\"Guid\" = '90c425fd-101a-420b-91d1-cb7a24a969cc' and coalesce(m.\"Deleted\", 0) = 0") > 0
+                       "select count(*)::int from \"EntityAnalysisModel\" m where m.\"Guid\" = '90c425fd-101a-420b-91d1-cb7a24a969cc' and coalesce(m.\"Deleted\", 0) = 0") >
+                   0
                    && await Db.ExecuteAsync<int>(
                        "select count(*)::int from \"EntityAnalysisModelActivationRule\" r join \"EntityAnalysisModel\" m on m.\"Id\" = r.\"EntityAnalysisModelId\" " +
-                       "where m.\"Guid\" = '90c425fd-101a-420b-91d1-cb7a24a969cc' and r.\"EnableCaseWorkflow\" = 1 and coalesce(r.\"Deleted\", 0) = 0") > 0
-                   && await Db.ExecuteAsync<int>("select count(*)::int from \"RoleRegistry\" where \"Name\" = 'Administrator' and coalesce(\"Deleted\", 0) = 0") > 0;
+                       "where m.\"Guid\" = '90c425fd-101a-420b-91d1-cb7a24a969cc' and r.\"EnableCaseWorkflow\" = 1 and coalesce(r.\"Deleted\", 0) = 0") >
+                   0
+                   && await Db.ExecuteAsync<int>(
+                       "select count(*)::int from \"RoleRegistry\" where \"Name\" = 'Administrator' and coalesce(\"Deleted\", 0) = 0") >
+                   0;
         }
 
         private async Task RunSeedAsync()
@@ -112,7 +118,8 @@ namespace Jube.Test.Migrations
             await TransientStep.OpenAsync(connection);
 
             await using (var settings = new NpgsqlCommand(
-                             "select set_config('jube.scale_archive', @a, false), set_config('jube.scale_cases', @c, false)", connection))
+                             "select set_config('jube.scale_archive', @a, false), set_config('jube.scale_cases', @c, false)",
+                             connection))
             {
                 settings.Parameters.AddWithValue("a", Archive.ToString());
                 settings.Parameters.AddWithValue("c", Cases.ToString());
@@ -164,36 +171,43 @@ namespace Jube.Test.Migrations
 
             const int expectedCases = Archive / (Archive / Cases);
 
-            (await CountAsync("select count(*)::int from \"Archive\" where \"EntryKeyValue\" like 'SCL-TXN-%'")).Should().Be(Archive);
+            (await CountAsync("select count(*)::int from \"Archive\" where \"EntryKeyValue\" like 'SCL-TXN-%'"))
+                .Should().Be(Archive);
             (await CountAsync(
-                "select count(*)::int from \"ArchiveKey\" k join \"Archive\" a on a.\"EntityAnalysisModelInstanceEntryGuid\" = k.\"EntityAnalysisModelInstanceEntryGuid\" where a.\"EntryKeyValue\" like 'SCL-TXN-%'"))
+                    "select count(*)::int from \"ArchiveKey\" k join \"Archive\" a on a.\"EntityAnalysisModelInstanceEntryGuid\" = k.\"EntityAnalysisModelInstanceEntryGuid\" where a.\"EntryKeyValue\" like 'SCL-TXN-%'"))
                 .Should().Be(Archive * 3, "every transaction has its account, amount and country key");
-            (await CountAsync($"select count(*)::int from \"Case\" where \"CaseWorkflowGuid\" = {Workflow}")).Should().Be(expectedCases);
+            (await CountAsync($"select count(*)::int from \"Case\" where \"CaseWorkflowGuid\" = {Workflow}")).Should()
+                .Be(expectedCases);
 
             (await CountAsync(
-                $"select count(*)::int from \"Case\" c where c.\"CaseWorkflowGuid\" = {Workflow} and not exists (select 1 from \"Archive\" a where a.\"EntityAnalysisModelInstanceEntryGuid\" = c.\"EntityAnalysisModelInstanceEntryGuid\" and a.\"ActivationRuleCount\" > 0)"))
+                    $"select count(*)::int from \"Case\" c where c.\"CaseWorkflowGuid\" = {Workflow} and not exists (select 1 from \"Archive\" a where a.\"EntityAnalysisModelInstanceEntryGuid\" = c.\"EntityAnalysisModelInstanceEntryGuid\" and a.\"ActivationRuleCount\" > 0)"))
                 .Should().Be(0, "every case is attached to an alerted transaction");
             (await CountAsync(
-                $"select count(*)::int from \"Case\" c where c.\"CaseWorkflowGuid\" = {Workflow} and (select count(*) from \"CaseStatusTransition\" t where t.\"CaseId\" = c.\"Id\") <> 1"))
+                    $"select count(*)::int from \"Case\" c where c.\"CaseWorkflowGuid\" = {Workflow} and (select count(*) from \"CaseStatusTransition\" t where t.\"CaseId\" = c.\"Id\") <> 1"))
                 .Should().Be(0);
             (await CountAsync(
-                $"select count(*)::int from \"Case\" c where c.\"CaseWorkflowGuid\" = {Workflow} and (select count(*) from \"CaseRiskAssessment\" t where t.\"CaseId\" = c.\"Id\") <> 1"))
+                    $"select count(*)::int from \"Case\" c where c.\"CaseWorkflowGuid\" = {Workflow} and (select count(*) from \"CaseRiskAssessment\" t where t.\"CaseId\" = c.\"Id\") <> 1"))
                 .Should().Be(0);
             (await CountAsync(
-                $"select count(*)::int from \"CaseStatusTransition\" t join \"Case\" c on c.\"Id\" = t.\"CaseId\" where c.\"CaseWorkflowGuid\" = {Workflow} and t.\"ExitedDate\" is null and c.\"ClosedStatusId\" <> 0"))
+                    $"select count(*)::int from \"CaseStatusTransition\" t join \"Case\" c on c.\"Id\" = t.\"CaseId\" where c.\"CaseWorkflowGuid\" = {Workflow} and t.\"ExitedDate\" is null and c.\"ClosedStatusId\" <> 0"))
                 .Should().Be(0, "only open cases have an open transition");
 
-            var open = await CountAsync($"select count(*)::int from \"Case\" where \"CaseWorkflowGuid\" = {Workflow} and \"ClosedStatusId\" = 0");
-            open.Should().BeInRange(expectedCases / 20, expectedCases * 3 / 10, "about a seventh of the cases are open");
+            var open = await CountAsync(
+                $"select count(*)::int from \"Case\" where \"CaseWorkflowGuid\" = {Workflow} and \"ClosedStatusId\" = 0");
+            open.Should().BeInRange(expectedCases / 20, expectedCases * 3 / 10,
+                "about a seventh of the cases are open");
 
             (await CountAsync(
-                "select count(*)::int from \"CaseWorkflowStatusRole\" g join \"CaseWorkflowStatus\" s on s.\"Guid\" = g.\"CaseWorkflowStatusGuid\" join \"CaseWorkflow\" w on w.\"Id\" = s.\"CaseWorkflowId\" where w.\"Name\" = 'Scale: Case Volume'"))
-                .Should().BeGreaterThanOrEqualTo(2, "the workflow is granted to the administrator role so its cases are visible");
+                    "select count(*)::int from \"CaseWorkflowStatusRole\" g join \"CaseWorkflowStatus\" s on s.\"Guid\" = g.\"CaseWorkflowStatusGuid\" join \"CaseWorkflow\" w on w.\"Id\" = s.\"CaseWorkflowId\" where w.\"Name\" = 'Scale: Case Volume'"))
+                .Should().BeGreaterThanOrEqualTo(2,
+                    "the workflow is granted to the administrator role so its cases are visible");
 
             await RunSeedAsync();
 
-            (await CountAsync("select count(*)::int from \"Archive\" where \"EntryKeyValue\" like 'SCL-TXN-%'")).Should().Be(Archive);
-            (await CountAsync($"select count(*)::int from \"Case\" where \"CaseWorkflowGuid\" = {Workflow}")).Should().Be(expectedCases);
+            (await CountAsync("select count(*)::int from \"Archive\" where \"EntryKeyValue\" like 'SCL-TXN-%'"))
+                .Should().Be(Archive);
+            (await CountAsync($"select count(*)::int from \"Case\" where \"CaseWorkflowGuid\" = {Workflow}")).Should()
+                .Be(expectedCases);
         }
 
         [Fact]
@@ -209,7 +223,8 @@ namespace Jube.Test.Migrations
 
             await RunSeedAsync();
 
-            var lines = (await File.ReadAllTextAsync(Path.Combine(SqlScriptSteps.SolutionDirectory(), BenchmarkPath))).Split('\n');
+            var lines = (await File.ReadAllTextAsync(Path.Combine(SqlScriptSteps.SolutionDirectory(), BenchmarkPath)))
+                .Split('\n');
 
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
             await TransientStep.OpenAsync(connection);
@@ -256,7 +271,8 @@ namespace Jube.Test.Migrations
             }
 
             pending.Should().BeEmpty("every statement in the benchmark file ends with a semicolon");
-            statements.Count(s => s.StartsWith("EXPLAIN", StringComparison.Ordinal)).Should().BeGreaterThanOrEqualTo(20);
+            statements.Count(s => s.StartsWith("EXPLAIN", StringComparison.Ordinal)).Should()
+                .BeGreaterThanOrEqualTo(20);
 
             var prepared = statements.Select(statement => variable.Replace(
                 statement.Replace("EXPLAIN (ANALYZE, BUFFERS)", "EXPLAIN", StringComparison.Ordinal), m =>

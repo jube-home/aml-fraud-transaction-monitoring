@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A sample of one process's .NET runtime: garbage collection counts, heap and working set, thread pool availability and queue length, lock contention, and the container limits it is running under. This is where a thread pool starvation or a memory problem is seen.")]
+    [TableComment(
+        "A sample of one process's .NET runtime: garbage collection counts, heap and working set, thread pool availability and queue length, lock contention, and the container limits it is running under. This is where a thread pool starvation or a memory problem is seen.")]
     [PrimaryKeyConstraint("PK_DotNetRuntimeMetric")]
     [TableIndex("IX_DotNetRuntimeMetric_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_DotNetRuntimeMetric_Instance_Trgm", ["(lower(\"Instance\")) gin_trgm_ops"], Method = "gin")]
@@ -218,7 +219,8 @@ namespace Jube.Data.Poco
         [Column(Order = 32)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("ThreadPool worker threads busy at the moment of the sample: ThreadPoolWorkerThreadsMax less ThreadPoolWorkerThreadsAvailable. Read beside ThreadPoolQueueLength to spot thread pool starvation.")]
+        [ColumnComment(
+            "ThreadPool worker threads busy at the moment of the sample: ThreadPoolWorkerThreadsMax less ThreadPoolWorkerThreadsAvailable. Read beside ThreadPoolQueueLength to spot thread pool starvation.")]
         [Key(31)]
         public int? ThreadPoolWorkerThreadsBusy { get; set; }
     }

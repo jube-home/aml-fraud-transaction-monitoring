@@ -13,7 +13,6 @@
 
 namespace Jube.ResilientNpgsqlConnection.Extensions
 {
-
     namespace Jube.ResilientNpgsqlConnection
     {
         using System.Data.Common;
@@ -21,7 +20,8 @@ namespace Jube.ResilientNpgsqlConnection.Extensions
 
         public static class NpgsqlParameterExtensions
         {
-            public static NpgsqlParameter AddWithValue(this DbParameterCollection collection, string parameterName, object value)
+            public static NpgsqlParameter AddWithValue(this DbParameterCollection collection, string parameterName,
+                object value)
             {
                 if (collection is NpgsqlParameterCollection npgsqlCollection)
                 {

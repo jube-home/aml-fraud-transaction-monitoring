@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import { useConfirmStore } from '../stores/confirm'
+import {useConfirmStore} from '../stores/confirm'
 import ConfirmDialog from './ConfirmDialog.vue'
 
 const confirm = useConfirmStore()

@@ -17,13 +17,13 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Registries;
 
 [Trait("Category", "Unit")]
 public sealed class CaseWorkflowDashboardSeedTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
-
 
     [Fact]
     public void EveryTileFiltersToTheOneCaseByIdAndTakesNoOtherParameter()
@@ -35,7 +35,8 @@ public sealed class CaseWorkflowDashboardSeedTests
         registry.Datasources.Where(d => !SqlAnalysis.Parameters(d.Command).SequenceEqual(["Id"])).Select(d => d.Display)
             .Should().BeEmpty();
 
-        registry.Datasources.Where(d => !Regex.IsMatch(d.Command, """\w+\."(Id|CaseKeyValue)"\s*=\s*@Id|\."Id"\s*=\s*@Id|= @Id""",
+        registry.Datasources.Where(d => !Regex.IsMatch(d.Command,
+            """\w+\."(Id|CaseKeyValue)"\s*=\s*@Id|\."Id"\s*=\s*@Id|= @Id""",
             RegexOptions.Singleline)).Select(d => d.Display).Should().BeEmpty();
     }
 
@@ -44,13 +45,14 @@ public sealed class CaseWorkflowDashboardSeedTests
     {
         var registry = library.Registry("Case: Workflow Dashboard");
 
-        registry.Datasources.Where(d => Regex.IsMatch(d.Command, """\bc\."Json"|CaseWorkflowXPath""")).Select(d => d.Display)
+        registry.Datasources.Where(d => Regex.IsMatch(d.Command, """\bc\."Json"|CaseWorkflowXPath"""))
+            .Select(d => d.Display)
             .Should().BeEmpty();
 
         registry.Datasources.Select(d => d.Name).Should().Equal("Case at a glance", "Service levels of the workflow",
             "Where the case is on the workflow", "Time in the status and what escalates it", "Queue position",
             "Rule that opened the case", "Transaction that opened the case", "What happened to the case", "Notes",
-            "History of this key", "Other cases for this key", "Network signals for this key", "Suppressions on this case");
+            "History of this key", "Other cases for this key", "Network signals for this key",
+            "Suppressions on this case");
     }
-
 }

@@ -108,7 +108,8 @@ namespace Jube.Service.Query.Health
                      "question is about, since every family takes longer.")]
         [ServiceOperation("HealthGet", OperationKind.Read, Idempotent = true)]
         public async Task<HealthDto> GetAsync(
-            [Description("The window and the families to evaluate. Both are optional: the window defaults to the node's default, usually 5 minutes, and the families to every family.")]
+            [Description(
+                "The window and the families to evaluate. Both are optional: the window defaults to the node's default, usually 5 minutes, and the families to every family.")]
             HealthRequestDto? model,
             CancellationToken token = default)
         {

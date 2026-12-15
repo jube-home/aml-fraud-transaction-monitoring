@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { GridColumn } from '../components/dataGridTypes'
-import type { GridSummaryFact, GridSummaryStat } from '../components/gridRowSummaryTypes'
-import { effortClass, levelClass, type EffortGrade, type HealthLevel } from './turnHealth'
+import type {GridColumn} from '../components/dataGridTypes'
+import type {GridSummaryFact, GridSummaryStat} from '../components/gridRowSummaryTypes'
+import {effortClass, levelClass, type EffortGrade, type HealthLevel} from './turnHealth'
 import {
   duration,
   healthClass,
@@ -71,7 +71,7 @@ export function link(
 export function continuityMarks(row: RunRow, t: Translate): string[] {
   return [
     ...(row.resumeFromRunId !== null
-      ? [t('askJoobyConversations.runs.continued', { id: row.resumeFromRunId })]
+      ? [t('askJoobyConversations.runs.continued', {id: row.resumeFromRunId})]
       : []),
     ...(row.compacted ? [t('askJoobyConversations.runs.summarised')] : []),
     ...(row.settingsChanged ? [t('askJoobyConversations.runs.settingsChanged')] : []),
@@ -109,7 +109,7 @@ export function askCell(row: RunRow, context: TurnGridContext): HTMLElement {
     holder.append(
       link(
         'link text-xs text-base-content/70',
-        context.t('askJoobyRuns.detail.fromProcess', { id: processInstanceId }),
+        context.t('askJoobyRuns.detail.fromProcess', {id: processInstanceId}),
         context.processHref(processInstanceId),
         `turns-process-${row.rootRunId}`,
         () => context.openProcess(processInstanceId),
@@ -166,9 +166,9 @@ export function timeSplit(row: RunRow, t: Translate): string {
   return row.modelMs + row.toolMs === 0
     ? ''
     : t('askJoobyConversations.runs.timeSplit', {
-        model: duration(row.modelMs),
-        tools: duration(row.toolMs),
-      })
+      model: duration(row.modelMs),
+      tools: duration(row.toolMs),
+    })
 }
 
 export function durationCell(row: RunRow, context: TurnGridContext): HTMLElement {
@@ -197,13 +197,13 @@ export function costText(value: unknown): string {
 export function reliabilityText(row: RunRow, t: Translate): string {
   return [
     ...(row.failedToolCalls > 0
-      ? [t('askJoobyConversations.runs.failedCalls', { count: row.failedToolCalls })]
+      ? [t('askJoobyConversations.runs.failedCalls', {count: row.failedToolCalls})]
       : []),
     ...(row.repeatedToolCalls > 0
-      ? [t('askJoobyConversations.runs.repeatedCalls', { count: row.repeatedToolCalls })]
+      ? [t('askJoobyConversations.runs.repeatedCalls', {count: row.repeatedToolCalls})]
       : []),
     ...(row.guardRejections > 0
-      ? [t('askJoobyConversations.runs.guardRejections', { count: row.guardRejections })]
+      ? [t('askJoobyConversations.runs.guardRejections', {count: row.guardRejections})]
       : []),
   ].join(' · ')
 }
@@ -234,7 +234,7 @@ export function planCell(row: RunRow, context: TurnGridContext): HTMLElement {
       element(
         'span',
         'text-xs text-error',
-        context.t('askJoobyRuns.offPlan', { count: row.offPlan }),
+        context.t('askJoobyRuns.offPlan', {count: row.offPlan}),
       ),
     )
   }
@@ -342,7 +342,7 @@ export function answerCell(row: RunRow, context: TurnGridContext): HTMLElement {
 }
 
 export function turnColumns(context: TurnGridContext): GridColumn[] {
-  const { t } = context
+  const {t} = context
 
   return [
     {
@@ -426,62 +426,62 @@ export function turnColumns(context: TurnGridContext): GridColumn[] {
       hiddenTitle: t('crud.actions'),
       width: 110,
       pinned: true,
-      actions: () => [{ id: 'open', label: t('crud.open') }],
+      actions: () => [{id: 'open', label: t('crud.open')}],
     },
   ]
 }
 
 export function turnStats(row: RunRow, context: TurnGridContext): GridSummaryStat[] {
-  const { t } = context
+  const {t} = context
   const wasted = row.failedToolCalls + row.repeatedToolCalls + row.guardRejections
 
   return [
-    { label: t('askJoobyRuns.col.duration'), value: duration(row.durationMs) || '—' },
-    { label: t('askJoobyConversations.runs.modelTime'), value: duration(row.modelMs) },
+    {label: t('askJoobyRuns.col.duration'), value: duration(row.durationMs) || '—'},
+    {label: t('askJoobyConversations.runs.modelTime'), value: duration(row.modelMs)},
     {
       label: t('askJoobyConversations.runs.toolTime'),
       value: duration(row.toolMs),
       ...(row.slowestTool
         ? {
-            hint: t('askJoobyConversations.runs.slowest', {
-              tool: row.slowestTool,
-              time: duration(row.slowestToolMs),
-            }),
-          }
+          hint: t('askJoobyConversations.runs.slowest', {
+            tool: row.slowestTool,
+            time: duration(row.slowestToolMs),
+          }),
+        }
         : {}),
     },
-    { label: t('askJoobyRuns.detail.firstChunk'), value: duration(row.firstChunkMs) || '—' },
-    { label: t('askJoobyRuns.col.tokens'), value: tokensText(row) },
-    { label: t('askJoobyRuns.col.cost'), value: costText(row.cost) || '—' },
+    {label: t('askJoobyRuns.detail.firstChunk'), value: duration(row.firstChunkMs) || '—'},
+    {label: t('askJoobyRuns.col.tokens'), value: tokensText(row)},
+    {label: t('askJoobyRuns.col.cost'), value: costText(row.cost) || '—'},
     {
       label: t('askJoobyRuns.col.work'),
       value: `${row.agents} / ${row.toolCalls}`,
-      ...(wasted > 0 ? { hint: reliabilityText(row, t), tone: 'error' as const } : {}),
+      ...(wasted > 0 ? {hint: reliabilityText(row, t), tone: 'error' as const} : {}),
     },
   ]
 }
 
 export function turnFacts(row: RunRow, context: TurnGridContext): GridSummaryFact[] {
-  const { t } = context
+  const {t} = context
   const marks = continuityMarks(row, t)
 
   return [
-    { label: t('askJoobyRuns.col.ask'), value: row.ask },
-    { label: t('askJoobyRuns.col.started'), value: context.when(row.createdDate) },
+    {label: t('askJoobyRuns.col.ask'), value: row.ask},
+    {label: t('askJoobyRuns.col.started'), value: context.when(row.createdDate)},
     ...(marks.length > 0
-      ? [{ label: t('askJoobyConversations.runs.continuity'), value: marks.join(' · ') }]
+      ? [{label: t('askJoobyConversations.runs.continuity'), value: marks.join(' · ')}]
       : []),
     ...(row.settingsStamp
-      ? [{ label: t('askJoobyRuns.detail.stamp'), value: row.settingsStamp, mono: true }]
+      ? [{label: t('askJoobyRuns.detail.stamp'), value: row.settingsStamp, mono: true}]
       : []),
     ...(row.promptAdditionsHash
       ? [
-          {
-            label: t('askJoobyRuns.detail.promptAdditions'),
-            value: row.promptAdditionsHash,
-            mono: true,
-          },
-        ]
+        {
+          label: t('askJoobyRuns.detail.promptAdditions'),
+          value: row.promptAdditionsHash,
+          mono: true,
+        },
+      ]
       : []),
   ]
 }

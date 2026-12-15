@@ -28,15 +28,18 @@ namespace Jube.Dto.Query.CaseSuppressionCandidates
         [Key(0)]
         public int CaseId { get; set; }
 
-        [Description("The override key: the name of a request XPath flagged Enable Override. Required when listing values and transactions; not used when listing what is in force.")]
+        [Description(
+            "The override key: the name of a request XPath flagged Enable Override. Required when listing values and transactions; not used when listing what is in force.")]
         [Key(1)]
         public string? Key { get; set; }
 
-        [Description("The value of the key to list transactions for. May be left empty when the key is the case key; not used by the other reads.")]
+        [Description(
+            "The value of the key to list transactions for. May be left empty when the key is the case key; not used by the other reads.")]
         [Key(2)]
         public string? Value { get; set; }
 
-        [Description("The merged journal keys the case page shows, as a JSON array of key and value pairs, at most three. Optional.")]
+        [Description(
+            "The merged journal keys the case page shows, as a JSON array of key and value pairs, at most three. Optional.")]
         [Key(3)]
         public string? Merge { get; set; }
     }

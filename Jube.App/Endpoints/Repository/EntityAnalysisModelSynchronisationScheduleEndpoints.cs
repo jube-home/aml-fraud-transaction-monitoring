@@ -53,7 +53,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("EntityAnalysisModelSynchronisationScheduleCreate");
         }
 
-        private static async Task<IResult> GetCurrentAsync(HttpContext httpContext, int? entityAnalysisModelId, ILog log,
+        private static async Task<IResult> GetCurrentAsync(HttpContext httpContext, int? entityAnalysisModelId,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {

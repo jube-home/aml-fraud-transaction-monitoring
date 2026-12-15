@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using Jube.Schema.Diagrams;
 using Jube.Schema.Poco.Models;
@@ -23,7 +22,8 @@ namespace Jube.Test.Schema.Diagrams
 {
     public static class ErdHarness
     {
-        public static JoinedSchema Joined(string[] statements, MappedRelationship[]? mapped = null, string[]? denied = null)
+        public static JoinedSchema Joined(string[] statements, MappedRelationship[]? mapped = null,
+            string[]? denied = null)
         {
             var description = FoldSql.Fold(statements);
 

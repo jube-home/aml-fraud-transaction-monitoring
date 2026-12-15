@@ -177,7 +177,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-15T10:00:00", "2024-03-14T00:00:00", "2024-03-16T00:00:00", true)]
         [InlineData("2024-03-14T00:00:00", "2024-03-14T00:00:00", "2024-03-16T00:00:00", false)]
         [InlineData("2024-03-16T00:00:00", "2024-03-14T00:00:00", "2024-03-16T00:00:00", false)]
-        public void BetweenAppliesTheOutcomeOfEveryStepKind(string valueText, string rangeStartText, string rangeEndText, bool expected)
+        public void BetweenAppliesTheOutcomeOfEveryStepKind(string valueText, string rangeStartText,
+            string rangeEndText, bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var rangeStart = DateTime.Parse(rangeStartText, CultureInfo.InvariantCulture);
@@ -204,7 +205,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-14T00:00:00", "2024-03-14T00:00:00", "2024-03-16T00:00:00", true)]
         [InlineData("2024-03-16T00:00:00", "2024-03-14T00:00:00", "2024-03-16T00:00:00", true)]
         [InlineData("2024-03-17T00:00:00", "2024-03-14T00:00:00", "2024-03-16T00:00:00", false)]
-        public void InRangeAppliesTheOutcomeOfEveryStepKind(string valueText, string rangeStartText, string rangeEndText, bool expected)
+        public void InRangeAppliesTheOutcomeOfEveryStepKind(string valueText, string rangeStartText,
+            string rangeEndText, bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var rangeStart = DateTime.Parse(rangeStartText, CultureInfo.InvariantCulture);
@@ -258,7 +260,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-15T16:59:00", 9, 17, true)]
         [InlineData("2024-03-15T17:00:00", 9, 17, false)]
         [InlineData("2024-03-15T08:59:00", 9, 17, false)]
-        public void WithinBusinessHoursAppliesTheOutcomeOfEveryStepKind(string valueText, int startHour, int endHour, bool expected)
+        public void WithinBusinessHoursAppliesTheOutcomeOfEveryStepKind(string valueText, int startHour, int endHour,
+            bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var start = value.Start();
@@ -282,7 +285,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-15T17:00:00", 9, 17, true)]
         [InlineData("2024-03-15T03:00:00", 9, 17, true)]
         [InlineData("2024-03-15T09:00:00", 9, 17, false)]
-        public void OutsideBusinessHoursAppliesTheOutcomeOfEveryStepKind(string valueText, int startHour, int endHour, bool expected)
+        public void OutsideBusinessHoursAppliesTheOutcomeOfEveryStepKind(string valueText, int startHour, int endHour,
+            bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var start = value.Start();
@@ -306,7 +310,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-15T10:00:00", "2024-03-15T10:05:00", 5, true)]
         [InlineData("2024-03-15T10:00:00", "2024-03-15T10:06:00", 5, false)]
         [InlineData("2024-03-15T10:06:00", "2024-03-15T10:00:00", 5, false)]
-        public void WithinMinutesOfAppliesTheOutcomeOfEveryStepKind(string valueText, string otherText, double minutes, bool expected)
+        public void WithinMinutesOfAppliesTheOutcomeOfEveryStepKind(string valueText, string otherText, double minutes,
+            bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var other = DateTime.Parse(otherText, CultureInfo.InvariantCulture);
@@ -333,7 +338,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-15T10:00:00", "2024-03-15T08:00:00", 2, true)]
         [InlineData("2024-03-15T10:00:00", "2024-03-15T07:59:00", 2, false)]
         [InlineData("2024-03-15T10:00:00", "2024-03-15T10:00:00", 0, true)]
-        public void WithinHoursOfAppliesTheOutcomeOfEveryStepKind(string valueText, string otherText, double hours, bool expected)
+        public void WithinHoursOfAppliesTheOutcomeOfEveryStepKind(string valueText, string otherText, double hours,
+            bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var other = DateTime.Parse(otherText, CultureInfo.InvariantCulture);
@@ -359,7 +365,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-15T10:00:00", "2024-03-18T10:00:00", 2, false)]
         [InlineData("2024-03-17T10:00:00", "2024-03-15T10:00:00", 2, true)]
         [InlineData("2024-03-17T10:00:01", "2024-03-15T10:00:00", 2, false)]
-        public void WithinDaysOfAppliesTheOutcomeOfEveryStepKind(string valueText, string otherText, double days, bool expected)
+        public void WithinDaysOfAppliesTheOutcomeOfEveryStepKind(string valueText, string otherText, double days,
+            bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var other = DateTime.Parse(otherText, CultureInfo.InvariantCulture);
@@ -384,7 +391,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-15T10:10:00", "2024-03-15T10:00:00", 5, true)]
         [InlineData("2024-03-15T10:05:00", "2024-03-15T10:00:00", 5, false)]
         [InlineData("2024-03-15T09:00:00", "2024-03-15T10:00:00", 5, false)]
-        public void MoreThanMinutesAfterAppliesTheOutcomeOfEveryStepKind(string valueText, string otherText, double minutes, bool expected)
+        public void MoreThanMinutesAfterAppliesTheOutcomeOfEveryStepKind(string valueText, string otherText,
+            double minutes, bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var other = DateTime.Parse(otherText, CultureInfo.InvariantCulture);
@@ -410,7 +418,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-19T10:00:00", "2024-03-15T10:00:00", 4, false)]
         [InlineData("2024-03-19T10:00:01", "2024-03-15T10:00:00", 4, true)]
         [InlineData("2024-03-10T10:00:00", "2024-03-15T10:00:00", 4, false)]
-        public void MoreThanDaysAfterAppliesTheOutcomeOfEveryStepKind(string valueText, string otherText, double days, bool expected)
+        public void MoreThanDaysAfterAppliesTheOutcomeOfEveryStepKind(string valueText, string otherText, double days,
+            bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var other = DateTime.Parse(otherText, CultureInfo.InvariantCulture);
@@ -513,7 +522,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-15T14:00:00", "Asia/Tokyo", 9, 17, false)]
         [InlineData("2024-03-15T14:00:00", "Not/AZone", 9, 17, false)]
         [InlineData("2024-03-15T14:00:00", null, 9, 17, false)]
-        public void WithinBusinessHoursInZoneAppliesTheOutcomeOfEveryStepKind(string valueText, string zoneId, int startHour, int endHour, bool expected)
+        public void WithinBusinessHoursInZoneAppliesTheOutcomeOfEveryStepKind(string valueText, string zoneId,
+            int startHour, int endHour, bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var start = value.Start();
@@ -538,7 +548,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-15T14:00:00", "America/New_York", 9, 17, false)]
         [InlineData("2024-03-15T02:00:00", "Not/AZone", 9, 17, false)]
         [InlineData("2024-03-15T02:00:00", null, 9, 17, false)]
-        public void OutsideBusinessHoursInZoneAppliesTheOutcomeOfEveryStepKind(string valueText, string zoneId, int startHour, int endHour, bool expected)
+        public void OutsideBusinessHoursInZoneAppliesTheOutcomeOfEveryStepKind(string valueText, string zoneId,
+            int startHour, int endHour, bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var start = value.Start();
@@ -562,7 +573,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-15T10:00:00", 9, 17, true)]
         [InlineData("2024-03-16T10:00:00", 9, 17, false)]
         [InlineData("2024-03-15T18:00:00", 9, 17, false)]
-        public void WithinWeekdayBusinessHoursAppliesTheOutcomeOfEveryStepKind(string valueText, int startHour, int endHour, bool expected)
+        public void WithinWeekdayBusinessHoursAppliesTheOutcomeOfEveryStepKind(string valueText, int startHour,
+            int endHour, bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var start = value.Start();
@@ -586,7 +598,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-16T10:00:00", 9, 17, true)]
         [InlineData("2024-03-15T18:00:00", 9, 17, true)]
         [InlineData("2024-03-15T10:00:00", 9, 17, false)]
-        public void OutsideWeekdayBusinessHoursAppliesTheOutcomeOfEveryStepKind(string valueText, int startHour, int endHour, bool expected)
+        public void OutsideWeekdayBusinessHoursAppliesTheOutcomeOfEveryStepKind(string valueText, int startHour,
+            int endHour, bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var start = value.Start();
@@ -612,7 +625,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-15T14:00:00", "Asia/Tokyo", 9, 17, false)]
         [InlineData("2024-03-18T00:30:00", "America/New_York", 9, 17, false)]
         [InlineData("2024-03-15T14:00:00", "Not/AZone", 9, 17, false)]
-        public void WithinWeekdayBusinessHoursInZoneAppliesTheOutcomeOfEveryStepKind(string valueText, string zoneId, int startHour, int endHour, bool expected)
+        public void WithinWeekdayBusinessHoursInZoneAppliesTheOutcomeOfEveryStepKind(string valueText, string zoneId,
+            int startHour, int endHour, bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var start = value.Start();
@@ -637,7 +651,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2024-03-15T02:00:00", "America/New_York", 9, 17, true)]
         [InlineData("2024-03-15T14:00:00", "America/New_York", 9, 17, false)]
         [InlineData("2024-03-15T14:00:00", "Not/AZone", 9, 17, false)]
-        public void OutsideWeekdayBusinessHoursInZoneAppliesTheOutcomeOfEveryStepKind(string valueText, string zoneId, int startHour, int endHour, bool expected)
+        public void OutsideWeekdayBusinessHoursInZoneAppliesTheOutcomeOfEveryStepKind(string valueText, string zoneId,
+            int startHour, int endHour, bool expected)
         {
             var value = DateTime.Parse(valueText, CultureInfo.InvariantCulture);
             var start = value.Start();

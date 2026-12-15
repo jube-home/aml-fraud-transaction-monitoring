@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
 import ApiAlert from '../components/ApiAlert.vue'
 import EnvironmentSettingEditor from './EnvironmentSettingEditor.vue'
 import {
@@ -27,7 +27,7 @@ const props = defineProps<{ instance: string; settingKey: string }>()
 
 const emit = defineEmits<{ dirty: [value: boolean]; done: []; close: [] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const settings = useQuery({
   queryKey: computed(() => environmentSettingsKey(props.instance)),

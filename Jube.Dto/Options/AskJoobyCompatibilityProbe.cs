@@ -22,7 +22,9 @@ namespace Jube.Dto.Options
         [Description("Tool Call Valid Json")] ToolCallValidJson = 3,
         [Description("Tool Call Streaming")] ToolCallStreaming = 4,
         [Description("Multiple Tool Calls")] MultipleToolCalls = 5,
-        [Description("Tool Result Round Trip")] ToolResultRoundTrip = 6,
+
+        [Description("Tool Result Round Trip")]
+        ToolResultRoundTrip = 6,
         [Description("Data Pointer Echo")] DataPointerEcho = 7,
         [Description("Thinking Off")] ThinkingOff = 8,
         [Description("Thinking On")] ThinkingOn = 9,

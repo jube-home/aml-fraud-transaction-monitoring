@@ -76,7 +76,8 @@ namespace Jube.Test.Convention
         {
             var separator = Path.DirectorySeparatorChar;
 
-            return Directory.EnumerateFiles(Path.Combine(RepositoryRoot(), project), "*.cs", SearchOption.AllDirectories)
+            return Directory
+                .EnumerateFiles(Path.Combine(RepositoryRoot(), project), "*.cs", SearchOption.AllDirectories)
                 .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}"));
         }
 
@@ -84,7 +85,8 @@ namespace Jube.Test.Convention
         {
             var sources = new Dictionary<string, string>(StringComparer.Ordinal);
 
-            foreach (var path in SourceFiles("Jube.Validations").Where(p => p.EndsWith("Validator.cs", StringComparison.Ordinal)))
+            foreach (var path in SourceFiles("Jube.Validations")
+                         .Where(p => p.EndsWith("Validator.cs", StringComparison.Ordinal)))
             {
                 var text = File.ReadAllText(path);
 
@@ -109,8 +111,11 @@ namespace Jube.Test.Convention
 
                 foreach (Match match in declaration.Matches(text))
                 {
-                    dtos[match.Groups[1].Value] = [.. property.Matches(text)
-                        .Select(m => (m.Groups[2].Value, m.Groups[1].Value))];
+                    dtos[match.Groups[1].Value] =
+                    [
+                        .. property.Matches(text)
+                            .Select(m => (m.Groups[2].Value, m.Groups[1].Value))
+                    ];
                 }
             }
 
@@ -119,7 +124,8 @@ namespace Jube.Test.Convention
 
         private static string RuleBlock(string validator, string property)
         {
-            var blocks = Regex.Matches(validator, @"RuleFor\(\w+ => \w+\." + Regex.Escape(property) + @"\)(.*?)(?=RuleFor\(|\z)",
+            var blocks = Regex.Matches(validator,
+                @"RuleFor\(\w+ => \w+\." + Regex.Escape(property) + @"\)(.*?)(?=RuleFor\(|\z)",
                 RegexOptions.Singleline);
 
             return string.Concat(blocks.Select(b => b.Groups[1].Value));
@@ -167,7 +173,7 @@ namespace Jube.Test.Convention
                     m => int.Parse(m.Groups[2].Value), StringComparer.Ordinal);
 
                 foreach (var (name, _) in properties.Where(p => p.Type == "string"
-                                                                     && !serverAssignedColumns.Contains(p.Property)))
+                                                                && !serverAssignedColumns.Contains(p.Property)))
                 {
                     if (!bounded.TryGetValue($"{table}.{name}", out var length))
                     {
@@ -178,7 +184,8 @@ namespace Jube.Test.Convention
 
                     var limits = lengthRule.Matches(RuleBlock(validator, name))
                         .Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)
-                        .Select(v => int.TryParse(v, out var literal) ? literal
+                        .Select(v => int.TryParse(v, out var literal)
+                            ? literal
                             : constants.GetValueOrDefault(v, int.MaxValue))
                         .ToList();
 
@@ -194,7 +201,8 @@ namespace Jube.Test.Convention
             }
 
             checkedColumns.Should().BeGreaterThan(5, "the check must really compare DTO strings with columns");
-            problems.Should().BeEmpty("a string longer than its column must be refused by our validator, not by the database");
+            problems.Should()
+                .BeEmpty("a string longer than its column must be refused by our validator, not by the database");
         }
 
         [Fact]
@@ -261,7 +269,7 @@ namespace Jube.Test.Convention
                 }
 
                 foreach (var (name, _) in properties.Where(p => p.Type != "string"
-                                                                     && foreignKeys.Contains($"{table}.{p.Property}")))
+                                                                && foreignKeys.Contains($"{table}.{p.Property}")))
                 {
                     checkedProperties++;
 
@@ -276,7 +284,8 @@ namespace Jube.Test.Convention
             }
 
             checkedProperties.Should().BeGreaterThan(20, "the check must really cover foreign key properties");
-            problems.Should().BeEmpty("a missing or foreign target must be refused by our validator, not by the database");
+            problems.Should()
+                .BeEmpty("a missing or foreign target must be refused by our validator, not by the database");
 
             foreignKeysGuardedByTheService.Keys.Should().OnlyContain(k => k.Contains('.', StringComparison.Ordinal));
         }

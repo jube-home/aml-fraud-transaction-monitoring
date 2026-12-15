@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
+import {describe, expect, it} from 'vitest'
 import {
   defaultGraphAddress,
   graphAddressKeys,
@@ -30,7 +30,7 @@ const full: GraphAddress = {
   edges: ['def-a', 'def-b'],
   expanded: ['12', '44'],
   selected: '44',
-  flow: { seed: '12', direction: 'backward' },
+  flow: {seed: '12', direction: 'backward'},
   pattern: 'p-9',
   registry: 'reg-guid',
   seedKey: 'AccountId',
@@ -90,9 +90,9 @@ describe('graph address', () => {
   })
 
   it('reads a forward flow without a direction suffix and a seed holding colons', () => {
-    expect(parseGraphAddress({ gf: '12' }).flow).toEqual({ seed: '12', direction: 'forward' })
-    expect(parseGraphAddress({ gf: 'a:b:f' }).flow).toEqual({ seed: 'a:b', direction: 'forward' })
-    expect(parseGraphAddress({ gf: ':b' }).flow).toBeNull()
+    expect(parseGraphAddress({gf: '12'}).flow).toEqual({seed: '12', direction: 'forward'})
+    expect(parseGraphAddress({gf: 'a:b:f'}).flow).toEqual({seed: 'a:b', direction: 'forward'})
+    expect(parseGraphAddress({gf: ':b'}).flow).toBeNull()
   })
 
   it('reads hostile or malformed values as the defaults and never throws', () => {
@@ -112,52 +112,52 @@ describe('graph address', () => {
       expect(parsed.explode).toBe(false)
     }
 
-    expect(parseGraphAddress({ gh: ['3', '1'] }).hops).toBe(3)
-    expect(parseGraphAddress({ gh: '2' }).hops).toBe(2)
-    expect(serialiseGraphAddress({ ...defaultGraphAddress, hops: 2 })).toEqual({ gh: '2' })
-    expect(parseGraphAddress({ gv: 'f' }).view).toBe('flow')
-    expect(parseGraphAddress({ gw: '0' }).flowWindowHours).toBeNull()
-    expect(parseGraphAddress({ gw: '721' }).flowWindowHours).toBeNull()
-    expect(parseGraphAddress({ gw: '12.5' }).flowWindowHours).toBeNull()
-    expect(parseGraphAddress({ go: '0.95' }).flowTolerance).toBeNull()
-    expect(parseGraphAddress({ go: '0' }).flowTolerance).toBe(0)
-    expect(parseGraphAddress({ ga: '-5' }).flowArchiveId).toBeNull()
+    expect(parseGraphAddress({gh: ['3', '1']}).hops).toBe(3)
+    expect(parseGraphAddress({gh: '2'}).hops).toBe(2)
+    expect(serialiseGraphAddress({...defaultGraphAddress, hops: 2})).toEqual({gh: '2'})
+    expect(parseGraphAddress({gv: 'f'}).view).toBe('flow')
+    expect(parseGraphAddress({gw: '0'}).flowWindowHours).toBeNull()
+    expect(parseGraphAddress({gw: '721'}).flowWindowHours).toBeNull()
+    expect(parseGraphAddress({gw: '12.5'}).flowWindowHours).toBeNull()
+    expect(parseGraphAddress({go: '0.95'}).flowTolerance).toBeNull()
+    expect(parseGraphAddress({go: '0'}).flowTolerance).toBe(0)
+    expect(parseGraphAddress({ga: '-5'}).flowArchiveId).toBeNull()
   })
 
   it('caps the lists and drops duplicates and blanks', () => {
-    const many = Array.from({ length: 40 }, (_, index) => `n${index}`).join(',')
+    const many = Array.from({length: 40}, (_, index) => `n${index}`).join(',')
 
-    expect(parseGraphAddress({ gx: many }).expanded).toHaveLength(20)
-    expect(parseGraphAddress({ ge: 'a,,a, b ' }).edges).toEqual(['a', 'b'])
+    expect(parseGraphAddress({gx: many}).expanded).toHaveLength(20)
+    expect(parseGraphAddress({ge: 'a,,a, b '}).edges).toEqual(['a', 'b'])
   })
 
   it('merges into an address keeping unrelated keys and dropping stale graph keys', () => {
     const merged = mergeGraphAddress(
-      { gn: '1', gx: '1,2', jw: '30', section: 'network' },
-      { ...defaultGraphAddress, selected: '7' },
+      {gn: '1', gx: '1,2', jw: '30', section: 'network'},
+      {...defaultGraphAddress, selected: '7'},
     )
 
-    expect(merged).toEqual({ jw: '30', section: 'network', gn: '7' })
+    expect(merged).toEqual({jw: '30', section: 'network', gn: '7'})
   })
 
   it('holds the findings tab and the pattern filters, and ignores values outside their range', () => {
-    expect(parseGraphAddress({ gb: 'communities', gs: '3', gi: '10' })).toMatchObject({
+    expect(parseGraphAddress({gb: 'communities', gs: '3', gi: '10'})).toMatchObject({
       tab: 'communities',
       patternState: 3,
       patternKind: 10,
     })
-    expect(parseGraphAddress({ gb: 'rail', gs: '5', gi: '0' })).toMatchObject({
+    expect(parseGraphAddress({gb: 'rail', gs: '5', gi: '0'})).toMatchObject({
       tab: 'patterns',
       patternState: 1,
       patternKind: null,
     })
     expect(parseGraphAddress({}).patternState).toBe(1)
-    expect(parseGraphAddress({ gs: '0' }).patternState).toBeNull()
-    expect(serialiseGraphAddress({ ...defaultGraphAddress, patternState: null })).toEqual({
+    expect(parseGraphAddress({gs: '0'}).patternState).toBeNull()
+    expect(serialiseGraphAddress({...defaultGraphAddress, patternState: null})).toEqual({
       gs: '0',
     })
-    expect(serialiseGraphAddress({ ...defaultGraphAddress, patternState: 4 })).toEqual({ gs: '4' })
-    expect(serialiseGraphAddress({ ...defaultGraphAddress, tab: 'explorations' })).toEqual({
+    expect(serialiseGraphAddress({...defaultGraphAddress, patternState: 4})).toEqual({gs: '4'})
+    expect(serialiseGraphAddress({...defaultGraphAddress, tab: 'explorations'})).toEqual({
       gb: 'explorations',
     })
   })

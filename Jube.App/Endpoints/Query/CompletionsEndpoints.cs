@@ -45,7 +45,8 @@ namespace Jube.App.Endpoints.Query
                     (int caseWorkflowId, HttpContext httpContext, ILog log,
                             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
                             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token) =>
-                        RunAsync("ByCaseWorkflowId", false, httpContext, log, dynamicEnvironment, localizers, bus, (s, t) => s.GetByCaseWorkflowIdAsync(caseWorkflowId, t), token))
+                        RunAsync("ByCaseWorkflowId", false, httpContext, log, dynamicEnvironment, localizers, bus,
+                            (s, t) => s.GetByCaseWorkflowIdAsync(caseWorkflowId, t), token))
                 .RequirePermission(CompletionsService.ByCaseWorkflowIdPermissions)
                 .Produces<List<CompletionsDto>>()
                 .WithName("CompletionsGetByCaseWorkflowId");

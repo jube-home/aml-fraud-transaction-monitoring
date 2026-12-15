@@ -44,7 +44,8 @@ namespace Jube.Schema.Fold
 
         public static IReadOnlyList<RecordedMigration> Record(Assembly assembly, CancellationToken cancellationToken)
         {
-            return new MigrationRecorder().Record(assembly, () => new SchemaFold(new DoBlockInterpreter()), cancellationToken);
+            return new MigrationRecorder().Record(assembly, () => new SchemaFold(new DoBlockInterpreter()),
+                cancellationToken);
         }
     }
 }

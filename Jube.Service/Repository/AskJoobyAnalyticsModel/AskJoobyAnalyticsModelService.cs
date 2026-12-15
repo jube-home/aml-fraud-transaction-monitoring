@@ -552,9 +552,9 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsModel
                     roc =
                     [
                         .. (await runCurves.ListByRunIdAsync(version.AdvancedAnalyticsTrainingRunId.Value,
-                                AdvancedAnalyticsCurve.Roc, AdvancedAnalyticsSplit.Test, token).ConfigureAwait(false))
-                            .Where(p => p.X.HasValue && p.Y.HasValue)
-                            .Select(p => new AdvancedAnalyticsRocPoint(p.X!.Value, p.Y!.Value, p.Threshold))
+                            AdvancedAnalyticsCurve.Roc, AdvancedAnalyticsSplit.Test, token).ConfigureAwait(false))
+                        .Where(p => p.X.HasValue && p.Y.HasValue)
+                        .Select(p => new AdvancedAnalyticsRocPoint(p.X!.Value, p.Y!.Value, p.Threshold))
                     ];
                 }
 

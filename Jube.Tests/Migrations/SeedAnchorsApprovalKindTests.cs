@@ -27,7 +27,8 @@ namespace Jube.Test.Migrations
         [Fact]
         public void EveryApprovalKindCanBeApprovedByASeed()
         {
-            var array = Regex.Match(SeedAnchors.Sql, @"SELECT \(ARRAY\[(?<names>[^\]]+)\]\)\[p_kind\]").Groups["names"].Value;
+            var array = Regex.Match(SeedAnchors.Sql, @"SELECT \(ARRAY\[(?<names>[^\]]+)\]\)\[p_kind\]").Groups["names"]
+                .Value;
             var names = Regex.Matches(array, "'(?<name>[A-Za-z]+)'").Select(m => m.Groups["name"].Value).ToList();
             var kinds = Enum.GetValues<EntityApprovalKind>().OrderBy(k => (int)k).ToList();
 

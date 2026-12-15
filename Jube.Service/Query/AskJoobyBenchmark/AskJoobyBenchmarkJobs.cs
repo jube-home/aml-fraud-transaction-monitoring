@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Net;
 using Jube.BackgroundJobs;
 using Jube.BackgroundJobs.Interfaces;

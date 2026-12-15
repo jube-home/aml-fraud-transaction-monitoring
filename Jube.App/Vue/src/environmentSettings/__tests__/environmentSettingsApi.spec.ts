@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest'
+import {describe, expect, it} from 'vitest'
 import {
   instanceLabel,
   overrideReady,
@@ -19,7 +19,7 @@ import {
   sourceLabelKey,
   sourceTone,
 } from '../environmentSettingsApi'
-import { settingColumns } from '../environmentSettingsGrid'
+import {settingColumns} from '../environmentSettingsGrid'
 
 describe('overrideReady', () => {
   it('needs some text of at most 4,000 characters', () => {
@@ -35,7 +35,7 @@ describe('overrideReady', () => {
 })
 
 describe('overrideRequest', () => {
-  const setting = { instance: 'node-1', key: 'RespConnectionString', version: 4 }
+  const setting = {instance: 'node-1', key: 'RespConnectionString', version: 4}
 
   it('names the instance and key and sends the version it read', () => {
     expect(overrideRequest(setting, 'host:6379', false)).toEqual({
@@ -68,7 +68,7 @@ describe('instanceLabel', () => {
   it('says the instance with its counts', () => {
     expect(
       instanceLabel(
-        { instance: 'node-1', reportedDate: '', settingCount: 40, overrideCount: 2 },
+        {instance: 'node-1', reportedDate: '', settingCount: 40, overrideCount: 2},
         (key, named) => `${key} ${JSON.stringify(named)}`,
       ),
     ).toBe('environmentSettings.instanceOption {"instance":"node-1","settings":40,"overrides":2}')
@@ -76,7 +76,7 @@ describe('instanceLabel', () => {
 })
 
 describe('the setting columns', () => {
-  const columns = settingColumns({ t: (key) => key })
+  const columns = settingColumns({t: (key) => key})
 
   it('show the setting, its running value, its source and its override, then an edit action', () => {
     expect(columns.map((column) => column.field)).toEqual([
@@ -86,7 +86,7 @@ describe('the setting columns', () => {
       'overrideValue',
       '',
     ])
-    expect(columns[4]!.actions!({})).toEqual([{ id: 'edit', label: 'environmentSettings.edit' }])
+    expect(columns[4]!.actions!({})).toEqual([{id: 'edit', label: 'environmentSettings.edit'}])
   })
 
   it('shows every value as it is, with a dash only where there is none, and never masks one', () => {

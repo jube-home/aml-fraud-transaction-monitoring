@@ -12,6 +12,7 @@
  */
 
 // ReSharper disable UnusedMember.Global
+
 namespace Jube.Dto.Forms
 {
     using System;

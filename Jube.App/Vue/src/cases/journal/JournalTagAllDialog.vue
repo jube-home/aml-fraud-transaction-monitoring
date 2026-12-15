@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { Tags } from 'lucide-vue-next'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {Tags} from 'lucide-vue-next'
 import PanelCard from '../../components/PanelCard.vue'
-import { useFormat } from '../../composables/useFormat'
+import {useFormat} from '../../composables/useFormat'
 import DecideDialog from '../detail/DecideDialog.vue'
-import type { TagJobPreview } from './types'
+import type {TagJobPreview} from './types'
 
 const props = defineProps<{
   open: boolean
@@ -37,8 +37,8 @@ const emit = defineEmits<{
   apply: [change: { add: string[]; remove: string[] }]
 }>()
 
-const { t } = useI18n()
-const { number } = useFormat()
+const {t} = useI18n()
+const {number} = useFormat()
 
 const add = ref<string[]>([])
 const remove = ref<string[]>([])
@@ -57,7 +57,7 @@ watch(
     add.value = []
     remove.value = []
   },
-  { immediate: true },
+  {immediate: true},
 )
 
 function toggle(list: 'add' | 'remove', name: string, on: boolean): void {
@@ -74,7 +74,7 @@ function toggle(list: 'add' | 'remove', name: string, on: boolean): void {
 function apply(): void {
   if (!ready.value || props.busy) return
 
-  emit('apply', { add: [...add.value], remove: [...remove.value] })
+  emit('apply', {add: [...add.value], remove: [...remove.value]})
 }
 </script>
 
@@ -101,10 +101,10 @@ function apply(): void {
         <p class="text-sm font-semibold" data-testid="journal-tag-all-count">
           {{
             preview.tooMany
-              ? t('journal.tags.allTooMany', { n: number(preview.limit) })
+              ? t('journal.tags.allTooMany', {n: number(preview.limit)})
               : preview.matching === 0
                 ? t('journal.tags.allNone')
-                : t('journal.tags.allMatching', { n: number(preview.matching) })
+                : t('journal.tags.allMatching', {n: number(preview.matching)})
           }}
         </p>
         <p v-if="filtered" key="filtered" class="text-sm" data-testid="journal-tag-all-filtered">
@@ -167,7 +167,7 @@ function apply(): void {
         :disabled="!ready || busy"
         @click="apply"
       >
-        {{ t('journal.tags.allApply', { n: number(preview?.matching ?? 0) }) }}
+        {{ t('journal.tags.allApply', {n: number(preview?.matching ?? 0)}) }}
       </button>
     </template>
   </DecideDialog>

@@ -24,8 +24,12 @@ using CaseRow = Jube.Data.Poco.Case;
 
 namespace Jube.Service.Query.CaseChecklist
 {
-    public sealed class CaseChecklistGate(DbContext dbContext, ICaseChecklistReconciler reconciler,
-        Func<DbContext> auditContextFactory, TimeProvider clock, ILog log) : ICaseChecklistGate
+    public sealed class CaseChecklistGate(
+        DbContext dbContext,
+        ICaseChecklistReconciler reconciler,
+        Func<DbContext> auditContextFactory,
+        TimeProvider clock,
+        ILog log) : ICaseChecklistGate
     {
         public async Task<IReadOnlyList<OpenChecklistItem>> EvaluateAsync(int caseId, string actor,
             CancellationToken token = default)
@@ -53,7 +57,8 @@ namespace Jube.Service.Query.CaseChecklist
             [
                 .. rows.Where(w => w.CaseWorkflowStatusGuid == caseRow.CaseWorkflowStatusGuid
                                    && w.StateId == (byte)CaseChecklistItemState.Shown)
-                    .Select(s => new OpenChecklistItem(s.Id, s.CaseWorkflowChecklistItemGuid, s.ItemName ?? string.Empty))
+                    .Select(s =>
+                        new OpenChecklistItem(s.Id, s.CaseWorkflowChecklistItemGuid, s.ItemName ?? string.Empty))
             ];
         }
 
@@ -216,7 +221,8 @@ namespace Jube.Service.Query.CaseChecklist
 
         private static Task<int?> TenantAsync(DbContext context, CaseRow caseRow, CancellationToken token)
         {
-            return new GetTenantRegistryIdByCaseWorkflowGuidQuery(context).ExecuteAsync(caseRow.CaseWorkflowGuid, token);
+            return new GetTenantRegistryIdByCaseWorkflowGuidQuery(context).ExecuteAsync(caseRow.CaseWorkflowGuid,
+                token);
         }
     }
 }

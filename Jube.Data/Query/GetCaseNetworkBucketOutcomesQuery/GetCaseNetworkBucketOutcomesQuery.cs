@@ -23,16 +23,17 @@ namespace Jube.Data.Query.GetCaseNetworkBucketOutcomesQuery
     public class GetCaseNetworkBucketOutcomesQuery(DbContext dbContext)
     {
         private const string Sql = """
-            SELECT COUNT(*) FILTER (WHERE s."OutcomeId" = 1)::integer AS "Confirmed", COUNT(*)::integer AS "Closed"
-            FROM "Case" c
-            JOIN "CaseWorkflowStatus" s ON s."Guid" = c."CaseWorkflowStatusGuid" AND COALESCE(s."Deleted", 0) = 0
-            JOIN "GraphNode" n ON n."TenantRegistryId" = @tenant AND n."Key" = c."CaseKey" AND n."Value" = c."CaseKeyValue"
-            WHERE c."CaseWorkflowGuid" = @workflow AND c."ClosedStatusId" = 3 AND c."Id" <> @case
-              AND (s."OutcomeId" = 1 OR s."OutcomeId" = 2)
-              AND n."DistanceToConfirmed" = @distance
-            """;
+                                   SELECT COUNT(*) FILTER (WHERE s."OutcomeId" = 1)::integer AS "Confirmed", COUNT(*)::integer AS "Closed"
+                                   FROM "Case" c
+                                   JOIN "CaseWorkflowStatus" s ON s."Guid" = c."CaseWorkflowStatusGuid" AND COALESCE(s."Deleted", 0) = 0
+                                   JOIN "GraphNode" n ON n."TenantRegistryId" = @tenant AND n."Key" = c."CaseKey" AND n."Value" = c."CaseKeyValue"
+                                   WHERE c."CaseWorkflowGuid" = @workflow AND c."ClosedStatusId" = 3 AND c."Id" <> @case
+                                     AND (s."OutcomeId" = 1 OR s."OutcomeId" = 2)
+                                     AND n."DistanceToConfirmed" = @distance
+                                   """;
 
-        public async Task<GetCaseNetworkBucketOutcomesQueryDto> ExecuteAsync(int tenantRegistryId, Guid caseWorkflowGuid,
+        public async Task<GetCaseNetworkBucketOutcomesQueryDto> ExecuteAsync(int tenantRegistryId,
+            Guid caseWorkflowGuid,
             int caseId, int distance, CancellationToken token = default)
         {
             var rows = await dbContext.QueryToListAsync<GetCaseNetworkBucketOutcomesQueryDto>(Sql, token,

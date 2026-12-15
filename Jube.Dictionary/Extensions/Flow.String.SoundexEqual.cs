@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: sounds the same as the argument. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: sounds the same as the argument. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchSoundexEqual([Description("The text the value must sound like.")] string? other)
             {
                 return value.Start().MatchSoundexEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: sounds the same as the argument. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: sounds the same as the argument. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectSoundexEqual([Description("The text the value must sound like.")] string? other)
             {
                 return value.Start().RejectSoundexEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: sounds the same as the argument. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: sounds the same as the argument. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakSoundexEqual([Description("The text the value must sound like.")] string? other)
             {
                 return value.Start().BreakSoundexEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: sounds the same as the argument. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: sounds the same as the argument. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireSoundexEqual([Description("The text the value must sound like.")] string? other)
             {
                 return value.Start().RequireSoundexEqual(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: sounds the same as the argument. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: sounds the same as the argument. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureSoundexEqual([Description("The text the value must sound like.")] string? other)
             {
                 return value.Start().EnsureSoundexEqual(other);

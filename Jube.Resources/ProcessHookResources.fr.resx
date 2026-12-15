@@ -90,25 +90,25 @@
     <data name="HookNotFound" xml:space="preserve">
     <value>Il n'existe pas d'événement de dossier {0}.</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>Le processus {0} est d'un type qui ne peut pas être utilisé ici.</value>
   </data>
-  <data name="CaseWorkflowRequired" xml:space="preserve">
+    <data name="CaseWorkflowRequired" xml:space="preserve">
     <value>Un événement de dossier appartient à un flux de dossiers : créez-le sur le flux.</value>
   </data>
-  <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <data name="CaseWorkflowNotFound" xml:space="preserve">
     <value>Le flux de dossiers n'existe pas.</value>
   </data>
-  <data name="EventSetOnActivationRule" xml:space="preserve">
+    <data name="EventSetOnActivationRule" xml:space="preserve">
     <value>La correspondance d'une règle d'activation se définit sur la règle, pas comme événement de dossier.</value>
   </data>
-  <data name="EventKindFixed" xml:space="preserve">
+    <data name="EventKindFixed" xml:space="preserve">
     <value>L'événement ne peut pas être modifié. Créez un nouvel événement de dossier.</value>
   </data>
-  <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
+    <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
     <value>Tous les flux de dossiers</value>
   </data>
-  <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
+    <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
     <value>Ce flux de dossiers</value>
   </data>
 </root>

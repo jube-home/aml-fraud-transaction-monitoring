@@ -36,7 +36,8 @@ namespace Jube.Test.Rag.Building
         private static void Embed(RagCorpusSandbox sandbox, RenderedChunk chunk)
         {
             RagCorpusWriteBack.Apply(sandbox.CorpusDirectory, chunk.RelativePath,
-                new Dictionary<string, IReadOnlyList<float>> { [chunk.Hash] = FakeEmbeddingEngine.VectorFor(chunk.Markdown) });
+                new Dictionary<string, IReadOnlyList<float>>
+                    { [chunk.Hash] = FakeEmbeddingEngine.VectorFor(chunk.Markdown) });
         }
 
         private static RagPayloadRow RowOf(RagCorpusSandbox sandbox, RenderedChunk chunk)

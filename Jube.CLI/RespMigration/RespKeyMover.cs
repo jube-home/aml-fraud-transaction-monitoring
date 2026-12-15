@@ -228,7 +228,7 @@ namespace Jube.CLI.RespMigration
                     continue;
                 }
 
-                await to.HashSetAsync(key, [..buffer]).ConfigureAwait(false);
+                await to.HashSetAsync(key, [.. buffer]).ConfigureAwait(false);
                 total += buffer.Count;
                 buffer.Clear();
             }
@@ -238,7 +238,7 @@ namespace Jube.CLI.RespMigration
                 return total;
             }
 
-            await to.HashSetAsync(key, [..buffer]).ConfigureAwait(false);
+            await to.HashSetAsync(key, [.. buffer]).ConfigureAwait(false);
             total += buffer.Count;
 
             return total;
@@ -259,7 +259,7 @@ namespace Jube.CLI.RespMigration
                     continue;
                 }
 
-                await to.SetAddAsync(key, [..buffer]).ConfigureAwait(false);
+                await to.SetAddAsync(key, [.. buffer]).ConfigureAwait(false);
                 total += buffer.Count;
                 buffer.Clear();
             }
@@ -269,7 +269,7 @@ namespace Jube.CLI.RespMigration
                 return total;
             }
 
-            await to.SetAddAsync(key, [..buffer]).ConfigureAwait(false);
+            await to.SetAddAsync(key, [.. buffer]).ConfigureAwait(false);
             total += buffer.Count;
 
             return total;

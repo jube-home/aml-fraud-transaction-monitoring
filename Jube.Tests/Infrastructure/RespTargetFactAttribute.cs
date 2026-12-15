@@ -25,7 +25,8 @@ namespace Jube.Test.Infrastructure
             if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(RespFactAttribute.Variable))
                 || string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(Variable)))
             {
-                Skip = $"Needs two Resp servers: set {RespFactAttribute.Variable} and {Variable} to their connection strings.";
+                Skip =
+                    $"Needs two Resp servers: set {RespFactAttribute.Variable} and {Variable} to their connection strings.";
             }
         }
     }

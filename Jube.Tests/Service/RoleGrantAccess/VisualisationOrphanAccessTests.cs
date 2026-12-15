@@ -70,16 +70,20 @@ namespace Jube.Test.Service.RoleGrantAccess
 
             for (var i = 0; i < arranged.Tiles.Length; i++)
             {
-                tileById[i] = await datasources.GetByIdActiveOnlyAsync(arranged.Tiles[i]) == null ? 0 : arranged.Tiles[i];
+                tileById[i] = await datasources.GetByIdActiveOnlyAsync(arranged.Tiles[i]) == null
+                    ? 0
+                    : arranged.Tiles[i];
             }
 
-            var parameterList = (await parameterRepository.GetByVisualisationRegistryIdActiveOnlyAsync(arranged.RegistryId))
+            var parameterList =
+                (await parameterRepository.GetByVisualisationRegistryIdActiveOnlyAsync(arranged.RegistryId))
                 .Select(s => s.Id).OrderBy(o => o).ToArray();
 
             return new VisualisationSight(byGuid, directory, tileList, [.. tileById.Where(w => w != 0)], parameterList);
         }
 
-        private static void ShouldSeeEverythingActive(VisualisationSight sight, VisualisationOrphanArrangement arranged, string because)
+        private static void ShouldSeeEverythingActive(VisualisationSight sight, VisualisationOrphanArrangement arranged,
+            string because)
         {
             sight.ByGuid.Should().BeTrue(because);
             sight.Directory.Should().BeTrue(because);

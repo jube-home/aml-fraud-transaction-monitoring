@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One upload refused by the optional upload scan, or one reachability probe of the scanner that failed. Clean scans are not stored. No content and no file name is ever recorded.")]
+    [TableComment(
+        "One upload refused by the optional upload scan, or one reachability probe of the scanner that failed. Clean scans are not stored. No content and no file name is ever recorded.")]
     [PrimaryKeyConstraint("PK_UploadScanEvent")]
     [TableIndex("IX_UploadScanEvent_CreatedDate", ["CreatedDate"])]
     public class UploadScanEvent
@@ -51,7 +52,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("integer")]
         [Nullable]
-        [ColumnComment("The tenant of the user whose upload was refused. Null for the sanctions loader and for the probe.")]
+        [ColumnComment(
+            "The tenant of the user whose upload was refused. Null for the sanctions loader and for the probe.")]
         [Key(3)]
         public int? TenantRegistryId { get; set; }
 
@@ -65,14 +67,16 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Where the content came from: 1 case file, 2 Ask Jooby file, 3 Exhaustive dataset, 4 sanctions list upload, 5 sanctions list download, 6 sanctions directory file, 7 preservation package, 8 List CSV, 9 Dictionary CSV, 10 process definition, 11 reachability probe.")]
+        [ColumnComment(
+            "Where the content came from: 1 case file, 2 Ask Jooby file, 3 Exhaustive dataset, 4 sanctions list upload, 5 sanctions list download, 6 sanctions directory file, 7 preservation package, 8 List CSV, 9 Dictionary CSV, 10 process definition, 11 reachability probe.")]
         [Key(5)]
         public short SourceId { get; set; }
 
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Why it was refused: 2 infected, 3 blocked by the gateway without a named threat, 4 scanner unavailable, 5 timed out, 6 too large to be scanned, 7 scanner error. 1 means clean and is never stored.")]
+        [ColumnComment(
+            "Why it was refused: 2 infected, 3 blocked by the gateway without a named threat, 4 scanner unavailable, 5 timed out, 6 too large to be scanned, 7 scanner error. 1 means clean and is never stored.")]
         [Key(6)]
         public short OutcomeId { get; set; }
 
@@ -93,7 +97,8 @@ namespace Jube.Data.Poco
         [Column(Order = 10)]
         [ColumnType("character(64)")]
         [Nullable]
-        [ColumnComment("The SHA-256 of the refused content in hexadecimal. Null for the probe and for content too large to be sent.")]
+        [ColumnComment(
+            "The SHA-256 of the refused content in hexadecimal. Null for the probe and for content too large to be sent.")]
         [Key(9)]
         public string ContentSha256 { get; set; }
 

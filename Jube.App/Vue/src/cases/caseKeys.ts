@@ -48,7 +48,7 @@ export function isCaseScopedArea(area: string): boolean {
 export function affectedByCaseChange(area: string, caseId: number) {
   const kinds = new Set(caseKindsByArea[area] ?? [])
 
-  return ({ queryKey }: { queryKey: readonly unknown[] }): boolean => {
+  return ({queryKey}: { queryKey: readonly unknown[] }): boolean => {
     if (queryKey[0] !== 'service') return false
 
     const owner = String(queryKey[1])

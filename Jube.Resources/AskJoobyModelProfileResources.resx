@@ -39,88 +39,88 @@
     <data name="NotAuthenticated" xml:space="preserve">
     <value>You are not authenticated.</value>
   </data>
-<data name="PermissionDenied" xml:space="preserve">
+    <data name="PermissionDenied" xml:space="preserve">
     <value>Only a landlord may manage model profiles.</value>
   </data>
-<data name="ProfileNotFound" xml:space="preserve">
+    <data name="ProfileNotFound" xml:space="preserve">
     <value>The model profile was not found.</value>
   </data>
-<data name="ProfileHasActiveRun" xml:space="preserve">
+    <data name="ProfileHasActiveRun" xml:space="preserve">
     <value>The model profile has a check or benchmark run that is pending or running, so it cannot be deleted.</value>
   </data>
-<data name="NameRequired" xml:space="preserve">
+    <data name="NameRequired" xml:space="preserve">
     <value>A name is required.</value>
   </data>
-<data name="NameTooLong" xml:space="preserve">
+    <data name="NameTooLong" xml:space="preserve">
     <value>The name must be at most 200 characters.</value>
   </data>
-<data name="NameNotUnique" xml:space="preserve">
+    <data name="NameNotUnique" xml:space="preserve">
     <value>Another model profile already has this name.</value>
   </data>
-<data name="DescriptionTooLong" xml:space="preserve">
+    <data name="DescriptionTooLong" xml:space="preserve">
     <value>The description must be at most 2000 characters.</value>
   </data>
-<data name="EndpointRequired" xml:space="preserve">
+    <data name="EndpointRequired" xml:space="preserve">
     <value>An endpoint is required.</value>
   </data>
-<data name="EndpointTooLong" xml:space="preserve">
+    <data name="EndpointTooLong" xml:space="preserve">
     <value>The endpoint must be at most 500 characters.</value>
   </data>
-<data name="EndpointNotAbsolute" xml:space="preserve">
+    <data name="EndpointNotAbsolute" xml:space="preserve">
     <value>The endpoint must be an absolute address.</value>
   </data>
-<data name="EndpointScheme" xml:space="preserve">
+    <data name="EndpointScheme" xml:space="preserve">
     <value>The endpoint must start with http:// or https://.</value>
   </data>
-<data name="EndpointUserInfo" xml:space="preserve">
+    <data name="EndpointUserInfo" xml:space="preserve">
     <value>The endpoint must not contain a user name or password. The key is set separately.</value>
   </data>
-<data name="EndpointQuery" xml:space="preserve">
+    <data name="EndpointQuery" xml:space="preserve">
     <value>The endpoint must not contain a query or a fragment.</value>
   </data>
-<data name="EndpointRoute" xml:space="preserve">
+    <data name="EndpointRoute" xml:space="preserve">
     <value>The endpoint must end at the version segment, for example /v1, and not at a route such as /chat/completions or /embeddings.</value>
   </data>
-<data name="ModelRequired" xml:space="preserve">
+    <data name="ModelRequired" xml:space="preserve">
     <value>A model name is required.</value>
   </data>
-<data name="ModelTooLong" xml:space="preserve">
+    <data name="ModelTooLong" xml:space="preserve">
     <value>The model name must be at most 200 characters.</value>
   </data>
-<data name="DialectOutOfRange" xml:space="preserve">
+    <data name="DialectOutOfRange" xml:space="preserve">
     <value>The thinking dialect must be a number from 1 to 6.</value>
   </data>
-<data name="TierOutOfRange" xml:space="preserve">
+    <data name="TierOutOfRange" xml:space="preserve">
     <value>The memory tier must be a number from 1 to 6.</value>
   </data>
-<data name="EffortOutOfRange" xml:space="preserve">
+    <data name="EffortOutOfRange" xml:space="preserve">
     <value>The thinking effort must be a number from 0 to 3.</value>
   </data>
-<data name="TemperatureOutOfRange" xml:space="preserve">
+    <data name="TemperatureOutOfRange" xml:space="preserve">
     <value>The temperature must be from 0 to 2.</value>
   </data>
-<data name="MaxOutputTokensOutOfRange" xml:space="preserve">
+    <data name="MaxOutputTokensOutOfRange" xml:space="preserve">
     <value>The maximum output tokens must be from 256 to 200000.</value>
   </data>
-<data name="ContextWindowOutOfRange" xml:space="preserve">
+    <data name="ContextWindowOutOfRange" xml:space="preserve">
     <value>The context window must be from 1024 to 2000000 tokens.</value>
   </data>
-<data name="PriceNegative" xml:space="preserve">
+    <data name="PriceNegative" xml:space="preserve">
     <value>A price must not be negative.</value>
   </data>
-<data name="ParametersNegative" xml:space="preserve">
+    <data name="ParametersNegative" xml:space="preserve">
     <value>The parameter count must not be negative.</value>
   </data>
-<data name="BaselineAlreadySet" xml:space="preserve">
+    <data name="BaselineAlreadySet" xml:space="preserve">
     <value>Another model profile is already the baseline. Clear it there first.</value>
   </data>
-<data name="KeyRequired" xml:space="preserve">
+    <data name="KeyRequired" xml:space="preserve">
     <value>A key is required.</value>
   </data>
-<data name="KeyTooLong" xml:space="preserve">
+    <data name="KeyTooLong" xml:space="preserve">
     <value>The key must be at most 500 characters.</value>
   </data>
-<data name="KeyWhitespace" xml:space="preserve">
+    <data name="KeyWhitespace" xml:space="preserve">
     <value>The key must not contain whitespace.</value>
   </data>
 </root>

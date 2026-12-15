@@ -153,7 +153,7 @@
     <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
     <value>عمل اس ٹیننٹ میں منظور شدہ ورژن والا BPMN عمل ہونا چاہیے۔</value>
   </data>
-  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <data name="ProcessTypeMismatch" xml:space="preserve">
     <value>لین دین کا عمل منتخب کریں: یہ عمل دوسری قسم کا ہے۔</value>
   </data>
 </root>

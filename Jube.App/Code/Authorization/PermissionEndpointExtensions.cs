@@ -27,7 +27,7 @@ namespace Jube.App.Code.Authorization
                 ArgumentNullException.ThrowIfNull(anyOf);
                 ArgumentOutOfRangeException.ThrowIfZero(anyOf.Count, nameof(anyOf));
 
-                var requirement = new PermissionRequirement([..anyOf]);
+                var requirement = new PermissionRequirement([.. anyOf]);
 
                 return builder.RequireAuthorization(policy =>
                     policy.RequireAuthenticatedUser().AddRequirements(requirement));

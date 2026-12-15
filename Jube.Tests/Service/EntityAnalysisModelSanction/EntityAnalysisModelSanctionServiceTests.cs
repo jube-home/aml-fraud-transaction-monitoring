@@ -730,8 +730,10 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
 
             resubmitted.Version.Should().Be(3);
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelSanction>()
-                .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(1,
-                "resubmitting a rejected delete must re-open approval without un-deleting it");
+                    .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault()
+                .Should()
+                .Be(1,
+                    "resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -819,7 +821,8 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
 
             retracted.Version.Should().Be(3);
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelSanction>()
-                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(0,
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                0,
                 "retracting a rejected delete undeletes the record");
         }
 

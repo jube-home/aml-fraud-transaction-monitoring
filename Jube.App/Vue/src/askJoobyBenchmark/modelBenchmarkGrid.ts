@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type { GridColumn } from '../components/dataGridTypes'
+import type {GridColumn} from '../components/dataGridTypes'
 import {
   areaLabelKey,
   dialectLabelKey,
@@ -41,11 +41,11 @@ function host(value: unknown): string {
 }
 
 export function profileColumns(context: BenchmarkGridContext): GridColumn[] {
-  const { t } = context
+  const {t} = context
 
   return [
-    { field: 'name', title: t('askJoobyBenchmark.columns.name'), minWidth: 180 },
-    { field: 'model', title: t('askJoobyBenchmark.columns.model'), minWidth: 160, mono: true },
+    {field: 'name', title: t('askJoobyBenchmark.columns.name'), minWidth: 180},
+    {field: 'model', title: t('askJoobyBenchmark.columns.model'), minWidth: 160, mono: true},
     {
       field: 'endpoint',
       title: t('askJoobyBenchmark.columns.host'),
@@ -57,7 +57,7 @@ export function profileColumns(context: BenchmarkGridContext): GridColumn[] {
       field: 'memoryTierId',
       title: t('askJoobyBenchmark.columns.tier'),
       width: 130,
-      badge: (value) => ({ label: t(tierLabelKey(Number(value))), tone: 'neutral' }),
+      badge: (value) => ({label: t(tierLabelKey(Number(value))), tone: 'neutral'}),
     },
     {
       field: 'thinkingDialectId',
@@ -71,8 +71,8 @@ export function profileColumns(context: BenchmarkGridContext): GridColumn[] {
       width: 120,
       badge: (value) =>
         value === true
-          ? { label: t('askJoobyBenchmark.key.set'), tone: 'success' }
-          : { label: t('askJoobyBenchmark.key.notSet'), tone: 'warning' },
+          ? {label: t('askJoobyBenchmark.key.set'), tone: 'success'}
+          : {label: t('askJoobyBenchmark.key.notSet'), tone: 'warning'},
     },
     {
       field: 'baseline',
@@ -80,8 +80,8 @@ export function profileColumns(context: BenchmarkGridContext): GridColumn[] {
       width: 110,
       badge: (value) =>
         value === true
-          ? { label: t('askJoobyBenchmark.baseline'), tone: 'info' }
-          : { label: t('askJoobyBenchmark.no'), tone: 'neutral' },
+          ? {label: t('askJoobyBenchmark.baseline'), tone: 'info'}
+          : {label: t('askJoobyBenchmark.no'), tone: 'neutral'},
     },
     {
       field: '',
@@ -89,7 +89,7 @@ export function profileColumns(context: BenchmarkGridContext): GridColumn[] {
       hiddenTitle: t('crud.actions'),
       width: 110,
       pinned: true,
-      actions: () => [{ id: 'open', label: t('crud.open') }],
+      actions: () => [{id: 'open', label: t('crud.open')}],
     },
   ]
 }
@@ -98,7 +98,7 @@ export function runColumns(
   context: BenchmarkGridContext,
   active: (row: object) => boolean,
 ): GridColumn[] {
-  const { t, dateTime, number, percent } = context
+  const {t, dateTime, number, percent} = context
   const when = (value: unknown): string => (value ? dateTime(String(value)) : '–')
 
   return [
@@ -153,15 +153,15 @@ export function runColumns(
       width: 160,
       pinned: true,
       actions: (row) => [
-        { id: 'open', label: t('crud.open') },
-        ...(active(row) ? [{ id: 'stop', label: t('askJoobyBenchmark.stop') }] : []),
+        {id: 'open', label: t('crud.open')},
+        ...(active(row) ? [{id: 'stop', label: t('askJoobyBenchmark.stop')}] : []),
       ],
     },
   ]
 }
 
 export function probeColumns(context: BenchmarkGridContext): GridColumn[] {
-  const { t, number } = context
+  const {t, number} = context
 
   return [
     {
@@ -173,8 +173,8 @@ export function probeColumns(context: BenchmarkGridContext): GridColumn[] {
         tone: outcomeTone(Number(value) % 100, Number(value) >= 100),
       }),
     },
-    { field: 'title', title: t('askJoobyBenchmark.columns.probe'), minWidth: 220 },
-    { field: 'observed', title: t('askJoobyBenchmark.columns.observed'), minWidth: 180 },
+    {field: 'title', title: t('askJoobyBenchmark.columns.probe'), minWidth: 220},
+    {field: 'observed', title: t('askJoobyBenchmark.columns.observed'), minWidth: 180},
     {
       field: 'blocking',
       title: t('askJoobyBenchmark.columns.blocking'),
@@ -193,11 +193,11 @@ export function probeColumns(context: BenchmarkGridContext): GridColumn[] {
 }
 
 export function askColumns(context: BenchmarkGridContext): GridColumn[] {
-  const { t, number } = context
+  const {t, number} = context
 
   return [
-    { field: 'askId', title: t('askJoobyBenchmark.columns.askId'), width: 110, mono: true },
-    { field: 'ask', title: t('askJoobyBenchmark.columns.ask'), minWidth: 260 },
+    {field: 'askId', title: t('askJoobyBenchmark.columns.askId'), width: 110, mono: true},
+    {field: 'ask', title: t('askJoobyBenchmark.columns.ask'), minWidth: 260},
     {
       field: 'areaId',
       title: t('askJoobyBenchmark.columns.area'),
@@ -237,7 +237,7 @@ export function askColumns(context: BenchmarkGridContext): GridColumn[] {
 }
 
 export function summaryColumns(context: BenchmarkGridContext): GridColumn[] {
-  const { t, number, percent } = context
+  const {t, number, percent} = context
   const ratio = (value: unknown): string =>
     value === null || value === undefined ? '–' : percent(Number(value))
   const count = (value: unknown): string =>
@@ -321,19 +321,19 @@ export function summaryColumns(context: BenchmarkGridContext): GridColumn[] {
 }
 
 export function comparisonColumns(context: BenchmarkGridContext): GridColumn[] {
-  const { t, number, percent } = context
+  const {t, number, percent} = context
   const ratio = (value: unknown): string =>
     value === null || value === undefined ? '–' : percent(Number(value))
   const count = (value: unknown): string =>
     value === null || value === undefined ? '–' : number(Number(value))
 
   return [
-    { field: 'profileName', title: t('askJoobyBenchmark.columns.name'), minWidth: 170 },
+    {field: 'profileName', title: t('askJoobyBenchmark.columns.name'), minWidth: 170},
     {
       field: 'memoryTierId',
       title: t('askJoobyBenchmark.columns.tier'),
       width: 130,
-      badge: (value) => ({ label: t(tierLabelKey(Number(value))), tone: 'neutral' }),
+      badge: (value) => ({label: t(tierLabelKey(Number(value))), tone: 'neutral'}),
     },
     {
       field: 'viability',
@@ -404,8 +404,8 @@ export function comparisonColumns(context: BenchmarkGridContext): GridColumn[] {
       width: 150,
       badge: (value) =>
         value === true
-          ? { label: t('askJoobyBenchmark.differs'), tone: 'warning' }
-          : { label: t('askJoobyBenchmark.same'), tone: 'neutral' },
+          ? {label: t('askJoobyBenchmark.differs'), tone: 'warning'}
+          : {label: t('askJoobyBenchmark.same'), tone: 'neutral'},
     },
   ]
 }

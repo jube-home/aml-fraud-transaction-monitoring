@@ -16,7 +16,10 @@ using Microsoft.Extensions.AI;
 
 namespace Jube.AskJooby.Planning
 {
-    public sealed class PlanningThinkingChatClient(IChatClient inner, int? effort, ThinkingDialect dialect = ThinkingDialect.DeepSeek) : IChatClient
+    public sealed class PlanningThinkingChatClient(
+        IChatClient inner,
+        int? effort,
+        ThinkingDialect dialect = ThinkingDialect.DeepSeek) : IChatClient
     {
         private int calls;
 

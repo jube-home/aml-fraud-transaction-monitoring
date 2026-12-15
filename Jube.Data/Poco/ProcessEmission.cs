@@ -21,7 +21,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A record of every attempt to hand a platform event to the process machinery, kept so that nothing that was meant to start or advance a process can go missing without a trace. One row is written for each event that reaches the outbox, and one for each event that could not be recorded or that was dropped before reaching it, with a reason code. The full event is kept as jsonb so it can be searched by any field.")]
+    [TableComment(
+        "A record of every attempt to hand a platform event to the process machinery, kept so that nothing that was meant to start or advance a process can go missing without a trace. One row is written for each event that reaches the outbox, and one for each event that could not be recorded or that was dropped before reaching it, with a reason code. The full event is kept as jsonb so it can be searched by any field.")]
     [PrimaryKeyConstraint("PK_ProcessEmission")]
     [TableIndex("IX_ProcessEmission_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_ProcessEmission_EventJson", ["EventJson jsonb_path_ops"], Method = "gin")]
@@ -47,7 +48,8 @@ namespace Jube.Data.Poco
         [Column(Order = 3)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("The platform event: 1 case created, 2 case status changed, 3 case closed, 4 case note added, 5 case form submitted, 6 case assigned, 7 case escalated, 8 case checklist SLA breached, 9 case research recorded, 10 case diary changed, 11 case payment hold decided, 12 case macro run, 13 case override requested, 14 case reopened, 15 case override decided, 16 process task overdue, 17 activation rule matched.")]
+        [ColumnComment(
+            "The platform event: 1 case created, 2 case status changed, 3 case closed, 4 case note added, 5 case form submitted, 6 case assigned, 7 case escalated, 8 case checklist SLA breached, 9 case research recorded, 10 case diary changed, 11 case payment hold decided, 12 case macro run, 13 case override requested, 14 case reopened, 15 case override decided, 16 process task overdue, 17 activation rule matched.")]
         [Key(2)]
         public short EventKindId { get; set; }
 
@@ -61,7 +63,8 @@ namespace Jube.Data.Poco
         [Column(Order = 5)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("1 recorded in the process outbox, 2 failed to be recorded, 3 skipped because the case could not be tied to a tenant or was not found.")]
+        [ColumnComment(
+            "1 recorded in the process outbox, 2 failed to be recorded, 3 skipped because the case could not be tied to a tenant or was not found.")]
         [Key(4)]
         public short StatusId { get; set; }
 
@@ -75,14 +78,16 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("character varying(64)")]
         [Nullable]
-        [ColumnComment("Why an emission failed or was skipped, as a short code such as the failure's type name; never error text.")]
+        [ColumnComment(
+            "Why an emission failed or was skipped, as a short code such as the failure's type name; never error text.")]
         [Key(6)]
         public string ReasonCode { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("jsonb")]
         [NotNull]
-        [ColumnComment("The event: kind, case id, business key, actor, originating process instance and the declared variables, or what was known when it could not be completed.")]
+        [ColumnComment(
+            "The event: kind, case id, business key, actor, originating process instance and the declared variables, or what was known when it could not be completed.")]
         [DataType(DataType.BinaryJson)]
         [Key(7)]
         public string EventJson { get; set; }

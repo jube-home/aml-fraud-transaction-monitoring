@@ -37,7 +37,8 @@ namespace Jube.Dto.Repository.CaseAgentReplay
         [Key(2)]
         public int MaximumCases { get; set; } = 50;
 
-        [Description("Minutes after a case was created at which the facts are cut off; 0 to 10080. Defaults to 60. Nothing later is shown to the model.")]
+        [Description(
+            "Minutes after a case was created at which the facts are cut off; 0 to 10080. Defaults to 60. Nothing later is shown to the model.")]
         [Key(3)]
         public int AsOfMinutes { get; set; } = 60;
 
@@ -45,7 +46,8 @@ namespace Jube.Dto.Repository.CaseAgentReplay
         [Key(4)]
         public Guid? CaseWorkflowGuid { get; set; }
 
-        [Description("A prompt to test in place of the built-in replay prompt, at most 4000 characters. Replaying the same window with two prompts compares them.")]
+        [Description(
+            "A prompt to test in place of the built-in replay prompt, at most 4000 characters. Replaying the same window with two prompts compares them.")]
         [Key(5)]
         public string? Prompt { get; set; }
     }

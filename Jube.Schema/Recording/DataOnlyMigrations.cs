@@ -32,6 +32,6 @@ namespace Jube.Schema.Recording
             return reasons.TryGetValue(version, out reason!);
         }
 
-        public static IReadOnlyCollection<long> Versions => [..reasons.Keys.OrderBy(v => v)];
+        public static IReadOnlyCollection<long> Versions => [.. reasons.Keys.OrderBy(v => v)];
     }
 }

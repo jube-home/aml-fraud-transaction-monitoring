@@ -19,15 +19,10 @@ namespace Jube.HttpAdaptationProtocol.Contribution
     [MessagePackObject]
     public sealed record ContributionSet
     {
-        [Key(0)]
-        public string Space { get; init; }
-        [Key(1)]
-        public string Method { get; init; }
-        [Key(2)]
-        public bool? Exact { get; init; }
-        [Key(3)]
-        public double? BaseValue { get; init; }
-        [Key(4)]
-        public List<ContributionItem> Items { get; init; }
+        [Key(0)] public string Space { get; init; }
+        [Key(1)] public string Method { get; init; }
+        [Key(2)] public bool? Exact { get; init; }
+        [Key(3)] public double? BaseValue { get; init; }
+        [Key(4)] public List<ContributionItem> Items { get; init; }
     }
 }

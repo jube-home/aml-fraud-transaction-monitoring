@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("A tag applied to a case from the case manager, the case-level twin of ArchiveTag; the graph distance cycle seeds proximity-to-tag from both. Soft deleted, never removed.")]
+    [TableComment(
+        "A tag applied to a case from the case manager, the case-level twin of ArchiveTag; the graph distance cycle seeds proximity-to-tag from both. Soft deleted, never removed.")]
     [PrimaryKeyConstraint("CaseTag_pkey")]
     [TableIndex("IX_CaseTag_Case", ["CaseId", "Deleted"])]
     public class CaseTag

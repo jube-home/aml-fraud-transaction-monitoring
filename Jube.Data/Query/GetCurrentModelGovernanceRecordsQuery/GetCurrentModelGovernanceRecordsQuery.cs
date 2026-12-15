@@ -25,10 +25,10 @@ namespace Jube.Data.Query.GetCurrentModelGovernanceRecordsQuery
         public Task<List<ModelGovernanceRecord>> ExecuteAsync(CancellationToken token = default)
         {
             const string sql = """
-                SELECT DISTINCT ON ("KindId","ModelGuid") *
-                FROM "ModelGovernanceRecord" WHERE "TenantRegistryId" = @tenant
-                ORDER BY "KindId","ModelGuid","Version" DESC
-                """;
+                               SELECT DISTINCT ON ("KindId","ModelGuid") *
+                               FROM "ModelGovernanceRecord" WHERE "TenantRegistryId" = @tenant
+                               ORDER BY "KindId","ModelGuid","Version" DESC
+                               """;
 
             return dbContext.QueryToListAsync<ModelGovernanceRecord>(sql, token,
                 new DataParameter("tenant", tenantRegistryId));

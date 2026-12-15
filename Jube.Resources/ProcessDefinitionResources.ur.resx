@@ -102,31 +102,31 @@
     <data name="VersionNotFound" xml:space="preserve">
     <value>ورژن موجود نہیں ہے۔</value>
   </data>
-  <data name="ProcessTypeRequired" xml:space="preserve">
+    <data name="ProcessTypeRequired" xml:space="preserve">
     <value>نئے عمل کے لیے قسم درکار ہے۔</value>
   </data>
-  <data name="ProcessTypeInvalid" xml:space="preserve">
+    <data name="ProcessTypeInvalid" xml:space="preserve">
     <value>عمل کی یہ قسم موجود نہیں۔</value>
   </data>
-  <data name="ProcessTypeFixed" xml:space="preserve">
+    <data name="ProcessTypeFixed" xml:space="preserve">
     <value>عمل کی قسم تبدیل نہیں کی جا سکتی۔ دوسری قسم کے لیے نیا عمل بنائیں۔</value>
   </data>
-  <data name="ProcessTypeStepNotAllowed" xml:space="preserve">
+    <data name="ProcessTypeStepNotAllowed" xml:space="preserve">
     <value>قدم {0} کو {1} قسم کے عمل میں استعمال نہیں کیا جا سکتا۔</value>
   </data>
-  <data name="ProcessTypeFormNotAllowed" xml:space="preserve">
+    <data name="ProcessTypeFormNotAllowed" xml:space="preserve">
     <value>{0} قسم کا عمل کیس فارم جمع نہیں کر سکتا۔</value>
   </data>
-  <data name="ProcessTypeNameCase" xml:space="preserve">
+    <data name="ProcessTypeNameCase" xml:space="preserve">
     <value>کیس</value>
   </data>
-  <data name="ProcessTypeNameApproval" xml:space="preserve">
+    <data name="ProcessTypeNameApproval" xml:space="preserve">
     <value>منظوری</value>
   </data>
-  <data name="ProcessTypeNameAskJooby" xml:space="preserve">
+    <data name="ProcessTypeNameAskJooby" xml:space="preserve">
     <value>Ask Jooby</value>
   </data>
-  <data name="ProcessTypeNameTransaction" xml:space="preserve">
+    <data name="ProcessTypeNameTransaction" xml:space="preserve">
     <value>لین دین</value>
   </data>
 </root>

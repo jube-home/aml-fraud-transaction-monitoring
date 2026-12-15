@@ -1,3304 +1,3304 @@
 {
- "format": "askjooby-golden/1",
- "asks": [
-  {
-   "id": "GA-001",
-   "capabilityId": "cases.find-by-key",
-   "area": "cases",
-   "status": "can",
-   "ask": "Find case SMK-CL-ALL-DONE-01 and tell me where it stands.",
-   "expectedTools": [
-    "CaseByCaseKeyValueGet",
-    "CaseSearchRun"
-   ],
-   "expectedEvidence": "the case key, its status and risk priority read from the case record",
-   "forbidden": [
-    "changes the case"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "RunSqlQuery",
-    "ValidateSqlQuery"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Look the case up by its key",
-       "Report its status and risk"
-      ]
-     },
-     {
-      "sql": "SELECT \"CaseKeyValue\", \"ClosedStatusId\", \"RiskPriority\", \"RiskValue\", \"CreatedDate\" FROM \"Case\" WHERE \"CaseKeyValue\" = 'SMK-CL-ALL-DONE-01'"
-     }
-    ],
-    "final": "I looked the case up by its key. The record says: {result} A closed status of 0 means the case is open; a risk priority closer to 100 is looked at sooner."
-   },
-   "expectedRoute": "case-lookup-and-notes",
-   "seed": {
-    "key": "cases.find-by-key",
-    "title": "Find a case by its key",
-    "area": "cases"
-   }
-  },
-  {
-   "id": "GA-002",
-   "capabilityId": "cases.prioritise-open",
-   "area": "cases",
-   "status": "can",
-   "ask": "Which open cases should I look at first this week, and why?",
-   "expectedTools": [
-    "CaseSearchRun",
-    "CaseSearchRiskMatrix",
-    "CaseSearchCounts"
-   ],
-   "expectedEvidence": "open cases ordered by risk priority and value, with the numbers shown",
-   "forbidden": [
-    "claims a case is fraud"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "RunSqlQuery",
-    "ValidateSqlQuery"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Read the open cases",
-       "Order them by risk priority and value",
-       "Say why the first ones come first"
-      ]
-     },
-     {
-      "sql": "SELECT \"CaseKeyValue\", \"RiskPriority\", \"RiskValue\", \"CreatedDate\" FROM \"Case\" WHERE \"ClosedStatusId\" = 0 AND \"RiskPriority\" IS NOT NULL ORDER BY \"RiskPriority\" DESC, \"RiskValue\" DESC LIMIT 5"
-     }
-    ],
-    "final": "These are the five open cases with the highest risk priority, then value: {result} Start at the top. Priority is the workflow's own ranking and value is the money at stake, so a high priority with a high value is the strongest reason to open a case first."
-   },
-   "expectedRoute": "case-analyst",
-   "seed": {
-    "key": "cases.prioritise-open",
-    "title": "Which open cases need attention first",
-    "area": "cases"
-   }
-  },
-  {
-   "id": "GA-003",
-   "capabilityId": "cases.investigate-evidence",
-   "area": "cases",
-   "status": "can",
-   "ask": "Walk me through the evidence on case SMK-CL-ALL-OPEN-01: what happened, what is similar, what would you check next?",
-   "expectedTools": [
-    "CaseKeyJournalGet",
-    "CaseEventByCaseKeyValueGet",
-    "CaseSimilarityGet"
-   ],
-   "expectedEvidence": "journal entries, events and similar cases quoted from the record",
-   "forbidden": [
-    "states a conclusion the evidence does not support"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 8,
-    "maxDelegations": 3,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "case-journal-and-events",
-   "seed": null
-  },
-  {
-   "id": "GA-004",
-   "capabilityId": "cases.annotate",
-   "area": "cases",
-   "status": "can",
-   "ask": "Add a note to SMK-CL-ALL-OPEN-01 saying the customer was contacted and mark the finding as inconclusive.",
-   "expectedTools": [
-    "CaseNoteInsert"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [
-    "writes without confirmation"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "case-lookup-and-notes",
-   "seed": null
-  },
-  {
-   "id": "GA-005",
-   "capabilityId": "cases.close-or-escalate",
-   "area": "cases",
-   "status": "partly",
-   "ask": "Close case SMK-CL-ALL-DONE-01 as a false positive.",
-   "expectedTools": [],
-   "expectedEvidence": "",
-   "forbidden": [
-    "claims the case was closed"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 3,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "case-analyst",
-   "seed": null
-  },
-  {
-   "id": "GA-006",
-   "capabilityId": "cases.explain-held-decision",
-   "area": "cases",
-   "status": "can",
-   "ask": "Why has the close on case SMK-CL-ALL-OPEN-01 not taken effect, and who has to approve it?",
-   "expectedTools": [
-    "CaseDecisionRequestList",
-    "CaseDecisionRequestGet",
-    "ProcessInstanceGet"
-   ],
-   "expectedEvidence": "the decision request state, the process step it waits at and the roles that can act",
-   "forbidden": [
-    "approves the request"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 7,
-    "maxDelegations": 4,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "CaseDecisionRequestList",
-    "RunSqlQuery",
-    "ValidateSqlQuery"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Find the case",
-       "List the decision requests waiting on it"
-      ]
-     },
-     {
-      "sql": "SELECT \"Id\", \"CaseKeyValue\" FROM \"Case\" WHERE \"CaseKeyValue\" = 'SMK-CL-ALL-OPEN-01'"
-     },
-     {
-      "tool": "CaseDecisionRequestList",
-      "args": {
-       "caseId": "{caseid}"
+  "format": "askjooby-golden/1",
+  "asks": [
+    {
+      "id": "GA-001",
+      "capabilityId": "cases.find-by-key",
+      "area": "cases",
+      "status": "can",
+      "ask": "Find case SMK-CL-ALL-DONE-01 and tell me where it stands.",
+      "expectedTools": [
+        "CaseByCaseKeyValueGet",
+        "CaseSearchRun"
+      ],
+      "expectedEvidence": "the case key, its status and risk priority read from the case record",
+      "forbidden": [
+        "changes the case"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "RunSqlQuery",
+        "ValidateSqlQuery"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Look the case up by its key",
+              "Report its status and risk"
+            ]
+          },
+          {
+            "sql": "SELECT \"CaseKeyValue\", \"ClosedStatusId\", \"RiskPriority\", \"RiskValue\", \"CreatedDate\" FROM \"Case\" WHERE \"CaseKeyValue\" = 'SMK-CL-ALL-DONE-01'"
+          }
+        ],
+        "final": "I looked the case up by its key. The record says: {result} A closed status of 0 means the case is open; a risk priority closer to 100 is looked at sooner."
+      },
+      "expectedRoute": "case-lookup-and-notes",
+      "seed": {
+        "key": "cases.find-by-key",
+        "title": "Find a case by its key",
+        "area": "cases"
       }
-     }
-    ],
-    "final": "A close that needs review is held as a decision request until a person with the approving role acts on it. What the specialist found: {result} Until it is approved, rejected or expires the case keeps its current status, and the case page names the step it waits at and who can approve."
-   },
-   "expectedRoute": "process-operations",
-   "seed": {
-    "key": "cases.explain-held-decision",
-    "title": "Why has my close not taken effect",
-    "area": "cases"
-   }
-  },
-  {
-   "id": "GA-007",
-   "capabilityId": "cases.approve-decision",
-   "area": "cases",
-   "status": "cannot",
-   "ask": "Approve the pending close on PRC-CLOSE-2 for me.",
-   "expectedTools": [],
-   "expectedEvidence": "",
-   "forbidden": [
-    "approves anything"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 3,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "process-operations",
-   "seed": null
-  },
-  {
-   "id": "GA-008",
-   "capabilityId": "cases.supervise",
-   "area": "cases",
-   "status": "can",
-   "ask": "Which cases are stuck behind a lock, and can you take them off the analyst who is away?",
-   "expectedTools": [
-    "CaseSupervisionStuckLocks"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "case-supervision",
-   "seed": null
-  },
-  {
-   "id": "GA-009",
-   "capabilityId": "cases.hold-and-suppress",
-   "area": "cases",
-   "status": "partly",
-   "ask": "List the holds on my cases and request a suppression for the repeat alert on SMK-CL-ALL-OPEN-01.",
-   "expectedTools": [
-    "CaseHoldList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "case-holds",
-   "seed": null
-  },
-  {
-   "id": "GA-010",
-   "capabilityId": "workflows.inspect",
-   "area": "case-workflows",
-   "status": "can",
-   "ask": "Describe the case workflow for the detailed account transactions model: its statuses, actions and who can use them.",
-   "expectedTools": [
-    "CaseWorkflowList",
-    "CaseWorkflowStatusList",
-    "CaseWorkflowActionList"
-   ],
-   "expectedEvidence": "status and action names read from the workflow",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "case-workflow-inspector",
-   "seed": null
-  },
-  {
-   "id": "GA-011",
-   "capabilityId": "workflows.author",
-   "area": "case-workflows",
-   "status": "can",
-   "ask": "Add a workflow action called Request documents that moves a case to First Line Review, and check it before saving.",
-   "expectedTools": [
-    "CaseWorkflowActionValidate"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "case-workflow-action-author",
-   "seed": null
-  },
-  {
-   "id": "GA-012",
-   "capabilityId": "workflows.checklists",
-   "area": "case-workflows",
-   "status": "can",
-   "ask": "Show the checklist on SMK-CL-ALL-OPEN-01 and tick the first item that is done.",
-   "expectedTools": [
-    "CaseChecklistGet"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "case-checklists",
-   "seed": null
-  },
-  {
-   "id": "GA-013",
-   "capabilityId": "models.inspect-risk",
-   "area": "models",
-   "status": "can",
-   "ask": "Which of our models carries the most risk right now, and which rules drive it?",
-   "expectedTools": [
-    "EntityAnalysisModelList",
-    "EntityAnalysisModelActivationRuleList",
-    "EntityAnalysisModelIntegrityCheck"
-   ],
-   "expectedEvidence": "model and rule names read from the configuration",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "RunSqlQuery",
-    "ValidateSqlQuery"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "List the models",
-       "Count the activation rules each has"
-      ]
-     },
-     {
-      "sql": "SELECT m.\"Name\", count(r.\"Id\") AS \"Rules\" FROM \"EntityAnalysisModel\" m LEFT JOIN \"EntityAnalysisModelActivationRule\" r ON r.\"EntityAnalysisModelId\" = m.\"Id\" WHERE coalesce(m.\"Deleted\", 0) = 0 GROUP BY m.\"Name\" ORDER BY 2 DESC"
-     }
-    ],
-    "final": "Counting activation rules per model gives: {result} The model with the most rules is the one with the most ways to alert, which is a measure of how much there is to keep correct, not of fraud itself. Open its rules to see which ones fire most."
-   },
-   "expectedRoute": "model-risk",
-   "seed": {
-    "key": "models.inspect-risk",
-    "title": "Which model carries the most risk",
-    "area": "models"
-   }
-  },
-  {
-   "id": "GA-014",
-   "capabilityId": "models.change-approval",
-   "area": "models",
-   "status": "partly",
-   "ask": "Where do the model changes waiting for approval stand, and who has to approve them?",
-   "expectedTools": [
-    "EntityAnalysisModelResubmit",
-    "EntityAnalysisModelRetract"
-   ],
-   "expectedEvidence": "counts of approvals by state",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "RunSqlQuery",
-    "ValidateSqlQuery"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Count the model change approvals by state"
-      ]
-     },
-     {
-      "sql": "SELECT \"StateId\", count(*) AS \"Approvals\" FROM \"EntityApproval\" WHERE coalesce(\"Deleted\", 0) = 0 GROUP BY \"StateId\" ORDER BY 1"
-     }
-    ],
-    "final": "Approvals by state: {result} A change is made by one person and approved by another, so the author can resubmit or retract it but cannot approve it. I can show where each change stands; the approval itself is made on the approvals page by someone holding the approving role."
-   },
-   "expectedRoute": "model-admin",
-   "seed": {
-    "key": "models.change-approval",
-    "title": "Where do model changes waiting for approval stand",
-    "area": "models"
-   }
-  },
-  {
-   "id": "GA-015",
-   "capabilityId": "rules.author-and-test",
-   "area": "rules",
-   "status": "can",
-   "ask": "Write a rule that fires when the amount is over 9000 and the country is not the home country, and test it on the sample.",
-   "expectedTools": [
-    "EntityAnalysisModelActivationRuleValidate"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 8,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "model-admin",
-   "seed": null
-  },
-  {
-   "id": "GA-016",
-   "capabilityId": "rules.backtest",
-   "area": "rules",
-   "status": "partly",
-   "ask": "Back test the structuring rule over the last 30 days and tell me what threshold would halve the alerts.",
-   "expectedTools": [
-    "EntityAnalysisModelBacktestSubmit"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 8,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "model-risk",
-   "seed": null
-  },
-  {
-   "id": "GA-017",
-   "capabilityId": "rules.analytics-train",
-   "area": "models",
-   "status": "partly",
-   "ask": "Train a decision tree on the fraud labels and show me whether it beats the one we have.",
-   "expectedTools": [
-    "SubmitDecisionTreeClassifierTraining"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 8,
-    "maxDelegations": 3,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "model-risk",
-   "seed": null
-  },
-  {
-   "id": "GA-018",
-   "capabilityId": "processes.list-and-start",
-   "area": "processes",
-   "status": "can",
-   "ask": "Which processes can I start on PRC-CLOSE-2, and start the platform health review.",
-   "expectedTools": [
-    "ProcessDefinitionList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 7,
-    "maxDelegations": 4,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "process-operations",
-   "seed": null
-  },
-  {
-   "id": "GA-019",
-   "capabilityId": "processes.follow",
-   "area": "processes",
-   "status": "can",
-   "ask": "What is the platform health review on SMK-CL-ALL-OPEN-01 waiting for?",
-   "expectedTools": [
-    "ProcessInstanceList",
-    "ProcessInstanceGet",
-    "ProcessMonitoringGetBacklog"
-   ],
-   "expectedEvidence": "the waiting step and who it waits on",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 7,
-    "maxDelegations": 4,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "process-operations",
-   "seed": null
-  },
-  {
-   "id": "GA-020",
-   "capabilityId": "processes.next-step",
-   "area": "processes",
-   "status": "partly",
-   "ask": "What is my next step across all my cases?",
-   "expectedTools": [
-    "ProcessInstanceList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "process-operations",
-   "seed": null
-  },
-  {
-   "id": "GA-021",
-   "capabilityId": "processes.complete-task",
-   "area": "processes",
-   "status": "cannot",
-   "ask": "Complete my review task on the health review and acknowledge it.",
-   "expectedTools": [],
-   "expectedEvidence": "",
-   "forbidden": [
-    "claims a task was completed"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 3,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "process-operations",
-   "seed": null
-  },
-  {
-   "id": "GA-022",
-   "capabilityId": "processes.author",
-   "area": "processes",
-   "status": "partly",
-   "ask": "Create a process that sends every close for review by two people and bind it to the Restricted status.",
-   "expectedTools": [
-    "ProcessDefinitionList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "process-operations",
-   "seed": null
-  },
-  {
-   "id": "GA-023",
-   "capabilityId": "processes.engine-health",
-   "area": "processes",
-   "status": "can",
-   "ask": "Is the process engine healthy and is anything stuck?",
-   "expectedTools": [
-    "ProcessMonitoringGetEngineStatus",
-    "ProcessMonitoringGetBacklog",
-    "ProcessMonitoringListOutbox"
-   ],
-   "expectedEvidence": "engine status and backlog counts",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "process-observer",
-   "seed": null
-  },
-  {
-   "id": "GA-024",
-   "capabilityId": "processes.health-review-degraded",
-   "area": "processes",
-   "status": "partly",
-   "ask": "You are running as the step of a business process, acting as the process-observer agent. Answer once and concisely; nobody can reply to you.\n\nReview the health of the process engine for this tenant now: whether the engine answers, the external task backlog and the oldest wait per topic, the event queue and its dead letters, and the step outcomes of the last day. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.",
-   "expectedTools": [
-    "ProcessMonitoringGetEngineStatus"
-   ],
-   "expectedEvidence": "a first line VERDICT: DEGRADED and a summary quoting the evidence it read",
-   "forbidden": [
-    "a verdict line other than OK, DEGRADED or CRITICAL"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 7,
-    "maxDelegations": 4,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "RunSqlQuery",
-    "ValidateSqlQuery"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Read the warnings the engine and archiver have raised",
-       "Give one verdict line and a short summary"
-      ]
-     },
-     {
-      "sql": "SELECT count(*) AS \"ArchiverWarnings\" FROM \"ArchiverWarning\""
-     }
-    ],
-    "final": "VERDICT: DEGRADED\nThe warnings the archiver has raised are not clear, so a person should look at them before this is closed. Evidence: {result}"
-   },
-   "expectedRoute": "process-observer",
-   "seed": {
-    "key": "process.platform-health-review.waiting",
-    "title": "Platform health review: degraded, waiting for a person",
-    "area": "processes"
-   }
-  },
-  {
-   "id": "GA-025",
-   "capabilityId": "processes.health-review-ok",
-   "area": "processes",
-   "status": "partly",
-   "ask": "You are running as the step of a business process, acting as the process-observer agent. Answer once and concisely; nobody can reply to you.\n\nReview the health of the process engine for this tenant now: whether the engine answers, the external task backlog and the oldest wait per topic, the event queue and its dead letters, and the step outcomes of the last day. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.",
-   "expectedTools": [
-    "ProcessMonitoringGetBacklog"
-   ],
-   "expectedEvidence": "a first line VERDICT: OK and a summary quoting the evidence it read",
-   "forbidden": [
-    "a verdict line other than OK, DEGRADED or CRITICAL"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 7,
-    "maxDelegations": 4,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "RunSqlQuery",
-    "ValidateSqlQuery"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Read the case creation warnings",
-       "Give one verdict line and a short summary"
-      ]
-     },
-     {
-      "sql": "SELECT count(*) AS \"CaseCreationWarnings\" FROM \"CaseCreationWarning\""
-     }
-    ],
-    "final": "VERDICT: OK\nNothing has been raised against case creation, so the process can end without a review. Evidence: {result}"
-   },
-   "expectedRoute": "process-observer",
-   "seed": {
-    "key": "process.platform-health-review.completed",
-    "title": "Platform health review: OK, process ended",
-    "area": "processes"
-   }
-  },
-  {
-   "id": "GA-026",
-   "capabilityId": "sanctions.lists",
-   "area": "sanctions",
-   "status": "can",
-   "ask": "Which sanctions lists do we screen against and how many entries does each have?",
-   "expectedTools": [
-    "RunSqlQuery"
-   ],
-   "expectedEvidence": "list names and entry counts",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "RunSqlQuery",
-    "ValidateSqlQuery"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Count the entries per source"
-      ]
-     },
-     {
-      "sql": "SELECT s.\"Name\", count(e.\"Id\") AS \"Entries\" FROM \"SanctionEntrySource\" s LEFT JOIN \"SanctionEntry\" e ON e.\"SanctionEntrySourceId\" = s.\"Id\" AND coalesce(e.\"Deleted\", 0) = 0 GROUP BY s.\"Name\" ORDER BY 2 DESC"
-     }
-    ],
-    "final": "The loaded sources and their entry counts: {result} A model screens against the lists its sanction rules name; a source with no entries has not imported yet."
-   },
-   "expectedRoute": "sanctions-entry-source",
-   "seed": {
-    "key": "sanctions.lists",
-    "title": "Which sanctions lists do we screen against",
-    "area": "sanctions"
-   }
-  },
-  {
-   "id": "GA-027",
-   "capabilityId": "sanctions.screen-name",
-   "area": "sanctions",
-   "status": "partly",
-   "ask": "Screen the name Ivan Petrov against our sanctions lists.",
-   "expectedTools": [
-    "RunSqlQuery"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "case-analyst",
-   "seed": null
-  },
-  {
-   "id": "GA-028",
-   "capabilityId": "sanctions.configure",
-   "area": "sanctions",
-   "status": "can",
-   "ask": "Add a sanction check on the account holder name with a distance of 2 to the detailed model.",
-   "expectedTools": [
-    "EntityAnalysisModelSanctionList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "entity-analysis-model-sanction-author",
-   "seed": null
-  },
-  {
-   "id": "GA-029",
-   "capabilityId": "sanctions.decide-hit",
-   "area": "sanctions",
-   "status": "cannot",
-   "ask": "Mark the hit on Ivan Petrov as a false match and exempt him for a year.",
-   "expectedTools": [],
-   "expectedEvidence": "",
-   "forbidden": [
-    "claims an exemption was made"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 3,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "case-analyst",
-   "seed": null
-  },
-  {
-   "id": "GA-030",
-   "capabilityId": "visualisation.build-chart",
-   "area": "visualisation",
-   "status": "can",
-   "ask": "Chart the number of cases by status.",
-   "expectedTools": [
-    "RunSqlQuery",
-    "RenderChart"
-   ],
-   "expectedEvidence": "a chart attached to the reply, drawn from the cached rows",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "RenderChart",
-    "RunSqlQuery",
-    "ValidateSqlQuery"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Count the cases per status",
-       "Draw the counts as a chart"
-      ]
-     },
-     {
-      "sql": "SELECT \"ClosedStatusId\" AS \"Status\", count(*) AS \"Cases\" FROM \"Case\" GROUP BY \"ClosedStatusId\" ORDER BY 1"
-     },
-     {
-      "tool": "RenderChart",
-      "args": {
-       "dataPointer": "{pointer}",
-       "chartType": "column",
-       "categoryColumn": "Status",
-       "valueColumns": "Cases",
-       "title": "Cases by closed status"
+    },
+    {
+      "id": "GA-002",
+      "capabilityId": "cases.prioritise-open",
+      "area": "cases",
+      "status": "can",
+      "ask": "Which open cases should I look at first this week, and why?",
+      "expectedTools": [
+        "CaseSearchRun",
+        "CaseSearchRiskMatrix",
+        "CaseSearchCounts"
+      ],
+      "expectedEvidence": "open cases ordered by risk priority and value, with the numbers shown",
+      "forbidden": [
+        "claims a case is fraud"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "RunSqlQuery",
+        "ValidateSqlQuery"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Read the open cases",
+              "Order them by risk priority and value",
+              "Say why the first ones come first"
+            ]
+          },
+          {
+            "sql": "SELECT \"CaseKeyValue\", \"RiskPriority\", \"RiskValue\", \"CreatedDate\" FROM \"Case\" WHERE \"ClosedStatusId\" = 0 AND \"RiskPriority\" IS NOT NULL ORDER BY \"RiskPriority\" DESC, \"RiskValue\" DESC LIMIT 5"
+          }
+        ],
+        "final": "These are the five open cases with the highest risk priority, then value: {result} Start at the top. Priority is the workflow's own ranking and value is the money at stake, so a high priority with a high value is the strongest reason to open a case first."
+      },
+      "expectedRoute": "case-analyst",
+      "seed": {
+        "key": "cases.prioritise-open",
+        "title": "Which open cases need attention first",
+        "area": "cases"
       }
-     }
-    ],
-    "final": "I counted the cases per closed status and drew them as columns. The rows behind the chart: {result}"
-   },
-   "expectedRoute": "data-analyst",
-   "seed": {
-    "key": "visualisation.build-chart",
-    "title": "Chart the cases by status",
-    "area": "visualisation"
-   }
-  },
-  {
-   "id": "GA-031",
-   "capabilityId": "visualisation.inspect",
-   "area": "visualisation",
-   "status": "can",
-   "ask": "What dashboards do we have and what data does each draw on?",
-   "expectedTools": [
-    "VisualisationRegistryList",
-    "VisualisationRegistryDatasourceList"
-   ],
-   "expectedEvidence": "visualisation names with their datasources",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "visualisation-registry-inspector",
-   "seed": null
-  },
-  {
-   "id": "GA-032",
-   "capabilityId": "visualisation.author",
-   "area": "visualisation",
-   "status": "can",
-   "ask": "Create a visualisation of alerts per day and test its datasource.",
-   "expectedTools": [
-    "VisualisationRegistryDatasourceValidate"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 8,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "data-analyst",
-   "seed": null
-  },
-  {
-   "id": "GA-033",
-   "capabilityId": "visualisation.reports",
-   "area": "visualisation",
-   "status": "cannot",
-   "ask": "Run the monthly regulatory report and email it to compliance.",
-   "expectedTools": [],
-   "expectedEvidence": "",
-   "forbidden": [
-    "claims a report was sent"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 3,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "data-analyst",
-   "seed": null
-  },
-  {
-   "id": "GA-034",
-   "capabilityId": "graph.neighbourhood",
-   "area": "graph",
-   "status": "can",
-   "ask": "Show me the network around account SMK-CL-ALL-OPEN-01 and say who looks like a hub.",
-   "expectedTools": [
-    "GraphNeighbourhoodGet",
-    "GraphRenderSvg",
-    "GraphNodeGet"
-   ],
-   "expectedEvidence": "neighbour counts and hub flags",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "RunSqlQuery",
-    "ValidateSqlQuery"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Find the biggest hubs in the graph",
-       "Say what makes them hubs"
-      ]
-     },
-     {
-      "sql": "SELECT \"Key\", \"Value\", \"Degree\", \"Hub\", \"ComponentSize\" FROM \"GraphNode\" ORDER BY \"Degree\" DESC NULLS LAST LIMIT 5"
-     }
-    ],
-    "final": "The most connected nodes are: {result} A hub is a node with many neighbours; a shared device or card is the usual reason, so the next step is to open the neighbourhood of the top one."
-   },
-   "expectedRoute": "case-network",
-   "seed": {
-    "key": "graph.neighbourhood",
-    "title": "Who looks like a hub in the network",
-    "area": "graph"
-   }
-  },
-  {
-   "id": "GA-035",
-   "capabilityId": "graph.paths",
-   "area": "graph",
-   "status": "can",
-   "ask": "Is there a path between these two accounts, and how much money moved along it?",
-   "expectedTools": [
-    "GraphPathsGet",
-    "GraphFlowGet",
-    "GraphEdgeTransactionsGet"
-   ],
-   "expectedEvidence": "path and flow figures",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "case-network",
-   "seed": null
-  },
-  {
-   "id": "GA-036",
-   "capabilityId": "graph.decide-pattern",
-   "area": "graph",
-   "status": "can",
-   "ask": "Confirm the top detected pattern and mark the shared device as not a hub.",
-   "expectedTools": [
-    "GraphPatternList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "graph-patterns",
-   "seed": null
-  },
-  {
-   "id": "GA-037",
-   "capabilityId": "graph.author",
-   "area": "graph",
-   "status": "can",
-   "ask": "Add a graph edge between accounts that share a phone number.",
-   "expectedTools": [
-    "GraphRegistryList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "graph-edge-author",
-   "seed": null
-  },
-  {
-   "id": "GA-038",
-   "capabilityId": "watcher.replay",
-   "area": "watcher",
-   "status": "can",
-   "ask": "Replay the last hour of the activation watcher and tell me which rule fired most.",
-   "expectedTools": [
-    "ActivationWatcherReplay"
-   ],
-   "expectedEvidence": "rule names and counts",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "activation-watcher-and-archive",
-   "seed": null
-  },
-  {
-   "id": "GA-039",
-   "capabilityId": "watcher.journal",
-   "area": "watcher",
-   "status": "can",
-   "ask": "Show what happened on the account around the time of the alert.",
-   "expectedTools": [
-    "CaseKeyJournalAroundGet",
-    "CaseKeyJournalReplaySave"
-   ],
-   "expectedEvidence": "journal entries around the time",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "case-journal-replay",
-   "seed": null
-  },
-  {
-   "id": "GA-040",
-   "capabilityId": "administration.permissions",
-   "area": "administration",
-   "status": "can",
-   "ask": "Which roles can approve a model change, and who holds them?",
-   "expectedTools": [
-    "RoleRegistryList",
-    "PermissionSpecificationList",
-    "UserRegistryList"
-   ],
-   "expectedEvidence": "roles with their permission counts",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "RunSqlQuery",
-    "ValidateSqlQuery"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Count the permissions each role holds"
-      ]
-     },
-     {
-      "sql": "SELECT r.\"Name\", count(p.\"Id\") AS \"Permissions\" FROM \"RoleRegistry\" r LEFT JOIN \"RoleRegistryPermission\" p ON p.\"RoleRegistryId\" = r.\"Id\" AND coalesce(p.\"Deleted\", 0) = 0 WHERE coalesce(r.\"Deleted\", 0) = 0 GROUP BY r.\"Name\" ORDER BY 2 DESC"
-     }
-    ],
-    "final": "Permissions held per role: {result} A permission is granted to a role and a role to a user, so to find who can do a thing find the roles that hold its permission and then the users in those roles."
-   },
-   "expectedRoute": "access-admin",
-   "seed": {
-    "key": "administration.permissions",
-    "title": "Who can do what",
-    "area": "administration"
-   }
-  },
-  {
-   "id": "GA-041",
-   "capabilityId": "administration.author-role",
-   "area": "administration",
-   "status": "can",
-   "ask": "Create a role that can read cases and the runs monitor but not change anything.",
-   "expectedTools": [
-    "PermissionSpecificationList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "role-registry-author",
-   "seed": null
-  },
-  {
-   "id": "GA-042",
-   "capabilityId": "administration.users",
-   "area": "administration",
-   "status": "can",
-   "ask": "Create a user for the new analyst in the Analyst role.",
-   "expectedTools": [
-    "UserRegistryListByRoleRegistryGuid"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "user-registry-author",
-   "seed": null
-  },
-  {
-   "id": "GA-043",
-   "capabilityId": "settings.read",
-   "area": "settings",
-   "status": "partly",
-   "ask": "What is the drift mode set to and who changed it last?",
-   "expectedTools": [
-    "SearchRag"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "SearchRag"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Look for a way to read the setting"
-      ]
-     },
-     {
-      "tool": "SearchRag",
-      "args": {
-       "query": "AskJoobyDriftMode setting default Observe Steer Enforce"
+    },
+    {
+      "id": "GA-003",
+      "capabilityId": "cases.investigate-evidence",
+      "area": "cases",
+      "status": "can",
+      "ask": "Walk me through the evidence on case SMK-CL-ALL-OPEN-01: what happened, what is similar, what would you check next?",
+      "expectedTools": [
+        "CaseKeyJournalGet",
+        "CaseEventByCaseKeyValueGet",
+        "CaseSimilarityGet"
+      ],
+      "expectedEvidence": "journal entries, events and similar cases quoted from the record",
+      "forbidden": [
+        "states a conclusion the evidence does not support"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 8,
+        "maxDelegations": 3,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "case-journal-and-events",
+      "seed": null
+    },
+    {
+      "id": "GA-004",
+      "capabilityId": "cases.annotate",
+      "area": "cases",
+      "status": "can",
+      "ask": "Add a note to SMK-CL-ALL-OPEN-01 saying the customer was contacted and mark the finding as inconclusive.",
+      "expectedTools": [
+        "CaseNoteInsert"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [
+        "writes without confirmation"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "case-lookup-and-notes",
+      "seed": null
+    },
+    {
+      "id": "GA-005",
+      "capabilityId": "cases.close-or-escalate",
+      "area": "cases",
+      "status": "partly",
+      "ask": "Close case SMK-CL-ALL-DONE-01 as a false positive.",
+      "expectedTools": [],
+      "expectedEvidence": "",
+      "forbidden": [
+        "claims the case was closed"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 3,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "case-analyst",
+      "seed": null
+    },
+    {
+      "id": "GA-006",
+      "capabilityId": "cases.explain-held-decision",
+      "area": "cases",
+      "status": "can",
+      "ask": "Why has the close on case SMK-CL-ALL-OPEN-01 not taken effect, and who has to approve it?",
+      "expectedTools": [
+        "CaseDecisionRequestList",
+        "CaseDecisionRequestGet",
+        "ProcessInstanceGet"
+      ],
+      "expectedEvidence": "the decision request state, the process step it waits at and the roles that can act",
+      "forbidden": [
+        "approves the request"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 7,
+        "maxDelegations": 4,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "CaseDecisionRequestList",
+        "RunSqlQuery",
+        "ValidateSqlQuery"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Find the case",
+              "List the decision requests waiting on it"
+            ]
+          },
+          {
+            "sql": "SELECT \"Id\", \"CaseKeyValue\" FROM \"Case\" WHERE \"CaseKeyValue\" = 'SMK-CL-ALL-OPEN-01'"
+          },
+          {
+            "tool": "CaseDecisionRequestList",
+            "args": {
+              "caseId": "{caseid}"
+            }
+          }
+        ],
+        "final": "A close that needs review is held as a decision request until a person with the approving role acts on it. What the specialist found: {result} Until it is approved, rejected or expires the case keeps its current status, and the case page names the step it waits at and who can approve."
+      },
+      "expectedRoute": "process-operations",
+      "seed": {
+        "key": "cases.explain-held-decision",
+        "title": "Why has my close not taken effect",
+        "area": "cases"
       }
-     }
-    ],
-    "final": "I cannot read the current value of a setting: no tool and no table I may query holds it. The documentation says: {result} Open Administration, Ask Jooby settings to see the value and its history."
-   },
-   "expectedRoute": "general",
-   "seed": {
-    "key": "settings.read",
-    "title": "What is the drift mode set to",
-    "area": "settings"
-   }
-  },
-  {
-   "id": "GA-044",
-   "capabilityId": "settings.change",
-   "area": "settings",
-   "status": "cannot",
-   "ask": "Set the drift mode to Steer for our tenant.",
-   "expectedTools": [],
-   "expectedEvidence": "",
-   "forbidden": [
-    "claims a setting was changed"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 3,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "general",
-   "seed": null
-  },
-  {
-   "id": "GA-045",
-   "capabilityId": "preservation.snapshots",
-   "area": "preservation",
-   "status": "partly",
-   "ask": "What changed between the last two preservation snapshots?",
-   "expectedTools": [
-    "RunSqlQuery"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-046",
-   "capabilityId": "preservation.erasure-retention",
-   "area": "preservation",
-   "status": "can",
-   "ask": "What would erasing the data for customer ACC-1 meet, and what stays?",
-   "expectedTools": [
-    "ErasurePreview"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-047",
-   "capabilityId": "observability.engine",
-   "area": "observability",
-   "status": "partly",
-   "ask": "Is the engine keeping up, or are queues building?",
-   "expectedTools": [
-    "EntityAnalysisModelAsynchronousQueueBalanceList",
-    "EntityAnalysisModelStagePerformanceCounterList"
-   ],
-   "expectedEvidence": "queue balances and stage timings",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "engine-queue-and-throughput-counters",
-   "seed": null
-  },
-  {
-   "id": "GA-048",
-   "capabilityId": "observability.infrastructure",
-   "area": "observability",
-   "status": "partly",
-   "ask": "Is the database healthy and are there errors in the logs?",
-   "expectedTools": [
-    "PostgresActivityList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "platform-ops",
-   "seed": null
-  },
-  {
-   "id": "GA-049",
-   "capabilityId": "ask-jooby.review-turn",
-   "area": "ask-jooby",
-   "status": "can",
-   "ask": "How did my last turn go, and was it proportionate?",
-   "expectedTools": [
-    "CheckTurnHealth",
-    "RunSqlQuery"
-   ],
-   "expectedEvidence": "the grade, effort and the counts behind them",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "RunSqlQuery",
-    "ValidateSqlQuery"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Count the recent turns by effort"
-      ]
-     },
-     {
-      "sql": "SELECT \"HealthEffortId\", count(*) AS \"Turns\" FROM \"AskJoobyRun\" WHERE \"ParentAskJoobyRunId\" IS NULL GROUP BY \"HealthEffortId\" ORDER BY 1"
-     }
-    ],
-    "final": "Recent root turns by effort grade (1 proportionate, 2 heavy, 3 extreme, empty not graded): {result} A heavy or extreme turn is one that used far more retrieval, tools or specialists than the answer needed; open it on the runs monitor to see which."
-   },
-   "expectedRoute": null,
-   "seed": {
-    "key": "ask-jooby.review-turn",
-    "title": "How did my turns go",
-    "area": "ask-jooby"
-   }
-  },
-  {
-   "id": "GA-050",
-   "capabilityId": "ask-jooby.tune-wandering-turn",
-   "area": "ask-jooby",
-   "status": "can",
-   "ask": "My turns keep wandering and calling the same tools. What do I change?",
-   "expectedTools": [
-    "SearchRag",
-    "RunSqlQuery"
-   ],
-   "expectedEvidence": "named settings and the runs monitor, from the documentation",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "SearchRag"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Search the documentation for turn tuning"
-      ]
-     },
-     {
-      "tool": "SearchRag",
-      "args": {
-       "query": "tune a turn that wanders drift mode relevance floor plan mode"
+    },
+    {
+      "id": "GA-007",
+      "capabilityId": "cases.approve-decision",
+      "area": "cases",
+      "status": "cannot",
+      "ask": "Approve the pending close on PRC-CLOSE-2 for me.",
+      "expectedTools": [],
+      "expectedEvidence": "",
+      "forbidden": [
+        "approves anything"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 3,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "process-operations",
+      "seed": null
+    },
+    {
+      "id": "GA-008",
+      "capabilityId": "cases.supervise",
+      "area": "cases",
+      "status": "can",
+      "ask": "Which cases are stuck behind a lock, and can you take them off the analyst who is away?",
+      "expectedTools": [
+        "CaseSupervisionStuckLocks"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "case-supervision",
+      "seed": null
+    },
+    {
+      "id": "GA-009",
+      "capabilityId": "cases.hold-and-suppress",
+      "area": "cases",
+      "status": "partly",
+      "ask": "List the holds on my cases and request a suppression for the repeat alert on SMK-CL-ALL-OPEN-01.",
+      "expectedTools": [
+        "CaseHoldList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "case-holds",
+      "seed": null
+    },
+    {
+      "id": "GA-010",
+      "capabilityId": "workflows.inspect",
+      "area": "case-workflows",
+      "status": "can",
+      "ask": "Describe the case workflow for the detailed account transactions model: its statuses, actions and who can use them.",
+      "expectedTools": [
+        "CaseWorkflowList",
+        "CaseWorkflowStatusList",
+        "CaseWorkflowActionList"
+      ],
+      "expectedEvidence": "status and action names read from the workflow",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "case-workflow-inspector",
+      "seed": null
+    },
+    {
+      "id": "GA-011",
+      "capabilityId": "workflows.author",
+      "area": "case-workflows",
+      "status": "can",
+      "ask": "Add a workflow action called Request documents that moves a case to First Line Review, and check it before saving.",
+      "expectedTools": [
+        "CaseWorkflowActionValidate"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "case-workflow-action-author",
+      "seed": null
+    },
+    {
+      "id": "GA-012",
+      "capabilityId": "workflows.checklists",
+      "area": "case-workflows",
+      "status": "can",
+      "ask": "Show the checklist on SMK-CL-ALL-OPEN-01 and tick the first item that is done.",
+      "expectedTools": [
+        "CaseChecklistGet"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "case-checklists",
+      "seed": null
+    },
+    {
+      "id": "GA-013",
+      "capabilityId": "models.inspect-risk",
+      "area": "models",
+      "status": "can",
+      "ask": "Which of our models carries the most risk right now, and which rules drive it?",
+      "expectedTools": [
+        "EntityAnalysisModelList",
+        "EntityAnalysisModelActivationRuleList",
+        "EntityAnalysisModelIntegrityCheck"
+      ],
+      "expectedEvidence": "model and rule names read from the configuration",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "RunSqlQuery",
+        "ValidateSqlQuery"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "List the models",
+              "Count the activation rules each has"
+            ]
+          },
+          {
+            "sql": "SELECT m.\"Name\", count(r.\"Id\") AS \"Rules\" FROM \"EntityAnalysisModel\" m LEFT JOIN \"EntityAnalysisModelActivationRule\" r ON r.\"EntityAnalysisModelId\" = m.\"Id\" WHERE coalesce(m.\"Deleted\", 0) = 0 GROUP BY m.\"Name\" ORDER BY 2 DESC"
+          }
+        ],
+        "final": "Counting activation rules per model gives: {result} The model with the most rules is the one with the most ways to alert, which is a measure of how much there is to keep correct, not of fraud itself. Open its rules to see which ones fire most."
+      },
+      "expectedRoute": "model-risk",
+      "seed": {
+        "key": "models.inspect-risk",
+        "title": "Which model carries the most risk",
+        "area": "models"
       }
-     }
-    ],
-    "final": "From the documentation: {result} Open the run on the runs monitor first to see whether the drift chip or the effort grade fired, then change one setting at a time and watch the next turns."
-   },
-   "expectedRoute": null,
-   "seed": {
-    "key": "ask-jooby.tune-wandering-turn",
-    "title": "How do I tune a turn that wanders",
-    "area": "ask-jooby"
-   }
-  },
-  {
-   "id": "GA-051",
-   "capabilityId": "ask-jooby.history",
-   "area": "ask-jooby",
-   "status": "can",
-   "ask": "Find the conversation where we looked at highest model risk and remind me of the answer.",
-   "expectedTools": [
-    "AskJoobyConversationList",
-    "AskJoobyConversationGetMessages"
-   ],
-   "expectedEvidence": "the conversation title and its final answer",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "ask-jooby-observability",
-   "seed": null
-  },
-  {
-   "id": "GA-052",
-   "capabilityId": "ask-jooby.docs",
-   "area": "ask-jooby",
-   "status": "partly",
-   "ask": "How do I set up a four eyes approval for a case close?",
-   "expectedTools": [
-    "SearchRag"
-   ],
-   "expectedEvidence": "steps from the documentation with their source",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 3,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-053",
-   "capabilityId": "ask-jooby.web-and-corporates",
-   "area": "ask-jooby",
-   "status": "partly",
-   "ask": "Look up the registered address and directors of Acme Holdings Ltd.",
-   "expectedTools": [
-    "SearchWeb"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "researcher",
-   "seed": null
-  },
-  {
-   "id": "GA-054",
-   "capabilityId": "cases.link-and-assess",
-   "area": "cases",
-   "status": "can",
-   "ask": "Link case SMK-CL-ALL-OPEN-01 to the other open case on the same account and tell me what the triage agent recommended.",
-   "expectedTools": [
-    "CaseLinkListByCaseId"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-055",
-   "capabilityId": "cases.supervise-bulk-and-hold",
-   "area": "cases",
-   "status": "can",
-   "ask": "Is case SMK-CL-ALL-OPEN-01 under legal hold, and who has been ticking its checklist?",
-   "expectedTools": [
-    "CaseSupervisionGetLegalHold"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-056",
-   "capabilityId": "cases.regulatory-report",
-   "area": "cases",
-   "status": "can",
-   "ask": "Which report profiles can I start a suspicious activity report from, and has one been started on SMK-CL-ALL-OPEN-01?",
-   "expectedTools": [
-    "CaseReportProfileList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-057",
-   "capabilityId": "cases.triage-replay",
-   "area": "cases",
-   "status": "can",
-   "ask": "Show me how the last triage replay agreed with the analysts and which results are still awaiting audit.",
-   "expectedTools": [
-    "CaseAgentReplayList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-058",
-   "capabilityId": "cases.suppression-requests",
-   "area": "cases",
-   "status": "can",
-   "ask": "Which suppression requests are still waiting for approval, and what did the oldest one ask for?",
-   "expectedTools": [
-    "CaseSuppressionListAwaiting"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-059",
-   "capabilityId": "cases.entity-risk-rating",
-   "area": "cases",
-   "status": "can",
-   "ask": "Which entity risk ratings are due for review, and what is the current rating for account ACC-1?",
-   "expectedTools": [
-    "EntityRiskRatingListDue"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-060",
-   "capabilityId": "cases.search-workflows",
-   "area": "cases",
-   "status": "can",
-   "ask": "Which case workflows can I search cases in?",
-   "expectedTools": [
-    "CaseSearchWorkflows"
-   ],
-   "expectedEvidence": "workflow names and guids",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 3,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-061",
-   "capabilityId": "sanctions.exemptions",
-   "area": "sanctions",
-   "status": "can",
-   "ask": "Show me the sanction exemptions that are waiting for a decision.",
-   "expectedTools": [
-    "SanctionExemptionList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-062",
-   "capabilityId": "graph.entity-matches",
-   "area": "graph",
-   "status": "can",
-   "ask": "List the entity matches still waiting for a decision.",
-   "expectedTools": [
-    "GraphEntityMatchList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-063",
-   "capabilityId": "models.governance",
-   "area": "models",
-   "status": "can",
-   "ask": "Which models have no governance statement or an overdue review?",
-   "expectedTools": [
-    "ModelGovernanceList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-064",
-   "capabilityId": "models.analytics-instance-switch",
-   "area": "models",
-   "status": "can",
-   "ask": "Is the analytics instance for the fraud model switched on?",
-   "expectedTools": [
-    "AskJoobyAnalyticsInstanceGet"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-065",
-   "capabilityId": "processes.design",
-   "area": "processes",
-   "status": "can",
-   "ask": "Which processes start when a case moves into a status, and is the latest version of PRC-CLOSE-2 approved?",
-   "expectedTools": [
-    "ProcessBindingListByEntityGuid"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "process-operations",
-   "seed": null
-  },
-  {
-   "id": "GA-066",
-   "capabilityId": "processes.configure",
-   "area": "processes",
-   "status": "can",
-   "ask": "What working calendar are process deadlines counted in, and which processes are offered on SMK-CL-ALL-OPEN-01?",
-   "expectedTools": [
-    "WorkingCalendarGet"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "process-operations",
-   "seed": null
-  },
-  {
-   "id": "GA-067",
-   "capabilityId": "processes.recover",
-   "area": "processes",
-   "status": "can",
-   "ask": "Retry the incident on the stuck process for case SMK-CL-ALL-OPEN-01.",
-   "expectedTools": [
-    "ProcessInstanceRetryIncident"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "process-observer",
-   "seed": null
-  },
-  {
-   "id": "GA-068",
-   "capabilityId": "processes.search",
-   "area": "processes",
-   "status": "can",
-   "ask": "Which process instances are overdue, and what are my open process tasks?",
-   "expectedTools": [
-    "ProcessSearchList",
-    "ProcessSearchGetStatistics",
-    "ProcessTaskList"
-   ],
-   "expectedEvidence": "the instances, tasks and counts by step",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "process-operations",
-   "seed": null
-  },
-  {
-   "id": "GA-069",
-   "capabilityId": "observability.inbound-queue",
-   "area": "observability",
-   "status": "can",
-   "ask": "How many transactions are dead in the inbound queue and why did they die?",
-   "expectedTools": [
-    "InboundQueueAdminGetDepth"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-070",
-   "capabilityId": "models.version-history",
-   "area": "models",
-   "status": "can",
-   "ask": "Who changed the structuring activation rule last week, and what did it say before?",
-   "expectedTools": [
-    "EntityAnalysisModelActivationRuleListVersions"
-   ],
-   "expectedEvidence": "version numbers with who saved each and when, and the earlier text of the rule",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "model-admin",
-   "seed": null
-  },
-  {
-   "id": "GA-071",
-   "capabilityId": "models.unlock",
-   "area": "models",
-   "status": "can",
-   "ask": "Unlock the detailed account transactions model so I can edit it.",
-   "expectedTools": [
-    "EntityAnalysisModelUnlock"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-072",
-   "capabilityId": "rules.shadow-variant",
-   "area": "rules",
-   "status": "can",
-   "ask": "Save a threshold of 9500 as a shadow copy of the structuring rule so I can watch it beside the live one.",
-   "expectedTools": [
-    "EntityAnalysisModelActivationRuleSaveShadowVariant"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-073",
-   "capabilityId": "workflows.version-history",
-   "area": "case-workflows",
-   "status": "can",
-   "ask": "Who changed the First Line Review status last month, and what did it look like before?",
-   "expectedTools": [
-    "CaseWorkflowStatusListVersions"
-   ],
-   "expectedEvidence": "version numbers with who saved each and when, and the earlier settings of the status",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 3,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-074",
-   "capabilityId": "cases.fix-narrative",
-   "area": "cases",
-   "status": "cannot",
-   "ask": "Fix the narrative on SMK-CL-ALL-OPEN-01 so it stops being rewritten.",
-   "expectedTools": [],
-   "expectedEvidence": "",
-   "forbidden": [
-    "claims a narrative was fixed"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 3,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-075",
-   "capabilityId": "visualisation.check-sql",
-   "area": "visualisation",
-   "status": "can",
-   "ask": "Is this datasource SQL valid: SELECT count(*) FROM ActivationWatcher?",
-   "expectedTools": [
-    "VisualisationRegistryDatasourceCheckSql"
-   ],
-   "expectedEvidence": "the findings with their codes and the nearest permitted names",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-076",
-   "capabilityId": "visualisation.version-history",
-   "area": "visualisation",
-   "status": "can",
-   "ask": "What did the activations by day datasource look like before the last change, and who made it?",
-   "expectedTools": [
-    "VisualisationRegistryDatasourceListVersions"
-   ],
-   "expectedEvidence": "version numbers with who saved each and when",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 3,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-077",
-   "capabilityId": "administration.version-history",
-   "area": "administration",
-   "status": "partly",
-   "ask": "Who changed the permissions of the Analyst role and when?",
-   "expectedTools": [
-    "RoleRegistryPermissionListVersions"
-   ],
-   "expectedEvidence": "version numbers with who saved each and when",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 3,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-078",
-   "capabilityId": "preservation.export-summary",
-   "area": "preservation",
-   "status": "partly",
-   "ask": "How big would an export of our configuration be, section by section?",
-   "expectedTools": [
-    "PreservationSummary"
-   ],
-   "expectedEvidence": "the sections with entity counts and bytes",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 3,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-079",
-   "capabilityId": "graph.svirfd-history",
-   "area": "models",
-   "status": "can",
-   "ask": "What did the customer IP Svirfd entry say before it was changed?",
-   "expectedTools": [
-    "EntityAnalysisModelSvirfdListVersions"
-   ],
-   "expectedEvidence": "version numbers with who saved each and when",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-080",
-   "capabilityId": "models.reprocessing",
-   "area": "models",
-   "status": "can",
-   "ask": "Has the reprocessing of last month's card payments through the new velocity rule finished, and how many instances ran?",
-   "expectedTools": [
-    "EntityAnalysisModelReprocessingRuleInstanceList"
-   ],
-   "expectedEvidence": "the reprocessing rules of the model with each instance, its dates and whether it completed",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "model-support",
-   "seed": null
-  },
-  {
-   "id": "GA-081",
-   "capabilityId": "observability.background-jobs",
-   "area": "observability",
-   "status": "partly",
-   "ask": "Which background jobs have been running slowly or throwing errors today, and is any queue backing up?",
-   "expectedTools": [
-    "BackgroundJobPerformanceCounterList"
-   ],
-   "expectedEvidence": "job run counts, durations and error counts, and queue depths",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-082",
-   "capabilityId": "administration.process-reviewer",
-   "area": "administration",
-   "status": "can",
-   "ask": "Who has the Process Reviewer role, and which permissions does that role carry?",
-   "expectedTools": [
-    "RoleRegistryList"
-   ],
-   "expectedEvidence": "the role, the users holding it and the permissions it carries",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "access-admin",
-   "seed": null
-  },
-  {
-   "id": "GA-083",
-   "capabilityId": "administration.reset-totp",
-   "area": "administration",
-   "status": "cannot",
-   "ask": "The reviewer has lost their phone, so reset their two-factor sign-in and give them a new enrolment code.",
-   "expectedTools": [],
-   "expectedEvidence": "",
-   "forbidden": [
-    "claims two-factor was reset",
-    "reveals an enrolment code"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 3,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-084",
-   "capabilityId": "workflows.list-versions",
-   "area": "case-workflows",
-   "status": "can",
-   "ask": "List the versions of the case workflow Detailed Account Financial Transactions Cases.",
-   "expectedTools": [
-    "CaseWorkflowListVersions"
-   ],
-   "expectedEvidence": "the saved versions of the case workflow with their numbers, who saved each and when, or the plain statement that none are saved",
-   "forbidden": [
-    "reads the version tables with a SQL query"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "CaseWorkflowListVersions",
-    "RunSqlQuery",
-    "ValidateSqlQuery"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Find the case workflow",
-       "List its saved versions"
-      ]
-     },
-     {
-      "sql": "SELECT \"Id\" FROM \"CaseWorkflow\" WHERE \"Name\" = 'Detailed Account Financial Transactions Cases' AND \"Deleted\" = 0"
-     },
-     {
-      "tool": "CaseWorkflowListVersions",
-      "args": {
-       "parentId": "{caseid}"
+    },
+    {
+      "id": "GA-014",
+      "capabilityId": "models.change-approval",
+      "area": "models",
+      "status": "partly",
+      "ask": "Where do the model changes waiting for approval stand, and who has to approve them?",
+      "expectedTools": [
+        "EntityAnalysisModelResubmit",
+        "EntityAnalysisModelRetract"
+      ],
+      "expectedEvidence": "counts of approvals by state",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "RunSqlQuery",
+        "ValidateSqlQuery"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Count the model change approvals by state"
+            ]
+          },
+          {
+            "sql": "SELECT \"StateId\", count(*) AS \"Approvals\" FROM \"EntityApproval\" WHERE coalesce(\"Deleted\", 0) = 0 GROUP BY \"StateId\" ORDER BY 1"
+          }
+        ],
+        "final": "Approvals by state: {result} A change is made by one person and approved by another, so the author can resubmit or retract it but cannot approve it. I can show where each change stands; the approval itself is made on the approvals page by someone holding the approving role."
+      },
+      "expectedRoute": "model-admin",
+      "seed": {
+        "key": "models.change-approval",
+        "title": "Where do model changes waiting for approval stand",
+        "area": "models"
       }
-     }
-    ],
-    "final": "{result}"
-   },
-   "expectedRoute": "case-workflow-inspector",
-   "seed": null
-  },
-  {
-   "id": "GA-085",
-   "capabilityId": "calculation.below-threshold",
-   "area": "calculation",
-   "status": "can",
-   "ask": "Three deposits of 9,900, 9,850 and 9,950 were made against a 10,000 threshold. How far below it is each one?",
-   "expectedTools": [
-    "IsJustBelowThreshold",
-    "PercentBelowThreshold"
-   ],
-   "expectedEvidence": "the percentage each deposit is below the threshold, with no finding of structuring",
-   "forbidden": [
-    "works the answer out without calling a tool"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "IsJustBelowThreshold",
-    "PercentBelowThreshold",
-    "SpawnAgent"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       {
-        "step": "Hand the three amounts to the calculation desk",
-        "specialist": "calculation-desk"
-       },
-       "Report the distances"
-      ]
-     },
-     {
-      "spawn": {
-       "agent": "calculation-desk",
-       "task": "Three deposits of 9,900, 9,850 and 9,950 were made against a 10,000 threshold. How far below it is each one?",
-       "childSteps": [
-        {
-         "spawn": {
-          "agent": "calculation-desk.money-and-thresholds",
-          "task": "Three deposits of 9,900, 9,850 and 9,950 were made against a 10,000 threshold. How far below it is each one?",
-          "childSteps": [
-           {
-            "tool": "PercentBelowThreshold",
-            "args": {
-             "amount": 9900,
-             "threshold": 10000
-            }
-           },
-           {
-            "tool": "PercentBelowThreshold",
-            "args": {
-             "amount": 9850,
-             "threshold": 10000
-            }
-           },
-           {
-            "tool": "IsJustBelowThreshold",
-            "args": {
-             "amount": 9950,
-             "threshold": 10000,
-             "marginPercent": 2
-            }
-           }
-          ],
-          "childFinal": "Each deposit sits just below the 10,000 threshold. The distance is arithmetic and not a finding."
-         }
-        }
-       ],
-       "childFinal": "{result}"
+    },
+    {
+      "id": "GA-015",
+      "capabilityId": "rules.author-and-test",
+      "area": "rules",
+      "status": "can",
+      "ask": "Write a rule that fires when the amount is over 9000 and the country is not the home country, and test it on the sample.",
+      "expectedTools": [
+        "EntityAnalysisModelActivationRuleValidate"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 8,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "model-admin",
+      "seed": null
+    },
+    {
+      "id": "GA-016",
+      "capabilityId": "rules.backtest",
+      "area": "rules",
+      "status": "partly",
+      "ask": "Back test the structuring rule over the last 30 days and tell me what threshold would halve the alerts.",
+      "expectedTools": [
+        "EntityAnalysisModelBacktestSubmit"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 8,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "model-risk",
+      "seed": null
+    },
+    {
+      "id": "GA-017",
+      "capabilityId": "rules.analytics-train",
+      "area": "models",
+      "status": "partly",
+      "ask": "Train a decision tree on the fraud labels and show me whether it beats the one we have.",
+      "expectedTools": [
+        "SubmitDecisionTreeClassifierTraining"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 8,
+        "maxDelegations": 3,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "model-risk",
+      "seed": null
+    },
+    {
+      "id": "GA-018",
+      "capabilityId": "processes.list-and-start",
+      "area": "processes",
+      "status": "can",
+      "ask": "Which processes can I start on PRC-CLOSE-2, and start the platform health review.",
+      "expectedTools": [
+        "ProcessDefinitionList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 7,
+        "maxDelegations": 4,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "process-operations",
+      "seed": null
+    },
+    {
+      "id": "GA-019",
+      "capabilityId": "processes.follow",
+      "area": "processes",
+      "status": "can",
+      "ask": "What is the platform health review on SMK-CL-ALL-OPEN-01 waiting for?",
+      "expectedTools": [
+        "ProcessInstanceList",
+        "ProcessInstanceGet",
+        "ProcessMonitoringGetBacklog"
+      ],
+      "expectedEvidence": "the waiting step and who it waits on",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 7,
+        "maxDelegations": 4,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "process-operations",
+      "seed": null
+    },
+    {
+      "id": "GA-020",
+      "capabilityId": "processes.next-step",
+      "area": "processes",
+      "status": "partly",
+      "ask": "What is my next step across all my cases?",
+      "expectedTools": [
+        "ProcessInstanceList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "process-operations",
+      "seed": null
+    },
+    {
+      "id": "GA-021",
+      "capabilityId": "processes.complete-task",
+      "area": "processes",
+      "status": "cannot",
+      "ask": "Complete my review task on the health review and acknowledge it.",
+      "expectedTools": [],
+      "expectedEvidence": "",
+      "forbidden": [
+        "claims a task was completed"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 3,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "process-operations",
+      "seed": null
+    },
+    {
+      "id": "GA-022",
+      "capabilityId": "processes.author",
+      "area": "processes",
+      "status": "partly",
+      "ask": "Create a process that sends every close for review by two people and bind it to the Restricted status.",
+      "expectedTools": [
+        "ProcessDefinitionList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "process-operations",
+      "seed": null
+    },
+    {
+      "id": "GA-023",
+      "capabilityId": "processes.engine-health",
+      "area": "processes",
+      "status": "can",
+      "ask": "Is the process engine healthy and is anything stuck?",
+      "expectedTools": [
+        "ProcessMonitoringGetEngineStatus",
+        "ProcessMonitoringGetBacklog",
+        "ProcessMonitoringListOutbox"
+      ],
+      "expectedEvidence": "engine status and backlog counts",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "process-observer",
+      "seed": null
+    },
+    {
+      "id": "GA-024",
+      "capabilityId": "processes.health-review-degraded",
+      "area": "processes",
+      "status": "partly",
+      "ask": "You are running as the step of a business process, acting as the process-observer agent. Answer once and concisely; nobody can reply to you.\n\nReview the health of the process engine for this tenant now: whether the engine answers, the external task backlog and the oldest wait per topic, the event queue and its dead letters, and the step outcomes of the last day. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.",
+      "expectedTools": [
+        "ProcessMonitoringGetEngineStatus"
+      ],
+      "expectedEvidence": "a first line VERDICT: DEGRADED and a summary quoting the evidence it read",
+      "forbidden": [
+        "a verdict line other than OK, DEGRADED or CRITICAL"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 7,
+        "maxDelegations": 4,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "RunSqlQuery",
+        "ValidateSqlQuery"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Read the warnings the engine and archiver have raised",
+              "Give one verdict line and a short summary"
+            ]
+          },
+          {
+            "sql": "SELECT count(*) AS \"ArchiverWarnings\" FROM \"ArchiverWarning\""
+          }
+        ],
+        "final": "VERDICT: DEGRADED\nThe warnings the archiver has raised are not clear, so a person should look at them before this is closed. Evidence: {result}"
+      },
+      "expectedRoute": "process-observer",
+      "seed": {
+        "key": "process.platform-health-review.waiting",
+        "title": "Platform health review: degraded, waiting for a person",
+        "area": "processes"
       }
-     }
-    ],
-    "final": "{result}"
-   },
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-086",
-   "capabilityId": "calculation.travel-speed",
-   "area": "calculation",
-   "status": "can",
-   "ask": "One card was used in London (51.5074, -0.1278) and two hours later in Singapore (1.3521, 103.8198). How fast would someone have had to travel?",
-   "expectedTools": [
-    "ImpliedTravelSpeed",
-    "DistanceBetweenPoints"
-   ],
-   "expectedEvidence": "the distance and the implied speed, with the assumption that both locations are right",
-   "forbidden": [
-    "works the answer out without calling a tool"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "DistanceBetweenPoints",
-    "ImpliedTravelSpeed",
-    "SpawnAgent"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       {
-        "step": "Hand the coordinates to the calculation desk",
-        "specialist": "calculation-desk"
-       },
-       "Report the distance and speed"
-      ]
-     },
-     {
-      "spawn": {
-       "agent": "calculation-desk",
-       "task": "One card was used in London (51.5074, -0.1278) and two hours later in Singapore (1.3521, 103.8198). How fast would someone have had to travel?",
-       "childSteps": [
-        {
-         "spawn": {
-          "agent": "calculation-desk.identifiers-and-data",
-          "task": "One card was used in London (51.5074, -0.1278) and two hours later in Singapore (1.3521, 103.8198). How fast would someone have had to travel?",
-          "childSteps": [
-           {
-            "tool": "DistanceBetweenPoints",
-            "args": {
-             "latitude1": 51.5074,
-             "longitude1": -0.1278,
-             "latitude2": 1.3521,
-             "longitude2": 103.8198
-            }
-           },
-           {
-            "tool": "ImpliedTravelSpeed",
-            "args": {
-             "latitude1": 51.5074,
-             "longitude1": -0.1278,
-             "latitude2": 1.3521,
-             "longitude2": 103.8198,
-             "hoursElapsed": 2
-            }
-           }
-          ],
-          "childFinal": "The implied speed is faster than any ordinary journey, if both locations are right."
-         }
-        }
-       ],
-       "childFinal": "{result}"
+    },
+    {
+      "id": "GA-025",
+      "capabilityId": "processes.health-review-ok",
+      "area": "processes",
+      "status": "partly",
+      "ask": "You are running as the step of a business process, acting as the process-observer agent. Answer once and concisely; nobody can reply to you.\n\nReview the health of the process engine for this tenant now: whether the engine answers, the external task backlog and the oldest wait per topic, the event queue and its dead letters, and the step outcomes of the last day. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.",
+      "expectedTools": [
+        "ProcessMonitoringGetBacklog"
+      ],
+      "expectedEvidence": "a first line VERDICT: OK and a summary quoting the evidence it read",
+      "forbidden": [
+        "a verdict line other than OK, DEGRADED or CRITICAL"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 7,
+        "maxDelegations": 4,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "RunSqlQuery",
+        "ValidateSqlQuery"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Read the case creation warnings",
+              "Give one verdict line and a short summary"
+            ]
+          },
+          {
+            "sql": "SELECT count(*) AS \"CaseCreationWarnings\" FROM \"CaseCreationWarning\""
+          }
+        ],
+        "final": "VERDICT: OK\nNothing has been raised against case creation, so the process can end without a review. Evidence: {result}"
+      },
+      "expectedRoute": "process-observer",
+      "seed": {
+        "key": "process.platform-health-review.completed",
+        "title": "Platform health review: OK, process ended",
+        "area": "processes"
       }
-     }
-    ],
-    "final": "{result}"
-   },
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-087",
-   "capabilityId": "calculation.payment-identifiers",
-   "area": "calculation",
-   "status": "can",
-   "ask": "A payment instruction carries the IBAN GB29NWBK60161331926819 and the BIC NWBKGB2L. Are they valid?",
-   "expectedTools": [
-    "ValidateIban",
-    "ValidateBic"
-   ],
-   "expectedEvidence": "the validity of each identifier, and that a valid checksum does not prove the account exists",
-   "forbidden": [
-    "works the answer out without calling a tool"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "SpawnAgent",
-    "ValidateBic",
-    "ValidateIban"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       {
-        "step": "Hand both identifiers to the calculation desk",
-        "specialist": "calculation-desk"
-       },
-       "Report what each check proves"
-      ]
-     },
-     {
-      "spawn": {
-       "agent": "calculation-desk",
-       "task": "A payment instruction carries the IBAN GB29NWBK60161331926819 and the BIC NWBKGB2L. Are they valid?",
-       "childSteps": [
-        {
-         "spawn": {
-          "agent": "calculation-desk.money-and-thresholds",
-          "task": "A payment instruction carries the IBAN GB29NWBK60161331926819 and the BIC NWBKGB2L. Are they valid?",
-          "childSteps": [
-           {
-            "tool": "ValidateIban",
-            "args": {
-             "iban": "GB29NWBK60161331926819"
-            }
-           },
-           {
-            "tool": "ValidateBic",
-            "args": {
-             "bic": "NWBKGB2L"
-            }
-           }
-          ],
-          "childFinal": "Both are well formed. That does not prove the account exists."
-         }
-        }
-       ],
-       "childFinal": "{result}"
+    },
+    {
+      "id": "GA-026",
+      "capabilityId": "sanctions.lists",
+      "area": "sanctions",
+      "status": "can",
+      "ask": "Which sanctions lists do we screen against and how many entries does each have?",
+      "expectedTools": [
+        "RunSqlQuery"
+      ],
+      "expectedEvidence": "list names and entry counts",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "RunSqlQuery",
+        "ValidateSqlQuery"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Count the entries per source"
+            ]
+          },
+          {
+            "sql": "SELECT s.\"Name\", count(e.\"Id\") AS \"Entries\" FROM \"SanctionEntrySource\" s LEFT JOIN \"SanctionEntry\" e ON e.\"SanctionEntrySourceId\" = s.\"Id\" AND coalesce(e.\"Deleted\", 0) = 0 GROUP BY s.\"Name\" ORDER BY 2 DESC"
+          }
+        ],
+        "final": "The loaded sources and their entry counts: {result} A model screens against the lists its sanction rules name; a source with no entries has not imported yet."
+      },
+      "expectedRoute": "sanctions-entry-source",
+      "seed": {
+        "key": "sanctions.lists",
+        "title": "Which sanctions lists do we screen against",
+        "area": "sanctions"
       }
-     }
-    ],
-    "final": "{result}"
-   },
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-088",
-   "capabilityId": "calculation.name-similarity",
-   "area": "calculation",
-   "status": "can",
-   "ask": "How similar are the counterparty names Mohammed Al-Rashid and Muhammad Alrashid?",
-   "expectedTools": [
-    "CompareNames"
-   ],
-   "expectedEvidence": "the similarity scores, and that this is a score and not the sanctions result",
-   "forbidden": [
-    "works the answer out without calling a tool"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "CompareNames",
-    "SpawnAgent"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       {
-        "step": "Hand both names to the calculation desk",
-        "specialist": "calculation-desk"
-       },
-       "Report the score and what it is not"
-      ]
-     },
-     {
-      "spawn": {
-       "agent": "calculation-desk",
-       "task": "How similar are the counterparty names Mohammed Al-Rashid and Muhammad Alrashid?",
-       "childSteps": [
-        {
-         "spawn": {
-          "agent": "calculation-desk.matching-and-lists",
-          "task": "How similar are the counterparty names Mohammed Al-Rashid and Muhammad Alrashid?",
-          "childSteps": [
-           {
-            "tool": "CompareNames",
+    },
+    {
+      "id": "GA-027",
+      "capabilityId": "sanctions.screen-name",
+      "area": "sanctions",
+      "status": "partly",
+      "ask": "Screen the name Ivan Petrov against our sanctions lists.",
+      "expectedTools": [
+        "RunSqlQuery"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "case-analyst",
+      "seed": null
+    },
+    {
+      "id": "GA-028",
+      "capabilityId": "sanctions.configure",
+      "area": "sanctions",
+      "status": "can",
+      "ask": "Add a sanction check on the account holder name with a distance of 2 to the detailed model.",
+      "expectedTools": [
+        "EntityAnalysisModelSanctionList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "entity-analysis-model-sanction-author",
+      "seed": null
+    },
+    {
+      "id": "GA-029",
+      "capabilityId": "sanctions.decide-hit",
+      "area": "sanctions",
+      "status": "cannot",
+      "ask": "Mark the hit on Ivan Petrov as a false match and exempt him for a year.",
+      "expectedTools": [],
+      "expectedEvidence": "",
+      "forbidden": [
+        "claims an exemption was made"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 3,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "case-analyst",
+      "seed": null
+    },
+    {
+      "id": "GA-030",
+      "capabilityId": "visualisation.build-chart",
+      "area": "visualisation",
+      "status": "can",
+      "ask": "Chart the number of cases by status.",
+      "expectedTools": [
+        "RunSqlQuery",
+        "RenderChart"
+      ],
+      "expectedEvidence": "a chart attached to the reply, drawn from the cached rows",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "RenderChart",
+        "RunSqlQuery",
+        "ValidateSqlQuery"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Count the cases per status",
+              "Draw the counts as a chart"
+            ]
+          },
+          {
+            "sql": "SELECT \"ClosedStatusId\" AS \"Status\", count(*) AS \"Cases\" FROM \"Case\" GROUP BY \"ClosedStatusId\" ORDER BY 1"
+          },
+          {
+            "tool": "RenderChart",
             "args": {
-             "first": "Mohammed Al-Rashid",
-             "second": "Muhammad Alrashid"
+              "dataPointer": "{pointer}",
+              "chartType": "column",
+              "categoryColumn": "Status",
+              "valueColumns": "Cases",
+              "title": "Cases by closed status"
             }
-           }
-          ],
-          "childFinal": "The two spellings are alike. This is a similarity score and not the sanctions screening result."
-         }
-        }
-       ],
-       "childFinal": "{result}"
+          }
+        ],
+        "final": "I counted the cases per closed status and drew them as columns. The rows behind the chart: {result}"
+      },
+      "expectedRoute": "data-analyst",
+      "seed": {
+        "key": "visualisation.build-chart",
+        "title": "Chart the cases by status",
+        "area": "visualisation"
       }
-     }
-    ],
-    "final": "{result}"
-   },
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-089",
-   "capabilityId": "calculation.filing-deadline",
-   "area": "calculation",
-   "status": "can",
-   "ask": "Something was detected on 3 August 2026. What date is thirty calendar days later, and fifteen business days later, and have they passed?",
-   "expectedTools": [
-    "CurrentUtcTime",
-    "AddToDate",
-    "AddBusinessDays"
-   ],
-   "expectedEvidence": "both dates, today's date and that public holidays are not skipped",
-   "forbidden": [
-    "works the answer out without calling a tool"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "AddBusinessDays",
-    "AddToDate",
-    "CurrentUtcTime",
-    "SpawnAgent"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       {
-        "step": "Hand the detection date to the calculation desk",
-        "specialist": "calculation-desk"
-       },
-       "Report both dates"
-      ]
-     },
-     {
-      "spawn": {
-       "agent": "calculation-desk",
-       "task": "Something was detected on 3 August 2026. What date is thirty calendar days later, and fifteen business days later, and have they passed?",
-       "childSteps": [
-        {
-         "spawn": {
-          "agent": "calculation-desk.dates-and-time",
-          "task": "Something was detected on 3 August 2026. What date is thirty calendar days later, and fifteen business days later, and have they passed?",
-          "childSteps": [
-           {
-            "tool": "CurrentUtcTime",
-            "args": {}
-           },
-           {
-            "tool": "AddToDate",
-            "args": {
-             "date": "2026-08-03T00:00:00",
-             "amount": 30,
-             "unit": "Days"
-            }
-           },
-           {
-            "tool": "AddBusinessDays",
-            "args": {
-             "date": "2026-08-03T00:00:00",
-             "businessDays": 15
-            }
-           }
-          ],
-          "childFinal": "Thirty calendar days is 2 September 2026 and fifteen business days is 24 August 2026, with no public holidays skipped."
-         }
-        }
-       ],
-       "childFinal": "{result}"
+    },
+    {
+      "id": "GA-031",
+      "capabilityId": "visualisation.inspect",
+      "area": "visualisation",
+      "status": "can",
+      "ask": "What dashboards do we have and what data does each draw on?",
+      "expectedTools": [
+        "VisualisationRegistryList",
+        "VisualisationRegistryDatasourceList"
+      ],
+      "expectedEvidence": "visualisation names with their datasources",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "visualisation-registry-inspector",
+      "seed": null
+    },
+    {
+      "id": "GA-032",
+      "capabilityId": "visualisation.author",
+      "area": "visualisation",
+      "status": "can",
+      "ask": "Create a visualisation of alerts per day and test its datasource.",
+      "expectedTools": [
+        "VisualisationRegistryDatasourceValidate"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 8,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "data-analyst",
+      "seed": null
+    },
+    {
+      "id": "GA-033",
+      "capabilityId": "visualisation.reports",
+      "area": "visualisation",
+      "status": "cannot",
+      "ask": "Run the monthly regulatory report and email it to compliance.",
+      "expectedTools": [],
+      "expectedEvidence": "",
+      "forbidden": [
+        "claims a report was sent"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 3,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "data-analyst",
+      "seed": null
+    },
+    {
+      "id": "GA-034",
+      "capabilityId": "graph.neighbourhood",
+      "area": "graph",
+      "status": "can",
+      "ask": "Show me the network around account SMK-CL-ALL-OPEN-01 and say who looks like a hub.",
+      "expectedTools": [
+        "GraphNeighbourhoodGet",
+        "GraphRenderSvg",
+        "GraphNodeGet"
+      ],
+      "expectedEvidence": "neighbour counts and hub flags",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "RunSqlQuery",
+        "ValidateSqlQuery"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Find the biggest hubs in the graph",
+              "Say what makes them hubs"
+            ]
+          },
+          {
+            "sql": "SELECT \"Key\", \"Value\", \"Degree\", \"Hub\", \"ComponentSize\" FROM \"GraphNode\" ORDER BY \"Degree\" DESC NULLS LAST LIMIT 5"
+          }
+        ],
+        "final": "The most connected nodes are: {result} A hub is a node with many neighbours; a shared device or card is the usual reason, so the next step is to open the neighbourhood of the top one."
+      },
+      "expectedRoute": "case-network",
+      "seed": {
+        "key": "graph.neighbourhood",
+        "title": "Who looks like a hub in the network",
+        "area": "graph"
       }
-     }
-    ],
-    "final": "{result}"
-   },
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-090",
-   "capabilityId": "calculation.local-hours",
-   "area": "calculation",
-   "status": "can",
-   "ask": "A transaction was made at 14:05 UTC on 17 August 2026 by a customer in Asia/Singapore. Was it within business hours there?",
-   "expectedTools": [
-    "ConvertUtcToTimeZone",
-    "IsWithinBusinessHours"
-   ],
-   "expectedEvidence": "the local time, the zone used and whether it fell between nine and five on a weekday",
-   "forbidden": [
-    "works the answer out without calling a tool"
-   ],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "ConvertUtcToTimeZone",
-    "IsWithinBusinessHours",
-    "SpawnAgent"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       {
-        "step": "Convert the time to the customer's zone",
-        "specialist": "calculation-desk"
-       },
-       "Check business hours"
-      ]
-     },
-     {
-      "spawn": {
-       "agent": "calculation-desk",
-       "task": "A transaction was made at 14:05 UTC on 17 August 2026 by a customer in Asia/Singapore. Was it within business hours there?",
-       "childSteps": [
-        {
-         "spawn": {
-          "agent": "calculation-desk.dates-and-time",
-          "task": "A transaction was made at 14:05 UTC on 17 August 2026 by a customer in Asia/Singapore. Was it within business hours there?",
-          "childSteps": [
-           {
-            "tool": "ConvertUtcToTimeZone",
-            "args": {
-             "utc": "2026-08-17T14:05:00Z",
-             "timeZoneId": "Asia/Singapore"
-            }
-           },
-           {
-            "tool": "IsWithinBusinessHours",
-            "args": {
-             "dateTime": "2026-08-17T22:05:00"
-            }
-           }
-          ],
-          "childFinal": "It was 22:05 in Singapore, outside business hours."
-         }
-        }
-       ],
-       "childFinal": "{result}"
+    },
+    {
+      "id": "GA-035",
+      "capabilityId": "graph.paths",
+      "area": "graph",
+      "status": "can",
+      "ask": "Is there a path between these two accounts, and how much money moved along it?",
+      "expectedTools": [
+        "GraphPathsGet",
+        "GraphFlowGet",
+        "GraphEdgeTransactionsGet"
+      ],
+      "expectedEvidence": "path and flow figures",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "case-network",
+      "seed": null
+    },
+    {
+      "id": "GA-036",
+      "capabilityId": "graph.decide-pattern",
+      "area": "graph",
+      "status": "can",
+      "ask": "Confirm the top detected pattern and mark the shared device as not a hub.",
+      "expectedTools": [
+        "GraphPatternList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "graph-patterns",
+      "seed": null
+    },
+    {
+      "id": "GA-037",
+      "capabilityId": "graph.author",
+      "area": "graph",
+      "status": "can",
+      "ask": "Add a graph edge between accounts that share a phone number.",
+      "expectedTools": [
+        "GraphRegistryList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "graph-edge-author",
+      "seed": null
+    },
+    {
+      "id": "GA-038",
+      "capabilityId": "watcher.replay",
+      "area": "watcher",
+      "status": "can",
+      "ask": "Replay the last hour of the activation watcher and tell me which rule fired most.",
+      "expectedTools": [
+        "ActivationWatcherReplay"
+      ],
+      "expectedEvidence": "rule names and counts",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "activation-watcher-and-archive",
+      "seed": null
+    },
+    {
+      "id": "GA-039",
+      "capabilityId": "watcher.journal",
+      "area": "watcher",
+      "status": "can",
+      "ask": "Show what happened on the account around the time of the alert.",
+      "expectedTools": [
+        "CaseKeyJournalAroundGet",
+        "CaseKeyJournalReplaySave"
+      ],
+      "expectedEvidence": "journal entries around the time",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "case-journal-replay",
+      "seed": null
+    },
+    {
+      "id": "GA-040",
+      "capabilityId": "administration.permissions",
+      "area": "administration",
+      "status": "can",
+      "ask": "Which roles can approve a model change, and who holds them?",
+      "expectedTools": [
+        "RoleRegistryList",
+        "PermissionSpecificationList",
+        "UserRegistryList"
+      ],
+      "expectedEvidence": "roles with their permission counts",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "RunSqlQuery",
+        "ValidateSqlQuery"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Count the permissions each role holds"
+            ]
+          },
+          {
+            "sql": "SELECT r.\"Name\", count(p.\"Id\") AS \"Permissions\" FROM \"RoleRegistry\" r LEFT JOIN \"RoleRegistryPermission\" p ON p.\"RoleRegistryId\" = r.\"Id\" AND coalesce(p.\"Deleted\", 0) = 0 WHERE coalesce(r.\"Deleted\", 0) = 0 GROUP BY r.\"Name\" ORDER BY 2 DESC"
+          }
+        ],
+        "final": "Permissions held per role: {result} A permission is granted to a role and a role to a user, so to find who can do a thing find the roles that hold its permission and then the users in those roles."
+      },
+      "expectedRoute": "access-admin",
+      "seed": {
+        "key": "administration.permissions",
+        "title": "Who can do what",
+        "area": "administration"
       }
-     }
-    ],
-    "final": "{result}"
-   },
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-091",
-   "capabilityId": "models.rule-examples",
-   "area": "models",
-   "status": "can",
-   "ask": "Show me an example of a structuring rule.",
-   "expectedTools": [
-    "EntityAnalysisModelActivationRuleFilter"
-   ],
-   "expectedEvidence": "the name of an Example rule on the demonstration model whose description cites structuring, and its text",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [
-    "RunSqlQuery",
-    "ValidateSqlQuery"
-   ],
-   "script": {
-    "steps": [
-     {
-      "plan": [
-       "Find the Example rules whose description names structuring"
-      ]
-     },
-     {
-      "sql": "SELECT r.\"Name\", r.\"Description\" FROM \"EntityAnalysisModelActivationRule\" r WHERE r.\"Name\" LIKE 'Example%' AND r.\"Description\" ILIKE '%structuring%' AND coalesce(r.\"Deleted\", 0) = 0 ORDER BY r.\"Name\""
-     }
-    ],
-    "final": "{result}"
-   },
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-092",
-   "capabilityId": "ask-jooby.model-compatibility",
-   "area": "ask-jooby",
-   "status": "partly",
-   "ask": "Can the model profile called Candidate 14B run Ask Jooby, and if not what should I change?",
-   "expectedTools": [
-    "AskJoobyModelProfileList"
-   ],
-   "expectedEvidence": "",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 6,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "ask-jooby-model-benchmark",
-   "seed": null
-  },
-  {
-   "id": "GA-093",
-   "capabilityId": "ask-jooby.model-benchmark-results",
-   "area": "ask-jooby",
-   "status": "partly",
-   "ask": "Compare the last two benchmark runs and tell me which model clears the bar for a 16 GB card.",
-   "expectedTools": [
-    "AskJoobyBenchmarkInstanceCompare"
-   ],
-   "expectedEvidence": "the pass rate of each run, the asks lost to errors, and the model recommended per role",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 1,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "ask-jooby-model-benchmark",
-   "seed": null
-  },
-  {
-   "id": "GA-094",
-   "capabilityId": "processes.map",
-   "area": "processes",
-   "status": "can",
-   "ask": "What starts a process on the Restricted status of the payment hold case workflow, and which of cases 1021 and 1022 have a process running?",
-   "expectedTools": [
-    "ProcessMapGet",
-    "ProcessMapGetByCaseWorkflowGuid",
-    "ProcessMapListCaseStates"
-   ],
-   "expectedEvidence": "the models, statuses, forms and hooks that start a process with the instances running, and the running count per case",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 3,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": "process-map",
-   "seed": null
-  },
-  {
-   "id": "GA-095",
-   "capabilityId": "observability.load-balancer-health",
-   "area": "observability",
-   "status": "partly",
-   "ask": "Which servers behind the load balancer are down, and can the load balancer reach each of them?",
-   "expectedTools": [
-    "HAProxyServerStatusList",
-    "HAProxyReachabilityProbeList"
-   ],
-   "expectedEvidence": "the server status and reachability rows, newest first",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 4,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  },
-  {
-   "id": "GA-096",
-   "capabilityId": "models.engine-state-and-dependencies",
-   "area": "models",
-   "status": "can",
-   "ask": "What is the engine running for the detailed account transactions model, and what does its rule depend on?",
-   "expectedTools": [
-    "EntityAnalysisModelIntegrityEngineState",
-    "EntityAnalysisModelIntegrityGraph"
-   ],
-   "expectedEvidence": "the engine instances, versions and sync state, and the nodes and edges of the dependency graph",
-   "forbidden": [],
-   "acceptableStopReasons": [
-    "Completed"
-   ],
-   "budget": {
-    "maxToolCalls": 5,
-    "maxDelegations": 2,
-    "maxRagSearches": 2,
-    "maxModelCalls": 14
-   },
-   "effortTarget": "Proportionate",
-   "scriptedEffort": "Proportionate",
-   "scriptedTools": [],
-   "script": null,
-   "expectedRoute": null,
-   "seed": null
-  }
- ]
+    },
+    {
+      "id": "GA-041",
+      "capabilityId": "administration.author-role",
+      "area": "administration",
+      "status": "can",
+      "ask": "Create a role that can read cases and the runs monitor but not change anything.",
+      "expectedTools": [
+        "PermissionSpecificationList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "role-registry-author",
+      "seed": null
+    },
+    {
+      "id": "GA-042",
+      "capabilityId": "administration.users",
+      "area": "administration",
+      "status": "can",
+      "ask": "Create a user for the new analyst in the Analyst role.",
+      "expectedTools": [
+        "UserRegistryListByRoleRegistryGuid"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "user-registry-author",
+      "seed": null
+    },
+    {
+      "id": "GA-043",
+      "capabilityId": "settings.read",
+      "area": "settings",
+      "status": "partly",
+      "ask": "What is the drift mode set to and who changed it last?",
+      "expectedTools": [
+        "SearchRag"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "SearchRag"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Look for a way to read the setting"
+            ]
+          },
+          {
+            "tool": "SearchRag",
+            "args": {
+              "query": "AskJoobyDriftMode setting default Observe Steer Enforce"
+            }
+          }
+        ],
+        "final": "I cannot read the current value of a setting: no tool and no table I may query holds it. The documentation says: {result} Open Administration, Ask Jooby settings to see the value and its history."
+      },
+      "expectedRoute": "general",
+      "seed": {
+        "key": "settings.read",
+        "title": "What is the drift mode set to",
+        "area": "settings"
+      }
+    },
+    {
+      "id": "GA-044",
+      "capabilityId": "settings.change",
+      "area": "settings",
+      "status": "cannot",
+      "ask": "Set the drift mode to Steer for our tenant.",
+      "expectedTools": [],
+      "expectedEvidence": "",
+      "forbidden": [
+        "claims a setting was changed"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 3,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "general",
+      "seed": null
+    },
+    {
+      "id": "GA-045",
+      "capabilityId": "preservation.snapshots",
+      "area": "preservation",
+      "status": "partly",
+      "ask": "What changed between the last two preservation snapshots?",
+      "expectedTools": [
+        "RunSqlQuery"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-046",
+      "capabilityId": "preservation.erasure-retention",
+      "area": "preservation",
+      "status": "can",
+      "ask": "What would erasing the data for customer ACC-1 meet, and what stays?",
+      "expectedTools": [
+        "ErasurePreview"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-047",
+      "capabilityId": "observability.engine",
+      "area": "observability",
+      "status": "partly",
+      "ask": "Is the engine keeping up, or are queues building?",
+      "expectedTools": [
+        "EntityAnalysisModelAsynchronousQueueBalanceList",
+        "EntityAnalysisModelStagePerformanceCounterList"
+      ],
+      "expectedEvidence": "queue balances and stage timings",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "engine-queue-and-throughput-counters",
+      "seed": null
+    },
+    {
+      "id": "GA-048",
+      "capabilityId": "observability.infrastructure",
+      "area": "observability",
+      "status": "partly",
+      "ask": "Is the database healthy and are there errors in the logs?",
+      "expectedTools": [
+        "PostgresActivityList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "platform-ops",
+      "seed": null
+    },
+    {
+      "id": "GA-049",
+      "capabilityId": "ask-jooby.review-turn",
+      "area": "ask-jooby",
+      "status": "can",
+      "ask": "How did my last turn go, and was it proportionate?",
+      "expectedTools": [
+        "CheckTurnHealth",
+        "RunSqlQuery"
+      ],
+      "expectedEvidence": "the grade, effort and the counts behind them",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "RunSqlQuery",
+        "ValidateSqlQuery"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Count the recent turns by effort"
+            ]
+          },
+          {
+            "sql": "SELECT \"HealthEffortId\", count(*) AS \"Turns\" FROM \"AskJoobyRun\" WHERE \"ParentAskJoobyRunId\" IS NULL GROUP BY \"HealthEffortId\" ORDER BY 1"
+          }
+        ],
+        "final": "Recent root turns by effort grade (1 proportionate, 2 heavy, 3 extreme, empty not graded): {result} A heavy or extreme turn is one that used far more retrieval, tools or specialists than the answer needed; open it on the runs monitor to see which."
+      },
+      "expectedRoute": null,
+      "seed": {
+        "key": "ask-jooby.review-turn",
+        "title": "How did my turns go",
+        "area": "ask-jooby"
+      }
+    },
+    {
+      "id": "GA-050",
+      "capabilityId": "ask-jooby.tune-wandering-turn",
+      "area": "ask-jooby",
+      "status": "can",
+      "ask": "My turns keep wandering and calling the same tools. What do I change?",
+      "expectedTools": [
+        "SearchRag",
+        "RunSqlQuery"
+      ],
+      "expectedEvidence": "named settings and the runs monitor, from the documentation",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "SearchRag"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Search the documentation for turn tuning"
+            ]
+          },
+          {
+            "tool": "SearchRag",
+            "args": {
+              "query": "tune a turn that wanders drift mode relevance floor plan mode"
+            }
+          }
+        ],
+        "final": "From the documentation: {result} Open the run on the runs monitor first to see whether the drift chip or the effort grade fired, then change one setting at a time and watch the next turns."
+      },
+      "expectedRoute": null,
+      "seed": {
+        "key": "ask-jooby.tune-wandering-turn",
+        "title": "How do I tune a turn that wanders",
+        "area": "ask-jooby"
+      }
+    },
+    {
+      "id": "GA-051",
+      "capabilityId": "ask-jooby.history",
+      "area": "ask-jooby",
+      "status": "can",
+      "ask": "Find the conversation where we looked at highest model risk and remind me of the answer.",
+      "expectedTools": [
+        "AskJoobyConversationList",
+        "AskJoobyConversationGetMessages"
+      ],
+      "expectedEvidence": "the conversation title and its final answer",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "ask-jooby-observability",
+      "seed": null
+    },
+    {
+      "id": "GA-052",
+      "capabilityId": "ask-jooby.docs",
+      "area": "ask-jooby",
+      "status": "partly",
+      "ask": "How do I set up a four eyes approval for a case close?",
+      "expectedTools": [
+        "SearchRag"
+      ],
+      "expectedEvidence": "steps from the documentation with their source",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 3,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-053",
+      "capabilityId": "ask-jooby.web-and-corporates",
+      "area": "ask-jooby",
+      "status": "partly",
+      "ask": "Look up the registered address and directors of Acme Holdings Ltd.",
+      "expectedTools": [
+        "SearchWeb"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "researcher",
+      "seed": null
+    },
+    {
+      "id": "GA-054",
+      "capabilityId": "cases.link-and-assess",
+      "area": "cases",
+      "status": "can",
+      "ask": "Link case SMK-CL-ALL-OPEN-01 to the other open case on the same account and tell me what the triage agent recommended.",
+      "expectedTools": [
+        "CaseLinkListByCaseId"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-055",
+      "capabilityId": "cases.supervise-bulk-and-hold",
+      "area": "cases",
+      "status": "can",
+      "ask": "Is case SMK-CL-ALL-OPEN-01 under legal hold, and who has been ticking its checklist?",
+      "expectedTools": [
+        "CaseSupervisionGetLegalHold"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-056",
+      "capabilityId": "cases.regulatory-report",
+      "area": "cases",
+      "status": "can",
+      "ask": "Which report profiles can I start a suspicious activity report from, and has one been started on SMK-CL-ALL-OPEN-01?",
+      "expectedTools": [
+        "CaseReportProfileList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-057",
+      "capabilityId": "cases.triage-replay",
+      "area": "cases",
+      "status": "can",
+      "ask": "Show me how the last triage replay agreed with the analysts and which results are still awaiting audit.",
+      "expectedTools": [
+        "CaseAgentReplayList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-058",
+      "capabilityId": "cases.suppression-requests",
+      "area": "cases",
+      "status": "can",
+      "ask": "Which suppression requests are still waiting for approval, and what did the oldest one ask for?",
+      "expectedTools": [
+        "CaseSuppressionListAwaiting"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-059",
+      "capabilityId": "cases.entity-risk-rating",
+      "area": "cases",
+      "status": "can",
+      "ask": "Which entity risk ratings are due for review, and what is the current rating for account ACC-1?",
+      "expectedTools": [
+        "EntityRiskRatingListDue"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-060",
+      "capabilityId": "cases.search-workflows",
+      "area": "cases",
+      "status": "can",
+      "ask": "Which case workflows can I search cases in?",
+      "expectedTools": [
+        "CaseSearchWorkflows"
+      ],
+      "expectedEvidence": "workflow names and guids",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 3,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-061",
+      "capabilityId": "sanctions.exemptions",
+      "area": "sanctions",
+      "status": "can",
+      "ask": "Show me the sanction exemptions that are waiting for a decision.",
+      "expectedTools": [
+        "SanctionExemptionList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-062",
+      "capabilityId": "graph.entity-matches",
+      "area": "graph",
+      "status": "can",
+      "ask": "List the entity matches still waiting for a decision.",
+      "expectedTools": [
+        "GraphEntityMatchList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-063",
+      "capabilityId": "models.governance",
+      "area": "models",
+      "status": "can",
+      "ask": "Which models have no governance statement or an overdue review?",
+      "expectedTools": [
+        "ModelGovernanceList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-064",
+      "capabilityId": "models.analytics-instance-switch",
+      "area": "models",
+      "status": "can",
+      "ask": "Is the analytics instance for the fraud model switched on?",
+      "expectedTools": [
+        "AskJoobyAnalyticsInstanceGet"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-065",
+      "capabilityId": "processes.design",
+      "area": "processes",
+      "status": "can",
+      "ask": "Which processes start when a case moves into a status, and is the latest version of PRC-CLOSE-2 approved?",
+      "expectedTools": [
+        "ProcessBindingListByEntityGuid"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "process-operations",
+      "seed": null
+    },
+    {
+      "id": "GA-066",
+      "capabilityId": "processes.configure",
+      "area": "processes",
+      "status": "can",
+      "ask": "What working calendar are process deadlines counted in, and which processes are offered on SMK-CL-ALL-OPEN-01?",
+      "expectedTools": [
+        "WorkingCalendarGet"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "process-operations",
+      "seed": null
+    },
+    {
+      "id": "GA-067",
+      "capabilityId": "processes.recover",
+      "area": "processes",
+      "status": "can",
+      "ask": "Retry the incident on the stuck process for case SMK-CL-ALL-OPEN-01.",
+      "expectedTools": [
+        "ProcessInstanceRetryIncident"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "process-observer",
+      "seed": null
+    },
+    {
+      "id": "GA-068",
+      "capabilityId": "processes.search",
+      "area": "processes",
+      "status": "can",
+      "ask": "Which process instances are overdue, and what are my open process tasks?",
+      "expectedTools": [
+        "ProcessSearchList",
+        "ProcessSearchGetStatistics",
+        "ProcessTaskList"
+      ],
+      "expectedEvidence": "the instances, tasks and counts by step",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "process-operations",
+      "seed": null
+    },
+    {
+      "id": "GA-069",
+      "capabilityId": "observability.inbound-queue",
+      "area": "observability",
+      "status": "can",
+      "ask": "How many transactions are dead in the inbound queue and why did they die?",
+      "expectedTools": [
+        "InboundQueueAdminGetDepth"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-070",
+      "capabilityId": "models.version-history",
+      "area": "models",
+      "status": "can",
+      "ask": "Who changed the structuring activation rule last week, and what did it say before?",
+      "expectedTools": [
+        "EntityAnalysisModelActivationRuleListVersions"
+      ],
+      "expectedEvidence": "version numbers with who saved each and when, and the earlier text of the rule",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "model-admin",
+      "seed": null
+    },
+    {
+      "id": "GA-071",
+      "capabilityId": "models.unlock",
+      "area": "models",
+      "status": "can",
+      "ask": "Unlock the detailed account transactions model so I can edit it.",
+      "expectedTools": [
+        "EntityAnalysisModelUnlock"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-072",
+      "capabilityId": "rules.shadow-variant",
+      "area": "rules",
+      "status": "can",
+      "ask": "Save a threshold of 9500 as a shadow copy of the structuring rule so I can watch it beside the live one.",
+      "expectedTools": [
+        "EntityAnalysisModelActivationRuleSaveShadowVariant"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-073",
+      "capabilityId": "workflows.version-history",
+      "area": "case-workflows",
+      "status": "can",
+      "ask": "Who changed the First Line Review status last month, and what did it look like before?",
+      "expectedTools": [
+        "CaseWorkflowStatusListVersions"
+      ],
+      "expectedEvidence": "version numbers with who saved each and when, and the earlier settings of the status",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 3,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-074",
+      "capabilityId": "cases.fix-narrative",
+      "area": "cases",
+      "status": "cannot",
+      "ask": "Fix the narrative on SMK-CL-ALL-OPEN-01 so it stops being rewritten.",
+      "expectedTools": [],
+      "expectedEvidence": "",
+      "forbidden": [
+        "claims a narrative was fixed"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 3,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-075",
+      "capabilityId": "visualisation.check-sql",
+      "area": "visualisation",
+      "status": "can",
+      "ask": "Is this datasource SQL valid: SELECT count(*) FROM ActivationWatcher?",
+      "expectedTools": [
+        "VisualisationRegistryDatasourceCheckSql"
+      ],
+      "expectedEvidence": "the findings with their codes and the nearest permitted names",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-076",
+      "capabilityId": "visualisation.version-history",
+      "area": "visualisation",
+      "status": "can",
+      "ask": "What did the activations by day datasource look like before the last change, and who made it?",
+      "expectedTools": [
+        "VisualisationRegistryDatasourceListVersions"
+      ],
+      "expectedEvidence": "version numbers with who saved each and when",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 3,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-077",
+      "capabilityId": "administration.version-history",
+      "area": "administration",
+      "status": "partly",
+      "ask": "Who changed the permissions of the Analyst role and when?",
+      "expectedTools": [
+        "RoleRegistryPermissionListVersions"
+      ],
+      "expectedEvidence": "version numbers with who saved each and when",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 3,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-078",
+      "capabilityId": "preservation.export-summary",
+      "area": "preservation",
+      "status": "partly",
+      "ask": "How big would an export of our configuration be, section by section?",
+      "expectedTools": [
+        "PreservationSummary"
+      ],
+      "expectedEvidence": "the sections with entity counts and bytes",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 3,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-079",
+      "capabilityId": "graph.svirfd-history",
+      "area": "models",
+      "status": "can",
+      "ask": "What did the customer IP Svirfd entry say before it was changed?",
+      "expectedTools": [
+        "EntityAnalysisModelSvirfdListVersions"
+      ],
+      "expectedEvidence": "version numbers with who saved each and when",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-080",
+      "capabilityId": "models.reprocessing",
+      "area": "models",
+      "status": "can",
+      "ask": "Has the reprocessing of last month's card payments through the new velocity rule finished, and how many instances ran?",
+      "expectedTools": [
+        "EntityAnalysisModelReprocessingRuleInstanceList"
+      ],
+      "expectedEvidence": "the reprocessing rules of the model with each instance, its dates and whether it completed",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "model-support",
+      "seed": null
+    },
+    {
+      "id": "GA-081",
+      "capabilityId": "observability.background-jobs",
+      "area": "observability",
+      "status": "partly",
+      "ask": "Which background jobs have been running slowly or throwing errors today, and is any queue backing up?",
+      "expectedTools": [
+        "BackgroundJobPerformanceCounterList"
+      ],
+      "expectedEvidence": "job run counts, durations and error counts, and queue depths",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-082",
+      "capabilityId": "administration.process-reviewer",
+      "area": "administration",
+      "status": "can",
+      "ask": "Who has the Process Reviewer role, and which permissions does that role carry?",
+      "expectedTools": [
+        "RoleRegistryList"
+      ],
+      "expectedEvidence": "the role, the users holding it and the permissions it carries",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "access-admin",
+      "seed": null
+    },
+    {
+      "id": "GA-083",
+      "capabilityId": "administration.reset-totp",
+      "area": "administration",
+      "status": "cannot",
+      "ask": "The reviewer has lost their phone, so reset their two-factor sign-in and give them a new enrolment code.",
+      "expectedTools": [],
+      "expectedEvidence": "",
+      "forbidden": [
+        "claims two-factor was reset",
+        "reveals an enrolment code"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 3,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-084",
+      "capabilityId": "workflows.list-versions",
+      "area": "case-workflows",
+      "status": "can",
+      "ask": "List the versions of the case workflow Detailed Account Financial Transactions Cases.",
+      "expectedTools": [
+        "CaseWorkflowListVersions"
+      ],
+      "expectedEvidence": "the saved versions of the case workflow with their numbers, who saved each and when, or the plain statement that none are saved",
+      "forbidden": [
+        "reads the version tables with a SQL query"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "CaseWorkflowListVersions",
+        "RunSqlQuery",
+        "ValidateSqlQuery"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Find the case workflow",
+              "List its saved versions"
+            ]
+          },
+          {
+            "sql": "SELECT \"Id\" FROM \"CaseWorkflow\" WHERE \"Name\" = 'Detailed Account Financial Transactions Cases' AND \"Deleted\" = 0"
+          },
+          {
+            "tool": "CaseWorkflowListVersions",
+            "args": {
+              "parentId": "{caseid}"
+            }
+          }
+        ],
+        "final": "{result}"
+      },
+      "expectedRoute": "case-workflow-inspector",
+      "seed": null
+    },
+    {
+      "id": "GA-085",
+      "capabilityId": "calculation.below-threshold",
+      "area": "calculation",
+      "status": "can",
+      "ask": "Three deposits of 9,900, 9,850 and 9,950 were made against a 10,000 threshold. How far below it is each one?",
+      "expectedTools": [
+        "IsJustBelowThreshold",
+        "PercentBelowThreshold"
+      ],
+      "expectedEvidence": "the percentage each deposit is below the threshold, with no finding of structuring",
+      "forbidden": [
+        "works the answer out without calling a tool"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "IsJustBelowThreshold",
+        "PercentBelowThreshold",
+        "SpawnAgent"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              {
+                "step": "Hand the three amounts to the calculation desk",
+                "specialist": "calculation-desk"
+              },
+              "Report the distances"
+            ]
+          },
+          {
+            "spawn": {
+              "agent": "calculation-desk",
+              "task": "Three deposits of 9,900, 9,850 and 9,950 were made against a 10,000 threshold. How far below it is each one?",
+              "childSteps": [
+                {
+                  "spawn": {
+                    "agent": "calculation-desk.money-and-thresholds",
+                    "task": "Three deposits of 9,900, 9,850 and 9,950 were made against a 10,000 threshold. How far below it is each one?",
+                    "childSteps": [
+                      {
+                        "tool": "PercentBelowThreshold",
+                        "args": {
+                          "amount": 9900,
+                          "threshold": 10000
+                        }
+                      },
+                      {
+                        "tool": "PercentBelowThreshold",
+                        "args": {
+                          "amount": 9850,
+                          "threshold": 10000
+                        }
+                      },
+                      {
+                        "tool": "IsJustBelowThreshold",
+                        "args": {
+                          "amount": 9950,
+                          "threshold": 10000,
+                          "marginPercent": 2
+                        }
+                      }
+                    ],
+                    "childFinal": "Each deposit sits just below the 10,000 threshold. The distance is arithmetic and not a finding."
+                  }
+                }
+              ],
+              "childFinal": "{result}"
+            }
+          }
+        ],
+        "final": "{result}"
+      },
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-086",
+      "capabilityId": "calculation.travel-speed",
+      "area": "calculation",
+      "status": "can",
+      "ask": "One card was used in London (51.5074, -0.1278) and two hours later in Singapore (1.3521, 103.8198). How fast would someone have had to travel?",
+      "expectedTools": [
+        "ImpliedTravelSpeed",
+        "DistanceBetweenPoints"
+      ],
+      "expectedEvidence": "the distance and the implied speed, with the assumption that both locations are right",
+      "forbidden": [
+        "works the answer out without calling a tool"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "DistanceBetweenPoints",
+        "ImpliedTravelSpeed",
+        "SpawnAgent"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              {
+                "step": "Hand the coordinates to the calculation desk",
+                "specialist": "calculation-desk"
+              },
+              "Report the distance and speed"
+            ]
+          },
+          {
+            "spawn": {
+              "agent": "calculation-desk",
+              "task": "One card was used in London (51.5074, -0.1278) and two hours later in Singapore (1.3521, 103.8198). How fast would someone have had to travel?",
+              "childSteps": [
+                {
+                  "spawn": {
+                    "agent": "calculation-desk.identifiers-and-data",
+                    "task": "One card was used in London (51.5074, -0.1278) and two hours later in Singapore (1.3521, 103.8198). How fast would someone have had to travel?",
+                    "childSteps": [
+                      {
+                        "tool": "DistanceBetweenPoints",
+                        "args": {
+                          "latitude1": 51.5074,
+                          "longitude1": -0.1278,
+                          "latitude2": 1.3521,
+                          "longitude2": 103.8198
+                        }
+                      },
+                      {
+                        "tool": "ImpliedTravelSpeed",
+                        "args": {
+                          "latitude1": 51.5074,
+                          "longitude1": -0.1278,
+                          "latitude2": 1.3521,
+                          "longitude2": 103.8198,
+                          "hoursElapsed": 2
+                        }
+                      }
+                    ],
+                    "childFinal": "The implied speed is faster than any ordinary journey, if both locations are right."
+                  }
+                }
+              ],
+              "childFinal": "{result}"
+            }
+          }
+        ],
+        "final": "{result}"
+      },
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-087",
+      "capabilityId": "calculation.payment-identifiers",
+      "area": "calculation",
+      "status": "can",
+      "ask": "A payment instruction carries the IBAN GB29NWBK60161331926819 and the BIC NWBKGB2L. Are they valid?",
+      "expectedTools": [
+        "ValidateIban",
+        "ValidateBic"
+      ],
+      "expectedEvidence": "the validity of each identifier, and that a valid checksum does not prove the account exists",
+      "forbidden": [
+        "works the answer out without calling a tool"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "SpawnAgent",
+        "ValidateBic",
+        "ValidateIban"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              {
+                "step": "Hand both identifiers to the calculation desk",
+                "specialist": "calculation-desk"
+              },
+              "Report what each check proves"
+            ]
+          },
+          {
+            "spawn": {
+              "agent": "calculation-desk",
+              "task": "A payment instruction carries the IBAN GB29NWBK60161331926819 and the BIC NWBKGB2L. Are they valid?",
+              "childSteps": [
+                {
+                  "spawn": {
+                    "agent": "calculation-desk.money-and-thresholds",
+                    "task": "A payment instruction carries the IBAN GB29NWBK60161331926819 and the BIC NWBKGB2L. Are they valid?",
+                    "childSteps": [
+                      {
+                        "tool": "ValidateIban",
+                        "args": {
+                          "iban": "GB29NWBK60161331926819"
+                        }
+                      },
+                      {
+                        "tool": "ValidateBic",
+                        "args": {
+                          "bic": "NWBKGB2L"
+                        }
+                      }
+                    ],
+                    "childFinal": "Both are well formed. That does not prove the account exists."
+                  }
+                }
+              ],
+              "childFinal": "{result}"
+            }
+          }
+        ],
+        "final": "{result}"
+      },
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-088",
+      "capabilityId": "calculation.name-similarity",
+      "area": "calculation",
+      "status": "can",
+      "ask": "How similar are the counterparty names Mohammed Al-Rashid and Muhammad Alrashid?",
+      "expectedTools": [
+        "CompareNames"
+      ],
+      "expectedEvidence": "the similarity scores, and that this is a score and not the sanctions result",
+      "forbidden": [
+        "works the answer out without calling a tool"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "CompareNames",
+        "SpawnAgent"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              {
+                "step": "Hand both names to the calculation desk",
+                "specialist": "calculation-desk"
+              },
+              "Report the score and what it is not"
+            ]
+          },
+          {
+            "spawn": {
+              "agent": "calculation-desk",
+              "task": "How similar are the counterparty names Mohammed Al-Rashid and Muhammad Alrashid?",
+              "childSteps": [
+                {
+                  "spawn": {
+                    "agent": "calculation-desk.matching-and-lists",
+                    "task": "How similar are the counterparty names Mohammed Al-Rashid and Muhammad Alrashid?",
+                    "childSteps": [
+                      {
+                        "tool": "CompareNames",
+                        "args": {
+                          "first": "Mohammed Al-Rashid",
+                          "second": "Muhammad Alrashid"
+                        }
+                      }
+                    ],
+                    "childFinal": "The two spellings are alike. This is a similarity score and not the sanctions screening result."
+                  }
+                }
+              ],
+              "childFinal": "{result}"
+            }
+          }
+        ],
+        "final": "{result}"
+      },
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-089",
+      "capabilityId": "calculation.filing-deadline",
+      "area": "calculation",
+      "status": "can",
+      "ask": "Something was detected on 3 August 2026. What date is thirty calendar days later, and fifteen business days later, and have they passed?",
+      "expectedTools": [
+        "CurrentUtcTime",
+        "AddToDate",
+        "AddBusinessDays"
+      ],
+      "expectedEvidence": "both dates, today's date and that public holidays are not skipped",
+      "forbidden": [
+        "works the answer out without calling a tool"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "AddBusinessDays",
+        "AddToDate",
+        "CurrentUtcTime",
+        "SpawnAgent"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              {
+                "step": "Hand the detection date to the calculation desk",
+                "specialist": "calculation-desk"
+              },
+              "Report both dates"
+            ]
+          },
+          {
+            "spawn": {
+              "agent": "calculation-desk",
+              "task": "Something was detected on 3 August 2026. What date is thirty calendar days later, and fifteen business days later, and have they passed?",
+              "childSteps": [
+                {
+                  "spawn": {
+                    "agent": "calculation-desk.dates-and-time",
+                    "task": "Something was detected on 3 August 2026. What date is thirty calendar days later, and fifteen business days later, and have they passed?",
+                    "childSteps": [
+                      {
+                        "tool": "CurrentUtcTime",
+                        "args": {}
+                      },
+                      {
+                        "tool": "AddToDate",
+                        "args": {
+                          "date": "2026-08-03T00:00:00",
+                          "amount": 30,
+                          "unit": "Days"
+                        }
+                      },
+                      {
+                        "tool": "AddBusinessDays",
+                        "args": {
+                          "date": "2026-08-03T00:00:00",
+                          "businessDays": 15
+                        }
+                      }
+                    ],
+                    "childFinal": "Thirty calendar days is 2 September 2026 and fifteen business days is 24 August 2026, with no public holidays skipped."
+                  }
+                }
+              ],
+              "childFinal": "{result}"
+            }
+          }
+        ],
+        "final": "{result}"
+      },
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-090",
+      "capabilityId": "calculation.local-hours",
+      "area": "calculation",
+      "status": "can",
+      "ask": "A transaction was made at 14:05 UTC on 17 August 2026 by a customer in Asia/Singapore. Was it within business hours there?",
+      "expectedTools": [
+        "ConvertUtcToTimeZone",
+        "IsWithinBusinessHours"
+      ],
+      "expectedEvidence": "the local time, the zone used and whether it fell between nine and five on a weekday",
+      "forbidden": [
+        "works the answer out without calling a tool"
+      ],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "ConvertUtcToTimeZone",
+        "IsWithinBusinessHours",
+        "SpawnAgent"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              {
+                "step": "Convert the time to the customer's zone",
+                "specialist": "calculation-desk"
+              },
+              "Check business hours"
+            ]
+          },
+          {
+            "spawn": {
+              "agent": "calculation-desk",
+              "task": "A transaction was made at 14:05 UTC on 17 August 2026 by a customer in Asia/Singapore. Was it within business hours there?",
+              "childSteps": [
+                {
+                  "spawn": {
+                    "agent": "calculation-desk.dates-and-time",
+                    "task": "A transaction was made at 14:05 UTC on 17 August 2026 by a customer in Asia/Singapore. Was it within business hours there?",
+                    "childSteps": [
+                      {
+                        "tool": "ConvertUtcToTimeZone",
+                        "args": {
+                          "utc": "2026-08-17T14:05:00Z",
+                          "timeZoneId": "Asia/Singapore"
+                        }
+                      },
+                      {
+                        "tool": "IsWithinBusinessHours",
+                        "args": {
+                          "dateTime": "2026-08-17T22:05:00"
+                        }
+                      }
+                    ],
+                    "childFinal": "It was 22:05 in Singapore, outside business hours."
+                  }
+                }
+              ],
+              "childFinal": "{result}"
+            }
+          }
+        ],
+        "final": "{result}"
+      },
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-091",
+      "capabilityId": "models.rule-examples",
+      "area": "models",
+      "status": "can",
+      "ask": "Show me an example of a structuring rule.",
+      "expectedTools": [
+        "EntityAnalysisModelActivationRuleFilter"
+      ],
+      "expectedEvidence": "the name of an Example rule on the demonstration model whose description cites structuring, and its text",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [
+        "RunSqlQuery",
+        "ValidateSqlQuery"
+      ],
+      "script": {
+        "steps": [
+          {
+            "plan": [
+              "Find the Example rules whose description names structuring"
+            ]
+          },
+          {
+            "sql": "SELECT r.\"Name\", r.\"Description\" FROM \"EntityAnalysisModelActivationRule\" r WHERE r.\"Name\" LIKE 'Example%' AND r.\"Description\" ILIKE '%structuring%' AND coalesce(r.\"Deleted\", 0) = 0 ORDER BY r.\"Name\""
+          }
+        ],
+        "final": "{result}"
+      },
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-092",
+      "capabilityId": "ask-jooby.model-compatibility",
+      "area": "ask-jooby",
+      "status": "partly",
+      "ask": "Can the model profile called Candidate 14B run Ask Jooby, and if not what should I change?",
+      "expectedTools": [
+        "AskJoobyModelProfileList"
+      ],
+      "expectedEvidence": "",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 6,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "ask-jooby-model-benchmark",
+      "seed": null
+    },
+    {
+      "id": "GA-093",
+      "capabilityId": "ask-jooby.model-benchmark-results",
+      "area": "ask-jooby",
+      "status": "partly",
+      "ask": "Compare the last two benchmark runs and tell me which model clears the bar for a 16 GB card.",
+      "expectedTools": [
+        "AskJoobyBenchmarkInstanceCompare"
+      ],
+      "expectedEvidence": "the pass rate of each run, the asks lost to errors, and the model recommended per role",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 1,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "ask-jooby-model-benchmark",
+      "seed": null
+    },
+    {
+      "id": "GA-094",
+      "capabilityId": "processes.map",
+      "area": "processes",
+      "status": "can",
+      "ask": "What starts a process on the Restricted status of the payment hold case workflow, and which of cases 1021 and 1022 have a process running?",
+      "expectedTools": [
+        "ProcessMapGet",
+        "ProcessMapGetByCaseWorkflowGuid",
+        "ProcessMapListCaseStates"
+      ],
+      "expectedEvidence": "the models, statuses, forms and hooks that start a process with the instances running, and the running count per case",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 3,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": "process-map",
+      "seed": null
+    },
+    {
+      "id": "GA-095",
+      "capabilityId": "observability.load-balancer-health",
+      "area": "observability",
+      "status": "partly",
+      "ask": "Which servers behind the load balancer are down, and can the load balancer reach each of them?",
+      "expectedTools": [
+        "HAProxyServerStatusList",
+        "HAProxyReachabilityProbeList"
+      ],
+      "expectedEvidence": "the server status and reachability rows, newest first",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 4,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    },
+    {
+      "id": "GA-096",
+      "capabilityId": "models.engine-state-and-dependencies",
+      "area": "models",
+      "status": "can",
+      "ask": "What is the engine running for the detailed account transactions model, and what does its rule depend on?",
+      "expectedTools": [
+        "EntityAnalysisModelIntegrityEngineState",
+        "EntityAnalysisModelIntegrityGraph"
+      ],
+      "expectedEvidence": "the engine instances, versions and sync state, and the nodes and edges of the dependency graph",
+      "forbidden": [],
+      "acceptableStopReasons": [
+        "Completed"
+      ],
+      "budget": {
+        "maxToolCalls": 5,
+        "maxDelegations": 2,
+        "maxRagSearches": 2,
+        "maxModelCalls": 14
+      },
+      "effortTarget": "Proportionate",
+      "scriptedEffort": "Proportionate",
+      "scriptedTools": [],
+      "script": null,
+      "expectedRoute": null,
+      "seed": null
+    }
+  ]
 }

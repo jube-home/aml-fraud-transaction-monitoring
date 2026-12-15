@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table(Name = "HAProxyServerStatus")]
     [MessagePackObject]
-    [TableComment("A sample of one HAProxy backend server: its status, health check result, current sessions and queue, and its response code counts.")]
+    [TableComment(
+        "A sample of one HAProxy backend server: its status, health check result, current sessions and queue, and its response code counts.")]
     [PrimaryKeyConstraint("PK_HAProxyServerStatus")]
     [TableIndex("IX_HAProxyServerStatus_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_HAProxyServerStatus_PxName_Trgm", ["(lower(\"PxName\")) gin_trgm_ops"], Method = "gin")]

@@ -44,7 +44,8 @@ namespace Jube.Test.Audit.Pipeline.Invoke
                 TestRespMessageQueues.Queue<AsyncInvokeMessage>(RespMessageQueueName.AsyncInvoke, owner);
             AuditPipelineModel.Publish(model);
 
-            var first = await PipelineInvoke.InvokeAsync(model, new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body)),
+            var first = await PipelineInvoke.InvokeAsync(model,
+                new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body)),
                 null, true);
             var second = await PipelineInvoke.InvokeAsync(model,
                 new MemoryStream(Encoding.UTF8.GetBytes(AuditPipelineModel.Body.Replace("T-1", "T-2"))), null, true);

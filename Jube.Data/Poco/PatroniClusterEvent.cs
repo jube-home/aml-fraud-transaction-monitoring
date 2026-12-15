@@ -20,14 +20,16 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Changes observed in the Patroni cluster, such as a leader change, with the previous and new value and the timeline it happened on.")]
+    [TableComment(
+        "Changes observed in the Patroni cluster, such as a leader change, with the previous and new value and the timeline it happened on.")]
     [PrimaryKeyConstraint("PK_PatroniClusterEvent")]
     [TableIndex("IX_PatroniClusterEvent_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_PatroniClusterEvent_EventTypeId", ["EventTypeId"])]
     [TableIndex("IX_PatroniClusterEvent_Name_Trgm", ["(lower(\"Name\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_PatroniClusterEvent_NewValue_Trgm", ["(lower(\"NewValue\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_PatroniClusterEvent_OccurredDate", ["OccurredDate"])]
-    [TableIndex("IX_PatroniClusterEvent_PreviousValue_Trgm", ["(lower(\"PreviousValue\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_PatroniClusterEvent_PreviousValue_Trgm", ["(lower(\"PreviousValue\")) gin_trgm_ops"],
+        Method = "gin")]
     [TableIndex("IX_PatroniClusterEvent_Reason_Trgm", ["(lower(\"Reason\")) gin_trgm_ops"], Method = "gin")]
     [TableIndex("IX_PatroniClusterEvent_Scope_Trgm", ["(lower(\"Scope\")) gin_trgm_ops"], Method = "gin")]
     public class PatroniClusterEvent

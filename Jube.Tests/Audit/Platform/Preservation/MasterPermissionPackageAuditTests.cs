@@ -27,7 +27,10 @@ namespace Jube.Test.Audit.Platform.Preservation
     {
         private static object?[] Grant(Guid parentGuid, Guid roleGuid)
         {
-            return [1, parentGuid, Guid.NewGuid(), DateTime.UtcNow, roleGuid, "ZzTestMaster", (byte)0, null, null, 1, null];
+            return
+            [
+                1, parentGuid, Guid.NewGuid(), DateTime.UtcNow, roleGuid, "ZzTestMaster", (byte)0, null, null, 1, null
+            ];
         }
 
         private static object?[] Shaped<T>(Action<object?[]> fill)
@@ -83,11 +86,13 @@ namespace Jube.Test.Audit.Platform.Preservation
             {
                 VisualisationRegistryRole =
                 [
-                    new VisualisationRegistryRole { VisualisationRegistryGuid = Guid.NewGuid(), RoleRegistryGuid = Guid.NewGuid() }
+                    new VisualisationRegistryRole
+                        { VisualisationRegistryGuid = Guid.NewGuid(), RoleRegistryGuid = Guid.NewGuid() }
                 ],
                 EntityAnalysisModelRole =
                 [
-                    new EntityAnalysisModelRole { EntityAnalysisModelGuid = Guid.NewGuid(), RoleRegistryGuid = Guid.NewGuid() }
+                    new EntityAnalysisModelRole
+                        { EntityAnalysisModelGuid = Guid.NewGuid(), RoleRegistryGuid = Guid.NewGuid() }
                 ]
             };
 

@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Tags applied to an archived invocation after the fact, by a user or by the tagging pipeline. One row per tag per entry.")]
+    [TableComment(
+        "Tags applied to an archived invocation after the fact, by a user or by the tagging pipeline. One row per tag per entry.")]
     [PrimaryKeyConstraint("PK_ArchiveTag")]
-    [TableIndex("IX_ArchiveTag_EntityAnalysisModelInstanceEntryGuid_Deleted", ["EntityAnalysisModelInstanceEntryGuid", "Deleted"], Include = ["Name"])]
+    [TableIndex("IX_ArchiveTag_EntityAnalysisModelInstanceEntryGuid_Deleted",
+        ["EntityAnalysisModelInstanceEntryGuid", "Deleted"], Include = ["Name"])]
     public class ArchiveTag
     {
         [Column(Order = 1)]
@@ -67,7 +69,8 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(6)]
         public byte? Deleted { get; set; }
 

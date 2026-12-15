@@ -23,7 +23,7 @@ namespace Jube.Service.AskJoobyConversation
         public static string Format(DateTime activityDate, int id)
         {
             var text = activityDate.Ticks.ToString(CultureInfo.InvariantCulture) + ":"
-                                                                                 + id.ToString(CultureInfo.InvariantCulture);
+                + id.ToString(CultureInfo.InvariantCulture);
 
             return Convert.ToBase64String(Encoding.ASCII.GetBytes(text)).TrimEnd('=').Replace('+', '-')
                 .Replace('/', '_');

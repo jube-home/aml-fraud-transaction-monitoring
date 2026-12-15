@@ -18,10 +18,8 @@ namespace Jube.Dto.Options
     [Description("What a hold decision does to the payment.")]
     public enum HoldDecisionAction
     {
-        [Description("Release")]
-        Release = 1,
+        [Description("Release")] Release = 1,
 
-        [Description("Refuse")]
-        Refuse = 2
+        [Description("Refuse")] Refuse = 2
     }
 }

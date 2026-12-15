@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Microsoft.Extensions.AI;
 using OpenAI;
 

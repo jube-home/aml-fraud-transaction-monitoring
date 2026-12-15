@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -41,7 +40,8 @@ namespace Jube.Test.Audit.Platform.Middlewares
                 claims.Add(new Claim(ClaimTypes.Name, name));
             }
 
-            return TokenForgery.Create(claims, key ?? host.JwtKey, issuer ?? host.Environment.AppSettings("JWTValidIssuer"),
+            return TokenForgery.Create(claims, key ?? host.JwtKey,
+                issuer ?? host.Environment.AppSettings("JWTValidIssuer"),
                 audience ?? host.Environment.AppSettings("JWTValidAudience"), DateTime.UtcNow.AddHours(-2),
                 expires ?? DateTime.UtcNow.AddMinutes(15));
         }

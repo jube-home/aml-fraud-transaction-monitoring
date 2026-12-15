@@ -34,7 +34,8 @@ namespace Jube.Validations.Repository.CaseWorkflowChecklistItem
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
                 .WithMessage(_ =>
-                    string.Format(localiser[CaseWorkflowChecklistItemResources.DescriptionMaxLength], MaxDescriptionLength))
+                    string.Format(localiser[CaseWorkflowChecklistItemResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.CaseWorkflowChecklistGuid)

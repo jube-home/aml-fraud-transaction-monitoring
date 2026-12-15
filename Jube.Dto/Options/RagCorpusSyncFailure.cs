@@ -18,13 +18,29 @@ namespace Jube.Dto.Options
     public enum RagCorpusSyncFailure
     {
         [Description("Corpus missing")] CorpusMissing = 1,
-        [Description("A corpus file could not be read or does not match its path")] FileUnreadable = 2,
-        [Description("A corpus file went missing while the run read it")] FileMissing = 3,
-        [Description("A chunk in a corpus file is invalid or does not match its hash")] ChunkInvalid = 4,
-        [Description("A chunk is in two corpus files")] DuplicateHash = 6,
-        [Description("The corpus is implausibly small against the table")] ImplausiblySmall = 7,
-        [Description("A different corpus was applied after this one")] Superseded = 8,
-        [Description("The database refused a statement")] DatabaseFailure = 9,
-        [Description("The run was cancelled or abandoned")] Cancelled = 10
+
+        [Description("A corpus file could not be read or does not match its path")]
+        FileUnreadable = 2,
+
+        [Description("A corpus file went missing while the run read it")]
+        FileMissing = 3,
+
+        [Description("A chunk in a corpus file is invalid or does not match its hash")]
+        ChunkInvalid = 4,
+
+        [Description("A chunk is in two corpus files")]
+        DuplicateHash = 6,
+
+        [Description("The corpus is implausibly small against the table")]
+        ImplausiblySmall = 7,
+
+        [Description("A different corpus was applied after this one")]
+        Superseded = 8,
+
+        [Description("The database refused a statement")]
+        DatabaseFailure = 9,
+
+        [Description("The run was cancelled or abandoned")]
+        Cancelled = 10
     }
 }

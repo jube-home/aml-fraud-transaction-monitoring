@@ -113,7 +113,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/ByEntityGuid/{entityGuid}", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("GET", $"{Base}/ByEntityGuid/{entityGuid}", context, log, environment,
+                stringLocalizerFactory, bus,
                 async service => TypedResults.Ok((await service.ListByEntityGuidAsync(entityGuid, token))
                     .Where(ModelApprovalProcessMapper.IsModelApproval)
                     .Select(ModelApprovalProcessMapper.ToModelApproval).ToList()), token);
@@ -125,7 +126,8 @@ namespace Jube.App.Endpoints.Repository
         {
             return ExecuteAsync("GET", $"{Base}/Processes", context, log, environment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok((await service.ProcessesAsync(token))
-                    .Where(process => ProcessTypeRules.IsOffered(process.ProcessTypeId, ProcessOfferPlace.ModelApproval))
+                    .Where(process =>
+                        ProcessTypeRules.IsOffered(process.ProcessTypeId, ProcessOfferPlace.ModelApproval))
                     .ToList()), token);
         }
 
@@ -138,7 +140,8 @@ namespace Jube.App.Endpoints.Repository
                     ModelApprovalProcessMapper.ToModelApproval(await service.GetByIdAsync(id, token))), token);
         }
 
-        private static Task<IResult> SaveAsync([FromBody] ModelApprovalProcessDto request, HttpContext context, ILog log,
+        private static Task<IResult> SaveAsync([FromBody] ModelApprovalProcessDto request, HttpContext context,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
@@ -148,11 +151,13 @@ namespace Jube.App.Endpoints.Repository
                     request.Id = 0;
 
                     return TypedResults.Ok(ModelApprovalProcessMapper.ToModelApproval(
-                        await service.SaveAsync(ModelApprovalProcessMapper.ToBinding(request), createOnly: true, token: token)));
+                        await service.SaveAsync(ModelApprovalProcessMapper.ToBinding(request), createOnly: true,
+                            token: token)));
                 }, token);
         }
 
-        private static Task<IResult> UpdateAsync([FromBody] ModelApprovalProcessDto request, HttpContext context, ILog log,
+        private static Task<IResult> UpdateAsync([FromBody] ModelApprovalProcessDto request, HttpContext context,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {

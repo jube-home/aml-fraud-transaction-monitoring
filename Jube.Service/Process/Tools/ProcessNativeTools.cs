@@ -40,7 +40,8 @@ namespace Jube.Service.Process.Tools
 
         private static ProcessToolParameterEntry TokenInput(string name)
         {
-            return Text(name, $"Fills the token [@{name}@] in the prompt. Leave empty when the prompt has no such token.");
+            return Text(name,
+                $"Fills the token [@{name}@] in the prompt. Leave empty when the prompt has no such token.");
         }
 
         private static ProcessToolParameterEntry Number(string name, string description)
@@ -106,7 +107,8 @@ namespace Jube.Service.Process.Tools
                 true, [MessagePermission],
                 [
                     Text("messageName", "The name of the message the other process waits for.", true),
-                    Text("businessKey", "What the other process is about, such as a case id. Defaults to this process's own.")
+                    Text("businessKey",
+                        "What the other process is about, such as a case id. Defaults to this process's own.")
                 ], "Saves whether a waiting process received the message.", null),
             new(LlmPromptName, ProcessToolGroups.LanguageModel, "Ask the language model",
                 "Sends one prompt straight to the configured language model, with the platform's standing " +
@@ -124,7 +126,8 @@ namespace Jube.Service.Process.Tools
                     Text(LlmPromptTemplate.ResponseFieldsVariable,
                         "For json, the names in the answer that later steps read, separated by commas. Each is saved as result_ and its name, and left empty when the answer has no such name."),
                     .. LlmTokenInputs.Select(TokenInput)
-                ], "Saves the answer as answer, and for json the object as result and each named value as result_ and its name.",
+                ],
+                "Saves the answer as answer, and for json the object as result and each named value as result_ and its name.",
                 ProcessTopicCatalogue.LlmPrompt)
         ];
     }

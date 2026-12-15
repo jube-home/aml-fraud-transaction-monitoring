@@ -107,7 +107,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
         public void ModelAndRuleOverridesWithTheSameIdAreNotConfused()
         {
             CaseSuppressionStandingResolver.ResolveTarget(CaseSuppressionState.Approved, now.AddDays(5),
-                Target(7, null), [Row(7, true, isRule: true), Row(7, isRule: false)], now).Should()
+                    Target(7, null), [Row(7, true, isRule: true), Row(7, isRule: false)], now).Should()
                 .Be(CaseSuppressionStanding.Approved);
         }
 

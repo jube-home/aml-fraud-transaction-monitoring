@@ -16,5 +16,10 @@ using System;
 namespace Jube.Test.Process
 {
     internal sealed record CaseProcessEventWorld(
-        int TenantId, int WorkflowId, Guid WorkflowGuid, Guid OpenGuid, Guid ReviewGuid, int CaseId);
+        int TenantId,
+        int WorkflowId,
+        Guid WorkflowGuid,
+        Guid OpenGuid,
+        Guid ReviewGuid,
+        int CaseId);
 }

@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import { provide } from 'vue'
-import { hubStoryKey, type HubStory } from '../composables/hubStoryKey'
+import {provide} from 'vue'
+import {hubStoryKey, type HubStory} from '../composables/hubStoryKey'
 
 const props = defineProps<{ story: HubStory }>()
 
@@ -21,5 +21,5 @@ provide(hubStoryKey, props.story)
 </script>
 
 <template>
-  <slot />
+  <slot/>
 </template>

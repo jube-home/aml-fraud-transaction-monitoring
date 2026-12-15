@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(DateTime value)
         {
-            [Description("Begins a pipeline from the value. True when: the last day of the month. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the last day of the month. Decides matched if so; otherwise continues.")]
             public Flow<DateTime> MatchIsEndOfMonth()
             {
                 return value.Start().MatchIsEndOfMonth();
             }
 
-            [Description("Begins a pipeline from the value. True when: the last day of the month. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the last day of the month. Decides rejected if so; otherwise continues.")]
             public Flow<DateTime> RejectIsEndOfMonth()
             {
                 return value.Start().RejectIsEndOfMonth();
             }
 
-            [Description("Begins a pipeline from the value. True when: the last day of the month. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the last day of the month. Decides broken if so; otherwise continues.")]
             public Flow<DateTime> BreakIsEndOfMonth()
             {
                 return value.Start().BreakIsEndOfMonth();
             }
 
-            [Description("Begins a pipeline from the value. True when: the last day of the month. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the last day of the month. Continues if so; otherwise decides rejected.")]
             public Flow<DateTime> RequireIsEndOfMonth()
             {
                 return value.Start().RequireIsEndOfMonth();
             }
 
-            [Description("Begins a pipeline from the value. True when: the last day of the month. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: the last day of the month. Continues if so; otherwise decides broken.")]
             public Flow<DateTime> EnsureIsEndOfMonth()
             {
                 return value.Start().EnsureIsEndOfMonth();

@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One check that matched in a first responder run: the value it reduced to, the threshold it was compared with and the subject it was about. Checks that did not match are not written.")]
+    [TableComment(
+        "One check that matched in a first responder run: the value it reduced to, the threshold it was compared with and the subject it was about. Checks that did not match are not written.")]
     [PrimaryKeyConstraint("PK_FirstResponderResult")]
-    [ForeignKeyConstraint("FK_FirstResponderResult_FirstResponderInstance", ["FirstResponderInstanceId"], "FirstResponderInstance", ["Id"])]
+    [ForeignKeyConstraint("FK_FirstResponderResult_FirstResponderInstance", ["FirstResponderInstanceId"],
+        "FirstResponderInstance", ["Id"])]
     [TableIndex("IX_FirstResponderResult_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_FirstResponderResult_FirstResponderInstanceId", ["FirstResponderInstanceId", "SeverityId"])]
     public class FirstResponderResult
@@ -53,7 +55,8 @@ namespace Jube.Data.Poco
         [Column(Order = 4)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (FirstResponderFamily): 1 Runtime, 2 Engine, 3 Engine nodes, 4 Http, 5 Background jobs, 6 Queues, 7 Postgres, 8 Resp, 9 Proxy and network, 10 Etcd and Patroni, 11 Docker, 12 Archiver and case creation, 13 Logs, 14 Security, 15 Process, 16 Ask Jooby, 17 Baseline.")]
+        [ColumnComment(
+            "Enumeration (FirstResponderFamily): 1 Runtime, 2 Engine, 3 Engine nodes, 4 Http, 5 Background jobs, 6 Queues, 7 Postgres, 8 Resp, 9 Proxy and network, 10 Etcd and Patroni, 11 Docker, 12 Archiver and case creation, 13 Logs, 14 Security, 15 Process, 16 Ask Jooby, 17 Baseline.")]
         [Key(3)]
         public short FamilyId { get; set; }
 
@@ -67,7 +70,8 @@ namespace Jube.Data.Poco
         [Column(Order = 6)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("What the value is about: a node, a model, a queue, a job, a server or a container. Empty when the check is about the platform as a whole.")]
+        [ColumnComment(
+            "What the value is about: a node, a model, a queue, a job, a server or a container. Empty when the check is about the platform as a whole.")]
         [Key(5)]
         public string Subject { get; set; }
 
@@ -88,14 +92,16 @@ namespace Jube.Data.Poco
         [Column(Order = 9)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (FirstResponderComparison): 1 Above, the check matches when the value is greater than the threshold; 2 Below, when it is less; 3 At or above; 4 At or below.")]
+        [ColumnComment(
+            "Enumeration (FirstResponderComparison): 1 Above, the check matches when the value is greater than the threshold; 2 Below, when it is less; 3 At or above; 4 At or below.")]
         [Key(8)]
         public short ComparisonId { get; set; }
 
         [Column(Order = 10)]
         [ColumnType("smallint")]
         [NotNull]
-        [ColumnComment("Enumeration (FirstResponderThresholdSource): 1 Default, the threshold in the code catalogue; 2 Override, a threshold set by a landlord.")]
+        [ColumnComment(
+            "Enumeration (FirstResponderThresholdSource): 1 Default, the threshold in the code catalogue; 2 Override, a threshold set by a landlord.")]
         [Key(9)]
         public short ThresholdSourceId { get; set; }
 
@@ -138,14 +144,16 @@ namespace Jube.Data.Poco
         [Column(Order = 15)]
         [ColumnType("double precision")]
         [Nullable]
-        [ColumnComment("The value the same check reduced to for the same subject over the contrast window. Empty when there was nothing to evaluate there.")]
+        [ColumnComment(
+            "The value the same check reduced to for the same subject over the contrast window. Empty when there was nothing to evaluate there.")]
         [Key(15)]
         public double? ContrastValue { get; set; }
 
         [Column(Order = 16)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("1 when the contrast value also crossed the threshold, so the match is ongoing; 0 when it did not, so the match is new; empty when there is no contrast value.")]
+        [ColumnComment(
+            "1 when the contrast value also crossed the threshold, so the match is ongoing; 0 when it did not, so the match is new; empty when there is no contrast value.")]
         [Key(16)]
         public short? ContrastMatched { get; set; }
     }

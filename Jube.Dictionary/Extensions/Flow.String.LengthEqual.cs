@@ -60,31 +60,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: has exactly the length. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: has exactly the length. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchLengthEqual([Description("The length in characters.")] int length)
             {
                 return value.Start().MatchLengthEqual(length);
             }
 
-            [Description("Begins a pipeline from the value. True when: has exactly the length. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: has exactly the length. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectLengthEqual([Description("The length in characters.")] int length)
             {
                 return value.Start().RejectLengthEqual(length);
             }
 
-            [Description("Begins a pipeline from the value. True when: has exactly the length. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: has exactly the length. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakLengthEqual([Description("The length in characters.")] int length)
             {
                 return value.Start().BreakLengthEqual(length);
             }
 
-            [Description("Begins a pipeline from the value. True when: has exactly the length. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: has exactly the length. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireLengthEqual([Description("The length in characters.")] int length)
             {
                 return value.Start().RequireLengthEqual(length);
             }
 
-            [Description("Begins a pipeline from the value. True when: has exactly the length. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: has exactly the length. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureLengthEqual([Description("The length in characters.")] int length)
             {
                 return value.Start().EnsureLengthEqual(length);

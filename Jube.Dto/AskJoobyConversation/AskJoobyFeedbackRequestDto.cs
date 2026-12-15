@@ -25,7 +25,6 @@ namespace Jube.Dto.AskJoobyConversation
     [MessagePackObject]
     public class AskJoobyFeedbackRequestDto
     {
-        [Key(0)]
-        public bool IsPositive { get; set; }
+        [Key(0)] public bool IsPositive { get; set; }
     }
 }

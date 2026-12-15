@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: fuzzily like a single value, using the default profile. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: fuzzily like a single value, using the default profile. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchSomehowLike([Description("The text the value is compared with.")] string? other)
             {
                 return flow.IsDecided
@@ -25,7 +26,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.StringSomehowLike(flow.Value, other));
             }
 
-            [Description("True when: fuzzily like a single value, using the default profile. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: fuzzily like a single value, using the default profile. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectSomehowLike([Description("The text the value is compared with.")] string? other)
             {
                 return flow.IsDecided
@@ -33,7 +35,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.StringSomehowLike(flow.Value, other));
             }
 
-            [Description("True when: fuzzily like a single value, using the default profile. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: fuzzily like a single value, using the default profile. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakSomehowLike([Description("The text the value is compared with.")] string? other)
             {
                 return flow.IsDecided
@@ -41,7 +44,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.StringSomehowLike(flow.Value, other));
             }
 
-            [Description("True when: fuzzily like a single value, using the default profile. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: fuzzily like a single value, using the default profile. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireSomehowLike([Description("The text the value is compared with.")] string? other)
             {
                 return flow.IsDecided
@@ -49,7 +53,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.StringSomehowLike(flow.Value, other));
             }
 
-            [Description("True when: fuzzily like a single value, using the default profile. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: fuzzily like a single value, using the default profile. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureSomehowLike([Description("The text the value is compared with.")] string? other)
             {
                 return flow.IsDecided
@@ -60,31 +65,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: fuzzily like a single value, using the default profile. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: fuzzily like a single value, using the default profile. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchSomehowLike([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().MatchSomehowLike(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: fuzzily like a single value, using the default profile. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: fuzzily like a single value, using the default profile. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectSomehowLike([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().RejectSomehowLike(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: fuzzily like a single value, using the default profile. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: fuzzily like a single value, using the default profile. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakSomehowLike([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().BreakSomehowLike(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: fuzzily like a single value, using the default profile. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: fuzzily like a single value, using the default profile. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireSomehowLike([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().RequireSomehowLike(other);
             }
 
-            [Description("Begins a pipeline from the value. True when: fuzzily like a single value, using the default profile. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: fuzzily like a single value, using the default profile. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureSomehowLike([Description("The text the value is compared with.")] string? other)
             {
                 return value.Start().EnsureSomehowLike(other);

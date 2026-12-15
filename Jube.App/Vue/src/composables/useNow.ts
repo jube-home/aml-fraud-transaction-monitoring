@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { onScopeDispose, ref, type Ref } from 'vue'
+import {onScopeDispose, ref, type Ref} from 'vue'
 
 export function useNow(intervalMilliseconds = 30_000): Ref<number> {
   const now = ref(Date.now())

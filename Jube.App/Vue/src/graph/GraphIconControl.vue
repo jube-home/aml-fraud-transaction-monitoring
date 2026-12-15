@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { queryKeys } from '../api/queryKeys'
-import { useApi } from '../api/useApi'
-import { lookupChoices, lookupUrl } from '../formModel/lookups'
-import type { FormField, RecordValues } from '../formModel/types'
-import { fromNodeName, toNodeName } from './edgeEnds'
-import { iconComponent, iconNameForNodeKey } from './icons'
+import {computed, ref, useTemplateRef} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
+import {queryKeys} from '../api/queryKeys'
+import {useApi} from '../api/useApi'
+import {lookupChoices, lookupUrl} from '../formModel/lookups'
+import type {FormField, RecordValues} from '../formModel/types'
+import {fromNodeName, toNodeName} from './edgeEnds'
+import {iconComponent, iconNameForNodeKey} from './icons'
 
 const props = defineProps<{ field: FormField; values: RecordValues; disabled?: boolean }>()
 
 const emit = defineEmits<{ change: [name: string, value: unknown] }>()
 
-const { t } = useI18n()
+const {t} = useI18n()
 
 const menu = useTemplateRef<HTMLDetailsElement>('menu')
 const filter = ref('')
@@ -96,7 +96,7 @@ function guard(event: Event): void {
       :data-testid="`field-${field.name}`"
       @click="guard"
     >
-      <component :is="drawn" v-if="drawn" class="size-4" aria-hidden="true" />
+      <component :is="drawn" v-if="drawn" class="size-4" aria-hidden="true"/>
       <span class="truncate">{{ label }}</span>
     </summary>
     <div

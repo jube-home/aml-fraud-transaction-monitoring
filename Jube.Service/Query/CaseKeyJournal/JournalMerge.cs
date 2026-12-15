@@ -24,12 +24,13 @@ namespace Jube.Service.Query.CaseKeyJournal
         public const int MaximumKeyLength = 256;
         public const int MaximumValueLength = 1024;
 
-        private static readonly Dictionary<string, ArchiveKeyLookupOperator> operators = typeof(ArchiveKeyLookupOperator)
-            .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
-            .ToDictionary(
-                f => f.GetCustomAttributes(typeof(EnumMemberAttribute), false).Cast<EnumMemberAttribute>().First()
-                    .Value!,
-                f => (ArchiveKeyLookupOperator)f.GetValue(null)!, StringComparer.Ordinal);
+        private static readonly Dictionary<string, ArchiveKeyLookupOperator> operators =
+            typeof(ArchiveKeyLookupOperator)
+                .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+                .ToDictionary(
+                    f => f.GetCustomAttributes(typeof(EnumMemberAttribute), false).Cast<EnumMemberAttribute>().First()
+                        .Value!,
+                    f => (ArchiveKeyLookupOperator)f.GetValue(null)!, StringComparer.Ordinal);
 
         public static List<JournalLane>? Parse(string? merge)
         {

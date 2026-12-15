@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
+import {useApi} from '../api/useApi'
 
 export const previewRows = 50
 
@@ -62,12 +62,12 @@ export const extractionSourceApi = {
   preview: (caseWorkflowId: number, sourceGuid: string, sourceMemberId: number) =>
     useApi<SourcePreview | undefined>(`${base}/Preview`, {
       method: 'POST',
-      body: { caseWorkflowId, sourceGuid, sourceMemberId, limit: previewRows },
+      body: {caseWorkflowId, sourceGuid, sourceMemberId, limit: previewRows},
     }),
   previewComposition: (caseWorkflowId: number, compositionKindId: number, composition: string) =>
     useApi<SourcePreview | undefined>(`${base}/Preview`, {
       method: 'POST',
-      body: { caseWorkflowId, compositionKindId, composition, limit: previewRows },
+      body: {caseWorkflowId, compositionKindId, composition, limit: previewRows},
     }),
 }
 
@@ -97,12 +97,12 @@ export function sourceGroups(fields: readonly SourceField[], search: string): So
       /^ShadowActivation\./,
       'Activation.',
     )
-    const entity = entities.get(kindKey) ?? { name: field.entity, kindKey, fields: [] }
+    const entity = entities.get(kindKey) ?? {name: field.entity, kindKey, fields: []}
 
     entity.fields.push(field)
     entities.set(kindKey, entity)
     groups.set(field.group, entities)
   }
 
-  return [...groups].map(([name, entities]) => ({ name, entities: [...entities.values()] }))
+  return [...groups].map(([name, entities]) => ({name, entities: [...entities.values()]}))
 }

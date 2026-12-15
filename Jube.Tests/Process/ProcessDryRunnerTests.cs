@@ -23,7 +23,6 @@ namespace Jube.Test.Process
     [Trait("Category", "Unit")]
     public sealed class ProcessDryRunnerTests
     {
-
         private static readonly ProcessDryRunner runner = new(new ProcessDryRunnerFixedTools());
 
         private static ProcessDryRunResult Run(string content, IReadOnlyDictionary<string, object?>? variables = null,
@@ -41,7 +40,8 @@ namespace Jube.Test.Process
                 ? string.Empty
                 : $"<bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">{condition}</bpmn:conditionExpression>";
 
-            return $"<bpmn:sequenceFlow id=\"{id}\" name=\"{name}\" sourceRef=\"{from}\" targetRef=\"{to}\">{body}</bpmn:sequenceFlow>";
+            return
+                $"<bpmn:sequenceFlow id=\"{id}\" name=\"{name}\" sourceRef=\"{from}\" targetRef=\"{to}\">{body}</bpmn:sequenceFlow>";
         }
 
         private static string Task(string id, string topic, string inputs = "")
@@ -50,7 +50,8 @@ namespace Jube.Test.Process
                 ? string.Empty
                 : $"<bpmn:extensionElements><camunda:inputOutput>{inputs}</camunda:inputOutput></bpmn:extensionElements>";
 
-            return $"<bpmn:serviceTask id=\"{id}\" name=\"{id} step\" camunda:type=\"external\" camunda:topic=\"{topic}\">{extension}</bpmn:serviceTask>";
+            return
+                $"<bpmn:serviceTask id=\"{id}\" name=\"{id} step\" camunda:type=\"external\" camunda:topic=\"{topic}\">{extension}</bpmn:serviceTask>";
         }
 
         private static string Approval(string outcomes = "approve:Approve|reject:Reject", string extra = "")
@@ -69,7 +70,8 @@ namespace Jube.Test.Process
         {
             return Branching + Approval()
                              + Flow("a", "s", "review") + Flow("b", "review", "g")
-                             + Flow("toNo", "g", "noEnd", "not empty review_outcome and review_outcome eq 'reject'", "Rejected")
+                             + Flow("toNo", "g", "noEnd", "not empty review_outcome and review_outcome eq 'reject'",
+                                 "Rejected")
                              + Flow("toOk", "g", "okEnd", "", "Approved");
         }
 
@@ -86,7 +88,8 @@ namespace Jube.Test.Process
             result.FlowsTaken.Should().Equal("a", "b", "toOk");
             result.Variables.Should().Contain(v => v.Name == "review_outcome" && v.Value == "approve");
             result.Unreached.Select(u => u.ElementId).Should().Equal("noEnd");
-            result.Decisions.Should().ContainSingle(d => d.ElementId == "review" && d.Kind == "task" && d.Used == "approve")
+            result.Decisions.Should()
+                .ContainSingle(d => d.ElementId == "review" && d.Kind == "task" && d.Used == "approve")
                 .Which.Options.Select(o => o.Key).Should().Equal("approve", "reject");
         }
 
@@ -115,7 +118,8 @@ namespace Jube.Test.Process
         [Fact]
         public void AnOutcomeThatNeedsAReasonGetsASimulatedReason()
         {
-            var content = Branching + Approval(extra: "<camunda:property name=\"jube.outcomeNeedsReason\" value=\"reject\"/>")
+            var content =
+                Branching + Approval(extra: "<camunda:property name=\"jube.outcomeNeedsReason\" value=\"reject\"/>")
                           + Flow("a", "s", "review") + Flow("b", "review", "g")
                           + Flow("toNo", "g", "noEnd", "review_outcome eq 'reject'") + Flow("toOk", "g", "okEnd");
 
@@ -251,10 +255,11 @@ namespace Jube.Test.Process
         public void ATimerBoundaryOnAPersonStepIsTakenOnlyWhenTheCallerChoosesIt()
         {
             var content = Branching + Approval()
-                          + "<bpmn:boundaryEvent id=\"late\" name=\"7 days\" attachedToRef=\"review\"><bpmn:timerEventDefinition><bpmn:timeDuration>P7D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>"
-                          + "<bpmn:endEvent id=\"expired\" name=\"Expired\"/>"
-                          + Flow("a", "s", "review") + Flow("b", "review", "g") + Flow("c", "late", "expired")
-                          + Flow("toNo", "g", "noEnd", "review_outcome eq 'reject'") + Flow("toOk", "g", "okEnd");
+                                    + "<bpmn:boundaryEvent id=\"late\" name=\"7 days\" attachedToRef=\"review\"><bpmn:timerEventDefinition><bpmn:timeDuration>P7D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>"
+                                    + "<bpmn:endEvent id=\"expired\" name=\"Expired\"/>"
+                                    + Flow("a", "s", "review") + Flow("b", "review", "g") + Flow("c", "late", "expired")
+                                    + Flow("toNo", "g", "noEnd", "review_outcome eq 'reject'") +
+                                    Flow("toOk", "g", "okEnd");
 
             Run(content).Outcome.Should().Be("Approved");
 
@@ -269,9 +274,10 @@ namespace Jube.Test.Process
         public void AnErrorBoundaryIsTakenOnlyWhenTheCallerMarksTheStepAsFailing()
         {
             var content = "<bpmn:startEvent id=\"s\"/>" + Task("work", "jube.step.work")
-                          + "<bpmn:boundaryEvent id=\"err\" attachedToRef=\"work\"><bpmn:errorEventDefinition/></bpmn:boundaryEvent>"
-                          + "<bpmn:endEvent id=\"fine\" name=\"Fine\"/><bpmn:endEvent id=\"broken\" name=\"Broken\"/>"
-                          + Flow("a", "s", "work") + Flow("b", "work", "fine") + Flow("c", "err", "broken");
+                                                        + "<bpmn:boundaryEvent id=\"err\" attachedToRef=\"work\"><bpmn:errorEventDefinition/></bpmn:boundaryEvent>"
+                                                        + "<bpmn:endEvent id=\"fine\" name=\"Fine\"/><bpmn:endEvent id=\"broken\" name=\"Broken\"/>"
+                                                        + Flow("a", "s", "work") + Flow("b", "work", "fine") +
+                                                        Flow("c", "err", "broken");
 
             Run(content).Outcome.Should().Be("Fine");
 
@@ -320,7 +326,8 @@ namespace Jube.Test.Process
             note.Arguments.Should().Contain(a => a.Name == "caseId" && a.Value == "42")
                 .And.Contain(a => a.Name == "note" && a.Value == "Reviewed by hand")
                 .And.Contain(a => a.Name == "bad" && a.Value.StartsWith("(could not be worked out"));
-            result.Steps.Single(s => s.ElementId == "note").Sentence.Should().Contain("it changes data").And.Contain("Nothing is run");
+            result.Steps.Single(s => s.ElementId == "note").Sentence.Should().Contain("it changes data").And
+                .Contain("Nothing is run");
             result.Variables.Should().Contain(v => v.Name == "note_ok" && v.Value == "true")
                 .And.Contain(v => v.Name == "note_result" && v.Value == "{\"id\":9}");
             result.Variables.Should().Contain(v => v.Name == "odd_result" && v.Value == "{}");
@@ -329,7 +336,8 @@ namespace Jube.Test.Process
         [Fact]
         public void AnInvalidSimulatedResultStopsTheWalk()
         {
-            var content = "<bpmn:startEvent id=\"s\"/>" + Task("work", "jube.tool.CaseGet") + "<bpmn:endEvent id=\"e\"/>"
+            var content = "<bpmn:startEvent id=\"s\"/>" + Task("work", "jube.tool.CaseGet") +
+                          "<bpmn:endEvent id=\"e\"/>"
                           + Flow("a", "s", "work") + Flow("b", "work", "e");
 
             Run(content, results: new Dictionary<string, string> { ["work"] = "{not json" })
@@ -351,8 +359,10 @@ namespace Jube.Test.Process
             var result = Run(content, results: new Dictionary<string, string> { ["ask"] = "{\"verdict\":\"OK\"}" });
 
             result.Outcome.Should().Be("OK");
-            result.Steps.Single(s => s.ElementId == "tell").Sentence.Should().Contain("would send").And.Contain("Nothing is sent");
-            result.Steps.Single(s => s.ElementId == "ask").Sentence.Should().Contain("would ask the agent platform-ops");
+            result.Steps.Single(s => s.ElementId == "tell").Sentence.Should().Contain("would send").And
+                .Contain("Nothing is sent");
+            result.Steps.Single(s => s.ElementId == "ask").Sentence.Should()
+                .Contain("would ask the agent platform-ops");
             result.Simulated.Select(x => x.Kind).Should().Equal("notify", "agent");
         }
 
@@ -362,13 +372,15 @@ namespace Jube.Test.Process
             var content = "<bpmn:startEvent id=\"s\"/>"
                           + "<bpmn:businessRuleTask id=\"rule\" name=\"Find the queue\" camunda:decisionRef=\"routing\" camunda:decisionRefBinding=\"latest\" camunda:mapDecisionResult=\"singleEntry\" camunda:resultVariable=\"queue\"/>"
                           + "<bpmn:exclusiveGateway id=\"g\" default=\"standard\"/><bpmn:endEvent id=\"senior\" name=\"Senior\"/><bpmn:endEvent id=\"std\" name=\"Standard\"/>"
-                          + Flow("a", "s", "rule") + Flow("b", "rule", "g") + Flow("toSenior", "g", "senior", "queue eq 'senior'")
+                          + Flow("a", "s", "rule") + Flow("b", "rule", "g") +
+                          Flow("toSenior", "g", "senior", "queue eq 'senior'")
                           + Flow("standard", "g", "std");
 
             var answered = Run(content, results: new Dictionary<string, string> { ["rule"] = "\"senior\"" });
 
             answered.Outcome.Should().Be("Senior");
-            answered.Simulated.Single().Should().Match<ProcessDryRunSimulated>(x => x.Kind == "decision-table" && x.Target == "routing");
+            answered.Simulated.Single().Should()
+                .Match<ProcessDryRunSimulated>(x => x.Kind == "decision-table" && x.Target == "routing");
 
             var unanswered = Run(content);
 
@@ -379,15 +391,18 @@ namespace Jube.Test.Process
         [Fact]
         public void ACallActivityAndASubProcessAreRecordedAndNotEntered()
         {
-            var content = "<bpmn:startEvent id=\"s\"/><bpmn:callActivity id=\"call\" name=\"Child\" calledElement=\"child-process\"/>"
-                          + "<bpmn:subProcess id=\"sub\" name=\"Inner\"><bpmn:startEvent id=\"innerStart\"/><bpmn:endEvent id=\"innerEnd\"/>"
-                          + "<bpmn:sequenceFlow id=\"in1\" sourceRef=\"innerStart\" targetRef=\"innerEnd\"/></bpmn:subProcess>"
-                          + "<bpmn:endEvent id=\"e\"/>" + Flow("a", "s", "call") + Flow("b", "call", "sub") + Flow("c", "sub", "e");
+            var content =
+                "<bpmn:startEvent id=\"s\"/><bpmn:callActivity id=\"call\" name=\"Child\" calledElement=\"child-process\"/>"
+                + "<bpmn:subProcess id=\"sub\" name=\"Inner\"><bpmn:startEvent id=\"innerStart\"/><bpmn:endEvent id=\"innerEnd\"/>"
+                + "<bpmn:sequenceFlow id=\"in1\" sourceRef=\"innerStart\" targetRef=\"innerEnd\"/></bpmn:subProcess>"
+                + "<bpmn:endEvent id=\"e\"/>" + Flow("a", "s", "call") + Flow("b", "call", "sub") +
+                Flow("c", "sub", "e");
 
             var result = Run(content);
 
             result.Completed.Should().BeTrue();
-            result.Steps.Single(s => s.ElementId == "call").Sentence.Should().Contain("would start the process 'child-process'");
+            result.Steps.Single(s => s.ElementId == "call").Sentence.Should()
+                .Contain("would start the process 'child-process'");
             result.Steps.Single(s => s.ElementId == "sub").Sentence.Should().Contain("not walked");
             result.Unreached.Should().BeEmpty();
         }
@@ -398,7 +413,8 @@ namespace Jube.Test.Process
             var content = "<bpmn:startEvent id=\"s\"/><bpmn:parallelGateway id=\"fork\"/>"
                           + "<bpmn:endEvent id=\"kill\" name=\"Killed\"><bpmn:terminateEventDefinition/></bpmn:endEvent>"
                           + Task("other", "jube.step.other") + "<bpmn:endEvent id=\"late\"/>"
-                          + Flow("f0", "s", "fork") + Flow("f1", "fork", "kill") + Flow("f2", "fork", "other") + Flow("f3", "other", "late");
+                          + Flow("f0", "s", "fork") + Flow("f1", "fork", "kill") + Flow("f2", "fork", "other") +
+                          Flow("f3", "other", "late");
 
             var result = Run(content);
 
@@ -410,8 +426,9 @@ namespace Jube.Test.Process
         public void ALoopWithNothingChangingIsDetectedAndReportedBeforeTheStepCap()
         {
             var content = "<bpmn:startEvent id=\"s\"/>" + Task("work", "jube.step.work")
-                          + "<bpmn:exclusiveGateway id=\"g\"/><bpmn:endEvent id=\"e\"/>"
-                          + Flow("a", "s", "work") + Flow("b", "work", "g") + Flow("again", "g", "work", "1 eq 1");
+                                                        + "<bpmn:exclusiveGateway id=\"g\"/><bpmn:endEvent id=\"e\"/>"
+                                                        + Flow("a", "s", "work") + Flow("b", "work", "g") +
+                                                        Flow("again", "g", "work", "1 eq 1");
 
             var result = Run(content);
 
@@ -423,8 +440,9 @@ namespace Jube.Test.Process
         [Fact]
         public void ALoopThatKeepsGrowingMoreBranchesIsStoppedByTheStepCap()
         {
-            var content = "<bpmn:startEvent id=\"s\"/><bpmn:exclusiveGateway id=\"m\"/><bpmn:parallelGateway id=\"fork\"/>"
-                          + Flow("a", "s", "m") + Flow("b", "m", "fork") + Flow("c", "fork", "m") + Flow("d", "fork", "m");
+            var content =
+                "<bpmn:startEvent id=\"s\"/><bpmn:exclusiveGateway id=\"m\"/><bpmn:parallelGateway id=\"fork\"/>"
+                + Flow("a", "s", "m") + Flow("b", "m", "fork") + Flow("c", "fork", "m") + Flow("d", "fork", "m");
 
             var result = Run(content);
 
@@ -436,7 +454,8 @@ namespace Jube.Test.Process
         [Fact]
         public void ALoopThatEventuallyExitsFinishes()
         {
-            var content = Branching.Replace("<bpmn:exclusiveGateway id=\"g\" name=\"Rejected?\" default=\"toOk\"/>", string.Empty)
+            var content = Branching.Replace("<bpmn:exclusiveGateway id=\"g\" name=\"Rejected?\" default=\"toOk\"/>",
+                              string.Empty)
                           + Approval("again:Again|stop:Stop") + "<bpmn:exclusiveGateway id=\"g\" default=\"toOk\"/>"
                           + Flow("a", "s", "review") + Flow("b", "review", "g")
                           + Flow("toNo", "g", "noEnd", "review_outcome eq 'never'") + Flow("toOk", "g", "okEnd");
@@ -455,7 +474,8 @@ namespace Jube.Test.Process
         [Fact]
         public void ADoctypeIsNotProcessed()
         {
-            const string hostile = "<?xml version=\"1.0\"?><!DOCTYPE x [<!ENTITY a \"b\">]><bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\"/>";
+            const string hostile =
+                "<?xml version=\"1.0\"?><!DOCTYPE x [<!ENTITY a \"b\">]><bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\"/>";
 
             runner.Run(hostile, ProcessDryRunInput.Empty).Problem!.Code.Should().Be("NotReadable");
         }

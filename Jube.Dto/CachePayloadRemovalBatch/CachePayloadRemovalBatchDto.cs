@@ -27,55 +27,65 @@ namespace Jube.Dto.CachePayloadRemovalBatch
     [GridSearch(Label = "Model name or identifier contains")]
     [MessagePackObject]
     public sealed record CachePayloadRemovalBatchDto(
-        [property: Key(0)] [property:
+        [property: Key(0)]
+        [property:
             Description(
                 "Server-assigned identifier of the row, most recent first when listed.")]
         [property: ListColumn(Hidden = true)]
         long Id,
-        [property: Key(1)] [property:
+        [property: Key(1)]
+        [property:
             Description(
                 "UTC timestamp the pruning pass began and its row was written.")]
         [property: ListColumn(Order = 10, Title = "Created date")]
         [property: GridTimeRange]
         DateTime CreatedDate,
-        [property: Key(2)] [property:
+        [property: Key(2)]
+        [property:
             Description(
                 "Name of the Entity Analysis Model whose payload cache was pruned; empty if the model no longer "
-                    + "exists.")]
+                + "exists.")]
         [property: ListColumn(Order = 20, Title = "Entity Analysis Model")]
         string? ModelName,
-        [property: Key(3)] [property:
+        [property: Key(3)]
+        [property:
             Description(
                 "The reference date the pruning pass used as its 'now' when deciding which entries had expired.")]
         [property: ListColumn(Order = 30, Title = "Reference date", Format = GridFormat.DateTime)]
         DateTime? ReferenceDate,
-        [property: Key(4)] [property:
+        [property: Key(4)]
+        [property:
             Description(
                 "How many expired sorted-set entries this pass removed from the payload cache.")]
         [property: ListColumn(Order = 40, Title = "Expired entries", Format = GridFormat.Integer)]
         long ExpiredSortedSetCount,
-        [property: Key(5)] [property:
+        [property: Key(5)]
+        [property:
             Description(
                 "Reference date of the oldest entry the pass removed.")]
         [property: ListColumn(Order = 50, Title = "Oldest expired", Format = GridFormat.DateTime)]
         DateTime? FirstExpiredSortedSetReferenceDate,
-        [property: Key(6)] [property:
+        [property: Key(6)]
+        [property:
             Description(
                 "Reference date of the newest entry the pass removed.")]
         [property: ListColumn(Order = 60, Title = "Newest expired", Format = GridFormat.DateTime)]
         DateTime? LastExpiredSortedSetReferenceDate,
-        [property: Key(7)] [property:
+        [property: Key(7)]
+        [property:
             Description(
                 "UTC time the pass finished; empty while it is running or if it ended without finishing.")]
         [property: ListColumn(Order = 70, Title = "Finished", Format = GridFormat.DateTime)]
         DateTime? FinishedDate,
-        [property: Key(8)] [property:
+        [property: Key(8)]
+        [property:
             Description(
                 "How long the batch took, in milliseconds, from the row being created to the batch being finished; "
-                    + "empty while the batch is unfinished or if it never finished.")]
+                + "empty while the batch is unfinished or if it never finished.")]
         [property: ListColumn(Order = 80, Title = "Duration", Unit = "ms", Format = GridFormat.Integer)]
         long? DurationMilliseconds,
-        [property: Key(9)] [property:
+        [property: Key(9)]
+        [property:
             Description(
                 "Identifier of the Entity Analysis Model whose payload cache was pruned.")]
         [property: ListColumn(Hidden = true)]

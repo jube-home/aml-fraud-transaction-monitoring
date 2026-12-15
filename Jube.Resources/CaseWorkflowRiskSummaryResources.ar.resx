@@ -36,13 +36,13 @@
             PublicKeyToken=b77a5c561934e089
         </value>
     </resheader>
-  <data name="PermissionDenied" xml:space="preserve">
+    <data name="PermissionDenied" xml:space="preserve">
     <value>ليس لديك إذن لقراءة إعدادات مخاطر القضايا.</value>
   </data>
-  <data name="NotAuthenticated" xml:space="preserve">
+    <data name="NotAuthenticated" xml:space="preserve">
     <value>المصادقة مطلوبة.</value>
   </data>
-  <data name="NotFound" xml:space="preserve">
+    <data name="NotFound" xml:space="preserve">
     <value>لم يتم العثور على سير عمل القضية.</value>
   </data>
 </root>

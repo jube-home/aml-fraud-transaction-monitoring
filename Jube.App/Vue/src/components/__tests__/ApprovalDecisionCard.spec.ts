@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import {afterEach, describe, expect, it} from 'vitest'
+import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
 import ApprovalDecisionCard from '../ApprovalDecisionCard.vue'
 
 let harness: Harness | undefined
@@ -20,7 +20,7 @@ let harness: Harness | undefined
 afterEach(() => harness?.unmount())
 
 async function mount(props: Record<string, unknown> = {}) {
-  harness = await mountWith(ApprovalDecisionCard, { prefix: 'p', suffix: '1', ...props }, [
+  harness = await mountWith(ApprovalDecisionCard, {prefix: 'p', suffix: '1', ...props}, [
     'decide',
   ])
 }
@@ -39,7 +39,7 @@ describe('ApprovalDecisionCard approveDisabledReason', () => {
   })
 
   it('disables Approve alone and shows the reason as text and tooltip', async () => {
-    await mount({ approveDisabledReason: 'Maker cannot apply' })
+    await mount({approveDisabledReason: 'Maker cannot apply'})
 
     expect(button('p-approve-1').disabled).toBe(true)
     expect(button('p-approve-1').title).toBe('Maker cannot apply')
@@ -48,12 +48,12 @@ describe('ApprovalDecisionCard approveDisabledReason', () => {
   })
 
   it('still sends Reject with the note while Approve is disabled', async () => {
-    await mount({ approveDisabledReason: 'Maker cannot apply' })
+    await mount({approveDisabledReason: 'Maker cannot apply'})
 
     const note = harness!.byTestId('p-note-1') as HTMLInputElement
 
     note.value = 'No'
-    note.dispatchEvent(new Event('input', { bubbles: true }))
+    note.dispatchEvent(new Event('input', {bubbles: true}))
     button('p-reject-1').click()
     await harness!.settle()
     button('p-approve-1').click()

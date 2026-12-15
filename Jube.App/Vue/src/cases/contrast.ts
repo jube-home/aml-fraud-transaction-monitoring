@@ -22,7 +22,7 @@ export function parseCssColor(value: string): Rgb | undefined {
 
   if (!match) return undefined
 
-  return { r: Number(match[1]), g: Number(match[2]), b: Number(match[3]) }
+  return {r: Number(match[1]), g: Number(match[2]), b: Number(match[3])}
 }
 
 function channel(value: number): number {
@@ -31,7 +31,7 @@ function channel(value: number): number {
   return scaled <= 0.03928 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4
 }
 
-export function luminance({ r, g, b }: Rgb): number {
+export function luminance({r, g, b}: Rgb): number {
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
 }
 

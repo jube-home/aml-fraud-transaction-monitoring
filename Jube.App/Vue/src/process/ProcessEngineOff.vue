@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import { useI18n } from 'vue-i18n'
-import { Power } from 'lucide-vue-next'
+import {useI18n} from 'vue-i18n'
+import {Power} from 'lucide-vue-next'
 
-const { t } = useI18n()
+const {t} = useI18n()
 </script>
 
 <template>
   <div role="note" class="alert alert-soft alert-info items-start" data-testid="process-engine-off">
-    <Power class="size-5" aria-hidden="true" />
+    <Power class="size-5" aria-hidden="true"/>
     <div class="min-w-0">
       <p class="font-semibold">{{ t('processEngineOff.title') }}</p>
       <p class="text-sm">{{ t('processEngineOff.body') }}</p>

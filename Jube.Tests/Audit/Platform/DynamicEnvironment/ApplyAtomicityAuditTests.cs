@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -92,7 +91,9 @@ namespace Jube.Test.Audit.Platform.DynamicEnvironment
             changed.Should().Equal("PasswordAttempts");
             environment.AppSettings("PasswordAttempts").Should().Be("5");
             log.Entries.Should().Contain(e => e.Level == "ERROR"
-                                              && e.Message.StartsWith("Environment settings changed handler failed for: PasswordAttempts", StringComparison.Ordinal));
+                                              && e.Message.StartsWith(
+                                                  "Environment settings changed handler failed for: PasswordAttempts",
+                                                  StringComparison.Ordinal));
         }
     }
 }

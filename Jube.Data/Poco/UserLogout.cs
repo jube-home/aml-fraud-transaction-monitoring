@@ -20,7 +20,8 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("One session ending, with how it ended, whether it was cut by another user, and how long the session had been open.")]
+    [TableComment(
+        "One session ending, with how it ended, whether it was cut by another user, and how long the session had been open.")]
     [PrimaryKeyConstraint("PK_UserLogout")]
     [TableIndex("IX_UserLogout_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_UserLogout_CreatedUser_CreatedDate", ["CreatedUser", "CreatedDate"])]

@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
-import { ChevronLeft, ChevronRight, Inbox, Search, Users } from 'lucide-vue-next'
-import { useFormat } from '../composables/useFormat'
-import { patternKind, unknownPatternIcon } from './patternKinds'
-import { patternStateKey } from './state'
-import type { GraphCommunity, GraphPattern } from './types'
-import { communityRiskRatio, type GraphCount } from './useGraphFindings'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {RouterLink} from 'vue-router'
+import {ChevronLeft, ChevronRight, Inbox, Search, Users} from 'lucide-vue-next'
+import {useFormat} from '../composables/useFormat'
+import {patternKind, unknownPatternIcon} from './patternKinds'
+import {patternStateKey} from './state'
+import type {GraphCommunity, GraphPattern} from './types'
+import {communityRiskRatio, type GraphCount} from './useGraphFindings'
 
 const props = withDefaults(
   defineProps<{
@@ -34,13 +34,13 @@ const props = withDefaults(
     hasNext?: boolean
     decided?: boolean
   }>(),
-  { index: null, total: null, hasPrevious: false, hasNext: false, decided: false },
+  {index: null, total: null, hasPrevious: false, hasNext: false, decided: false},
 )
 
 const emit = defineEmits<{ previous: []; next: []; findings: [] }>()
 
-const { t } = useI18n()
-const { fixed, number, dateTime } = useFormat()
+const {t} = useI18n()
+const {fixed, number, dateTime} = useFormat()
 
 const kind = computed(() => (props.pattern ? patternKind(props.pattern.kindId) : null))
 
@@ -59,7 +59,7 @@ const icon = computed(() => {
 const name = computed(() => {
   if (props.pattern) return kind.value ? t(kind.value.nameKey) : (props.pattern.kind ?? '')
   if (props.community)
-    return props.community.label ?? t('graph.band.communityName', { id: props.community.id })
+    return props.community.label ?? t('graph.band.communityName', {id: props.community.id})
 
   return ''
 })
@@ -87,7 +87,7 @@ const demanded = computed(() => {
     if (state.value === 'seen') return t('graph.band.demand.seen')
     if (state.value === 'dismissed') return t('graph.band.demand.dismissed')
     if (state.value === 'cased')
-      return t('graph.band.demand.cased', { id: props.pattern.caseId ?? '' })
+      return t('graph.band.demand.cased', {id: props.pattern.caseId ?? ''})
 
     return t('graph.band.demand.new')
   }
@@ -99,12 +99,12 @@ const position = computed(() => {
   if (!props.total || props.total.count === 0) return ''
 
   const total = props.total.capped
-    ? t('graph.findings.capped', { count: number(props.total.count) })
+    ? t('graph.findings.capped', {count: number(props.total.count)})
     : number(props.total.count)
 
   return props.index === null
-    ? t('graph.band.queue', { total })
-    : t('graph.band.position', { position: number(props.index + 1), total })
+    ? t('graph.band.queue', {total})
+    : t('graph.band.position', {position: number(props.index + 1), total})
 })
 
 const atRisk = computed(
@@ -128,20 +128,20 @@ const atRisk = computed(
           class="grid size-8 shrink-0 place-items-center rounded-field bg-base-200"
           aria-hidden="true"
         >
-          <component :is="icon" class="size-4" />
+          <component :is="icon" class="size-4"/>
         </span>
         <span class="flex min-w-0 flex-col">
           <span class="text-xs text-base-content/70" data-testid="graph-band-subject">{{
-            subject
-          }}</span>
+              subject
+            }}</span>
           <span class="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm font-semibold">
             <span v-if="name" key="name" dir="auto" data-testid="graph-band-name">{{ name }}</span>
             <span class="font-normal text-base-content/70">{{
-              pattern?.anchor?.key ?? seedKey
-            }}</span>
+                pattern?.anchor?.key ?? seedKey
+              }}</span>
             <span dir="ltr" class="font-mono break-all" data-testid="graph-band-anchor">{{
-              pattern?.anchor?.value ?? seedValue
-            }}</span>
+                pattern?.anchor?.value ?? seedValue
+              }}</span>
           </span>
         </span>
       </span>
@@ -201,11 +201,11 @@ const atRisk = computed(
             {{
               atRisk
                 ? t('graph.findings.community.ratioAtRisk', {
-                    ratio: fixed(community.tenantRateRatio, 1),
-                  })
+                  ratio: fixed(community.tenantRateRatio, 1),
+                })
                 : t('graph.findings.community.ratioValue', {
-                    ratio: fixed(community.tenantRateRatio, 1),
-                  })
+                  ratio: fixed(community.tenantRateRatio, 1),
+                })
             }}
           </dd>
         </div>
@@ -228,7 +228,7 @@ const atRisk = computed(
           key="position"
           class="font-mono text-xs tabular-nums text-base-content/70"
           data-testid="graph-band-position"
-          >{{ position }}</span
+        >{{ position }}</span
         >
         <button
           type="button"
@@ -237,7 +237,7 @@ const atRisk = computed(
           data-testid="graph-band-previous"
           @click="emit('previous')"
         >
-          <ChevronLeft class="size-4 rtl:rotate-180" aria-hidden="true" />
+          <ChevronLeft class="size-4 rtl:rotate-180" aria-hidden="true"/>
           {{ t('graph.band.previous') }}
         </button>
         <button
@@ -249,7 +249,7 @@ const atRisk = computed(
           @click="emit('next')"
         >
           {{ decided ? t('graph.band.nextFinding') : t('graph.band.next') }}
-          <ChevronRight class="size-4 rtl:rotate-180" aria-hidden="true" />
+          <ChevronRight class="size-4 rtl:rotate-180" aria-hidden="true"/>
         </button>
         <button
           v-if="decided && !hasNext"
@@ -259,7 +259,7 @@ const atRisk = computed(
           data-testid="graph-band-findings"
           @click="emit('findings')"
         >
-          <Inbox class="size-4" aria-hidden="true" />
+          <Inbox class="size-4" aria-hidden="true"/>
           {{ t('graph.band.backToFindings') }}
         </button>
       </div>
@@ -270,7 +270,7 @@ const atRisk = computed(
         class="link text-xs"
         data-testid="graph-band-case"
       >
-        {{ t('graph.findings.pattern.inCase', { id: pattern.caseId }) }}
+        {{ t('graph.findings.pattern.inCase', {id: pattern.caseId}) }}
       </RouterLink>
     </div>
   </section>

@@ -44,7 +44,8 @@ namespace Jube.Test.AskJooby.Golden
 
             var model = Environment.GetEnvironmentVariable("AskJoobyEmbeddingModel") ?? "baai/bge-m3";
 
-            return new OpenAIClient(new ApiKeyCredential(apiKey), new OpenAIClientOptions { Endpoint = new Uri(endpoint) })
+            return new OpenAIClient(new ApiKeyCredential(apiKey),
+                    new OpenAIClientOptions { Endpoint = new Uri(endpoint) })
                 .GetEmbeddingClient(model).AsIEmbeddingGenerator();
         }
 

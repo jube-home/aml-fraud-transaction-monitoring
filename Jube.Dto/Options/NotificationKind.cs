@@ -17,19 +17,36 @@ namespace Jube.Dto.Options
 
     public enum NotificationKind
     {
-        [Description("Case service level breached")] CaseServiceLevelBreached = 1,
-        [Description("Sanctions rescreen found new matches")] SanctionRescreenHits = 2,
+        [Description("Case service level breached")]
+        CaseServiceLevelBreached = 1,
+
+        [Description("Sanctions rescreen found new matches")]
+        SanctionRescreenHits = 2,
         [Description("Case digest")] CaseDigest = 3,
         [Description("Model drift")] ModelDrift = 4,
-        [Description("Entity risk reviews due")] EntityRiskReviewDue = 5,
-        [Description("Report awaiting approval")] CaseReportAwaitingApproval = 6,
+
+        [Description("Entity risk reviews due")]
+        EntityRiskReviewDue = 5,
+
+        [Description("Report awaiting approval")]
+        CaseReportAwaitingApproval = 6,
         [Description("Report decided")] CaseReportDecided = 7,
-        [Description("Report answered by the FIU")] CaseReportFeedback = 8,
+
+        [Description("Report answered by the FIU")]
+        CaseReportFeedback = 8,
         [Description("Process task waiting")] ProcessTaskWaiting = 9,
-        [Description("A decision on a case was settled without being applied")] DecisionSettled = 10,
+
+        [Description("A decision on a case was settled without being applied")]
+        DecisionSettled = 10,
         [Description("Process task overdue")] ProcessTaskOverdue = 11,
-        [Description("A case you held was taken over")] CaseTakenOver = 12,
-        [Description("A sanction exemption awaits your decision")] SanctionExemptionAwaitingApproval = 13,
-        [Description("Model governance reviews overdue")] ModelReviewDue = 14
+
+        [Description("A case you held was taken over")]
+        CaseTakenOver = 12,
+
+        [Description("A sanction exemption awaits your decision")]
+        SanctionExemptionAwaitingApproval = 13,
+
+        [Description("Model governance reviews overdue")]
+        ModelReviewDue = 14
     }
 }

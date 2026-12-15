@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Decides rejected when the condition, any Boolean expression, is true; otherwise continues.")]
         public static Flow<T> RejectWhen<T>(this Flow<T> flow,
-            [Description("Any Boolean expression; the step fires when it is true.")] bool condition)
+            [Description("Any Boolean expression; the step fires when it is true.")]
+            bool condition)
         {
             return flow.Apply(FlowKind.Reject, condition);
         }

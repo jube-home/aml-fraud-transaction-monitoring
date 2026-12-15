@@ -20,9 +20,11 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
-    [TableComment("Audit history for EntityAnalysisModelInlineFunction. On update the superseded EntityAnalysisModelInlineFunction row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelInlineFunctionId points back at the live row. See EntityAnalysisModelInlineFunction for what the columns mean.")]
+    [TableComment(
+        "Audit history for EntityAnalysisModelInlineFunction. On update the superseded EntityAnalysisModelInlineFunction row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. EntityAnalysisModelInlineFunctionId points back at the live row. See EntityAnalysisModelInlineFunction for what the columns mean.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelInlineFunctionVersion")]
-    [ForeignKeyConstraint("FK_EntityAnalysisModelInlineFunctionVersion_EntityAnalysisModel", ["EntityAnalysisModelInlineFunctionId"], "EntityAnalysisModelInlineFunction", ["Id"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelInlineFunctionVersion_EntityAnalysisModel",
+        ["EntityAnalysisModelInlineFunctionId"], "EntityAnalysisModelInlineFunction", ["Id"])]
     public class EntityAnalysisModelInlineFunctionVersion
     {
         [Column("Id", Order = 1)]
@@ -67,14 +69,16 @@ namespace Jube.Data.Poco
         [Column(Order = 7)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [ColumnComment(
+            "Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
         [Key(6)]
         public byte? Locked { get; set; }
 
         [Column(Order = 8)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [ColumnComment(
+            "Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
         [Key(7)]
         public byte? Active { get; set; }
 
@@ -93,7 +97,8 @@ namespace Jube.Data.Poco
         [Column(Order = 11)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [ColumnComment(
+            "Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
         [Key(10)]
         public byte? Deleted { get; set; }
 
@@ -124,14 +129,16 @@ namespace Jube.Data.Poco
         [Column(Order = 16)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
+        [ColumnComment(
+            "Whether this entry's value is returned in the real-time response payload of an invocation. Nullable smallint, not a boolean: 1 returns it, 0 or NULL withholds it.")]
         [Key(15)]
         public byte? ResponsePayload { get; set; }
 
         [Column(Order = 17)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
+        [ColumnComment(
+            "Whether this entry's value is written to the reporting/archive table for later analysis. Nullable smallint, not a boolean: 1 writes it, 0 or NULL does not.")]
         [Key(16)]
         public byte? ReportTable { get; set; }
 
@@ -144,14 +151,16 @@ namespace Jube.Data.Poco
         [Column(Order = 21)]
         [ColumnType("smallint")]
         [Nullable]
-        [ColumnComment("Field level encryption applied before the value is stored and archived. 0=None, 1=Deterministic (equal plaintexts encrypt alike, so the value stays searchable and groupable), 2=Random (not searchable). NULL behaves as 0.")]
+        [ColumnComment(
+            "Field level encryption applied before the value is stored and archived. 0=None, 1=Deterministic (equal plaintexts encrypt alike, so the value stays searchable and groupable), 2=Random (not searchable). NULL behaves as 0.")]
         [Key(18)]
         public byte? EncryptionId { get; set; }
 
         [Column(Order = 22)]
         [ColumnType("character varying(500)")]
         [Nullable]
-        [ColumnComment("The Description the Inline Function carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelInlineFunction.")]
+        [ColumnComment(
+            "The Description the Inline Function carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelInlineFunction.")]
         [Key(19)]
         public string Description { get; set; }
 

@@ -20,12 +20,18 @@ namespace Jube.Dto.Options
         [Description("Endpoint Unavailable")] EndpointUnavailable = 1,
         [Description("Unauthorised")] Unauthorised = 2,
         [Description("Host Blocked")] HostBlocked = 3,
-        [Description("Resolves To Blocked Address")] ResolvesToBlockedAddress = 4,
+
+        [Description("Resolves To Blocked Address")]
+        ResolvesToBlockedAddress = 4,
         [Description("Host Not Resolved")] HostNotResolved = 5,
         [Description("Redirect Refused")] RedirectRefused = 6,
         [Description("Key Unreadable")] KeyUnreadable = 7,
-        [Description("Demonstration Data Missing")] DemonstrationDataMissing = 8,
-        [Description("Starter Not In Demonstration Tenant")] StarterNotInDemonstrationTenant = 9,
+
+        [Description("Demonstration Data Missing")]
+        DemonstrationDataMissing = 8,
+
+        [Description("Starter Not In Demonstration Tenant")]
+        StarterNotInDemonstrationTenant = 9,
         [Description("Profile Deleted")] ProfileDeleted = 10,
         [Description("Stale")] Stale = 11,
         [Description("Unexpected")] Unexpected = 12

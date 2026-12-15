@@ -22,7 +22,10 @@ using Jube.Data.Reporting.Check.Models;
 
 namespace Jube.Service.CaseDispatch
 {
-    public sealed class CaseSqlGuard(IStringLocalizer strings, PermissionValidation permissionValidation, string userName)
+    public sealed class CaseSqlGuard(
+        IStringLocalizer strings,
+        PermissionValidation permissionValidation,
+        string userName)
     {
         public const int SqlPermission = 67;
         public const int MaximumLength = 8000;
@@ -45,7 +48,7 @@ namespace Jube.Service.CaseDispatch
         public bool MayAuthor(string? newSql, string? oldSql)
         {
             return string.Equals(newSql?.Trim() ?? string.Empty, oldSql?.Trim() ?? string.Empty,
-                       StringComparison.Ordinal) || permissionValidation.Validate(sqlPermissions);
+                StringComparison.Ordinal) || permissionValidation.Validate(sqlPermissions);
         }
 
         public async Task AppendAsync(ValidationResult results, string? sql, CancellationToken token = default)

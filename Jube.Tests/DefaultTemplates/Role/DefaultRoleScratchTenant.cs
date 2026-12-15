@@ -97,7 +97,8 @@ namespace Jube.Test.DefaultTemplates.Role
             await using var dbContext = Fx.GetDbContext();
             var id = tenant ?? TenantId;
 
-            return await dbContext.RoleRegistry.Where(w => w.TenantRegistryId == id && (w.Deleted == null || w.Deleted == 0))
+            return await dbContext.RoleRegistry
+                .Where(w => w.TenantRegistryId == id && (w.Deleted == null || w.Deleted == 0))
                 .OrderBy(o => o.Id).ToListAsync();
         }
 
@@ -110,10 +111,13 @@ namespace Jube.Test.DefaultTemplates.Role
         {
             await using var dbContext = Fx.GetDbContext();
 
-            return [.. (await dbContext.RoleRegistryPermission
-                .Where(w => w.RoleRegistryId == roleId && (w.Deleted == null || w.Deleted == 0))
-                .Select(s => s.PermissionSpecificationId).OrderBy(o => o).ToListAsync())
-                .Select(s => s!.Value)];
+            return
+            [
+                .. (await dbContext.RoleRegistryPermission
+                    .Where(w => w.RoleRegistryId == roleId && (w.Deleted == null || w.Deleted == 0))
+                    .Select(s => s.PermissionSpecificationId).OrderBy(o => o).ToListAsync())
+                .Select(s => s!.Value)
+            ];
         }
 
         public async Task<RoleRegistry> InsertRoleAsync(string name, int locked = 0, params int[] permissions)

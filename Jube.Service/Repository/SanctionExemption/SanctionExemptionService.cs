@@ -86,7 +86,8 @@ namespace Jube.Service.Repository.SanctionExemption
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<SanctionExemptionService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        internal static async Task<SanctionExemptionService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
@@ -118,7 +119,8 @@ namespace Jube.Service.Repository.SanctionExemption
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new SanctionExemptionService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+            return new SanctionExemptionService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation, log,
                 auditLog, serviceChangeBus, strings);
         }
 
@@ -167,7 +169,8 @@ namespace Jube.Service.Repository.SanctionExemption
                      "expiry.")]
         [ServiceOperation("SanctionExemptionRequest", OperationKind.Write)]
         public async Task<SanctionExemptionDto> RequestAsync(
-            [Description("The request: the screened name, the numeric sanction list id, the entry reference, the reason (at most 1000 characters) and an optional future expiry in UTC.")]
+            [Description(
+                "The request: the screened name, the numeric sanction list id, the entry reference, the reason (at most 1000 characters) and an optional future expiry in UTC.")]
             SanctionExemptionRequestDto? model,
             CancellationToken token = default)
         {
@@ -277,7 +280,8 @@ namespace Jube.Service.Repository.SanctionExemption
             var notifications = new UserNotificationRepository(dbContext);
 
             // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
-            foreach (var approver in await new GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery(dbContext)
+            foreach (var approver in await new GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery(
+                             dbContext)
                          .ExecuteAsync(tenantRegistryId, DecisionPermission, token).ConfigureAwait(false))
             {
                 if (string.Equals(approver, userName, StringComparison.OrdinalIgnoreCase))
@@ -319,7 +323,8 @@ namespace Jube.Service.Repository.SanctionExemption
             try
             {
                 ArgumentNullException.ThrowIfNull(model);
-                EnsurePermitted(approve ? "SanctionExemption.Approve" : "SanctionExemption.Reject", decisionPermissions);
+                EnsurePermitted(approve ? "SanctionExemption.Approve" : "SanctionExemption.Reject",
+                    decisionPermissions);
 
                 var results = await decisionValidator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -416,7 +421,8 @@ namespace Jube.Service.Repository.SanctionExemption
 
                 if (!mayRetract)
                 {
-                    throw new ForbiddenException(strings[SanctionExemptionResources.RetractDenied], decisionPermissions);
+                    throw new ForbiddenException(strings[SanctionExemptionResources.RetractDenied],
+                        decisionPermissions);
                 }
 
                 var retracted = await repository.RetractAsync(id, SanctionExemptionRepository.Pending, userName, token)

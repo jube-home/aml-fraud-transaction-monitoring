@@ -17,9 +17,11 @@ namespace Jube.Dictionary.Extensions
 
     public static partial class Extensions
     {
-        [Description("Evaluates the named curated dynamic expression against the text; only when dynamic evaluation is enabled.")]
+        [Description(
+            "Evaluates the named curated dynamic expression against the text; only when dynamic evaluation is enabled.")]
         public static TResult Eval<TResult>(this String? @this,
-            [Description("The name of the curated dynamic expression.")] String name)
+            [Description("The name of the curated dynamic expression.")]
+            String name)
         {
             if (!EvalExpressionRegistry.Enabled)
             {

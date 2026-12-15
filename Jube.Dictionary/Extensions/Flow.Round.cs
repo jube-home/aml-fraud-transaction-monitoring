@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         [Description("Replaces the value being tested with the value rounded to the number of digits.")]
         public static Flow<double> Round(this Flow<double> flow,
-            [Description("The number of fractional digits in the return value.")] int digits)
+            [Description("The number of fractional digits in the return value.")]
+            int digits)
         {
             return flow.Carry(Math.Round(flow.Value, digits));
         }

@@ -17,7 +17,8 @@ namespace Jube.Dictionary.Extensions
     {
         extension(Flow<string?> flow)
         {
-            [Description("True when: one of the listed strings, ignoring case. Decides matched if so; otherwise continues.")]
+            [Description(
+                "True when: one of the listed strings, ignoring case. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchInIgnoreCase([Description("The values to look for.")] params string[] values)
             {
                 return flow.IsDecided
@@ -25,7 +26,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Match, FlowPredicates.StringInIgnoreCase(flow.Value, values));
             }
 
-            [Description("True when: one of the listed strings, ignoring case. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "True when: one of the listed strings, ignoring case. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectInIgnoreCase([Description("The values to look for.")] params string[] values)
             {
                 return flow.IsDecided
@@ -33,7 +35,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Reject, FlowPredicates.StringInIgnoreCase(flow.Value, values));
             }
 
-            [Description("True when: one of the listed strings, ignoring case. Decides broken if so; otherwise continues.")]
+            [Description(
+                "True when: one of the listed strings, ignoring case. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakInIgnoreCase([Description("The values to look for.")] params string[] values)
             {
                 return flow.IsDecided
@@ -41,7 +44,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Break, FlowPredicates.StringInIgnoreCase(flow.Value, values));
             }
 
-            [Description("True when: one of the listed strings, ignoring case. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "True when: one of the listed strings, ignoring case. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireInIgnoreCase([Description("The values to look for.")] params string[] values)
             {
                 return flow.IsDecided
@@ -49,7 +53,8 @@ namespace Jube.Dictionary.Extensions
                     : flow.Apply(FlowKind.Require, FlowPredicates.StringInIgnoreCase(flow.Value, values));
             }
 
-            [Description("True when: one of the listed strings, ignoring case. Continues if so; otherwise decides broken.")]
+            [Description(
+                "True when: one of the listed strings, ignoring case. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureInIgnoreCase([Description("The values to look for.")] params string[] values)
             {
                 return flow.IsDecided
@@ -60,31 +65,36 @@ namespace Jube.Dictionary.Extensions
 
         extension(string? value)
         {
-            [Description("Begins a pipeline from the value. True when: one of the listed strings, ignoring case. Decides matched if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: one of the listed strings, ignoring case. Decides matched if so; otherwise continues.")]
             public Flow<string?> MatchInIgnoreCase([Description("The values to look for.")] params string[] values)
             {
                 return value.Start().MatchInIgnoreCase(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: one of the listed strings, ignoring case. Decides rejected if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: one of the listed strings, ignoring case. Decides rejected if so; otherwise continues.")]
             public Flow<string?> RejectInIgnoreCase([Description("The values to look for.")] params string[] values)
             {
                 return value.Start().RejectInIgnoreCase(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: one of the listed strings, ignoring case. Decides broken if so; otherwise continues.")]
+            [Description(
+                "Begins a pipeline from the value. True when: one of the listed strings, ignoring case. Decides broken if so; otherwise continues.")]
             public Flow<string?> BreakInIgnoreCase([Description("The values to look for.")] params string[] values)
             {
                 return value.Start().BreakInIgnoreCase(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: one of the listed strings, ignoring case. Continues if so; otherwise decides rejected.")]
+            [Description(
+                "Begins a pipeline from the value. True when: one of the listed strings, ignoring case. Continues if so; otherwise decides rejected.")]
             public Flow<string?> RequireInIgnoreCase([Description("The values to look for.")] params string[] values)
             {
                 return value.Start().RequireInIgnoreCase(values);
             }
 
-            [Description("Begins a pipeline from the value. True when: one of the listed strings, ignoring case. Continues if so; otherwise decides broken.")]
+            [Description(
+                "Begins a pipeline from the value. True when: one of the listed strings, ignoring case. Continues if so; otherwise decides broken.")]
             public Flow<string?> EnsureInIgnoreCase([Description("The values to look for.")] params string[] values)
             {
                 return value.Start().EnsureInIgnoreCase(values);

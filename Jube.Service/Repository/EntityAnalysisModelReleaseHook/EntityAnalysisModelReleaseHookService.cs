@@ -59,7 +59,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelReleaseHook
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
             repository = new EntityAnalysisModelReleaseHookRepository(dbContext, userName);
-            validator = new EntityAnalysisModelReleaseHookDtoValidator(repository, strings, outboundPolicy, tenantRegistryId);
+            validator = new EntityAnalysisModelReleaseHookDtoValidator(repository, strings, outboundPolicy,
+                tenantRegistryId);
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
@@ -146,7 +147,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelReleaseHook
         }
 
         [Description("Lists the release hooks of a Model, visible to the caller's tenant.")]
-        [ServiceOperation("EntityAnalysisModelReleaseHookGetByEntityAnalysisModelId", OperationKind.Read, Idempotent = true)]
+        [ServiceOperation("EntityAnalysisModelReleaseHookGetByEntityAnalysisModelId", OperationKind.Read,
+            Idempotent = true)]
         public async Task<List<EntityAnalysisModelReleaseHookDto>> GetByEntityAnalysisModelIdAsync(
             [Description("Server-assigned identifier of the Model to list release hooks for.")]
             int entityAnalysisModelId,
@@ -160,7 +162,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelReleaseHook
                 EnsurePermitted($"{Area}.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelReleaseHookMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false));
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 return dtos;
@@ -611,7 +614,8 @@ namespace Jube.Service.Repository.EntityAnalysisModelReleaseHook
                 log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", permissions)}]");
             }
 
-            throw new ForbiddenException(strings[EntityAnalysisModelReleaseHookResources.PermissionDenied], permissions);
+            throw new ForbiddenException(strings[EntityAnalysisModelReleaseHookResources.PermissionDenied],
+                permissions);
         }
     }
 }
