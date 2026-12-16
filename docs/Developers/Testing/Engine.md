@@ -3336,6 +3336,14 @@ Category: Convention.
 | `EveryColumnAGridOffersToSortByAndItsDefaultSortIsAColumnItsListSortsBy` | Fact | For every grid, each column marked sortable and the default sort are names the sort switch of its list accepts, so the grid never sends a sort the list refuses. |
 | `AHiddenColumnIsNeverOfferedAsASort` | Fact | A column a grid hides is not offered as a sort. |
 
+### NoDirectoryClientConventionTests
+
+`Jube.Test.Convention.NoDirectoryClientConventionTests` — 1 test. Category: Convention.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NoProjectReferencesADirectoryClientAndNoSourceUsesOne` | Fact | No project file references a directory client and no source of a Jube project uses one, so the application makes no LDAP query for a parameter to reach. |
+
 ### BackgroundJobRegistryConventionTests
 
 `Jube.Test.Convention.BackgroundJobRegistryConventionTests` — 3 tests. Category: Convention.

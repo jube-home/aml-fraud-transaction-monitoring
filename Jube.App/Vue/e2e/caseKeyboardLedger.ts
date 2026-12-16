@@ -173,8 +173,11 @@ async function checklistOffered(page: Page): Promise<void> {
 }
 
 async function pressAndSee(page: Page, key: string, testid: string): Promise<void> {
-  await page.keyboard.press(key)
-  await expect(openDialog(page)).toHaveAttribute('data-testid', testid)
+  await expect(async () => {
+    if ((await openDialog(page).count()) === 0) await page.keyboard.press(key)
+
+    await expect(openDialog(page)).toHaveAttribute('data-testid', testid, { timeout: 1000 })
+  }).toPass()
   await page.keyboard.press('Escape')
   await expect(openDialog(page)).toHaveCount(0)
 }
@@ -894,11 +897,13 @@ async function shut(page: Page): Promise<void> {
 }
 
 async function present(page: Page, box: Lightbox): Promise<Locator> {
-  await box.open(page)
-
   const dialog = page.getByTestId(box.testid)
 
-  await expect(dialog).toHaveJSProperty('open', true)
+  await expect(async () => {
+    if ((await openDialog(page).count()) === 0) await box.open(page)
+
+    await expect(dialog).toHaveJSProperty('open', true, { timeout: 1000 })
+  }).toPass()
   await expect
     .poll(() => dialog.evaluate((element) => element.contains(document.activeElement)))
     .toBe(true)

@@ -54,7 +54,7 @@ jobs:
         run: ci/local.sh lint
 
   units:
-    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-32vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0

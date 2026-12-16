@@ -590,7 +590,7 @@ test.describe('graph page', () => {
 
     await expect(page.getByTestId('graph-canvas').locator('[data-node="1"]')).toBeVisible()
 
-    expect(JSON.parse(renders.at(-1)!).query.includeHubs).toBe(true)
+    await expect.poll(() => JSON.parse(renders.at(-1)!).query.includeHubs).toBe(true)
   })
 
   test('starts with hubs left out when the graph carries the Hidden hub policy', async ({

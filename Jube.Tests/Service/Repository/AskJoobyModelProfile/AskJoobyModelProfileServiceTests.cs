@@ -193,16 +193,14 @@ namespace Jube.Test.Service.Repository.AskJoobyModelProfile
         [Fact]
         public async Task OnlyOneProfileMayBeTheBaselineAsync()
         {
-            await using (var dbContext = fx.GetDbContext())
+            await using var dbContext = fx.GetDbContext();
+
+            if (!await dbContext.AskJoobyModelProfile.AnyAsync(w => w.Deleted == 0 && w.Baseline == 1))
             {
-                await dbContext.AskJoobyModelProfile.Where(w => w.Baseline == 1 && !w.Name.StartsWith(prefix))
-                    .Set(s => s.Baseline, (short)0).UpdateAsync();
+                await CreateAsync(Profile("Base1", d => d.Baseline = true));
             }
 
-            await CreateAsync(Profile("Base1", d => d.Baseline = true));
-
-            await using var dbContext2 = fx.GetDbContext();
-            var service = await ServiceAsync(dbContext2, fx.Seed.LandlordUser);
+            var service = await ServiceAsync(dbContext, fx.Seed.LandlordUser);
 
             var act = () => service.CreateAsync(Profile("Base2", d => d.Baseline = true));
 

@@ -30,15 +30,34 @@ export async function setLanguage(page: Page, language: keyof typeof languageNam
 }
 
 export async function settleAnimations(page: Page): Promise<void> {
-  await page.evaluate(() =>
-    Promise.all(
+  await page.evaluate(async () => {
+    if (!document.getElementById('settled-transitions')) {
+      const style = document.createElement('style')
+
+      style.id = 'settled-transitions'
+      style.textContent = '*, *::before, *::after { transition: none !important; }'
+      document.head.append(style)
+    }
+
+    const running = () =>
       document
         .getAnimations()
         .filter((animation) => animation.timeline instanceof DocumentTimeline)
         .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
-        .map((animation) => animation.finished.catch(() => null)),
-    ),
-  )
+        .filter((animation) => animation.playState !== 'finished')
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+
+    for (let quiet = 0; quiet < 3; quiet += 1) {
+      const animations = running()
+
+      if (animations.length > 0) {
+        await Promise.all(animations.map((animation) => animation.finished.catch(() => null)))
+        quiet = -1
+      }
+
+      await frame()
+    }
+  })
 }
 
 export async function stubRuleBuilder(page: Page): Promise<void> {

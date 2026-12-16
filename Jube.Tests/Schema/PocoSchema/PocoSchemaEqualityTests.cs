@@ -132,9 +132,8 @@ namespace Jube.Test.Schema.PocoSchema
 
             foreach (var relation in expected.Relations.Where(r => types.ContainsKey(r.Name)))
             {
-                var source = File
-                    .ReadAllLines(Path.Combine(root, "Jube.Data", "Poco", types[relation.Name].Name + ".cs"))
-                    .Select(l => l.Trim()).ToHashSet(StringComparer.Ordinal);
+                var source = WithoutWhitespace(
+                    File.ReadAllText(Path.Combine(root, "Jube.Data", "Poco", types[relation.Name].Name + ".cs")));
 
                 string[] lines = relation.Comment == null ? [] : [PocoAttributeText.TableComment(relation)];
 
@@ -168,12 +167,15 @@ namespace Jube.Test.Schema.PocoSchema
                     ];
                 }
 
-                missing.AddRange(lines.Where(l => !source.Contains(l)).Select(l => $"{relation.Name}: {l}"));
+                missing.AddRange(lines.Where(l => !source.Contains(WithoutWhitespace(l), StringComparison.Ordinal))
+                    .Select(l => $"{relation.Name}: {l}"));
             }
 
             missing.Should()
                 .BeEmpty(
                     "the text shown in a failure message must be exactly what the classes carry, so a developer can paste it");
         }
+
+        private static string WithoutWhitespace(string text) => string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
     }
 }

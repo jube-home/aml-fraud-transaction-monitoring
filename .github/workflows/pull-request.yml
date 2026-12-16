@@ -43,9 +43,10 @@ env:
   # reads these lines and fails on a category none of them names. AskJoobyLive is the one deliberate exception.
   UNITS_FILTER: "Category=Unit|Category=Service|Category=PermissionParity|Category=AskJooby|Category=AdvancedAnalytics|Category=Convention|Category=Reporting|Category=ProcessContract|Category=ProcessDocs|Category=SeedState"
   PENTEST_FILTER: "Category=PenTest"
-  # Machines times stacks per machine is the shard count. A 32 vCPU runner has 128GB, so four stacks fit easily.
-  UNITS_MACHINES: "3"
-  UNITS_STACKS: "4"
+  # Machines times stacks per machine is the shard count. A 16 vCPU runner gives each of three stacks about five
+  # processors (ci/runner.sh tells each test process its share), which is the shape ci/local.sh proves the suites on.
+  UNITS_MACHINES: "2"
+  UNITS_STACKS: "3"
   PENTEST_MACHINES: "1"
   PENTEST_STACKS: "2"
 
@@ -86,7 +87,7 @@ jobs:
 
   build:
     needs: changes
-    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-32vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
     timeout-minutes: 45
     permissions:
       contents: read
@@ -168,7 +169,7 @@ jobs:
   tests:
     needs: build
     name: tests (${{ matrix.suite }} ${{ matrix.machine }})
-    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-32vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -309,7 +310,7 @@ jobs:
   images:
     needs: [ changes, build ]
     if: needs.changes.outputs.runtime == 'true'
-    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-32vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -350,7 +351,7 @@ jobs:
   zap:
     needs: images
     name: zap (${{ matrix.pass }})
-    runs-on: ${{ vars.CI_RUNNER_ZAP || vars.CI_RUNNER_LARGE || 'blacksmith-32vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.CI_RUNNER_ZAP || vars.CI_RUNNER_LARGE || 'blacksmith-16vcpu-ubuntu-2404' }}
     timeout-minutes: 150
     strategy:
       fail-fast: false
@@ -376,6 +377,8 @@ jobs:
       BaseUrl: http://localhost:5001
       ZAP_GATE: ${{ vars.ZAP_GATE || 'enforce' }}
       ZAP_APPLICATION_SHARDS: "4"
+      # Fixed, not twice the processors: eight is the count the passes are proven at on a machine of this size.
+      ZAP_THREADS: "8"
       # Ceilings, not targets: a rule or a scan that reaches one is recorded as incomplete and fails the pass.
       ZAP_RULE_MINUTES: "45"
       ZAP_SCAN_MINUTES: "110"

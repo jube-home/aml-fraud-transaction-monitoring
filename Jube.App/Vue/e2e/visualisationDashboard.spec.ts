@@ -203,6 +203,7 @@ test.describe('visualisation dashboard', () => {
 
     await stub(page, calls)
     await open(page)
+    await expect.poll(() => calls.length).toBe(2)
     await page.getByTestId('parameter-11').fill('')
 
     const before = calls.length

@@ -8,7 +8,8 @@
   zap-models.json                    the guids of the seeded JSON and XML models, for the invoke pass
   zap-openapi-invoke.json            /api/Invoke, which the invoke pass sends real transactions to (plans/invoke.yaml)
                                      and which is in this document only so that coverage can hold it to them
-  zap-openapi-administration.json    the operations that can delete or lock out the scanning identity itself
+  zap-openapi-administration.json    the operations that can delete or lock out the scanning identity itself, and
+                                     the switch that holds the platform
   zap-openapi-authentication.json    /api/Authentication, attacked once by API key and once by session cookie
   zap-openapi-all.json               everything, for the access pass
 
@@ -45,7 +46,12 @@ self_curtailing = [
     (re.compile(r"^/api/UserRegistry/RevokeTokens(/\{[^}]+\})?$", re.IGNORECASE), {"post"}),
     (re.compile(r"^/api/UserRegistry/\{[^}]+\}$", re.IGNORECASE), {"delete"}),
     (re.compile(r"^/api/UserRegistryApiKey/\{[^}]+\}$", re.IGNORECASE), {"delete"}),
+    (re.compile(r"^/api/PlatformHold$", re.IGNORECASE), {"put"}),
 ]
+# A held platform answers 503 to everything but the hold itself, so a scan that holds it attacks nothing from then
+# on. ZAP builds a body from the schema when the document gives no example, and its boolean is true: the example
+# says false, so the request the attack starts from releases the platform and never holds it.
+platform_hold = "/api/PlatformHold"
 
 with open("swagger.json") as handle:
     text = handle.read()
@@ -183,6 +189,11 @@ for path, item in paths.items():
             if own and method.lower() in ("post", "put") and path.rstrip("/").count("/") == 2:
                 content["application/json"]["example"] = own
                 seeded["body"] += 1
+hold_body = paths.get(platform_hold, {}).get("put", {}).get("requestBody", {}).get("content", {})
+if "application/json" not in hold_body:
+    sys.exit(f"PUT {platform_hold} takes no JSON body: the example that keeps the scan from holding the platform "
+             f"has nowhere to go.")
+hold_body["application/json"]["example"] = {"held": False, "reason": "ZAP"}
 print(f"Seeded from {len(rows)} collections: " + ", ".join(f"{count} {kind} examples" for kind, count in seeded.items()))
 if not rows:
     sys.exit("No collection lent a row: the scan identity cannot read the application, or it holds no data.")

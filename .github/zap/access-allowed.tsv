@@ -13,6 +13,7 @@ restricted	GET	/api/PlatformHold/Status	As for anonymous
 restricted	GET	/api/Authentication/Methods	As for anonymous
 restricted	POST	/api/Authentication/WirePasswordHash	As for anonymous
 restricted	POST	/api/Authentication/Logout	Any signed-in user may sign out
+restricted	GET	/api/health	The health summary a load balancer or a monitor reads without signing in, mapped AllowAnonymous on purpose, and not found unless EnableHealth is switched on
 restricted	GET	/api/Me	Any signed-in user may read its own name, tenant and permissions (here: none)
 restricted	GET	/api/Session/Extend	Any signed-in user may extend its own session
 restricted	GET	/api/AntiforgeryToken	Any signed-in user needs an antiforgery token for its own uploads

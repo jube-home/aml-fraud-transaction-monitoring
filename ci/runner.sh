@@ -4,6 +4,11 @@
 #   ci/runner.sh <suite> <first shard> <count>
 #
 # Shards first .. first+count-1 run on stacks 1..count. Fails if any shard fails, after all of them finish.
+#
+# Each shard's test process is told it has its share of the machine's processors (DOTNET_PROCESSOR_COUNT, which
+# sizes xUnit's parallel threads and the thread pool), never fewer than two. Left to itself every shard takes all
+# of them, and with several side by side the tests that hold a wall clock limit (a rule's five seconds, a regular
+# expression's match timeout) run out of it waiting for a processor. CI_TEST_PROCESSORS overrides the share.
 
 set -uo pipefail
 
@@ -25,6 +30,9 @@ done
 for pid in "${pids[@]}"; do
   wait "$pid" || { echo "a stack failed to start" >&2; exit 1; }
 done
+
+share=$(( $(nproc) / count ))
+export DOTNET_PROCESSOR_COUNT=${CI_TEST_PROCESSORS:-$(( share < 2 ? 2 : share ))}
 
 pids=()
 for stack in $(seq 1 "$count"); do

@@ -24,7 +24,9 @@ using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Unicode;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentMigrator.Runner;
@@ -1797,6 +1799,7 @@ namespace Jube.App
 
             services.ConfigureHttpJsonOptions(options =>
             {
+                options.SerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All);
                 options.SerializerOptions.Converters.Add(new UtcDateTimeJsonConverter());
                 options.SerializerOptions.Converters.Add(new FiniteDoubleJsonConverter());
                 options.SerializerOptions.Converters.Add(new FiniteNullableDoubleJsonConverter());

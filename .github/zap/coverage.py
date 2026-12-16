@@ -139,9 +139,16 @@ def check(pass_name, plan, policy, work, zap_dir, zap_exit):
     attack_total = sum(c for i, _, _, _, _, c in requests if i == ACTIVE)
     expected_identity = {"api": "key", "invoke": "key", "session": "session", "ui": "session", "access": "key"}[plan]
     with_identity = sum(c for i, _, _, identity, _, c in requests if i == ACTIVE and identity == expected_identity)
-    # A 401 from a sign-in operation is its answer to the credentials in the attacked body, not a lost identity.
-    signed_out = sum(c for i, _, status, _, operation, c in requests
-                     if i == ACTIVE and status == 401 and not operation.startswith("/api/Authentication/"))
+    # A 401 from a sign-in operation is its answer to the credentials in the attacked body, not a lost identity, and
+    # neither is a 401 to a request the rule sent without the identity or with a session cookie it had altered
+    # (count-requests.js: "none" and "tampered"). What is left is the identity itself being refused.
+    # The session plan attacks the sign-out operation with the session itself, so that session is refused until ZAP
+    # signs in again: there the ceiling says nothing, and the floor above and the identity after the pass do.
+    signs_itself_out = any(operation == "/api/Authentication/Logout" for _, _, _, _, operation, _ in requests)
+    signed_out = 0 if signs_itself_out else sum(
+        c for i, _, status, identity, operation, c in requests
+        if i == ACTIVE and status == 401 and identity == expected_identity
+        and not operation.startswith("/api/Authentication/"))
     coverage["identity"] = {"expected": expected_identity, "attackRequests": attack_total,
                             "withIdentity": with_identity, "answered401": signed_out}
     if attack_total == 0:
@@ -161,6 +168,14 @@ def check(pass_name, plan, policy, work, zap_dir, zap_exit):
     coverage["identity"]["afterThePass"] = alive
     if alive != "200":
         failures.append(f"the scan identity no longer works after the pass: /api/Me answered {alive}")
+
+    # scan.sh asks whether the platform is held once ZAP has gone, and releases it: a held platform answers 503 to
+    # everything, so what the pass sent after the hold tested nothing.
+    held = (open(os.path.join(work, "hold-after.txt")).read().strip()
+            if os.path.exists(os.path.join(work, "hold-after.txt")) else "not asked")
+    coverage["platformHeldAfterThePass"] = held
+    if held != "false":
+        failures.append(f"the pass left the platform held ({held}): requests after the hold were turned away with 503")
 
     # Server errors: an unhandled exception is a finding wherever it came from. gate.py fails on each operation that
     # answered one, as rule "5xx", unless accepted.json explains it.

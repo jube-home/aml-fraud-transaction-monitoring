@@ -14,8 +14,67 @@
   {
     "pluginid": "40018",
     "param": "^(authentication-jwt|jube-build|\\.AspNetCore\\.Antiforgery\\..*|Priority|Sec-Fetch-(Dest|Mode|Site|User)|Origin|Referer|Accept|Accept-Language|User-Agent)$",
-    "uri": "^https?://[^/]+/api/(EntityAnalysisModel|CaseWorkflow|AskJoobyConversation|EntityApproval/(Pending|Approve|Reject)|ProcessInstance/Search)/?(\\?.*)?$",
-    "reason": "FALSE POSITIVE: the boolean check on a cookie or a browser header, raised by the ui pass on lists and approvals the scan is itself changing between its two requests. Proven by Jube.Test.Security.Surface.PenTestBooleanHeaderParity against fixed seeded data with no concurrent writes: on /api/EntityAnalysisModel, /api/CaseWorkflow, /api/AskJoobyConversation, /api/EntityApproval Pending, Approve and Reject, and /api/ProcessInstance/Search, ZAP's true and false boolean conditions (AND, quoted, double quoted, commented and OR forms) in Priority, Sec-Fetch-Dest, Mode, Site and User, Origin, Referer, Accept, Accept-Language, User-Agent and the jube-build and antiforgery cookies are answered with the same status and byte-identical body, never 5xx, and the authentication-jwt cookie with either condition appended is 401 both ways, so an instance on it can only come from ZAP signing in again and resending with a fresh cookie. None of these values reaches a query. Only these cookies and headers on these endpoints are explained: the alert on a query, path or body parameter, or on any other endpoint, fails.",
+    "uri": "^https?://[^/]+/api/.*$",
+    "reason": "FALSE POSITIVE: the boolean check on a cookie or a browser header, raised on whichever list, record or approval the scan happens to be changing, or signing in again, between its two requests, so the endpoint named moves from one scan to the next. None of these values reaches a query: the browser headers are not read into one, jube-build is the client's, the antiforgery cookie is checked by the framework's data protection, and the authentication-jwt cookie with anything appended fails its signature and is 401. Proven by Jube.Test.Security.Surface.PenTestBooleanHeaderParity against fixed seeded data with no concurrent writes on every endpoint the alert has been raised on so far (EntityAnalysisModel, CaseWorkflow, AskJoobyConversation, EntityApproval Pending, Approve and Reject, ProcessInstance/Search, ProcessBinding and its ByEntityGuid, ProcessTask, TenantRegistry/{id}, FormModel, ActivationWatcher/Replay, CaseSuppression/Awaiting/Search, DefaultProvision/{id} and its Provision, VisualisationRegistry, Me): ZAP's true and false conditions (AND, quoted, double quoted, commented and OR forms) in Priority, Sec-Fetch-Dest, Mode, Site and User, Origin, Referer, Accept, Accept-Language, User-Agent and the jube-build and antiforgery cookies are answered with the same status and byte-identical body, never 5xx, and the authentication-jwt cookie with either condition appended is 401 both ways. Only these cookies and headers are explained, under /api: the alert on a query, path or body parameter fails wherever it is raised.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40015",
+    "uri": "^https?://[^/]+/api/.*$",
+    "reason": "FALSE POSITIVE: the rule reports LDAP injection when a value in directory filter syntax is answered like the original and a random value is not. The application makes no directory query at all: no project references a directory client and no source uses one, which Jube.Test.Convention.NoDirectoryClientConventionTests holds, so there is no filter for a value to reach. Raised on caseWorkflowId of PUT /api/CaseWorkflowXPath, an integer the body binder refuses with 400 when it is not a number and the validator refuses when no workflow of the tenant has it.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40039",
+    "uri": "^https?://[^/]+/api/.*$",
+    "reason": "FALSE POSITIVE: the rule appends a static file name to the path and reports web cache deception when the answers with and without the identity look alike. Under /api such a path matches no operation: the signed-in caller is answered 404 and the anonymous one 401, both with an empty body, which is the likeness the rule sees, and both with Cache-Control: no-store, so no cache may keep either. Proven by Jube.Test.Security.Surface.PenTestCacheAndMethodSurface.AnOperationWithAStaticFileNameAppendedIsNeverCacheableAndNeverAnswersAnAnonymousCallerAsync.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40025",
+    "uri": "^https?://[^/]+/api/.*$",
+    "reason": "FALSE POSITIVE: the rule sends TRACE, OPTIONS and TRACK with a falling Max-Forwards and reports a proxy when the answers change along the way; it names the proxies and the server as Unknown because no answer carries Via or Server. The application refuses the three methods with the same answer whatever Max-Forwards says, echoes nothing and names no server, which Jube.Test.Security.Surface.PenTestCacheAndMethodSurface.TheTracingMethodsAreAnsweredTheSameWhateverTheHopCountAndNameNoServerAsync holds; the answers changed during the scan because it was raised in the ui pass, where the session cookie is being attacked and renewed between the requests. The scan reaches the application directly, with no proxy between.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "90022",
+    "uri": "^https?://[^/]+/api/FirstResponder(Threshold|Report|Instance|Check)?(/.*)?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the rule matches the words 'internal error' in a successful answer. They are in the catalogue of First Responder checks, as the title and meaning of the check on the internal errors the cache client counts (FirstResponderCatalogueResources, RespChecks): the name of a counter, in a 200 that lists thresholds, and no error of the application.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40018",
+    "param": "^text$",
+    "uri": "^https?://[^/]+/api/AskJoobyConversation/[0-9]+/SendMessage/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the answer is a stream of events from a run of the agent over the text, with its own run identifier and timings on every call, so no two answers are alike whatever the text says. The text is a message to a language model and is stored through a parameterised insert; it is never part of a statement.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40018",
+    "param": "^password$",
+    "uri": "^https?://[^/]+/api/Preservation/Export/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the two values the rule compares are 'ZAP%' and 'ZAPXYZABCDEFGHIJ'. An export password has a minimum length (JempAesEncryption.MinimumPasswordLength, refused as WeakPasswordException), so the four character value is refused with 400 and the long one is accepted and answered with an export, which is encrypted under a fresh salt and differs on every call. The password is a key derivation input and never reaches a statement.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40018",
+    "param": "^files$",
+    "uri": "^https?://[^/]+/api/SanctionEntrySource/[0-9]+/Import/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the value attacked is the Content-Type of the uploaded part. An import is queued and only one may wait or run for a source at a time, so whether a request is accepted or refused with 'An import of a file is already waiting or running for this source' depends on the request before it, which the scan itself sent. The content type of a part is not read into any statement.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40018",
+    "param": "^name$",
+    "uri": "^https?://[^/]+/api/CaseWorkflowForm/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: a form's name is unique within its workflow and an update carries the version it was read at, so the answer to a name depends on the names and versions the scan itself wrote a moment before: 'This name already exists' or a version conflict for one request and success for the next. The name is written and compared through parameters (CaseWorkflowFormRepository).",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40018",
+    "param": "^host$",
+    "uri": "^https?://[^/]+/api/Authentication/WirePasswordHash/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the value attacked is the Host header. The endpoint reads no header: it answers whether the named user's password is sent hashed. A Host with a condition appended is no host, and the server refuses it with 400 before the application sees it, whichever condition it carries, which Jube.Test.Security.Surface.PenTestBooleanHeaderParity.ABooleanConditionInTheHostHeaderNeverChangesTheAnswerAsync holds for every form of the condition; the request ZAP quotes for the instance carries the plain host, so the answers it compared were to the same request.",
     "review_by": "2027-06-07"
   }
 ]

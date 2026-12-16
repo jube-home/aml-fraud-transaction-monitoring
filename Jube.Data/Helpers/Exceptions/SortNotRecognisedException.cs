@@ -16,7 +16,7 @@ using System;
 namespace Jube.Data.Helpers.Exceptions
 {
     public sealed class SortNotRecognisedException(string parameter, string value, string expected)
-        : Exception($"The {parameter} '{value}' is not recognised: {expected}.")
+        : Exception($"The {parameter} is not recognised: {expected}.")
     {
         public string Parameter { get; } = parameter;
         public string Value { get; } = value;

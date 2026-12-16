@@ -53,14 +53,37 @@ function operation(method, path) {
   return counts.size() < 20000 ? path : "(other)";
 }
 
+// The session cookies the application has issued, as ZAP saw them arrive. A request that carries an
+// authentication-jwt the application never issued is the attack on the cookie itself (a condition appended, a
+// character changed), which the application refuses with 401 by design: it is counted as "tampered", apart from
+// "session", so that coverage.py reads a 401 to "session" as an identity that was really lost.
+var issued = ConcurrentHashMap.newKeySet();
+var sessionCookie = Pattern.compile("(?:^|;\\s*)authentication-jwt=([^;]*)");
+
 function sendingRequest(msg, initiator, helper) {
+}
+
+function remember(msg) {
+  var cookies = msg.getResponseHeader().getHeaderValues("Set-Cookie");
+  for (var i = 0; i < cookies.size(); i++) {
+    var found = sessionCookie.matcher(String(cookies.get(i)));
+    if (found.find() && found.group(1).length > 0) issued.add(String(found.group(1)));
+  }
+}
+
+function identity(header) {
+  if (header.getHeader("X-API-KEY") != null) return "key";
+  var cookie = header.getHeader("Cookie");
+  if (cookie == null) return "none";
+  var found = sessionCookie.matcher(String(cookie));
+  if (!found.find()) return "none";
+  return issued.isEmpty() || issued.contains(String(found.group(1))) ? "session" : "tampered";
 }
 
 function responseReceived(msg, initiator, helper) {
   var header = msg.getRequestHeader();
-  var cookie = header.getHeader("Cookie");
-  var authenticated = header.getHeader("X-API-KEY") != null ? "key"
-    : cookie != null && String(cookie).indexOf("authentication-jwt=") >= 0 ? "session" : "none";
+  var authenticated = identity(header);
+  remember(msg);
   var method = String(header.getMethod()).toUpperCase();
   var path = String(header.getURI().getPath());
   var key = initiator + "\t" + method + "\t" + msg.getResponseHeader().getStatusCode() + "\t" + authenticated + "\t" +

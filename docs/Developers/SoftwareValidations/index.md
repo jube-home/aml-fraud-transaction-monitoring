@@ -602,7 +602,9 @@ number can be compared with the same number from yesterday.
 Volumes default to 100,000 rows, and 200,000 for the backtest that reads from the database, chosen as the smallest
 number that still crosses the thresholds where behaviour changes, those being many pages rather than one, a keyset
 cursor that has to advance, and enough samples for heap behaviour to mean something. `JubeBacktestVolumeRows`,
-`JubeBacktestVolumeDatabaseRows` and `JubeReprocessingVolumeRows` raise them for a deeper run.
+`JubeBacktestVolumeDatabaseRows` and `JubeReprocessingVolumeRows` raise them for a deeper run. The heap may grow by
+256 megabytes while a volume is read, which `JubeVolumeMaxHeapGrowthMegabytes` changes; the heap is measured for the
+whole test process, so the bound leaves room for the tests that run beside these.
 
 #### Confirming a timing candidate
 

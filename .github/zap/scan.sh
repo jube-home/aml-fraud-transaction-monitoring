@@ -110,6 +110,17 @@ grep -a "Shutting down ZAP" "$out/zap-$pass.log" || true
 curl -s -o /dev/null -m 30 -w '%{http_code}' -H "X-API-KEY: $(python3 -c 'import json; print(json.load(open("scan-identity.json"))["scan"]["apiKey"])')" \
   "$BaseUrl/api/Me" > "$work/identity-after.txt" || true
 
+# A held platform turns every request away with 503, so a pass that leaves it held has spoiled itself and, on a
+# stack the passes share, every pass after it. coverage.py fails the pass on what is written here; the hold is
+# released so the passes that follow still test something.
+key=$(python3 -c 'import json; print(json.load(open("scan-identity.json"))["scan"]["apiKey"])')
+held=$(curl -s -m 30 "$BaseUrl/api/PlatformHold/Status" | python3 -c 'import json, sys; print(str(json.load(sys.stdin)["held"]).lower())' 2>/dev/null || echo "not answered")
+echo "$held" > "$work/hold-after.txt"
+if [[ $held == true ]]; then
+  curl -s -o /dev/null -m 30 -X PUT -H "X-API-KEY: $key" -H 'Content-Type: application/json' \
+    -d '{"held": false, "reason": "Released after a ZAP pass"}' "$BaseUrl/api/PlatformHold" || true
+fi
+
 for kind in json html md; do
   [[ -s $work/report.$kind ]] && cp "$work/report.$kind" "$out/report-$pass.$kind"
 done

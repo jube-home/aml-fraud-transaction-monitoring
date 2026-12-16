@@ -37,7 +37,6 @@ namespace Jube.Test.Volume
     public sealed class ReprocessingVolumeTests(ReprocessingVolumeFixture fixture, ITestOutputHelper output)
         : IClassFixture<ReprocessingVolumeFixture>, IAsyncLifetime
     {
-        private const long MaxHeapGrowthBytes = 128L * 1024 * 1024;
         private const int CommandTimeoutSeconds = 3600;
         private const int Threshold = 949;
         private static readonly DateTime start = new(2026, 1, 1, 0, 0, 0);
@@ -243,7 +242,7 @@ namespace Jube.Test.Volume
 
             updated.Should().Be(expectedMatched);
             overUpdated.Should().Be(0);
-            (peak - baseline).Should().BeLessThan(MaxHeapGrowthBytes);
+            (peak - baseline).Should().BeLessThan(Setting("JubeVolumeMaxHeapGrowthMegabytes", 256) * 1024 * 1024);
 
             var instance =
                 await dbContext.EntityAnalysisModelReprocessingRuleInstance.SingleAsync(w => w.Id == instanceId);

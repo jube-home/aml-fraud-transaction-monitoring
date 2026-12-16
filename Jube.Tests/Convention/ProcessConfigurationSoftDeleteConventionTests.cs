@@ -103,7 +103,10 @@ namespace Jube.Test.Convention
                                                                       && !p.Contains($"{separator}Poco{separator}"));
         }
 
-        private static string Normalise(string text) => text.Replace("\\\"", "\"");
+#pragma warning disable SYSLIB1045
+        private static string Normalise(string text) =>
+            Regex.Replace(text.Replace("\\\"", "\""), "[ \\t]+", " ");
+#pragma warning restore SYSLIB1045
 
         private static int LineOf(string text, int index) => text.Take(index).Count(c => c == '\n') + 1;
 
@@ -115,9 +118,11 @@ namespace Jube.Test.Convention
             return text.Substring(index, Math.Min(length, StatementLimit));
         }
 
+#pragma warning disable SYSLIB1045
         private static bool FiltersDeleted(string window) =>
             Regex.IsMatch(window, "\\.\\s*\"?Deleted\\b") ||
             Regex.IsMatch(window, "\"Deleted\"\\s*(?:=|<>|!=|IS\\b)", RegexOptions.IgnoreCase);
+#pragma warning restore SYSLIB1045
 
         private static List<string> Offenders()
         {
