@@ -16,6 +16,8 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Threading;
+using Svirfd.AddressType;
 using Svirfd.Index;
 
 namespace Svirfd.Store
@@ -129,7 +131,10 @@ namespace Svirfd.Store
         double? Lon = null,
         int NamedSamples = 0,
         DateTime? SampledAt = null,
-        string? NameCountry = null)
+        string? NameCountry = null,
+        string? CityKind = null,
+        byte TypeVotes = 0,
+        byte TypeSamples = 0)
     {
         public string HostName { get; init; } = HostName;
         public string? NetworkType { get; init; } = Interned.Of(NetworkType);
@@ -147,6 +152,19 @@ namespace Svirfd.Store
 
         /// <summary>When the newest sample of the block was read; a reverse name is evidence about the day it was read.</summary>
         public DateTime? SampledAt { get; init; } = SampledAt;
+
+        /// <summary>
+        /// How the place was arrived at: null when it was read from the name itself (an airport code or a city name), "label" when the
+        /// name's site label is one no table reads and blocks carrying it were measured there (the pipeline's label lane). Absent from
+        /// feeds written before 2026-11-21 and read as null.
+        /// </summary>
+        public string? CityKind { get; init; } = Interned.Of(CityKind);
+
+        /// <summary>How many of the block's samples read as the type above (the majority). 0 when unknown: feeds written before 2026-12-16 and blocks with no readable sample, which count as full agreement.</summary>
+        public byte TypeVotes { get; init; } = TypeVotes;
+
+        /// <summary>How many samples the block had, capped at 255. 0 when unknown, as above. The address-type score takes the hostname's weight in proportion to TypeVotes over TypeSamples.</summary>
+        public byte TypeSamples { get; init; } = TypeSamples;
     }
 
     public sealed record ListEntry(
@@ -309,6 +327,16 @@ namespace Svirfd.Store
             }
 
             return [.. providers.Order(StringComparer.Ordinal)];
+        }
+
+        /// <summary>
+        /// What the address-type score needs besides one block's own facts, counted once per full snapshot (see IndexStore.Set) and carried
+        /// across deltas. It holds nothing of this snapshot. Null until a store has installed the snapshot: a lookup then scores without a mix.
+        /// </summary>
+        public AddressTypeModel? AddressType
+        {
+            get => Volatile.Read(ref field);
+            internal set => Volatile.Write(ref field, value);
         }
 
         public required DateTime LoadedAt { get; init; }

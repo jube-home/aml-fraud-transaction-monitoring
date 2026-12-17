@@ -41,8 +41,7 @@ namespace Svirfd.Narrative
     /// <summary>
     /// A deterministic explanation of a record, in the shape of Jube's Exhaustive Narrative : facts derived once, a static
     /// rule per group returning paragraphs, a headline on top. Every sentence renders named fields under a named rule and
-    /// nothing is invented; what the record does not claim is said out loud. The same rules exist in the npm package and
-    /// must render the same text, which the golden tests check.
+    /// nothing is invented; what the record does not claim is said out loud. Golden tests hold the text.
     /// </summary>
     public static class Narrative
     {
@@ -159,43 +158,29 @@ namespace Svirfd.Narrative
             var h = r.Hostname;
             var suffix = h?.Split('.').LastOrDefault();
             string? cityCountry = null;
-            switch (r.Location.CitySource)
+            if (r.Location.CitySource is { } src && src.EndsWith("Feed", StringComparison.Ordinal))
             {
-                case { } src when src.EndsWith("Feed", StringComparison.Ordinal):
+                var hit = r.Lists.FirstOrDefault(l =>
+                    l.Region is not null && r.City is not null && l.Region.Contains(r.City, StringComparison.Ordinal));
+                cityCountry = hit?.Region?.Split('/')[0];
+            }
+            else if (Lookup.IsPtrSource(r.Location.CitySource))
+            {
+                cityCountry =
+                    r.Location.Country; // the hostname's place was kept only because it lies in the registry country
+            }
+            else
+            {
+                cityCountry = r.Location.CitySource switch
                 {
-                    var hit = r.Lists.FirstOrDefault(l =>
-                        l.Region is not null && r.City is not null &&
-                        l.Region.Contains(r.City, StringComparison.Ordinal));
-                    cityCountry = hit?.Region?.Split('/')[0];
-                    break;
-                }
-                case "ptrHostname":
-                    cityCountry =
+                    "tracerouteMeasured" when FromEstimate(r, m) => m!.Estimate!.Country,
+                    "tracerouteMeasured" when m is { ProbesByRtt.Length: > 0 } => m.ProbesByRtt[0].Country,
+                    _ when r.Location.Hub is { } hub => hub.Country,
+                    { } regionSrc when regionSrc.EndsWith("Region", StringComparison.Ordinal) =>
                         r.Location
-                            .Country; // the hostname's place was kept only because it lies in the registry country
-                    break;
-                case "tracerouteMeasured" when FromEstimate(r, m):
-                    cityCountry = m!.Estimate!.Country;
-                    break;
-                case "tracerouteMeasured" when m is { ProbesByRtt.Length: > 0 }:
-                    cityCountry = m.ProbesByRtt[0].Country;
-                    break;
-                default:
-                {
-                    if (r.Location.Hub is { } hub)
-                    {
-                        cityCountry = hub.Country;
-                    }
-                    else if (r.Location.CitySource is { } regionSrc &&
-                             regionSrc.EndsWith("Region", StringComparison.Ordinal))
-                    {
-                        cityCountry =
-                            r.Location
-                                .Country; // a cloud region's city is in the region's country, which the record already carries
-                    }
-
-                    break;
-                }
+                            .Country, // a cloud region's city is in the region's country, which the record already carries
+                    _ => cityCountry
+                };
             }
 
             return new NarrativeFacts
@@ -264,6 +249,7 @@ namespace Svirfd.Narrative
             return source switch
             {
                 "ptrHostname" => "the block's reverse DNS label",
+                "ptrLabel" => "the measured place of the block's reverse DNS label",
                 "icloudRelayFeed" => "Apple's relay feed",
                 "traceroutePrefixHub" => "the routers seen in this prefix",
                 "tracerouteAsnHub" => "the operator's routers",
@@ -358,9 +344,11 @@ namespace Svirfd.Narrative
                         ? $"in {where}, most likely at a data centre in {r.City} (a guess)"
                         : f.Src is "countryPrior" or "asnHubFrequencyPrior"
                             ? $"in {where}, with {r.City} as a default"
-                            : r.City is not null && f.Conf is "high" or "medium" or "low"
-                                ? $"in or near {r.City}, {where}"
-                                : $"in {where}, city not claimed";
+                            : f.Src == "measuredEstimatePrior"
+                                ? $"in {where}, with {r.City} as an estimate from round trips"
+                                : r.City is not null && f.Conf is "high" or "medium" or "low"
+                                    ? $"in or near {r.City}, {where}"
+                                    : $"in {where}, city not claimed";
             return $"{who}: {kind}, {loc}.";
         }
 
@@ -449,27 +437,28 @@ namespace Svirfd.Narrative
             }
 
             o.Add(s + $", as the prefix {r.Asn.Route} ({PrefixSize(r.Asn.Route)}).");
-            switch (f)
+            if (f is { Mobile: true, NetType: null })
             {
-                case { Mobile: true, NetType: null }:
-                    o.Add(
-                        "The operator's registered name marks it as a mobile network. It may run fixed lines as well, so the name alone cannot say that this block is handsets; if it is, the address is at the carrier's packet gateway and a city for it describes the gateway, never the phone.");
-                    break;
-                case { Mobile: true }:
-                    o.Add(
-                        "A mobile pool is addressed at the carrier's packet gateway, and carriers run only a few of those nationally, so the handset using it can be anywhere in the carrier's footprint; a city for such an address describes the gateway, never the phone.");
-                    break;
-                case { NetType: "satellite" }:
-                    o.Add(
-                        "A satellite subscriber's address belongs to the operator's ground point of presence, not to the dish: the dish can be hundreds of kilometres away, including offshore, and any city for the address is the point of presence.");
-                    break;
-                case { Hosting: true } when r.Cloud is null or { Basis: "asn" or "ptr" }:
-                    o.Add(
-                        f.R.Location.CitySource is null ||
-                        f.R.Location.CitySource.EndsWith("Prior", StringComparison.Ordinal)
-                            ? "The name marks it as hosting, so the traffic is a server's, not a person's."
-                            : "The name marks it as hosting, so the traffic is a server's, not a person's, and the location is the data centre's.");
-                    break;
+                o.Add(
+                    "The operator's registered name marks it as a mobile network. It may run fixed lines as well, so the name alone cannot say that this block is handsets; if it is, the address is at the carrier's packet gateway and a city for it describes the gateway, never the phone.");
+            }
+            else if (f.Mobile)
+            {
+                o.Add(
+                    "A mobile pool is addressed at the carrier's packet gateway, and carriers run only a few of those nationally, so the handset using it can be anywhere in the carrier's footprint; a city for such an address describes the gateway, never the phone.");
+            }
+            else if (f.NetType == "satellite")
+            {
+                o.Add(
+                    "A satellite subscriber's address belongs to the operator's ground point of presence, not to the dish: the dish can be hundreds of kilometres away, including offshore, and any city for the address is the point of presence.");
+            }
+            else if (f.Hosting == true && r.Cloud is null or { Basis: "asn" or "ptr" })
+            {
+                o.Add(
+                    f.R.Location.CitySource is null ||
+                    f.R.Location.CitySource.EndsWith("Prior", StringComparison.Ordinal)
+                        ? "The name marks it as hosting, so the traffic is a server's, not a person's."
+                        : "The name marks it as hosting, so the traffic is a server's, not a person's, and the location is the data centre's.");
             }
 
             return o;
@@ -662,11 +651,16 @@ namespace Svirfd.Narrative
                 return o;
             }
 
-            if (src == "ptrHostname")
+            switch (src)
             {
-                o.Add(
-                    $"The block's reverse DNS names {city}: the operator's own label for the site serving these addresses, read the way router names are read (an airport code or a city name in the host name) and kept only because it lies in the registry country, {rc}. It is the operator's word, not a measurement, so the city is stated {ConfWord(f.Conf)}.");
-                return o;
+                case "ptrLabel":
+                    o.Add(
+                        $"The block's reverse DNS carries a site label, the operator's own name for the site serving these addresses. The label is a code no table of places reads, so blocks that carry it were measured: at least two were within a few milliseconds of probes in or near {city}, and they agreed. That is a measurement of the label, not of this block, and it places the serving site, which its users can be some way from; it is kept only because it lies in the registry country, {rc}, and the city is stated {ConfWord(f.Conf)}.");
+                    return o;
+                case "ptrHostname":
+                    o.Add(
+                        $"The block's reverse DNS names {city}: the operator's own label for the site serving these addresses, read the way router names are read (an airport code or a city name in the host name) and kept only because it lies in the registry country, {rc}. It is the operator's word, not a measurement, so the city is stated {ConfWord(f.Conf)}.");
+                    return o;
             }
 
             if (m is not null)
@@ -698,6 +692,7 @@ namespace Svirfd.Narrative
                         switch (f.Kind)
                         {
                             case "measuredUnreachable":
+                            {
                                 var edges = m.ProbesByRtt.Where(p => p.LastHop is not null).Select(p => p.LastHop!)
                                     .Distinct()
                                     .Order(StringComparer.Ordinal).ToArray();
@@ -710,15 +705,20 @@ namespace Svirfd.Narrative
                                 }
 
                                 break;
+                            }
                             case "measuredDistant":
+                            {
                                 o.Add(
-                                    $"Traceroutes toward this block from {m.Probes} probes reached it, but the fastest answer, from {fastest?.City ?? m.City}, took {Ms(m.RttMs)} ms. A round trip that long means no probe was near the block, so the probe's city says nothing about where the block is and no city is claimed from it.");
+                                    $"Traceroutes toward this block from {m.Probes} probes reached it, but the fastest answer, from {fastest?.City ?? m.City}, took {Ms(m.RttMs)} ms. A round trip that long means no probe was near the block, so the probe's city says nothing about where the block is{(r.City is not null && NarrativeFacts.FromEstimate(r, m) ? $"; the place shown, {r.City}, is where the round trips of all the probes overlap (below), an estimate stated {ConfWord(f.Conf)}." : " and no city is claimed from it.")}");
                                 break;
+                            }
                             case "measuredEdgeOnly":
+                            {
                                 o.Add(r.City is null
                                     ? $"Traceroutes from {m.Probes} probes got into the operator's network but none reached the block itself, so they place nothing, and no city is claimed."
                                     : $"Traceroutes from {m.Probes} probes got into the operator's network but none reached the block itself, so they place nothing; the city above comes from another source and is stated {ConfWord(f.Conf)}.");
                                 break;
+                            }
                         }
 
                         break;
@@ -1010,8 +1010,8 @@ namespace Svirfd.Narrative
                     $"The replies implied an initial TTL of {string.Join(", ", parts)}: 64 is Linux, Android and iOS, 128 is Windows, 255 is network equipment and BSD-derived systems, so the answering hosts look like {look}.");
             }
 
-            if (d.CityConsistent is not { } ok || r.City is null || d.Vantage is not { Lat: { } vlat, Lon: { } vlon } ||
-                r.Location is not { Lat: { } clat, Lon: { } clon })
+            if (!(d is { CityConsistent: { } ok, Vantage: { Lat: { } vlat, Lon: { } vlon } } &&
+                  r is { City: not null, Location: { Lat: { } clat, Lon: { } clon } }))
             {
                 return o;
             }
@@ -1065,7 +1065,7 @@ namespace Svirfd.Narrative
                     $"Do not display {prior.City} as this address's city; the prior is a default point, not a finding.");
             }
             else if (f.Src is "upstreamCountryPrior" or "nameCountryPrior" or "countryPrior" or "asnHubFrequencyPrior"
-                     or "dataCentrePrior")
+                     or "dataCentrePrior" or "measuredEstimatePrior")
             {
                 o.Add(
                     $"The city, {r.City}, is an estimate or a default, not a measured or stated location; show it with its low confidence.");

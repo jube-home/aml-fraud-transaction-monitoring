@@ -32,7 +32,7 @@ namespace Svirfd
     /// The data centres of the big providers (DataCentres.csv, curated by hand from the providers' own pages) and the AS numbers that
     /// are theirs (DataCentreAsns.csv). A traceroute that reached a block of such a provider can only say how far the block is from a
     /// probe; the provider's facilities say where it can be. The block is snapped to the nearest facility inside that bound, so the
-    /// record names the data centre, not the probe city nearest it. The npm port holds the same files as generated tables.
+    /// record names the data centre, not the probe city nearest it.
     /// </summary>
     public static class DataCentres
     {

@@ -51,6 +51,11 @@ namespace Jube.Svirfd
             $"{nameof(IpResponse.AsOf)}.{nameof(AsOfBlock.Registry)}"
         };
 
+        private static readonly HashSet<string> excludedPaths = new(StringComparer.Ordinal)
+        {
+            $"{nameof(IpResponse.Location)}.{nameof(LocationBlock.Decision)}"
+        };
+
         private static readonly Dictionary<string, string> firstElementAliases = new(StringComparer.Ordinal)
         {
             [$"{nameof(IpResponse.Routing)}.{nameof(RoutingBlock.Origins)}"] = "Origin"
@@ -249,6 +254,11 @@ namespace Jube.Svirfd
                 var propertyNames = names.Append(property.Name).ToList();
                 var propertyJson = jsonSegments.Append(CamelCase(property.Name)).ToList();
                 var propertyType = property.PropertyType;
+
+                if (excludedPaths.Contains(string.Join(".", propertyNames)))
+                {
+                    continue;
+                }
 
                 if (TryScalar(propertyType, out var dataTypeId, out var cast))
                 {

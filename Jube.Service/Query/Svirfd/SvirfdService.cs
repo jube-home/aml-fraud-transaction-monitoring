@@ -108,7 +108,7 @@ namespace Jube.Service.Query.Svirfd
         }
 
         [Description(
-            "Looks up one IPv4 or IPv6 address for IP intelligence from svirfd.com: geolocation with the evidence and confidence behind any city, ASN and BGP routing with RPKI, VPN, Tor and relay lists, cloud and connection type, observed traceroutes, ping density and a plain-English narrative. Fails when Svirfd is disabled. Credit svirfd.com wherever the result is shown. Read-only.")]
+            "Looks up one IPv4 or IPv6 address for IP intelligence from svirfd.com: geolocation with the evidence and confidence behind any city, ASN and BGP routing with RPKI, VPN, Tor and relay lists, cloud and connection type, address type scores (residential, mobile, hosting and business, each 0 to 1 or null for unknown, describing the network and not the person), observed traceroutes, ping density and a plain-English narrative. Fails when Svirfd is disabled. Credit svirfd.com, and its dataset terms at https://svirfd.com/terms, wherever the result is shown. Read-only.")]
         [ServiceOperation("SvirfdLookup", OperationKind.Read, Idempotent = true)]
         public async Task<SvirfdLookupDto> LookupAsync(
             [Description("The IPv4 or IPv6 address to look up.")]

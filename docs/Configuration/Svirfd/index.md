@@ -61,6 +61,7 @@ Thereafter the record is arranged as follows:
 | In plain English                 | The narrative of the record that does not belong to one of the sections below.                                                                               |
 | Identity                         | The Reverse DNS name, the Organisation and the Operator domain.                                                                                              |
 | Network                          | The operator, its AS number, handle, country, route and type, the carrier, and whether the connection is mobile, hosting, satellite or a shared address.     |
+| Address type                     | The Type, its Basis, the Residential, Mobile, Hosting and Business scores (Unknown where nothing was known) and the evidence for them.                      |
 | Routing                          | The Announced prefix, the Origin AS, the upstream, the RPKI state, whether there are Multiple origins, and when the route was first and last seen.           |
 | Registry                         | The regional registry, the status, the Holder country, the range and the date of allocation.                                                                 |
 | Location                         | The Country, City, Time zone, City confidence, City source, Latitude, Longitude, Accuracy radius (km) and Hub.                                               |
@@ -107,7 +108,8 @@ The following should be kept in mind when reading a record:
   left empty.
 * Numbers and dates are always written left to right, and other values take their direction from their content, such
   that addresses, AS numbers, prefixes and ranges read left to right inside the right to left locales (Arabic and Urdu).
-* Every result carries the svirfd.com credit, links to the Data sources and the Data licence, and the Acknowledgements.
+* Every result carries one line of credit: IP data from [Svirfd](https://svirfd.com), subject to its
+  [dataset terms](https://svirfd.com/terms).
 
 ## Where the lookup is answered
 
@@ -124,12 +126,12 @@ are permitted, and where they are not, and the installation is in Remote mode, C
 The state of the Svirfd client is shown above the search panel whenever it is other than ready, refreshed every 30
 seconds:
 
-| State            | Notice                                                                                                               |
-|------------------|----------------------------------------------------------------------------------------------------------------------|
-| Starting         | Svirfd is starting. Lookups answer once the index is ready.                                                          |
-| FellBackToRemote | Answering from the public API. The local index could not be loaded, so Local is retried, with the time of the retry. |
-| Stale            | The local index has not heard from the feed for a number of hours. It is still answering.                            |
-| Failed           | Svirfd could not start, with the error.                                                                              |
+| State      | Notice                                                                                 |
+|------------|----------------------------------------------------------------------------------------|
+| Starting   | Svirfd is starting. Lookups answer once the index is ready.                            |
+| KeyRefused | Svirfd refused the API key. Check the key on your Svirfd account page.                 |
+| Stale      | The local index has not heard from the feed for a number of hours. It is still answering. |
+| Failed     | Svirfd could not start, with the error.                                                |
 
 ## Validation
 
@@ -142,7 +144,7 @@ unanswered as follows:
 | 400      | The text is not an IP address.                                                                          |
 | 403      | The user does not hold the permission.                                                                  |
 | 404      | No record is available for the address, Svirfd is turned off, or remote lookups are off for the tenant. |
-| 429      | The service is rate limiting lookups, as it does on the open tier.                                      |
+| 429      | The service is rate limiting lookups, as it does on the public API.                                      |
 | 503      | The index is still loading.                                                                             |
 
 The page reports each in words of its own, beneath the search panel, the record of any earlier lookup being withdrawn:
@@ -180,5 +182,4 @@ in [Environment Variables](../../Concepts/EnvironmentVariables/index.html).
 IP addresses are personal data under most data protection regimes, hence the granting of permission 72 should be
 considered in that light, keeping in mind that in Remote mode each address checked is disclosed to svirfd.com.
 
-> Data: svirfd.com, built from RIR delegated statistics, RouteViews, RIPE NCC RIS, open traceroutes, Wikidata (CC0) and
-> operator-published lists. Credit svirfd.com where this data is shown.
+> IP data from [Svirfd](https://svirfd.com), subject to its [dataset terms](https://svirfd.com/terms).

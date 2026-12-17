@@ -5584,12 +5584,10 @@
     "quota": "Le service limite le débit des recherches. Réessayez dans un instant.",
     "state": {
       "Starting": "Svirfd démarre. Les recherches obtiendront une réponse dès que l'index sera prêt.",
-      "FellBackToRemote": "Réponse depuis l'API publique. L'index local n'a pas pu être chargé ; Local sera donc réessayé {when}.",
       "Stale": "L'index local n'a pas reçu de nouvelles du flux depuis {age}. Il continue de répondre.",
       "Failed": "Svirfd n'a pas pu démarrer : {error}",
-      "soon": "sous peu",
-      "in": "dans {n} min",
-      "hours": "{n} h"
+      "hours": "{n} h",
+      "KeyRefused": "Svirfd a refusé la clé API. Vérifiez la clé sur la page de votre compte Svirfd."
     },
     "indexLoading": "L'index est encore en cours de chargement. Réessayez dans un instant.",
     "notFound": "Aucun enregistrement n'est disponible pour cette adresse pour le moment.",
@@ -5602,11 +5600,6 @@
     "map": "Où les éléments la situent",
     "rttChart": "Temps d'aller-retour en fonction de la distance",
     "evidence": "Éléments probants pour la ville",
-    "sources": "Sources de données",
-    "licence": "Licence des données",
-    "acknowledgements": "Remerciements",
-    "risText": "Données de routage issues du service d'information de routage (RIS) du RIPE NCC, un projet du RIPE NCC qui collecte et stocke des données de routage BGP depuis des sites du monde entier.",
-    "routeViewsText": "Ce service utilise des données fournies par RouteViews (www.routeviews.org). L'utilisation de ces données est soumise à la licence CC BY 4.0. DOI 10.7264/1y7v-2d90.",
     "driftTitle": "Modifié depuis l'archivage",
     "driftNone": "Rien n'a changé depuis l'archivage de cette transaction.",
     "driftCount": "{n} modifié(s)",
@@ -5635,7 +5628,8 @@
       "cloud": "Cloud",
       "observed": "Observé",
       "density": "Densité",
-      "caveats": "Réserves"
+      "caveats": "Réserves",
+      "addressType": "Type d’adresse"
     },
     "f": {
       "hostname": "Nom DNS inverse",
@@ -5709,7 +5703,13 @@
       "asOfRouting": "Routage au",
       "asOfRegistry": "Registre au",
       "asOfIndexLoaded": "Index chargé",
-      "requestId": "Identifiant de la demande"
+      "requestId": "Identifiant de la demande",
+      "addressType": "Type",
+      "addressBasis": "Fondement",
+      "addressResidential": "Score résidentiel",
+      "addressMobile": "Score mobile",
+      "addressHosting": "Score hébergement",
+      "addressBusiness": "Score entreprise"
     },
     "tenantRemoteOff": "Les recherches Svirfd distantes sont désactivées pour votre locataire par l'opérateur de la plateforme. Les recherches locales et par répertoire fonctionnent toujours.",
     "status": {
@@ -5720,7 +5720,14 @@
       "remote": "à distance",
       "local": "en local",
       "directory": "depuis l'annuaire"
-    }
+    },
+    "credit": {
+      "before": "Données IP de",
+      "between": ", soumises à ses",
+      "terms": "conditions du jeu de données",
+      "after": "."
+    },
+    "unknown": "Inconnu"
   },
   "aggregationParameters": {
     "title": "Paramètres de la fonction",

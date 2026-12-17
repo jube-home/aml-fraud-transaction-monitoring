@@ -198,3 +198,39 @@ A: JSON extraction and the check of the reference date, then IP intelligence (Sv
 and the gateway rule; then sanctions, dictionaries and the rest of the pipeline. Dictionary lookups happen inline as
 soon as the source field is populated, so a key built by an inline function can drive a dictionary lookup. See
 the [Rule Pipeline Reference](../RuleTaxonomy/RulePipelineReference.html).
+
+## IP intelligence (Svirfd)
+
+**Q: What are the Svirfd address type scores?**
+
+A: Svirfd gives each routed public IP address four separate scores from 0 to 1, saying how far the network looks
+residential, mobile, hosting or business. A rule reads them as `Svirfd.{Name}.AddressType.Hosting` and the like. They
+describe the network and not the person. See [Svirfd on a Model](../Configuration/Models/Svirfd/index.html).
+
+**Q: What does a null Svirfd address type score mean in a rule?**
+
+A: Unknown. A null score never means no and never zero, so neither `AddressType.Hosting > 0.9` nor
+`AddressType.Hosting < 0.1` matches it. See [Svirfd on a Model](../Configuration/Models/Svirfd/index.html).
+
+**Q: What happens to Svirfd while the dataset is still downloading?**
+
+A: In `Auto` with an API key there is no answer until the first load finishes, and Svirfd values read as `Nothing`.
+Addresses are not sent to the public API meanwhile. Set `SvirfdWaitForReady` where the first transactions must have a
+record. See [Environment Variables](../Concepts/EnvironmentVariables/index.html).
+
+**Q: What happens when Svirfd refuses the API key?**
+
+A: The Svirfd page reports that the key was refused. A dataset already loaded keeps answering and the key is tried
+again. Check the key on your Svirfd account page. See [Svirfd](../Configuration/Svirfd/index.html).
+
+**Q: Does Jube download the whole Svirfd dataset again after a gap in updates?**
+
+A: No. Jube replays the changes the service publishes. It downloads the dataset again only where no change applies and
+the index has not been current for 48 hours, and keeps answering from what it holds meanwhile, the state reading
+`Stale`. See [Svirfd on a Model](../Configuration/Models/Svirfd/index.html).
+
+**Q: How much memory does the Svirfd dataset need?**
+
+A: Allow 2.5 GB on top of what Jube itself needs. Memory settles at about 950 MB and peaks higher during a full
+download. A server short of memory can set `SvirfdMode` to `Remote`, which calls the public API within its limits. See
+[Svirfd on a Model](../Configuration/Models/Svirfd/index.html).

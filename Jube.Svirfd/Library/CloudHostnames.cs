@@ -18,7 +18,7 @@ namespace Svirfd
     /// <summary>
     /// Which cloud a block's reverse-DNS name belongs to, for a provider that names its customers' addresses under its own domain
     /// (ec2-203-0-113-9.compute-1.amazonaws.com). The domain is the provider's, so it says whose address space the block is, and nothing
-    /// about the region or the service. The npm port (svirfd-js/src/cloudHostnames.ts) holds the same table.
+    /// about the region or the service.
     /// </summary>
     public static class CloudHostnames
     {

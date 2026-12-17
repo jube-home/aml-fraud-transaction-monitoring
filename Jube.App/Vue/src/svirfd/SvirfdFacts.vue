@@ -30,11 +30,13 @@ interface Row {
   value: unknown
 }
 
+const alwaysShown: ReadonlySet<string> = new Set(['claim', 'score', 'known'])
+
 const rows = computed<Row[]>(() =>
   facts
     .filter((spec) => spec.section === props.section)
     .map((spec) => ({ spec, value: valueAt(props.record, spec.path) }))
-    .filter((row) => row.spec.kind === 'claim' || (row.value !== null && row.value !== '')),
+    .filter((row) => alwaysShown.has(row.spec.kind) || (row.value !== null && row.value !== '')),
 )
 
 function claimText(value: boolean | null): string {
@@ -70,7 +72,15 @@ function text(value: unknown): string {
         :data-changed="isChanged(changed, row.spec.path) ? 'true' : undefined"
       >
         <span
-          v-if="row.spec.kind === 'claim'"
+          v-if="(row.spec.kind === 'score' || row.spec.kind === 'known') && row.value === null"
+          class="badge badge-sm badge-ghost"
+          >{{ t('svirfd.unknown') }}</span
+        >
+        <span v-else-if="row.spec.kind === 'score'" dir="ltr" class="font-mono">{{
+          (row.value as number).toFixed(2)
+        }}</span>
+        <span
+          v-else-if="row.spec.kind === 'claim'"
           :class="['badge badge-sm', toneClass(row.value === true ? 'warning' : 'neutral')]"
           >{{ claimText(row.value as boolean | null) }}</span
         >

@@ -23,7 +23,6 @@ namespace Svirfd
     /// the prefixes of well-known anycast resolvers inside a larger network, and the services in the clouds' own published range lists that are anycast
     /// (AWS CloudFront, Global Accelerator and Route 53; Azure Front Door). A block that matches has no single city. The traceroute test
     /// (<c>ObservedPrefix.Anycast</c>) finds the rest, and the anycast check lane of the traceroute worker feeds it; this is the part that needs no probe.
-    /// The same rule lives in svirfd-js (<c>isAnycastSource</c>); fixtures hold the two together.
     /// </summary>
     public static class AnycastSources
     {

@@ -33,8 +33,6 @@ const props = withDefaults(
     record: IpRecord
     headline?: string | null
     narrative?: SvirfdNarrativeGroup[]
-    attribution: string
-    licenceUrl?: string
     modeId?: number
     stored?: IpRecord | null
     storedAt?: string | null
@@ -49,8 +47,7 @@ const props = withDefaults(
 const { t, locale } = useI18n()
 const { dateTime } = useFormat()
 
-const risHost = 'ripe.net/ris'
-const routeViewsHost = 'routeviews.org'
+const brand = 'Svirfd'
 
 const changed = computed(() => changedPaths(props.drift))
 
@@ -197,6 +194,17 @@ const driftColumns = computed<GridColumn[]>(() => [
             >
           </template>
           <SvirfdFacts :record="record" :section="section" :changed="changed" />
+          <ul
+            v-if="section === 'addressType' && record.addressType?.evidence?.length"
+            class="mt-2 flex flex-col gap-1 border-t border-base-300 pt-2 text-sm"
+            data-testid="svirfd-address-evidence"
+          >
+            <li v-for="item in record.addressType.evidence" :key="item.signal + item.detail">
+              <span class="badge badge-ghost badge-sm me-2">{{ item.signal }}</span
+              >{{ item.detail }}
+              <span class="text-secondary">({{ item.supports }})</span>
+            </li>
+          </ul>
           <p
             v-if="explainEmpty && section === 'cloud' && !record.cloud"
             class="text-sm text-secondary"
@@ -230,35 +238,14 @@ const driftColumns = computed<GridColumn[]>(() => [
       </ul>
     </PanelCard>
 
-    <footer class="flex flex-col gap-2 text-xs text-secondary" data-testid="svirfd-attribution">
-      <p>{{ attribution }}</p>
-      <p class="flex flex-wrap gap-x-4">
-        <a class="link" href="https://svirfd.com/sources" target="_blank" rel="noopener">{{
-          t('svirfd.sources')
-        }}</a>
-        <a
-          class="link"
-          :href="licenceUrl ?? 'https://svirfd.com/licence'"
-          target="_blank"
-          rel="noopener"
-          >{{ t('svirfd.licence') }}</a
-        >
-      </p>
-      <details>
-        <summary class="cursor-pointer">{{ t('svirfd.acknowledgements') }}</summary>
-        <p class="mt-1">
-          {{ t('svirfd.risText') }}
-          <a class="link" href="https://www.ripe.net/ris" target="_blank" rel="noopener">{{
-            risHost
-          }}</a>
-        </p>
-        <p class="mt-1">
-          {{ t('svirfd.routeViewsText') }}
-          <a class="link" href="https://www.routeviews.org" target="_blank" rel="noopener">{{
-            routeViewsHost
-          }}</a>
-        </p>
-      </details>
+    <footer class="text-xs text-secondary" data-testid="svirfd-attribution">
+      {{ t('svirfd.credit.before') }}
+      <a class="link" href="https://svirfd.com" target="_blank" rel="noopener">{{ brand }}</a
+      >{{ t('svirfd.credit.between') }}
+      <a class="link" href="https://svirfd.com/terms" target="_blank" rel="noopener">{{
+        t('svirfd.credit.terms')
+      }}</a
+      >{{ t('svirfd.credit.after') }}
     </footer>
   </div>
 </template>

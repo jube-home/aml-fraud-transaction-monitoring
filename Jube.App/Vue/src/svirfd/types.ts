@@ -71,7 +71,25 @@ export interface SnapSite {
   fits: boolean
 }
 
+export interface AddressTypeEvidence {
+  signal: string
+  detail: string
+  supports: string
+}
+
+export interface AddressType {
+  type: string | null
+  basis: string | null
+  residential: number | null
+  mobile: number | null
+  hosting: number | null
+  business: number | null
+  evidence: AddressTypeEvidence[] | null
+  model: string
+}
+
 export interface IpRecord {
+  addressType?: AddressType | null
   ip: string
   hostname: string | null
   city: string | null

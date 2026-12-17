@@ -1829,7 +1829,7 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('journal-svirfd')).toBeVisible()
     await expect(page.getByTestId('svirfd-drift-count')).toContainText('1')
     await expect(page.getByTestId('svirfd-drift')).toContainText('Google Cloud')
-    await expect(page.getByTestId('svirfd-attribution')).toContainText('svirfd.com')
+    await expect(page.getByTestId('svirfd-attribution')).toContainText('IP data from Svirfd')
     expect(calls).toHaveLength(1)
     expect(calls[0]!.get('field')).toBe('IP')
 

@@ -29,7 +29,11 @@ namespace Svirfd
 {
     public enum SvirfdMode
     {
-        /// <summary>Local with a key that carries the feed grant; otherwise the service's API, with the key if there is one.</summary>
+        /// <summary>
+        /// With a key, Local, and the lookup API is never called, so looked-up addresses stay on this machine: until an index is loaded
+        /// <see cref="SvirfdClient.Lookup(string)"/> is null and <see cref="SvirfdClient.Ready"/> is false, whatever the feed's failure (a refused key is
+        /// <see cref="SvirfdState.KeyRefused"/>), and the feed is retried with backoff. Without a key, Remote.
+        /// </summary>
         Auto,
 
         /// <summary>Every lookup is a call to the service. Works without a key on the open tier.</summary>
@@ -47,8 +51,23 @@ namespace Svirfd
     {
         public SvirfdMode Mode { get; set; } = SvirfdMode.Auto;
 
-        /// <summary>The service, for online use. Default https://svirfd.com.</summary>
-        public string BaseUrl { get; set; } = "https://svirfd.com";
+        /// <summary>The service's API, for online lookups. Default https://svirfd.com.</summary>
+        public string BaseUrl { get; set; } = DefaultBaseUrl;
+
+        /// <summary>The service's address.</summary>
+        public const string DefaultBaseUrl = "https://svirfd.com";
+
+        /// <summary>The dataset host, which serves the feed and nothing else, so that it can move to a CDN with no client change.</summary>
+        public const string DefaultFeedUrl = "https://data.svirfd.com";
+
+        /// <summary>
+        /// Where the snapshot, deltas and event stream come from. Empty (the default) means <see cref="DefaultFeedUrl"/> when
+        /// <see cref="BaseUrl"/> is the default, and <see cref="BaseUrl"/> when that has been changed. Only when it is the default is a
+        /// DNS or connection failure answered by trying <see cref="BaseUrl"/> instead (logged once), so a client released before the dataset host
+        /// existed still works. The API key goes only to the feed host and <see cref="BaseUrl"/>, and a redirect to another host is never followed
+        /// with it. A custom HttpClient passed to the client must not follow redirects itself (the default one does not).
+        /// </summary>
+        public string FeedUrl { get; set; } = "";
 
         /// <summary>An API key. One whose account carries the feed:read grant makes Local possible; any key raises the remote allowance.</summary>
         public string ApiKey { get; set; } = "";
@@ -69,6 +88,12 @@ namespace Svirfd
         public TimeSpan LocalRetryPause { get; set; } = TimeSpan.FromSeconds(30);
 
         /// <summary>
+        /// How long a snapshot download may go without a single byte before it fails as a dropped connection and is retried. It is not a
+        /// limit on the whole download. Default 60 seconds.
+        /// </summary>
+        public TimeSpan SnapshotStallTimeout { get; set; } = TimeSpan.FromSeconds(60);
+
+        /// <summary>
         /// Names your application in the User-Agent every request carries, so the service's logs (and yours) can tell your traffic from
         /// anyone else's: <c>Svirfd-dotnet/0.0.3-Jube</c> for <c>Application = "Jube"</c>. The <c>Svirfd-dotnet/&lt;version&gt;</c> prefix is always
         /// sent. Letters, digits, dot, underscore and dash are kept, anything else is dropped, and it is cut at 40 characters; empty or nothing
@@ -86,14 +111,16 @@ namespace Svirfd
 
         /// <summary>
         /// When true, <see cref="SvirfdClient.StartAsync"/> settles the mode and returns at once; the snapshot loads in the background with
-        /// the same retry and backoff as an Auto fallback, so a slow or refused feed never holds up the host. Auto answers from the service
-        /// until the index is ready and then switches; an explicit Local or Directory has no answer until it loads (use
-        /// <see cref="SvirfdClient.WaitUntilReadyAsync"/> or the state). Default false: start waits for the load.
+        /// the same retry and backoff as a failed start, so a slow or refused feed never holds up the host. Until the index is loaded there is
+        /// no answer, and in Auto with a key the service API is never used instead (use <see cref="SvirfdClient.WaitUntilReadyAsync"/> or the
+        /// state). Default false: start waits for the load, and in Auto a failing feed still does not fail the host.
         /// </summary>
         public bool BackgroundStart { get; set; }
 
         /// <summary>No contact with the feed for this long makes the state <see cref="SvirfdState.Stale"/>. Default three hours (three polls).</summary>
         public TimeSpan StaleAfter { get; set; } = TimeSpan.FromHours(3);
+
+        public TimeSpan FullReloadAfter { get; set; } = TimeSpan.FromHours(48);
 
         /// <summary>Tag put on every record's served_from, so a consumer can tell local answers from the service's.</summary>
         public string Site { get; set; } = "local";
@@ -114,24 +141,49 @@ namespace Svirfd
         private Task? loop;
         private Task? streamLoop;
         private readonly SemaphoreSlim applyLock = new(1, 1);
-        private volatile bool needSnapshot;
+        private const long MaxSnapshotBytes = 1L << 30;
+        private volatile bool needCatchUp;
+        private readonly SemaphoreSlim catchUpLock = new(1, 1);
+        private volatile bool reloadHeldBack;
+        private long lastCurrentTicks;
         private readonly ServedFromBlock servedFrom;
         private readonly string userAgent;
+
+        private readonly string feedBase;
+        private readonly string apiBase;
+        private readonly bool feedIsDefault;
+        private int fellBackLogged;
 
         public SvirfdClient(SvirfdOptions options, HttpClient? http = null, ILogger? logger = null)
         {
             this.options = options;
-            this.http = http ?? new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+            // Redirects are followed by this class, to the same host only: a handler that follows them would send the key's header anywhere.
+            this.http = http ?? new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false })
+                { Timeout = TimeSpan.FromMinutes(10) };
             this.logger = logger ?? NullLogger.Instance;
             servedFrom = new ServedFromBlock(options.Site, null);
+            apiBase = options.BaseUrl.TrimEnd('/');
+            feedIsDefault = options.FeedUrl.Length == 0 && string.Equals(apiBase, SvirfdOptions.DefaultBaseUrl,
+                StringComparison.OrdinalIgnoreCase);
+            feedBase = options.FeedUrl.Length > 0 ? options.FeedUrl.TrimEnd('/') :
+                feedIsDefault ? SvirfdOptions.DefaultFeedUrl : apiBase;
             userAgent = UserAgentFor(options.Application);
-            switch (options)
+            if (options.FeedUrl.Length > 0 && !(Uri.TryCreate(options.FeedUrl, UriKind.Absolute, out var feedUri) &&
+                                                feedUri.Scheme is "http" or "https"))
             {
-                case { Mode: SvirfdMode.Directory, Directory.Length: 0 }:
-                    throw new ArgumentException("Directory mode needs a Directory.", nameof(options));
-                case { Mode: SvirfdMode.Local, ApiKey.Length: 0 }:
-                    throw new ArgumentException("Local mode needs an ApiKey whose account carries the feed grant.",
-                        nameof(options));
+                throw new ArgumentException("FeedUrl must be an absolute http or https address.", nameof(options));
+            }
+
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
+            if (options is { Mode: SvirfdMode.Directory, Directory.Length: 0 })
+            {
+                throw new ArgumentException("Directory mode needs a Directory.", nameof(options));
+            }
+
+            if (options is { Mode: SvirfdMode.Local, ApiKey.Length: 0 })
+            {
+                throw new ArgumentException("Local mode needs an ApiKey whose account carries the feed grant.",
+                    nameof(options));
             }
         }
 
@@ -162,7 +214,7 @@ namespace Svirfd
         private volatile bool wantLocal;
 
         /// <summary>
-        /// Where the client is: Starting, Remote, LocalReady, FellBackToRemote, Stale or Failed. Stale is worked out when asked, from
+        /// Where the client is: Starting, Remote, LocalReady, KeyRefused, Stale or Failed. Stale is worked out when asked, from
         /// <see cref="Staleness"/>, so it is right even between polls.
         /// </summary>
         public SvirfdState State => baseState == SvirfdState.LocalReady && Staleness > options.StaleAfter
@@ -183,6 +235,7 @@ namespace Svirfd
         private void MarkFresh(DateTime? at = null)
         {
             Interlocked.Exchange(ref lastFreshTicks, (at ?? DateTime.UtcNow).Ticks);
+            Interlocked.Exchange(ref lastCurrentTicks, (at ?? DateTime.UtcNow).Ticks);
         }
 
         private void SetState(SvirfdState next)
@@ -221,14 +274,14 @@ namespace Svirfd
         }
 
         /// <summary>
-        /// Completes when lookups answer: the index is loaded, or Remote mode is in use (Auto answers from the service while it loads). Throws
+        /// Completes when lookups answer: the index is loaded, or Remote mode is in use. Throws
         /// <see cref="InvalidOperationException"/> carrying <see cref="LastError"/> if the client has Failed.
         /// </summary>
         public async Task WaitUntilReadyAsync(CancellationToken ct = default)
         {
             while (!Ready)
             {
-                if (State == SvirfdState.Failed)
+                if (State == SvirfdState.Failed || (State == SvirfdState.KeyRefused && !Ready))
                 {
                     throw new InvalidOperationException("svirfd could not start: " + LastError?.Message, LastError);
                 }
@@ -253,7 +306,8 @@ namespace Svirfd
 
         /// <summary>
         /// Settles the mode and, for Local and Directory, loads the snapshot (waiting for it) and starts following deltas in the
-        /// background. In Auto, a key without the feed grant (401 or 403 from the feed) means Remote, as does no key at all.
+        /// background. In Auto, a key means Local and no key means Remote. A key the feed refuses (401 or 403) is not a reason to call the
+        /// API: the state becomes <see cref="SvirfdState.KeyRefused"/>, <see cref="LastError"/> says why, and the feed is retried with backoff.
         /// </summary>
         public async Task StartAsync(CancellationToken ct = default)
         {
@@ -280,14 +334,8 @@ namespace Svirfd
             SetState(SvirfdState.Starting);
             if (options.BackgroundStart)
             {
-                // The host is not held up: the load runs as a retry loop with no first pause. Auto answers from the service until it is done.
-                var target = Mode;
-                if (options.Mode == SvirfdMode.Auto && target == SvirfdMode.Local)
-                {
-                    Mode = SvirfdMode.Remote;
-                }
-
-                retryLocal = Task.Run(() => BringUpAsync(target, null, stopping.Token), CancellationToken.None);
+                // The host is not held up: the load runs as a retry loop with no first pause. Until it is done there is no answer (Lookup is null).
+                retryLocal = Task.Run(() => BringUpAsync(Mode, null, stopping.Token), CancellationToken.None);
                 return;
             }
 
@@ -298,20 +346,13 @@ namespace Svirfd
                     await LoadSnapshotAsync(ct);
                 }
             }
-            catch (HttpRequestException ex) when (options.Mode == SvirfdMode.Auto &&
-                                                  ex.StatusCode is HttpStatusCode.Unauthorized
-                                                      or HttpStatusCode.Forbidden)
+            catch (HttpRequestException ex) when (options.Mode == SvirfdMode.Auto && Mode == SvirfdMode.Local &&
+                                                  IsRefused(ex))
             {
-                Mode = SvirfdMode.Remote;
-                LastError = ex;
-                SetState(SvirfdState.FellBackToRemote);
-                if (logger.IsEnabled(LogLevel.Information))
-                {
-                    logger.LogInformation(
-                        "svirfd: the key has no feed grant ({Status}); remote mode, every lookup is a call to {BaseUrl}.",
-                        (int)ex.StatusCode!, options.BaseUrl);
-                }
-
+                // The key is wrong or has no feed grant. The API is not a substitute for what the key was meant to unlock: say so, and keep trying.
+                KeyRefused(ex);
+                NextRetryAt = DateTimeOffset.UtcNow + options.LocalRetryPause;
+                retryLocal = Task.Run(() => BringUpAsync(SvirfdMode.Local, ex, stopping.Token), CancellationToken.None);
                 return;
             }
             catch (Exception ex) when (options.Mode == SvirfdMode.Auto && Mode == SvirfdMode.Local &&
@@ -320,18 +361,16 @@ namespace Svirfd
                                            CancellationToken.IsCancellationRequested: true
                                        })
             {
-                // Auto promised an answer, not a snapshot: a refused (429), unready (503), broken or unreachable feed, or a download that timed
-                // out, means the service answers each lookup for now, and Local is tried again in the background.
-                Mode = SvirfdMode.Remote;
+                // A rate-limited (429), unready (503), broken or unreachable feed, or a download that timed out does not fail the host: start
+                // returns, there is no answer yet (the API is never a stand-in, lookups stay on this machine), and the load is retried behind it.
                 LastError = ex;
                 logger.LogWarning(ex,
-                    "svirfd: the snapshot download failed ({Reason}); remote mode for now, every lookup is a call to {BaseUrl}, and local mode is retried in the background.",
-                    ex.Message, options.BaseUrl);
+                    "svirfd: the snapshot download failed ({Reason}); there is no index yet and the load is retried in the background.",
+                    ex.Message);
                 NextRetryAt = DateTimeOffset.UtcNow +
                               (ex is SvirfdException { RetryAfter: { } asked } && asked > options.LocalRetryPause
                                   ? asked
                                   : options.LocalRetryPause);
-                SetState(SvirfdState.FellBackToRemote);
                 retryLocal = Task.Run(() => BringUpAsync(SvirfdMode.Local, ex, stopping.Token), CancellationToken.None);
                 return;
             }
@@ -353,7 +392,8 @@ namespace Svirfd
         /// Brings the index up in the background, for a start that did not wait (BackgroundStart) or after Auto fell back. With a first failure
         /// it waits before trying (the service's Retry-After when it gave one, else a doubling pause from LocalRetryPause, 30 seconds, to ten
         /// minutes, with jitter); without one it tries at once. On success it moves from Remote to the target mode and starts following. A key
-        /// the feed refuses (401, 403) ends the attempts, since that does not heal by waiting: Auto stays on the service, an explicit mode Fails.
+        /// the feed refuses (401, 403) ends the attempts of an explicit mode, which Fails; Auto reports <see cref="SvirfdState.KeyRefused"/>, does not
+        /// call the API, and keeps trying at the same backoff, since a grant can be added to the account at any time.
         /// </summary>
         private async Task BringUpAsync(SvirfdMode target, Exception? first, CancellationToken ct)
         {
@@ -382,41 +422,35 @@ namespace Svirfd
                 {
                     return;
                 }
-                catch (HttpRequestException ex) when (ex.StatusCode is HttpStatusCode.Unauthorized
-                                                          or HttpStatusCode.Forbidden)
+                catch (HttpRequestException ex) when (IsRefused(ex) && options.Mode != SvirfdMode.Auto)
                 {
                     LastError = ex;
                     NextRetryAt = null;
-                    if (options.Mode == SvirfdMode.Auto)
-                    {
-                        if (logger.IsEnabled(LogLevel.Information))
-                        {
-                            logger.LogInformation(
-                                "svirfd: the feed refuses the key ({Status}); staying in remote mode.",
-                                (int)ex.StatusCode!);
-                        }
-
-                        SetState(SvirfdState.FellBackToRemote);
-                    }
-                    else
-                    {
-                        logger.LogError("svirfd: the feed refuses the key ({Status}); local mode cannot start.",
-                            (int)ex.StatusCode!);
-                        SetState(SvirfdState.Failed);
-                    }
-
+                    logger.LogError("svirfd: the feed refuses the key ({Status}); local mode cannot start.",
+                        (int)ex.StatusCode!);
+                    SetState(SvirfdState.Failed);
                     return;
                 }
                 catch (Exception ex)
                 {
-                    failure = LastError = ex;
+                    failure = ex;
                     pause = TimeSpan.FromTicks(Math.Min(pause.Ticks * 2,
                         Math.Max(TimeSpan.FromMinutes(10).Ticks, options.LocalRetryPause.Ticks)));
-                    logger.LogWarning("svirfd: the index is not available yet ({Reason}); {Fallback}.", ex.Message,
-                        options.Mode == SvirfdMode.Auto ? "the service keeps answering" : "retrying");
-                    if (options.Mode == SvirfdMode.Auto)
+                    if (IsRefused(ex))
                     {
-                        SetState(SvirfdState.FellBackToRemote);
+                        Mode = target; // no more calls to the API while the key is refused
+                        KeyRefused((HttpRequestException)ex);
+                    }
+                    else if (baseState == SvirfdState.KeyRefused)
+                    {
+                        logger.LogWarning(
+                            "svirfd: the feed could not be reached ({Reason}); the key was refused when it last answered.",
+                            ex.Message);
+                    }
+                    else
+                    {
+                        LastError = ex;
+                        logger.LogWarning("svirfd: the index is not available yet ({Reason}); retrying.", ex.Message);
                     }
 
                     continue;
@@ -442,6 +476,132 @@ namespace Svirfd
             }
         }
 
+        private static bool IsRefused(Exception ex)
+        {
+            return ex is HttpRequestException { StatusCode: HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden };
+        }
+
+        /// <summary>The feed said 401 or 403: an error for the operator to fix, kept in LastError and the state; whatever index is loaded keeps answering.</summary>
+        private void KeyRefused(HttpRequestException ex)
+        {
+            LastError = ex;
+            logger.LogError(
+                "svirfd: the feed refuses the API key ({Status}): it is wrong, revoked, or its account has no feed:read grant. {Serving} The service API is not used instead; the feed is retried with backoff.",
+                (int)ex.StatusCode!,
+                store.Ready ? "The index already loaded keeps answering." : "There is no index to answer from yet.");
+            SetState(SvirfdState.KeyRefused);
+        }
+
+        /// <summary>The feed accepted the key again: the refusal is over.</summary>
+        private void KeyAccepted()
+        {
+            if (baseState != SvirfdState.KeyRefused || !store.Ready)
+            {
+                return;
+            }
+
+            LastError = null;
+            NextRetryAt = null;
+            SetState(SvirfdState.LocalReady);
+        }
+
+        /// <summary>Records a failure of a running Local client; true when it was a refused key (already logged).</summary>
+        private bool NoteRefused(Exception ex)
+        {
+            if (Mode != SvirfdMode.Local || !IsRefused(ex))
+            {
+                return false;
+            }
+
+            KeyRefused((HttpRequestException)ex);
+            return true;
+        }
+
+        /// <summary>
+        /// A request to the feed host (the snapshot, changes, stream). On the default host only, a DNS or connection failure (no response at all) is
+        /// tried again against <see cref="SvirfdOptions.BaseUrl"/>, for this request only and logged once; the host is tried first every time.
+        /// </summary>
+        private async Task<HttpResponseMessage> SendFeedAsync(string path, string what, HttpCompletionOption completion,
+            CancellationToken ct)
+        {
+            try
+            {
+                return await SendWithinAsync(feedBase, path, what, completion, ct);
+            }
+            catch (HttpRequestException ex) when (feedIsDefault && ex.StatusCode is null)
+            {
+                if (Interlocked.Exchange(ref fellBackLogged, 1) == 0)
+                {
+                    logger.LogWarning(
+                        "svirfd: {Feed} could not be reached ({Reason}); using {Base} for the feed instead, and trying it again each time.",
+                        feedBase, ex.Message, apiBase);
+                }
+
+                return await SendWithinAsync(apiBase, path, what, completion, ct);
+            }
+        }
+
+        private async Task<HttpResponseMessage> SendWithinAsync(string root, string path, string what,
+            HttpCompletionOption completion,
+            CancellationToken ct)
+        {
+            using var within = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            within.CancelAfter(options.SnapshotStallTimeout);
+            try
+            {
+                return await SendAsync(root, path, what, true, completion, within.Token);
+            }
+            catch (OperationCanceledException ex) when (!ct.IsCancellationRequested)
+            {
+                throw new HttpRequestException($"The {what} did not answer within {options.SnapshotStallTimeout}.", ex);
+            }
+        }
+
+        /// <summary>
+        /// One GET with the key. Redirects are followed here, to the same host only (or its https), so the key never reaches another host;
+        /// anything else is refused with the redirect's status.
+        /// </summary>
+        private async Task<HttpResponseMessage> SendAsync(string root, string path, string what, bool feed,
+            HttpCompletionOption completion, CancellationToken ct)
+        {
+            var uri = new Uri(root + path);
+            for (var hop = 0;; hop++)
+            {
+                using var req = new HttpRequestMessage(HttpMethod.Get, uri);
+                req.Headers.TryAddWithoutValidation("User-Agent", userAgent);
+                if (options.ApiKey.Length > 0)
+                {
+                    req.Headers.Add("X-API-KEY", options.ApiKey);
+                }
+
+                if (feed)
+                {
+                    req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(FeedCodec.ContentType));
+                }
+
+                var res = await http.SendAsync(req, completion, ct);
+                if ((int)res.StatusCode is not (301 or 302 or 303 or 307 or 308))
+                {
+                    return res;
+                }
+
+                var to = res.Headers.Location is { } l ? l.IsAbsoluteUri ? l : new Uri(uri, l) : null;
+                var status = res.StatusCode;
+                res.Dispose();
+                var sameHost = to is not null && string.Equals(to.Host, uri.Host, StringComparison.OrdinalIgnoreCase) &&
+                               (to.Scheme == uri.Scheme && to.Port == uri.Port || uri.Scheme == Uri.UriSchemeHttp &&
+                                   to.Scheme == Uri.UriSchemeHttps && to.IsDefaultPort);
+                if (!sameHost || hop >= 4)
+                {
+                    throw new HttpRequestException(
+                        $"svirfd: {what} was redirected to {to?.Host ?? "nowhere"}; the key is not sent to another host.",
+                        null, status);
+                }
+
+                uri = to!;
+            }
+        }
+
         /// <summary>The record for this address in any mode: from memory locally, from the service remotely.</summary>
         public async Task<IpResponse?> LookupAsync(IPAddress address, CancellationToken ct = default)
         {
@@ -450,14 +610,8 @@ namespace Svirfd
                 return Lookup(address);
             }
 
-            using var req = new HttpRequestMessage(HttpMethod.Get, options.BaseUrl.TrimEnd('/') + "/" + address);
-            req.Headers.TryAddWithoutValidation("User-Agent", userAgent);
-            if (options.ApiKey.Length > 0)
-            {
-                req.Headers.Add("X-API-KEY", options.ApiKey);
-            }
-
-            using var res = await http.SendAsync(req, ct);
+            using var res = await SendAsync(apiBase, "/" + address, "lookup", false,
+                HttpCompletionOption.ResponseContentRead, ct);
             if (await SvirfdException.FromAsync(res, "lookup", ct) is { } refused)
             {
                 throw refused;
@@ -475,30 +629,35 @@ namespace Svirfd
         /// <summary>Online: the event stream delivers deltas as they happen; a dropped connection is reopened after a pause.</summary>
         private async Task StreamLoopAsync(CancellationToken ct)
         {
+            var refusals = 0;
             while (!ct.IsCancellationRequested)
             {
+                var asked = TimeSpan.Zero;
                 try
                 {
-                    if (needSnapshot)
+                    if (needCatchUp)
                     {
-                        await LoadSnapshotAsync(ct);
-                        needSnapshot = false;
+                        await CatchUpAsync(ct);
+                        needCatchUp = false;
                     }
 
                     var since = store.Current?.LastSeq ?? -1;
-                    using var res = await http.SendAsync(Request(HttpMethod.Get, $"/feed/stream?since={since}"),
+                    using var res = await SendFeedAsync($"/feed/stream?since={since}", "event stream",
                         HttpCompletionOption.ResponseHeadersRead, ct);
                     if (await SvirfdException.FromAsync(res, "event stream", ct) is { } refused)
                     {
                         throw refused;
                     }
 
+                    refusals = 0;
+                    KeyAccepted();
+
                     await using var stream = await res.Content.ReadAsStreamAsync(ct);
                     await SseReader.ReadAsync(stream, async (name, data) =>
                     {
                         if (name == "resync")
                         {
-                            needSnapshot = true;
+                            needCatchUp = true;
                             return false;
                         }
 
@@ -514,7 +673,7 @@ namespace Svirfd
                         }
                         catch (ResyncException)
                         {
-                            needSnapshot = true;
+                            needCatchUp = true;
                             return false;
                         }
                     }, null, ct);
@@ -525,12 +684,28 @@ namespace Svirfd
                 }
                 catch (Exception ex)
                 {
-                    logger.LogWarning("svirfd stream dropped ({Message}); reconnecting in 10s.", ex.Message);
+                    asked = ex is SvirfdException { RetryAfter: { } ra } ? ra : TimeSpan.Zero;
+                    if (NoteRefused(ex))
+                    {
+                        refusals++;
+                    }
+                    else
+                    {
+                        logger.LogWarning("svirfd stream dropped ({Message}); reconnecting in 10s.", ex.Message);
+                    }
                 }
 
                 try
                 {
-                    await Task.Delay(TimeSpan.FromSeconds(needSnapshot ? 2 : 10), ct);
+                    // A refused key backs off, 10 s doubling to ten minutes; anything else reconnects at once.
+                    var wait = refusals > 0 ? Math.Min(10 * Math.Pow(2, Math.Min(refusals, 6)), 600) :
+                        reloadHeldBack ? 600 :
+                        needCatchUp ? 2 : 10;
+                    // What the service asked for wins when it is longer (bounded to a day); lookups carry on from memory meanwhile.
+                    var pause = TimeSpan.FromSeconds(wait);
+                    await Task.Delay(
+                        asked > pause ? TimeSpan.FromTicks(Math.Min(asked.Ticks, TimeSpan.FromHours(24).Ticks)) : pause,
+                        ct);
                 }
                 catch (OperationCanceledException)
                 {
@@ -560,31 +735,19 @@ namespace Svirfd
             {
                 try
                 {
-                    while (await ApplyNextAsync(ct))
-                    {
-                    }
-
+                    await CatchUpAsync(ct);
                     await SaveCacheAsync(false, ct);
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
                     break;
                 }
-                catch (ResyncException)
-                {
-                    try
-                    {
-                        await LoadSnapshotAsync(ct);
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        logger.LogWarning("svirfd snapshot reload failed ({Message}); serving the last state.",
-                            ex.Message);
-                    }
-                }
                 catch (Exception ex)
                 {
-                    logger.LogWarning("svirfd poll failed ({Message}); serving the last state.", ex.Message);
+                    if (!NoteRefused(ex))
+                    {
+                        logger.LogWarning("svirfd poll failed ({Message}); serving the last state.", ex.Message);
+                    }
                 }
 
                 RefreshState(); // a poll that kept failing lets the index age into Stale, and one that worked brings it back
@@ -592,9 +755,8 @@ namespace Svirfd
                 {
                     // Wait out the poll interval, but wake at the moment the index crosses StaleAfter so the state changes when it becomes true.
                     var until = DateTime.UtcNow + options.PollInterval;
-                    while (DateTime.UtcNow < until)
+                    while (until - DateTime.UtcNow is var slice && slice > TimeSpan.Zero)
                     {
-                        var slice = until - DateTime.UtcNow;
                         if (baseState == SvirfdState.LocalReady && Staleness is { } age && age < options.StaleAfter)
                         {
                             slice = TimeSpan.FromTicks(Math.Min(slice.Ticks,
@@ -614,53 +776,55 @@ namespace Svirfd
 
         private async Task LoadSnapshotAsync(CancellationToken ct)
         {
-            SnapshotDto dto;
             string? downloaded = null;
-            if (Mode == SvirfdMode.Directory)
+            try
             {
-                var latest = Directory.EnumerateFiles(options.Directory, "snapshot-seq*.msgpack")
-                    .Select(p => (Path: p, Seq: SeqOf(Path.GetFileName(p), "snapshot-seq", ".msgpack")))
-                    .Where(x => x.Seq >= 0).OrderByDescending(x => x.Seq).FirstOrDefault();
-                if (latest.Path is null)
+                SnapshotDto dto;
+                if (Mode == SvirfdMode.Directory)
                 {
-                    throw new FileNotFoundException($"No snapshot-seq*.msgpack in {options.Directory}.");
-                }
-
-                await using var file = File.OpenRead(latest.Path);
-                dto = await MessagePackSerializer.DeserializeAsync<SnapshotDto>(file, FeedCodec.Options, ct);
-            }
-            else
-            {
-                using var res = await http.SendAsync(Request(HttpMethod.Get, "/feed/snapshot"),
-                    HttpCompletionOption.ResponseHeadersRead, ct);
-                if (await SvirfdException.FromAsync(res, "snapshot download", ct) is { } refused)
-                {
-                    throw refused;
-                }
-
-                await using var stream = await res.Content.ReadAsStreamAsync(ct);
-                if (CachePath() is not null && Mode != SvirfdMode.Directory)
-                {
-                    // Keep the bytes as they arrive: the file is the cache once the snapshot has installed.
-                    Directory.CreateDirectory(options.CacheDirectory);
-                    downloaded = Path.Combine(options.CacheDirectory,
-                        "download-" + Guid.NewGuid().ToString("N") + ".tmp");
-                    await using (var tmp = File.Create(downloaded))
+                    var latest = Directory.EnumerateFiles(options.Directory, "snapshot-seq*.msgpack")
+                        .Select(p => (Path: p, Seq: SeqOf(Path.GetFileName(p), "snapshot-seq", ".msgpack")))
+                        .Where(x => x.Seq >= 0).OrderByDescending(x => x.Seq).FirstOrDefault();
+                    if (latest.Path is null)
                     {
-                        await stream.CopyToAsync(tmp, ct);
+                        throw new FileNotFoundException($"No snapshot-seq*.msgpack in {options.Directory}.");
                     }
 
-                    await using var again = File.OpenRead(downloaded);
-                    dto = await MessagePackSerializer.DeserializeAsync<SnapshotDto>(again, FeedCodec.Options, ct);
+                    await using var file = File.OpenRead(latest.Path);
+                    dto = await SnapshotReader.ReadAsync(file, ct);
                 }
                 else
                 {
-                    dto = await MessagePackSerializer.DeserializeAsync<SnapshotDto>(stream, FeedCodec.Options, ct);
-                }
-            }
+                    using var res = await SendFeedAsync("/feed/snapshot", "snapshot download",
+                        HttpCompletionOption.ResponseHeadersRead, ct);
+                    if (await SvirfdException.FromAsync(res, "snapshot download", ct) is { } refused)
+                    {
+                        throw refused;
+                    }
 
-            try
-            {
+                    await using var stream = new StallGuardStream(await res.Content.ReadAsStreamAsync(ct),
+                        options.SnapshotStallTimeout,
+                        MaxSnapshotBytes);
+                    if (CachePath() is not null && Mode != SvirfdMode.Directory)
+                    {
+                        // Keep the bytes as they arrive: the file is the cache once the snapshot has installed.
+                        Directory.CreateDirectory(options.CacheDirectory);
+                        downloaded = Path.Combine(options.CacheDirectory,
+                            "download-" + Guid.NewGuid().ToString("N") + ".tmp");
+                        await using (var tmp = File.Create(downloaded))
+                        {
+                            await stream.CopyToAsync(tmp, ct);
+                        }
+
+                        await using var again = File.OpenRead(downloaded);
+                        dto = await SnapshotReader.ReadAsync(again, ct);
+                    }
+                    else
+                    {
+                        dto = await SnapshotReader.ReadAsync(stream, ct);
+                    }
+                }
+
                 var installed = await InstallAsync(dto, ct);
                 if (downloaded is not null && installed)
                 {
@@ -680,12 +844,13 @@ namespace Svirfd
         /// <summary>Puts a decoded snapshot in service. False when the index held is newer than the snapshot, which then stays unused.</summary>
         private async Task<bool> InstallAsync(SnapshotDto dto, CancellationToken ct, bool fromCache = false)
         {
-            if (dto.Version > FeedCodec.Version)
+            if (dto.MinReaderVersion > FeedCodec.Version)
             {
                 throw new InvalidOperationException(
-                    $"Snapshot format {dto.Version} is newer than this package understands ({FeedCodec.Version}); update the Svirfd package.");
+                    $"Snapshot format {dto.Version} needs a reader of version {dto.MinReaderVersion} or later; this package reads {FeedCodec.Version}. Update the Svirfd package.");
             }
 
+            var older = false;
             await applyLock.WaitAsync(ct);
             try
             {
@@ -696,19 +861,24 @@ namespace Svirfd
                     logger.LogWarning(
                         "Snapshot from the service (seq {Seq}) is older than the index held (seq {Current}); keeping the index and retrying in 60 s.",
                         snap.LastSeq, held.LastSeq);
-                    applyLock.Release();
-                    await Task.Delay(TimeSpan.FromSeconds(60), ct);
-                    return false;
+                    older = true;
                 }
-
-                store.Set(snap);
+                else
+                {
+                    store.Set(snap);
+                }
             }
             finally
             {
-                if (applyLock.CurrentCount == 0)
-                {
-                    applyLock.Release();
-                }
+                // Released exactly once, by the holder. (Until 2026-11-08 the wait below ran inside the lock and the finally released
+                // whenever the count was zero, which released a lock a stream delta had taken meanwhile.)
+                applyLock.Release();
+            }
+
+            if (older)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(60), ct);
+                return false;
             }
 
             Attribution = dto.Attribution;
@@ -722,6 +892,7 @@ namespace Svirfd
             }
 
             Updated?.Invoke(store.Current!.LastSeq);
+            KeyAccepted();
             return true;
         }
 
@@ -810,7 +981,7 @@ namespace Svirfd
                 SnapshotDto dto;
                 await using (var file = File.OpenRead(latest.Path))
                 {
-                    dto = await MessagePackSerializer.DeserializeAsync<SnapshotDto>(file, FeedCodec.Options, ct);
+                    dto = await SnapshotReader.ReadAsync(file, ct);
                 }
 
                 FeedCodec.CheckVersion(dto.Version);
@@ -818,6 +989,8 @@ namespace Svirfd
                 {
                     return false;
                 }
+
+                Interlocked.Exchange(ref lastCurrentTicks, File.GetLastWriteTimeUtc(latest.Path).Ticks);
 
                 cachedSeq = dto.LastSeq;
                 cachedAt = DateTime.UtcNow;
@@ -854,16 +1027,20 @@ namespace Svirfd
 
             await cacheLock.WaitAsync(ct);
             var tmp = Path.Combine(options.CacheDirectory, "save-" + Guid.NewGuid().ToString("N") + ".tmp");
+            var spoolPath = tmp + ".spool";
             try
             {
                 Directory.CreateDirectory(options.CacheDirectory);
-                var dto = FeedCodec.ToDto(current);
-                dto.Attribution = Attribution;
-                dto.LicenceUrl = LicenceUrl;
-                await using (var file = File.Create(tmp))
+                var attribution = Attribution;
+                var licenceUrl = LicenceUrl;
+                // Written a chunk at a time, off this thread; the compressed blocks wait in a spool file beside the temporary one.
+                await Task.Run(() =>
                 {
-                    await MessagePackSerializer.SerializeAsync(file, dto, FeedCodec.Options, ct);
-                }
+                    using var file = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 81920);
+                    using var spool = new FileStream(spoolPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None,
+                        81920);
+                    SnapshotWriter.Write(current, attribution, licenceUrl, file, spool);
+                }, ct);
 
                 File.Move(tmp, CachePath(current.LastSeq)!, true);
                 RemoveOtherCacheFiles(current.LastSeq);
@@ -878,8 +1055,53 @@ namespace Svirfd
             finally
             {
                 TryDelete(tmp);
+                TryDelete(spoolPath);
                 cacheLock.Release();
             }
+        }
+
+        private async Task CatchUpAsync(CancellationToken ct)
+        {
+            await catchUpLock.WaitAsync(ct);
+            try
+            {
+                await ReplayOrReloadAsync(ct);
+            }
+            finally
+            {
+                catchUpLock.Release();
+            }
+        }
+
+        private async Task ReplayOrReloadAsync(CancellationToken ct)
+        {
+            try
+            {
+                while (await ApplyNextAsync(ct))
+                {
+                }
+            }
+            catch (ResyncException)
+            {
+                var behind = DateTime.UtcNow - new DateTime(Interlocked.Read(ref lastCurrentTicks), DateTimeKind.Utc);
+                if (Mode == SvirfdMode.Local && store.Ready && behind < options.FullReloadAfter)
+                {
+                    if (!reloadHeldBack)
+                    {
+                        logger.LogWarning(
+                            "svirfd: no delta applies at sequence {Seq}; the loaded index keeps answering, and the dataset is downloaded again only once it is {Limit} behind.",
+                            store.Current?.LastSeq, options.FullReloadAfter);
+                    }
+
+                    reloadHeldBack = true;
+
+                    return;
+                }
+
+                await LoadSnapshotAsync(ct);
+            }
+
+            reloadHeldBack = false;
         }
 
         /// <summary>Applies the next delta if there is one. False when current; throws ResyncException when no delta applies.</summary>
@@ -905,22 +1127,28 @@ namespace Svirfd
             }
             else
             {
-                using var res = await http.SendAsync(Request(HttpMethod.Get, $"/feed/changes?since={current.LastSeq}"),
-                    ct);
-                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
-                switch (res.StatusCode)
+                using var res = await SendFeedAsync($"/feed/changes?since={current.LastSeq}", "delta poll",
+                    HttpCompletionOption.ResponseContentRead, ct);
+                // ReSharper disable once ConvertIfStatementToSwitchStatement
+                if (res.StatusCode == HttpStatusCode.NoContent)
                 {
-                    case HttpStatusCode.NoContent:
-                        MarkFresh(); // the feed answered and there is nothing new: the index is current
-                        return false;
-                    case HttpStatusCode.Conflict:
-                        throw new ResyncException();
+                    KeyAccepted();
+                    MarkFresh(); // the feed answered and there is nothing new: the index is current
+                    return false;
+                }
+
+                if (res.StatusCode == HttpStatusCode.Conflict)
+                {
+                    KeyAccepted();
+                    throw new ResyncException();
                 }
 
                 if (await SvirfdException.FromAsync(res, "delta poll", ct) is { } refused)
                 {
                     throw refused;
                 }
+
+                KeyAccepted();
 
                 bytes = await res.Content.ReadAsByteArrayAsync(ct);
             }
@@ -981,15 +1209,6 @@ namespace Svirfd
                     .Take(40).ToArray())
                 .Trim('-', '.', '_');
             return clean.Length == 0 ? ProductToken : ProductToken + "-" + clean;
-        }
-
-        private HttpRequestMessage Request(HttpMethod method, string path)
-        {
-            var req = new HttpRequestMessage(method, options.BaseUrl.TrimEnd('/') + path);
-            req.Headers.TryAddWithoutValidation("User-Agent", userAgent);
-            req.Headers.Add("X-API-KEY", options.ApiKey);
-            req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(FeedCodec.ContentType));
-            return req;
         }
 
         private static long SeqOf(string name, string prefix, string suffix)

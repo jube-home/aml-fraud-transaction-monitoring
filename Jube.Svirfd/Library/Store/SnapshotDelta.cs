@@ -171,6 +171,8 @@ namespace Svirfd.Store
 
             return new Snapshot
             {
+                AddressType =
+                    current.AddressType, // counted per full snapshot; IndexStore.Set rebuilds it when it is a day old
                 Routes4 = Routes4.Count > 0 ? current.Routes4.With(Routes4) : current.Routes4,
                 Routes6 = Routes6.Count > 0 ? current.Routes6.With(Routes6) : current.Routes6,
                 Delegations4 = Delegations4.Count > 0 ? current.Delegations4.With(Delegations4) : current.Delegations4,

@@ -1630,10 +1630,29 @@ Collection: Database.
 | `TheBrowserBundleStaysOneFileThatIsNotPreloadedChunkByChunk`            | Fact | The client build configuration keeps the single self contained bundle and turns off chunk preloading, so a browser never holds chunks from two different builds. |
 | `TheTableAnalyserRunsOnceAfterTheMigrationsAndNeverFromARequestHandler` | Fact | The only caller of the unanalysed table analyser in the application is the startup migration step, never an endpoint or middleware.                              |
 
+### SvirfdSnapshotFileTests
+
+`Jube.Test.Svirfd.SvirfdSnapshotFileTests` — 2 tests. Category: Unit.
+
+| Test | Type | Description |
+|------|------|-------------|
+| `ASnapshotWhoseBlockLengthListIsAFixedExtensionReadsBack` | Fact | A snapshot with a short block length list reads back. |
+| `ASnapshotWithIncompressibleBlocksIsWrittenAndReadsBack` | Fact | A snapshot whose blocks do not compress is written and reads back. |
+
+### SvirfdClientDownloadTests
+
+`Jube.Test.Svirfd.Library.SvirfdClientDownloadTests` — 3 tests. Category: Unit.
+
+| Test | Type | Description |
+|------|------|-------------|
+| `ADownloadThatFailsToDecodeLeavesNoFileInTheCacheAsync` | Fact | A download that cannot be decoded leaves nothing in the cache directory. |
+| `AFeedRequestThatNeverAnswersFailsAsAConnectionErrorAsync` | Fact | A feed request with no answer fails after the stall timeout. |
+| `AStreamThatSendsMoreThanItsLimitIsRefusedAsync` | Fact | A download larger than its limit is refused. |
+
 ## Svirfd
 
 Tests of the Svirfd IP intelligence client: the member catalogue, Directory and Remote hosts, drift, geo extensions,
-settings, cache, circuit and narrative.
+settings, cache, circuit and narrative, and of the vendored library's address type model and snapshot reader and writer.
 
 ### SvirfdMembersTests
 
@@ -1699,7 +1718,7 @@ settings, cache, circuit and narrative.
 
 ### SvirfdRemoteHostTests
 
-`Jube.Test.Svirfd.SvirfdRemoteHostTests` — 11 tests. Category: Unit.
+`Jube.Test.Svirfd.SvirfdRemoteHostTests` — 15 tests. Category: Unit.
 
 | Test                                                                         | Kind | Verifies                                                                                                                          |
 |------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------------|
@@ -1707,8 +1726,12 @@ settings, cache, circuit and narrative.
 | `RateLimitOpensTheCircuitAndLookupsAnswerNullMeanwhileAsync`                 | Fact | Rate Limit Opens The Circuit And Lookups Answer Null Meanwhile.                                                                   |
 | `RetryAfterFromTheServiceSetsTheExactPauseAsync`                             | Fact | A Retry-After on a 429 sets the exact circuit pause.                                                                              |
 | `EveryRequestNamesJubeInTheUserAgentAsync`                                   | Fact | Every request carries a Svirfd-dotnet user agent ending in -Jube.                                                                 |
-| `AutoModeFallsBackToTheServiceWhenTheSnapshotIsRefusedAndKeepsRetryingAsync` | Fact | In Auto mode a refused snapshot falls back to the API, reports FellBackToRemote with a scheduled retry, and lookups still answer. |
-| `TheLastErrorIsACategoryAndAStableReferenceAndNeverTheRawExceptionTextAsync` | Fact | The last error reads as a category and an eight character reference, is stable across reads and carries no exception text.        |
+| `AutoModeWithAKeyNeverCallsTheLookupAddressWhileTheSnapshotIsFailingAsync` | Fact | In Auto mode with a key a failing load stays Starting with a scheduled retry and never calls the lookup address. |
+| `TheLastErrorIsACategoryAndAStableReferenceAndNeverTheRawExceptionTextAsync` | Fact | The last error reads as a category and an eight character reference, is stable across reads and carries no exception text. |
+| `ARefusedKeyIsReportedAsKeyRefusedAsync` | Theory | A 401 or 403 from the feed is the state KeyRefused, which the status enumeration holds. |
+| `ARefusedKeyWithADatasetLoadedKeepsAnsweringAsync` | Fact | A key refused after the dataset is loaded leaves lookups answering. |
+| `AResyncReplaysDeltasAndDownloadsAgainOnlyWhenFarBehindAsync` | Theory | A resync replays deltas; the dataset is downloaded again only when no delta applies and the index is far behind. |
+| `ARedirectToAnotherHostIsRefusedAndTheKeyIsNotSentThereAsync` | Fact | A redirect to another host is not followed. |
 | `RefusedKeyOpensTheCircuitUntilRestartAsync`                                 | Fact | Refused Key Opens The Circuit Until Restart.                                                                                      |
 | `IndexLoadingPausesBrieflyAsync`                                             | Fact | Index Loading Pauses Briefly.                                                                                                     |
 | `SlowServiceIsCutOffByTheLookupTimeoutAsync`                                 | Fact | Slow Service Is Cut Off By The Lookup Timeout.                                                                                    |
@@ -1717,13 +1740,16 @@ settings, cache, circuit and narrative.
 
 ### SvirfdDriftTests
 
-`Jube.Test.Svirfd.SvirfdDriftTests` — 3 tests. Category: Unit.
+`Jube.Test.Svirfd.SvirfdDriftTests` — 6 tests. Category: Unit.
 
 | Test                                                            | Kind | Verifies                                                           |
 |-----------------------------------------------------------------|------|--------------------------------------------------------------------|
 | `IdenticalRecordsHaveNoDriftAsync`                              | Fact | Identical Records Have No Drift.                                   |
 | `ChangedScalarsAreReportedByPathWithVolatileFieldsIgnoredAsync` | Fact | Changed Scalars Are Reported By Path With Volatile Fields Ignored. |
 | `MissingRecordsCompareAsNoDriftAsync`                           | Fact | Missing Records Compare As No Drift.                               |
+| `AnArchivedRecordWithoutAnAddressTypeDoesNotDriftOnItAsync` | Fact | A record archived without an address type shows no drift for it. |
+| `SmallScoreMovesModelAndEvidenceCountAreNotDriftAsync` | Fact | Score moves under 0.05, the model version and the evidence count are not drift. |
+| `ALargeScoreMoveAndALostScoreAreDriftAsync` | Fact | A larger score move, or a score that becomes unknown, is drift. |
 
 ### SvirfdGeoExtensionsTests
 
@@ -2005,6 +2031,110 @@ settings, cache, circuit and narrative.
 | `AShortestLeaseNeedsACommandTimeoutBelowItsLimit`                   | Fact   | A shortest lease needs a command timeout below its limit.                     |
 | `AClusterNameLongerThanSixtyFourCharactersIsRejected`               | Fact   | A cluster name longer than sixty four characters is rejected.                 |
 | `AnInvalidLiveOverrideThatSwitchesTheOrchestratorOnIsRejectedWhole` | Fact   | An invalid live override that switches the orchestrator on is rejected whole. |
+
+### AddressTypeScorerTests
+
+`Jube.Test.Svirfd.Library.AddressType.AddressTypeScorerTests` — 24 tests (27 cases). Category: Unit.
+
+| Test                                                                    | Kind   | Verifies                                                                             |
+|-------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------|
+| `NoEvidenceAtAll_IsUnknown_NotNo`                                       | Fact   | With no facts there is no type, basis or score, and no evidence.                     |
+| `Tor_HasNoWeight_BecauseExitsRunAtHomesToo`                             | Fact   | The facts carry no Tor field, so a Tor listing cannot move a score.                  |
+| `ACloudRange_IsHostingWithAListedBasis`                                 | Fact   | A cloud range scores as hosting with a listed basis.                                 |
+| `AVpnOperatorOrRelay_IsHosting_ButLessThanACloudRange`                  | Fact   | A VPN operator or relay leans to hosting but does not reach a label alone.           |
+| `TheCommunityVpnAggregate_OnlyNudgesHosting`                            | Fact   | The community VPN list only nudges hosting.                                          |
+| `ABlocksOwnHostnameClass_IsLabelledWithAHostnameBasis`                  | Theory | Each hostname class gets its label with a hostname basis.                            |
+| `SampleAgreement_ScalesTheHostnameWeight_AndZeroMeansFullWeight`        | Fact   | Sample agreement scales the hostname weight, and no sample counts means full weight. |
+| `TheOperatorsName_CountsOnlyWhereTheHostnameSaysNothing`                | Fact   | The operator's name counts only where the hostname says nothing.                     |
+| `CarrierGradeNat_NudgesResidentialAndMobileOnly`                        | Fact   | A shared address nudges residential and mobile only.                                 |
+| `TheOperatorMix_NeedsAtLeastTenOtherBlocks`                             | Fact   | The operator mix counts only from ten other classified blocks.                       |
+| `AStrongMajorityInTheMix_ReachesALabelAlone_WithAnOperatorBasis`        | Fact   | A strong majority in the operator mix gives a label with an operator basis.          |
+| `AnEvenMix_ClaimsNothing`                                               | Fact   | An evenly split operator mix gives no label.                                         |
+| `AWeakHint_DoesNotLetALabelTheOperatorMade_PastTheGate`                 | Fact   | A weak hint does not carry an operator label past a closed gate.                     |
+| `TheMix_CountsForHalfBesideAHostnameOrAList`                            | Fact   | The operator mix counts for half beside a hostname or a list.                        |
+| `ACloudRange_BeatsAResidentialHostname_AsAConflictOfListedAgainstNamed` | Fact   | A cloud range outweighs a residential hostname.                                      |
+| `AHostnameAndAnOperatorMixThatDisagree_GiveNoLabel`                     | Fact   | A hostname and an operator mix that disagree give no label.                          |
+| `TwoClassesThatTie_GiveNoLabel`                                         | Fact   | Two classes that tie give no label.                                                  |
+| `TheGate_WithholdsAnOperatorBasisLabel_ButKeepsTheScores`               | Fact   | A closed gate withholds an operator label but keeps the scores and evidence.         |
+| `TheGate_NeverWithholdsAListedOrHostnameLabel`                          | Fact   | A closed gate never withholds a listed or hostname label.                            |
+| `TheBasis_IsTheStrongestKindOfEvidenceForTheLabel`                      | Fact   | The basis is the strongest kind of evidence for the label.                           |
+| `TheEvidence_IsAtMostFive_StrongestFirst`                               | Fact   | At most five distinct evidence items are given, strongest first.                     |
+| `TheScores_AreTwoDecimalsBetweenZeroAndOne`                             | Fact   | Every score is between zero and one with two decimals.                               |
+| `ScoringTheSameFactsTwice_GivesTheSameBlock`                            | Fact   | The same facts give the same block twice.                                            |
+| `TheNetworkTypes_MapToTheFourClasses_AndTheRestCountForNothing`         | Fact   | Network types map to the four classes and all others count for nothing.              |
+
+### AddressTypeModelTests
+
+`Jube.Test.Svirfd.Library.AddressType.AddressTypeModelTests` — 15 tests (17 cases). Category: Unit.
+
+| Test                                                                                             | Kind   | Verifies                                                                                             |
+|--------------------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------|
+| `TheMix_CountsBlocksByClass_PerOriginOperator_AndSkipsTheRest`                                   | Fact   | The mix counts classified blocks per origin operator and skips other types.                          |
+| `TheBlocksOwnCount_IsTakenOutOfTheMix_ForItsOwnLookup`                                           | Fact   | A block is taken out of the operator mix for its own lookup.                                         |
+| `AnAddressWithNoBlockOfItsOwn_IsComparedWithEveryBlockOfTheOperator`                             | Fact   | An address without a block of its own is compared with every block of the operator.                  |
+| `HeldOutBlocks_AreAboutATenth_AndTheSameWhateverTheOrder`                                        | Fact   | About one block in ten is held out, whatever the order of the blocks.                                |
+| `AnOperatorWhoseBlocksAgreeWithTheirNames_OpensTheGate_AndTheLabelIsServedOnAnOperatorBasis`     | Fact   | An operator whose blocks agree with their names opens the gate and is labelled on an operator basis. |
+| `AnOperatorWhoseBlocksDisagreeWithTheirNames_ShutsTheGate_AndTheLabelIsWithheldButTheScoresShow` | Fact   | An operator whose blocks disagree with their names shuts the gate, so scores show without a label.   |
+| `AClassWithTooFewHeldOutLabels_IsGatedClosed_WhateverItsAgreement`                               | Fact   | A class with too few held out labels stays gated whatever its agreement.                             |
+| `TheCheck_ScoresHeldOutBlocksWithoutTheirHostname_AndWithoutAnyHeldOutBlockInTheMix`             | Fact   | Held out blocks are scored without their own hostname and outside the check mix.                     |
+| `BlocksInsideCloudRanges_AreCheckedForHostnamesThatSayHosting`                                   | Fact   | Blocks in cloud ranges are checked for hostnames that say hosting.                                   |
+| `Coverage_CountsLabelledBlocksByBasis_AndWhatTheGateWithheld`                                    | Fact   | Coverage counts labelled blocks by basis and those the gate withheld.                                |
+| `BuildingTwice_GivesTheSameModel_NoMatterTheOrderThePrefixesWereAdded`                           | Fact   | The same data gives the same model whatever the order the prefixes were added.                       |
+| `TheModelHoldsNoReferenceToTheSnapshot_SoReplacingTheSnapshotFreesTheOldIndex`                   | Fact   | The model keeps no reference to the snapshot it was built from.                                      |
+| `ASnapshotThatNoStoreHasInstalled_ScoresWithoutAMix_AndNeverClaimsAnOperatorLabel`               | Fact   | A snapshot no store has installed scores without a mix and claims no operator label.                 |
+| `BogonSpecialAndUnroutedAddresses_HaveNoBlock`                                                   | Theory | Bogon, shared and unrouted addresses have no address type block.                                     |
+| `TheRecord_NeverImpliesAProxyVerdict`                                                            | Fact   | The address type block never implies a proxy verdict.                                                |
+
+### AddressTypeStoreTests
+
+`Jube.Test.Svirfd.Library.AddressType.AddressTypeStoreTests` — 5 tests. Category: Unit.
+
+| Test                                                                                      | Kind | Verifies                                                                        |
+|-------------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
+| `AFullSnapshot_GetsAModelBeforeItIsServed`                                                | Fact | A full snapshot gets a model before it is served.                               |
+| `ADelta_CarriesTheModelOver_AndABuildIsNotRepeated`                                       | Fact | A delta within a day carries the model over without a rebuild.                  |
+| `ADeltaAfterADay_IsServedAtOnceWithTheOldModel_AndTheModelIsRebuiltOffTheLookupPathAsync` | Fact | A delta after a day is served at once and the model is rebuilt behind the swap. |
+| `ARebuildThatFinishesAfterANewerDelta_ReachesTheNewerSnapshotTooAsync`                    | Fact | A rebuild that ends after a newer delta reaches the newer snapshot.             |
+| `ANewFullSnapshot_GetsAModelOfItsOwn_NotTheOldOnes`                                       | Fact | A new full snapshot gets a model of its own.                                    |
+
+### AddressTypeFeedTests
+
+`Jube.Test.Svirfd.Library.AddressType.AddressTypeFeedTests` — 4 tests. Category: Unit.
+
+| Test                                                           | Kind | Verifies                                                                              |
+|----------------------------------------------------------------|------|---------------------------------------------------------------------------------------|
+| `AnOldPayloadWithoutTheFields_ReadsAsUnknownAgreement`         | Fact | A record written without the agreement fields reads them as zero.                     |
+| `TheVotes_RoundTripThroughTheFeed`                             | Fact | The agreement fields survive a round trip through the feed.                           |
+| `TheNewFields_ComeLastInTheRecord_SoNoExistingFieldMoves`      | Fact | The agreement fields are last in the record, so no earlier field moves.               |
+| `TheLocalLibraryAndTheService_GiveTheSameBlock_ForTheSameFeed` | Fact | A store loaded from feed bytes gives the same blocks and check as the original store. |
+
+### SnapshotWriterTests
+
+`Jube.Test.Svirfd.Library.SnapshotWriterTests` — 9 tests. Category: Unit.
+
+| Test                                                                               | Kind | Verifies                                                                                        |
+|------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------|
+| `TheUncompressedBytesAreTheSerializersOwn`                                         | Fact | The uncompressed bytes equal the serializer's own.                                              |
+| `TheReaderThatExistsReadsTheNewFile_AndGetsTheSameIndex`                           | Fact | The serializer reads the written file back into the same index.                                 |
+| `AFileFromTheOldWriterStillLoads_AndTheTinyCaseHasNoBlockBelowTheMinimum`          | Fact | A file written by the serializer still loads, as does a very small written file.                |
+| `ABlockOfALiteralFewBytesIsAValidBlock`                                            | Fact | A file whose last block is only a few bytes still reads.                                        |
+| `WritingDoesNotBufferThePayload`                                                   | Fact | Writing allocates far less than the size of the payload.                                        |
+| `TheOldWayAllocatesTheWholePayloadAndMore_SoTheTestAboveCanFail`                   | Fact | The serializer allocates well over the payload, so the memory bound above can fail.             |
+| `TheStreamingReaderGivesTheSerializersDto_FromTheNewFile_AndFromTheOldWritersFile` | Fact | The streaming reader gives the same data as the serializer for new, old and uncompressed files. |
+| `TheStreamingReaderReadsAnIndexThatServesTheSame`                                  | Fact | An index read by the streaming reader has the same table counts.                                |
+| `TheStreamingReaderSkipsATableItDoesNotKnow`                                       | Fact | The streaming reader skips a table it does not know.                                            |
+
+### SnapshotReaderLimitsTests
+
+`Jube.Test.Svirfd.Library.SnapshotReaderLimitsTests` — 5 tests (6 cases). Category: Unit.
+
+| Test                                                                             | Kind   | Verifies                                                                                            |
+|----------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------|
+| `ACancelledReadOnAStalledStreamEndsPromptlyAsCancelledAsync`                     | Fact   | Cancelling a read on a stalled stream ends it as cancelled.                                         |
+| `AStalledStreamFailsAfterTheStallTimeoutAsADroppedConnectionAsync`               | Fact   | A stalled stream fails as an I/O error after the stall timeout.                                     |
+| `ASlowButMovingStreamIsNeverCutAsync`                                            | Fact   | A slow stream that keeps moving is not cut.                                                         |
+| `NestingOneHundredThousandDeepInAnUnknownValueFailsCleanlyNotWithAStackOverflow` | Fact   | Very deep nesting in an unknown value fails with a serialisation error instead of a stack overflow. |
+| `ADeclaredCountOfIntMaxWithNoDataFailsCleanlyWithoutALargeAllocation`            | Theory | A huge declared count with no data fails without a large allocation, compressed or not.             |
 
 ## Upload scanning
 

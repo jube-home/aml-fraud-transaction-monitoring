@@ -21,6 +21,23 @@ namespace Jube.Svirfd
 {
     public static class SvirfdDrift
     {
+        private const double ScoreTolerance = 0.05;
+        private const string AddressTypePrefix = $"{nameof(IpResponse.AddressType)}.";
+
+        private static readonly HashSet<string> ignored = new(StringComparer.Ordinal)
+        {
+            $"{AddressTypePrefix}Model",
+            $"{AddressTypePrefix}Evidence.Count"
+        };
+
+        private static readonly HashSet<string> scores = new(StringComparer.Ordinal)
+        {
+            $"{AddressTypePrefix}Residential",
+            $"{AddressTypePrefix}Mobile",
+            $"{AddressTypePrefix}Hosting",
+            $"{AddressTypePrefix}Business"
+        };
+
         public static IReadOnlyList<SvirfdDriftItem> Compare(IpResponse? stored, IpResponse? fresh)
         {
             var items = new List<SvirfdDriftItem>();
@@ -31,16 +48,22 @@ namespace Jube.Svirfd
             }
 
             items.AddRange(from member in SvirfdMembers.Scalars
-                where !member.Volatile
+                where !member.Volatile && Compared(member.Name, stored)
                 let before = member.Read(stored)
                 let after = member.Read(fresh)
-                where !Same(before, after)
+                where !Same(member.Name, before, after)
                 select new SvirfdDriftItem(member.Name, SvirfdMembers.ToText(before), SvirfdMembers.ToText(after)));
 
             return items;
         }
 
-        private static bool Same(object? before, object? after)
+        private static bool Compared(string name, IpResponse stored)
+        {
+            return !ignored.Contains(name) &&
+                   (stored.AddressType != null || !name.StartsWith(AddressTypePrefix, StringComparison.Ordinal));
+        }
+
+        private static bool Same(string name, object? before, object? after)
         {
             if (before == null && after == null)
             {
@@ -54,6 +77,7 @@ namespace Jube.Svirfd
 
             return (before, after) switch
             {
+                (double a, double b) when scores.Contains(name) => Math.Abs(a - b) < ScoreTolerance,
                 (double a, double b) => Math.Abs(a - b) < 0.000001,
                 (string left, string right) => string.Equals(left, right, StringComparison.Ordinal),
                 _ => Equals(before, after)

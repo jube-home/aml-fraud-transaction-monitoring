@@ -2924,10 +2924,11 @@ Unit.
 
 ### SvirfdRuleTests
 
-`Jube.Test.Engine.Svirfd.SvirfdRuleTests` — 6 tests. Category: Unit.
+`Jube.Test.Engine.Svirfd.SvirfdRuleTests` — 7 tests. Category: Unit.
 
 | Test                                              | Kind   | Verifies                                           |
 |---------------------------------------------------|--------|----------------------------------------------------|
+| `RulesReadTheAddressTypeAndANullScoreFiresNeitherWayAsync` | Theory | Gateway, Abstraction and Activation rules read the address type, and a null score matches neither way. |
 | `ActivationRulesReadTheRecordAsync`               | Theory | Activation Rules Read The Record.                  |
 | `AMissingRecordReadsAsNothingAndNeverThrowsAsync` | Fact   | AMissing Record Reads As Nothing And Never Throws. |
 | `GatewayAndAbstractionRulesReadTheRecordAsync`    | Theory | Gateway And Abstraction Rules Read The Record.     |
@@ -2937,10 +2938,12 @@ Unit.
 
 ### SvirfdArchiveSerialisationTests
 
-`Jube.Test.Engine.Svirfd.SvirfdArchiveSerialisationTests` — 1 test. Category: Unit.
+`Jube.Test.Engine.Svirfd.SvirfdArchiveSerialisationTests` — 3 tests. Category: Unit.
 
 | Test                                                                | Kind | Verifies                                                                  |
 |---------------------------------------------------------------------|------|---------------------------------------------------------------------------|
+| `ARecordArchivedBeforeAddressTypesOpensWithoutOneAsync` | Fact | A record archived without address types opens, holds none and shows no drift on them. |
+| `TheAddressTypeSurvivesTheQueueAsync` | Fact | The address type block is carried through the message queue serialisation. |
 | `TheArchiveWritesOnlyTheReportTableRecordsAsCamelCaseWireJsonAsync` | Fact | The Archive Writes Only The Report Table Records As Camel Case Wire Json. |
 
 ### SvirfdPlanTests

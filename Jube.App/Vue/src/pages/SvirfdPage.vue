@@ -53,28 +53,21 @@ const stateNotice = computed(() => {
 
   if (
     !value ||
-    ![
-      svirfdState.starting,
-      svirfdState.fellBackToRemote,
-      svirfdState.stale,
-      svirfdState.failed,
-    ].some((id) => id === value.stateId)
+    ![svirfdState.starting, svirfdState.keyRefused, svirfdState.stale, svirfdState.failed].some(
+      (id) => id === value.stateId,
+    )
   )
     return null
 
-  const minutes = value.nextRetryAt
-    ? Math.max(1, Math.ceil((new Date(value.nextRetryAt).getTime() - Date.now()) / 60_000))
-    : null
   const hours = Math.max(1, Math.round((value.stalenessSeconds ?? 0) / 3600))
 
-  const when = minutes === null ? t('svirfd.state.soon') : t('svirfd.state.in', { n: minutes })
   const age = t('svirfd.state.hours', { n: hours })
 
   switch (value.stateId) {
     case svirfdState.starting:
       return t('svirfd.state.Starting')
-    case svirfdState.fellBackToRemote:
-      return t('svirfd.state.FellBackToRemote', { when })
+    case svirfdState.keyRefused:
+      return t('svirfd.state.KeyRefused')
     case svirfdState.stale:
       return t('svirfd.state.Stale', { age })
     default:

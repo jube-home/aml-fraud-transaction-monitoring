@@ -11,12 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
+
 namespace Svirfd
 {
-    /// <summary>Where a <see cref="SvirfdClient"/> is in its life, for a host's health check, log or dashboard. Lookups work in every state but Starting (with a local-only mode) and Failed.</summary>
+    /// <summary>Where a <see cref="SvirfdClient"/> is in its life, for a host's health check, log or dashboard. Lookups work in every state but Starting (with a local-only mode), Failed, and KeyRefused with nothing loaded.</summary>
     public enum SvirfdState
     {
-        /// <summary>The first load is under way. In Auto the service answers lookups meanwhile; in an explicit Local or Directory mode there is no answer yet.</summary>
+        /// <summary>The first load is under way, or failing and being retried (see <see cref="SvirfdClient.LastError"/> and <see cref="SvirfdClient.NextRetryAt"/>). There is no answer yet; the service API is never used instead.</summary>
         Starting,
 
         /// <summary>Remote mode, asked for or the only one possible (no key): every lookup is a call to the service.</summary>
@@ -25,8 +27,16 @@ namespace Svirfd
         /// <summary>The index is in memory and following the feed (or the folder), fresh within <see cref="SvirfdOptions.StaleAfter"/>.</summary>
         LocalReady,
 
-        /// <summary>Auto wanted Local and could not have it (a refused, unready or unreachable feed; a key without the grant): the service answers, and Local is retried unless the key was refused. See <see cref="SvirfdClient.LastError"/>.</summary>
+        /// <summary>Never set any more: Auto with a key no longer turns to the service API. Kept so code that switches on it still compiles; use <see cref="Starting"/> with <see cref="SvirfdClient.LastError"/> for a load that is failing.</summary>
+        [Obsolete(
+            "Auto with a key never falls back to the service API; a failing first load stays Starting, with LastError and NextRetryAt.")]
         FellBackToRemote,
+
+        /// <summary>
+        /// The feed refuses the key (401 or 403: wrong, revoked, or no feed:read grant). The service API is not used instead. Any index already
+        /// loaded keeps answering, and the feed is retried with backoff; with none, <see cref="SvirfdClient.Ready"/> is false. See <see cref="SvirfdClient.LastError"/>.
+        /// </summary>
+        KeyRefused,
 
         /// <summary>The index is in memory and answering, but no contact with the feed for longer than <see cref="SvirfdOptions.StaleAfter"/>. See <see cref="SvirfdClient.Staleness"/>.</summary>
         Stale,

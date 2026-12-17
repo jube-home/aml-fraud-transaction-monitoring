@@ -14,7 +14,7 @@
 import type { IpRecord } from './types'
 
 export type FactKind =
-  'text' | 'claim' | 'rpki' | 'confidence' | 'date' | 'number' | 'list' | 'bool'
+  'text' | 'claim' | 'rpki' | 'confidence' | 'date' | 'number' | 'list' | 'bool' | 'score' | 'known'
 
 export interface FactSpec {
   section: string
@@ -26,6 +26,7 @@ export interface FactSpec {
 export const sectionIds = [
   'identity',
   'network',
+  'addressType',
   'routing',
   'registry',
   'location',
@@ -39,6 +40,7 @@ export const sectionIds = [
 export const sectionLabels: Record<string, string> = {
   identity: 'svirfd.section.identity',
   network: 'svirfd.section.network',
+  addressType: 'svirfd.section.addressType',
   routing: 'svirfd.section.routing',
   registry: 'svirfd.section.registry',
   location: 'svirfd.section.location',
@@ -95,6 +97,42 @@ export const facts: FactSpec[] = [
     path: 'Connection.Shared',
     label: 'svirfd.f.connectionShared',
     kind: 'bool',
+  },
+  {
+    section: 'addressType',
+    path: 'AddressType.Type',
+    label: 'svirfd.f.addressType',
+    kind: 'known',
+  },
+  {
+    section: 'addressType',
+    path: 'AddressType.Basis',
+    label: 'svirfd.f.addressBasis',
+    kind: 'known',
+  },
+  {
+    section: 'addressType',
+    path: 'AddressType.Residential',
+    label: 'svirfd.f.addressResidential',
+    kind: 'score',
+  },
+  {
+    section: 'addressType',
+    path: 'AddressType.Mobile',
+    label: 'svirfd.f.addressMobile',
+    kind: 'score',
+  },
+  {
+    section: 'addressType',
+    path: 'AddressType.Hosting',
+    label: 'svirfd.f.addressHosting',
+    kind: 'score',
+  },
+  {
+    section: 'addressType',
+    path: 'AddressType.Business',
+    label: 'svirfd.f.addressBusiness',
+    kind: 'score',
   },
   { section: 'routing', path: 'Routing.Prefix', label: 'svirfd.f.routingPrefix', kind: 'text' },
   {
@@ -308,39 +346,43 @@ export interface Provenance {
 
 export function provenance(record: IpRecord, section: string): Provenance | null {
   const location = record.location
-  const plain = (label: string): Provenance => ({ label, tone: 'plain' })
+  const plain = (label: string | null | undefined): Provenance | null =>
+    label ? { label, tone: 'plain' } : null
   const measured = (label: string): Provenance => ({ label, tone: 'measured' })
 
   switch (section) {
     case 'identity':
-      return plain(record.hostname ? 'sampled' : 'null')
+      return plain(record.hostname ? 'sampled' : null)
     case 'network':
-      return plain(record.asn?.name ? 'published' : 'null')
+      return plain(record.asn?.name ? 'published' : null)
+    case 'addressType':
+      return plain(record.addressType ? 'estimated' : null)
     case 'routing':
-      return record.routing?.prefix ? measured('measured') : plain('null')
+      return record.routing?.prefix ? measured('measured') : null
     case 'registry':
-      return plain(record.registry?.rir ? 'published' : 'null')
+      return plain(record.registry?.rir ? 'published' : null)
     case 'privacy':
       return plain(
-        record.privacy?.vpn || record.privacy?.tor || record.privacy?.relay ? 'published' : 'null',
+        record.privacy?.vpn || record.privacy?.tor || record.privacy?.relay ? 'published' : null,
       )
     case 'cloud':
-      return plain(record.cloud ? 'published' : 'null')
+      return plain(record.cloud ? 'published' : null)
     case 'observed':
-      return record.observed ? measured('measured') : plain('null')
+      return record.observed ? measured('measured') : null
     case 'density':
-      return record.density ? plain(record.density.reading) : plain('null')
+      return plain(record.density?.reading)
     case 'caveats':
       return plain('published')
     case 'location': {
       if (location?.prior) return { label: 'prior', tone: 'prior' }
 
-      const measuredSource = /measured|traceroute/.test(location?.citySource ?? '')
+      const measuredSource =
+        location?.citySource !== 'measuredEstimatePrior' &&
+        /measured|traceroute/.test(location?.citySource ?? '')
 
-      return {
-        label: location?.cityConfidence || (record.city ? 'published' : 'null'),
-        tone: measuredSource ? 'measured' : 'plain',
-      }
+      const label = location?.cityConfidence || (record.city ? 'published' : null)
+
+      return label ? { label, tone: measuredSource ? 'measured' : 'plain' } : null
     }
     default:
       return null

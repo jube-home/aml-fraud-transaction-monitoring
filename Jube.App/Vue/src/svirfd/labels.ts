@@ -20,6 +20,7 @@ export const svirfdState = {
   fellBackToRemote: 4,
   stale: 5,
   failed: 6,
+  keyRefused: 7,
 } as const
 
 export const modeKeys: Record<number, string> = {

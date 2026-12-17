@@ -65,7 +65,7 @@ async function stub(
         remoteEngineLookup: true,
         tenantRemoteLookupsEnabled: options.tenantRemote ?? true,
         attribution: 'Data: svirfd.com',
-        licenceUrl: 'https://svirfd.com/licence',
+        licenceUrl: 'https://svirfd.com/terms',
         stateId: options.state ?? 3,
         lastError: 'SvirfdRateLimitedException: slow down',
         nextRetryAt: new Date(Date.now() + 5 * 60_000).toISOString(),
@@ -128,7 +128,10 @@ test.describe('Svirfd page', () => {
     await expect(page.getByTestId('svirfd-narrative-identity')).toContainText(
       'belongs to Google LLC',
     )
-    await expect(page.getByTestId('svirfd-attribution')).toContainText('svirfd.com')
+    await expect(page.getByTestId('svirfd-attribution')).toContainText('IP data from Svirfd')
+    await expect(
+      page.getByTestId('svirfd-attribution').getByRole('link', { name: 'dataset terms' }),
+    ).toHaveAttribute('href', 'https://svirfd.com/terms')
     await expect(page.getByTestId('svirfd-section-privacy')).toBeVisible()
     await expect(page.getByTestId('svirfd-fact-Privacy.Proxy')).toContainText('Not claimed')
     expect(requests).toEqual(['8.8.8.8'])
@@ -170,13 +173,11 @@ test.describe('Svirfd page', () => {
     await expect(page.getByTestId('svirfd-error')).toContainText('do not have permission')
   })
 
-  test('says when it is answering from the public API while the local index retries', async ({
-    page,
-  }) => {
-    await stub(page, { state: 4 })
+  test('says when the service refuses the API key and keeps answering', async ({ page }) => {
+    await stub(page, { state: 7 })
     await page.goto('/svirfd?ip=8.8.8.8')
 
-    await expect(page.getByTestId('svirfd-state')).toContainText('public API')
+    await expect(page.getByTestId('svirfd-state')).toContainText('refused the API key')
     await expect(page.getByTestId('svirfd-record')).toBeVisible()
   })
 

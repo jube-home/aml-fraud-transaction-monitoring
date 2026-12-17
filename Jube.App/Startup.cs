@@ -1255,7 +1255,9 @@ namespace Jube.App
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
         {
             var settings = Svirfd.SvirfdSettings.From(dynamicEnvironment.AppSettings);
-            var host = new Svirfd.SvirfdHost(settings, new HttpClient { Timeout = Timeout.InfiniteTimeSpan },
+            var host = new Svirfd.SvirfdHost(settings,
+                new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false })
+                    { Timeout = Timeout.InfiniteTimeSpan },
                 new Log4NetLogger(log), ResilientHttp.ResilientHttpExecutor.Shared);
 
             services.AddSingleton(settings);

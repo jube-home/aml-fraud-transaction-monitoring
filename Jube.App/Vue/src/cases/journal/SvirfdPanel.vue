@@ -96,8 +96,6 @@ const reasons = computed(() =>
           :rtt-chart-svg="data.fresh.rttChartSvg"
           :headline="data.fresh.headline"
           :narrative="data.fresh.narrative"
-          :attribution="data.fresh.attribution"
-          :licence-url="data.fresh.licenceUrl"
           :mode-id="data.fresh.modeId"
           :stored="data.stored"
           :stored-at="data.storedAt"
@@ -108,11 +106,7 @@ const reasons = computed(() =>
         <p class="alert alert-soft text-sm" role="status" data-testid="journal-svirfd-unavailable">
           {{ t('journal.svirfd.unavailable') }}
         </p>
-        <SvirfdRecord
-          :record="data.stored"
-          :attribution="data.fresh?.attribution ?? ''"
-          :stored-at="data.storedAt"
-        />
+        <SvirfdRecord :record="data.stored" :stored-at="data.storedAt" />
       </template>
     </template>
   </section>

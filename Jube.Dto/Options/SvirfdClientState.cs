@@ -22,6 +22,7 @@ namespace Jube.Dto.Options
         [Description("Local ready")] LocalReady = 3,
         [Description("Fell back to remote")] FellBackToRemote = 4,
         [Description("Stale")] Stale = 5,
-        [Description("Failed")] Failed = 6
+        [Description("Failed")] Failed = 6,
+        [Description("Key refused")] KeyRefused = 7
     }
 }

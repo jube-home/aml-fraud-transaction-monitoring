@@ -5584,12 +5584,10 @@
     "quota": "El servicio está limitando la frecuencia de las consultas. Inténtelo de nuevo en breve.",
     "state": {
       "Starting": "Svirfd se está iniciando. Las consultas se responden una vez que el índice está listo.",
-      "FellBackToRemote": "Respondiendo desde la API pública. No se pudo cargar el índice local, por lo que Local se reintenta {when}.",
       "Stale": "El índice local no ha recibido datos de la fuente desde hace {age}. Sigue respondiendo.",
       "Failed": "Svirfd no pudo iniciarse: {error}",
-      "soon": "en breve",
-      "in": "en {n} min",
-      "hours": "{n} h"
+      "hours": "{n} h",
+      "KeyRefused": "Svirfd rechazó la clave de API. Compruebe la clave en la página de su cuenta de Svirfd."
     },
     "indexLoading": "El índice aún se está cargando. Inténtelo de nuevo en breve.",
     "notFound": "No hay ningún registro disponible para esa dirección en este momento.",
@@ -5602,11 +5600,6 @@
     "map": "Dónde la sitúa la evidencia",
     "rttChart": "Tiempo de ida y vuelta frente a distancia",
     "evidence": "Evidencia de la ciudad",
-    "sources": "Orígenes de datos",
-    "licence": "Licencia de datos",
-    "acknowledgements": "Agradecimientos",
-    "risText": "Datos de enrutamiento del Routing Information Service (RIS) de RIPE NCC, un proyecto de RIPE NCC que recopila y almacena datos de enrutamiento BGP desde ubicaciones de todo el mundo.",
-    "routeViewsText": "Este servicio utiliza datos proporcionados por RouteViews (www.routeviews.org). El uso de estos datos está sujeto a la licencia CC BY 4.0. DOI 10.7264/1y7v-2d90.",
     "driftTitle": "Cambios desde el archivado",
     "driftNone": "No ha cambiado nada desde que se archivó esta transacción.",
     "driftCount": "{n} cambios",
@@ -5635,7 +5628,8 @@
       "cloud": "Nube",
       "observed": "Observado",
       "density": "Densidad",
-      "caveats": "Salvedades"
+      "caveats": "Salvedades",
+      "addressType": "Tipo de dirección"
     },
     "f": {
       "hostname": "Nombre DNS inverso",
@@ -5709,7 +5703,13 @@
       "asOfRouting": "Enrutamiento a fecha de",
       "asOfRegistry": "Registro a fecha de",
       "asOfIndexLoaded": "Índice cargado",
-      "requestId": "Id. de solicitud"
+      "requestId": "Id. de solicitud",
+      "addressType": "Tipo",
+      "addressBasis": "Fundamento",
+      "addressResidential": "Puntuación residencial",
+      "addressMobile": "Puntuación móvil",
+      "addressHosting": "Puntuación de alojamiento",
+      "addressBusiness": "Puntuación empresarial"
     },
     "tenantRemoteOff": "El operador de la plataforma ha desactivado las consultas remotas de Svirfd para su inquilino. Las consultas locales y de directorio siguen funcionando.",
     "status": {
@@ -5720,7 +5720,14 @@
       "remote": "de forma remota",
       "local": "de forma local",
       "directory": "desde el directorio"
-    }
+    },
+    "credit": {
+      "before": "Datos de IP de",
+      "between": ", sujetos a sus",
+      "terms": "condiciones del conjunto de datos",
+      "after": "."
+    },
+    "unknown": "Desconocido"
   },
   "aggregationParameters": {
     "title": "Parámetros de la función",

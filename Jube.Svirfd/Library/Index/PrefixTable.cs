@@ -49,57 +49,235 @@ namespace Svirfd.Index
 
         public static PrefixTable<TAddr, TValue> Build(int bits, IEnumerable<(TAddr Net, int Len, TValue Value)> items)
         {
-            var buckets = new SortedDictionary<TAddr, TValue>?[bits + 1];
+            var b = new Builder(bits);
             foreach (var (net, len, value) in items)
+            {
+                b.Add(net, len, value);
+            }
+
+            return b.Build();
+        }
+
+        /// <summary>The value stored for exactly this prefix (not a longest match), if any.</summary>
+        public bool TryGetExact(TAddr net, int len, out TValue value)
+        {
+            if (len >= 0 && len <= addressBits)
+            {
+                var i = Array.BinarySearch(networks[len], Mask(net, len, addressBits));
+                if (i >= 0)
+                {
+                    value = valueArrays[len][i];
+                    return true;
+                }
+            }
+
+            value = default!;
+            return false;
+        }
+
+        /// <summary>
+        /// Collects rows straight into one growing pair of arrays per prefix length and sorts each once at the end, in place of a
+        /// list of every row and a tree of every key. With a previous table and an equality test, a row the previous table holds
+        /// unchanged is stored as that table's own object, so a reload next to the live index shares what did not change and the
+        /// two together cost little more than one. A prefix given twice keeps the last value, as the tree did.
+        /// </summary>
+        public sealed class Builder
+        {
+            private readonly int bits;
+            private readonly PrefixTable<TAddr, TValue>? previous;
+            private readonly Func<TValue, TValue, bool>? same;
+            private readonly TAddr[]?[] nets;
+            private readonly TValue[]?[] values;
+            private readonly int[] counts;
+            private readonly bool[] unsorted;
+
+            public int Reused { get; private set; }
+            public int Added { get; private set; }
+
+            public Builder(int bits, PrefixTable<TAddr, TValue>? previous = null,
+                Func<TValue, TValue, bool>? same = null)
+            {
+                this.bits = bits;
+                this.previous = same is null ? null : previous;
+                this.same = same;
+                nets = new TAddr[bits + 1][];
+                values = new TValue[bits + 1][];
+                counts = new int[bits + 1];
+                unsorted = new bool[bits + 1];
+            }
+
+            public void Add(TAddr net, int len, TValue value)
             {
                 if (len < 0 || len > bits)
                 {
-                    continue;
+                    return;
                 }
 
-                (buckets[len] ??= new SortedDictionary<TAddr, TValue>())[Mask(net, len, bits)] = value;
+                var key = Mask(net, len, bits);
+                if (previous is not null && previous.TryGetExact(key, len, out var old) && same!(old, value))
+                {
+                    value = old;
+                    Reused++;
+                }
+
+                Added++;
+                var n = counts[len];
+                var k = nets[len];
+                if (k is null || n == k.Length)
+                {
+                    // Sized from the previous table's length when there is one, so a reload does not grow by doubling and copy.
+                    var capacity = k is null
+                        ? Math.Max(16,
+                            previous is null
+                                ? 0
+                                : previous.networks[len].Length + previous.networks[len].Length / 16 + 16)
+                        : k.Length + k.Length / 2;
+                    Array.Resize(ref nets[len], capacity);
+                    Array.Resize(ref values[len], capacity);
+                    k = nets[len];
+                }
+
+                if (n > 0 && key.CompareTo(k![n - 1]) < 0)
+                {
+                    unsorted[len] = true;
+                }
+
+                k![n] = key;
+                values[len]![n] = value;
+                counts[len] = n + 1;
             }
 
-            var nets = new TAddr[bits + 1][];
-            var values = new TValue[bits + 1][];
-            for (var l = 0; l <= bits; l++)
+            /// <summary>Sorts, drops repeats and returns the table. Each length's working arrays are released as it is done.</summary>
+            public PrefixTable<TAddr, TValue> Build()
             {
-                nets[l] = buckets[l]?.Keys.ToArray() ?? [];
-                values[l] = buckets[l]?.Values.ToArray() ?? [];
-            }
+                var outNets = new TAddr[bits + 1][];
+                var outValues = new TValue[bits + 1][];
+                for (var l = 0; l <= bits; l++)
+                {
+                    var n = counts[l];
+                    if (n == 0)
+                    {
+                        outNets[l] = [];
+                        outValues[l] = [];
+                        continue;
+                    }
 
-            return new PrefixTable<TAddr, TValue>(bits, nets, values);
+                    var k = nets[l]!;
+                    var v = values[l]!;
+                    if (unsorted[l])
+                    {
+                        // Equal keys keep their input order, so the last of a repeated prefix is the one that wins.
+                        var order = new int[n];
+                        for (var i = 0; i < n; i++)
+                        {
+                            order[i] = i;
+                        }
+
+                        Array.Sort(order, (a, b) =>
+                        {
+                            var c = k[a].CompareTo(k[b]);
+                            return c != 0 ? c : a.CompareTo(b);
+                        });
+                        var sortedNets = new TAddr[n];
+                        var sortedValues = new TValue[n];
+                        for (var i = 0; i < n; i++)
+                        {
+                            sortedNets[i] = k[order[i]];
+                            sortedValues[i] = v[order[i]];
+                        }
+
+                        k = sortedNets;
+                        v = sortedValues;
+                    }
+
+                    // Repeats are adjacent now; keep the last of each run.
+                    var w = 0;
+                    for (var i = 0; i < n; i++)
+                    {
+                        if (i + 1 < n && k[i + 1] == k[i])
+                        {
+                            continue;
+                        }
+
+                        k[w] = k[i];
+                        v[w] = v[i];
+                        w++;
+                    }
+
+                    outNets[l] = w == k.Length ? k : [.. k.AsSpan(0, w)];
+                    outValues[l] = w == v.Length ? v : [.. v.AsSpan(0, w)];
+                    nets[l] = null;
+                    values[l] = null;
+                }
+
+                return new PrefixTable<TAddr, TValue>(bits, outNets, outValues);
+            }
         }
 
         /// <summary>Applies upserts (Value != null) and deletes (Value == null). Only the affected per-length arrays are rebuilt.</summary>
         public PrefixTable<TAddr, TValue> With(IEnumerable<(TAddr Net, int Len, TValue? Value)> changes)
         {
-            var byLen = changes.Where(c => c.Len >= 0 && c.Len <= addressBits).GroupBy(c => c.Len);
             var nets = (TAddr[][])networks.Clone();
             var values = (TValue[][])valueArrays.Clone();
-            foreach (var g in byLen)
+            foreach (var g in changes.Where(c => c.Len >= 0 && c.Len <= addressBits).GroupBy(c => c.Len))
             {
-                var map = new SortedDictionary<TAddr, TValue>();
-                for (var i = 0; i < networks[g.Key].Length; i++)
-                {
-                    map[networks[g.Key][i]] = valueArrays[g.Key][i];
-                }
-
+                // The last change to a prefix wins; the masked keys, sorted, are merged into the old arrays in one pass.
+                var latest = new Dictionary<TAddr, TValue?>();
                 foreach (var (net, len, value) in g)
                 {
-                    var key = Mask(net, len, addressBits);
-                    if (value is null)
+                    latest[Mask(net, len, addressBits)] = value;
+                }
+
+                var keys = latest.Keys.ToArray();
+                Array.Sort(keys);
+                var oldNets = networks[g.Key];
+                var oldValues = valueArrays[g.Key];
+                var count = oldNets.Length;
+                foreach (var key in keys)
+                {
+                    var found = Array.BinarySearch(oldNets, key) >= 0;
+                    if (latest[key] is null)
                     {
-                        map.Remove(key);
+                        count -= found ? 1 : 0;
                     }
                     else
                     {
-                        map[key] = value;
+                        count += found ? 0 : 1;
                     }
                 }
 
-                nets[g.Key] = [.. map.Keys];
-                values[g.Key] = [.. map.Values];
+                var newNets = new TAddr[count];
+                var newValues = new TValue[count];
+                int o = 0, c = 0;
+                foreach (var key in keys)
+                {
+                    var from = o;
+                    while (o < oldNets.Length && oldNets[o].CompareTo(key) < 0)
+                    {
+                        o++;
+                    }
+
+                    Array.Copy(oldNets, from, newNets, c, o - from);
+                    Array.Copy(oldValues, from, newValues, c, o - from);
+                    c += o - from;
+                    var exists = o < oldNets.Length && oldNets[o] == key;
+                    if (latest[key] is { } value)
+                    {
+                        newNets[c] = key;
+                        newValues[c] = value;
+                        c++;
+                    }
+
+                    if (exists)
+                    {
+                        o++;
+                    }
+                }
+
+                Array.Copy(oldNets, o, newNets, c, oldNets.Length - o);
+                Array.Copy(oldValues, o, newValues, c, oldNets.Length - o);
+                nets[g.Key] = newNets;
+                values[g.Key] = newValues;
             }
 
             return new PrefixTable<TAddr, TValue>(addressBits, nets, values);

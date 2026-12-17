@@ -42,6 +42,9 @@ namespace Svirfd.Feed
     {
         public int Version { get; set; } = FeedCodec.Version;
 
+        /// <summary>The oldest reader that reads this file correctly: a format that only adds tables (3, 4) leaves it where it was, so an older client keeps working; a format that changes a table's shape raises it.</summary>
+        public int MinReaderVersion { get; set; } = FeedCodec.MinReaderVersion;
+
         /// <summary>The attribution every consumer must carry, and where the data licence is. Travels with the data, not beside it.</summary>
         public string Attribution { get; set; } = "";
 
@@ -77,6 +80,10 @@ namespace Svirfd.Feed
     public sealed class DeltaDto
     {
         public int Version { get; set; } = FeedCodec.Version;
+
+        /// <summary>The oldest reader that reads this file correctly: a format that only adds tables (3, 4) leaves it where it was, so an older client keeps working; a format that changes a table's shape raises it.</summary>
+        public int MinReaderVersion { get; set; } = FeedCodec.MinReaderVersion;
+
         public long FromSeq { get; set; }
         public long ToSeq { get; set; }
 
@@ -110,6 +117,9 @@ namespace Svirfd.Feed
         public const int
             Version = 4; // 2: PascalCase keys in the hub, country and probe records; 3: the Density4 table (ping density per block); 4: CityCoords (cities the geofeeds name)
 
+        /// <summary>What a file written by this build says its oldest correct reader is: 2, since 3 and 4 only added tables the contractless reader skips when it does not know them.</summary>
+        public const int MinReaderVersion = 2;
+
         public const string ContentType = "application/x-msgpack";
 
         public static readonly MessagePackSerializerOptions Options = MessagePackSerializerOptions.Standard
@@ -137,7 +147,7 @@ namespace Svirfd.Feed
 
         public static Snapshot FromDto(SnapshotDto d)
         {
-            CheckVersion(d.Version);
+            CheckVersion(d.Version, d.MinReaderVersion);
             return FromCheckedDto(d);
         }
 
@@ -194,22 +204,26 @@ namespace Svirfd.Feed
         /// <summary>The oldest format still read: 1 wrote the hub, country and probe records with other key casing, which the contractless reader would decode as empty.</summary>
         public const int MinVersion = 2;
 
-        public static void CheckVersion(int version)
+        public static void CheckVersion(int version, int minReaderVersion = MinVersion)
         {
-            switch (version)
+            // A newer format is refused only when the writer says this reader cannot read it correctly (until 2026-11-08 any newer number
+            // was refused, so every additive table forced a fleet-wide client upgrade).
+            if (minReaderVersion > Version)
             {
-                case > Version:
-                    throw new InvalidOperationException(
-                        $"Feed format {version} is newer than this build understands ({Version}); upgrade.");
-                case < MinVersion:
-                    throw new InvalidOperationException(
-                        $"Feed format {version} is older than this build reads ({MinVersion} or later); fetch a fresh snapshot.");
+                throw new InvalidOperationException(
+                    $"Feed format {version} needs a reader of version {minReaderVersion} or later; this build reads {Version}. Upgrade.");
+            }
+
+            if (version < MinVersion)
+            {
+                throw new InvalidOperationException(
+                    $"Feed format {version} is older than this build reads ({MinVersion} or later); fetch a fresh snapshot.");
             }
         }
 
         public static SnapshotDelta FromDto(DeltaDto d)
         {
-            CheckVersion(d.Version);
+            CheckVersion(d.Version, d.MinReaderVersion);
             var x = new SnapshotDelta
                 { FromSeq = d.FromSeq, ToSeq = d.ToSeq, RoutingAsOf = d.RoutingAsOf, RegistryAsOf = d.RegistryAsOf };
             Unflatten(d.Routes4, x.Routes4);

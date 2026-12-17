@@ -172,6 +172,10 @@ namespace Jube.Svirfd
             {
                 throw;
             }
+            catch (Exception ex) when (client.State == SvirfdState.KeyRefused)
+            {
+                logger.LogError(ex, "Svirfd: the API key was refused; the client keeps trying it.");
+            }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Svirfd: the client did not start. {Reason}", $"{ex.GetType().Name}: {ex.Message}");

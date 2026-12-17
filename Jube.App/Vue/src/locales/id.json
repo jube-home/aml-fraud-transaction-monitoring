@@ -5584,12 +5584,10 @@
     "quota": "Layanan membatasi laju pencarian. Coba lagi sebentar lagi.",
     "state": {
       "Starting": "Svirfd sedang dimulai. Pencarian dijawab setelah indeks siap.",
-      "FellBackToRemote": "Menjawab dari API publik. Indeks lokal tidak dapat dimuat, sehingga Local dicoba lagi {when}.",
       "Stale": "Indeks lokal tidak menerima kabar dari umpan selama {age}. Indeks masih menjawab.",
       "Failed": "Svirfd tidak dapat dimulai: {error}",
-      "soon": "sebentar lagi",
-      "in": "dalam {n} mnt",
-      "hours": "{n} j"
+      "hours": "{n} j",
+      "KeyRefused": "Svirfd menolak kunci API. Periksa kunci di halaman akun Svirfd Anda."
     },
     "indexLoading": "Indeks masih dimuat. Coba lagi sebentar lagi.",
     "notFound": "Tidak ada catatan untuk alamat itu saat ini.",
@@ -5602,11 +5600,6 @@
     "map": "Di mana bukti menempatkannya",
     "rttChart": "Waktu pulang-pergi terhadap jarak",
     "evidence": "Bukti untuk kota",
-    "sources": "Sumber data",
-    "licence": "Lisensi data",
-    "acknowledgements": "Ucapan terima kasih",
-    "risText": "Data perutean dari RIPE NCC Routing Information Service (RIS), proyek RIPE NCC yang mengumpulkan dan menyimpan data perutean BGP dari berbagai lokasi di seluruh dunia.",
-    "routeViewsText": "Layanan ini menggunakan data yang disediakan oleh RouteViews (www.routeviews.org). Penggunaan data ini tunduk pada lisensi CC BY 4.0. DOI 10.7264/1y7v-2d90.",
     "driftTitle": "Berubah sejak diarsipkan",
     "driftNone": "Tidak ada yang berubah sejak transaksi ini diarsipkan.",
     "driftCount": "{n} berubah",
@@ -5635,7 +5628,8 @@
       "cloud": "Cloud",
       "observed": "Teramati",
       "density": "Kepadatan",
-      "caveats": "Catatan peringatan"
+      "caveats": "Catatan peringatan",
+      "addressType": "Jenis alamat"
     },
     "f": {
       "hostname": "Nama DNS terbalik",
@@ -5709,7 +5703,13 @@
       "asOfRouting": "Perutean per",
       "asOfRegistry": "Registri per",
       "asOfIndexLoaded": "Indeks dimuat",
-      "requestId": "Id permintaan"
+      "requestId": "Id permintaan",
+      "addressType": "Jenis",
+      "addressBasis": "Dasar",
+      "addressResidential": "Skor residensial",
+      "addressMobile": "Skor seluler",
+      "addressHosting": "Skor hosting",
+      "addressBusiness": "Skor bisnis"
     },
     "tenantRemoteOff": "Pencarian Svirfd jarak jauh dinonaktifkan untuk tenant Anda oleh operator platform. Pencarian lokal dan direktori tetap berfungsi.",
     "status": {
@@ -5720,7 +5720,14 @@
       "remote": "dari jarak jauh",
       "local": "secara lokal",
       "directory": "dari direktori"
-    }
+    },
+    "credit": {
+      "before": "Data IP dari",
+      "between": ", tunduk pada",
+      "terms": "ketentuan set data",
+      "after": "-nya."
+    },
+    "unknown": "Tidak diketahui"
   },
   "aggregationParameters": {
     "title": "Parameter fungsi",

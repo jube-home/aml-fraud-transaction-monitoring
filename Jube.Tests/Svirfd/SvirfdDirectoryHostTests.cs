@@ -65,6 +65,13 @@ namespace Jube.Test.Svirfd
             var addresses = expected.RootElement.EnumerateObject().Select(p => p.Name).ToList();
             addresses.Should().HaveCountGreaterThan(10);
 
+            for (var i = 0; i < 200 && host.Seq < 20; i++)
+            {
+                await Task.Delay(50);
+            }
+
+            host.Seq.Should().Be(20, "the fixture's delta adds addresses and is applied after the start returns");
+
             foreach (var address in addresses)
             {
                 host.TryLookup(address, out var record).Should().BeTrue(address);

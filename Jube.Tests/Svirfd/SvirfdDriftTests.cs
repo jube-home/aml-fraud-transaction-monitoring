@@ -11,9 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Svirfd;
+using Svirfd.AddressType;
 using Xunit;
 
 namespace Jube.Test.Svirfd
@@ -49,6 +51,43 @@ namespace Jube.Test.Svirfd
             drift.Should().ContainSingle(d =>
                 d.Path == "Asn.Name" && d.Stored == "T-Mobile Polska S.A." && d.Fresh == "Google Cloud");
             drift.Should().ContainSingle(d => d.Path == "Privacy.Vpn" && d.Stored == "false" && d.Fresh == "true");
+        }
+
+        private static AddressTypeBlock Block(double? hosting, string model = "at-1", int evidence = 0)
+        {
+            return new AddressTypeBlock(null, null, 0.1, null, hosting, null,
+                [.. Enumerable.Repeat(new AddressTypeEvidence("signal", "detail", "hosting"), evidence)],
+                model);
+        }
+
+        [Fact]
+        public async Task AnArchivedRecordWithoutAnAddressTypeDoesNotDriftOnItAsync()
+        {
+            var record = await SvirfdFixture.RecordAsync("37.30.56.54");
+
+            SvirfdDrift.Compare(record with { AddressType = null }, record with { AddressType = Block(0.95) })
+                .Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task SmallScoreMovesModelAndEvidenceCountAreNotDriftAsync()
+        {
+            var record = await SvirfdFixture.RecordAsync("37.30.56.54");
+
+            SvirfdDrift.Compare(record with { AddressType = Block(0.90) },
+                record with { AddressType = Block(0.93, "at-2", 2) }).Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task ALargeScoreMoveAndALostScoreAreDriftAsync()
+        {
+            var record = await SvirfdFixture.RecordAsync("37.30.56.54");
+            var stored = record with { AddressType = Block(0.90) };
+
+            SvirfdDrift.Compare(stored, record with { AddressType = Block(0.70) })
+                .Should().ContainSingle(d => d.Path == "AddressType.Hosting");
+            SvirfdDrift.Compare(stored, record with { AddressType = Block(null) })
+                .Should().ContainSingle(d => d.Path == "AddressType.Hosting");
         }
 
         [Fact]

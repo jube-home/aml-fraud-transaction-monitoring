@@ -109,6 +109,16 @@
       ]
     },
     {
+      "name": "AddressType",
+      "kind": "Keyword",
+      "overloads": []
+    },
+    {
+      "name": "AddressType?",
+      "kind": "Keyword",
+      "overloads": []
+    },
+    {
       "name": "AddScore",
       "kind": "Function",
       "overloads": [
@@ -13313,6 +13323,16 @@
           "parameters": []
         }
       ]
+    },
+    {
+      "name": "Business",
+      "kind": "Keyword",
+      "overloads": []
+    },
+    {
+      "name": "Business?",
+      "kind": "Keyword",
+      "overloads": []
     },
     {
       "name": "BusinessDaysUntil",
@@ -44868,6 +44888,16 @@
       "overloads": []
     },
     {
+      "name": "Model",
+      "kind": "Keyword",
+      "overloads": []
+    },
+    {
+      "name": "Model?",
+      "kind": "Keyword",
+      "overloads": []
+    },
+    {
       "name": "ModifiedZScore",
       "kind": "Function",
       "overloads": [
@@ -71498,6 +71528,16 @@
       ]
     },
     {
+      "name": "Residential",
+      "kind": "Keyword",
+      "overloads": []
+    },
+    {
+      "name": "Residential?",
+      "kind": "Keyword",
+      "overloads": []
+    },
+    {
       "name": "Result",
       "kind": "Keyword",
       "overloads": []
@@ -74282,6 +74322,16 @@
           ]
         }
       ]
+    },
+    {
+      "name": "AddressType",
+      "kind": "Keyword",
+      "overloads": []
+    },
+    {
+      "name": "AddressType?",
+      "kind": "Keyword",
+      "overloads": []
     },
     {
       "name": "AddScore",
@@ -87498,6 +87548,16 @@
           "parameters": []
         }
       ]
+    },
+    {
+      "name": "Business",
+      "kind": "Keyword",
+      "overloads": []
+    },
+    {
+      "name": "Business?",
+      "kind": "Keyword",
+      "overloads": []
     },
     {
       "name": "BusinessDaysUntil",
@@ -119128,6 +119188,16 @@
       "overloads": []
     },
     {
+      "name": "Model",
+      "kind": "Keyword",
+      "overloads": []
+    },
+    {
+      "name": "Model?",
+      "kind": "Keyword",
+      "overloads": []
+    },
+    {
       "name": "ModifiedZScore",
       "kind": "Function",
       "overloads": [
@@ -145767,6 +145837,16 @@
           "parameters": []
         }
       ]
+    },
+    {
+      "name": "Residential",
+      "kind": "Keyword",
+      "overloads": []
+    },
+    {
+      "name": "Residential?",
+      "kind": "Keyword",
+      "overloads": []
     },
     {
       "name": "Result",

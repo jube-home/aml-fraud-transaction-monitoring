@@ -54,7 +54,7 @@ namespace Jube.Dto.Query.Svirfd
         public string LicenceUrl { get; set; } = string.Empty;
 
         [Description(
-            "The client state as an integer: 1 Starting, 2 Remote, 3 LocalReady, 4 FellBackToRemote, 5 Stale, 6 Failed. FellBackToRemote means the Local snapshot could not be loaded and lookups are answered by the public API while Local is retried.")]
+            "The client state as an integer: 1 Starting, 2 Remote, 3 LocalReady, 4 FellBackToRemote, 5 Stale, 6 Failed, 7 KeyRefused. Starting means there is no index yet and the load is retried; the service API is not used instead. KeyRefused means the service refused the API key: an index already loaded keeps answering and the key is retried. FellBackToRemote is no longer reported.")]
         [Key(7)]
         public int StateId { get; set; }
 

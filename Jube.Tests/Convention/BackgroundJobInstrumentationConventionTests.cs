@@ -105,8 +105,13 @@ namespace Jube.Test.Convention
                 ["Jube.Service/AskJoobyConversation/Pdf/AskJoobyPdfExtractionGate.cs"] =
                     (1,
                         "Awaited CPU offload of one extraction under a deadline; the caller observes the result and an abandoned extraction releases its slot when it ends."),
+                ["Jube.Svirfd/Library/Feed/SnapshotReader.cs"] =
+                    (1, "Awaited CPU offload of one snapshot decode; the caller observes the result."),
+                ["Jube.Svirfd/Library/Store/IndexStore.cs"] =
+                    (1,
+                        "Vendored library: one rebuild of the in memory address type model at a time; on failure the old model stays served and the next delta tries again."),
                 ["Jube.Svirfd/Library/SvirfdClient.cs"] =
-                    (6,
+                    (8,
                         "Vendored library: the start, follow and stream loops of the IP intelligence index log their failures and report state, staleness and next retry through the IP lookup status."),
                 ["Jube.Service/AskJoobyTurnControl/AskJoobyTurnSupervisor.cs"] =
                     (1, "Instrumented: job AskJoobyTurnSupervisor, one worker per live turn."),

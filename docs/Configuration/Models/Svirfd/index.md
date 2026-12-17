@@ -9,7 +9,7 @@ grand_parent: Configuration
 # Svirfd
 
 Svirfd looks up an IP address for IP intelligence from [svirfd.com](https://svirfd.com) on every invocation of a model,
-and surfaces the whole record to rules, the response and the archive. It is built on the `Svirfd` NuGet package.
+and surfaces the whole record to rules, the response and the archive. The client library is part of Jube.
 
 The purpose is to let a rule ask what kind of place on the internet a transaction has come from, which the address alone
 does not say: whether it belongs to a home broadband provider or a data centre, whether it is a VPN or a Tor exit, which
@@ -17,8 +17,7 @@ operator announces it, and roughly where it is. A Svirfd entry of a model names 
 and from then on every transaction carries the answer, to be read by rules by name. To take the simplest case, an entry
 named Customer reading the request field IP allows a rule to match where `Svirfd.Customer.Privacy.Vpn` is True.
 
-> Data: svirfd.com, built from RIR delegated statistics, RouteViews, RIPE NCC RIS, open traceroutes, Wikidata (CC0) and
-> operator-published lists. Credit svirfd.com where this data is shown.
+> IP data from [Svirfd](https://svirfd.com), subject to its [dataset terms](https://svirfd.com/terms).
 
 ## Where it lives
 
@@ -120,6 +119,29 @@ other geospatial extensions.
 
 The Builder lists every member under the group Svirfd with its type, and the Coder offers them as completions.
 
+### Address type
+
+The record says what kind of network the address sits in, as four separate scores from 0 to 1 which do not add up to 1,
+read as `Svirfd.{Name}.AddressType.Residential`, `.Mobile`, `.Hosting` and `.Business`.
+
+| Member                       | Meaning                                                                                                                     |
+|------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| `AddressType.Type`           | `residential`, `mobile`, `hosting` or `business`, set only when one score is at least 0.90 and leads the next by 0.30.      |
+| `AddressType.Basis`          | The kind of evidence behind the type.                                                                                       |
+| `AddressType.Evidence.Count` | The number of items of evidence, five at most. The record lists the signal, the detail and the type each item speaks for.   |
+| `AddressType.Model`          | The version of the scoring.                                                                                                 |
+
+A null score means unknown. It never means no and never zero, so neither `AddressType.Hosting > 0.9` nor
+`AddressType.Hosting < 0.1` matches it. The whole block is null for private, special-use and unrouted addresses, and in
+records archived before the scores existed. It describes the network and not the person, and it does not detect
+residential proxies.
+
+```vb
+If Svirfd.Customer.AddressType.Hosting > 0.9 Then
+    Return True
+End If
+```
+
 ### Time zone
 
 Each record carries `Timezone.Id`, the IANA zone of the address (for example `Europe/Warsaw`) and `Timezone.Basis`,
@@ -163,27 +185,47 @@ unchanged.
 
 ## Modes and limits
 
-The Svirfd variables are described in [Environment Variables](../../../Concepts/EnvironmentVariables/index.html).
-Without a key the client calls the public API on the open tier, which is one lookup a second per address, being enough
-to trial the feature, and `EnableSvirfdRemoteEngineLookup` can switch per-transaction lookups off. A Premium key loads
-the whole index into the process, such that a lookup is a memory read, with no rate limit and no address leaving the
-server.
+The Svirfd variables are described in [Environment Variables](../../../Concepts/EnvironmentVariables/index.html). There is
+one tier and one free key. With a key, `Auto` downloads the dataset and answers from memory, such that a lookup has no rate
+limit and no looked-up address leaves the server. Without a key, `Auto` calls the public API, which is limited to one
+lookup a second, and `EnableSvirfdRemoteEngineLookup` can switch per-transaction lookups off.
+
+Remote mode is allowed in production for servers short of memory: the API is free, limited to one lookup a second and
+1,000 a day with a key, and carries no uptime promise. Local is strongly recommended. A site choosing Remote while holding
+a key sets `SvirfdMode` to `Remote`, because `Auto` chooses Local. The dataset is about 75 MB to download and uses about
+950 MB of process memory once loaded, peaking at 1.2 to 1.3 GB during the first load and at 2 to 2.3 GB during a full
+re-download, when both copies are held until the new one takes over. .NET does not promptly return the memory of the old
+copy, so allow 2.5 GB for the dataset on top of what Jube itself needs.
 
 Turning `EnableSvirfd` off removes the lookup, the Svirfd page, the case journal panel and the Ask Jooby tool, because
 the structure of a record cannot be verified without it. It does not remove the IP data type from models.
 
 ### Staying up when the feed does not
 
-With a Premium key the client loads the whole index and a lookup is a memory read. If that download fails at start (a
-rate limit, the index still loading on the service, a network failure), the client does not stop: it answers every
-lookup from the public API at once, reports the state `FellBackToRemote`, and retries the download in the background,
-pausing `SvirfdLocalRetryPause` first and doubling up to ten minutes. When the snapshot loads it switches to Local. A
-key the service refuses stays on the API. The Svirfd page shows the state while it is not `LocalReady`.
+In `Auto` with a key, Jube never turns to the public API. While the first load is under way or failing, the state is
+`Starting`, lookups answer nothing, transactions carry no Svirfd record (a rule reads `Nothing`) and the load is retried in
+the background, pausing `SvirfdLocalRetryPause` first and doubling up to ten minutes. Where records are needed from the
+first transaction, `SvirfdWaitForReady` holds the start of the host, for no longer than `SvirfdStartupWait`, so a slow
+first download can still outlast it.
 
-`SvirfdCacheDirectory` keeps the downloaded snapshot (about 75 MB) so that a restart loads it from disk and fetches only
-that which changed, instead of downloading it all again. It is to be pointed at a folder that survives a restart, and
-the Docker compose file mounts a volume for it. If the service has not been heard from for `SvirfdStaleAfter`, the state
+A key the service refuses (401 or 403) puts the client in the state `KeyRefused`: a dataset already loaded keeps answering,
+and the key is retried. The Svirfd page shows the state, and the key is checked on the Svirfd account page. In explicit
+`Local` mode a key refused at start is `Failed` and is not retried, hence `Auto` is preferred. A download that receives
+nothing for 60 seconds is dropped and retried.
+
+`SvirfdCacheDirectory` keeps the downloaded dataset such that a restart loads it from disk and fetches only that which
+changed. It is to be pointed at a folder that survives a restart, and the Docker compose file mounts a volume for it, so
+that only the first start downloads everything. If the service has not been heard from for `SvirfdStaleAfter`, the state
 becomes `Stale` and the last good index keeps answering. Every request names Jube in its user agent.
+
+Once loaded, the dataset is kept up to date by replaying the changes the service publishes. A gap, or a request from the
+service to resynchronise, is answered by replaying those changes and not by downloading the dataset again. Where no change
+applies to the index held, it keeps answering and the changes are asked for again, and the dataset is downloaded again
+only once the index has not been current for 48 hours. The state reads `Stale` meanwhile.
+
+The dataset is downloaded from `https://data.svirfd.com`, and from `https://svirfd.com` if that host cannot be reached,
+while lookups stay on `svirfd.com`. An outbound allow list needs both hosts. A redirect is followed only to the same host,
+so the key is never sent to another.
 
 ## What leaves the installation
 
@@ -192,7 +234,7 @@ address is sent outside of the installation are set out in full as follows:
 
 * Local and Directory modes never send a transaction address anywhere: the index is held in the process (Local downloads
   the public snapshot, whereas Directory reads files with no network at all).
-* Remote mode (the open tier, or a key without the Premium feed grant) sends one HTTPS request per address to
+* Remote mode (chosen, or `Auto` without a key) sends one HTTPS request per address to
   `SvirfdBaseUrl`, and only when a model has an active Svirfd entry and `EnableSvirfdRemoteEngineLookup` is True. The
   request carries the address in the path, the API key, and a user agent naming the Svirfd package and Jube. No other
   field of the payload, no tenant, model, user or transaction identifier is sent.
@@ -203,7 +245,7 @@ address is sent outside of the installation are set out in full as follows:
   address record is public data, not tenant data. The cache is not written to disk.
 * Remote lookups run through the shared `Jube.ResilientHttp` pipeline: a timeout (`SvirfdRemoteLookupTimeout`, at least
   50 ms), a breaker per service host that opens after repeated transient failures (the `ResilientHttp*` settings), and
-  no retry, because a lookup happens inside a transaction and the open tier allows one a second. On top of that Svirfd
+  no retry, because a lookup happens inside a transaction and the API allows one a second. On top of that Svirfd
   keeps the pauses the service itself dictates: its `Retry-After`, an exponential pause after a rate limit, five seconds
   after a timeout or failure, and off until restart when the key is refused.
 * To send nothing, set `EnableSvirfdRemoteEngineLookup` to False (Remote lookups during invocation stop, although the
@@ -237,15 +279,10 @@ A remote lookup is not retried, for the reason given above. The last error of th
 the log under that reference, and the messages of the Svirfd package name the status code and the address of the service
 and carry the key only in the `X-API-KEY` header of the request.
 
-The Svirfd package is pinned to exactly version 0.0.3 (`[0.0.3]` in `Jube.Svirfd/Jube.Svirfd.csproj`), so a newer
-package is taken only by changing that version and building again. No setting changes it.
-
 ## Licence
 
-The package is MIT. The data is licensed separately for internal use under
-the [svirfd.com licence](https://svirfd.com/licence): credit svirfd.com wherever the data is shown, do not redistribute
-it, and destroy local copies when a Premium subscription ends. Jube shows the credit on every surface that shows a
-record.
+The IP data comes from [Svirfd](https://svirfd.com) and is subject to its [dataset terms](https://svirfd.com/terms). Jube
+shows that line on every surface that shows a record.
 
 ## Permissions and security
 

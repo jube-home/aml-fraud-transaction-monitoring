@@ -16,24 +16,12 @@ namespace Jube.Svirfd
     public static class SvirfdCredit
     {
         public const string Line =
-            "Data: svirfd.com, built from RIR delegated statistics, RouteViews, RIPE NCC RIS, open traceroutes, " +
+            "Data: svirfd.com, built from RIR delegated statistics, RouteViews, RIPE NCC RIS, network measurements, " +
             "Wikidata (CC0) and operator-published lists. Credit svirfd.com where this data is shown.";
 
         public const string Credit = "svirfd.com";
         public const string SiteUrl = "https://svirfd.com";
         public const string SourcesUrl = "https://svirfd.com/sources";
-        public const string LicenceUrl = "https://svirfd.com/licence";
-
-        public const string RouteViews =
-            "This service utilizes data provided by RouteViews (www.routeviews.org). Use of this data is subject " +
-            "to the CC BY 4.0 license. DOI 10.7264/1y7v-2d90.";
-
-        public const string RouteViewsUrl = "https://www.routeviews.org";
-
-        public const string Ris =
-            "Routing data from the RIPE NCC Routing Information Service (RIS), a RIPE NCC project that collects " +
-            "and stores BGP routing data from locations around the globe.";
-
-        public const string RisUrl = "https://www.ripe.net/ris";
+        public const string LicenceUrl = "https://svirfd.com/terms";
     }
 }

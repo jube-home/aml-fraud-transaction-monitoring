@@ -15,7 +15,7 @@ using System.Net;
 
 namespace Svirfd
 {
-    /// <summary>401 or 403: the key is missing, wrong, or its account has no feed grant. Retrying cannot help; Auto mode answers from the service instead.</summary>
+    /// <summary>401 or 403: the key is missing, wrong, or its account has no feed grant. Retrying does not help until the key or its account changes; Auto mode reports <see cref="SvirfdState.KeyRefused"/> and keeps retrying the feed.</summary>
     public sealed class SvirfdUnauthorizedException(HttpStatusCode status, string message, string reason)
         : SvirfdException(message, status, reason, null);
 }

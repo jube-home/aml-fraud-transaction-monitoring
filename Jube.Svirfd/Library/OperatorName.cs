@@ -19,7 +19,6 @@ namespace Svirfd
     /// What an operator's registered name says about its business. A network that calls itself a data centre, a host, a colocation
     /// or a VPS provider is a hosting network, whatever its reverse DNS looks like, and the names are the registries' own (the RIPE
     /// asnames file), so no extra source is involved. Words that mean something else as often (net, internet, web, telecom) are left out: on the same sample they added 3, 7 and 2 hosting names and 73, 81 and 2 wrong ones.
-    /// The npm port (svirfd-js/src/operatorName.ts) holds the same patterns.
     /// </summary>
     public static partial class OperatorName
     {

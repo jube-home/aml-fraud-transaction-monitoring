@@ -5584,12 +5584,10 @@
     "quota": "Tjänsten begränsar antalet sökningar. Försök igen strax.",
     "state": {
       "Starting": "Svirfd startar. Sökningar besvaras när indexet är klart.",
-      "FellBackToRemote": "Svarar från det publika API:et. Det lokala indexet kunde inte läsas in, så Local försöks igen {when}.",
       "Stale": "Det lokala indexet har inte hört från flödet på {age}. Det svarar fortfarande.",
       "Failed": "Svirfd kunde inte starta: {error}",
-      "soon": "inom kort",
-      "in": "om {n} min",
-      "hours": "{n} h"
+      "hours": "{n} h",
+      "KeyRefused": "Svirfd nekade API-nyckeln. Kontrollera nyckeln på sidan för ditt Svirfd-konto."
     },
     "indexLoading": "Indexet läses fortfarande in. Försök igen strax.",
     "notFound": "Ingen post är tillgänglig för den adressen just nu.",
@@ -5602,11 +5600,6 @@
     "map": "Var bevisen placerar den",
     "rttChart": "Svarstid mot avstånd",
     "evidence": "Belägg för staden",
-    "sources": "Datakällor",
-    "licence": "Datalicens",
-    "acknowledgements": "Erkännanden",
-    "risText": "Routingdata från RIPE NCC Routing Information Service (RIS), ett RIPE NCC-projekt som samlar in och lagrar BGP-routingdata från platser runt om i världen.",
-    "routeViewsText": "Den här tjänsten använder data från RouteViews (www.routeviews.org). Användning av dessa data omfattas av licensen CC BY 4.0. DOI 10.7264/1y7v-2d90.",
     "driftTitle": "Ändrat sedan arkivering",
     "driftNone": "Inget har ändrats sedan den här transaktionen arkiverades.",
     "driftCount": "{n} ändrade",
@@ -5635,7 +5628,8 @@
       "cloud": "Moln",
       "observed": "Observerat",
       "density": "Täthet",
-      "caveats": "Förbehåll"
+      "caveats": "Förbehåll",
+      "addressType": "Adresstyp"
     },
     "f": {
       "hostname": "Omvänt DNS-namn",
@@ -5709,7 +5703,13 @@
       "asOfRouting": "Routing per",
       "asOfRegistry": "Register per",
       "asOfIndexLoaded": "Index inläst",
-      "requestId": "Begäran-id"
+      "requestId": "Begäran-id",
+      "addressType": "Typ",
+      "addressBasis": "Grund",
+      "addressResidential": "Poäng för bostad",
+      "addressMobile": "Poäng för mobil",
+      "addressHosting": "Poäng för värdtjänst",
+      "addressBusiness": "Poäng för företag"
     },
     "tenantRemoteOff": "Fjärrsökningar i Svirfd har stängts av för din hyresgäst av plattformsoperatören. Lokala sökningar och katalogsökningar fungerar fortfarande.",
     "status": {
@@ -5720,7 +5720,14 @@
       "remote": "på distans",
       "local": "lokalt",
       "directory": "från katalogen"
-    }
+    },
+    "credit": {
+      "before": "IP-data från",
+      "between": ", som omfattas av dess",
+      "terms": "villkor för datamängden",
+      "after": "."
+    },
+    "unknown": "Okänt"
   },
   "aggregationParameters": {
     "title": "Funktionsparametrar",

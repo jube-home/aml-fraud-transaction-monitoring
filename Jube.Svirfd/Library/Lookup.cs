@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Text.Json.Serialization;
+using Svirfd.AddressType;
 using Svirfd.Index;
 using Svirfd.Store;
 
@@ -169,7 +170,20 @@ namespace Svirfd
         PriorBlock? Prior = null,
         CorroborationBlock? Corroboration = null,
         EvidenceItem[]? Evidence = null,
-        SnapBlock? Snap = null);
+        SnapBlock? Snap = null)
+    {
+        /// <summary>The ladder as it was walked (see <see cref="DecisionStep"/>). An init property, not a positional parameter: new members are added this way so the positional constructor never changes shape.</summary>
+        public DecisionStep[]? Decision { get; init; }
+    }
+
+    /// <summary>
+    /// One rung of the city ladder as it was walked for this record: which source, what became of it and why, in one line. Outcomes:
+    /// <c>chose</c> (this rung set the city), <c>corroborates</c> (a measurement that agreed with the city a rung above chose),
+    /// <c>replaced</c> (this rung chose a city the measurement then proved impossible), <c>ruledOut</c> (the rung had data that a rule
+    /// set aside, the note says which), <c>nothing</c> (no data for this block), <c>notNeeded</c> (a rung above had already chosen).
+    /// The ladder the record page draws, so what it shows is the decision and not a reconstruction of it.
+    /// </summary>
+    public sealed record DecisionStep(string Rung, string Outcome, string Note);
 
     /// <summary>
     /// The data centres a block was snapped to: the provider's sites within 3,000 km of the one chosen, and for each whether every probe's
@@ -251,6 +265,13 @@ namespace Svirfd
         /// <summary>Which sources the record rests on and where their terms are. Set by the service, never by a local lookup, and absent from the JSON when null.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public AttributionBlock? Attribution { get; init; }
+
+        /// <summary>
+        /// What kind of network the address sits in (residential, mobile, hosting, business) from the address alone: four scores, a label
+        /// only when the evidence supports it, and the evidence. Last in the record, and null for a bogon, a special-use or an unrouted address.
+        /// It describes the network, not the person, and is not residential proxy detection.
+        /// </summary>
+        public AddressTypeBlock? AddressType { get; init; }
     }
 
     /// <summary>What a record says about where its data comes from: the credit, the ids of the sources it rests on (the ids /sources lists), and the page that has their terms.</summary>
@@ -323,8 +344,7 @@ namespace Svirfd
         /// 5. the prior, a labelled default point offered only when nothing placed the address, never in the city field;
         /// 6. the kind, the accuracy radius and the ping-density check that can lower a city's confidence;
         /// 7. assembly of the record.
-        /// Nothing here awaits, writes or locks: a Snapshot is immutable, so concurrent lookups need no coordination. The npm port
-        /// (svirfd-js/src/lookup.ts) mirrors this method branch for branch and the golden files hold the two to identical output.
+        /// Nothing here awaits, writes or locks: a Snapshot is immutable, so concurrent lookups need no coordination.
         /// </summary>
         public static IpResponse Resolve(Snapshot s, IPAddress ip)
         {
@@ -387,9 +407,10 @@ namespace Svirfd
             var nameHosting = false;
             var nameSatellite = false;
             var nameMobile = false;
-            if (route is not null)
+            // The origin with most peers, read once: every rung below asks about it.
+            var primary = route?.Origins.MaxBy(o => o.Peers);
+            if (route is not null && primary is not null)
             {
-                var primary = route.Origins.MaxBy(o => o.Peers)!;
                 var name = s.AsnNames.GetValueOrDefault(primary.Asn);
                 // The operator's registered name, read only where the block's own hostnames said nothing about its kind.
                 nameHosting = ptr?.NetworkType is null or "Unknown" && OperatorName.LooksLikeHosting(name?.Name);
@@ -446,7 +467,7 @@ namespace Svirfd
             ObservedAsnInfo? obsAsn = null;
             if (route is not null)
             {
-                s.ObservedAsns.TryGetValue(route.Origins.MaxBy(o => o.Peers)!.Asn, out obsAsn);
+                s.ObservedAsns.TryGetValue(primary!.Asn, out obsAsn);
             }
 
             if (obs is not null || obsAsn is not null)
@@ -460,11 +481,15 @@ namespace Svirfd
             // at low RTT from traceroute probes, with a radius; otherwise only the registry country.
             var measured = isV4 && s.Measured4.TryLookup(k4, out var mi, out _) ? mi : null;
             HubBlock? hub = null;
+            // A hosting operator runs sites in several countries, and its routers are mostly seen wherever the probes are densest: that hub
+            // says where one of its sites is, not where this block is. Its operator-level hub never moves a block out of the registry's
+            // country (HOSTKEY, Dutch registry, was served as Reykjavík from its Icelandic routers while the block sits in Amsterdam).
+            // The prefix-level hub (routers inside this very prefix) is unaffected, and so is a hub inside the registry country.
+            var hostingOperator = ptr?.NetworkType is "Hosting" or "Cdn" || nameHosting;
             // A listed provider (DataCentreAsns.csv) is global: a router of its seen in one city says nothing about where one of its
             // customers' blocks is. Its routers place a block only when their own names did; otherwise only a measurement of the block,
             // or a published region, can.
-            var providerAsn = route is not null &&
-                              DataCentres.ProviderOfAsn.ContainsKey(route.Origins.MaxBy(o => o.Peers)!.Asn);
+            var providerAsn = route is not null && DataCentres.ProviderOfAsn.ContainsKey(primary!.Asn);
             if (obs?.Hub is { } ph)
             {
                 hub = new HubBlock(ph.City, ph.Country, ph.Lat, ph.Lon, obs.HubRadiusKm ?? 50, ph.MinRtt,
@@ -484,7 +509,7 @@ namespace Svirfd
                 // block, so it is not beside the routers that placed the hub (Hostinger's Indonesian-routed block, Vilnius at 178 ms).
                 if ((obsAsn.Hubs.Length == 1 || (total > 0 && cluster * 3 >= total * 2)) &&
                     !(!h.Named && Contradicts(h.Lat, h.Lon, RadiusKm(h.MinRtt, 50), measured)) &&
-                    !HubDisputed(h.Country))
+                    !HubDisputed(h.Country) && !HubAbroadForHosting(h.Country))
                 {
                     hub = new HubBlock(h.City, h.Country, h.Lat, h.Lon, h.Named ? 25 : RadiusKm(h.MinRtt, 50),
                         h.MinRtt, h.Named ? "ptrHint" : "tracerouteAsn");
@@ -497,8 +522,7 @@ namespace Svirfd
                 : s.Lists6.Covering(k6).SelectMany(x => x.Value)).ToArray();
             var lists = hits.Select(h => new ListHit(h.Provider, h.Category, h.Cidr, h.Region, h.Service)).ToArray();
 
-            var originAnycast = route is not null &&
-                                AnycastSources.IsAnycast(route.Origins.MaxBy(o => o.Peers)!.Asn, route.Prefix, hits) ||
+            var originAnycast = route is not null && AnycastSources.IsAnycast(primary!.Asn, route.Prefix, hits) ||
                                 route is null && AnycastSources.IsAnycast(null, null, hits);
             var kind = obs?.Anycast == true || originAnycast ? "anycast"
                 : hub is not null ? ptr?.NetworkType == "Mobile" ? "mobileBreakoutHub" : "infrastructureHub"
@@ -507,8 +531,7 @@ namespace Svirfd
 
             var cloudHit = hits.FirstOrDefault(h => h.Category == "cloud");
             var cloud = cloudHit is null
-                ? route is not null &&
-                  DataCentres.ProviderOfAsn.TryGetValue(route.Origins.MaxBy(o => o.Peers)!.Asn, out var announcedBy)
+                ? route is not null && DataCentres.ProviderOfAsn.TryGetValue(primary!.Asn, out var announcedBy)
                     ? new CloudBlock(announcedBy, null, null, route.Prefix, "asn")
                     : route is not null && CloudHostnames.ProviderOf(ptr?.HostName) is { } namedBy
                         ? new CloudBlock(namedBy, null, null, route.Prefix, "ptr")
@@ -556,7 +579,10 @@ namespace Svirfd
             //                                       it only corroborates or contradicts, moving the confidence.
             //   7. Prefix hub                       where this prefix's routers are seen within 5 ms.            medium / low
             //   8. ASN hub                          where the operator's infrastructure concentrates.            medium / low
-            // If none applies the city stays null. The prior below is a default point for consumers who need one.
+            // Then the labelled defaults, always low: the country the names or the carrier point to, the provider's data centre, the
+            // operator's most-seen hub, the overlap of a distant measurement's round trips (measuredEstimatePrior), the registry
+            // country's biggest city. The city is null only for anycast and where every default is contradicted by the block's own
+            // measurement and no estimate exists.
             string? city = null, citySource = null, cityConfidence = "none";
             double? lat = null, lon = null;
             // A provider with a list of data centres (DataCentres.csv): named by the cloud list that covers the address, or failing
@@ -565,8 +591,7 @@ namespace Svirfd
                                DataCentres.Sites.Any(d =>
                                    string.Equals(d.Provider, hp, StringComparison.OrdinalIgnoreCase))
                 ? hp
-                : route is not null &&
-                  DataCentres.ProviderOfAsn.TryGetValue(route.Origins.MaxBy(o => o.Peers)!.Asn, out var asnProvider)
+                : route is not null && DataCentres.ProviderOfAsn.TryGetValue(primary!.Asn, out var asnProvider)
                     ? asnProvider
                     : cloud is { Basis: "ptr" } && DataCentres.Sites.Any(d =>
                         string.Equals(d.Provider, cloud.Provider, StringComparison.OrdinalIgnoreCase))
@@ -589,7 +614,7 @@ namespace Svirfd
             if (relayHit is not null && relayHit.Region!.Split('/') is [_, _, { Length: > 0 }, ..] rp)
             {
                 city = rp[2];
-                cityCountry = rp[0];
+                cityCountry = rp[0].Length > 0 ? rp[0] : null;
                 // Apple publishes a city per egress; Cloudflare's WARP /64s are the place its geofeed gives the range, from a network
                 // announced from many places, so medium.
                 var warpRelay = relayHit.Provider == "Cloudflare WARP";
@@ -599,15 +624,17 @@ namespace Svirfd
             else if (geoListHit is not null && geoListHit.Region!.Split('/') is [_, _, { Length: > 0 }, ..] gp)
             {
                 city = gp[2];
-                cityCountry = gp[0];
+                cityCountry = gp[0].Length > 0 ? gp[0] : null;
                 citySource = CamelToken(geoListHit.Provider) + "Feed";
                 // Cloudflare's ranges are announced from many places: its geofeed is the place it gives the range, not proof of where the traffic is.
                 cityConfidence = geoListHit.Category is "satellite" or "vpn" || geoListHit.Provider == "Cloudflare"
                     ? "medium"
                     : "high";
             }
-            else if (cloudHit?.Region is { } reg && CloudRegions.Map.TryGetValue(reg, out var cr))
+            else if (cloudHit?.Region is { } reg && !AnycastSources.IsAnycastService(cloudHit.Service) &&
+                     CloudRegions.Map.TryGetValue(reg, out var cr))
             {
+                // A CloudFront or Front Door range carries a region name too, but it is served from everywhere: anycast below, not a city.
                 city = cr.City;
                 cityCountry = cr.Country;
                 lat = cr.Lat;
@@ -631,7 +658,9 @@ namespace Svirfd
                 cityCountry = ptr.CityCountry;
                 lat = ptr.Lat;
                 lon = ptr.Lon;
-                citySource = "ptrHostname";
+                // Two ways to that place, told apart: the name itself spells it (ptrHostname), or the name's site label is a code no table
+                // reads and blocks carrying it were measured there (ptrLabel): a measurement of the label, not of this block.
+                citySource = ptr.CityKind == "label" ? "ptrLabel" : "ptrHostname";
                 cityConfidence =
                     ptr.NamedSamples >= 2
                         ? "medium"
@@ -647,7 +676,9 @@ namespace Svirfd
                 cityCountry = measured.Country;
                 lat = measured.Lat;
                 lon = measured.Lon;
-                citySource = measured.Method + "Measured";
+                citySource =
+                    measured.Method +
+                    "Measured"; // tracerouteMeasured today; IsMeasuredSource is what every later test asks
                 cityConfidence = measured.RttMs < 3 ? "high" : measured.RttMs < 10 ? "medium" : "low";
                 if (measured.Method == "traceroute" && cityConfidence == "high")
                 {
@@ -700,14 +731,22 @@ namespace Svirfd
                 cityConfidence = hub is { Source: "ptrHint", RttMs: < 10 } ? "medium" : "low";
             }
 
+            // A feed or relay list names a city without coordinates: take the grid's for it, so the measurement below can corroborate or
+            // contradict it, the density check applies and the record carries loc (until 2026-11-08 a geofeed city had none of the three).
+            if (lat is null && city is not null && cityCountry is { Length: > 0 } &&
+                s.CityCoords.TryGetValue(CityKey(cityCountry, city), out var feedCoords))
+            {
+                (lat, lon) = (feedCoords.Lat, feedCoords.Lon);
+            }
+
             // Corroboration. A traceroute that reached the block is the last resort for the city, and evidence whenever another source
             // chose one. If the two places overlap within their radii it agrees (confidence up a notch). If they do not, the round trip
             // has proved the stated city impossible (it bounds how far the block can be from the probe): the measurement replaces it,
             // and the stated city and its source stay on the record.
             CorroborationBlock? corroboration = null;
             var replacedStated = false;
-            if (city is not null && lat is { } clat0 && lon is { } clon0 &&
-                citySource is not (null or "tracerouteMeasured")
+            if (city is not null && lat is { } clat0 && lon is { } clon0 && citySource is not null &&
+                !IsMeasuredSource(citySource)
                 && measured is
                     { City: not null, Responding: true, Lat: { } mlat, Lon: { } mlon, RttMs: < MaxMeasuredRttMs })
             {
@@ -722,21 +761,30 @@ namespace Svirfd
                 var stated = new { City = city, Source = citySource };
                 if (agrees)
                 {
-                    cityConfidence = Raised(cityConfidence);
+                    // A probe agreeing with a stated place raises it a notch, but never above what the source can mean: a coarse region
+                    // (a state or a country) and a reverse-DNS label stay medium at most.
+                    var cap = IsPtrSource(citySource) || (cloudHit?.Region is { } coarse &&
+                                                          CloudRegions.CoarseKm.ContainsKey(coarse) &&
+                                                          citySource.EndsWith("Region", StringComparison.Ordinal))
+                        ? "medium"
+                        : "high";
+                    cityConfidence = Lowest(Raised(cityConfidence), cap);
                     corroboration = new CorroborationBlock("traceroute", "agrees", (int)Math.Round(between),
                         measured.City,
-                        Math.Round(measured.RttMs, 2), stated.City, stated.Source);
+                        Round2(measured.RttMs), stated.City, stated.Source);
                 }
                 else
                 {
                     corroboration = new CorroborationBlock("traceroute", "replaces", (int)Math.Round(between),
                         measured.City,
-                        Math.Round(measured.RttMs, 2), stated.City, stated.Source);
+                        Round2(measured.RttMs), stated.City, stated.Source);
                     city = measured.City;
                     cityCountry = measured.Country;
                     lat = measured.Lat;
                     lon = measured.Lon;
-                    citySource = measured.Method + "Measured";
+                    citySource =
+                        measured.Method +
+                        "Measured"; // tracerouteMeasured today; IsMeasuredSource is what every later test asks
                     cityConfidence = measured.RttMs < 3 ? "high" : measured.RttMs < 10 ? "medium" : "low";
                     if (measured.Method == "traceroute" && cityConfidence == "high")
                     {
@@ -821,17 +869,24 @@ namespace Svirfd
             // dispersed network concentrates (the operator's most-seen hub), or failing that the most populous city of the country the
             // evidence gives. Low confidence, the radius that reaches the country's other big cities, and the evidence listed beside it.
             int? defaultRadius = null;
-            if (city is null && citySource is null)
+            var defaultCountry = obs is { Contradiction: true, Countries.Length: > 0 }
+                ? obs.Countries[0].Country
+                : nameApplies
+                    ? nameCountry!.ToUpperInvariant()
+                    : upstreamApplies
+                        ? upstreamCountry
+                        : delegation?.Country;
+            CityInfo? anchor = null;
+            DataCentre? guess = null;
+            // The operator's most-seen hub and how far its other hubs reach from it, for the default below.
+            var topHub = obsAsn is { Hubs.Length: > 0 }
+                ? obsAsn.Hubs.OrderByDescending(x => x.Weight).ThenByDescending(x => x.Routers).ThenBy(x => x.MinRtt)
+                    .First()
+                : null;
+            var topReach = topHub is null ? 0 : obsAsn!.Hubs.Max(x => Haversine(topHub.Lat, topHub.Lon, x.Lat, x.Lon));
+            var defaultsWalked = city is null && citySource is null;
+            if (defaultsWalked)
             {
-                var defaultCountry = obs is { Contradiction: true, Countries.Length: > 0 }
-                    ? obs.Countries[0].Country
-                    : nameApplies
-                        ? nameCountry!.ToUpperInvariant()
-                        : upstreamApplies
-                            ? upstreamCountry
-                            : delegation?.Country;
-                CityInfo? anchor = null;
-                DataCentre? guess = null;
                 if (hostProvider is not null && defaultCountry is not null &&
                     s.CountryPrior.TryGetValue(defaultCountry, out var anchored))
                 {
@@ -852,14 +907,6 @@ namespace Svirfd
                     }
                 }
 
-                // The operator's most-seen hub and how far its other hubs reach from it, for the default below.
-                var topHub = obsAsn is { Hubs.Length: > 0 }
-                    ? obsAsn.Hubs.OrderByDescending(x => x.Weight).ThenByDescending(x => x.Routers)
-                        .ThenBy(x => x.MinRtt).First()
-                    : null;
-                var topReach = topHub is null
-                    ? 0
-                    : obsAsn!.Hubs.Max(x => Haversine(topHub.Lat, topHub.Lon, x.Lat, x.Lon));
                 if (guess is not null && anchor is not null && (snapFit is not null || !Contradicts(guess.Lat,
                         guess.Lon,
                         anchor.RadiusKm, measured)))
@@ -876,6 +923,8 @@ namespace Svirfd
                     defaultRadius = anchor.RadiusKm > 0 ? anchor.RadiusKm : null;
                 }
                 else if (topHub is not null && !providerAsn && !HubDisputed(topHub.Country) &&
+                         !HubAbroadForHosting(topHub.Country) &&
+                         topReach <= Trilateration.MaxUsefulRadiusKm &&
                          !Contradicts(topHub.Lat, topHub.Lon, Math.Max(topHub.Named ? 25 : 50, topReach), measured))
                 {
                     city = topHub.City;
@@ -885,6 +934,27 @@ namespace Svirfd
                     citySource = "asnHubFrequencyPrior";
                     cityConfidence = "low";
                     defaultRadius = Math.Max(topHub.Named ? 25 : 50, (int)Math.Ceiling(topReach));
+                }
+                else if (measured is
+                         {
+                             Responding: true, Estimate: { City: not null, Country: not null } est3,
+                             RttMs: >= MaxMeasuredRttMs
+                         })
+                {
+                    // Reached, but no probe within 20 ms, and nothing above offered a place the round trips allow (the operator's hub
+                    // was contradicted or absent): the overlap of every reached probe's disc (Trilateration, at most 3,000 km across),
+                    // named by the grid city nearest its centre, is where this block can be. An estimate from distance alone, said to
+                    // be one and never more than low, in place of no city at all; it outranks the country's biggest city because it is
+                    // this block's own measurement, and it is below the hub default because a hub says where the operator's access
+                    // infrastructure is. Hostinger's Indonesian-routed Lithuanian block reads Jakarta (within 857 km) instead of nothing.
+                    city = est3.City;
+                    cityCountry = est3.Country;
+                    lat = est3.Lat;
+                    lon = est3.Lon;
+                    citySource = "measuredEstimatePrior";
+                    cityConfidence = "low";
+                    defaultRadius = est3.RadiusKm;
+                    fromEstimate = true;
                 }
                 else if (defaultCountry is not null && s.CountryPrior.TryGetValue(defaultCountry, out var cp) &&
                          !Contradicts(cp.Lat, cp.Lon, cp.RadiusKm, measured))
@@ -903,14 +973,15 @@ namespace Svirfd
 
             var measuredBlock = measured is null
                 ? null
-                : new MeasuredBlock(measured.Prefix, measured.City, Math.Round(measured.RttMs, 2), measured.Probes,
+                : new MeasuredBlock(measured.Prefix, measured.City, Round2(measured.RttMs), measured.Probes,
                     measured.Responding, measured.EdgeOnly, measured.Depth, measured.Method, measured.Cities,
                     measured.MeasuredAt,
                     measured.Estimate is { } est
                         ? new EstimateBlock(est.City, est.Country, Math.Round(est.Lat, 4), Math.Round(est.Lon, 4),
                             est.RadiusKm, est.Probes, est.Cities)
                         : null);
-            if (measured is not null && hub is null)
+            if (measured is not null && hub is null && (citySource is null || IsMeasuredSource(citySource) ||
+                                                        citySource.EndsWith("Prior", StringComparison.Ordinal)))
             {
                 kind = measured is { EdgeOnly: true, City: null } ? "measuredUnreachable" :
                     !measured.Responding ? "measuredEdgeOnly" : // inside the operator's network, short of the block
@@ -918,7 +989,7 @@ namespace Svirfd
                     ptr?.NetworkType == "Mobile" ? "mobileBreakoutMeasured" : "measured";
             }
 
-            if (city is not null && citySource != "tracerouteMeasured" &&
+            if (city is not null && !IsMeasuredSource(citySource) &&
                 citySource?.EndsWith("Prior", StringComparison.Ordinal) != true &&
                 (ptr?.NetworkType == "Satellite" || citySource == "starlinkFeed" ||
                  geoListHit?.Category == "satellite"))
@@ -932,7 +1003,7 @@ namespace Svirfd
                 kind = "vpnExit"; // the city is where the VPN operator says the server is; its users can be anywhere
             }
 
-            if (citySource == "ptrHostname" &&
+            if (IsPtrSource(citySource) &&
                 kind is "registryCountry" or "asnMultiHub" or "measuredUnreachable" or "measuredEdgeOnly"
                     or "measuredDistant" or "measured"
                     or "mobileBreakoutMeasured")
@@ -968,15 +1039,20 @@ namespace Svirfd
                                  ?? delegation?.Country;
             // PTR inference: the city rests on what operators wrote in their routers' reverse DNS names (an airport code or a city
             // name), checked against the probes' round trips. Flagged so a consumer can treat it apart from a measured city.
-            var ptrInference = citySource == "ptrHostname" ||
+            var ptrInference = IsPtrSource(citySource) ||
                                (hub?.Source == "ptrHint" && citySource is "traceroutePrefixHub" or "tracerouteAsnHub");
             var evidence = BuildEvidence(delegation, asnBlock, s, route, upstreamApplies ? upstreamCountry : null, city,
                 citySource,
-                cloudHit, geoListHit, measured, corroboration, obs, hub, snappedTo, snapFit, fromEstimate,
-                nameApplies ? nameCountry!.ToUpperInvariant() : null);
+                cloudHit, geoListHit, measured, corroboration, snappedTo, snapFit, fromEstimate,
+                nameApplies ? nameCountry!.ToUpperInvariant() : null, relayHit);
+            var decision = BuildDecision(city, citySource, relayHit, geoListHit, hits, cloudHit, isAnycast, ptr,
+                measured, obs, obsAsn, providerAsn,
+                hostProvider, delegation, s, nameCountry, upstreamCountry, namesAgreeWithRegistry, defaultCountry,
+                defaultsWalked, anchor, guess, topHub, topReach, snappedTo, snapFit, fromEstimate, corroboration,
+                HubDisputed, HubAbroadForHosting);
             var location = new LocationBlock(locatedCountry, city, citySource, cityConfidence, lat, lon, hub,
                 measuredBlock, kind, ptrInference, priorBlock, corroboration, evidence,
-                SnapBlockOf(snappedTo, measured));
+                SnapBlockOf(snappedTo, measured)) { Decision = decision };
             var locText = lat is null
                 ? null
                 : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{lat:F4},{lon:F4}");
@@ -996,8 +1072,7 @@ namespace Svirfd
                 ? new CarrierBlock(asnBlock.Name ?? asnBlock.Asn, asnBlock.Asn)
                 : null;
             // Carrier-grade NAT named in the reverse DNS: many subscribers share the address at once (RFC 6888, RFC 6269).
-            var shared = hostname is not null &&
-                         hostname.ToLowerInvariant().Split('.').Any(l => l is "cgnat" or "nat" or "cgn");
+            var shared = IsSharedName(hostname);
             var connection = new ConnectionBlock(asnType,
                 ptr?.NetworkType is null or "Unknown" ? nameMobile ? true : null : ptr.NetworkType == "Mobile", hosting,
                 CamelToken(ptr?.NetworkType), hostname, shared, ptr?.SampledAt,
@@ -1005,6 +1080,20 @@ namespace Svirfd
                 geoListHit?.Category == "satellite"
                     ? true
                     : null);
+            // The address-type block: from the facts above only. Nothing is claimed for an address that is not a routed, public one.
+            AddressTypeBlock? addressType = null;
+            if (route is not null && !bogon && special is null)
+            {
+                var model = s.AddressType ?? AddressTypeModel.Empty;
+                var own = AddressClasses.FromNetworkType(ptr?.NetworkType);
+                var signals = ListSignals.Of(hits);
+                addressType = model.Score(new AddressTypeFacts(own, ptr?.TypeVotes ?? 0, ptr?.TypeSamples ?? 0,
+                    signals.Cloud, signals.Operator,
+                    signals.Community, nameHosting, nameMobile, shared, model.Mix.Of(primary!.Asn).Without(own),
+                    signals.CloudProvider, signals.OperatorProvider,
+                    asnBlock is null ? null : asnBlock.Asn + (asnBlock.Name is null ? "" : " " + asnBlock.Name)));
+            }
+
             var radius = citySource switch
             {
                 "icloudRelayFeed" or "digitalOceanFeed" or "linodeFeed" or "vultrFeed" or "cloudflareFeed" => 50,
@@ -1018,17 +1107,19 @@ namespace Svirfd
                         ? coarseKm
                         : 50,
                 // The round-trip bound plus the 30 km within which the traceroute provider snaps a probe to a data-centre city.
-                "tracerouteMeasured" => measured is null
+                _ when IsMeasuredSource(citySource) => measured is null
                     ? null
                     : fromEstimate && measured.Estimate is { } estR
                         ? estR.RadiusKm
                         : RadiusKm(measured.RttMs, 25) + ProbeSnapKm,
                 "ptrHostname" => 50, // a site label names a city, not a street
+                "ptrLabel" => 100, // blocks of the label were within 5 ms of probes that agreed to 100 km: a site and what it serves, not a city centre
                 "traceroutePrefixHub" => obs?.HubRadiusKm ?? 50,
                 "tracerouteAsnHub" => hub?.RadiusKm,
                 "upstreamCountryPrior" => upstreamRadius,
                 "nameCountryPrior" => nameRadius,
-                "asnHubFrequencyPrior" or "countryPrior" or "dataCentrePrior" => defaultRadius,
+                "asnHubFrequencyPrior" or "countryPrior" or "dataCentrePrior" or "measuredEstimatePrior" =>
+                    defaultRadius,
                 _ => null
             };
 
@@ -1041,7 +1132,7 @@ namespace Svirfd
                         location, org, asnBlock, carrier, connection, radius, registry, routing,
                         privacy, cloud, lists, observed, bogon || special is not null, special,
                         new AsOfBlock(s.RoutingAsOf, s.RegistryAsOf, s.LoadedAt))
-                    { Density = density, Timezone = timezone };
+                    { Density = density, Timezone = timezone, AddressType = addressType };
             }
 
             s.Vantages.TryGetValue(di.Vantage, out var vantage);
@@ -1072,9 +1163,10 @@ namespace Svirfd
                 di.SampledAt);
 
             return new IpResponse(ipText, hostname, city, null, locatedCountry, locText, ptr?.SampledFrom,
-                location, org, asnBlock, carrier, connection, radius, registry, routing,
-                privacy, cloud, lists, observed, bogon || special is not null, special,
-                new AsOfBlock(s.RoutingAsOf, s.RegistryAsOf, s.LoadedAt)) { Density = density, Timezone = timezone };
+                    location, org, asnBlock, carrier, connection, radius, registry, routing,
+                    privacy, cloud, lists, observed, bogon || special is not null, special,
+                    new AsOfBlock(s.RoutingAsOf, s.RegistryAsOf, s.LoadedAt))
+                { Density = density, Timezone = timezone, AddressType = addressType };
 
             // An operator-level hub is distrusted when two independent signals put the block in another country: the registry's, and the country the block's
             // own reverse names state (a country domain). A Taiwanese operator whose routers are seen beside a probe in the Philippines is still in Taiwan.
@@ -1082,7 +1174,28 @@ namespace Svirfd
                 hubCountry is not null && delegation?.Country is { } regCountry &&
                 ptr?.NameCountry is { } namedCountry &&
                 SameCountry(namedCountry, regCountry) && !SameCountry(hubCountry, regCountry);
+
+            bool HubAbroadForHosting(string? hubCountry) => hostingOperator && hubCountry is not null &&
+                                                            delegation?.Country is { } rc0 &&
+                                                            !SameCountry(hubCountry, rc0);
         }
+
+        /// <summary>True when the reverse-DNS name marks carrier-grade NAT (a "cgnat", "cgn" or "nat" label): many subscribers share the address at once (RFC 6888, RFC 6269).</summary>
+        public static bool IsSharedName(string? hostname)
+        {
+            return hostname is not null &&
+                   hostname.ToLowerInvariant().Split('.').Any(l => l is "cgnat" or "nat" or "cgn");
+        }
+
+        /// <summary>True when the city rests on the block's own reverse DNS: a place the name spells (ptrHostname) or one its site label was measured at (ptrLabel).</summary>
+        public static bool IsPtrSource(string? citySource) => citySource is "ptrHostname" or "ptrLabel";
+
+        /// <summary>A city source that is a measurement of the block itself (tracerouteMeasured today: the method name plus "Measured"), as one test instead of a string every rule repeats.</summary>
+        public static bool IsMeasuredSource(string? citySource) =>
+            citySource is not null && citySource.EndsWith("Measured", StringComparison.Ordinal);
+
+        /// <summary>A round trip to two decimals, halves away from zero: what the TypeScript port's Math.round(x * 100) / 100 gives, so a 12.625 ms probe reads 12.63 in both (banker's rounding said 12.62 here).</summary>
+        public static double Round2(double x) => Math.Round(x, 2, MidpointRounding.AwayFromZero);
 
         /// <summary>Key of <see cref="Snapshot.CityCoords"/>.</summary>
         public static string CityKey(string country, string city)
@@ -1267,17 +1380,370 @@ namespace Svirfd
         public static bool CityFromEstimate(double rttMs, string? estimateCity) =>
             estimateCity is not null && rttMs >= MaxProbeCityRttMs;
 
+        /// <summary>The rung of the ladder a city source belongs to (the names <see cref="DecisionStep.Rung"/> uses).</summary>
+        public static string? RungOf(string? citySource)
+        {
+            return citySource switch
+            {
+                null => null,
+                "icloudRelayFeed" => "relayFeed",
+                "anycast" => "anycast",
+                "ptrHostname" or "ptrLabel" => "siteLabel",
+                _ when citySource.EndsWith("Measured", StringComparison.Ordinal) => "measured",
+                "traceroutePrefixHub" => "prefixHub",
+                "tracerouteAsnHub" => "asnHub",
+                "nameCountryPrior" => "nameCountry",
+                "upstreamCountryPrior" => "carrierCountry",
+                "dataCentrePrior" => "dataCentre",
+                "asnHubFrequencyPrior" => "asnHubDefault",
+                "measuredEstimatePrior" => "measuredEstimate",
+                "countryPrior" => "countryDefault",
+                _ when citySource.EndsWith("Feed", StringComparison.Ordinal) => "geofeed",
+                _ when citySource.EndsWith("Region", StringComparison.Ordinal) => "cloudRegion",
+                _ => null
+            };
+        }
+
+        /// <summary>
+        /// The ladder as data: every rung in the order Resolve tries them, with what it had for this block and why it did or did not choose.
+        /// Pure over the same values the ladder read, so the two cannot disagree.
+        /// </summary>
+        private static DecisionStep[] BuildDecision(string? city, string? citySource, ListEntry? relayHit,
+            ListEntry? geoListHit, ListEntry[] hits,
+            ListEntry? cloudHit, bool isAnycast, PtrInfo? ptr, MeasuredInfo? measured, ObservedInfo? obs,
+            ObservedAsnInfo? obsAsn, bool providerAsn,
+            string? hostProvider, DelegationInfo? delegation, Snapshot s, string? nameCountry,
+            string? upstreamCountry, bool namesAgreeWithRegistry, string? defaultCountry, bool defaultsWalked,
+            CityInfo? anchor, DataCentre? guess,
+            HubInfo? topHub, double topReach, DataCentre? snappedTo, SnapFit? snapFit, bool fromEstimate,
+            CorroborationBlock? corroboration,
+            Func<string?, bool> hubDisputed, Func<string?, bool> hubAbroadForHosting)
+        {
+            var steps = new List<DecisionStep>(14);
+            // Which rung chose. A relay list that carries a city is the first rung, whatever name its source carries (Cloudflare WARP's is cloudflareFeed).
+            var relayCity = relayHit?.Region!.Split('/') is [_, _, { Length: > 0 } rp, ..] ? rp : null;
+            // The relay list is the first rung whatever name its source carries (WARP's is cloudflareFeed); when the measurement replaced the
+            // stated city, the measured rung chose and the stated rung is marked replaced.
+            var replaced = corroboration is { Result: "replaces" }
+                ? relayCity is not null ? "relayFeed" : RungOf(corroboration.StatedSource)
+                : null;
+            var chosen = replaced is not null ? "measured" :
+                city is null && citySource != "anycast" ? null :
+                relayCity is not null ? "relayFeed" : RungOf(citySource);
+            var seen = false;
+            var rtt = measured is null ? 0 : Round2(measured.RttMs);
+            // 1. The relay list.
+            var relayAny = hits.FirstOrDefault(h => h.Category == "relay");
+            Rung("relayFeed", relayCity is not null,
+                relayAny is not null && relayCity is null
+                    ? $"{relayAny.Provider}'s list covers the range but names no city"
+                    : null,
+                relayCity is not null
+                    ? $"{relayHit!.Provider} publishes {relayCity} for this range"
+                    : "no relay list covers the address");
+
+            // 2. Operator geofeeds, satellite and VPN lists.
+            var geoAny = hits.FirstOrDefault(h =>
+                h is { Category: "cloud", Provider: "DigitalOcean" or "Linode" or "Vultr" or "Cloudflare" } or
+                    { Category: "satellite" or "vpn" });
+            var geoCity = geoListHit?.Region!.Split('/') is [_, _, { Length: > 0 } gp, ..] ? gp : null;
+            Rung("geofeed", geoCity is not null,
+                geoAny is not null && geoCity is null
+                    ? $"{geoAny.Provider}'s list covers the range but gives no city"
+                    : null,
+                geoCity is not null
+                    ? $"{geoListHit!.Provider}'s list places the address in {geoCity}"
+                    : "no operator list with a place covers the address");
+
+            // 3. The cloud region table.
+            var regionKnown = cloudHit?.Region is { } reg0 && CloudRegions.Map.ContainsKey(reg0);
+            var anycastService = cloudHit is not null && AnycastSources.IsAnycastService(cloudHit.Service);
+            Rung("cloudRegion", regionKnown && !anycastService,
+                cloudHit is null
+                    ? null
+                    : anycastService
+                        ? $"{cloudHit.Provider} serves {cloudHit.Service} from everywhere: its region names no city"
+                        : string.IsNullOrEmpty(cloudHit.Region)
+                            ? $"{cloudHit.Provider} publishes the range without a region"
+                            : !regionKnown
+                                ? $"{cloudHit.Provider} region {cloudHit.Region} is not in the region table"
+                                : null,
+                regionKnown
+                    ? $"{cloudHit!.Provider} region {cloudHit.Region} is {CloudRegions.Map[cloudHit.Region!].City}"
+                    : "no cloud range file covers the address");
+
+            // 4. Anycast.
+            Rung("anycast", isAnycast, null,
+                isAnycast ? "served from many places at once: no single city" : "not anycast");
+
+            // 5. The block's own site label.
+            Rung("siteLabel", ptr?.City is not null, null,
+                ptr?.City is not null
+                    ? $"the block's reverse DNS {(ptr.CityKind == "label" ? "label was measured at" : "names")} {ptr.City} ({ptr.NamedSamples} {(ptr.NamedSamples == 1 ? "sample" : "samples")})"
+                    : ptr?.HostName is not null
+                        ? "the reverse DNS name states no place"
+                        : "no reverse DNS sample");
+
+            // 6. A traceroute that reached the block. Its outcome is about the measurement itself, wherever the city came from.
+            switch (measured)
+            {
+                case null:
+                    Rung("measured", false, null, "no traceroute reached the block");
+                    break;
+                case { EdgeOnly: true, City: null }:
+                    Rung("measured", false, "traces stopped at the operator's edge", "");
+                    break;
+                case { Responding: false }:
+                    Rung("measured", false, "traces got into the operator's network but not to the block", "");
+                    break;
+                case { RttMs: >= MaxMeasuredRttMs }:
+                    Rung("measured", false,
+                        $"the nearest probe, in {measured.City}, took {rtt} ms: too far to name its city", "");
+                    break;
+                case not null when corroboration is { Result: "agrees" }:
+                    steps.Add(new DecisionStep("measured", "corroborates",
+                        $"a probe in {corroboration.MeasuredCity} reached the block in {corroboration.RttMs} ms, {corroboration.DistanceKm} km from {corroboration.StatedCity}: it agrees"));
+                    break;
+                default:
+                    Rung("measured", true, null,
+                        corroboration is { Result: "replaces" }
+                            ? $"a probe in {corroboration.MeasuredCity} reached the block in {corroboration.RttMs} ms, {corroboration.DistanceKm} km from {corroboration.StatedCity}, which the round trips rule out"
+                            : snappedTo is not null && IsMeasuredSource(citySource)
+                                ? $"a probe in {measured.City} reached the block in {rtt} ms; snapped to {snappedTo.Provider}'s {snappedTo.Site}"
+                                : fromEstimate && IsMeasuredSource(citySource)
+                                    ? $"the nearest probe, in {measured.City}, took {rtt} ms; the city is the overlap of the probes' round trips"
+                                    : $"a probe in {measured.City} reached the block in {rtt} ms");
+                    break;
+            }
+
+            // 7. Routers inside this very prefix.
+            Rung("prefixHub", obs?.Hub is not null, null,
+                obs?.Hub is { } ph ? $"routers inside this prefix were seen in {ph.City}"
+                : obs is not null ? "routers of this prefix were seen but no hub formed"
+                : "no routers of this prefix were seen");
+
+            // 8. The operator's hub, with the same tests the ladder applied, in the same order.
+            if (obsAsn is { Hubs.Length: > 0 })
+            {
+                var h = obsAsn.Hubs.OrderByDescending(x => x.Weight).ThenByDescending(x => x.Routers).First();
+                var total = obsAsn.Hubs.Sum(x => x.Weight);
+                var cluster = obsAsn.Hubs.Where(x => Haversine(h.Lat, h.Lon, x.Lat, x.Lon) <= AsnHubClusterKm)
+                    .Sum(x => x.Weight);
+                var concentrated = obsAsn.Hubs.Length == 1 || (total > 0 && cluster * 3 >= total * 2);
+                var hubRadius = RadiusKm(h.MinRtt, 50);
+                var reason = providerAsn && !obsAsn.Hubs.Any(x => x.Named)
+                    ? $"{hostProvider ?? "the operator"} is a listed global provider: where its routers are seen says nothing about a customer block"
+                    : !concentrated
+                        ? $"the operator's routers are spread over {obsAsn.Hubs.Length} cities and {h.City} holds under two thirds of them: no single hub"
+                        : !h.Named && Contradicts(h.Lat, h.Lon, hubRadius, measured)
+                            ? Ruled(hubRadius, h.City)
+                            : hubDisputed(h.Country)
+                                ? $"the registry and the block's own names both say {delegation?.Country}; the routers are in {h.Country}"
+                                : hubAbroadForHosting(h.Country)
+                                    ? $"a hosting operator's routers in {h.City} ({h.Country}) say where one of its sites is, not where a block registered in {delegation?.Country} is"
+                                    : null;
+                Rung("asnHub", reason is null, reason, $"the operator's routers are mostly seen in {h.City}");
+            }
+            else
+            {
+                Rung("asnHub", false, null, "the operator's routers were not seen");
+            }
+
+            // 9. The country the block's own names state.
+            var rawName = ptr?.NameCountry;
+            if (rawName is null)
+            {
+                Rung("nameCountry", false, null, ptr is null ? "no reverse DNS sample" : "the names state no country");
+            }
+            else if (nameCountry is null)
+            {
+                Rung("nameCountry", false,
+                    $"the names state {rawName} but the network is not an access network: a company's domain says where the company is",
+                    "");
+            }
+            else if (SameCountry(nameCountry, delegation?.Country))
+            {
+                Rung("nameCountry", false, null, $"the names state the registry's own country, {delegation?.Country}");
+            }
+            else if (obs is { Contradiction: true, Countries.Length: > 0 })
+            {
+                Rung("nameCountry", false,
+                    $"the traceroute puts the block in {obs.Countries[0].Country}, which outranks the names", "");
+            }
+            else
+            {
+                var nc = s.CountryPrior.GetValueOrDefault(nameCountry.ToUpperInvariant());
+                Rung("nameCountry", nc is not null,
+                    nc is null ? $"no city grid for {nameCountry.ToUpperInvariant()}" : null,
+                    $"the names state {nameCountry.ToUpperInvariant()}; its biggest city, {nc?.City}, is offered as an estimate");
+            }
+
+            // 10. The single-country carrier.
+            if (upstreamCountry is null)
+            {
+                Rung("carrierCountry", false, null, "no single-country carrier announces the block");
+            }
+            else if (namesAgreeWithRegistry)
+            {
+                Rung("carrierCountry", false,
+                    $"the registry and the block's names agree on {delegation?.Country}; the carrier's country does not move it",
+                    "");
+            }
+            else if (obs is { Contradiction: true, Countries.Length: > 0 })
+            {
+                Rung("carrierCountry", false,
+                    $"the traceroute puts the block in {obs.Countries[0].Country}, which outranks the carrier", "");
+            }
+            else
+            {
+                var uc = s.CountryPrior.GetValueOrDefault(upstreamCountry);
+                Rung("carrierCountry", uc is not null, uc is null ? $"no city grid for {upstreamCountry}" : null,
+                    $"announced through a carrier whose customers are almost all in {upstreamCountry}; its biggest city, {uc?.City}, is offered as an estimate");
+            }
+
+            // 11. A listed provider's facility.
+            if (hostProvider is null)
+            {
+                Rung("dataCentre", false, null, "not a listed provider's block");
+            }
+            else if (defaultCountry is null)
+            {
+                Rung("dataCentre", false, null, "no country to look for a facility in");
+            }
+            else if (!defaultsWalked)
+            {
+                Rung("dataCentre", true, null, $"{hostProvider}'s block: a facility guess was not needed");
+            }
+            else if (guess is null)
+            {
+                Rung("dataCentre", false, null, $"{hostProvider} has no listed site in {defaultCountry}");
+            }
+            else
+            {
+                var contradicted = snapFit is null && anchor is not null &&
+                                   Contradicts(guess.Lat, guess.Lon, anchor.RadiusKm, measured);
+                Rung("dataCentre", !contradicted, contradicted ? Ruled(anchor!.RadiusKm, guess.Site) : null,
+                    snapFit is not null
+                        ? $"{hostProvider}'s {guess.Site}: {snapFit.Fitting} of its sites {(snapFit.Fitting == 1 ? "fits" : "fit")} every probe's round trip"
+                        : $"{hostProvider}'s site nearest {anchor?.City}: {guess.Site}");
+            }
+
+            // 12. The operator's most-seen hub as a default.
+            if (topHub is null)
+            {
+                Rung("asnHubDefault", false, null, "the operator's routers were not seen");
+            }
+            else
+            {
+                var defRadius = Math.Max(topHub.Named ? 25 : 50, topReach);
+                var reason = providerAsn
+                    ? $"{hostProvider ?? "the operator"} is a listed global provider: its most-seen hub says nothing about a customer block"
+                    : hubDisputed(topHub.Country)
+                        ? $"the registry and the block's own names both say {delegation?.Country}; the routers are in {topHub.Country}"
+                        : hubAbroadForHosting(topHub.Country)
+                            ? $"a hosting operator's routers in {topHub.City} ({topHub.Country}) say where one of its sites is, not where a block registered in {delegation?.Country} is"
+                            : topReach > Trilateration.MaxUsefulRadiusKm
+                                ? $"the operator's hubs span {Math.Round(topReach).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} km: a global network, so its most-seen hub is no default for this block"
+                                : Contradicts(topHub.Lat, topHub.Lon, defRadius, measured)
+                                    ? Ruled(defRadius, topHub.City)
+                                    : null;
+                Rung("asnHubDefault", reason is null, reason,
+                    $"{topHub.City} holds the largest share of where the operator's routers are seen");
+            }
+
+            // 13. The overlap of a distant measurement's round trips.
+            if (measured is null)
+            {
+                Rung("measuredEstimate", false, null, "no traceroute reached the block");
+            }
+            else if (!measured.Responding)
+            {
+                Rung("measuredEstimate", false, null, "no probe reached the block, so there is no overlap to draw");
+            }
+            else if (measured.Estimate is null)
+            {
+                Rung("measuredEstimate", false, null, "the probes' round trips give no usable overlap");
+            }
+            else if (measured.Estimate.City is null)
+            {
+                Rung("measuredEstimate", false, null, "the overlap has no city near its centre");
+            }
+            else if (measured.RttMs < MaxMeasuredRttMs)
+            {
+                Rung("measuredEstimate", true, null,
+                    $"the overlap around {measured.Estimate.City}, within {measured.Estimate.RadiusKm} km, backs the measured city");
+            }
+            else
+            {
+                Rung("measuredEstimate", true, null,
+                    $"the round trips of {measured.Estimate.Probes} probes overlap around {measured.Estimate.City}, within {measured.Estimate.RadiusKm} km");
+            }
+
+            // 14. The country's biggest city.
+            if (defaultCountry is null)
+            {
+                Rung("countryDefault", false, null, "no registry country");
+            }
+            else if (!s.CountryPrior.TryGetValue(defaultCountry, out var cp))
+            {
+                Rung("countryDefault", false, null, $"no city grid for {defaultCountry}");
+            }
+            else
+            {
+                var contradicted = Contradicts(cp.Lat, cp.Lon, cp.RadiusKm, measured);
+                Rung("countryDefault", !contradicted, contradicted ? Ruled(cp.RadiusKm, cp.City) : null,
+                    $"{cp.City} is the most populous city of {defaultCountry}");
+            }
+
+            return [.. steps];
+
+            string Ruled(double radiusKm, string place) =>
+                $"the nearest probe, in {measured!.City}, took {rtt} ms and lies within {Math.Round(radiusKm + ProbeSnapKm)} km of {place}: the block is not there";
+
+            // One rung: has = the rung had something that could have placed the block; ruledOut = it had data a rule set aside, with the reason.
+            void Rung(string name, bool has, string? ruledOut, string note)
+            {
+                string outcome;
+                if (name == chosen)
+                {
+                    outcome = "chose";
+                }
+                else if (name == replaced)
+                {
+                    outcome = "replaced";
+                }
+                else if (!has && ruledOut is null)
+                {
+                    outcome = "nothing";
+                }
+                else if (seen && name != "measured")
+                {
+                    outcome = "notNeeded"; // a rung above had chosen; what this one had is still worth a line
+                }
+                else
+                {
+                    outcome = ruledOut is not null ? "ruledOut" : "notNeeded";
+                }
+
+                steps.Add(new DecisionStep(name, outcome,
+                    outcome == "ruledOut" || note.Length == 0 ? ruledOut ?? note : note));
+                if (name == chosen)
+                {
+                    seen = true;
+                }
+            }
+        }
+
         /// <summary>
         /// What the location rests on, as short statements in the order of weight: the registry and the origin's registration, the carrier
-        /// when it moved the country, the source that chose the city, and what a traceroute made of it. The same words in the npm port.
+        /// when it moved the country, the source that chose the city, and what a traceroute made of it.
         /// </summary>
         private static EvidenceItem[] BuildEvidence(DelegationInfo? delegation, AsnBlock? asn, Snapshot s,
             RouteInfo? route,
             string? carrierCountry, string? city, string? citySource, ListEntry? cloudHit, ListEntry? geoListHit,
             MeasuredInfo? measured,
-            CorroborationBlock? corroboration, ObservedInfo? obs, HubBlock? hub, DataCentre? snappedTo,
-            SnapFit? snapFit, bool fromEstimate = false,
-            string? nameCountry = null)
+            CorroborationBlock? corroboration, DataCentre? snappedTo, SnapFit? snapFit, bool fromEstimate = false,
+            string? nameCountry = null, ListEntry? relayHit = null)
         {
             var o = new List<EvidenceItem>();
             if (delegation is not null)
@@ -1313,14 +1779,16 @@ namespace Svirfd
                 var detail = citySource switch
                 {
                     "icloudRelayFeed" => $"Apple's iCloud Private Relay list places the range in {city}",
-                    "tracerouteMeasured" => measured is null
+                    _ when IsMeasuredSource(citySource) => measured is null
                         ? $"a traceroute placed the block in {city}"
                         : fromEstimate && measured.Estimate is { } estE
-                            ? $"the round trips of {estE.Probes} probes overlap around {city}, within {estE.RadiusKm} km; the nearest probe, in {measured.City}, took {Math.Round(measured.RttMs, 2)} ms"
-                            : $"a probe in {measured.City} reached the block in {Math.Round(measured.RttMs, 2)} ms",
+                            ? $"the round trips of {estE.Probes} probes overlap around {city}, within {estE.RadiusKm} km; the nearest probe, in {measured.City}, took {Round2(measured.RttMs)} ms"
+                            : $"a probe in {measured.City} reached the block in {Round2(measured.RttMs)} ms",
                     "traceroutePrefixHub" => $"routers inside this prefix were seen in {city}",
                     "tracerouteAsnHub" => $"the operator's routers were mostly seen in {city}",
                     "ptrHostname" => $"the block's reverse DNS names {city}",
+                    "ptrLabel" =>
+                        $"the block's reverse DNS carries a site label, and blocks carrying that label were measured at {city}",
                     "upstreamCountryPrior" =>
                         $"{city} is the most populous city of the carrier's country: a default, not a finding",
                     "nameCountryPrior" =>
@@ -1330,16 +1798,20 @@ namespace Svirfd
                     "countryPrior" => $"{city} is the most populous city of the country: a default, not a finding",
                     "dataCentrePrior" =>
                         $"{snappedTo?.Provider} has a data centre at {city}, the nearest of its sites in the country to its most populous city: a guess, not a finding",
+                    "measuredEstimatePrior" => measured?.Estimate is { } estP
+                        ? $"the round trips of {estP.Probes} probes overlap around {city}, within {estP.RadiusKm} km; the nearest probe, in {measured.City}, took {Round2(measured.RttMs)} ms, too far to name a city: an estimate from distance alone, not a finding"
+                        : $"the probes' round trips overlap around {city}: an estimate from distance alone, not a finding",
                     _ when citySource.EndsWith("Region", StringComparison.Ordinal) =>
                         $"{cloudHit?.Provider} publishes the range for {region}, {city}",
                     _ when citySource.EndsWith("Feed", StringComparison.Ordinal) =>
-                        $"{(geoListHit ?? cloudHit)?.Provider}'s published list places the address in {city}",
+                        $"{(relayHit ?? geoListHit ?? cloudHit)?.Provider}'s published list places the address in {city}",
                     _ => $"{citySource} places the address in {city}"
                 };
                 var kind = citySource switch
                 {
-                    "ptrHostname" => "label",
-                    "tracerouteMeasured" or "traceroutePrefixHub" or "tracerouteAsnHub" => "traceroute",
+                    "ptrHostname" or "ptrLabel" => "label",
+                    "traceroutePrefixHub" or "tracerouteAsnHub" or "measuredEstimatePrior" => "traceroute",
+                    _ when IsMeasuredSource(citySource) => "traceroute",
                     "upstreamCountryPrior" or "nameCountryPrior" or "asnHubFrequencyPrior" or "countryPrior"
                         or "dataCentrePrior" => "default",
                     _ when citySource.EndsWith("Region", StringComparison.Ordinal) => "cloud",
@@ -1367,12 +1839,12 @@ namespace Svirfd
                         ? $"a probe in {corroboration.MeasuredCity} reached the block in {corroboration.RttMs} ms, {corroboration.DistanceKm} km from {corroboration.StatedCity}: it agrees"
                         : $"a probe in {corroboration.MeasuredCity} reached the block in {corroboration.RttMs} ms, {corroboration.DistanceKm} km from {corroboration.StatedCity}: {corroboration.StatedCity} cannot be right"));
             }
-            else if (measured is not null && citySource != "tracerouteMeasured")
+            else if (measured is not null && !IsMeasuredSource(citySource) && citySource != "measuredEstimatePrior")
             {
                 o.Add(new EvidenceItem("traceroute",
                     measured is { EdgeOnly: true, City: null } ? "traces stopped at the operator's edge"
                     : !measured.Responding ? "traces got into the operator's network but not to the block"
-                    : $"the fastest probe took {Math.Round(measured.RttMs, 2)} ms, too far to place the block"));
+                    : $"the fastest probe took {Round2(measured.RttMs)} ms, too far to place the block"));
             }
 
             return [.. o];
@@ -1388,7 +1860,7 @@ namespace Svirfd
             return source switch
             {
                 "icloudRelayFeed" or "digitalOceanFeed" or "linodeFeed" => 50,
-                "starlinkFeed" => 100,
+                "starlinkFeed" or "ptrLabel" => 100,
                 not null when source.EndsWith("Feed", StringComparison.Ordinal) =>
                     listCategory == "satellite" ? 100 : 50,
                 not null when source.EndsWith("Region", StringComparison.Ordinal) =>
@@ -1397,6 +1869,14 @@ namespace Svirfd
                 "tracerouteAsnHub" => hub?.RadiusKm ?? 50,
                 _ => 50
             };
+        }
+
+        /// <summary>The lower of two confidences (none, low, medium, high).</summary>
+        public static string Lowest(string a, string b)
+        {
+            return Rank(a) <= Rank(b) ? a : b;
+
+            static int Rank(string c) => c switch { "high" => 3, "medium" => 2, "low" => 1, _ => 0 };
         }
 
         /// <summary>One notch up: low to medium, medium to high; high and none stay.</summary>

@@ -19,6 +19,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Simulation.Models;
 using Jube.Parser;
 using Jube.Parser.Models;
 using Jube.Svirfd;
+using Svirfd.AddressType;
 using Jube.Test.Infrastructure;
 using Jube.Test.RuleParser;
 using Xunit;
@@ -85,6 +86,51 @@ namespace Jube.Test.Engine.Svirfd
 
             result.Error.Should().BeNull();
             (result.Value is true).Should().Be(expected);
+        }
+
+        private static async Task<RuleRunInputs> ScoredInputsAsync(double? hosting)
+        {
+            var record = await Jube.Test.Svirfd.SvirfdFixture.RecordAsync("37.30.56.54");
+
+            return new RuleRunInputs
+            {
+                Svirfd =
+                {
+                    ["IP"] = record with
+                    {
+                        AddressType = new AddressTypeBlock("hosting", "list", 0.05, 0.02, hosting, 0.1,
+                            [new AddressTypeEvidence("signal", "detail", "hosting")], "at-1")
+                    }
+                }
+            };
+        }
+
+        [Theory]
+        [InlineData("Svirfd.IP.AddressType.Hosting > 0.9", 0.95, true)]
+        [InlineData("Svirfd.IP.AddressType.Hosting > 0.9", 0.5, false)]
+        [InlineData("Svirfd.IP.AddressType.Hosting > 0.9", null, false)]
+        [InlineData("Svirfd.IP.AddressType.Hosting < 0.1", null, false)]
+        [InlineData("Svirfd.IP.AddressType.Residential < 0.1", 0.95, true)]
+        [InlineData("Svirfd.IP.AddressType.Mobile < 0.1", 0.95, true)]
+        [InlineData("Svirfd.IP.AddressType.Business > 0.05", 0.95, true)]
+        [InlineData("Svirfd.IP.AddressType.Type = \"hosting\"", 0.95, true)]
+        [InlineData("Svirfd.IP.AddressType.Basis = \"list\"", 0.95, true)]
+        [InlineData("Svirfd.IP.AddressType.Model = \"at-1\"", 0.95, true)]
+        [InlineData("Svirfd.IP.AddressType.Evidence.Count > 0", 0.95, true)]
+        public async Task RulesReadTheAddressTypeAndANullScoreFiresNeitherWayAsync(string condition, double? hosting,
+            bool expected)
+        {
+            foreach (var type in new[] { RuleParse.GatewayRule, RuleParse.AbstractionRule, RuleParse.ActivationRule })
+            {
+                var parsed = Parse($"If {condition} Then\n   Return True\nEnd If", type);
+
+                parsed.Compiled.Should().BeTrue(parsed.Message);
+
+                var result = await RuleRunner.RunAsync(parsed, type, false, await ScoredInputsAsync(hosting));
+
+                result.Error.Should().BeNull();
+                (result.Value is true).Should().Be(expected, $"{condition} with {hosting} in rule type {type}");
+            }
         }
 
         [Fact]

@@ -133,8 +133,6 @@ const reasons = computed(() => {
         :rtt-chart-svg="lookup.data.value.rttChartSvg"
         :headline="lookup.data.value.headline"
         :narrative="lookup.data.value.narrative"
-        :attribution="lookup.data.value.attribution"
-        :licence-url="lookup.data.value.licenceUrl"
         :mode-id="lookup.data.value.modeId"
         explain-empty
       />

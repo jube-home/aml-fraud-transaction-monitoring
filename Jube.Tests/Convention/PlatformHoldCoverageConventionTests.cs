@@ -170,6 +170,12 @@ namespace Jube.Test.Convention
                 ["Jube.Service/AskJoobyConversation/Pdf/AskJoobyPdfExtractionGate.cs"] =
                     new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.InMemoryOnly,
                         "A bounded CPU offload that reads an attachment already in memory and touches no store."),
+                ["Jube.Svirfd/Library/Feed/SnapshotReader.cs"] =
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.InMemoryOnly,
+                        "A CPU offload that decodes a downloaded snapshot into memory and touches no store."),
+                ["Jube.Svirfd/Library/Store/IndexStore.cs"] =
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.InMemoryOnly,
+                        "Rebuilds the in memory address type model of the IP intelligence index and touches no store."),
                 ["Jube.Svirfd/Library/SvirfdClient.cs"] =
                     new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
                         "The vendored IP intelligence client keeps its in memory index and its own cache directory current from the feed; it touches neither Postgres nor RESP."),
@@ -183,7 +189,7 @@ namespace Jube.Test.Convention
 
         private static string Root => PenTestPaths.RepositoryRoot;
 
-        private static IReadOnlyDictionary<string, string> Sources()
+        private static Dictionary<string, string> Sources()
         {
             var sources = new Dictionary<string, string>(StringComparer.Ordinal);
 
@@ -226,7 +232,7 @@ namespace Jube.Test.Convention
             }
         }
 
-        private static HashSet<string> LaunchedFiles(IReadOnlyDictionary<string, string> sources)
+        private static HashSet<string> LaunchedFiles(Dictionary<string, string> sources)
         {
             var declaredIn = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 
@@ -264,7 +270,7 @@ namespace Jube.Test.Convention
             return launched;
         }
 
-        private static IReadOnlyList<string> BackgroundWorkFiles(IReadOnlyDictionary<string, string> sources)
+        private static IReadOnlyList<string> BackgroundWorkFiles(Dictionary<string, string> sources)
         {
             var launched = LaunchedFiles(sources);
 
@@ -276,7 +282,7 @@ namespace Jube.Test.Convention
             ];
         }
 
-        private static bool CoveredByTheJobLoop(IReadOnlyDictionary<string, string> sources, string path)
+        private static bool CoveredByTheJobLoop(Dictionary<string, string> sources, string path)
         {
             return sources[path].Contains(LoopCall, StringComparison.Ordinal)
                    && gateReference.IsMatch(sources[BackgroundJobLoopSource]);

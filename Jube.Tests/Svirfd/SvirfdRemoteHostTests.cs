@@ -12,11 +12,14 @@
  */
 
 using System;
+using System.Collections.Concurrent;
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Dto.Options;
 using Jube.Svirfd;
 using Microsoft.Extensions.Logging.Abstractions;
 using Svirfd;
@@ -134,62 +137,187 @@ namespace Jube.Test.Svirfd
             agent.Should().StartWith("Svirfd-dotnet/").And.EndWith("-Jube");
         }
 
-        [Fact]
-        public async Task AutoModeFallsBackToTheServiceWhenTheSnapshotIsRefusedAndKeepsRetryingAsync()
+        private static SvirfdSettings AutoWithKey()
         {
-            var json = SvirfdJson.Serialize(await SvirfdFixture.RecordAsync("37.30.56.54"));
-            var handler = new StubSvirfdHandler((request, _) =>
-                request.RequestUri!.AbsolutePath == "/8.8.8.8"
-                    ? JsonAsync(json)
-                    : JsonAsync("{\"error\":\"slow down\"}", HttpStatusCode.TooManyRequests));
-
-            await using var host = await StartAsync(handler, new SvirfdSettings
+            return new SvirfdSettings
             {
                 Mode = SvirfdMode.Auto,
                 ApiKey = "test-key",
                 BaseUrl = "https://svirfd.test",
                 LocalRetryPause = TimeSpan.FromMinutes(5)
-            });
+            };
+        }
 
-            for (var i = 0; i < 100 && host.State != SvirfdState.FellBackToRemote; i++)
+        private static async Task WaitForAsync(Func<bool> condition)
+        {
+            for (var i = 0; i < 200 && !condition(); i++)
             {
                 await Task.Delay(50);
             }
+        }
 
-            host.State.Should().Be(SvirfdState.FellBackToRemote);
-            host.Ready.Should().BeTrue();
+        [Fact]
+        public async Task AutoModeWithAKeyNeverCallsTheLookupAddressWhileTheSnapshotIsFailingAsync()
+        {
+            var lookups = 0;
+            var handler = new StubSvirfdHandler((request, _) =>
+            {
+                if (!request.RequestUri!.AbsolutePath.StartsWith("/feed/", StringComparison.Ordinal))
+                {
+                    Interlocked.Increment(ref lookups);
+                }
+
+                return JsonAsync("{\"error\":\"slow down\"}", HttpStatusCode.TooManyRequests);
+            });
+
+            await using var host = await StartAsync(handler, AutoWithKey());
+
+            await WaitForAsync(() => host.NextRetryAt != null);
+
+            host.State.Should().Be(SvirfdState.Starting);
+            host.Ready.Should().BeFalse();
             host.NextRetryAt.Should().NotBeNull();
             host.LastError.Should().NotBeEmpty();
-            (await host.LookupAsync("8.8.8.8", CancellationToken.None)).Should().NotBeNull();
+            (await host.LookupAsync("8.8.8.8", CancellationToken.None)).Should().BeNull();
+            lookups.Should().Be(0);
         }
 
         [Fact]
         public async Task TheLastErrorIsACategoryAndAStableReferenceAndNeverTheRawExceptionTextAsync()
         {
-            var json = SvirfdJson.Serialize(await SvirfdFixture.RecordAsync("37.30.56.54"));
-            var handler = new StubSvirfdHandler((request, _) =>
-                request.RequestUri!.AbsolutePath == "/8.8.8.8"
-                    ? JsonAsync(json)
-                    : JsonAsync("{\"error\":\"slow down\"}", HttpStatusCode.TooManyRequests));
+            var handler = new StubSvirfdHandler((_, _) =>
+                JsonAsync("{\"error\":\"slow down\"}", HttpStatusCode.TooManyRequests));
 
-            await using var host = await StartAsync(handler, new SvirfdSettings
-            {
-                Mode = SvirfdMode.Auto,
-                ApiKey = "test-key",
-                BaseUrl = "https://svirfd.test",
-                LocalRetryPause = TimeSpan.FromMinutes(5)
-            });
+            await using var host = await StartAsync(handler, AutoWithKey());
 
-            for (var i = 0; i < 100 && host.State != SvirfdState.FellBackToRemote; i++)
-            {
-                await Task.Delay(50);
-            }
+            await WaitForAsync(() => host.LastError.Length > 0);
 
             var first = host.LastError;
 
             first.Should().MatchRegex(@"^[A-Za-z]+ \(ref [0-9a-f]{8}\)$");
             first.Should().NotContain("slow down").And.NotContain("Exception").And.NotContain(":");
             host.LastError.Should().Be(first, "the same error keeps the same reference, which is also the one logged");
+        }
+
+        [Theory]
+        [InlineData(HttpStatusCode.Unauthorized)]
+        [InlineData(HttpStatusCode.Forbidden)]
+        public async Task ARefusedKeyIsReportedAsKeyRefusedAsync(HttpStatusCode status)
+        {
+            var handler = new StubSvirfdHandler((_, _) => JsonAsync("{\"error\":\"API key not valid.\"}", status));
+
+            await using var host = await StartAsync(handler, AutoWithKey());
+
+            await WaitForAsync(() => host.State == SvirfdState.KeyRefused);
+
+            host.State.Should().Be(SvirfdState.KeyRefused);
+            host.Ready.Should().BeFalse();
+            Enum.Parse<SvirfdClientState>(host.State.ToString()).Should().Be(SvirfdClientState.KeyRefused);
+        }
+
+        [Fact]
+        public async Task ARefusedKeyWithADatasetLoadedKeepsAnsweringAsync()
+        {
+            var snapshot = await File.ReadAllBytesAsync(
+                Path.Combine(SvirfdFixture.Directory, "snapshot-seq10.msgpack"));
+            var handler = new StubSvirfdHandler((request, _) =>
+                request.RequestUri!.AbsolutePath == "/feed/snapshot"
+                    ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                    {
+                        Content = new ByteArrayContent(snapshot)
+                    })
+                    : JsonAsync("{\"error\":\"API key not valid.\"}", HttpStatusCode.Unauthorized));
+
+            await using var host = await StartAsync(handler, AutoWithKey());
+
+            await WaitForAsync(() => host.State == SvirfdState.KeyRefused);
+
+            host.State.Should().Be(SvirfdState.KeyRefused);
+            host.Ready.Should().BeTrue();
+            host.TryLookup("37.30.56.54", out var record).Should().BeTrue();
+            record!.Asn!.Asn.Should().Be("AS12912");
+        }
+
+        [Theory]
+        [InlineData(HttpStatusCode.NoContent, 7, false)]
+        [InlineData(HttpStatusCode.Conflict, 7, false)]
+        [InlineData(HttpStatusCode.Conflict, 0, true)]
+        public async Task AResyncReplaysDeltasAndDownloadsAgainOnlyWhenFarBehindAsync(HttpStatusCode changes,
+            int fullReloadAfterDays, bool downloadsAgain)
+        {
+            var snapshot = await File.ReadAllBytesAsync(
+                Path.Combine(SvirfdFixture.Directory, "snapshot-seq10.msgpack"));
+            var downloads = 0;
+            var streams = 0;
+            var replays = 0;
+            var handler = new StubSvirfdHandler((request, _) =>
+            {
+                switch (request.RequestUri!.AbsolutePath)
+                {
+                    case "/feed/snapshot":
+                        Interlocked.Increment(ref downloads);
+
+                        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                        {
+                            Content = new ByteArrayContent(snapshot)
+                        });
+                    case "/feed/changes":
+                        Interlocked.Increment(ref replays);
+
+                        return Task.FromResult(new HttpResponseMessage(changes));
+                    default:
+                        return Interlocked.Increment(ref streams) == 1
+                            ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                            {
+                                Content = new StringContent("event: resync\ndata: now\n\n")
+                            })
+                            : JsonAsync("{\"error\":\"index loading\"}", HttpStatusCode.ServiceUnavailable);
+                }
+            });
+
+            await using var client = new SvirfdClient(new SvirfdOptions
+            {
+                Mode = SvirfdMode.Auto,
+                ApiKey = "test-key",
+                BaseUrl = "https://svirfd.test",
+                FullReloadAfter = TimeSpan.FromDays(fullReloadAfterDays)
+            }, new HttpClient(handler), NullLogger.Instance);
+            await client.StartAsync(CancellationToken.None);
+
+            await WaitForAsync(() => Volatile.Read(ref streams) > 1);
+
+            replays.Should().BeGreaterThan(0);
+            if (downloadsAgain)
+            {
+                downloads.Should().BeGreaterThan(1);
+            }
+            else
+            {
+                downloads.Should().Be(1);
+            }
+
+            client.Ready.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task ARedirectToAnotherHostIsRefusedAndTheKeyIsNotSentThereAsync()
+        {
+            var hosts = new ConcurrentBag<string>();
+            var handler = new StubSvirfdHandler((request, _) =>
+            {
+                hosts.Add(request.RequestUri!.Host);
+                var response = new HttpResponseMessage(HttpStatusCode.Found);
+                response.Headers.Location = new Uri("https://elsewhere.test/feed/snapshot");
+
+                return Task.FromResult(response);
+            });
+
+            await using var host = await StartAsync(handler, AutoWithKey());
+
+            await WaitForAsync(() => host.LastError.Length > 0);
+
+            host.Ready.Should().BeFalse();
+            hosts.Should().NotBeEmpty().And.OnlyContain(name => name == "svirfd.test");
         }
 
         [Fact]

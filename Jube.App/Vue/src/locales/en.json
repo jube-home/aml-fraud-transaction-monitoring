@@ -5584,12 +5584,10 @@
     "quota": "The service is rate limiting lookups. Try again shortly.",
     "state": {
       "Starting": "Svirfd is starting. Lookups answer once the index is ready.",
-      "FellBackToRemote": "Answering from the public API. The local index could not be loaded, so Local is retried {when}.",
       "Stale": "The local index has not heard from the feed for {age}. It is still answering.",
       "Failed": "Svirfd could not start: {error}",
-      "soon": "shortly",
-      "in": "in {n} min",
-      "hours": "{n} h"
+      "hours": "{n} h",
+      "KeyRefused": "Svirfd refused the API key. Check the key on your Svirfd account page."
     },
     "indexLoading": "The index is still loading. Try again shortly.",
     "notFound": "No record is available for that address right now.",
@@ -5602,11 +5600,6 @@
     "map": "Where the evidence places it",
     "rttChart": "Round trip time against distance",
     "evidence": "Evidence for the city",
-    "sources": "Data sources",
-    "licence": "Data licence",
-    "acknowledgements": "Acknowledgements",
-    "risText": "Routing data from the RIPE NCC Routing Information Service (RIS), a RIPE NCC project that collects and stores BGP routing data from locations around the globe.",
-    "routeViewsText": "This service utilizes data provided by RouteViews (www.routeviews.org). Use of this data is subject to the CC BY 4.0 license. DOI 10.7264/1y7v-2d90.",
     "driftTitle": "Changed since archived",
     "driftNone": "Nothing has changed since this transaction was archived.",
     "driftCount": "{n} changed",
@@ -5635,7 +5628,8 @@
       "cloud": "Cloud",
       "observed": "Observed",
       "density": "Density",
-      "caveats": "Caveats"
+      "caveats": "Caveats",
+      "addressType": "Address type"
     },
     "f": {
       "hostname": "Reverse DNS name",
@@ -5709,7 +5703,13 @@
       "asOfRouting": "Routing as of",
       "asOfRegistry": "Registry as of",
       "asOfIndexLoaded": "Index loaded",
-      "requestId": "Request id"
+      "requestId": "Request id",
+      "addressType": "Type",
+      "addressBasis": "Basis",
+      "addressResidential": "Residential score",
+      "addressMobile": "Mobile score",
+      "addressHosting": "Hosting score",
+      "addressBusiness": "Business score"
     },
     "tenantRemoteOff": "Remote Svirfd lookups are switched off for your tenant by the platform operator. Local and directory lookups still work.",
     "status": {
@@ -5720,7 +5720,14 @@
       "remote": "remotely",
       "local": "locally",
       "directory": "from the directory"
-    }
+    },
+    "credit": {
+      "before": "IP data from",
+      "between": ", subject to its",
+      "terms": "dataset terms",
+      "after": "."
+    },
+    "unknown": "Unknown"
   },
   "aggregationParameters": {
     "title": "Function parameters",

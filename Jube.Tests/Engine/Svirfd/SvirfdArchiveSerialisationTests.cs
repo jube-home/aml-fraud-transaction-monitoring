@@ -20,6 +20,11 @@ using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelIn
 using Jube.Engine.Helpers;
 using Svirfd;
 using Xunit;
+using Svirfd.AddressType;
+using MessagePack.Resolvers;
+using MessagePack;
+using Jube.Svirfd;
+using Jube.Engine.Helpers.RespMessageQueueSerialization;
 
 namespace Jube.Test.Engine.Svirfd
 {
@@ -47,6 +52,38 @@ namespace Jube.Test.Engine.Svirfd
             svirfd.TryGetProperty("Other", out _).Should().BeFalse();
             svirfd.GetProperty("IP").GetProperty("asn").GetProperty("name").GetString().Should()
                 .Be("T-Mobile Polska S.A.");
+        }
+
+        [Fact]
+        public async Task ARecordArchivedBeforeAddressTypesOpensWithoutOneAsync()
+        {
+            var record = await Jube.Test.Svirfd.SvirfdFixture.RecordAsync("37.30.56.54");
+            var node = System.Text.Json.Nodes.JsonNode.Parse(SvirfdJson.Serialize(record))!.AsObject();
+            node.Remove("addressType");
+            node["location"]!.AsObject().Remove("decision");
+
+            var restored = SvirfdJson.Deserialize(node.ToJsonString())!;
+
+            restored.AddressType.Should().BeNull();
+            restored.Location.Decision.Should().BeNull();
+            SvirfdDrift.Compare(restored, record).Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task TheAddressTypeSurvivesTheQueueAsync()
+        {
+            var record = await Jube.Test.Svirfd.SvirfdFixture.RecordAsync("37.30.56.54") with
+            {
+                AddressType = new AddressTypeBlock("mobile", "name", 0.1, 0.95, null, 0.02,
+                    [new AddressTypeEvidence("signal", "detail", "mobile")], "at-1")
+            };
+            var options = MessagePackSerializerOptions.Standard.WithResolver(CompositeResolver.Create(
+                SvirfdMessagePackResolver.Instance, StandardResolver.Instance));
+
+            var restored = MessagePackSerializer.Deserialize<IpResponse>(
+                MessagePackSerializer.Serialize(record, options), options);
+
+            restored.AddressType.Should().BeEquivalentTo(record.AddressType);
         }
     }
 }
