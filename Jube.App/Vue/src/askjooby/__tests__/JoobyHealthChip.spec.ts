@@ -146,7 +146,7 @@ function controllerWith(
 }
 
 async function mounted(controller: ReturnType<typeof createJoobyController>): Promise<Harness> {
-  return mountWith(JoobyChat, { controller, landlord: false, offline: false, attachments: false })
+  return mountWith(JoobyChat, { controller, offline: false, attachments: false })
 }
 
 describe('the turn health chip in the chat', () => {

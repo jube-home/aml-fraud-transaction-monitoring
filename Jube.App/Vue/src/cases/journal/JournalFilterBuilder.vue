@@ -18,6 +18,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { Filter, TriangleAlert } from 'lucide-vue-next'
 import FieldHelp from '../../components/FieldHelp.vue'
 import FilterBuilderIsland from '../../components/FilterBuilderIsland.vue'
+import DecideDialog from '../detail/DecideDialog.vue'
 import { filterBuilderApi } from '../../filterBuilder/api'
 import {
   caseWhereOperators,
@@ -41,7 +42,6 @@ const emit = defineEmits<{ apply: [filter: BuilderGroup | null] }>()
 
 const { t } = useI18n()
 
-const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const island = useTemplateRef<FilterIslandApi>('island')
 const open = ref(false)
 const requested = ref(false)
@@ -65,11 +65,9 @@ function show(): void {
   problems.value = []
   requested.value = true
   open.value = true
-  dialog.value?.showModal()
 }
 
 function hide(): void {
-  dialog.value?.close?.()
   open.value = false
 }
 
@@ -110,107 +108,98 @@ function clear(): void {
     </button>
     <FieldHelp :label="t('journal.filter.label')" :text="help ?? t('journal.help.filter')" />
 
-    <dialog
-      ref="dialog"
-      class="modal"
-      :data-testid="`${name}-filter-dialog`"
-      @cancel.prevent="hide"
+    <DecideDialog
+      :open="open"
+      size="lg"
+      :title="t('journal.filter.title')"
+      :icon="Filter"
+      :testid="`${name}-filter-dialog`"
+      @close="hide"
     >
-      <div class="modal-box w-11/12 max-w-4xl">
-        <h3 class="text-lg font-bold">{{ t('journal.filter.title') }}</h3>
-        <p class="mt-1 text-sm">{{ t('journal.filter.hint') }}</p>
+      <p class="text-sm">{{ t('journal.filter.hint') }}</p>
 
-        <div class="mt-3 max-h-[60vh] overflow-y-auto" :data-testid="`${name}-filter-builder`">
-          <p
-            v-if="completions.isPending.value"
-            key="loading"
-            class="flex items-center gap-2 text-sm"
-            role="status"
-          >
-            <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
-            {{ t('journal.filter.loading') }}
-          </p>
-          <div
-            v-else-if="completions.isError.value"
-            key="failed"
-            role="alert"
-            class="alert alert-error"
-            :data-testid="`${name}-filter-failed`"
-          >
-            <TriangleAlert aria-hidden="true" class="size-4" />
-            <span>{{ t('journal.filter.failed') }}</span>
-          </div>
-          <p v-else-if="filters.length === 0" key="none" class="text-sm" role="status">
-            {{ t('journal.filter.noFields') }}
-          </p>
-          <FilterBuilderIsland
-            v-else-if="open"
-            key="builder"
-            ref="island"
-            :filters="filters"
-            :operators="caseWhereOperators"
-            :initial-rules="restored.group"
-            :add-label="t('journal.filter.addRule')"
-          />
-          <p
-            v-if="restored.dropped.length > 0 && open"
-            key="dropped"
-            role="status"
-            class="mt-2 text-sm"
-            :data-testid="`${name}-filter-dropped`"
-          >
-            {{ t('filterBuilder.droppedFields', { fields: restored.dropped.join(', ') }) }}
-          </p>
-          <p
-            v-else-if="restored.failed && open"
-            key="restore-failed"
-            role="status"
-            class="mt-2 text-sm"
-            :data-testid="`${name}-filter-restore-failed`"
-          >
-            {{ t('filterBuilder.restoreFailed') }}
-          </p>
+      <div :data-testid="`${name}-filter-builder`">
+        <p
+          v-if="completions.isPending.value"
+          key="loading"
+          class="flex items-center gap-2 text-sm"
+          role="status"
+        >
+          <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
+          {{ t('journal.filter.loading') }}
+        </p>
+        <div
+          v-else-if="completions.isError.value"
+          key="failed"
+          role="alert"
+          class="alert alert-error"
+          :data-testid="`${name}-filter-failed`"
+        >
+          <TriangleAlert aria-hidden="true" class="size-4" />
+          <span>{{ t('journal.filter.failed') }}</span>
         </div>
-
-        <ul v-if="problems.length > 0" key="problems" class="mt-2 text-sm" role="alert">
-          <li v-for="problem in problems" :key="problem">{{ problem }}</li>
-        </ul>
-
-        <div class="modal-action">
-          <button
-            type="button"
-            class="btn btn-sm"
-            :data-testid="`${name}-filter-cancel`"
-            @click="hide"
-          >
-            {{ t('journal.filter.cancel') }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm"
-            :data-testid="`${name}-filter-clear`"
-            @click="clear"
-          >
-            {{ t('journal.filter.clear') }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-primary"
-            :data-testid="`${name}-filter-apply`"
-            @click="apply"
-          >
-            {{ t('journal.filter.apply') }}
-          </button>
-        </div>
+        <p v-else-if="filters.length === 0" key="none" class="text-sm" role="status">
+          {{ t('journal.filter.noFields') }}
+        </p>
+        <FilterBuilderIsland
+          v-else-if="open"
+          key="builder"
+          ref="island"
+          :filters="filters"
+          :operators="caseWhereOperators"
+          :initial-rules="restored.group"
+          :add-label="t('journal.filter.addRule')"
+        />
+        <p
+          v-if="restored.dropped.length > 0 && open"
+          key="dropped"
+          role="status"
+          class="mt-2 text-sm"
+          :data-testid="`${name}-filter-dropped`"
+        >
+          {{ t('filterBuilder.droppedFields', { fields: restored.dropped.join(', ') }) }}
+        </p>
+        <p
+          v-else-if="restored.failed && open"
+          key="restore-failed"
+          role="status"
+          class="mt-2 text-sm"
+          :data-testid="`${name}-filter-restore-failed`"
+        >
+          {{ t('filterBuilder.restoreFailed') }}
+        </p>
       </div>
-      <div class="modal-backdrop">
+
+      <ul v-if="problems.length > 0" key="problems" class="mt-2 text-sm" role="alert">
+        <li v-for="problem in problems" :key="problem">{{ problem }}</li>
+      </ul>
+
+      <template #footer="{ dismiss }">
         <button
           type="button"
-          tabindex="-1"
-          :aria-label="t('journal.filter.cancel')"
-          @click="hide"
-        ></button>
-      </div>
-    </dialog>
+          class="btn btn-sm"
+          :data-testid="`${name}-filter-cancel`"
+          @click="dismiss"
+        >
+          {{ t('journal.filter.cancel') }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm"
+          :data-testid="`${name}-filter-clear`"
+          @click="clear"
+        >
+          {{ t('journal.filter.clear') }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm btn-primary"
+          :data-testid="`${name}-filter-apply`"
+          @click="apply"
+        >
+          {{ t('journal.filter.apply') }}
+        </button>
+      </template>
+    </DecideDialog>
   </div>
 </template>

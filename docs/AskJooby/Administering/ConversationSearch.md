@@ -144,7 +144,7 @@ process instance.
 
 ## The filters
 
-The filters narrow the list and are applied together when **Apply** is chosen. **Clear** removes them all.
+The filters narrow the list and are applied together when **Search** is chosen. **Clear** removes them all.
 
 | Filter                                 | Effect                                                                                                                                                                                                                                                                                                                  |
 |----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

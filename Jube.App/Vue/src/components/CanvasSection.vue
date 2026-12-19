@@ -12,7 +12,6 @@
  -->
 
 <script setup vapor lang="ts">
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import FieldHelp from './FieldHelp.vue'
 
 const props = withDefaults(
@@ -21,27 +20,6 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
-
-const root = useTemplateRef<HTMLElement>('root')
-const near = ref(typeof IntersectionObserver === 'undefined')
-let observer: IntersectionObserver | undefined
-
-onMounted(() => {
-  if (near.value || !root.value) return
-
-  observer = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        near.value = true
-        observer?.disconnect()
-      }
-    },
-    { rootMargin: '600px 0px' },
-  )
-  observer.observe(root.value)
-})
-
-onBeforeUnmount(() => observer?.disconnect())
 
 function toggle(event: Event): void {
   const opened = (event.target as HTMLDetailsElement).open
@@ -53,7 +31,6 @@ function toggle(event: Event): void {
 <template>
   <section
     :id="id"
-    ref="root"
     class="relative scroll-mt-36"
     :aria-labelledby="`${id}-title`"
     :data-testid="`canvas-${id}`"
@@ -71,7 +48,7 @@ function toggle(event: Event): void {
         <span v-if="hint" key="hint" class="text-xs font-normal text-secondary">{{ hint }}</span>
       </summary>
       <div class="collapse-content flex min-w-0 flex-col gap-4">
-        <slot v-if="open && near" key="content" />
+        <slot v-if="open" key="content" />
         <div v-else key="pending" class="skeleton h-32 w-full" aria-hidden="true"></div>
       </div>
     </details>

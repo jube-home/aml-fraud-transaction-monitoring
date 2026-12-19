@@ -15,6 +15,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
+import { MessagesSquare } from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
 import EmptyState from '../components/EmptyState.vue'
@@ -68,6 +69,9 @@ const columns = computed(() =>
 
 <template>
   <PanelCard :level="2" :title="t('askJoobyBenchmark.asks.title')" :flush="rows.length > 0">
+    <template #icon>
+      <MessagesSquare class="size-4" />
+    </template>
     <ApiAlert v-if="asks.isError.value" key="failed" data-testid="benchmark-asks-failed">
       {{ t('askJoobyBenchmark.failed') }}
     </ApiAlert>

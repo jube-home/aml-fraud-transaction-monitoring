@@ -12,6 +12,7 @@
  */
 
 import { useQuery, useQueryClient, type InfiniteData } from '@tanstack/vue-query'
+import { getCurrentScope, onScopeDispose } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { joobyApi } from './api'
 import { createJoobyController } from './controller'
@@ -59,6 +60,8 @@ export function useJooby(pageContext: () => string, greeting: 'model' | 'static'
     },
     notify: (kind, text) => toasts[kind](text || t('askJooby.failed')),
   })
+
+  if (getCurrentScope()) onScopeDispose(controller.dispose)
 
   async function guard(action: () => Promise<unknown>): Promise<void> {
     try {

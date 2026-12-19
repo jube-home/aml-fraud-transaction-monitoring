@@ -54,5 +54,9 @@ namespace Jube.Dto.Query.Graph
         [Description("Optional caption lines drawn under the canvas, such as the path sentences.")]
         [Key(6)]
         public List<string> Captions { get; set; } = [];
+
+        [Description("Width over height of the canvas the drawing is shown on, so Force and Radial layouts fill it.")]
+        [Key(7)]
+        public double? AspectRatio { get; set; }
     }
 }

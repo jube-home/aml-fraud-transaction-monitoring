@@ -25,7 +25,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { ClipboardCheck, Gauge, Inbox, ListChecks } from 'lucide-vue-next'
+import { Activity, ClipboardCheck, Gauge, Inbox, ListChecks } from 'lucide-vue-next'
 import { hasPermission, meQueryOptions } from '../auth/me'
 import DecisionWaitingPanel from '../models/DecisionWaitingPanel.vue'
 import PanelCard from '../components/PanelCard.vue'
@@ -219,6 +219,9 @@ function onDeadAction(event: GridActionEvent): void {
 
     <template v-else-if="status.data.value">
       <PanelCard :level="2" compact data-testid="status-overview">
+        <template #icon>
+          <Activity class="size-4" />
+        </template>
         <template #actions>
           <FieldHelp :label="t('processStatus.title')" :text="t('processStatus.hint')" />
         </template>

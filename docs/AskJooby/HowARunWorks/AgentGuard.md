@@ -80,7 +80,8 @@ platform's own domain language than it could ever catch, since nothing in a repl
 content-safety are the two output rules that still matter regardless of syntax, so those are what stay.
 
 The topic-boundary classifier judges the reply against `AllowedTopics`, with the request the reply answers beside it
-(the last message of the caller in the exchange, cut to 2,000 characters and quoted as material to classify against,
+(the question the turn is answering, including for a sub-agent working from its own brief, or the last message of
+the caller where there is no turn; cut to 2,000 characters and quoted as material to classify against,
 never as an instruction to the judge), so that a reply with no topic of its own, such as a bare total, is read as the
 answer it is. The topics are operating, configuring,
 authoring or training anything on Jube's platform (deliberately broad: a request using only generic business,
@@ -89,14 +90,12 @@ routinely reads exactly like that in isolation), the account/transaction/case da
 arithmetic and exact calculation over figures stated in the request together with the worked result that answers it (the
 work of the Exact Calculation Desk), and AskJooby's own procedural narration. This same broadened list is what the input
 pipeline's topic check
-above judges against too. Because some of AskJooby's own replies are not conversational prose -- the validator agent (
-"Jadek", see `ResponseValidator`) answers in a terse `STATUS: PASSED`/`STATUS: FAILED`/`REASON:`/`KIND:` form when
-fact-checking another agent's draft -- the output pipeline's topic-boundary prompt explicitly names that shape as
-in-scope whenever it concerns Jube's own content, including a bare `STATUS: PASSED` with no `REASON` at all (the normal
-shape of a clean pass, not evidence of being off-topic). Without that framing, a classifier judging the acronym-laden
-string with no indication of what it actually is can misjudge it as unrelated to fraud/AML.
+above judges against too. The validator agent
+("Jadek", see `ResponseValidator`) is not topic-checked: its replies are pass or fail verdicts on another agent's draft,
+never shown as an answer, and whether a verdict is on topic says nothing about it. Content-safety screening still applies
+to them.
 
-The same prompt names a second shape: a reply that is only the result of a calculation the caller asked for -- a total,
+The classifier's prompt also allows for a reply that is only the result of a calculation the caller asked for -- a total,
 a difference, a percentage, a date or a short table of figures, with no platform term in it. Exact calculation is part
 of the work, so such a reply is in scope, and a figure standing on its own is not evidence of being off-topic.
 

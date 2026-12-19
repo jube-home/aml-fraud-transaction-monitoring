@@ -388,10 +388,12 @@ defineExpose({ fit: () => map.value?.fit() })
 
 <template>
   <div class="@container flex min-w-0 flex-col gap-3" data-testid="activation-watcher">
-    <div
+    <PanelCard
       v-if="showControls && !compact"
       key="controls"
-      class="flex flex-col gap-3 rounded-box border border-base-300 bg-base-100 p-3"
+      :title="t('watcher.controls')"
+      :level="2"
+      compact
       role="group"
       :aria-label="t('watcher.controls')"
     >
@@ -536,7 +538,7 @@ defineExpose({ fit: () => map.value?.fit() })
           </button>
         </div>
       </form>
-    </div>
+    </PanelCard>
 
     <p v-if="watcher.replayFailed.value" key="replayFailed" role="alert" class="text-sm text-error">
       {{ t('watcher.replayFailed') }}

@@ -163,9 +163,7 @@ async function stub(page: Page, mode: Mode = 'rows', landlord = true) {
     route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
   await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
-  await page.route('**/api/GridModel', (route) =>
-    route.fulfill({ json: ['BackgroundJobPerformanceCounter', 'DynamicSqlPerformanceCounter'] }),
-  )
+  await page.route('**/api/GridModel/All', (route) => route.fulfill({ json: [jobModel, sqlModel] }))
   await page.route('**/api/GridModel/BackgroundJobPerformanceCounter', (route) =>
     route.fulfill({ json: jobModel }),
   )

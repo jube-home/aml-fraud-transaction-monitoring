@@ -18,15 +18,19 @@ import { useQuery } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
 import { meQueryOptions } from '../auth/me'
 import ApiAlert from '../components/ApiAlert.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
+import StorySpine from '../components/StorySpine.vue'
 import TabStrip from '../components/TabStrip.vue'
 import { joinHubPath, splitHubPath } from '../composables/hubStoryKey'
 import { useDirtyScope } from '../composables/useDirtyScope'
 import { useDiscardAsk } from '../composables/useDiscardAsk'
 import { useStoryPath } from '../composables/useStoryPath'
+import type { Beat } from '../story/model'
 import BenchmarkCompare from './BenchmarkCompare.vue'
 import ModelProfilesStory from './ModelProfilesStory.vue'
+import { pageTabs, tabKeys } from '../layout/pageTabs'
 
-const keys = ['models', 'compare'] as const
+const keys = tabKeys(pageTabs.adminAskJoobyModelBenchmark)
 
 const { t } = useI18n()
 const route = useRoute()
@@ -36,9 +40,15 @@ const childDirty = useDirtyScope()
 const discard = useDiscardAsk()
 const { start, generation, remember } = useStoryPath()
 
-const tabs = computed(() => [
-  { key: keys[0], label: t('askJoobyBenchmark.tabModels') },
-  { key: keys[1], label: t('askJoobyBenchmark.tabCompare') },
+const tabs = computed(() =>
+  pageTabs.adminAskJoobyModelBenchmark.tabs.map((tab) => ({
+    key: tab.key,
+    label: t(tab.labelKey),
+  })),
+)
+
+const compareBeats = computed<Beat[]>(() => [
+  { id: 'compare', title: t('askJoobyBenchmark.title'), facts: [] },
 ])
 
 const rawPath = computed(() =>
@@ -72,17 +82,12 @@ async function choose(key: string): Promise<void> {
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminAskJoobyModelBenchmark-page">
     <h1 class="sr-only">{{ t('askJoobyBenchmark.title') }}</h1>
 
-    <div
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :label="t('crud.loading')"
       data-testid="model-benchmark-loading"
-    >
-      <span class="sr-only">{{ t('crud.loading') }}</span>
-      <div class="skeleton h-10 w-full"></div>
-      <div class="skeleton h-48 w-full"></div>
-    </div>
+    />
 
     <ApiAlert
       v-else-if="me.isError.value || !me.data.value?.landlord"
@@ -94,20 +99,32 @@ async function choose(key: string): Promise<void> {
     </ApiAlert>
 
     <template v-else>
-      <TabStrip
-        :label="t('askJoobyBenchmark.title')"
-        :current="current"
-        :tabs="tabs"
-        data-testid="model-benchmark-tabs"
-        @choose="choose"
-      />
       <ModelProfilesStory
         v-if="current === 'models'"
         :key="`models-${generation}`"
         :path="start"
         @path="remember"
-      />
-      <BenchmarkCompare v-else :key="`compare-${generation}`" />
+      >
+        <template #tabs>
+          <TabStrip
+            :label="t('askJoobyBenchmark.title')"
+            :current="current"
+            :tabs="tabs"
+            data-testid="model-benchmark-tabs"
+            @choose="choose"
+          />
+        </template>
+      </ModelProfilesStory>
+      <StorySpine v-else :key="`compare-${generation}`" :beats="compareBeats">
+        <TabStrip
+          :label="t('askJoobyBenchmark.title')"
+          :current="current"
+          :tabs="tabs"
+          data-testid="model-benchmark-tabs"
+          @choose="choose"
+        />
+        <BenchmarkCompare />
+      </StorySpine>
     </template>
   </section>
 </template>

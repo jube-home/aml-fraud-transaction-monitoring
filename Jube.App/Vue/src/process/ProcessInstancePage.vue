@@ -16,7 +16,15 @@ import { computed, ref, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { GitBranch, ShieldAlert } from 'lucide-vue-next'
+import {
+  Braces,
+  Clock,
+  GitBranch,
+  ListChecks,
+  OctagonX,
+  TriangleAlert,
+  Workflow,
+} from 'lucide-vue-next'
 import { hasPermission, meQueryOptions } from '../auth/me'
 import PanelCard from '../components/PanelCard.vue'
 import { useDirtyGuard } from '../composables/useDirtyGuard'
@@ -56,6 +64,7 @@ import {
   variableRows,
 } from './instanceDetailGrid'
 import EmptyState from '../components/EmptyState.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
 
 const props = defineProps<{ instanceId?: number; hosted?: boolean }>()
 
@@ -236,35 +245,28 @@ function onIncidentAction(event: GridActionEvent): void {
       </BackLink>
     </div>
 
-    <div
+    <ApiAlert
       v-if="me.isSuccess.value && !allowed"
       key="denied"
-      role="alert"
-      class="alert alert-error"
+      kind="denied"
       data-testid="instance-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('processInstances.denied') }}</span>
-    </div>
+      {{ t('processInstances.denied') }}
+    </ApiAlert>
 
     <ApiAlert v-else-if="detail.isError.value" key="failed" data-testid="instance-failed">
       {{ t('processInstances.failed') }}
     </ApiAlert>
 
-    <div
+    <LoadingBlock
       v-else-if="detail.isPending.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :blocks="['h-24', 'h-64']"
       data-testid="instance-loading"
-    >
-      <span class="sr-only">{{ t('crud.loading') }}</span>
-      <div class="skeleton h-24 w-full"></div>
-      <div class="skeleton h-64 w-full"></div>
-    </div>
+    />
 
     <template v-else-if="detail.data.value">
-      <PanelCard :title="t('processInstances.detailTitle')" compact :level="2">
+      <PanelCard :title="hosted ? undefined : t('processInstances.detailTitle')" compact :level="2">
         <template #icon>
           <GitBranch class="size-4" />
         </template>
@@ -319,6 +321,9 @@ function onIncidentAction(event: GridActionEvent): void {
         compact
         :level="2"
       >
+        <template #icon>
+          <Workflow class="size-4" />
+        </template>
         <p class="text-base-content/70 flex gap-3 text-xs">
           <span class="inline-flex items-center gap-1"
             ><span class="bg-success inline-block size-2 rounded-full" aria-hidden="true"></span
@@ -343,6 +348,9 @@ function onIncidentAction(event: GridActionEvent): void {
         :level="2"
         data-testid="instance-cancel"
       >
+        <template #icon>
+          <OctagonX class="size-4" />
+        </template>
         <p class="text-sm text-secondary">{{ t('processInstances.cancelHint') }}</p>
         <div class="flex flex-wrap items-end gap-2">
           <label class="flex flex-col gap-1">
@@ -373,6 +381,9 @@ function onIncidentAction(event: GridActionEvent): void {
         :level="2"
         data-testid="instance-incidents"
       >
+        <template #icon>
+          <TriangleAlert class="size-4" />
+        </template>
         <EmptyState v-if="detail.data.value.incidents.length === 0"
           >{{ t('processInstances.noIncidents') }}
         </EmptyState>
@@ -395,6 +406,9 @@ function onIncidentAction(event: GridActionEvent): void {
         :level="2"
         data-testid="instance-timeline"
       >
+        <template #icon>
+          <Clock class="size-4" />
+        </template>
         <DataGrid
           :columns="activityGridColumns"
           :rows="activityGridRows"
@@ -411,6 +425,9 @@ function onIncidentAction(event: GridActionEvent): void {
         :level="2"
         data-testid="instance-steps"
       >
+        <template #icon>
+          <ListChecks class="size-4" />
+        </template>
         <EmptyState v-if="detail.data.value.steps.length === 0"
           >{{ t('processInstances.noSteps') }}
         </EmptyState>
@@ -432,6 +449,9 @@ function onIncidentAction(event: GridActionEvent): void {
         :level="2"
         data-testid="instance-variables"
       >
+        <template #icon>
+          <Braces class="size-4" />
+        </template>
         <RouterLink
           v-if="agentRunId !== null"
           class="link text-sm"

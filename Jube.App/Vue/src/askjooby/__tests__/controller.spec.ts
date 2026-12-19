@@ -123,7 +123,7 @@ describe('the Jooby controller', () => {
     expect(meta[0]!.html).not.toContain('jooby-feedback')
   })
 
-  it('keeps the streamed answer in place while it is checked and only replaces it when the check changed it', async () => {
+  it('marks the streamed answer as interim while it is checked and puts the final one below the check', async () => {
     const unchanged = fakeApi({
       stream: vi
         .fn()
@@ -143,8 +143,10 @@ describe('the Jooby controller', () => {
     await settle()
 
     expect(first.messages.filter((message) => message.role === 'ai')).toEqual([
+      { role: 'ai', text: '_Interim text. The final answer is below._' },
       { role: 'ai', text: 'The answer is 42.' },
     ])
+    expect(first.messages.at(-2)).toEqual({ role: 'ai', text: 'The answer is 42.' })
     expect(first.messages.filter((message) => message.role === 'meta')).toHaveLength(1)
     expect(first.messages.filter((message) => message.role === 'meta')[0]!.html).toContain('↑3')
 
@@ -166,8 +168,123 @@ describe('the Jooby controller', () => {
     await settle()
 
     expect(second.messages.filter((message) => message.role === 'ai')).toEqual([
+      { role: 'ai', text: '_Interim text. The final answer is below._' },
       { role: 'ai', text: 'The answer is 42.' },
     ])
+  })
+
+  it('never shows a stray full stop, and marks working text as interim until the final answer', async () => {
+    const api = fakeApi({
+      stream: vi
+        .fn()
+        .mockResolvedValue(
+          itemsOf(
+            { kind: 'Text', text: '.' },
+            { kind: 'Step', text: 'Searching.' },
+            { kind: 'Text', text: 'Let me check.' },
+            { kind: 'Step', text: 'Searched.' },
+            { kind: 'Text', text: 'Three models.', replace: true, messageId: 7 },
+          ),
+        ),
+    })
+    const { controller, messages } = build(api)
+
+    await controller.newConversation(true)
+    await settle()
+
+    expect(
+      messages.filter((message) => message.role === 'ai').map((message) => message.text),
+    ).toEqual(['_Interim text. The final answer is below._', 'Three models.'])
+  })
+
+  it('shows a turn still running when the conversation is reopened, then loads the answer', async () => {
+    vi.useFakeTimers()
+
+    const messages = vi.fn().mockResolvedValue([
+      {
+        kind: 'Message',
+        id: 2,
+        role: 'User',
+        text: 'Q',
+        createdDate: '2026-10-20T09:01:00Z',
+        attachments: null,
+      },
+    ])
+    const summary = vi
+      .fn()
+      .mockResolvedValueOnce({ liveTurns: 1 })
+      .mockResolvedValue({ liveTurns: 0 })
+    const api = fakeApi({ messages, summary })
+    const { controller } = build(api)
+
+    await controller.openConversation(1)
+
+    expect(controller.state.busy).toBe(true)
+
+    await vi.advanceTimersByTimeAsync(4000)
+
+    expect(controller.state.busy).toBe(false)
+    expect(messages).toHaveBeenCalledTimes(2)
+    vi.useRealTimers()
+  })
+
+  it('stops asking about a turn running elsewhere once it is disposed', async () => {
+    vi.useFakeTimers()
+
+    const messages = vi.fn().mockResolvedValue([
+      {
+        kind: 'Message',
+        id: 2,
+        role: 'User',
+        text: 'Q',
+        createdDate: '2026-10-20T09:01:00Z',
+        attachments: null,
+      },
+    ])
+    const summary = vi.fn().mockResolvedValue({ liveTurns: 1 })
+    const { controller } = build(fakeApi({ messages, summary }))
+
+    await controller.openConversation(1)
+    await vi.advanceTimersByTimeAsync(4000)
+
+    expect(summary).toHaveBeenCalledTimes(2)
+
+    controller.dispose()
+    await vi.advanceTimersByTimeAsync(20_000)
+
+    expect(summary).toHaveBeenCalledTimes(2)
+    vi.useRealTimers()
+  })
+
+  it('says where a message went when the server passed it to a running turn', async () => {
+    const { controller, messages } = build(fakeApi())
+
+    await controller.send('Carry on', false)
+    await settle()
+
+    expect(messages.some((message) => message.html?.includes('still going'))).toBe(true)
+  })
+
+  it('says the check did not finish when the stream ends before the final answer', async () => {
+    const api = fakeApi({
+      stream: vi
+        .fn()
+        .mockResolvedValue(
+          itemsOf(
+            { kind: 'Text', text: 'A draft.' },
+            { kind: 'Validation', text: 'Passing this to the checker.' },
+          ),
+        ),
+    })
+    const { controller, messages } = build(api)
+
+    await controller.newConversation(false)
+    await controller.send('What is it?', false)
+    await settle()
+
+    expect(messages.find((message) => message.role === 'ai')!.text).toBe(
+      '> **Interim: the answer was not completed.**\n\nA draft.\n\n> **Interim: the answer was not completed.**',
+    )
   })
 
   it('speaks through the supplied translator and falls back to English for a missing key', async () => {
@@ -419,6 +536,65 @@ describe('the Jooby controller', () => {
     expect(cards[0]!.html).toContain('1 of 2 steps done')
     expect(cards[0]!.html).toContain('jooby-plan-step-done')
     expect(cards[0]!.html).toContain('Revision 2')
+  })
+
+  it('follows the step in hand, marks each move and clears on the next send', async () => {
+    const at = (current: number) =>
+      JSON.stringify({
+        revision: current,
+        current,
+        steps: [
+          { number: 1, step: 'Find it', status: current > 1 ? 'done' : 'in_progress' },
+          { number: 2, step: 'Explain it', status: current > 1 ? 'in_progress' : 'pending' },
+        ],
+      })
+    const api = fakeApi({
+      stream: vi
+        .fn()
+        .mockResolvedValueOnce(
+          itemsOf(
+            { kind: 'Plan', text: 'Plan', detail: at(1) },
+            { kind: 'Plan', text: 'Plan', detail: at(2) },
+          ),
+        )
+        .mockResolvedValue(itemsOf()),
+    })
+    const { controller, messages } = build(api)
+
+    await controller.newConversation(false)
+    await controller.send('go', true)
+    await settle()
+
+    expect(controller.state.plan?.current).toBe(2)
+
+    const markers = messages.filter((message) => message.role === 'marker')
+
+    expect(markers).toHaveLength(1)
+    expect(markers[0]!.html).toContain('Step 2 of 2')
+
+    await controller.send('again', true)
+    await settle()
+
+    expect(controller.state.plan).toBeNull()
+  })
+
+  it('restores the plan of the last turn when a conversation is reopened', async () => {
+    const detail = JSON.stringify({
+      current: 1,
+      steps: [{ number: 1, step: 'Only', status: 'in_progress' }],
+    })
+    const api = fakeApi({
+      messages: vi.fn().mockResolvedValue([
+        { kind: 'Message', role: 'User', text: 'q', createdDate: '2026-10-20T09:00:00Z' },
+        { kind: 'Plan', text: 'Plan', detail, createdDate: '2026-10-20T09:00:05Z' },
+      ]),
+    })
+    const { controller } = build(api)
+
+    await controller.openConversation(1)
+
+    expect(controller.state.plan?.current).toBe(1)
+    expect(controller.state.planTiming.current).toBe(1)
   })
 
   it('starts a new plan card for the next turn', async () => {
@@ -899,7 +1075,10 @@ describe('the Jooby controller', () => {
     await settle()
 
     expect(messages.slice(0, before.length)).toEqual(before)
-    expect(messages.at(-1)).toMatchObject({ role: 'ai', text: 'lo' })
+    expect(messages.at(-1)).toMatchObject({
+      role: 'ai',
+      text: expect.stringContaining('\n\nlo\n\n'),
+    })
 
     const calls = messagesOf.mock.calls.length
 

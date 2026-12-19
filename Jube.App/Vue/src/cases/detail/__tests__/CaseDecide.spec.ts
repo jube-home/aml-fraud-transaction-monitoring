@@ -318,6 +318,37 @@ describe('CaseDecide panel', () => {
     expect(harness.byTestId('case-decide-start-card')!.classList).toContain('min-w-0')
   })
 
+  it('orders the cards with Start before Decide', async () => {
+    harness = await mount(openView, { routes: formsAndMacros })
+
+    const cards = ['start-card', 'decide-card', 'next-steps', 'record-card', 'view-card', 'more']
+
+    expect(
+      [...harness.byTestId('case-decide')!.querySelectorAll('[data-testid]')]
+        .map((element) => element.getAttribute('data-testid')!.replace('case-decide-', ''))
+        .filter((id) => cards.includes(id)),
+    ).toEqual(cards)
+  })
+
+  it('offers process, form and macro in that order', async () => {
+    harness = await mount(openView, {
+      routes: [
+        ...formsAndMacros,
+        ['GET', /^\/api\/Me$/, () => ({ status: 200, body: { permissions: [1, 82] } })],
+        ['GET', /ForCase\/9041$/, () => ({ status: 200, body: [] })],
+      ],
+    })
+    await settle()
+
+    expect(
+      [
+        ...harness
+          .byTestId('case-decide-start-tiles')!
+          .querySelectorAll('[data-testid^="case-decide-tab-"]'),
+      ].map((element) => element.getAttribute('data-testid')),
+    ).toEqual(['case-decide-tab-process', 'case-decide-tab-form', 'case-decide-tab-macro'])
+  })
+
   it('has Close as the last control of the Decide card', async () => {
     harness = await mount(openView)
 

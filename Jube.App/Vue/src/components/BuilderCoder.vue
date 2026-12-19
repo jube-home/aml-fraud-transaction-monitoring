@@ -535,7 +535,7 @@ defineExpose({ getValue })
           :open="cards.isOpen('ruleBuilder:generatedScript', true)"
           @toggle="cards.toggled('ruleBuilder:generatedScript', $event, false, true)"
         >
-          <summary class="collapse-title text-sm font-semibold">
+          <summary class="collapse-title text-sm heading-title">
             {{ t('ruleBuilder.generatedScript') }}
           </summary>
           <div class="collapse-content">

@@ -27,6 +27,7 @@ using Xunit;
 namespace Jube.Test.UploadScan
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class UploadScanTransportSecurityTests : IDisposable
     {
         private const string PfxPassword = "pfx-password";

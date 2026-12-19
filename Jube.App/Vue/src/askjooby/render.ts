@@ -109,7 +109,7 @@ export const defaultPlanLabels: PlanLabels = {
   },
 }
 
-const planMarks: Record<PlanStepStatus, string> = {
+export const planMarks: Record<PlanStepStatus, string> = {
   pending: '\u25CB',
   in_progress: '\u25B6',
   done: '\u2713',
@@ -127,28 +127,62 @@ const planStatuses: PlanStepStatus[] = [
   'returned',
 ]
 
+const statusOf = (value: unknown): PlanStepStatus =>
+  planStatuses.includes(value as PlanStepStatus) ? (value as PlanStepStatus) : 'pending'
+
+const textOf = (value: unknown): string | null =>
+  typeof value === 'string' && value ? value : null
+
+const numberOf = (value: unknown, fallback: number): number =>
+  typeof value === 'number' ? value : fallback
+
+interface RawPlan {
+  revision?: unknown
+  reason?: unknown
+  current?: unknown
+  replan?: unknown
+  auto?: unknown
+  changes?: { number?: unknown; from?: unknown; to?: unknown }[]
+  steps?: {
+    number?: unknown
+    step?: unknown
+    status?: unknown
+    specialist?: unknown
+    stable?: unknown
+    check?: unknown
+  }[]
+}
+
 export function parsePlan(detail: string | null | undefined): PlanView | undefined {
   if (!detail) return undefined
 
   try {
-    const raw = JSON.parse(detail) as {
-      revision?: unknown
-      reason?: unknown
-      steps?: { step?: unknown; status?: unknown; specialist?: unknown }[]
-    }
+    const raw = JSON.parse(detail) as RawPlan
 
     if (!Array.isArray(raw.steps) || raw.steps.length === 0) return undefined
 
+    const steps = raw.steps.map((step, index) => ({
+      number: numberOf(step.number, index + 1),
+      step: typeof step.step === 'string' ? step.step : '',
+      status: statusOf(step.status),
+      specialist: textOf(step.specialist),
+      stable: textOf(step.stable),
+      check: textOf(step.check),
+    }))
+    const running = steps.find((step) => step.status === 'in_progress')
+
     return {
-      revision: typeof raw.revision === 'number' ? raw.revision : 1,
-      reason: typeof raw.reason === 'string' && raw.reason ? raw.reason : null,
-      steps: raw.steps.map((step) => ({
-        step: typeof step.step === 'string' ? step.step : '',
-        status: planStatuses.includes(step.status as PlanStepStatus)
-          ? (step.status as PlanStepStatus)
-          : 'pending',
-        specialist: typeof step.specialist === 'string' && step.specialist ? step.specialist : null,
+      revision: numberOf(raw.revision, 1),
+      reason: textOf(raw.reason),
+      current: typeof raw.current === 'number' ? raw.current : (running?.number ?? null),
+      replan: raw.replan === true,
+      auto: raw.auto === true,
+      changes: (Array.isArray(raw.changes) ? raw.changes : []).map((change) => ({
+        number: numberOf(change.number, 0),
+        from: statusOf(change.from),
+        to: statusOf(change.to),
       })),
+      steps,
     }
   } catch {
     return undefined
@@ -173,8 +207,16 @@ export function planHtml(
   const reason = plan.reason
     ? `<p class="jooby-plan-reason">${escapeHtml(labels.reason(plan.reason))}</p>`
     : ''
+  const head = `<span class="jooby-plan-title">${escapeHtml(labels.title)}</span><span class="jooby-pill">${escapeHtml(labels.progress(done, plan.steps.length))}</span><span class="jooby-pill jooby-stamp">${escapeHtml(labels.revision(plan.revision))}</span>`
+  const body = `<ol class="jooby-plan-steps">${items}</ol>${reason}`
 
-  return `<div class="jooby-plan"><div class="jooby-plan-head"><span class="jooby-plan-title">${escapeHtml(labels.title)}</span><span class="jooby-pill">${escapeHtml(labels.progress(done, plan.steps.length))}</span><span class="jooby-pill jooby-stamp">${escapeHtml(labels.revision(plan.revision))}</span></div><ol class="jooby-plan-steps">${items}</ol>${reason}</div>`
+  return done === plan.steps.length
+    ? `<details class="jooby-plan jooby-plan-settled"><summary class="jooby-plan-head">${head}</summary>${body}</details>`
+    : `<div class="jooby-plan"><div class="jooby-plan-head">${head}</div>${body}</div>`
+}
+
+export function planStepHtml(label: string, text: string): string {
+  return `<div class="jooby-step-marker"><span class="jooby-pill">${escapeHtml(label)}</span><span class="jooby-plan-text">${escapeHtml(text)}</span></div>`
 }
 
 export function metaHtml(options: {

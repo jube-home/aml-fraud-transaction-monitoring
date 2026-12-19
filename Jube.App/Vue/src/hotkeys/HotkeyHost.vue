@@ -172,7 +172,7 @@ const groups = computed<Group[]>(() => {
             class="flex flex-col gap-1"
             :data-testid="`hotkey-group-${group.groupKey}`"
           >
-            <h3 class="text-base-content/70 text-xs font-semibold uppercase">
+            <h3 class="text-xs font-semibold text-secondary">
               {{ t(group.groupKey) }}
             </h3>
             <ul class="flex flex-col">

@@ -48,13 +48,21 @@ describe('the Ask Jooby panel', () => {
     expect(classes).not.toContain('shrink-0')
   })
 
-  it('has a new conversation button and no second close control', async () => {
+  it('offers a new conversation and a close control that closes the panel', async () => {
     harness = await mountWith(JoobyWidget, {})
+    const widget = useJoobyWidgetStore(harness.pinia)
+    widget.toggle()
+    await harness.settle()
     const labels = Array.from(harness.byTestId('widget-panel')!.querySelectorAll('button'), (b) =>
       b.getAttribute('aria-label'),
     )
 
-    expect(labels).toEqual(['New conversation'])
+    expect(labels).toEqual(['New conversation', 'Close chat'])
+
+    harness.byTestId('widget-close')!.click()
+    await harness.settle()
+
+    expect(widget.open).toBe(false)
   })
 })
 

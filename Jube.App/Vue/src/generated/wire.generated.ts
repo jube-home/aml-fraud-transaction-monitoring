@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = 'D1FB0CA6EF3A8860'
+export const typesHash = '350CB5D16F51D2EC'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -8026,6 +8026,7 @@ function d_Jube_Dto_Query_Graph_GraphRenderRequestDto(value: unknown): unknown {
     anchors: ((v) => many(v, d_Jube_Dto_Query_Graph_GraphAnchorDto))(a[4] ?? null),
     dark: a[5] ?? null,
     captions: a[6] ?? null,
+    aspectRatio: a[7] ?? null,
   }
 }
 
@@ -8596,6 +8597,16 @@ function d_Jube_Dto_Query_TreeChildren_TreeChildrenVisualisationRegistryDto(valu
     key: a[1] ?? null,
     name: a[2] ?? null,
     color: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_VisualisationDashboard_VisualisationDashboardDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    registry: d_Jube_Dto_Repository_VisualisationRegistry_VisualisationRegistryDto(a[0] ?? null),
+    parameters: ((v) => many(v, d_Jube_Dto_Repository_VisualisationRegistryParameter_VisualisationRegistryParameterDto))(a[1] ?? null),
+    tiles: ((v) => many(v, d_Jube_Dto_Repository_VisualisationRegistryDatasource_VisualisationRegistryDatasourceDto))(a[2] ?? null),
   }
 }
 
@@ -14913,6 +14924,7 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Query.TreeChildren.TreeChildrenEntityAnalysisModelDto': d_Jube_Dto_Query_TreeChildren_TreeChildrenEntityAnalysisModelDto,
   'Jube.Dto.Query.TreeChildren.TreeChildrenRoleRegistryDto': d_Jube_Dto_Query_TreeChildren_TreeChildrenRoleRegistryDto,
   'Jube.Dto.Query.TreeChildren.TreeChildrenVisualisationRegistryDto': d_Jube_Dto_Query_TreeChildren_TreeChildrenVisualisationRegistryDto,
+  'Jube.Dto.Query.VisualisationDashboard.VisualisationDashboardDto': d_Jube_Dto_Query_VisualisationDashboard_VisualisationDashboardDto,
   'Jube.Dto.Query.VisualisationRegistrySummary.VisualisationRegistrySummaryDto': d_Jube_Dto_Query_VisualisationRegistrySummary_VisualisationRegistrySummaryDto,
   'Jube.Dto.Query.WireSchema.WireSchemaDto': d_Jube_Dto_Query_WireSchema_WireSchemaDto,
   'Jube.Dto.Query.WireSchema.WireSchemaFieldDto': d_Jube_Dto_Query_WireSchema_WireSchemaFieldDto,

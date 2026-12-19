@@ -15,13 +15,14 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
-import { ShieldAlert } from 'lucide-vue-next'
 import { meQueryOptions } from '../auth/me'
 import { useStoryPath } from '../composables/useStoryPath'
 import HubDeck from '../components/HubDeck.vue'
 import PayloadGrid from '../components/PayloadGrid.vue'
 import PerformanceCard from '../components/PerformanceCard.vue'
 import StorySpine from '../components/StorySpine.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
+import ApiAlert from '../components/ApiAlert.vue'
 import {
   encodeAddress,
   levelOf,
@@ -120,28 +121,21 @@ useJoobyPageContext(() => ({ pageName: 'Performance', state: 'readonly', record:
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminPerformance-page">
     <h1 class="sr-only">{{ t('nav.adminPerformance') }}</h1>
 
-    <div
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :label="t('perfHub.loading')"
       data-testid="perf-loading"
-    >
-      <span class="sr-only">{{ t('perfHub.loading') }}</span>
-      <div class="skeleton h-10 w-full"></div>
-      <div class="skeleton h-48 w-full"></div>
-    </div>
+    />
 
-    <div
+    <ApiAlert
       v-else-if="me.isError.value || !me.data.value?.landlord"
       key="denied"
-      role="alert"
-      class="alert alert-error"
+      kind="denied"
       data-testid="perf-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('perfHub.denied') }}</span>
-    </div>
+      {{ t('perfHub.denied') }}
+    </ApiAlert>
 
     <StorySpine v-else key="story" :beats="beats" @reopen="onReopen">
       <template #default>

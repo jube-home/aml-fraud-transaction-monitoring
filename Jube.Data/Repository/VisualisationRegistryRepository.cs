@@ -89,6 +89,15 @@ namespace Jube.Data.Repository
                 && (w.Deleted == 0 || w.Deleted == null), token);
         }
 
+        public Task<List<VisualisationRegistry>> GetActiveOnlyAsync(CancellationToken token = default)
+        {
+            return VisualisationVisibility.Visible(dbContext, userName).Where(w =>
+                    w.TenantRegistryId == tenantRegistryId
+                    && w.Active == 1
+                    && (w.Deleted == 0 || w.Deleted == null))
+                .OrderBy(o => o.Id).ToListAsync(token);
+        }
+
         public Task<VisualisationRegistry> GetByIdAsync(int id, CancellationToken token = default)
         {
             return dbContext.VisualisationRegistry.FirstOrDefaultAsync(w => w.Id == id

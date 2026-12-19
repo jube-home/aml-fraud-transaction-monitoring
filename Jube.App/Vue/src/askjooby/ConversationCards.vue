@@ -18,7 +18,7 @@ import StatCard from '../components/StatCard.vue'
 import { originClass, type ConversationRow } from './conversationSearchApi'
 import { conversationWhen } from './conversationWhen'
 
-defineProps<{ summary: ConversationRow; own?: boolean }>()
+defineProps<{ summary: ConversationRow }>()
 
 const { t, locale } = useI18n()
 
@@ -26,12 +26,8 @@ const when = (value: string | null | undefined): string => conversationWhen(valu
 </script>
 
 <template>
-  <div
-    class="grid w-full gap-3 sm:grid-cols-2"
-    :class="own ? 'lg:grid-cols-3' : 'xl:grid-cols-4'"
-    data-testid="conversation-cards"
-  >
-    <StatCard v-if="!own" key="user" :title="t('askJoobyConversations.filters.user')" small>
+  <div class="grid w-full gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="conversation-cards">
+    <StatCard :title="t('askJoobyConversations.filters.user')" small>
       <span class="break-all" data-testid="conversation-user">{{
         summary.createdUser ?? '—'
       }}</span>

@@ -12,6 +12,9 @@
  */
 
 using System;
+using System.Globalization;
+using System.Linq;
+using System.Text.RegularExpressions;
 using FluentAssertions;
 using Jube.Dto.Query.Graph;
 using Jube.Service.Charts;
@@ -20,8 +23,11 @@ using Xunit;
 namespace Jube.Test.Charting.Diagrams
 {
     [Trait("Category", "Unit")]
-    public sealed class GraphChartRendererTests
+    public sealed partial class GraphChartRendererTests
     {
+        [GeneratedRegex("viewBox=\"0 0 ([0-9.]+) ([0-9.]+)\"")]
+        private static partial Regex ViewBox();
+
         private static GraphNodeDto Node(long id, int depth = 0, bool seed = false)
         {
             return new GraphNodeDto { Id = id, Key = "AccountId", Value = "A" + id, Depth = depth, Seed = seed };
@@ -40,6 +46,34 @@ namespace Jube.Test.Charting.Diagrams
                 Count = 1,
                 Weight = 1
             };
+        }
+
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        public void AWideCanvasSpreadsTheLayoutAcrossItsWidth(int layoutId)
+        {
+            var seed = Node(1, seed: true);
+            var graph = new GraphNeighbourhoodDto
+            {
+                Seed = seed,
+                Nodes = [seed, .. Enumerable.Range(2, 60).Select(id => Node(id, 1))],
+                Edges = [.. Enumerable.Range(2, 60).Select(id => Edge(id, 1, id, Guid.NewGuid()))]
+            };
+
+            var square = Shape(GraphChartRenderer.Render(graph, new GraphRenderRequestDto(), layoutId).Svg);
+            var wide = Shape(GraphChartRenderer
+                .Render(graph, new GraphRenderRequestDto { AspectRatio = 2 }, layoutId).Svg);
+
+            wide.Should().BeGreaterThan(square * 1.4);
+        }
+
+        private static double Shape(string svg)
+        {
+            var box = ViewBox().Match(svg);
+
+            return double.Parse(box.Groups[1].Value, CultureInfo.InvariantCulture) /
+                   double.Parse(box.Groups[2].Value, CultureInfo.InvariantCulture);
         }
 
         [Fact]

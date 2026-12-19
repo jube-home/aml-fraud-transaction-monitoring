@@ -78,9 +78,7 @@ async function stub(page: Page, landlord = true) {
     route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
   await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
-  await page.route('**/api/GridModel', (route) =>
-    route.fulfill({ json: ['HttpProcessingCounter'] }),
-  )
+  await page.route('**/api/GridModel/All', (route) => route.fulfill({ json: [model] }))
   await page.route('**/api/GridModel/HttpProcessingCounter', (route) =>
     route.fulfill({ json: model }),
   )

@@ -15,6 +15,7 @@ const precachedExtensions = ['.js', '.css']
 const eagerFont = /\/assets\/(bpmn-|[a-z-]+-latin(-ext)?-\d+-normal-)[^/]*\.woff2$/
 const precachedRoots = ['/assets/', '/vendor/', '/css/']
 const extraFiles = [
+  '/boot-retry.js',
   '/favicon.ico',
   '/favicon-32.png',
   '/apple-touch-icon.png',

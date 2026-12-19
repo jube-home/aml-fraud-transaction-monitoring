@@ -344,6 +344,11 @@
     "errorFeedback": "Couldn't save feedback: {message}",
     "hintTickOrType": "Tick one or more, or just type your own answer below.",
     "hintTick": "Tick one or more.",
+    "interimChecking": "Interim: not the final answer yet.",
+    "interimReplaced": "_Interim text. The final answer is below._",
+    "interimUnfinished": "Interim: the answer was not completed.",
+    "guidanceSent": "Passed to the run that is still going. If it has stalled, press Stop.",
+    "stillRunning": "This run is still going. A new message is passed to it as guidance. Press Stop to end it.",
     "feedbackGood": "Good response, worth remembering",
     "feedbackBad": "Bad response, worth remembering as an example to avoid",
     "feedbackFlag": "Not what I asked",
@@ -379,7 +384,13 @@
     "newConversationUnavailable": "This conversation is already new.",
     "attachTypes": "Attach text (.txt, .md, .csv, .json, .log; 10 MB), PDF (10 MB, 50 pages) or image (.png, .jpg, .gif, .webp; 5 MB) files. Paste or drop them here too.",
     "sendEmpty": "Type a message first.",
-    "sendUploading": "Wait for the upload to finish."
+    "sendUploading": "Wait for the upload to finish.",
+    "planStep": "Step {current} of {total}",
+    "planTrackerLabel": "Show the plan: {progress}",
+    "planCheck": "Done when: {check}",
+    "planAuto": "Updated by the platform",
+    "more": "More",
+    "openInAskJooby": "Open in Ask Jooby"
   },
   "turnHealth": {
     "title": "Run health",
@@ -439,6 +450,7 @@
       "RouteDeclined": "The specialist that answered said the request was outside its scope, so the next message is routed afresh."
     },
     "observeOnly": "This only informs. It does not stop or steer the run.",
+    "countermeasures": "Countermeasures: near a limit Jooby is told to answer with what it has; at a limit its tools are removed and it wraps up. The same request repeated is not run again.",
     "steerLabel": "Guidance for Jooby",
     "steerPlaceholder": "Tell Jooby what to do instead",
     "steer": "Steer",
@@ -3619,7 +3631,7 @@
       "nextSteps": "Process steps waiting for you on this case.",
       "record": "Add what you found or set a reminder. Nothing here closes or moves the case.",
       "decide": "Move, check, override or close the case.",
-      "start": "Start a form, process or macro on this case.",
+      "start": "Start a process, form or macro on this case.",
       "yourView": "Your judgement of the case and the key.",
       "more": "Linked cases and regulatory reports.",
       "currentStatus": "Escalate moves the case straight to the escalation status of the current one.",
@@ -7872,7 +7884,8 @@
       "global": "Everywhere",
       "cases": "Cases",
       "case": "A case",
-      "slots": "Your quick slots"
+      "slots": "Your quick slots",
+      "askJooby": "Ask Jooby"
     },
     "cases": {
       "skim": "Open the next case in the queue",
@@ -7892,7 +7905,12 @@
       "toggleRight": "Show or hide the Decide pane"
     },
     "palette": "Open the command palette",
-    "slot": "Run a pinned command"
+    "slot": "Run a pinned command",
+    "askJooby": {
+      "newConversation": "Start a new conversation",
+      "conversations": "Show or hide conversations",
+      "message": "Go to the message box"
+    }
   },
   "palette": {
     "title": "Command palette",
@@ -7936,7 +7954,7 @@
       "to": "To",
       "flagged": "Marked not what was asked",
       "guard": "Refused by a guard",
-      "apply": "Apply",
+      "apply": "Search",
       "clear": "Clear",
       "any": "Any",
       "turnState": "Run state",

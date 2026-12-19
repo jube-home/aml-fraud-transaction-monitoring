@@ -139,7 +139,8 @@ namespace Jube.AskJooby.Agents
             }
 
             loggedChatClient = new ToolCallAndResultGuardChatClient(
-                loggedChatClient, context.GuardRejectionLedger, context.IsLandlord, context.AgentGuardRules);
+                loggedChatClient, context.GuardRejectionLedger, context.IsLandlord, context.AgentGuardRules,
+                context.TurnAsk, definition.ScreensReplyTopic);
 
             if (context.Governor is not null)
             {

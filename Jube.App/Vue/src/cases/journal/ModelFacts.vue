@@ -80,7 +80,7 @@ function directionText(item: (typeof inputs.value)[number]): string {
 <template>
   <div class="flex min-w-0 flex-col gap-4" :data-testid="`journal-facts-${adaptation.name}`">
     <section class="flex flex-col gap-1" :data-testid="`journal-facts-identity-${adaptation.name}`">
-      <h4 class="text-xs font-semibold uppercase text-base-content/70">
+      <h4 class="text-xs font-semibold text-secondary">
         {{ t('journal.facts.group.identity') }}
       </h4>
       <dl class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-3 gap-y-1 text-sm">
@@ -102,7 +102,7 @@ function directionText(item: (typeof inputs.value)[number]): string {
     </section>
 
     <section class="flex flex-col gap-1">
-      <h4 class="text-xs font-semibold uppercase text-base-content/70">
+      <h4 class="text-xs font-semibold text-secondary">
         {{ t('journal.facts.group.score') }}
       </h4>
       <dl class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-3 gap-y-1 text-sm">
@@ -136,7 +136,7 @@ function directionText(item: (typeof inputs.value)[number]): string {
     </section>
 
     <section class="flex flex-col gap-1">
-      <h4 class="text-xs font-semibold uppercase text-base-content/70">
+      <h4 class="text-xs font-semibold text-secondary">
         {{ t('journal.facts.group.training') }}
       </h4>
       <dl class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-3 gap-y-1 text-sm">
@@ -156,7 +156,7 @@ function directionText(item: (typeof inputs.value)[number]): string {
     </section>
 
     <section class="flex flex-col gap-1">
-      <h4 class="text-xs font-semibold uppercase text-base-content/70">
+      <h4 class="text-xs font-semibold text-secondary">
         {{ t('journal.facts.group.performance') }}
       </h4>
       <dl class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-3 gap-y-1 text-sm">
@@ -187,7 +187,7 @@ function directionText(item: (typeof inputs.value)[number]): string {
     </section>
 
     <section class="flex flex-col gap-1" :data-testid="`journal-facts-inputs-${adaptation.name}`">
-      <h4 class="text-xs font-semibold uppercase text-base-content/70">
+      <h4 class="text-xs font-semibold text-secondary">
         {{ t('journal.facts.group.inputs') }}
       </h4>
       <p v-if="inputs.length === 0" key="none" class="text-sm text-base-content/70">
@@ -217,7 +217,7 @@ function directionText(item: (typeof inputs.value)[number]): string {
     </section>
 
     <section class="flex flex-col gap-1">
-      <h4 class="text-xs font-semibold uppercase text-base-content/70">
+      <h4 class="text-xs font-semibold text-secondary">
         {{ t('journal.facts.group.health') }}
       </h4>
       <p v-if="adaptation.error" key="error" class="text-sm" role="alert">
@@ -238,7 +238,7 @@ function directionText(item: (typeof inputs.value)[number]): string {
     </section>
 
     <section class="flex flex-col gap-1">
-      <h4 class="text-xs font-semibold uppercase text-base-content/70">
+      <h4 class="text-xs font-semibold text-secondary">
         {{ t('journal.facts.group.changes') }}
       </h4>
       <p class="text-sm text-base-content/70">{{ t('journal.facts.changesNotDeclared') }}</p>

@@ -204,7 +204,7 @@ const add = useMutation({
         :open="peekToggled ?? cards.isOpen(peekCard, true)"
         @toggle="peekWasToggled($event)"
       >
-        <summary class="collapse-title min-h-0 py-2 text-sm font-semibold">
+        <summary class="collapse-title min-h-0 py-2 text-sm heading-title">
           {{ t('replay.result.peek') }}
         </summary>
         <div class="collapse-content flex min-w-0 flex-col gap-3">

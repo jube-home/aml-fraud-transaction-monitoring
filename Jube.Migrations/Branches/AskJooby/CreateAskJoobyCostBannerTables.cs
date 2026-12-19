@@ -46,7 +46,8 @@ namespace Jube.Migrations.Branches.AskJooby
                 "INSERT INTO \"AskJoobyRerankFee\" " +
                 "(\"ModelTypeId\",\"RatePerDocumentCompared\",\"RatePerMillionTokensCompared\"," +
                 "\"CreatedDate\",\"CreatedUser\") VALUES " +
-                "(4, NULL, 0.01, now(), 'Administrator');");
+                "(4, NULL, 0.01, now(), 'Administrator')," +
+                "(5, NULL, 0.20, now(), 'Administrator');");
 
             return;
 
@@ -86,7 +87,7 @@ namespace Jube.Migrations.Branches.AskJooby
             Execute.Sql(
                 "COMMENT ON COLUMN \"AskJoobyEmbeddingCall\".\"ModelTypeId\" IS " +
                 "'See Jube.Data.Repository.Models.AskJoobyModelType. 0=Unknown, 1=DeepSeekV41Flash, " +
-                "2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3. NULL behaves as 0.';");
+                "2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3, 5=Qwen3Reranker06B. NULL behaves as 0.';");
         }
 
         private void CreateAskJoobyRerankCall()
@@ -108,7 +109,7 @@ namespace Jube.Migrations.Branches.AskJooby
             Execute.Sql(
                 "COMMENT ON COLUMN \"AskJoobyRerankCall\".\"ModelTypeId\" IS " +
                 "'See Jube.Data.Repository.Models.AskJoobyModelType. 0=Unknown, 1=DeepSeekV41Flash, " +
-                "2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3. NULL behaves as 0.';");
+                "2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3, 5=Qwen3Reranker06B. NULL behaves as 0.';");
 
             Execute.Sql(
                 "COMMENT ON COLUMN \"AskJoobyRerankCall\".\"TokensCompared\" IS " +
@@ -190,7 +191,7 @@ namespace Jube.Migrations.Branches.AskJooby
             Execute.Sql(
                 "COMMENT ON COLUMN \"AskJoobyRerankFee\".\"ModelTypeId\" IS " +
                 "'See Jube.Data.Repository.Models.AskJoobyModelType. 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, " +
-                "3=BgeM3, 4=BgeRerankerV2M3.';");
+                "3=BgeM3, 4=BgeRerankerV2M3, 5=Qwen3Reranker06B.';");
         }
 
         private void CreateAskJoobyTurnCost()

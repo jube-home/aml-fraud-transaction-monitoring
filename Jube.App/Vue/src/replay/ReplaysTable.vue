@@ -19,6 +19,7 @@ import { GitCompareArrows, History, Play, TriangleAlert } from 'lucide-vue-next'
 import DataGrid from '../components/DataGrid.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
+import EmptyState from '../components/EmptyState.vue'
 import { useFormat } from '../composables/useFormat'
 import { useGridExpandLabels } from '../composables/useGridExpandLabels'
 import { usePagerLabels } from '../composables/usePagerLabels'
@@ -128,14 +129,9 @@ function compare(): void {
       <div class="skeleton h-10 w-full"></div>
       <div class="skeleton h-24 w-full"></div>
     </div>
-    <p
-      v-else-if="rows.length === 0"
-      key="empty"
-      class="text-base-content/70 py-6 text-center text-sm"
-      data-testid="replay-empty"
-    >
+    <EmptyState v-else-if="rows.length === 0" key="empty" data-testid="replay-empty">
       {{ t('replay.none') }}
-    </p>
+    </EmptyState>
     <div v-else key="table" class="min-w-0" data-testid="replay-table">
       <DataGrid
         :columns="columns"

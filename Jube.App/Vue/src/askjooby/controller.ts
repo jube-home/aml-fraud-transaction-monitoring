@@ -16,7 +16,8 @@ import { ApiError } from '../api/useApi'
 import { kindOf, refusalOf } from './attachmentRules'
 import { pickOfflineWelcome, pickUnpermittedWelcome } from './offlineWelcome'
 import { formatTimestamp, joinWithAnd } from './format'
-import { activityHtml, metaHtml, thinkingLabel } from './render'
+import { activityHtml, metaHtml, parsePlan, thinkingLabel } from './render'
+import { advanceTiming, emptyTiming, timingOf, type PlanTiming } from './planTracker'
 import { createTranscriptWriter } from './transcriptWriter'
 import type { JoobyApi } from './api'
 import type { TurnHealth } from './turnHealth'
@@ -26,6 +27,7 @@ import type {
   MessageStats,
   PendingApproval,
   PendingAttachment,
+  PlanView,
   StreamItem,
   TranscriptEntry,
 } from './types'
@@ -69,6 +71,8 @@ export interface JoobyState {
   approvals: PendingApproval[]
   resume: { runId: number } | null
   health: TurnHealth | null
+  plan: PlanView | null
+  planTiming: PlanTiming
   hasExchange: boolean
   empty: boolean
   startedAt: string | null
@@ -84,8 +88,6 @@ interface ReplyContext {
   isGreeting: boolean
   assistantIndex: number | null
   assistantText: string
-  streamedIndex: number | null
-  streamedText: string
   assistantAt: Date | null
   metaIndex: number | null
   messageId: number | null
@@ -93,19 +95,21 @@ interface ReplyContext {
   thinkingPasses: Map<string, { index: number; text: string }>
   rejoining: boolean
   rejoined: boolean
+  segments: { index: number; text: string }[]
 }
+
+const elsewherePollMs = 4000
 
 function restartReply(context: ReplyContext): void {
   context.assistantIndex = null
   context.assistantText = ''
-  context.streamedIndex = null
-  context.streamedText = ''
   context.metaIndex = null
   context.messageId = null
   context.stats = undefined
   context.thinkingPasses.clear()
   context.rejoining = false
   context.rejoined = true
+  context.segments = []
 }
 
 function refusalMessage(error: unknown): string | undefined {
@@ -144,6 +148,8 @@ export function createJoobyController(options: JoobyOptions) {
     approvals: [],
     resume: null,
     health: null,
+    plan: null,
+    planTiming: emptyTiming(),
     hasExchange: false,
     empty: false,
     startedAt: null,
@@ -152,6 +158,7 @@ export function createJoobyController(options: JoobyOptions) {
 
   const runs = new Map<number, StreamRun>()
   const busyConversations = new Set<number>()
+  const elsewhere = new Set<number>()
   let surface: ChatSurface | undefined
   let creating: Promise<number> | undefined
   let pendingKey = 0
@@ -213,11 +220,38 @@ export function createJoobyController(options: JoobyOptions) {
     state.resume = null
     state.health = null
 
+    const last = entries
+      .map((entry) => entry.kind === 'Message' && entry.role === 'User')
+      .lastIndexOf(true)
+    const plans = entries.slice(last + 1).flatMap((entry) => (entry.kind === 'Plan' ? [entry] : []))
+
+    state.plan = parsePlan(plans.at(-1)?.detail) ?? null
+    state.planTiming = timingOf(
+      plans.map((entry) => ({
+        current: parsePlan(entry.detail)?.current ?? null,
+        at: Date.parse(entry.createdDate ?? ''),
+      })),
+    )
+
     const times = writer.renderTranscript(entries)
 
     state.startedAt = times.startedAt
 
     if (times.updatedAt === null) state.updatedAt = null
+  }
+
+  function followPlan(detail: string | null | undefined): void {
+    const plan = parsePlan(detail)
+
+    if (!plan) return
+
+    state.plan = plan
+    state.planTiming = advanceTiming(state.planTiming, plan.current, now().getTime())
+  }
+
+  function forgetPlan(): void {
+    state.plan = null
+    state.planTiming = emptyTiming()
   }
 
   function showSelection(choices: string[] | undefined, hint: string): void {
@@ -238,6 +272,60 @@ export function createJoobyController(options: JoobyOptions) {
     else surface?.update(context.metaIndex, { html })
   }
 
+  function interim(text: string, label: string): string {
+    const banner = `> **${label}**`
+
+    return prose(`${banner}\n\n${text}\n\n${banner}`)
+  }
+
+  function draftLabel(): string {
+    return say('interimChecking', 'Interim: not the final answer yet.')
+  }
+
+  function streamReply(context: ReplyContext, chunk: string): void {
+    context.assistantText += chunk
+
+    if (context.assistantIndex === null && !/[\p{L}\p{N}]/u.test(context.assistantText)) return
+
+    const text = context.isGreeting
+      ? prose(context.assistantText)
+      : interim(context.assistantText, draftLabel())
+
+    if (context.assistantIndex === null) {
+      context.assistantAt = now()
+      context.assistantIndex = show({ role: 'ai', text })
+      context.segments.push({ index: context.assistantIndex, text: context.assistantText })
+    } else {
+      surface?.update(context.assistantIndex, { text })
+      context.segments.at(-1)!.text = context.assistantText
+    }
+  }
+
+  function finishReply(context: ReplyContext, chunk: string, replace: boolean): void {
+    const last = context.segments.at(-1)
+    const text = replace && chunk ? chunk : (context.assistantText || (last?.text ?? '')) + chunk
+    const inPlace = context.segments.length === 1 && context.assistantIndex === last?.index
+
+    if (!inPlace) {
+      const note = '_Interim text. The final answer is below._'
+
+      context.segments.forEach((segment) =>
+        surface?.update(segment.index, { text: say('interimReplaced', note) }),
+      )
+      context.assistantIndex = null
+    }
+
+    context.assistantText = text
+    context.segments = []
+
+    if (context.assistantIndex !== null) {
+      surface?.update(context.assistantIndex, { text: prose(text) })
+    } else if (text) {
+      context.assistantAt = now()
+      context.assistantIndex = show({ role: 'ai', text: prose(text) })
+    }
+  }
+
   function handle(conversationId: number, item: StreamItem, context: ReplyContext): void {
     if (item.kind === 'Title') {
       options.onConversationsChanged()
@@ -250,11 +338,6 @@ export function createJoobyController(options: JoobyOptions) {
       context.thinkingPasses.delete(thinkingLabel(label) ?? '')
     }
     const resetAssistant = (): void => {
-      if (context.assistantIndex !== null) {
-        context.streamedIndex = context.assistantIndex
-        context.streamedText = context.assistantText
-      }
-
       context.assistantIndex = null
       context.assistantText = ''
       context.metaIndex = null
@@ -267,32 +350,8 @@ export function createJoobyController(options: JoobyOptions) {
         context.thinkingPasses.clear()
         state.thinking = false
 
-        if (
-          context.assistantIndex === null &&
-          context.streamedIndex !== null &&
-          (item.replace || !item.text)
-        ) {
-          context.assistantIndex = context.streamedIndex
-          context.assistantText = context.streamedText
-        }
-
-        if (item.text) {
-          context.assistantText = item.replace ? item.text : context.assistantText + item.text
-
-          if (context.assistantIndex === null) {
-            context.assistantAt = now()
-            context.assistantIndex = show({
-              role: 'ai',
-              text: prose(context.assistantText),
-            })
-          } else {
-            surface?.update(context.assistantIndex, {
-              text: prose(context.assistantText),
-            })
-          }
-        }
-
         if (item.messageId) {
+          finishReply(context, item.text ?? '', item.replace ?? false)
           context.messageId = context.isGreeting ? null : item.messageId
           showValidationNotes(context.assistantText)
           showMeta(context)
@@ -300,6 +359,8 @@ export function createJoobyController(options: JoobyOptions) {
           showSvgBlocks(context.assistantText)
 
           if (item.attachments?.length) void addAttachments(item.attachments)
+        } else if (item.text) {
+          streamReply(context, item.text)
         }
 
         surface?.scrollToBottom()
@@ -343,6 +404,7 @@ export function createJoobyController(options: JoobyOptions) {
       case 'Plan':
         resetAssistant()
         showPlan(item.text, item.detail)
+        followPlan(item.detail)
         state.thinking = true
         break
       case 'Guard':
@@ -412,14 +474,15 @@ export function createJoobyController(options: JoobyOptions) {
 
     writer.resetPlan()
 
-    if (current(conversationId)) state.health = null
+    if (current(conversationId)) {
+      state.health = null
+      forgetPlan()
+    }
 
     const context: ReplyContext = {
       isGreeting,
       assistantIndex: null,
       assistantText: '',
-      streamedIndex: null,
-      streamedText: '',
       assistantAt: null,
       metaIndex: null,
       messageId: null,
@@ -427,6 +490,7 @@ export function createJoobyController(options: JoobyOptions) {
       thinkingPasses: new Map(),
       rejoining: false,
       rejoined: false,
+      segments: [],
     }
 
     runs.set(conversationId, { abort, context })
@@ -436,7 +500,18 @@ export function createJoobyController(options: JoobyOptions) {
     try {
       const items = await options.api.stream(path, conversationId, body, abort.signal)
 
-      for await (const item of items) handle(conversationId, item, context)
+      let received = 0
+
+      for await (const item of items) {
+        received += 1
+        handle(conversationId, item, context)
+      }
+
+      if (received === 0 && !isGreeting && current(conversationId)) {
+        const sent = 'Passed to the run that is still going. If it has stalled, press Stop.'
+
+        addActivity('Step', say('guidanceSent', sent))
+      }
     } catch (error) {
       if (
         !(error instanceof DOMException && error.name === 'AbortError') &&
@@ -451,6 +526,14 @@ export function createJoobyController(options: JoobyOptions) {
         )
       }
     } finally {
+      const unfinished = context.segments.at(-1)
+
+      if (unfinished && !context.isGreeting && current(conversationId) && !context.rejoining) {
+        const label = say('interimUnfinished', 'Interim: the answer was not completed.')
+
+        surface?.update(unfinished.index, { text: interim(unfinished.text, label) })
+      }
+
       runs.delete(conversationId)
       setBusy(conversationId, false)
       options.onConversationsChanged()
@@ -460,6 +543,41 @@ export function createJoobyController(options: JoobyOptions) {
         state.stopping = false
 
         if (context.rejoined) void openConversation(conversationId, false)
+      }
+    }
+  }
+
+  async function liveElsewhere(id: number): Promise<boolean> {
+    try {
+      const row = await options.api.summary?.(id)
+
+      return (row?.liveTurns ?? 0) > 0
+    } catch {
+      return false
+    }
+  }
+
+  function showStillRunning(): void {
+    const note =
+      'This run is still going. A new message is passed to it as guidance. Press Stop to end it.'
+
+    addActivity('Step', say('stillRunning', note))
+  }
+
+  async function watchElsewhere(id: number): Promise<void> {
+    while (elsewhere.has(id)) {
+      await new Promise((resolve) => setTimeout(resolve, elsewherePollMs))
+
+      if (!elsewhere.has(id)) return
+
+      if (await liveElsewhere(id)) continue
+
+      elsewhere.delete(id)
+      setBusy(id, false)
+
+      if (current(id)) {
+        state.stopping = false
+        void openConversation(id, false)
       }
     }
   }
@@ -517,6 +635,20 @@ export function createJoobyController(options: JoobyOptions) {
 
     if (!current(id)) return
 
+    const running = !runs.has(id) && entries.length > 0 && (await liveElsewhere(id))
+
+    if (!current(id)) return
+
+    if (running) {
+      const watching = elsewhere.has(id)
+
+      elsewhere.add(id)
+      setBusy(id, true)
+      showStillRunning()
+
+      if (!watching) void watchElsewhere(id)
+    }
+
     if (rerun && runs.get(id) === rerun) restartReply(rerun.context)
     else if (rerun) void openConversation(id, false)
 
@@ -571,6 +703,7 @@ export function createJoobyController(options: JoobyOptions) {
     runs.get(id)?.abort.abort()
     runs.delete(id)
     busyConversations.delete(id)
+    elsewhere.delete(id)
     options.onConversationsChanged()
 
     if (current(id)) {
@@ -579,6 +712,7 @@ export function createJoobyController(options: JoobyOptions) {
       state.thinking = false
       state.hasExchange = false
       state.empty = false
+      forgetPlan()
       writer.clear()
     }
   }
@@ -613,6 +747,8 @@ export function createJoobyController(options: JoobyOptions) {
     if (!displayed) addMessage('User', text, { timestamp: now() })
     else state.hasExchange = true
 
+    surface?.scrollToBottom(true)
+
     if (ready.length > 0) {
       await addAttachments(ready.map(({ id, name, kind }) => ({ id: id!, name, kind })))
     }
@@ -634,6 +770,9 @@ export function createJoobyController(options: JoobyOptions) {
     if (busyConversations.has(conversationId)) {
       try {
         await options.api.guidance(conversationId, text)
+        const sent = 'Passed to the run that is still going. If it has stalled, press Stop.'
+
+        addActivity('Step', say('guidanceSent', sent))
       } catch {
         addActivity(
           'Error',
@@ -725,7 +864,7 @@ export function createJoobyController(options: JoobyOptions) {
       addActivity('Step', say('stopped', 'Stopped.'))
     }
 
-    if (options.offline || run === undefined) {
+    if (options.offline || (run === undefined && !elsewhere.has(id))) {
       abortLocally()
 
       return
@@ -871,9 +1010,14 @@ export function createJoobyController(options: JoobyOptions) {
       : [...state.selected, option]
   }
 
+  function dispose(): void {
+    elsewhere.clear()
+  }
+
   return {
     state,
     attach,
+    dispose,
     openConversation,
     newConversation,
     removeConversation,

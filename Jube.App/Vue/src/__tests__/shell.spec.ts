@@ -111,6 +111,32 @@ describe('the signed-in shell', () => {
     expect(root.querySelector('[data-testid="account-button"]')?.textContent).toContain('alex')
   })
 
+  it.each([
+    { permissions: [6], fetched: false },
+    { permissions: [6, 1], fetched: true },
+    { permissions: [6, 28], fetched: true },
+  ])(
+    'prefetches the dashboard bundle with permissions $permissions: $fetched',
+    async ({ permissions, fetched }) => {
+      reply(200, { ...me, permissions })
+      await mountApp('/sanctions')
+
+      await vi.waitFor(() =>
+        expect(fetchMock.mock.calls.some(([url]) => String(url).includes('PlatformHold'))).toBe(
+          true,
+        ),
+      )
+      await settle()
+      await settle()
+
+      expect(
+        fetchMock.mock.calls.some(([url]) =>
+          String(url).includes('/api/VisualisationDashboard/All'),
+        ),
+      ).toBe(fetched)
+    },
+  )
+
   it('sends an anonymous visitor to sign-in with the return address', async () => {
     reply(401)
     const { router, root } = await mountApp('/sanctions')

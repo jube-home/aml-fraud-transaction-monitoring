@@ -26,6 +26,7 @@ import {
   wireKeyHeader,
   wireTimeHeader,
 } from '../wireCrypto'
+import { fromBase64, serverKeys, unwrap } from '../../test-support/wireCryptoKit'
 
 const interopPrivateKey =
   'MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDdgOjUn9Se3dEs8OUKYJLI3xLNJFouoXxAkoNhAszKQJUOiSw4orP2t7EeDVZPcEio/EJ6FkrVcjCIbTUzF+YeynPpQsp0jpidoJPA6xAw3ZNQvavKsUAtV7+fIpUG2J4OYLtHmb40IkAvP6yLoG7mBqa3YjBnkzOWgWFW96SnYR3KuGN+pBOOl06cbyZBXYIQHhuRwuEsHGwu1AguyZn6rMfuKMGeOhTiTFj2OaALm4X+/FjuLIUeHcO0xOSRUbwsVHRgpvrSUdCtoTHiN8yiogukhyiNntuONCkewvq6kOdh1nYFxk4zhREV5ey5S8vCdu5rxx2OEHZ+Sr89eWGJAgMBAAECggEAFi9nIoSvownMfZfTGOr7SKsvEuTlM25xJ3aFOh4xrMAzLbWHfFSvebKERuJHFsXEQUiiz9+TtzUsrz1g6rEmF0dnvKE37dyqZH9EzTm98Wb/7kJRBogiSWhUhPfNvVXM3tvJZi574nTbwN+7xHBZKyjXYd6vwm/35scmnLNJBop/3knMmiUz1hFtWtsgb2cTG3THM4OgseSVVxjvV+/dJfP/rty3QC8i4JL6zmHKbB1swN7MFh/KrMW081rTHYn4MRVjyfEedg28dy53dbzYmY6UdBNzouwOW1PmN5ckvMJCpNEjPYIdu7J3M6PRGuLt/CrIjkd2XGpHDdKElxMiAQKBgQDz+mYIr7j/kOSwZ65rBijNWaw8EUaxghUWDpT82A/UjFwZTl5FDEYwLH2OoRl25Dz5UW4UaPLOUASwqsQB5hApG4X32rqAbv1O8g0bzgg61A6yGqAQYIISXJabj4Ucv8H2NebDI326CA23QSdvsxYtV0x/JbEV5KjuE2w9x5HBWQKBgQDoawLWNVdsKSxSiKnToACowf5T3knKDBq17IVOYsTOGKAGB6xLtM3di51cnBVdfwx1WBV8BXbV+8qxpvNfdOzMMxDA4NZ3TNupojET4wh6UBbv+jppNHTgnkLa9Ob2AgYIw5RHc3gIehVsoA21ZEcOnp3ZKHHj8SQBKNGekibrsQKBgD7RV/gglndm7RrmdygjO9oznn8Qy6zkm11Ef+PiFaFaSlRRsz//+wpoSiOxIwdTmMdwyfEDXJD2VV7PeQwsGjkbVxEMBj0PVrU+6VUhZUkQVIBTDqdo0dS8diKzf0h5rw0fr7zKpJKDhFSMuASwjaM6+P07zS6f40b5RUNa4RJxAoGASOqx1CSeDdgJCMfJiBRtwIREV2mo+tO7WZIf7Iy+M+6z3dBwdLv/zl7r+s8ZQOEINpRxARzxwIajfALl3e/gDtyCiBDCGGGrlNfGz/dthHo2CAoYY0NK2+GrFei5wTq3S+6YSaZnZTlwGUlJo7wXMvX+jc/Lk3jnE9oLkdVGkrECgYBDGKL1RIlXnFfd96c+eP1lqsJkZ4WoBu5Ii/shdkY/eC4nqJTC/wQjOceCMhohG9k/3eYANEbIZP5p0tC0u/FtpPxie65IHMdI8HBeZLgrzSDWgq7khvDo3mRWwLr7qa8QqSGMxgnGxESK1faQ297CBzS5yylQyNc0WG+eIjKNVw=='
@@ -36,38 +37,6 @@ const interopSealed =
 
 function bytesOf(hex: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(hex.match(/../g)!.map((pair) => parseInt(pair, 16)))
-}
-
-function fromBase64(text: string): Uint8Array<ArrayBuffer> {
-  return Uint8Array.from(atob(text), (character) => character.charCodeAt(0))
-}
-
-function toBase64(buffer: ArrayBuffer): string {
-  return btoa(String.fromCharCode(...new Uint8Array(buffer)))
-}
-
-async function serverKeys() {
-  const pair = await crypto.subtle.generateKey(
-    {
-      name: 'RSA-OAEP',
-      modulusLength: 2048,
-      publicExponent: new Uint8Array([1, 0, 1]),
-      hash: 'SHA-256',
-    },
-    true,
-    ['encrypt', 'decrypt'],
-  )
-
-  return {
-    privateKey: pair.privateKey,
-    publicKey: toBase64(await crypto.subtle.exportKey('spki', pair.publicKey)),
-  }
-}
-
-async function unwrap(privateKey: CryptoKey, wrapped: string): Promise<CryptoKey> {
-  const raw = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, privateKey, fromBase64(wrapped))
-
-  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt'])
 }
 
 describe('wire encryption', () => {

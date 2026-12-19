@@ -122,7 +122,7 @@ const columns = computed(() =>
           </label>
         </li>
       </ul>
-      <div>
+      <div class="flex justify-end">
         <button
           type="button"
           class="btn btn-sm btn-primary"

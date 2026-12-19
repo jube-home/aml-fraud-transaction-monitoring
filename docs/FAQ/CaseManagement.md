@@ -113,3 +113,18 @@ or closed. See [Creating a Case Workflow Status](../Configuration/CaseManagement
 A: A Notification can be set wherever an HTTP Endpoint can, and for a status it is dispatched upon a case arriving in
 that status, whether on creation or on change. SMTP settings are environment variables (`SMTPHost`, `SMTPPort`,
 `SMTPUser`, `SMTPPassword`, `SMTPFrom`), including `SMTPUseDefaultCredentials` and `SMTPEnableSsl`.
+
+**Q: Why does the same network graph look different on another screen?**
+
+A: A Force or Radial picture is spread towards the shape of the canvas, so a wide window and a narrow one are arranged
+differently. The nodes and links are the same. See [Exploring a graph](../Configuration/Graph/ExploringAGraph/index.html).
+
+**Q: Are the Flow and Hierarchy layouts also fitted to the window?**
+
+A: No. Only Force and Radial are spread to the shape of the canvas. All layouts can be moved by dragging, zoomed and
+fitted.
+
+**Q: Do nodes jump about when I expand a graph?**
+
+A: Nodes already on screen keep their positions where the layout allows, and a Force picture that keeps them is not
+spread again to the window.

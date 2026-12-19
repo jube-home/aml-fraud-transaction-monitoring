@@ -14,11 +14,15 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using Jube.Dto.Forms;
 using Jube.Dto.Options;
 using Jube.Dto.Query.FormModel;
 using Jube.Dto.Query.GridModel;
 using Jube.Service.Query.FormModel;
+using Jube.Service.Query.GridModel.Models;
 using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Query.GridModel
@@ -27,6 +31,7 @@ namespace Jube.Service.Query.GridModel
     {
         private readonly ConcurrentDictionary<(string Area, string Culture), GridModelDto> localised = new();
         private readonly Dictionary<string, GridModelDto> models;
+        private readonly ConcurrentDictionary<(string Areas, string Culture), GridModelSet> sets = new();
 
         private GridModelRegistry(Dictionary<string, GridModelDto> models, List<string> failures)
         {
@@ -73,6 +78,27 @@ namespace Jube.Service.Query.GridModel
             model = localised.GetOrAdd((english.Area, culture), _ => GridModelLocaliser.Localise(english, strings));
 
             return true;
+        }
+
+        public GridModelSet GetSetLocalised(IEnumerable<string> areas, string culture, IStringLocalizer strings)
+        {
+            var known = areas.Where(models.ContainsKey)
+                .Select(area => models[area].Area)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Order(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            return sets.GetOrAdd((string.Join(',', known), culture), _ =>
+            {
+                var all = known.Select(area => localised.GetOrAdd((area, culture),
+                        _ => GridModelLocaliser.Localise(models[area], strings)))
+                    .ToList();
+
+                var hash = Convert.ToHexString(
+                    SHA256.HashData(Encoding.UTF8.GetBytes(culture + JsonSerializer.Serialize(all))))[..16];
+
+                return new GridModelSet(all, $"\"{hash}\"");
+            });
         }
 
         private static GridModelDto Describe(Type type, GridEndpointAttribute endpoint, List<string> failures)

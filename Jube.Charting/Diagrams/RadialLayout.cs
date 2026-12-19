@@ -85,6 +85,7 @@ namespace Jube.Charting.Diagrams
             }
 
             NetworkGeometry.Separate(centres, sizes, new bool[n], 8, NetworkGeometry.LabelHeight + 4);
+            NetworkGeometry.Stretch(centres, sizes, spec.AspectRatio);
 
             if (NetworkGeometry.FitExtent(centres, sizes, spec.MaxExtent))
             {

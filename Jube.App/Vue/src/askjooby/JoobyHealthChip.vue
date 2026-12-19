@@ -52,7 +52,7 @@ function sendGuidance(): void {
       data-testid="turn-health-chip"
     >
       <Gauge aria-hidden="true" class="size-3.5" />
-      <span class="badge badge-sm whitespace-nowrap" :class="levelClass(health.level)">{{
+      <span class="badge badge-sm badge-soft whitespace-nowrap" :class="levelClass(health.level)">{{
         t(`turnHealth.levels.${health.level}`)
       }}</span>
       <span
@@ -70,45 +70,47 @@ function sendGuidance(): void {
     <div
       :id="popId"
       popover
-      class="dropdown dropdown-top z-50 mb-2 flex w-80 max-w-[90vw] flex-col gap-3 rounded-box border border-base-300 bg-base-100 p-3 text-start text-sm text-base-content shadow-md"
+      class="dropdown dropdown-top z-50 mb-2 w-80 max-w-[90vw] rounded-box border border-base-300 bg-base-100 p-3 text-start text-sm text-base-content shadow-md"
       :style="position"
       data-testid="turn-health-popover"
     >
-      <h2 class="font-semibold">{{ t('turnHealth.title') }}</h2>
-      <TurnHealthPanel :health="health" />
-      <p class="text-base-content/70 text-xs">{{ t('turnHealth.observeOnly') }}</p>
+      <div class="flex flex-col gap-3">
+        <h2 class="font-semibold">{{ t('turnHealth.title') }}</h2>
+        <TurnHealthPanel :health="health" />
+        <p class="text-base-content/70 text-xs">{{ t('turnHealth.observeOnly') }}</p>
 
-      <div v-if="state.busy" class="flex flex-col gap-2 border-t border-base-300 pt-2">
-        <button
-          type="button"
-          class="btn btn-sm self-start"
-          :disabled="!state.allowStop"
-          data-testid="turn-health-stop"
-          @click="props.controller.stop()"
-        >
-          <Square aria-hidden="true" class="size-4" />
-          {{ state.stopping ? t('askJooby.forceStop') : t('askJooby.stop') }}
-        </button>
-        <form class="flex items-center gap-2" @submit.prevent="sendGuidance">
-          <input
-            v-model="guidance"
-            type="text"
-            class="input input-sm min-w-0 flex-1"
-            maxlength="2000"
-            :aria-label="t('turnHealth.steerLabel')"
-            :placeholder="t('turnHealth.steerPlaceholder')"
-            data-testid="turn-health-steer-text"
-          />
+        <div v-if="state.busy" class="flex flex-col gap-2 border-t border-base-300 pt-2">
           <button
-            type="submit"
-            class="btn btn-sm"
-            :disabled="guidance.trim() === ''"
-            data-testid="turn-health-steer"
+            type="button"
+            class="btn btn-sm self-start"
+            :disabled="!state.allowStop"
+            data-testid="turn-health-stop"
+            @click="props.controller.stop()"
           >
-            <Send aria-hidden="true" class="size-4" />
-            {{ t('turnHealth.steer') }}
+            <Square aria-hidden="true" class="size-4" />
+            {{ state.stopping ? t('askJooby.forceStop') : t('askJooby.stop') }}
           </button>
-        </form>
+          <form class="flex items-center gap-2" @submit.prevent="sendGuidance">
+            <input
+              v-model="guidance"
+              type="text"
+              class="input input-sm min-w-0 flex-1"
+              maxlength="2000"
+              :aria-label="t('turnHealth.steerLabel')"
+              :placeholder="t('turnHealth.steerPlaceholder')"
+              data-testid="turn-health-steer-text"
+            />
+            <button
+              type="submit"
+              class="btn btn-sm"
+              :disabled="guidance.trim() === ''"
+              data-testid="turn-health-steer"
+            >
+              <Send aria-hidden="true" class="size-4" />
+              {{ t('turnHealth.steer') }}
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   </div>

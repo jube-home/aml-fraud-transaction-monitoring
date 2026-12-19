@@ -130,6 +130,9 @@ namespace Jube.Service.AskJoobyConversation
     public sealed class AskJoobyConversationService
     {
         private const int ReviseGraceSeconds = 30;
+        private const int ValidatorDecidePercent = 60;
+        private const int ValidatorMaxIterations = 8;
+        private const int SubRunCloseTimeoutSeconds = 5;
         private const int TitleGenerationTimeoutSeconds = 45;
         private const string ValidationNoteMarkerStart = "\uE001ASKJOOBY_VALIDATION_NOTE\uE001";
         private const string ValidationNoteMarkerEnd = "\uE001/ASKJOOBY_VALIDATION_NOTE\uE001";
@@ -1944,7 +1947,6 @@ namespace Jube.Service.AskJoobyConversation
             var rootRunId = int.Parse(runnable.RunId, CultureInfo.InvariantCulture);
 
             var streamedLive = clarificationOptions is null && !string.IsNullOrWhiteSpace(replyText);
-            var streamedText = replyText;
 
             var stopReason = stoppedEarly ?? governor.HardReason;
             var wrappedUp = false;
@@ -2159,11 +2161,23 @@ namespace Jube.Service.AskJoobyConversation
                                   "to revise...";
                 }
 
+                if (validateOutcome.Hurried && validation is not null)
+                {
+                    outcomeStep += $" ({validatorLabel} was told to stop searching and decide, to stay in time.)";
+                }
+
                 yield return new AskJoobyStreamItemDto
                     { Kind = "Validation", Text = outcomeStep, Detail = validation?.Feedback };
 
                 await PersistStepAsync(outcomeStep, AskJoobyMessageRepository.EntryTypeValidation)
                     .ConfigureAwait(false);
+
+                if (validation is null)
+                {
+                    replyText = replyText + "\n\n" + ValidationNoteMarkerStart +
+                                $"**Not checked.** {validatorLabel} did not finish, so nothing above has been " +
+                                "verified." + ValidationNoteMarkerEnd;
+                }
 
                 switch (validation)
                 {
@@ -2211,7 +2225,7 @@ namespace Jube.Service.AskJoobyConversation
                             await foreach (var dto in ForwardSubAgentStreamAsync(
                                                RunWorkerReviseSubAgentStreamingAsync(recorder, conversationId,
                                                    validationRunId, reviseTask, exportSink, reviseOutcome,
-                                                   retrievedBiteLedger, token),
+                                                   retrievedBiteLedger, turnQuestion, token),
                                                conversationId, token).ConfigureAwait(false))
                             {
                                 yield return dto;
@@ -2364,13 +2378,10 @@ namespace Jube.Service.AskJoobyConversation
                     .ConfigureAwait(false);
             }
 
-            var changedAfterStreaming =
-                streamedLive && !string.Equals(replyText, streamedText, StringComparison.Ordinal);
-
             yield return new AskJoobyStreamItemDto
             {
-                Kind = "Text", Text = streamedLive && !changedAfterStreaming ? string.Empty : replyText,
-                Replace = changedAfterStreaming, MessageId = savedMessage.Id, Attachments = attachments
+                Kind = "Text", Text = replyText, Replace = true, MessageId = savedMessage.Id,
+                Attachments = attachments
             };
 
             if (clarificationOptions is { Count: > 0 })
@@ -3055,9 +3066,11 @@ namespace Jube.Service.AskJoobyConversation
             var subChannel = Channel.CreateUnbounded<AgentStreamItem>();
             var replyBuilder = new ReplyDraft();
 
-            await using var enumerator = MergeDelegatedStreamAsync(
+            var enumerator = MergeDelegatedStreamAsync(
                     subRunnable, [new ChatMessage(ChatRole.User, task)], subChannel, timeoutCts.Token)
                 .GetAsyncEnumerator(timeoutCts.Token);
+
+            await using var release = new SubStreamLease(enumerator, outcome, log, logContext);
 
             while (true)
             {
@@ -3066,7 +3079,10 @@ namespace Jube.Service.AskJoobyConversation
 
                 try
                 {
-                    if (!await enumerator.MoveNextAsync().ConfigureAwait(false))
+                    var move = enumerator.MoveNextAsync().AsTask();
+                    release.Pending = move;
+
+                    if (!await move.WaitAsync(timeoutCts.Token).ConfigureAwait(false))
                     {
                         break;
                     }
@@ -3081,6 +3097,7 @@ namespace Jube.Service.AskJoobyConversation
                     }
 
                     outcome.Error = $"timed out after {subAgentTimeoutSeconds}s";
+                    outcome.Abandoned = true;
                     Activity.Current?.SetStatus(ActivityStatusCode.Error, outcome.Error);
                     yield break;
                 }
@@ -3127,7 +3144,15 @@ namespace Jube.Service.AskJoobyConversation
                 }
             }
 
-            outcome.Result = replyBuilder.ToString();
+            var result = replyBuilder.ToString();
+
+            if (result.StartsWith(ToolCallAndResultGuardChatClient.ReplyRefusalPrefix, StringComparison.Ordinal))
+            {
+                outcome.Error = "its reply was blocked by AgentGuard";
+                yield break;
+            }
+
+            outcome.Result = result;
         }
 
         private async IAsyncEnumerable<AgentStreamItem> RunValidatorSubAgentStreamingAsync(
@@ -3137,11 +3162,17 @@ namespace Jube.Service.AskJoobyConversation
         {
             var isolatedRunScopeFactory = BuildIsolatedRunScopeFactory(conversationId);
 
-            await using var subScope = isolatedRunScopeFactory is null
+            var subScope = isolatedRunScopeFactory is null
                 ? null
                 : await isolatedRunScopeFactory.CreateAsync(token).ConfigureAwait(false);
 
+            await using var scopeLease = new SubScopeLease(subScope, outcome, log);
+
             IRunnableAgent subRunnable;
+
+            var (validatorGovernor, validatorActivity) = ReviserGovernance.Create(
+                Math.Max(1, ValidationWallClockSeconds * ValidatorDecidePercent / 100), ValidatorMaxIterations,
+                tokenBudget, TimeProvider.System);
 
             try
             {
@@ -3179,7 +3210,8 @@ namespace Jube.Service.AskJoobyConversation
                     AllowDelegation: false,
                     TokenBudget: tokenBudget, AgentTokenBudget: agentTokenBudget,
                     RagRelevanceFloor: RagRelevanceFloor,
-                    TurnActivity: turnActivity,
+                    Governor: validatorGovernor,
+                    TurnActivity: validatorActivity,
                     RepeatedTools: repeatedTools,
                     GuidanceExchange: guidanceExchange,
                     RetrievedBiteLedger: retrievedBiteLedger,
@@ -3225,6 +3257,30 @@ namespace Jube.Service.AskJoobyConversation
                                ValidationWallClockSeconds, token).ConfigureAwait(false))
             {
                 yield return item.AgentLabel is null ? item with { AgentLabel = validatorLabel } : item;
+            }
+
+            outcome.Hurried = validatorGovernor.HardReason is not null;
+
+            if (outcome.Result is null)
+            {
+                await CloseSubRunBestEffortAsync(int.Parse(subRunnable.RunId, CultureInfo.InvariantCulture),
+                    outcome.Error ?? string.Empty).ConfigureAwait(false);
+            }
+        }
+
+        private async Task CloseSubRunBestEffortAsync(int runId, string result)
+        {
+            using var closeCts = new CancellationTokenSource(TimeSpan.FromSeconds(SubRunCloseTimeoutSeconds));
+
+            try
+            {
+                await runRepository
+                    .CloseUnfinishedChildAsync(runId, AskJoobyRunStatus.Failed, result, closeCts.Token)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                log.Warn($"AskJoobyConversation: could not close the sub-agent run runId={runId}", ex);
             }
         }
 
@@ -3451,13 +3507,15 @@ namespace Jube.Service.AskJoobyConversation
         private async IAsyncEnumerable<AgentStreamItem> RunWorkerReviseSubAgentStreamingAsync(
             AskJoobyRunRecorder recorder, int conversationId, string parentRunId, string task,
             IExportSink exportSink, SubAgentOutcome outcome, IRetrievedBiteLedger? retrievedBiteLedger,
-            [EnumeratorCancellation] CancellationToken token)
+            string turnAsk, [EnumeratorCancellation] CancellationToken token)
         {
             var isolatedRunScopeFactory = BuildIsolatedRunScopeFactory(conversationId);
 
-            await using var subScope = isolatedRunScopeFactory is null
+            var subScope = isolatedRunScopeFactory is null
                 ? null
                 : await isolatedRunScopeFactory.CreateAsync(token).ConfigureAwait(false);
+
+            await using var scopeLease = new SubScopeLease(subScope, outcome, log);
 
             var ragClient = subScope?.Rag ?? new AskJoobyRagClient(ragQuery, embeddingGenerator, ragReranker,
                 new GetAskJoobyRagChunkByHashQuery(dbContext),
@@ -3485,6 +3543,7 @@ namespace Jube.Service.AskJoobyConversation
                     RagMinScore: ragMinScore, Temperature: temperature,
                     RagRelevanceFloor: RagRelevanceFloor,
                     AllowDelegation: false,
+                    TurnAsk: turnAsk,
                     Governor: reviseGovernor,
                     PromptAdditions: promptAdditionSet.Items,
                     AgentGuardRules: await LoadAgentGuardRulesAsync(token),
@@ -3552,6 +3611,12 @@ namespace Jube.Service.AskJoobyConversation
                                .ConfigureAwait(false))
             {
                 yield return item;
+            }
+
+            if (outcome.Result is null)
+            {
+                await CloseSubRunBestEffortAsync(int.Parse(subRunnable.RunId, CultureInfo.InvariantCulture),
+                    outcome.Error ?? string.Empty).ConfigureAwait(false);
             }
         }
 
@@ -4603,12 +4668,6 @@ namespace Jube.Service.AskJoobyConversation
             }
 
             throw new ForbiddenException(strings[AskJoobyConversationResources.PermissionDenied], permissions);
-        }
-
-        private sealed class SubAgentOutcome
-        {
-            public string? Result { get; set; }
-            public string? Error { get; set; }
         }
 
         private sealed class AskJoobyIsolatedRunScopeFactory(

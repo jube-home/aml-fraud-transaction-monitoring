@@ -20,7 +20,7 @@ Dynamic SQL may read the AskJoobyRerankFee table.
 CREATE TABLE "AskJoobyRerankFee" (
     "Id" integer GENERATED ALWAYS AS IDENTITY NOT NULL,
     "ModelTypeId" smallint NOT NULL,
-    -- See Jube.Data.Repository.Models.AskJoobyModelType. 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3.
+    -- See Jube.Data.Repository.Models.AskJoobyModelType. 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3, 5=Qwen3Reranker06B.
     "RatePerDocumentCompared" double precision,
     "RatePerMillionTokensCompared" double precision,
     "CreatedDate" timestamp without time zone,

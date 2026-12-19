@@ -27,7 +27,7 @@ namespace Jube.Test.Code;
 [Trait("Category", "Unit")]
 public sealed class LegacyPageRedirectsTests
 {
-    private static IQueryCollection Query(params (string Key, string Value)[] values)
+    private static QueryCollection Query(params (string Key, string Value)[] values)
     {
         return new QueryCollection(values.ToDictionary(v => v.Key, v => new StringValues(v.Value)));
     }
@@ -55,6 +55,7 @@ public sealed class LegacyPageRedirectsTests
 
     [Theory]
     [InlineData("/Case/Case", "CaseId", "42", "/cases/42")]
+    [InlineData("/Administration/Preservation", "tab", "move", "/administration/preservation")]
     [InlineData("/case/case", "CaseId", "x", "/cases")]
     [InlineData("/Visualisation/Visualisation", "Guid", "90c425fd-101a-420b-91d1-cb7a24a969cc",
         "/visualisation/90c425fd-101a-420b-91d1-cb7a24a969cc")]
@@ -71,6 +72,8 @@ public sealed class LegacyPageRedirectsTests
     [InlineData("/cases")]
     [InlineData("/api/Case")]
     [InlineData("/Unknown/Page")]
+        [InlineData("/administration/preservation")]
+        [InlineData("/administration/preservation/")]
     public void AnAddressThatWasNotAVersionOnePageIsLeftAlone(string path)
     {
         LegacyPageRedirects.Resolve(path, Query()).Should().BeNull();

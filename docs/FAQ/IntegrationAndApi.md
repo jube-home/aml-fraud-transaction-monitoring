@@ -91,3 +91,22 @@ affinity is needed and least-connections or round-robin balancing both work. A h
 served from the database when persistence is enabled. The map no longer needs an allowance in the CSP, as it is drawn
 from a map of the world bundled with the application rather than from tiles fetched elsewhere.
 See [Activation Watcher](../Configuration/Models/ActivationWatcher/index.html).
+
+**Q: Does my integration have to use MessagePack because the user interface does?**
+
+A: No. A caller that does not ask for MessagePack in its `Accept` header receives JSON whatever
+`WireSerialisationMode` is set to, and a JSON request body is always read by name. Errors are always JSON.
+See [Wire Format](../Concepts/API/WireFormat/index.html).
+
+**Q: Why is a MessagePack request refused with 415 or 412?**
+
+A: A MessagePack body is accepted only while `WireSerialisationMode` is `MessagePack`, and is otherwise refused with 415.
+It is refused with 412 when the `X-Wire-Schema` header names a schema the server does not hold, as can happen while
+nodes are on different builds; fetch the schema again and re-encode the body. Nothing has been written in either case.
+A packed body without that header is read by position and not checked, so JSON is the safer choice for your own code.
+
+**Q: Which responses can be cached and revalidated?**
+
+A: `GET /api/WireSchema`, `/api/FormModel`, `/api/GridModel/All` and `/api/VisualisationDashboard/All` carry an `ETag`
+with `Cache-Control: private, no-cache`, and a request whose `If-None-Match` names the current tag is answered `304`
+with no body. The server still authenticates the caller and works out what it may see before it compares the tag.

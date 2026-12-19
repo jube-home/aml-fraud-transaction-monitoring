@@ -65,6 +65,9 @@ const worse = computed(
 
     <template v-else>
       <p data-testid="turn-health-advice">{{ t(`turnHealth.advice.${props.health.advice}`) }}</p>
+      <p class="text-base-content/70 text-xs" data-testid="turn-health-countermeasures">
+        {{ t('turnHealth.countermeasures') }}
+      </p>
 
       <ul class="flex flex-col gap-1" data-testid="turn-health-reasons">
         <li

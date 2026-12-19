@@ -130,6 +130,8 @@ function reopen(index: number): void {
 <template>
   <StorySpine :beats="beats" @reopen="reopen">
     <template #default="{ beat }">
+      <slot v-if="beat.id === 'settings'" name="tabs" />
+
       <AskJoobySettingsTable
         v-if="beat.id === 'settings'"
         key="settings"

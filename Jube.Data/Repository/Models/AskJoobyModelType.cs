@@ -19,6 +19,7 @@ namespace Jube.Data.Repository.Models
         DeepSeekV41Flash = 1,
         DeepSeekV4Pro = 2,
         BgeM3 = 3,
-        BgeRerankerV2M3 = 4
+        BgeRerankerV2M3 = 4,
+        Qwen3Reranker06B = 5
     }
 }

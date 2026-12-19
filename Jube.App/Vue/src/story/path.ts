@@ -43,6 +43,7 @@ const operates: Operate[] = [
 ]
 const keyFieldPart = /^ArchiveKey:([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})$/
 const identifier = /^[1-9]\d{0,9}$/
+const listPart = /^[A-Za-z]+$/
 
 function identifierOf(text: string | undefined): number | undefined {
   return text !== undefined && identifier.test(text) ? Number(text) : undefined
@@ -59,7 +60,7 @@ export function encodeAddress(address: StoryAddress): string {
     ...(address.operate === 'archive-keys' && address.keyField
       ? [`ArchiveKey:${address.keyField}`]
       : []),
-    ...address.steps.map((step) => `${step.area}:${step.id}`),
+    ...address.steps.map((step) => (step.id === undefined ? step.area : `${step.area}:${step.id}`)),
     ...(address.view === 'processes' && address.steps.length > 0 ? [processesPart] : []),
   ].join(',')
 }
@@ -88,6 +89,8 @@ export function decodeAddress(text: string | undefined): StoryAddress {
     ...(keyField ? { keyField } : {}),
     ...(view ? { view } : {}),
     steps: rest.flatMap((part): StoryStep[] => {
+      if (listPart.test(part)) return [{ area: part }]
+
       const [stepArea, stepId] = part.split(':')
       const number = identifierOf(stepId)
 

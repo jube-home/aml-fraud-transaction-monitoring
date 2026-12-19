@@ -77,7 +77,7 @@ function toggled(name: string, event: Event): void {
       :open="cards.isOpen('ruleTools:backtest')"
       @toggle="toggled('backtest', $event)"
     >
-      <summary class="collapse-title font-semibold">{{ t('ruleTools.backtest') }}</summary>
+      <summary class="collapse-title heading-title text-sm">{{ t('ruleTools.backtest') }}</summary>
       <div class="collapse-content">
         <BacktestPanel
           v-if="shown('backtest')"
@@ -97,7 +97,9 @@ function toggled(name: string, event: Event): void {
       :open="cards.isOpen('ruleTools:dependencies')"
       @toggle="toggled('dependencies', $event)"
     >
-      <summary class="collapse-title font-semibold">{{ t('ruleTools.dependencies') }}</summary>
+      <summary class="collapse-title heading-title text-sm">
+        {{ t('ruleTools.dependencies') }}
+      </summary>
       <div class="collapse-content">
         <RuleDependencies
           v-if="shown('dependencies')"
@@ -116,7 +118,9 @@ function toggled(name: string, event: Event): void {
       :open="cards.isOpen('ruleTools:integrity')"
       @toggle="toggled('integrity', $event)"
     >
-      <summary class="collapse-title font-semibold">{{ t('ruleTools.integrityTitle') }}</summary>
+      <summary class="collapse-title heading-title text-sm">
+        {{ t('ruleTools.integrityTitle') }}
+      </summary>
       <div class="collapse-content">
         <RuleIntegrity
           v-if="shown('integrity')"

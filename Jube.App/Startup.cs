@@ -406,6 +406,13 @@ namespace Jube.App
                 app.UseAuthentication();
                 app.UseAuthorization();
                 app.UseMiddleware<UnmatchedApiChallengeMiddleware>();
+
+                app.UseWhen(
+                    httpContext =>
+                        !httpContext.Request.Path.StartsWithSegments("/api/invoke", StringComparison.OrdinalIgnoreCase),
+                    appBuilder => appBuilder.UseMiddleware<GlobalHttpRateLimitMiddleware>()
+                );
+
                 if ("True".Equals(dynamicEnvironment.AppSettings("WireEnvelopeEncryption"),
                         StringComparison.OrdinalIgnoreCase))
                 {
@@ -415,12 +422,6 @@ namespace Jube.App
                 app.UseMiddleware<MessagePackRequestMiddleware>();
                 app.UseMiddleware<EmptyBodyGuardMiddleware>();
                 app.UseMiddleware<WafMiddleware>();
-
-                app.UseWhen(
-                    httpContext =>
-                        !httpContext.Request.Path.StartsWithSegments("/api/invoke", StringComparison.OrdinalIgnoreCase),
-                    appBuilder => appBuilder.UseMiddleware<GlobalHttpRateLimitMiddleware>()
-                );
 
                 app.UseWhen(
                     httpContext =>
@@ -833,6 +834,7 @@ namespace Jube.App
                     wire.MapRuleVocabularyEndpoints();
                     wire.MapFormModelEndpoints();
                     wire.MapGridModelEndpoints();
+                    wire.MapVisualisationDashboardEndpoints();
                     wire.MapCaseWorkflowDisplayExecutionEndpoints();
                     wire.MapCaseWorkflowMacroExecutionEndpoints();
                     wire.MapAskJoobyConversationEndpoints();

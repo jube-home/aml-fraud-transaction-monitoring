@@ -16,9 +16,12 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Jube.Cache.Resp.Interfaces;
+using log4net;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Http.Metadata;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Net.Http.Headers;
 
 namespace Jube.App.Wire
 {
@@ -54,7 +57,7 @@ namespace Jube.App.Wire
                 || !long.TryParse(time, out var sent)
                 || Math.Abs(clock.GetUtcNow().ToUnixTimeMilliseconds() - sent) > SkewSeconds * 1000L)
             {
-                await RejectAsync(context);
+                await RejectAsync(context, "the envelope headers are malformed or outside the time window");
 
                 return;
             }
@@ -63,7 +66,8 @@ namespace Jube.App.Wire
 
             if (key == null)
             {
-                await RejectAsync(context);
+                await RejectAsync(context, "the request key could not be unwrapped",
+                    StatusCodes.Status415UnsupportedMediaType);
 
                 return;
             }
@@ -72,7 +76,7 @@ namespace Jube.App.Wire
             {
                 if (!await TryOpenBodyAsync(context, key, time))
                 {
-                    await RejectAsync(context);
+                    await RejectAsync(context, "the request body could not be opened");
 
                     return;
                 }
@@ -85,8 +89,9 @@ namespace Jube.App.Wire
                 claimed = await replay.TryClaimAsync(Fingerprint(wrapped),
                     TimeSpan.FromSeconds(SkewSeconds * 2));
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                LogOf(context)?.Error($"Wire envelope replay claim failed for user={UserOf(context)}", e);
                 context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
 
                 return;
@@ -94,10 +99,13 @@ namespace Jube.App.Wire
 
             if (!claimed)
             {
-                await RejectAsync(context);
+                await RejectAsync(context, "the envelope was replayed");
 
                 return;
             }
+
+            request.Headers.Remove(HeaderNames.IfNoneMatch);
+            request.Headers.Remove(HeaderNames.IfModifiedSince);
 
             var original = context.Response.Body;
             using var buffer = new MemoryStream();
@@ -115,11 +123,24 @@ namespace Jube.App.Wire
             await SealResponseAsync(context, buffer, original, key, time);
         }
 
-        private static Task RejectAsync(HttpContext context)
+        private static Task RejectAsync(HttpContext context, string reason,
+            int statusCode = StatusCodes.Status400BadRequest)
         {
-            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            LogOf(context)?.Warn($"Wire envelope rejected: {reason}; status={statusCode} user={UserOf(context)} " +
+                                 $"method={context.Request.Method} remoteIp={context.Connection.RemoteIpAddress}");
+            context.Response.StatusCode = statusCode;
 
             return Task.CompletedTask;
+        }
+
+        private static ILog LogOf(HttpContext context)
+        {
+            return context.RequestServices?.GetService<ILog>();
+        }
+
+        private static string UserOf(HttpContext context)
+        {
+            return context.User.Identity?.Name?.ReplaceLineEndings(" ");
         }
 
         private static long LimitFor(HttpContext context)
@@ -175,6 +196,9 @@ namespace Jube.App.Wire
 
                 return;
             }
+
+            response.Headers.CacheControl = "no-store";
+            response.Headers.Remove(HeaderNames.ETag);
 
             var inner = response.ContentType ?? "application/octet-stream";
             var sealedData = WireCipher.Seal(key, buffer.ToArray(),

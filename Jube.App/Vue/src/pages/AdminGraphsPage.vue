@@ -15,10 +15,12 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
-import { GitMerge, ShieldAlert } from 'lucide-vue-next'
+import { GitMerge } from 'lucide-vue-next'
 import { meQueryOptions } from '../auth/me'
 import type { AreaRoot } from '../areaStory/types'
 import AreaStory from '../components/AreaStory.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
+import ApiAlert from '../components/ApiAlert.vue'
 import { useStoryPath } from '../composables/useStoryPath'
 import { adminGraphRoots } from '../graph/adminRoots'
 import ResolutionPanel from '../resolution/ResolutionPanel.vue'
@@ -52,28 +54,21 @@ const roots = computed<AreaRoot[]>(() =>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminGraphs-page">
     <h1 class="sr-only">{{ t('nav.adminGraphs') }}</h1>
 
-    <div
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :label="t('adminGraphs.loading')"
       data-testid="adminGraphs-loading"
-    >
-      <span class="sr-only">{{ t('adminGraphs.loading') }}</span>
-      <div class="skeleton h-10 w-full"></div>
-      <div class="skeleton h-48 w-full"></div>
-    </div>
+    />
 
-    <div
+    <ApiAlert
       v-else-if="me.isError.value || roots.length === 0"
       key="denied"
-      role="alert"
-      class="alert alert-error"
+      kind="denied"
       data-testid="adminGraphs-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('adminGraphs.denied') }}</span>
-    </div>
+      {{ t('adminGraphs.denied') }}
+    </ApiAlert>
 
     <AreaStory
       v-else

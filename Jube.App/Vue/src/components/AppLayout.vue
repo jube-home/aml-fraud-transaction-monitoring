@@ -17,7 +17,7 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Menu } from 'lucide-vue-next'
-import { meQueryOptions } from '../auth/me'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import { useSessionActions } from '../auth/session'
 import { useSessionWarning } from '../auth/useSessionWarning'
 import { startAppEvents, stopAppEvents } from '../events/appEvents'
@@ -37,6 +37,17 @@ import CommandPalette from '../hotkeys/CommandPalette.vue'
 import { openHotkeyHelp } from '../hotkeys/dispatcher'
 import HotkeyHost from '../hotkeys/HotkeyHost.vue'
 import { useCommands } from '../hotkeys/useHotkey'
+import { useTypeModelPrefetch } from '../api/useTypeModelPrefetch'
+import { useDashboardPrefetch } from '../dashboard/prefetchDashboards'
+import { queryKeys } from '../api/queryKeys'
+import { formModelApi } from '../formModel/api'
+import { useFormModels } from '../formModel/useFormModels'
+import { modelArea } from '../story/path'
+import { dashboardApi } from '../dashboard/api'
+import { graphApi } from '../graph/api'
+import { paletteUsed } from '../hotkeys/commands'
+import { useSlots } from '../hotkeys/slots'
+import { innerTargets, modelPageTargets, viewTargets } from '../layout/innerTargets'
 import { navigationTargets } from '../layout/navigationTargets'
 import { documentationAddress } from '../layout/documentation'
 import { legalHolder, legalRegistered } from '../layout/legalNotice'
@@ -62,9 +73,13 @@ const sessionMinutes = computed(() =>
     : Math.ceil(session.remainingMs.value / 60_000),
 )
 
-usePlatformHoldWatch()
+const platformHold = usePlatformHoldWatch()
 
 const held = computed(() => platformHeld.value)
+const signedIn = computed(() => me.value !== undefined && platformHold.clear.value && !held.value)
+useTypeModelPrefetch(signedIn)
+useDashboardPrefetch(computed(() => signedIn.value && hasPermission(me.value, 28, 1)))
+
 const showWidget = computed(
   () => me.value !== undefined && route.name !== 'askJooby' && !held.value,
 )
@@ -145,6 +160,59 @@ onMounted(() => {
 
 const items = computed(() => visibleMenu(me.value))
 
+const { slots } = useSlots()
+const reaches = (routeName: string) =>
+  !held.value && items.value.some((item) => item.routeName === routeName)
+const recordsWanted = computed(
+  () =>
+    paletteUsed.value ||
+    Object.values(slots.value).some((slot) =>
+      /^go\.(models|visualisation|graph)\./.test(slot?.id ?? ''),
+    ),
+)
+
+const { models: formModels } = useFormModels(() => recordsWanted.value && reaches('models'))
+const modelForm = computed(() => formModels.value.find((candidate) => candidate.area === modelArea))
+const modelRows = useQuery({
+  queryKey: queryKeys.formRecords(modelArea, undefined),
+  queryFn: () => formModelApi.records(modelForm.value!, undefined),
+  enabled: computed(
+    () => recordsWanted.value && reaches('models') && modelForm.value !== undefined,
+  ),
+  retry: false,
+})
+const dashboards = useQuery({
+  queryKey: queryKeys.visualisationDirectory(),
+  queryFn: () => dashboardApi.directory(),
+  enabled: computed(() => recordsWanted.value && reaches('visualisation')),
+  retry: false,
+})
+const graphs = useQuery({
+  queryKey: queryKeys.graphDirectory(),
+  queryFn: () => graphApi.directory(),
+  enabled: computed(() => recordsWanted.value && reaches('graph')),
+  retry: false,
+})
+
+function recordPages() {
+  const rows = modelRows.data.value
+
+  return [
+    ...(me.value && modelForm.value && reaches('models') && Array.isArray(rows)
+      ? modelPageTargets(modelForm.value, rows, me.value)
+      : []),
+    ...(reaches('visualisation')
+      ? viewTargets(
+          'visualisation',
+          'visualisationView',
+          'nav.visualisation',
+          dashboards.data.value,
+        )
+      : []),
+    ...(reaches('graph') ? viewTargets('graph', 'graphView', 'nav.graph', graphs.data.value) : []),
+  ]
+}
+
 useCommands(() => [
   {
     id: 'documentation',
@@ -159,15 +227,45 @@ useCommands(() => [
     hotkey: '?',
     run: openHotkeyHelp,
   },
-  ...navigationTargets(items.value, me.value).map((target) => ({
-    id: `go.${target.routeName}`,
-    title: t('palette.goTo', {
-      name: target.labelKey ? t(target.labelKey) : (target.label ?? target.routeName),
-    }),
-    group: t('palette.group.navigate'),
-    run: () => void router.push({ name: target.routeName }),
-  })),
+  ...pageCommands(),
 ])
+
+function pageCommands() {
+  const pages = navigationTargets(items.value, me.value)
+  const inner = [
+    ...innerTargets(
+      pages.map((target) => target.routeName),
+      me.value,
+    ),
+    ...recordPages(),
+  ]
+
+  return [
+    ...pages.map((target) => ({
+      id: `go.${target.routeName}`,
+      title: t('palette.goTo', {
+        name: target.labelKey ? t(target.labelKey) : (target.label ?? target.routeName),
+      }),
+      group: t('palette.group.navigate'),
+      run: () => void router.push({ name: target.routeName }),
+    })),
+    ...inner.map((target) => ({
+      id: `go.${target.id}`,
+      title: t('palette.goTo', {
+        name: [
+          ...target.titleKeys.map((key) => t(key)),
+          ...(target.names ?? []),
+          ...(target.nameKey ? [t(target.nameKey)] : []),
+        ].join(': '),
+      }),
+      searchOnly: target.searchOnly,
+      group: t('palette.group.navigate'),
+      keywords: target.keywordKeys?.map((key) => t(key)).join(' '),
+      run: () =>
+        void router.push({ name: target.routeName, query: target.query, params: target.params }),
+    })),
+  ]
+}
 
 const sidebarKey = 'jube.sidebar'
 const readSidebar = (): boolean => {

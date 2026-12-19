@@ -73,7 +73,7 @@ function jump(index: number): void {
         :open="cards.isOpen(`journalFacts:${model.name}`)"
         @toggle="cards.toggled(`journalFacts:${model.name}`, $event)"
       >
-        <summary class="collapse-title text-sm font-semibold">{{ model.name }}</summary>
+        <summary class="collapse-title text-sm heading-title">{{ model.name }}</summary>
         <div class="collapse-content">
           <ModelFacts :adaptation="model" :workflow="workflow" :id="id" :now="now" />
         </div>

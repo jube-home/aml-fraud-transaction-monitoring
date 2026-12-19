@@ -49,6 +49,20 @@ namespace Jube.App.Wire
                 return;
             }
 
+            var sentSchema = request.Headers[WireMediaType.SchemaHeader].ToString();
+
+            if (sentSchema.Length > 0 && !string.Equals(sentSchema, registry.Hash, StringComparison.Ordinal))
+            {
+                context.Response.StatusCode = StatusCodes.Status412PreconditionFailed;
+
+                if (context.User.Identity?.IsAuthenticated == true)
+                {
+                    context.Response.Headers[WireMediaType.SchemaHeader] = registry.Hash;
+                }
+
+                return;
+            }
+
             var accepts = context.GetEndpoint()?.Metadata.GetMetadata<IAcceptsMetadata>();
 
             if (accepts?.RequestType == null

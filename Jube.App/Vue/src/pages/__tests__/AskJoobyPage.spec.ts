@@ -95,15 +95,18 @@ describe('AskJoobyPage', () => {
     const page = await mountPage(3)
     await page.settle()
 
-    expect(page.byTestId('conversation-cards')?.textContent).toContain('4')
+    expect(page.byTestId('conversation-meta')?.textContent).toContain('4')
     expect(page.byTestId('conversation-case')?.getAttribute('href')).toBe('/cases/77')
     expect(page.byTestId('conversation-user')).toBeNull()
+    expect(page.byTestId('conversation-cards')).toBeNull()
   })
 
   it('keeps the conversations closed until asked for, then shows them beside the chat', async () => {
     const page = await mountPage(3)
     const button = page.byTestId('pane-toggle-right') as HTMLButtonElement
 
+    expect(page.byTestId('pane-toggles')).toBeNull()
+    expect(button.closest('header')).not.toBeNull()
     expect(page.byTestId('conversation-pane')).toBeNull()
     expect(button.getAttribute('aria-expanded')).toBe('false')
     expect(page.byTestId('conversation-title')?.textContent?.trim()).toBe('Velocity')

@@ -29,6 +29,7 @@ import {
 import ApiAlert from '../components/ApiAlert.vue'
 import FileUpload from '../components/FileUpload.vue'
 import PanelCard from '../components/PanelCard.vue'
+import { Upload } from 'lucide-vue-next'
 import ProblemAlert from '../components/ProblemAlert.vue'
 import { useFormat } from '../composables/useFormat'
 import { toneClass } from '../replay/replayApi'
@@ -118,7 +119,10 @@ function failed(error: unknown): void {
 
 <template>
   <div class="flex min-w-0 flex-col gap-4">
-    <PanelCard :title="t('sanctionsLoader.title')" :level="2" compact>
+    <PanelCard :title="t('sanctionsLoader.title')" :level="2">
+      <template #icon>
+        <Upload class="size-4" />
+      </template>
       <div class="flex min-w-0 flex-col gap-4" data-testid="sanctions-loader">
         <p class="text-sm text-secondary">{{ t('sanctionsLoader.hint') }}</p>
 

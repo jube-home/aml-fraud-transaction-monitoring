@@ -344,6 +344,11 @@
     "errorFeedback": "Nie udało się zapisać opinii: {message}",
     "hintTickOrType": "Zaznacz jedną lub więcej opcji albo wpisz własną odpowiedź poniżej.",
     "hintTick": "Zaznacz jedną lub więcej opcji.",
+    "interimChecking": "Tymczasowe: to jeszcze nie jest ostateczna odpowiedź.",
+    "interimReplaced": "_Tekst tymczasowy. Ostateczna odpowiedź jest poniżej._",
+    "interimUnfinished": "Tymczasowe: odpowiedź nie została ukończona.",
+    "guidanceSent": "Przekazano do nadal trwającego uruchomienia. Jeśli utknęło, naciśnij Zatrzymaj.",
+    "stillRunning": "To uruchomienie nadal trwa. Nowa wiadomość jest przekazywana do niego jako wskazówka. Naciśnij Zatrzymaj, aby je zakończyć.",
     "feedbackGood": "Dobra odpowiedź, warto zapamiętać",
     "feedbackBad": "Zła odpowiedź, warto zapamiętać jako przykład do uniknięcia",
     "feedbackFlag": "To nie to, o co prosiłem",
@@ -379,7 +384,13 @@
     "newConversationUnavailable": "Ta rozmowa jest już nowa.",
     "attachTypes": "Dołącz pliki tekstowe (.txt, .md, .csv, .json, .log; 10 MB), PDF (10 MB, 50 stron) lub obrazy (.png, .jpg, .gif, .webp; 5 MB). Można je też wkleić lub upuścić tutaj.",
     "sendEmpty": "Najpierw wpisz wiadomość.",
-    "sendUploading": "Poczekaj na zakończenie przesyłania."
+    "sendUploading": "Poczekaj na zakończenie przesyłania.",
+    "planStep": "Krok {current} z {total}",
+    "planTrackerLabel": "Pokaż plan: {progress}",
+    "planCheck": "Gotowe, gdy: {check}",
+    "planAuto": "Zaktualizowane przez platformę",
+    "more": "Więcej",
+    "openInAskJooby": "Otwórz w Ask Jooby"
   },
   "turnHealth": {
     "title": "Kondycja przebiegu",
@@ -439,6 +450,7 @@
       "RouteDeclined": "Specjalista, który odpowiedział, stwierdził, że prośba wykracza poza jego zakres, więc następna wiadomość zostanie skierowana od nowa."
     },
     "observeOnly": "To tylko informuje. Nie zatrzymuje ani nie koryguje przebiegu.",
+    "countermeasures": "Środki zaradcze: blisko limitu Jooby otrzymuje polecenie, by odpowiedzieć tym, co ma; po jego osiągnięciu traci narzędzia i kończy. To samo powtórzone żądanie nie jest wykonywane ponownie.",
     "steerLabel": "Wskazówka dla Jooby",
     "steerPlaceholder": "Powiedz Jooby, co zrobić zamiast tego",
     "steer": "Koryguj",
@@ -3619,7 +3631,7 @@
       "nextSteps": "Kroki procesu czekające na Ciebie w tej sprawie.",
       "record": "Zapisz ustalenia lub ustaw przypomnienie. Nic tutaj nie zamyka ani nie przenosi sprawy.",
       "decide": "Przenieś, sprawdź, nadpisz lub zamknij sprawę.",
-      "start": "Uruchom formularz, proces lub makro w tej sprawie.",
+      "start": "Uruchom proces, formularz lub makro w tej sprawie.",
       "yourView": "Twoja ocena sprawy i klucza.",
       "more": "Powiązane sprawy i raporty regulacyjne.",
       "currentStatus": "Eskalacja przenosi sprawę od razu do statusu eskalacji bieżącego statusu.",
@@ -7872,7 +7884,8 @@
       "global": "Wszędzie",
       "cases": "Sprawy",
       "case": "Sprawa",
-      "slots": "Twoje szybkie sloty"
+      "slots": "Twoje szybkie sloty",
+      "askJooby": "Ask Jooby"
     },
     "cases": {
       "skim": "Otwórz następną sprawę w kolejce",
@@ -7892,7 +7905,12 @@
       "toggleRight": "Pokaż lub ukryj panel Decyzja"
     },
     "palette": "Otwórz paletę poleceń",
-    "slot": "Uruchom przypięte polecenie"
+    "slot": "Uruchom przypięte polecenie",
+    "askJooby": {
+      "newConversation": "Rozpocznij nową rozmowę",
+      "conversations": "Pokaż lub ukryj rozmowy",
+      "message": "Przejdź do pola wiadomości"
+    }
   },
   "palette": {
     "title": "Paleta poleceń",
@@ -7936,7 +7954,7 @@
       "to": "Do",
       "flagged": "Oznaczone jako nie to, o co pytano",
       "guard": "Odrzucone przez strażnika",
-      "apply": "Zastosuj",
+      "apply": "Szukaj",
       "clear": "Wyczyść",
       "any": "Dowolny",
       "turnState": "Stan przebiegu",

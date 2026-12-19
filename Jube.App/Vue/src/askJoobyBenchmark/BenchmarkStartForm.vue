@@ -135,7 +135,10 @@ function confirm(): void {
       </fieldset>
     </div>
 
-    <div class="flex flex-wrap gap-2">
+    <div class="flex flex-wrap justify-end gap-2">
+      <button type="button" class="btn btn-sm" @click="emit('cancel')">
+        {{ t('crud.close') }}
+      </button>
       <button
         type="button"
         class="btn btn-sm btn-primary"
@@ -144,9 +147,6 @@ function confirm(): void {
         @click="ask"
       >
         {{ t('askJoobyBenchmark.start.run') }}
-      </button>
-      <button type="button" class="btn btn-sm" @click="emit('cancel')">
-        {{ t('crud.close') }}
       </button>
     </div>
 

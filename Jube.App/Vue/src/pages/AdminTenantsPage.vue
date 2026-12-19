@@ -15,10 +15,11 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
-import { ShieldAlert } from 'lucide-vue-next'
 import { meQueryOptions } from '../auth/me'
 import type { AreaRoot } from '../areaStory/types'
 import AreaStory from '../components/AreaStory.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
+import ApiAlert from '../components/ApiAlert.vue'
 import { useStoryPath } from '../composables/useStoryPath'
 
 const { t } = useI18n()
@@ -42,28 +43,21 @@ const roots = computed<AreaRoot[]>(() => [
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminTenants-page">
     <h1 class="sr-only">{{ t('nav.adminTenants') }}</h1>
 
-    <div
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :label="t('adminTenants.loading')"
       data-testid="adminTenants-loading"
-    >
-      <span class="sr-only">{{ t('adminTenants.loading') }}</span>
-      <div class="skeleton h-10 w-full"></div>
-      <div class="skeleton h-48 w-full"></div>
-    </div>
+    />
 
-    <div
+    <ApiAlert
       v-else-if="me.isError.value || !allowed"
       key="denied"
-      role="alert"
-      class="alert alert-error"
+      kind="denied"
       data-testid="adminTenants-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('adminTenants.denied') }}</span>
-    </div>
+      {{ t('adminTenants.denied') }}
+    </ApiAlert>
 
     <AreaStory
       v-else

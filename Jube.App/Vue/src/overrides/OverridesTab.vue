@@ -16,12 +16,14 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { Info, ShieldAlert } from 'lucide-vue-next'
+import { Info } from 'lucide-vue-next'
 import { queryKeys } from '../api/queryKeys'
 import { hasPermission, meQueryOptions } from '../auth/me'
 import { useJoobyContextStore } from '../stores/joobyContext'
 import OverrideManager from './OverrideManager.vue'
 import StorySpine from '../components/StorySpine.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
+import ApiAlert from '../components/ApiAlert.vue'
 import { useOverridesAwaiting } from './useOverridesAwaiting'
 import { awaitingOverrides } from './pendingScope'
 import {
@@ -177,39 +179,25 @@ watch(
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="override-page">
-    <div
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :label="t('override.page.loading')"
       data-testid="override-loading"
-    >
-      <span class="sr-only">{{ t('override.page.loading') }}</span>
-      <div class="skeleton h-10 w-full"></div>
-      <div class="skeleton h-48 w-full"></div>
-    </div>
+    />
 
-    <div
+    <ApiAlert
       v-else-if="me.isError.value"
       key="failed"
-      role="alert"
-      class="alert alert-error"
+      kind="denied"
       data-testid="override-me-failed"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('override.page.failed') }}</span>
-    </div>
+      {{ t('override.page.failed') }}
+    </ApiAlert>
 
-    <div
-      v-else-if="!permitted"
-      key="denied"
-      role="alert"
-      class="alert alert-error"
-      data-testid="override-denied"
-    >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('override.page.denied') }}</span>
-    </div>
+    <ApiAlert v-else-if="!permitted" key="denied" kind="denied" data-testid="override-denied">
+      {{ t('override.page.denied') }}
+    </ApiAlert>
 
     <StorySpine v-else key="story" :beats="beats" @reopen="onReopen">
       <template #default>

@@ -584,13 +584,14 @@ ar, ka, id, sv, ur, hi and es). Category: Unit.
 
 ### GraphChartRendererTests
 
-`Jube.Test.Charting.Diagrams.GraphChartRendererTests` — 2 tests.
+`Jube.Test.Charting.Diagrams.GraphChartRendererTests` — 3 tests.
 Category: Unit.
 
-| Test                                                                               | Kind   | Verifies                                                                                           |
-|------------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------|
-| `ACollapsedClusterHungOnANodeTheCapDroppedIsLeftOutInsteadOfBreakingTheRender`     | Fact   | A collapsed cluster hung on a node the cap dropped is left out instead of breaking the render.     |
-| `TwoDefinitionsLinkingTheSamePairOfNodesAreDrawnOnceInALayoutThatNeedsUniquePairs` | Theory | Two definitions linking the same pair of nodes are drawn once in a layout that needs unique pairs. |
+| Test                                                                               | Kind   | Verifies                                                                                            |
+|------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------|
+| `ACollapsedClusterHungOnANodeTheCapDroppedIsLeftOutInsteadOfBreakingTheRender`     | Fact   | A collapsed cluster hung on a node the cap dropped is left out instead of breaking the render.      |
+| `TwoDefinitionsLinkingTheSamePairOfNodesAreDrawnOnceInALayoutThatNeedsUniquePairs` | Theory | Two definitions linking the same pair of nodes are drawn once in a layout that needs unique pairs.  |
+| `AWideCanvasSpreadsTheLayoutAcrossItsWidth`                                        | Theory | An aspect ratio of two gives a drawing markedly wider in shape than the default for the same graph. |
 
 ### GraphDiagramDirectionTests
 
@@ -1319,24 +1320,25 @@ Category: Unit.
 
 ### GraphNetworkLayoutTests
 
-`Jube.Test.Charting.Diagrams.GraphNetworkLayoutTests` — 13 tests. Category: Unit.
+`Jube.Test.Charting.Diagrams.GraphNetworkLayoutTests` — 14 tests. Category: Unit.
 Category: Unit.
 
-| Test                                                                 | Kind | Verifies                                                                            |
-|----------------------------------------------------------------------|------|-------------------------------------------------------------------------------------|
-| `RenderingEachNetworkLayoutTwiceGivesIdenticalBytes`                 | Fact | Rendering each network layout twice gives identical bytes.                          |
-| `NoTwoNodeBoxesOverlapOnTheSamplesAndEveryPointIsInsideTheCanvas`    | Fact | No two node boxes overlap on the samples and every point is inside the canvas.      |
-| `AnchoredNodesMoveUnderTwoPixelsWhenALeafIsAdded`                    | Fact | Anchored nodes move under two pixels when aleaf is added.                           |
-| `FlowLayoutPutsNoTwoNodesOfOneLaneInOneColumnAndOrdersLanesAndTimes` | Fact | Flow layout puts no two nodes of one lane in one column and orders lanes and times. |
-| `FlowLayoutMergesParallelEdgesAndLabelsTheCount`                     | Fact | Flow layout merges parallel edges and labels the count.                             |
-| `FlowLayoutRejectsMoreColumnsThanTheExtentAllows`                    | Fact | Flow layout rejects more columns than the extent allows.                            |
-| `RadialLayoutPutsTheSeedAtTheCentreWithRingsByHopDistance`           | Fact | Radial layout puts the seed at the centre with rings by hop distance.               |
-| `SizeByScalesTheRadiusBetweenOneAndTwoAndAHalfTimes`                 | Fact | Size by scales the radius between one and two and ahalf times.                      |
-| `EdgesCarryIdentityKindAndTimesAndShareOneArrowMarker`               | Fact | Edges carry identity kind and times and share one arrow marker.                     |
-| `NodesCarryShapeKindFirstSeenAndBadges`                              | Fact | Nodes carry shape kind first seen and badges.                                       |
-| `NetworkCssHidesSelectsAndFillsHubsWhileExistingLayoutsAreUntouched` | Fact | Network css hides selects and fills hubs while existing layouts are untouched.      |
-| `PositionsRoundTripAsAnchorsAndUndirectedEdgesHaveNoMarker`          | Fact | Positions round trip as anchors and undirected edges have no marker.                |
-| `AnchorsForUnknownNodesAndMissingSeedsAreIgnored`                    | Fact | Anchors for unknown nodes and missing seeds are ignored.                            |
+| Test                                                                 | Kind | Verifies                                                                              |
+|----------------------------------------------------------------------|------|---------------------------------------------------------------------------------------|
+| `RenderingEachNetworkLayoutTwiceGivesIdenticalBytes`                 | Fact | Rendering each network layout twice gives identical bytes.                            |
+| `NoTwoNodeBoxesOverlapOnTheSamplesAndEveryPointIsInsideTheCanvas`    | Fact | No two node boxes overlap on the samples and every point is inside the canvas.        |
+| `AnchoredNodesMoveUnderTwoPixelsWhenALeafIsAdded`                    | Fact | Anchored nodes move under two pixels when aleaf is added.                             |
+| `FlowLayoutPutsNoTwoNodesOfOneLaneInOneColumnAndOrdersLanesAndTimes` | Fact | Flow layout puts no two nodes of one lane in one column and orders lanes and times.   |
+| `FlowLayoutMergesParallelEdgesAndLabelsTheCount`                     | Fact | Flow layout merges parallel edges and labels the count.                               |
+| `FlowLayoutRejectsMoreColumnsThanTheExtentAllows`                    | Fact | Flow layout rejects more columns than the extent allows.                              |
+| `RadialLayoutPutsTheSeedAtTheCentreWithRingsByHopDistance`           | Fact | Radial layout puts the seed at the centre with rings by hop distance.                 |
+| `SizeByScalesTheRadiusBetweenOneAndTwoAndAHalfTimes`                 | Fact | Size by scales the radius between one and two and ahalf times.                        |
+| `EdgesCarryIdentityKindAndTimesAndShareOneArrowMarker`               | Fact | Edges carry identity kind and times and share one arrow marker.                       |
+| `NodesCarryShapeKindFirstSeenAndBadges`                              | Fact | Nodes carry shape kind first seen and badges.                                         |
+| `NetworkCssHidesSelectsAndFillsHubsWhileExistingLayoutsAreUntouched` | Fact | Network css hides selects and fills hubs while existing layouts are untouched.        |
+| `PositionsRoundTripAsAnchorsAndUndirectedEdgesHaveNoMarker`          | Fact | Positions round trip as anchors and undirected edges have no marker.                  |
+| `AnchorsForUnknownNodesAndMissingSeedsAreIgnored`                    | Fact | Anchors for unknown nodes and missing seeds are ignored.                              |
+| `AnAspectRatioDoesNotStretchALayoutInWhichAnyNodeIsAnchored`         | Fact | With one node anchored an aspect ratio leaves every node where it would otherwise be. |
 
 ### TimeStripChartTests
 

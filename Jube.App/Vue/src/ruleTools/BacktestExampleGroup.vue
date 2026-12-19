@@ -59,7 +59,7 @@ const columns = computed<GridColumn[]>(() => [
     :open="cards.isOpen(`examples:${title}`)"
     @toggle="cards.toggled(`examples:${title}`, $event)"
   >
-    <summary class="collapse-title text-sm font-semibold">
+    <summary class="collapse-title text-sm heading-title">
       {{ title }} ({{ t('ruleTools.examples.count', { count: samples.length }) }})
     </summary>
     <div class="collapse-content">

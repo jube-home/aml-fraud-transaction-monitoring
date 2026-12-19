@@ -35,6 +35,7 @@ namespace Jube.Service.Charts
                 .Theme(request.Dark ? ThemeMode.Dark : ThemeMode.Light)
                 .Layout(LayoutOf(layoutId))
                 .MaxExtent(MaxExtentPixels)
+                .AspectRatio(request.AspectRatio)
                 .SizeBy(MeasureOf(request.MeasureId));
             var keys = graph.Nodes.Select(n => n.Key ?? string.Empty).Distinct().OrderBy(k => k, StringComparer.Ordinal)
                 .ToList();

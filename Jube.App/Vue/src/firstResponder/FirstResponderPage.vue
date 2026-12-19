@@ -18,6 +18,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
 import { meQueryOptions } from '../auth/me'
 import ApiAlert from '../components/ApiAlert.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
 import TabStrip from '../components/TabStrip.vue'
 import { joinHubPath, splitHubPath } from '../composables/hubStoryKey'
 import { useDirtyScope } from '../composables/useDirtyScope'
@@ -26,8 +27,9 @@ import { useStoryPath } from '../composables/useStoryPath'
 import FirstResponderStory from './FirstResponderStory.vue'
 import FirstResponderThresholdsStory from './FirstResponderThresholdsStory.vue'
 import { encodeThresholdAddress } from './firstResponderThresholdsApi'
+import { pageTabs, tabKeys } from '../layout/pageTabs'
 
-const keys = ['reports', 'thresholds'] as const
+const keys = tabKeys(pageTabs.adminFirstResponder)
 
 const { t } = useI18n()
 const route = useRoute()
@@ -37,10 +39,9 @@ const childDirty = useDirtyScope()
 const discard = useDiscardAsk()
 const { start, generation, remember } = useStoryPath()
 
-const tabs = computed(() => [
-  { key: keys[0], label: t('firstResponder.thresholds.tabReports') },
-  { key: keys[1], label: t('firstResponder.thresholds.tabThresholds') },
-])
+const tabs = computed(() =>
+  pageTabs.adminFirstResponder.tabs.map((tab) => ({ key: tab.key, label: t(tab.labelKey) })),
+)
 
 const rawPath = computed(() =>
   typeof route.query.path === 'string' ? route.query.path : undefined,
@@ -83,17 +84,12 @@ function editThreshold(key: string): void {
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminFirstResponder-page">
     <h1 class="sr-only">{{ t('firstResponder.title') }}</h1>
 
-    <div
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :label="t('firstResponder.loading')"
       data-testid="first-responder-loading"
-    >
-      <span class="sr-only">{{ t('firstResponder.loading') }}</span>
-      <div class="skeleton h-10 w-full"></div>
-      <div class="skeleton h-48 w-full"></div>
-    </div>
+    />
 
     <ApiAlert
       v-else-if="me.isError.value || !me.data.value?.landlord"
@@ -105,26 +101,39 @@ function editThreshold(key: string): void {
     </ApiAlert>
 
     <template v-else>
-      <TabStrip
-        :label="t('firstResponder.title')"
-        :current="current"
-        :tabs="tabs"
-        data-testid="first-responder-tabs"
-        @choose="choose"
-      />
       <FirstResponderStory
         v-if="current === 'reports'"
         :key="`reports-${generation}`"
         :path="start"
         @path="remember"
         @threshold="editThreshold"
-      />
+      >
+        <template #tabs>
+          <TabStrip
+            :label="t('firstResponder.title')"
+            :current="current"
+            :tabs="tabs"
+            data-testid="first-responder-tabs"
+            @choose="choose"
+          />
+        </template>
+      </FirstResponderStory>
       <FirstResponderThresholdsStory
         v-else
         :key="`thresholds-${generation}`"
         :path="start"
         @path="remember"
-      />
+      >
+        <template #tabs>
+          <TabStrip
+            :label="t('firstResponder.title')"
+            :current="current"
+            :tabs="tabs"
+            data-testid="first-responder-tabs"
+            @choose="choose"
+          />
+        </template>
+      </FirstResponderThresholdsStory>
     </template>
   </section>
 </template>

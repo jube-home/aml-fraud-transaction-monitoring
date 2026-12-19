@@ -344,6 +344,11 @@
     "errorFeedback": "Impossible d'enregistrer le retour : {message}",
     "hintTickOrType": "Cochez une ou plusieurs options, ou saisissez simplement votre propre réponse ci-dessous.",
     "hintTick": "Cochez une ou plusieurs options.",
+    "interimChecking": "Provisoire : ce n'est pas encore la réponse finale.",
+    "interimReplaced": "_Texte provisoire. La réponse finale est ci-dessous._",
+    "interimUnfinished": "Provisoire : la réponse n'a pas été terminée.",
+    "guidanceSent": "Transmis à l'exécution toujours en cours. Si elle est bloquée, appuyez sur Arrêter.",
+    "stillRunning": "Cette exécution est toujours en cours. Un nouveau message lui est transmis comme consigne. Appuyez sur Arrêter pour y mettre fin.",
     "feedbackGood": "Bonne réponse, à retenir",
     "feedbackBad": "Mauvaise réponse, à retenir comme exemple à éviter",
     "feedbackFlag": "Pas ce que j’ai demandé",
@@ -379,7 +384,13 @@
     "newConversationUnavailable": "Cette conversation est déjà nouvelle.",
     "attachTypes": "Joignez des fichiers texte (.txt, .md, .csv, .json, .log ; 10 Mo), PDF (10 Mo, 50 pages) ou image (.png, .jpg, .gif, .webp ; 5 Mo). Vous pouvez aussi les coller ou les déposer ici.",
     "sendEmpty": "Saisissez d'abord un message.",
-    "sendUploading": "Attendez la fin de l'envoi du fichier."
+    "sendUploading": "Attendez la fin de l'envoi du fichier.",
+    "planStep": "Étape {current} sur {total}",
+    "planTrackerLabel": "Afficher le plan : {progress}",
+    "planCheck": "Terminé quand : {check}",
+    "planAuto": "Mis à jour par la plateforme",
+    "more": "Plus",
+    "openInAskJooby": "Ouvrir dans Ask Jooby"
   },
   "turnHealth": {
     "title": "Santé de l'exécution",
@@ -439,6 +450,7 @@
       "RouteDeclined": "Le spécialiste qui a répondu a indiqué que la demande sortait de son périmètre ; le message suivant est donc acheminé à nouveau."
     },
     "observeOnly": "Ceci informe seulement. Cela n'arrête ni ne réoriente l'exécution.",
+    "countermeasures": "Contre-mesures : à l'approche d'une limite, Jooby est invité à répondre avec ce qu'il a ; une fois atteinte, ses outils sont retirés et il conclut. Une même demande répétée n'est pas relancée.",
     "steerLabel": "Consigne pour Jooby",
     "steerPlaceholder": "Dites à Jooby quoi faire à la place",
     "steer": "Réorienter",
@@ -3619,7 +3631,7 @@
       "nextSteps": "Étapes de processus qui vous attendent sur ce dossier.",
       "record": "Consignez vos constats ou posez un rappel. Rien ici ne clôt ni ne déplace le dossier.",
       "decide": "Déplacer, vérifier, déroger ou clore le dossier.",
-      "start": "Lancer un formulaire, un processus ou une macro sur ce dossier.",
+      "start": "Lancer un processus, un formulaire ou une macro sur ce dossier.",
       "yourView": "Votre jugement sur le dossier et la clé.",
       "more": "Dossiers liés et déclarations réglementaires.",
       "currentStatus": "L'escalade place directement le dossier dans le statut d'escalade du statut actuel.",
@@ -7872,7 +7884,8 @@
       "global": "Partout",
       "cases": "Dossiers",
       "case": "Un dossier",
-      "slots": "Vos emplacements rapides"
+      "slots": "Vos emplacements rapides",
+      "askJooby": "Ask Jooby"
     },
     "cases": {
       "skim": "Ouvrir le dossier suivant de la file",
@@ -7892,7 +7905,12 @@
       "toggleRight": "Afficher ou masquer le volet Trancher"
     },
     "palette": "Ouvrir la palette de commandes",
-    "slot": "Exécuter une commande épinglée"
+    "slot": "Exécuter une commande épinglée",
+    "askJooby": {
+      "newConversation": "Démarrer une nouvelle conversation",
+      "conversations": "Afficher ou masquer les conversations",
+      "message": "Aller à la zone de message"
+    }
   },
   "palette": {
     "title": "Palette de commandes",
@@ -7936,7 +7954,7 @@
       "to": "Au",
       "flagged": "Signalée comme hors sujet",
       "guard": "Refusée par un garde",
-      "apply": "Appliquer",
+      "apply": "Rechercher",
       "clear": "Effacer",
       "any": "Tous",
       "turnState": "État de l'exécution",

@@ -151,6 +151,21 @@ function escapePattern(text: string): string {
 export async function loadWireSchema(hash?: string): Promise<WireSchema> {
   if (schema && (hash === undefined || schema.hash === hash)) return schema
 
+  const joined = loading !== undefined
+  const loaded = await fetchWireSchema()
+
+  return joined && hash !== undefined && loaded.hash !== hash ? fetchWireSchema() : loaded
+}
+
+export function reloadWireSchema(): Promise<WireSchema> {
+  return fetchWireSchema()
+}
+
+export function wireSchemaInUse(): string | undefined {
+  return schema?.hash
+}
+
+function fetchWireSchema(): Promise<WireSchema> {
   loading ??= fetch(schemaPath, {
     headers: { Accept: 'application/json' },
     credentials: 'same-origin',

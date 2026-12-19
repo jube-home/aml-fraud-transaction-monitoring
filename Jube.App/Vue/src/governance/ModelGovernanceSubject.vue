@@ -291,7 +291,7 @@ const save = useMutation({
       :open="cards.isOpen('governance:previous', true)"
       @toggle="cards.toggled('governance:previous', $event, false, true)"
     >
-      <summary class="collapse-title text-sm font-semibold">
+      <summary class="collapse-title text-sm heading-title">
         {{ t('governance.previous', { count: previous.length }) }}
       </summary>
       <ul class="collapse-content flex flex-col gap-3">

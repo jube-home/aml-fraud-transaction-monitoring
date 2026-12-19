@@ -17,6 +17,7 @@ import { useI18n } from 'vue-i18n'
 import { Search } from 'lucide-vue-next'
 import {
   paletteRequests,
+  paletteUsed,
   readRecents,
   rememberRecent,
   searchCommands,
@@ -63,7 +64,7 @@ const sections = computed((): Section[] => {
   const recent = recents.value
     .map((id) => all.find((command) => command.id === id))
     .filter((command): command is Command => command !== undefined)
-  const rest = grouped(all.filter((command) => !recent.includes(command)))
+  const rest = grouped(all.filter((command) => !command.searchOnly && !recent.includes(command)))
 
   return recent.length > 0
     ? [{ title: t('palette.group.recent'), commands: recent }, ...rest]
@@ -88,6 +89,7 @@ function show(): void {
   active.value = 0
   recents.value = remembered.value.value.length > 0 ? remembered.value.value : readRecents()
   open.value = true
+  paletteUsed.value = true
 }
 
 function close(): void {

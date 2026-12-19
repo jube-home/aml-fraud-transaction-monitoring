@@ -96,7 +96,7 @@ function controllerWith(stream: ReturnType<typeof vi.fn>) {
 }
 
 async function mounted(controller: ReturnType<typeof createJoobyController>): Promise<Harness> {
-  return mountWith(JoobyChat, { controller, landlord: false, offline: false, attachments: false })
+  return mountWith(JoobyChat, { controller, offline: false, attachments: false })
 }
 
 describe('the Continue button under a reply that stopped early', () => {

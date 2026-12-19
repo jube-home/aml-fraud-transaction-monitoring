@@ -344,6 +344,11 @@
     "errorFeedback": "Det gick inte att spara feedbacken: {message}",
     "hintTickOrType": "Bocka i en eller flera, eller skriv ditt eget svar nedan.",
     "hintTick": "Bocka i en eller flera.",
+    "interimChecking": "Preliminärt: detta är inte det slutliga svaret än.",
+    "interimReplaced": "_Preliminär text. Det slutliga svaret finns nedan._",
+    "interimUnfinished": "Preliminärt: svaret blev inte klart.",
+    "guidanceSent": "Skickat till körningen som fortfarande pågår. Om den har fastnat, tryck på Stoppa.",
+    "stillRunning": "Den här körningen pågår fortfarande. Ett nytt meddelande skickas till den som vägledning. Tryck på Stoppa för att avsluta.",
     "feedbackGood": "Bra svar, värt att komma ihåg",
     "feedbackBad": "Dåligt svar, värt att komma ihåg som ett exempel att undvika",
     "feedbackFlag": "Inte det jag frågade om",
@@ -379,7 +384,13 @@
     "newConversationUnavailable": "Den här konversationen är redan ny.",
     "attachTypes": "Bifoga textfiler (.txt, .md, .csv, .json, .log; 10 MB), PDF (10 MB, 50 sidor) eller bilder (.png, .jpg, .gif, .webp; 5 MB). Du kan också klistra in eller släppa dem här.",
     "sendEmpty": "Skriv ett meddelande först.",
-    "sendUploading": "Vänta tills uppladdningen är klar."
+    "sendUploading": "Vänta tills uppladdningen är klar.",
+    "planStep": "Steg {current} av {total}",
+    "planTrackerLabel": "Visa planen: {progress}",
+    "planCheck": "Klart när: {check}",
+    "planAuto": "Uppdaterad av plattformen",
+    "more": "Mer",
+    "openInAskJooby": "Öppna i Ask Jooby"
   },
   "turnHealth": {
     "title": "Körningens hälsa",
@@ -439,6 +450,7 @@
       "RouteDeclined": "Specialisten som svarade sa att förfrågan låg utanför dess område, så nästa meddelande dirigeras om från början."
     },
     "observeOnly": "Detta informerar bara. Det stoppar eller styr inte körningen.",
+    "countermeasures": "Motåtgärder: nära en gräns uppmanas Jooby att svara med det den har; vid gränsen tas verktygen bort och den avslutar. Samma upprepade begäran körs inte igen.",
     "steerLabel": "Vägledning till Jooby",
     "steerPlaceholder": "Säg till Jooby vad den ska göra i stället",
     "steer": "Styr",
@@ -3619,7 +3631,7 @@
       "nextSteps": "Processteg som väntar på dig i detta ärende.",
       "record": "Anteckna vad du funnit eller sätt en påminnelse. Inget här stänger eller flyttar ärendet.",
       "decide": "Flytta, kontrollera, åsidosätt eller stäng ärendet.",
-      "start": "Starta ett formulär, en process eller ett makro på ärendet.",
+      "start": "Starta en process, ett formulär eller ett makro på ärendet.",
       "yourView": "Din bedömning av ärendet och nyckeln.",
       "more": "Länkade ärenden och myndighetsrapporter.",
       "currentStatus": "Eskalera flyttar ärendet direkt till den nuvarande statusens eskaleringsstatus.",
@@ -7872,7 +7884,8 @@
       "global": "Överallt",
       "cases": "Ärenden",
       "case": "Ett ärende",
-      "slots": "Dina snabbplatser"
+      "slots": "Dina snabbplatser",
+      "askJooby": "Ask Jooby"
     },
     "cases": {
       "skim": "Öppna nästa ärende i kön",
@@ -7892,7 +7905,12 @@
       "toggleRight": "Visa eller dölj panelen Besluta"
     },
     "palette": "Öppna kommandopaletten",
-    "slot": "Kör ett fästat kommando"
+    "slot": "Kör ett fästat kommando",
+    "askJooby": {
+      "newConversation": "Starta en ny konversation",
+      "conversations": "Visa eller dölj konversationer",
+      "message": "Gå till meddelanderutan"
+    }
   },
   "palette": {
     "title": "Kommandopalett",
@@ -7936,7 +7954,7 @@
       "to": "Till",
       "flagged": "Markerad som inte det som efterfrågades",
       "guard": "Nekad av en vakt",
-      "apply": "Använd",
+      "apply": "Sök",
       "clear": "Rensa",
       "any": "Alla",
       "turnState": "Körningens tillstånd",

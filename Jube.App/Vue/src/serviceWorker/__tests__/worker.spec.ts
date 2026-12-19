@@ -51,7 +51,16 @@ class FakeStorage {
     return this.stores.delete(name)
   }
 
-  async match(request: RequestInfo | URL): Promise<Response | undefined> {
+  async has(name: string): Promise<boolean> {
+    return this.stores.has(name)
+  }
+
+  async match(
+    request: RequestInfo | URL,
+    options?: { cacheName?: string },
+  ): Promise<Response | undefined> {
+    if (options?.cacheName) return this.stores.get(options.cacheName)?.match(request)
+
     for (const store of this.stores.values()) {
       const hit = await store.match(request)
       if (hit) return hit
@@ -60,7 +69,7 @@ class FakeStorage {
   }
 }
 
-function harness(served: Record<string, string>, buildIdOnServer = '2') {
+function harness(served: Record<string, string>) {
   const storage = new FakeStorage()
   const listeners: Record<string, (event: never) => void> = {}
   const network: string[] = []
@@ -68,7 +77,6 @@ function harness(served: Record<string, string>, buildIdOnServer = '2') {
   const fetcher = vi.fn(async (input: RequestInfo | URL) => {
     const path = new URL(input instanceof Request ? input.url : String(input), origin).pathname
     network.push(path)
-    if (path === '/build-id.txt') return new Response(buildIdOnServer)
     const body = served[path]
     return body === undefined ? new Response('missing', { status: 404 }) : new Response(body)
   })
@@ -79,7 +87,6 @@ function harness(served: Record<string, string>, buildIdOnServer = '2') {
     fetch: fetcher,
     skipWaiting: vi.fn().mockResolvedValue(undefined),
     clients: { claim: vi.fn().mockResolvedValue(undefined) },
-    registration: { update: vi.fn().mockResolvedValue(undefined) },
     addEventListener: (type: string, listener: (event: never) => void) => {
       listeners[type] = listener
     },
@@ -150,33 +157,27 @@ describe('installWorker', () => {
 })
 
 describe('fetch handling', () => {
-  it('serves a navigation from the cached shell without touching the network for it', async () => {
-    const h = harness(files)
+  it('serves a navigation from the server so a new build is picked up at once', async () => {
+    const served = { ...files }
+    const h = harness(served)
     await h.lifecycle('install')
-    h.network.length = 0
+    served['/cases/7' as keyof typeof served] = 'newer shell'
     const { response } = await h.request('/cases/7', undefined, 'navigate')
-    expect(await response!.text()).toBe(shellHtml)
-    expect(h.network.filter((path) => path !== '/build-id.txt')).toEqual([])
+    expect(await response!.text()).toBe('newer shell')
   })
 
-  it('checks the build id in the background and asks for a worker update when the server moved on', async () => {
-    const h = harness(files, '3')
-    await h.lifecycle('install')
-    await h.request('/', undefined, 'navigate')
-    expect(h.scope.registration.update).toHaveBeenCalledTimes(1)
-  })
-
-  it('does not ask for an update while the server is still on this build', async () => {
-    const h = harness(files, '2')
-    await h.lifecycle('install')
-    await h.request('/', undefined, 'navigate')
-    expect(h.scope.registration.update).not.toHaveBeenCalled()
-  })
-
-  it('still serves the shell when the build id check fails', async () => {
+  it('falls back to the cached shell when the network is down', async () => {
     const h = harness(files)
     await h.lifecycle('install')
     h.fetcher.mockRejectedValueOnce(new Error('offline'))
+    const { response } = await h.request('/', undefined, 'navigate')
+    expect(await response!.text()).toBe(shellHtml)
+  })
+
+  it('falls back to the cached shell when the server fails', async () => {
+    const h = harness(files)
+    await h.lifecycle('install')
+    h.fetcher.mockResolvedValueOnce(new Response('down', { status: 503 }))
     const { response } = await h.request('/', undefined, 'navigate')
     expect(await response!.text()).toBe(shellHtml)
   })
@@ -225,5 +226,40 @@ describe('fetch handling', () => {
     await h.request('/api/v1/cases')
     const cache = h.storage.stores.get('jube-build-2')!
     expect([...cache.entries.keys()].some((key) => key.startsWith('/api'))).toBe(false)
+  })
+
+  it('V-W3 leaves a sealed conditional request to the browser and the server', async () => {
+    const h = harness(files)
+    await h.lifecycle('install')
+    h.network.length = 0
+
+    const { handled } = await h.request('/api/FormModel', {
+      headers: { 'X-Wire-Key': 'key', 'If-None-Match': '"tag"' },
+    })
+
+    expect(handled).toBe(false)
+    expect(h.network).toEqual([])
+  })
+
+  it('V-W4 does not store a 304 for a lazy asset', async () => {
+    const h = harness(files)
+    await h.lifecycle('install')
+    h.fetcher.mockResolvedValueOnce(new Response(null, { status: 304 }))
+
+    await h.request('/assets/lazy-b.js')
+
+    const cache = h.storage.stores.get('jube-build-2')!
+    expect([...cache.entries.keys()]).not.toContain('/assets/lazy-b.js')
+  })
+
+  it('V-W5 holds no api entry in any cache after a new build activates', async () => {
+    const h = harness({ ...files, '/api/FormModel': 'secret' })
+    await h.lifecycle('install')
+    await h.lifecycle('activate')
+    await h.request('/api/FormModel')
+    await h.request('/api/GridModel/Case')
+
+    for (const store of h.storage.stores.values())
+      expect([...store.entries.keys()].filter((key) => key.startsWith('/api/'))).toEqual([])
   })
 })

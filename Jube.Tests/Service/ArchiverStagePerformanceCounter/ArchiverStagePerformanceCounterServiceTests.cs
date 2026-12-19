@@ -399,17 +399,18 @@ namespace Jube.Test.Service.ArchiverStagePerformanceCounter
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
+            var at = DateTime.UtcNow.AddDays(Random.Shared.Next(30, 3000));
 
             for (var i = 0; i < 5; i++)
             {
                 await CreateCounterAsync(dbContext, modelGuid, ArchiverStage.BulkCopyArchiveBuffer,
-                    1000 + i, 1);
+                    1000 + i, 1, at);
             }
-
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
             var result = await service.ListAsync(2, stageId: (int)ArchiverStage.BulkCopyArchiveBuffer,
-                from: DateTime.UtcNow.AddMinutes(-1));
+                from: at.AddMinutes(-1),
+                to: at.AddMinutes(1));
 
             result.Rows.Should().HaveCount(2);
             result.Total.Should().Be(5);
@@ -420,14 +421,16 @@ namespace Jube.Test.Service.ArchiverStagePerformanceCounter
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
+            var at = DateTime.UtcNow.AddDays(Random.Shared.Next(30, 3000));
 
             foreach (var value in new long[] { 1, 2, 3, 4, 5 })
             {
-                await CreateCounterAsync(dbContext, modelGuid, ArchiverStage.BuildArchiveJson, value, 1);
+                await CreateCounterAsync(dbContext, modelGuid, ArchiverStage.BuildArchiveJson, value, 1, at);
             }
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(from: DateTime.UtcNow.AddMinutes(-1));
+            var result = await service.ListAsync(from: at.AddMinutes(-1),
+                to: at.AddMinutes(1));
 
             var stats = result.Statistics.Columns["totalMicroseconds"];
             stats.Min.Should().Be(1);

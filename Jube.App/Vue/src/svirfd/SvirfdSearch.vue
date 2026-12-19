@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, ref, useId, useSlots, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
 import { describeApiError } from '../api/problems'
@@ -20,8 +20,8 @@ import { ApiError } from '../api/useApi'
 import { queryKeys } from '../api/queryKeys'
 import { svirfdApi } from './api'
 import { canLookup } from './validate'
-import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
+import SearchCard from '../components/SearchCard.vue'
 import SvirfdRecord from './SvirfdRecord.vue'
 
 const props = withDefaults(
@@ -37,6 +37,7 @@ const emit = defineEmits<{ search: [ip: string] }>()
 
 const { t } = useI18n()
 const uid = useId()
+const slots = useSlots()
 
 const draft = ref(props.ip)
 const submitted = ref<string | undefined>(
@@ -85,39 +86,37 @@ const reasons = computed(() => {
 
 <template>
   <div class="flex min-w-0 flex-col gap-4" data-testid="svirfd-search">
-    <PanelCard :title="t('svirfd.title')" :level="2">
-      <form class="flex flex-col gap-3" @submit.prevent="commit">
-        <fieldset class="fieldset">
-          <label class="label" :for="`${uid}-ip`">{{ t('svirfd.ipLabel') }}</label>
-          <input
-            :id="`${uid}-ip`"
-            v-model="draft"
-            type="text"
-            inputmode="text"
-            class="input input-sm w-full max-w-xl font-mono"
-            autocomplete="off"
-            spellcheck="false"
-            :placeholder="t('svirfd.ipPlaceholder')"
-            :aria-invalid="invalid"
-            data-testid="svirfd-text"
-          />
-          <p :class="['label', invalid ? 'text-error' : '']">
-            {{ invalid ? t('svirfd.invalidIp') : t('svirfd.ipHint') }}
-          </p>
-        </fieldset>
-        <div>
-          <button
-            type="submit"
-            class="btn btn-sm btn-primary"
-            :disabled="!canLookup(draft) || running || remoteBlocked"
-            data-testid="svirfd-check"
-          >
-            <span v-if="running" key="busy" class="loading loading-spinner loading-xs"></span>
-            {{ running ? t('svirfd.checking') : t('svirfd.check') }}
-          </button>
-        </div>
-      </form>
-    </PanelCard>
+    <SearchCard
+      :title="t('svirfd.title')"
+      :submit-label="running ? t('svirfd.checking') : t('svirfd.check')"
+      submit-testid="svirfd-check"
+      form-testid="svirfd-form"
+      :busy="running"
+      :disabled="!canLookup(draft) || remoteBlocked"
+      @search="commit"
+    >
+      <div class="col-span-full flex min-w-0 flex-col gap-1">
+        <label class="label text-xs" :for="`${uid}-ip`">{{ t('svirfd.ipLabel') }}</label>
+        <input
+          :id="`${uid}-ip`"
+          v-model="draft"
+          type="text"
+          inputmode="text"
+          class="input input-sm w-full font-mono"
+          autocomplete="off"
+          spellcheck="false"
+          :placeholder="t('svirfd.ipPlaceholder')"
+          :aria-invalid="invalid"
+          data-testid="svirfd-text"
+        />
+        <p :class="['label', invalid ? 'text-error' : '']">
+          {{ invalid ? t('svirfd.invalidIp') : t('svirfd.ipHint') }}
+        </p>
+      </div>
+      <div v-if="slots.status" key="status" class="col-span-full">
+        <slot name="status" />
+      </div>
+    </SearchCard>
 
     <div class="flex min-w-0 flex-col gap-4" aria-live="polite" data-testid="svirfd-results">
       <ProblemAlert

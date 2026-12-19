@@ -236,6 +236,8 @@ namespace Jube.Test.App.Wire
             var (response, envelope) = await SendAsync(HttpMethod.Get, "/api/Rows");
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
+            response.Headers.CacheControl!.NoStore.Should().BeTrue();
+            response.Headers.ETag.Should().BeNull();
             Encoding.UTF8.GetString(await response.Content.ReadAsByteArrayAsync())
                 .Should().NotContain("secret-template");
 
@@ -371,20 +373,21 @@ namespace Jube.Test.App.Wire
 
             var (response, _) = await SendAsync(HttpMethod.Get, "/api/Rows", wrapWith: other);
 
-            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            response.StatusCode.Should().Be(HttpStatusCode.UnsupportedMediaType);
         }
 
         [Theory]
-        [InlineData("not base64 at all!")]
-        [InlineData("AAAA")]
-        [InlineData("")]
-        public async Task AMalformedKeyHeaderIsRejectedWithoutAnErrorAsync(string header)
+        [InlineData("not base64 at all!", HttpStatusCode.BadRequest)]
+        [InlineData("AAAA", HttpStatusCode.UnsupportedMediaType)]
+        [InlineData("", HttpStatusCode.BadRequest)]
+        public async Task AMalformedKeyHeaderIsRejectedWithoutAnErrorAsync(string header,
+            HttpStatusCode expected)
         {
             var request = new HttpRequestMessage(HttpMethod.Get, "/api/Rows");
             request.Headers.TryAddWithoutValidation(WireMediaType.KeyHeader, header);
             request.Headers.Add(WireMediaType.TimeHeader, time.Now.ToUnixTimeMilliseconds().ToString());
 
-            (await client.SendAsync(request)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            (await client.SendAsync(request)).StatusCode.Should().Be(expected);
         }
 
         [Theory]

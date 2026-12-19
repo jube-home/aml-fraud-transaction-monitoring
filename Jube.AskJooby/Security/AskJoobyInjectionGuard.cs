@@ -345,11 +345,12 @@ namespace Jube.AskJooby.Security
 
         public static async Task<AskJoobyGuardFinding?> CheckOutputAsync(
             string content, bool isLandlord = false, IReadOnlyList<AgentGuardRuleSetting>? rules = null,
-            string? question = null)
+            string? question = null, bool screensTopic = true)
         {
             var (enabled, topics) = ResolveRule(rules, TopicBoundaryOutputRuleId, isLandlord, true);
 
-            var builtPipeline = BuildOutputPipeline(enabled ? settings.TopicBoundaryJudge : null, topics, question);
+            var builtPipeline = BuildOutputPipeline(enabled && screensTopic ? settings.TopicBoundaryJudge : null,
+                topics, question);
 
             var result = await builtPipeline.RunAsync(new GuardrailContext
             {

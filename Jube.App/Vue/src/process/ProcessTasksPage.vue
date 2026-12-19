@@ -16,10 +16,9 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { ClipboardCheck, Hand, ListTodo, ShieldAlert, Undo2, UserRoundCog } from 'lucide-vue-next'
+import { ClipboardCheck, Hand, ListTodo, Undo2, UserRoundCog } from 'lucide-vue-next'
 import { hasPermission, meQueryOptions } from '../auth/me'
 import DataGrid from '../components/DataGrid.vue'
-import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
 import RefreshButton from '../components/RefreshButton.vue'
 import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
@@ -45,6 +44,7 @@ import {
 } from './taskApi'
 import ApiAlert from '../components/ApiAlert.vue'
 import EmptyState from '../components/EmptyState.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
 import { queryKeys } from '../api/queryKeys'
 
 const { t, locale } = useI18n()
@@ -246,39 +246,21 @@ function finished(): void {
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="processTasks-page">
-    <div class="flex items-center gap-2">
-      <h1 class="flex items-center gap-2 text-lg heading-title">
-        <ListTodo class="size-4" aria-hidden="true" />
-        {{ t('processTasks.title') }}
-      </h1>
-      <FieldHelp :label="t('processTasks.title')" :text="t('processTasks.hint')" />
-    </div>
+    <h1 class="sr-only">{{ t('processTasks.title') }}</h1>
 
-    <div
-      v-if="me.isPending.value"
-      key="checking"
-      class="flex flex-col gap-3"
-      role="status"
-      data-testid="tasks-loading"
-    >
-      <span class="sr-only">{{ t('crud.loading') }}</span>
-      <div class="skeleton h-10 w-full"></div>
-      <div class="skeleton h-48 w-full"></div>
-    </div>
+    <LoadingBlock v-if="me.isPending.value" key="checking" data-testid="tasks-loading" />
 
-    <div
-      v-else-if="!allowed"
-      key="denied"
-      role="alert"
-      class="alert alert-error"
-      data-testid="tasks-denied"
-    >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('processTasks.denied') }}</span>
-    </div>
+    <ApiAlert v-else-if="!allowed" key="denied" kind="denied" data-testid="tasks-denied">
+      {{ t('processTasks.denied') }}
+    </ApiAlert>
 
     <template v-else>
-      <PanelCard :title="t('processTasks.title')" :level="2" data-testid="tasks-panel">
+      <PanelCard
+        :title="t('processTasks.title')"
+        :level="2"
+        :hint="t('processTasks.hint')"
+        data-testid="tasks-panel"
+      >
         <template #icon>
           <ListTodo class="size-4" />
         </template>

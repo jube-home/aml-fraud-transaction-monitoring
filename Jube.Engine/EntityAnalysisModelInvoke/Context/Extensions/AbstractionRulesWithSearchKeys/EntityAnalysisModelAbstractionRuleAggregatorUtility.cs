@@ -301,6 +301,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
                     $"Abstraction Aggregation: payload GUID {payload.EntityAnalysisModelInstanceGuid} has found matches for {abstractionRule.Id} and will Since date the entries in the collection.");
             }
 
+            if (matches.Count == 0 || cacheDocumentsList.Count == 0)
+            {
+                return 0;
+            }
+
             var lastMatch = matches[^1];
 
             if (lastMatch.TryGetValue(abstractionRule.SearchFunctionKey, out var currentDateValue) &&

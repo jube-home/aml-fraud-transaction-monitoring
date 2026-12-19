@@ -146,6 +146,8 @@ const trancheDepth = ref<number | null>(null)
 const registryGuid = computed(() => props.registryGuid)
 const enabled = ref(true)
 
+const canvasShape = ref<number>()
+
 const queries = useGraphQueries({
   registryGuid,
   address,
@@ -153,6 +155,7 @@ const queries = useGraphQueries({
   minimumAmount,
   includeHubs,
   enabled,
+  aspectRatio: canvasShape,
 })
 
 const defaultWindow = computed(() =>
@@ -649,6 +652,7 @@ watch(
           :tall="framed"
           @pick="pick"
           @pick-edge="pickEdge"
+          @shape="canvasShape = $event"
         />
 
         <GraphFlow

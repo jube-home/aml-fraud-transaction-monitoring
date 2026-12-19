@@ -1768,7 +1768,7 @@ Collection: Database.
 
 ### SessionCaseSearchCompiledSqlServiceTests
 
-`Jube.Test.Service.Repository.SessionCaseSearchCompiledSql.SessionCaseSearchCompiledSqlServiceTests` — 24 tests.
+`Jube.Test.Service.Repository.SessionCaseSearchCompiledSql.SessionCaseSearchCompiledSqlServiceTests` — 25 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                                     | Kind   | Verifies                                                                                         |
@@ -1780,6 +1780,7 @@ Category: Service. Collection: Database.
 | `InsertDoesNotHonourClientSuppliedIdentityOwnerOrTokensAsync`                            | Fact   | Insert does not honour client supplied identity owner or tokens.                                 |
 | `InsertWithEmptyFilterRulesCompilesToASearchThatMatchesEveryCaseTheUserMaySeeAsync`      | Fact   | Insert with empty filter rules compiles to a search that matches every case the user may see.    |
 | `InsertWithMissingRequiredFieldsThrowsValidationAndStoresNothingAsync`                   | Fact   | Insert with missing required fields throws validation and stores nothing.                        |
+| `ExecuteByGuidRecordsTheResponseTimeAsTotalMillisecondsAsync`                            | Fact   | Execute by guid records the response time as total milliseconds.                                 |
 | `InsertWithMalformedJsonUnknownFieldOrUnknownWorkflowFailsAsLegacyAndStoresNothingAsync` | Fact   | Insert with malformed json unknown field or unknown workflow fails as legacy and stores nothing. |
 | `InsertAgainstAnotherTenantsWorkflowFailsAndStoresNothingAsync`                          | Fact   | Insert against another tenants workflow fails and stores nothing.                                |
 | `GetLastWhenNoneExistsReturnsNotFoundPlaceholderAsync`                                   | Fact   | Get last when none exists returns not found placeholder.                                         |

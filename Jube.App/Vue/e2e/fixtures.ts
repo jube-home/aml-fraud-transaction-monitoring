@@ -51,6 +51,11 @@ async function stubUserPreferences(page: Page) {
   )
 }
 
+async function stubSignInPrefetch(page: Page) {
+  for (const path of ['FormModel', 'GridModel/All', 'VisualisationDashboard/All'])
+    await page.context().route(`**/api/${path}`, (route) => route.fulfill({ json: [] }))
+}
+
 export const test = base.extend({
   page: async ({ page }, use) => {
     const route = page.route.bind(page) as Page['route']
@@ -59,6 +64,7 @@ export const test = base.extend({
     await stubUserPreferences(page)
     await stubWireSchema(page)
     await stubChartingStylesheet(page)
+    await stubSignInPrefetch(page)
 
     page.route = (async (...[url, handler, options]: Parameters<Page['route']>) => {
       await route(url, handler, options)

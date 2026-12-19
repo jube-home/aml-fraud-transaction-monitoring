@@ -371,7 +371,7 @@ function onAction(event: GridActionEvent): void {
           :label="t('askJoobyConversations.title')"
           :text="t('askJoobyConversations.hint')"
         />
-        <span class="badge badge-sm font-mono tabular-nums">{{ rows.length }}</span>
+        <span class="badge badge-primary badge-sm font-mono tabular-nums">{{ rows.length }}</span>
         <span
           v-if="canReadTurns"
           key="live"

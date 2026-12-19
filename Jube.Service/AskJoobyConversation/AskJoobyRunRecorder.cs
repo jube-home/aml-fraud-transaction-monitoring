@@ -208,6 +208,11 @@ namespace Jube.Service.AskJoobyConversation
 
             var lowered = model.ToLowerInvariant();
 
+            if (lowered.Contains("qwen3-reranker-0.6b"))
+            {
+                return AskJoobyModelType.Qwen3Reranker06B;
+            }
+
             if (lowered.Contains("bge-reranker"))
             {
                 return AskJoobyModelType.BgeRerankerV2M3;

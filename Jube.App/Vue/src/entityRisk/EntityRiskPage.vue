@@ -41,6 +41,7 @@ import {
 } from './entityRiskApi'
 import { dueColumns } from './entityRiskGrid'
 import EntityRatingBadge from './EntityRatingBadge.vue'
+import EmptyState from '../components/EmptyState.vue'
 
 const { t, locale } = useI18n()
 const pagerLabels = usePagerLabels()
@@ -237,13 +238,9 @@ function retract(guid: string): void {
         <TriangleAlert class="size-5" aria-hidden="true" />
         <span>{{ t('crud.recordsFailed') }}</span>
       </div>
-      <p
-        v-else-if="ratedRows.length === 0"
-        class="text-base-content/70 py-6 text-center text-sm"
-        data-testid="entity-risk-register-empty"
-      >
+      <EmptyState v-else-if="ratedRows.length === 0" data-testid="entity-risk-register-empty">
         {{ t('entityRisk.noRatings') }}
-      </p>
+      </EmptyState>
       <div v-else class="min-w-0" data-testid="entity-risk-register">
         <DataGrid
           :columns="registerGridColumns"
@@ -380,13 +377,12 @@ function retract(guid: string): void {
       <div v-else-if="requests.isPending.value" class="skeleton h-16 w-full" role="status">
         <span class="sr-only">{{ t('crud.loading') }}</span>
       </div>
-      <p
+      <EmptyState
         v-else-if="(requests.data.value ?? []).length === 0"
-        class="text-base-content/70 py-6 text-center text-sm"
         data-testid="entity-risk-empty"
       >
         {{ t('entityRisk.none') }}
-      </p>
+      </EmptyState>
       <ul v-else class="flex flex-col gap-3">
         <li
           v-for="item in requests.data.value ?? []"
@@ -460,13 +456,9 @@ function retract(guid: string): void {
           {{ (due.data.value ?? []).length }}
         </span>
       </template>
-      <p
-        v-if="(due.data.value ?? []).length === 0"
-        class="text-base-content/70 py-6 text-center text-sm"
-        data-testid="entity-risk-due-empty"
-      >
+      <EmptyState v-if="(due.data.value ?? []).length === 0" data-testid="entity-risk-due-empty">
         {{ t('entityRisk.noneDue') }}
-      </p>
+      </EmptyState>
       <div v-else class="min-w-0" data-testid="entity-risk-due">
         <DataGrid
           :columns="dueGridColumns"

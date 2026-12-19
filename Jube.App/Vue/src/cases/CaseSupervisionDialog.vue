@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import { useDiscardAsk } from '../composables/useDiscardAsk'
-import { useDirtyGuard } from '../composables/useDirtyGuard'
 import type { SupervisionAction } from './supervisionAction'
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMutation } from '@tanstack/vue-query'
+import { ShieldAlert } from 'lucide-vue-next'
+import DecideDialog from './detail/DecideDialog.vue'
 import { useToasts } from '../stores/toasts'
 import { isolate } from './isolate'
 import { caseLabel } from './labels'
@@ -58,7 +58,6 @@ const confirmKey = {
   takeover: 'cases.supervision.dialog.takeOverConfirm',
 } as const
 
-const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const reason = ref('')
 const analyst = ref('')
 
@@ -66,28 +65,14 @@ const choices = computed(() => props.analysts.filter((name) => name !== props.lo
 
 const open = computed(() => props.action !== null && props.lock !== null)
 
-watch(
-  open,
-  (now) => {
-    if (now) {
-      reason.value = ''
-      analyst.value = ''
-      dialog.value?.showModal()
-    } else dialog.value?.close?.()
-  },
-  { flush: 'post' },
-)
+watch(open, (now) => {
+  if (!now) return
+
+  reason.value = ''
+  analyst.value = ''
+})
 
 const dirty = computed(() => open.value && (reason.value.trim() !== '' || analyst.value !== ''))
-const discard = useDiscardAsk()
-
-useDirtyGuard(dirty, () => t('crud.leave'))
-
-async function dismiss(): Promise<void> {
-  if (dirty.value && !(await discard())) return
-
-  emit('close')
-}
 
 const submit = useMutation({
   mutationFn: () =>
@@ -113,86 +98,76 @@ const canSubmit = computed(
 </script>
 
 <template>
-  <dialog
-    ref="dialog"
-    class="modal"
-    data-testid="cases-supervision-dialog"
-    @cancel.prevent="dismiss"
+  <DecideDialog
+    :open="open"
+    size="sm"
+    :title="t(titleKey[action ?? 'break'])"
+    :icon="ShieldAlert"
+    testid="cases-supervision-dialog"
+    :dirty="dirty"
+    @close="emit('close')"
   >
-    <form class="modal-box flex flex-col gap-3" @submit.prevent="submit.mutate()">
-      <h3 class="text-lg font-bold">
-        {{ t(titleKey[action ?? 'break']) }}
-      </h3>
+    <p v-if="lock" key="body" class="text-sm">
+      {{
+        t(bodyKey[action ?? 'break'], {
+          case: isolate(caseLabel(lock.caseId)),
+          user: isolate(lock.lockedUser),
+        })
+      }}
+    </p>
 
-      <p v-if="lock" key="body" class="text-sm">
+    <fieldset v-if="action === 'break' || action === 'takeover'" key="break" class="fieldset">
+      <label class="label" for="cases-supervision-reason">
         {{
-          t(bodyKey[action ?? 'break'], {
-            case: isolate(caseLabel(lock.caseId)),
-            user: isolate(lock.lockedUser),
-          })
+          action === 'takeover'
+            ? t('cases.supervision.dialog.takeOverReason')
+            : t('cases.supervision.dialog.reason')
         }}
-      </p>
+      </label>
+      <textarea
+        id="cases-supervision-reason"
+        v-model="reason"
+        class="textarea w-full"
+        :required="action === 'takeover'"
+        maxlength="500"
+        rows="3"
+        data-testid="cases-supervision-reason"
+      ></textarea>
+    </fieldset>
 
-      <fieldset v-if="action === 'break' || action === 'takeover'" key="break" class="fieldset">
-        <label class="label" for="cases-supervision-reason">
-          {{
-            action === 'takeover'
-              ? t('cases.supervision.dialog.takeOverReason')
-              : t('cases.supervision.dialog.reason')
-          }}
-        </label>
-        <textarea
-          id="cases-supervision-reason"
-          v-model="reason"
-          class="textarea w-full"
-          :required="action === 'takeover'"
-          maxlength="500"
-          rows="3"
-          data-testid="cases-supervision-reason"
-        ></textarea>
-      </fieldset>
+    <fieldset v-else key="reassign" class="fieldset">
+      <label class="label" for="cases-supervision-analyst">
+        {{ t('cases.supervision.dialog.analyst') }}
+      </label>
+      <select
+        id="cases-supervision-analyst"
+        v-model="analyst"
+        class="select select-sm w-full"
+        data-testid="cases-supervision-analyst"
+      >
+        <option value="" disabled>{{ t('cases.supervision.dialog.choose') }}</option>
+        <option v-for="name in choices" :key="name" :value="name">{{ name }}</option>
+      </select>
+    </fieldset>
 
-      <fieldset v-else key="reassign" class="fieldset">
-        <label class="label" for="cases-supervision-analyst">
-          {{ t('cases.supervision.dialog.analyst') }}
-        </label>
-        <select
-          id="cases-supervision-analyst"
-          v-model="analyst"
-          class="select select-sm w-full"
-          data-testid="cases-supervision-analyst"
-        >
-          <option value="" disabled>{{ t('cases.supervision.dialog.choose') }}</option>
-          <option v-for="name in choices" :key="name" :value="name">{{ name }}</option>
-        </select>
-      </fieldset>
-
-      <div class="modal-action mt-0">
-        <button
-          type="button"
-          class="btn btn-sm"
-          data-testid="cases-supervision-cancel"
-          @click="dismiss"
-        >
-          {{ t('cases.supervision.dialog.cancel') }}
-        </button>
-        <button
-          type="submit"
-          class="btn btn-sm btn-primary"
-          :disabled="!canSubmit"
-          data-testid="cases-supervision-confirm"
-        >
-          {{ t(confirmKey[action ?? 'break']) }}
-        </button>
-      </div>
-    </form>
-    <div class="modal-backdrop">
+    <template #footer="{ dismiss }">
       <button
         type="button"
-        tabindex="-1"
-        :aria-label="t('cases.supervision.dialog.cancel')"
+        class="btn btn-sm"
+        data-testid="cases-supervision-cancel"
         @click="dismiss"
-      ></button>
-    </div>
-  </dialog>
+      >
+        {{ t('cases.supervision.dialog.cancel') }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm btn-primary"
+        :disabled="!canSubmit"
+        data-testid="cases-supervision-confirm"
+        @click="submit.mutate()"
+      >
+        {{ t(confirmKey[action ?? 'break']) }}
+      </button>
+    </template>
+  </DecideDialog>
 </template>

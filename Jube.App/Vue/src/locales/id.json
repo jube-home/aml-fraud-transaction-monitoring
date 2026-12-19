@@ -344,6 +344,11 @@
     "errorFeedback": "Tidak dapat menyimpan umpan balik: {message}",
     "hintTickOrType": "Centang satu atau lebih, atau ketik jawaban Anda sendiri di bawah.",
     "hintTick": "Centang satu atau lebih.",
+    "interimChecking": "Sementara: ini belum jawaban akhir.",
+    "interimReplaced": "_Teks sementara. Jawaban akhir ada di bawah._",
+    "interimUnfinished": "Sementara: jawaban tidak selesai.",
+    "guidanceSent": "Diteruskan ke proses yang masih berjalan. Jika macet, tekan Berhenti.",
+    "stillRunning": "Proses ini masih berjalan. Pesan baru diteruskan sebagai arahan. Tekan Berhenti untuk mengakhirinya.",
     "feedbackGood": "Respons bagus, layak diingat",
     "feedbackBad": "Respons buruk, layak diingat sebagai contoh yang harus dihindari",
     "feedbackFlag": "Bukan yang saya minta",
@@ -379,7 +384,13 @@
     "newConversationUnavailable": "Percakapan ini sudah baru.",
     "attachTypes": "Lampirkan berkas teks (.txt, .md, .csv, .json, .log; 10 MB), PDF (10 MB, 50 halaman) atau gambar (.png, .jpg, .gif, .webp; 5 MB). Bisa juga ditempel atau diletakkan di sini.",
     "sendEmpty": "Ketik pesan terlebih dahulu.",
-    "sendUploading": "Tunggu hingga unggahan selesai."
+    "sendUploading": "Tunggu hingga unggahan selesai.",
+    "planStep": "Langkah {current} dari {total}",
+    "planTrackerLabel": "Tampilkan rencana: {progress}",
+    "planCheck": "Selesai bila: {check}",
+    "planAuto": "Diperbarui oleh platform",
+    "more": "Lainnya",
+    "openInAskJooby": "Buka di Ask Jooby"
   },
   "turnHealth": {
     "title": "Kesehatan eksekusi",
@@ -439,6 +450,7 @@
       "RouteDeclined": "Spesialis yang menjawab mengatakan permintaan itu di luar cakupannya, sehingga pesan berikutnya diarahkan ulang."
     },
     "observeOnly": "Ini hanya memberi informasi. Tidak menghentikan atau mengarahkan eksekusi.",
+    "countermeasures": "Tindakan penangkal: mendekati batas, Jooby diminta menjawab dengan yang sudah dimiliki; saat batas tercapai, alatnya dicabut dan ia menutup jawaban. Permintaan yang sama tidak dijalankan lagi.",
     "steerLabel": "Arahan untuk Jooby",
     "steerPlaceholder": "Beri tahu Jooby apa yang harus dilakukan",
     "steer": "Arahkan",
@@ -3619,7 +3631,7 @@
       "nextSteps": "Langkah proses yang menunggu Anda pada kasus ini.",
       "record": "Catat temuan atau pasang pengingat. Tidak ada di sini yang menutup atau memindahkan kasus.",
       "decide": "Pindahkan, periksa, kesampingkan atau tutup kasus.",
-      "start": "Mulai formulir, proses atau makro pada kasus ini.",
+      "start": "Mulai proses, formulir atau makro pada kasus ini.",
       "yourView": "Penilaian Anda atas kasus dan kunci.",
       "more": "Kasus tertaut dan laporan regulator.",
       "currentStatus": "Eskalasi memindahkan kasus langsung ke status eskalasi dari status saat ini.",
@@ -7872,7 +7884,8 @@
       "global": "Di mana saja",
       "cases": "Kasus",
       "case": "Satu kasus",
-      "slots": "Slot cepat Anda"
+      "slots": "Slot cepat Anda",
+      "askJooby": "Ask Jooby"
     },
     "cases": {
       "skim": "Buka kasus berikutnya dalam antrean",
@@ -7892,7 +7905,12 @@
       "toggleRight": "Tampilkan atau sembunyikan panel Putuskan"
     },
     "palette": "Buka palet perintah",
-    "slot": "Jalankan perintah yang disematkan"
+    "slot": "Jalankan perintah yang disematkan",
+    "askJooby": {
+      "newConversation": "Mulai percakapan baru",
+      "conversations": "Tampilkan atau sembunyikan percakapan",
+      "message": "Ke kotak pesan"
+    }
   },
   "palette": {
     "title": "Palet perintah",
@@ -7936,7 +7954,7 @@
       "to": "Sampai",
       "flagged": "Ditandai bukan yang ditanyakan",
       "guard": "Ditolak oleh penjaga",
-      "apply": "Terapkan",
+      "apply": "Cari",
       "clear": "Bersihkan",
       "any": "Semua",
       "turnState": "Status eksekusi",

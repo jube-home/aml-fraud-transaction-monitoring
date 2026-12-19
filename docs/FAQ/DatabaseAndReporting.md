@@ -41,3 +41,18 @@ parser, and Jube warns of this at startup. Reporting queries remain an exfiltrat
 treat dashboard authorship as a privileged permission. The AI assistant's SQL access is gated separately and more
 tightly still, see [AI and Agent Features](AiAndAgentFeatures.html) and
 the [Visualisation Security Policy](../Configuration/Visualisations/SecurityPolicy/index.html).
+
+**Q: Why does the first dashboard I open appear straight away?**
+
+A: Once you are signed in the interface fetches, in one request, the registry, parameters and tiles of every dashboard
+you may see. No card values are fetched ahead: the data of a tile is asked for when the tile is shown.
+
+**Q: Will I see an out of date dashboard after someone has edited it?**
+
+A: No more than for the moment of drawing. What was fetched ahead is treated as already stale, so an opened dashboard
+draws from it and at once reads its parts from the server again.
+
+**Q: Can the fetch ahead show me a dashboard I am not allowed to see?**
+
+A: No. It applies the same permissions, tenant and visibility as opening a dashboard, and a user without permission for
+dashboards is refused it.

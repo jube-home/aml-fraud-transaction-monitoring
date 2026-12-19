@@ -123,7 +123,8 @@ namespace Jube.AskJooby.Agents.Basic
                 ValidatorTools,
                 true,
                 DisplayName: "Jadek",
-                DelegationSummary: "Internal response fact-checker -- never a delegation target.")
+                DelegationSummary: "Internal response fact-checker -- never a delegation target.",
+                ScreensReplyTopic: false)
         };
 
         public static IReadOnlyDictionary<string, AgentDefinition> Available(Func<int[], bool> hasPermission,

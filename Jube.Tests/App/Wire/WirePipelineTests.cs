@@ -254,6 +254,27 @@ namespace Jube.Test.App.Wire
             context.Response.StatusCode.Should().Be(StatusCodes.Status415UnsupportedMediaType);
         }
 
+        [Theory]
+        [InlineData("stale", StatusCodes.Status412PreconditionFailed, false)]
+        [InlineData(null, StatusCodes.Status200OK, true)]
+        public async Task ABodyPackedForAnotherSchemaIsRefusedBeforeItIsDecodedAsync(string? sent, int status,
+            bool current)
+        {
+            var reached = false;
+            var context = Context(Pack(Route("x")), WireMediaType.MessagePack, typeof(WireSchemaRouteDto));
+            context.Request.Headers[WireMediaType.SchemaHeader] = sent ?? new WireTypeRegistry().Hash;
+
+            await Transcoder(_ =>
+            {
+                reached = true;
+
+                return Task.CompletedTask;
+            }).InvokeAsync(context);
+
+            context.Response.StatusCode.Should().Be(status);
+            reached.Should().Be(current);
+        }
+
         [Fact]
         public async Task AJsonRequestPassesThroughUntouchedAsync()
         {

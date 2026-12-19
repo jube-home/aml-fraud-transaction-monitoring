@@ -250,6 +250,36 @@ test.describe('Legal hold lightbox', () => {
   })
 })
 
+test.describe('Decide card tiles', () => {
+  test.use({ viewport: { width: 1440, height: 1000 } })
+
+  async function widthOf(page: Page, id: string) {
+    const tile = page.getByTestId(`case-decide-tab-${id}`)
+
+    await expect(tile).toBeVisible()
+
+    return (await tile.boundingBox())!.width
+  }
+
+  test('are all the same width, in Start and between More on the record and Record', async ({
+    page,
+  }) => {
+    await stub(page, [1, 2, 82])
+    await page.route('**/CaseWorkflowForm/**', (route) =>
+      route.fulfill({ json: [{ id: 7, name: 'Suspicious activity report' }] }),
+    )
+    await page.route('**/CaseWorkflowMacro/**', (route) =>
+      route.fulfill({ json: [{ id: 5, name: 'Email the branch' }] }),
+    )
+    await page.route('**/ForCase/9041', (route) => route.fulfill({ json: [] }))
+    await page.goto('/cases/9041')
+    await openMore(page)
+
+    expect(await widthOf(page, 'process')).toBeCloseTo(await widthOf(page, 'macro'), 0)
+    expect(await widthOf(page, 'links')).toBeCloseTo(await widthOf(page, 'note'), 0)
+  })
+})
+
 const agentRun = (patch: Record<string, unknown> = {}) => ({
   guid: 'a0000000-0000-0000-0000-000000000001',
   recommendedOutcomeId: 1,

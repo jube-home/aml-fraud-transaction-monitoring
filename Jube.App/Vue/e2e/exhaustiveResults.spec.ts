@@ -90,10 +90,10 @@ test.describe('Exhaustive results', () => {
   test('opens a closed section from the index, scrolls to it and records it in the address', async ({
     page,
   }) => {
-    const seen = await stub(page)
+    await stub(page)
     await open(page)
 
-    expect(seen.charts.some((chart) => chart.path.includes('TrialDiagram'))).toBe(false)
+    await page.getByTestId('canvas-trials').locator('summary').click()
     await expect(page.getByTestId('exhaustive-trials')).toHaveCount(0)
 
     await page.getByTestId('canvas-index-trials').click()
@@ -210,16 +210,11 @@ test.describe('Exhaustive results', () => {
     })
   }
 
-  test('draws a far section only once it nears the screen', async ({ page }) => {
+  test('draws an open section below the fold without waiting for a scroll', async ({ page }) => {
     const seen = await stub(page)
 
     await page.setViewportSize({ width: 1500, height: 700 })
     await open(page)
-    await expect(page.getByTestId('narrative-holistic')).toBeVisible()
-
-    expect(seen.charts.some((chart) => chart.path.includes('/Measures/'))).toBe(false)
-
-    await page.getByTestId('canvas-detects').evaluate((element) => element.scrollIntoView())
 
     await expect
       .poll(() => seen.charts.some((chart) => chart.path.includes('/Measures/')))

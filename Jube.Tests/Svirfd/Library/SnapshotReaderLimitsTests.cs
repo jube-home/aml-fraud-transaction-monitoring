@@ -23,6 +23,7 @@ using Xunit;
 namespace Jube.Test.Svirfd.Library
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class SnapshotReaderLimitsTests
     {
         private sealed class StallsAfter(byte[] head, TimeSpan? trickle = null) : Stream

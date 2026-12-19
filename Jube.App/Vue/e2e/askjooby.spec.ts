@@ -464,6 +464,104 @@ test.describe('Ask Jooby page', () => {
     await expect(page.getByTestId('thinking')).toBeHidden()
   })
 
+  test('tracks the plan beside the message box while the run is working', async ({ page }) => {
+    const plan = (current: number) => ({
+      kind: 'Plan',
+      text: 'Plan',
+      detail: JSON.stringify({
+        revision: current,
+        current,
+        steps: [1, 2, 3].map((number) => ({
+          number,
+          step: `Step number ${number}`,
+          status: number < current ? 'done' : number === current ? 'in_progress' : 'pending',
+        })),
+      }),
+    })
+
+    await stubJooby(page, {
+      reply: [plan(1), plan(2), { kind: 'Text', text: 'Partly done.', messageId: 21 }],
+    })
+    await page.route('**/api/AskJoobyConversation/1/SendMessage', (route) =>
+      route.fulfill({
+        contentType: 'text/event-stream',
+        body: frames(plan(1), plan(2), { kind: 'Resume', resumeFromRunId: 5 }),
+      }),
+    )
+    await page.goto('/ask-jooby')
+    await type(page, 'plan it')
+
+    const tracker = page.getByTestId('plan-tracker')
+
+    await expect(tracker).toContainText('Step 2 of 3')
+    await tracker.click()
+    await expect(page.getByTestId('plan-tracker-popover')).toContainText('Step number 3')
+    await expect(page.locator('deep-chat')).toContainText('Step number 1')
+  })
+
+  test('opens the conversation named in the address and then tidies the address', async ({
+    page,
+  }) => {
+    await stubJooby(page)
+    await page.goto('/ask-jooby?conversation=1')
+
+    await expect(page.getByTestId('conversation-title')).toHaveText('Velocity rules')
+    await expect(page).toHaveURL(/\/ask-jooby$/)
+  })
+
+  test('leaves a reader where they scrolled and puts the checked answer below the interim one', async ({
+    page,
+  }) => {
+    const long = Array.from({ length: 60 }, (_, line) => `Paragraph ${line + 1}.`).join('\n\n')
+
+    await stubJooby(page, {
+      greeting: [{ kind: 'Text', text: long, messageId: 10 }],
+      delayMs: 1500,
+      reply: [
+        { kind: 'Text', text: 'The draft answer.' },
+        { kind: 'Validation', text: 'Passing this to Jadek to check my work.' },
+        { kind: 'Text', text: '', messageId: 11 },
+      ],
+    })
+    await page.goto('/ask-jooby')
+    await type(page, 'first')
+
+    const chat = page.locator('deep-chat')
+    const messages = chat.locator('#messages')
+
+    await expect(chat).toContainText('The draft answer.')
+    await type(page, 'second')
+    await expect(page.getByTestId('thinking')).toBeVisible()
+    await messages.evaluate((element) => {
+      element.scrollTop = 0
+    })
+    await expect(chat.getByText('Interim text. The final answer is below.')).toHaveCount(2)
+
+    expect(await messages.evaluate((element) => element.scrollTop)).toBeLessThan(5)
+  })
+
+  test('works from the keyboard', async ({ page }) => {
+    await stubJooby(page)
+    await page.goto('/ask-jooby')
+    await expect(page.getByTestId('empty-welcome')).toContainText('What brings you in?')
+
+    await page.keyboard.press(']')
+    await expect(page.getByTestId('conversation-pane')).toBeVisible()
+    await page.keyboard.press(']')
+    await expect(page.getByTestId('conversation-pane')).toHaveCount(0)
+
+    await page.keyboard.press('/')
+    await expect(page.getByTestId('composer-text')).toBeFocused()
+    await expect(page.getByTestId('composer-text')).toHaveValue('')
+    await page.keyboard.type('hello')
+    await page.keyboard.press('Enter')
+    await expect(page.locator('deep-chat')).toContainText('Three rules found.')
+
+    await page.getByTestId('composer-text').blur()
+    await page.keyboard.press('n')
+    await expect(page.getByTestId('empty-welcome')).toBeVisible()
+  })
+
   test('explains itself when no inference backend is configured', async ({ page }) => {
     await stubJooby(page, { me: { askJoobyInference: false } })
     await page.goto('/ask-jooby')
@@ -509,7 +607,11 @@ test.describe('Ask Jooby widget', () => {
     expect(stubs.started).toBe(1)
     await expect(launcher).toHaveAttribute('aria-expanded', 'true')
     await expect(page.getByTestId('widget-launcher-active')).toBeVisible()
-    await expect(panel.getByRole('button', { name: 'Close chat' })).toHaveCount(0)
+    await panel.getByRole('button', { name: 'Close chat' }).click()
+    await expect(panel).toBeHidden()
+    await expect(launcher).toBeFocused()
+    await launcher.click()
+    await expect(panel).toBeVisible()
     const main = await page.locator('#main').boundingBox()
     const header = await page.locator('header.navbar').boundingBox()
 
@@ -520,6 +622,17 @@ test.describe('Ask Jooby widget', () => {
     await expect(launcher).toBeFocused()
 
     expect(await page.evaluate(() => Object.values(localStorage))).toContain('1')
+  })
+
+  test('carries its conversation to the full page', async ({ page }) => {
+    await stubJooby(page)
+    await page.goto('/sanctions')
+    await page.getByTestId('widget-launcher').click()
+    await expect(page.getByTestId('widget-panel').locator('deep-chat')).toContainText('Hello')
+    await page.getByTestId('widget-open-page').click()
+
+    await expect(page).toHaveURL(/\/ask-jooby$/)
+    await expect(page.getByTestId('conversation-title')).toHaveText('Velocity rules')
   })
 
   test('sends the page context with each message', async ({ page }) => {

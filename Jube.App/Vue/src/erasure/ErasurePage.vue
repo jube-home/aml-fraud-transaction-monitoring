@@ -18,6 +18,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Eraser, Info, ShieldAlert, TriangleAlert } from 'lucide-vue-next'
 import PanelCard from '../components/PanelCard.vue'
 import SearchCard from '../components/SearchCard.vue'
+import EmptyState from '../components/EmptyState.vue'
 import { useDirtyGuard } from '../composables/useDirtyGuard'
 import { meQueryOptions } from '../auth/me'
 import { useToasts } from '../stores/toasts'
@@ -281,13 +282,9 @@ function retract(guid: string): void {
         <div class="skeleton h-16 w-full"></div>
         <div class="skeleton h-16 w-full"></div>
       </div>
-      <p
-        v-else-if="(requests.data.value ?? []).length === 0"
-        class="text-base-content/70 py-6 text-center text-sm"
-        data-testid="erasure-empty"
-      >
+      <EmptyState v-else-if="(requests.data.value ?? []).length === 0" data-testid="erasure-empty">
         {{ t('erasure.none') }}
-      </p>
+      </EmptyState>
 
       <ul v-else class="flex flex-col gap-3">
         <li

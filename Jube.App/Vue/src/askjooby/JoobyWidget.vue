@@ -15,9 +15,12 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
-import { Plus } from 'lucide-vue-next'
+import { RouterLink } from 'vue-router'
+import { Maximize2, Plus, X } from 'lucide-vue-next'
+import PanelCard from '../components/PanelCard.vue'
 import { useJoobyContextStore } from '../stores/joobyContext'
 import { useJoobyWidgetStore } from './widgetState'
+import ConversationMenu from './ConversationMenu.vue'
 import JoobyChat from './JoobyChat.vue'
 import { useJooby } from './useJooby'
 
@@ -30,7 +33,7 @@ const viewing = computed(() => context.context.location.title || context.context
 const widget = useJoobyWidgetStore()
 const { open } = storeToRefs(widget)
 let loaded = false
-const heading = ref<HTMLElement>()
+const panel = ref<HTMLElement>()
 
 function remember(id: number | null): void {
   try {
@@ -89,7 +92,7 @@ watch(
 
     void load()
     await nextTick()
-    heading.value?.focus()
+    panel.value?.focus()
   },
   { immediate: true },
 )
@@ -112,36 +115,63 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   <aside
     v-show="open"
     id="jooby-widget-panel"
+    ref="panel"
+    tabindex="-1"
     :aria-label="t('askJooby.widgetTitle')"
-    class="absolute inset-y-0 end-0 z-40 flex w-[min(24rem,100%)] flex-col gap-1.5 overflow-hidden border-s border-base-300 bg-base-100 p-2 shadow-lg"
+    class="absolute inset-y-2 end-2 z-40 flex w-[min(32rem,calc(100%-1rem))] flex-col overflow-hidden outline-none"
     data-testid="widget-panel"
   >
-    <div class="flex items-center justify-between">
-      <h2 ref="heading" tabindex="-1" class="font-semibold outline-none">
-        {{ t('askJooby.widgetTitle') }}
-      </h2>
-      <button
-        type="button"
-        class="btn btn-ghost btn-xs btn-square"
-        :aria-label="t('askJooby.newConversation')"
-        @click="restart"
-      >
-        <Plus aria-hidden="true" class="size-4" />
-      </button>
-    </div>
-    <p
-      class="badge badge-ghost badge-sm max-w-full justify-start truncate"
-      data-testid="widget-viewing"
+    <PanelCard
+      :title="t('askJooby.widgetTitle')"
+      :level="2"
+      compact
+      fill
+      flush
+      class="h-full shadow-lg"
     >
-      {{ t('askJooby.viewing', { page: viewing }) }}
-    </p>
-    <div class="min-h-0 flex-1">
-      <JoobyChat
-        :controller="controller"
-        :landlord="landlord"
-        :offline="offline"
-        :attachments="false"
-      />
-    </div>
+      <template #actions>
+        <span
+          class="badge badge-ghost badge-sm min-w-0 flex-1 basis-24 justify-start truncate"
+          data-testid="widget-viewing"
+          >{{ t('askJooby.viewing', { page: viewing }) }}</span
+        >
+        <div class="ms-auto flex items-center">
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm btn-square"
+            :aria-label="t('askJooby.newConversation')"
+            @click="restart"
+          >
+            <Plus aria-hidden="true" class="size-4" />
+          </button>
+          <RouterLink
+            v-if="state.conversationId !== null"
+            key="full"
+            class="btn btn-ghost btn-sm btn-square"
+            :to="{ name: 'askJooby', query: { conversation: state.conversationId } }"
+            :aria-label="t('askJooby.openInAskJooby')"
+            data-testid="widget-open-page"
+            @click="widget.close()"
+          >
+            <Maximize2 aria-hidden="true" class="size-4" />
+          </RouterLink>
+          <ConversationMenu
+            :conversation-id="state.conversationId"
+            :landlord="landlord"
+            :visible="state.hasExchange"
+          />
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm btn-square"
+            :aria-label="t('askJooby.closeChat')"
+            data-testid="widget-close"
+            @click="close"
+          >
+            <X aria-hidden="true" class="size-4" />
+          </button>
+        </div>
+      </template>
+      <JoobyChat :controller="controller" :offline="offline" :attachments="false" compact />
+    </PanelCard>
   </aside>
 </template>

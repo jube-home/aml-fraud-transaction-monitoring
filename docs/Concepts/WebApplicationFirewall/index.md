@@ -41,7 +41,8 @@ The inspection core is transport-agnostic and is intended to be reached from two
   pipeline, although nothing currently inspects the events written onto an open stream once it is established.
 * Any future streaming handler, which could call the inspector for each event or frame written onto an open stream.
 
-**The firewall is not the control for any field.** A MessagePack body, a body larger than `WafMaxInspectBytes` and text
+**The firewall is not the control for any field.** A body that is not JSON (a file upload, for example), a body larger
+than `WafMaxInspectBytes` and text
 that only becomes a signature after a later decoding step, such as an XML character reference inside a JSON string, are
 not seen by it. Whatever is dangerous is refused by the service that reads it, and the firewall is an audit and
 defence-in-depth layer over that. Process definitions are an example: the deployment guard parses every condition,

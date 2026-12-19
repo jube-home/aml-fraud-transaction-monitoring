@@ -71,14 +71,14 @@ const { t, locale } = useI18n()
         class="rounded-box bg-base-200 p-2"
         data-testid="element-details-instruction"
       >
-        <h4 class="text-xs font-semibold uppercase">{{ t('processDiagram.whatToDo') }}</h4>
+        <h4 class="text-xs font-semibold text-secondary">{{ t('processDiagram.whatToDo') }}</h4>
         <p class="text-sm font-medium whitespace-pre-line">
           {{ detail?.instruction || explanation.instruction }}
         </p>
       </div>
 
       <div v-if="detail" class="flex flex-col gap-1" data-testid="element-details-state">
-        <h4 class="text-xs font-semibold uppercase">{{ t('processDiagram.stateTitle') }}</h4>
+        <h4 class="text-xs font-semibold text-secondary">{{ t('processDiagram.stateTitle') }}</h4>
         <p class="flex flex-wrap items-center gap-2 text-sm">
           <span
             class="badge badge-sm h-auto py-0.5 text-start whitespace-normal"
@@ -119,7 +119,7 @@ const { t, locale } = useI18n()
         class="flex flex-col gap-1"
         data-testid="element-details-next"
       >
-        <h4 class="text-xs font-semibold uppercase">{{ t('processDiagram.nextTitle') }}</h4>
+        <h4 class="text-xs font-semibold text-secondary">{{ t('processDiagram.nextTitle') }}</h4>
         <ul class="list-disc ps-5 text-sm">
           <li v-for="(step, index) in explanation.next" :key="index">
             {{

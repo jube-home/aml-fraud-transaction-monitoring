@@ -15,13 +15,15 @@
 import { computed, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
-import { LogIn, LogOut, ShieldAlert, ShieldCheck, UserRoundCog, Users } from 'lucide-vue-next'
+import { LogIn, LogOut, ShieldCheck, UserRoundCog, Users } from 'lucide-vue-next'
 import { hasPermission, meQueryOptions } from '../auth/me'
 import type { AreaRoot } from '../areaStory/types'
 import AreaStory from '../components/AreaStory.vue'
 import DefaultProvisionButton from '../defaults/DefaultProvisionButton.vue'
 import { useStoryPath } from '../composables/useStoryPath'
 import PayloadGrid from '../components/PayloadGrid.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
+import ApiAlert from '../components/ApiAlert.vue'
 import PermissionsBeat from '../permissions/PermissionsBeat.vue'
 import RolePermissionsCard from '../permissions/RolePermissionsCard.vue'
 import UserAccessCard from '../userAccess/UserAccessCard.vue'
@@ -102,28 +104,21 @@ const canRoles = computed(() => hasPermission(me.data.value, securityRoles))
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminSecurity-page">
     <h1 class="sr-only">{{ t('nav.adminSecurity') }}</h1>
 
-    <div
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :label="t('security.loading')"
       data-testid="security-loading"
-    >
-      <span class="sr-only">{{ t('security.loading') }}</span>
-      <div class="skeleton h-10 w-full"></div>
-      <div class="skeleton h-48 w-full"></div>
-    </div>
+    />
 
-    <div
+    <ApiAlert
       v-else-if="me.isError.value || roots.length === 0"
       key="denied"
-      role="alert"
-      class="alert alert-error"
+      kind="denied"
       data-testid="security-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('security.denied') }}</span>
-    </div>
+      {{ t('security.denied') }}
+    </ApiAlert>
 
     <AreaStory
       v-else

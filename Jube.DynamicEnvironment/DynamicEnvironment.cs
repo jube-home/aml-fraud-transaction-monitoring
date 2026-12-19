@@ -1875,7 +1875,7 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyEnableSuggestions", "True"
                 },
                 {
-                    "AskJoobyValidationModel", "google/gemma-4-26b-a4b-it"
+                    "AskJoobyValidationModel", "qwen/qwen3.8-27b"
                 },
                 {
                     "AskJoobyValidationApiEndpoint", null
@@ -1887,7 +1887,7 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyEnableAiAnalysis", "True"
                 },
                 {
-                    "AskJoobyAiAnalysisModel", "google/gemma-4-26b-a4b-it"
+                    "AskJoobyAiAnalysisModel", "qwen/qwen3.8-27b"
                 },
                 {
                     "AskJoobyAiAnalysisApiEndpoint", null

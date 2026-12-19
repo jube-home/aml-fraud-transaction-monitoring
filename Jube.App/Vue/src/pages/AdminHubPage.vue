@@ -16,11 +16,12 @@ import { computed, defineAsyncComponent, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { ShieldAlert } from 'lucide-vue-next'
 import { meQueryOptions } from '../auth/me'
+import ApiAlert from '../components/ApiAlert.vue'
 import HubDeck from '../components/HubDeck.vue'
 import HubSection from '../components/HubSection.vue'
 import HubTile from '../components/HubTile.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
 import StorySpine from '../components/StorySpine.vue'
 import { joinHubPath, splitHubPath, type HubStory } from '../composables/hubStoryKey'
 import { useDirtyScope } from '../composables/useDirtyScope'
@@ -150,28 +151,21 @@ function reopen(index: number): void {
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminHub-page">
     <h1 v-if="hub && !card" class="sr-only">{{ t(hub.labelKey) }}</h1>
 
-    <div
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      class="flex flex-col gap-2"
-      role="status"
+      :blocks="['h-12', 'h-12']"
       data-testid="adminHub-loading"
-    >
-      <span class="sr-only">{{ t('crud.loading') }}</span>
-      <div class="skeleton h-12 w-full"></div>
-      <div class="skeleton h-12 w-full"></div>
-    </div>
+    />
 
-    <div
+    <ApiAlert
       v-else-if="cards.length === 0 && !card"
       key="denied"
-      role="alert"
-      class="alert alert-error"
+      kind="denied"
       data-testid="adminHub-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('adminHub.denied') }}</span>
-    </div>
+      {{ t('adminHub.denied') }}
+    </ApiAlert>
 
     <HubSection v-else-if="card && story" :key="card.key" :story="hosted">
       <component :is="story" />
@@ -208,7 +202,7 @@ function reopen(index: number): void {
               <h2
                 v-if="headed"
                 :id="`adminHub-kind-${group.kind}`"
-                class="mb-2 text-sm font-semibold text-secondary"
+                class="mb-2 heading-title text-sm"
               >
                 {{ t(`adminHub.kinds.${group.kind}`) }}
               </h2>

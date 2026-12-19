@@ -20,6 +20,7 @@ using Xunit;
 namespace Jube.Test.RuleParser
 {
     [Trait("Category", "Unit")]
+    [Collection("EvalExpressionRegistry")]
     public sealed class RuleVocabularyTests
     {
         [Fact]

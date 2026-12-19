@@ -142,21 +142,21 @@ and lightbox of which is described in [Working Decide](../WorkingCaseLightboxes/
      route=/cases
      steps=open-demo-case
      frame=decide-pane
-     state=the Decide pane of an open case held by the signed in user, showing Held by you with Release, the Next steps, Record and Decide cards with the Close tile at the end of the Decide card, and the Start card
+     state=the Decide pane of an open case held by the signed in user, showing Held by you with Release, the Start card, the Decide card with the Close tile at its end, and the Next steps and Record cards
      conveys=every action on a case is gathered in one pane of titled cards
-     alt=The Decide pane showing who holds the case above the Next steps, Record, Decide and Start cards{% endcomment %}
+     alt=The Decide pane showing who holds the case above the Start, Decide, Next steps and Record cards{% endcomment %}
 
-![The Decide pane showing who holds the case above the Next steps, Record, Decide and Start cards](case-management-navigating-case-record-decide.png)
+![The Decide pane showing who holds the case above the Start, Decide, Next steps and Record cards](case-management-navigating-case-record-decide.png)
 
 The pane is arranged from top to bottom as the holder of the case, with Take, Release or Take over
 ([Working Lock, Allocation and Unlock](../WorkingLockAllocationUnlock/index.html)), and then these cards:
 
 | Card               | What it holds                                                                                                                                             |
 |--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Start              | The tiles Start a process, Form and Run a macro, each opening a lightbox in which the form, process or macro is chosen.                                   |
+| Decide             | Status, Checklist, Overrides, Held payment and, at its end, Close or Reopen.                                                                              |
 | Next steps         | A tile for each process step waiting for you on the case.                                                                                                 |
 | Record             | Note, Research and Diary.                                                                                                                                 |
-| Decide             | Status, Checklist, Overrides, Held payment and, at its end, Close or Reopen.                                                                              |
-| Start              | The tiles Form, Start a process and Run a macro, each opening a lightbox in which the form, process or macro is chosen.                                   |
 | Your view          | The tiles for the triage recommendation, your assessment, your findings, the entity rating, tags, quality review and legal hold, each opening a lightbox. |
 | More on the record | The tiles for linked cases and regulatory reports, each opening a lightbox.                                                                               |
 

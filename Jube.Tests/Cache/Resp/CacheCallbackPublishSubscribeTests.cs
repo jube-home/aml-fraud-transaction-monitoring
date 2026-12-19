@@ -198,6 +198,8 @@ namespace Jube.Test.Cache.Resp
             callbacks.Should()
                 .NotContainKey(expiredGuid, "a completed callback older than the threshold should be swept");
             callbacks.Should().ContainKey(freshGuid, "a completed callback newer than the threshold should be kept");
+            instance.TakeExpiredCallbackCount().Should().Be(1);
+            instance.TakeExpiredCallbackCount().Should().Be(0, "taking the count resets it");
         }
 
         [Fact]
@@ -243,6 +245,7 @@ namespace Jube.Test.Cache.Resp
                 "the awaiting caller should be told the callback timed out, not left hanging forever");
 
             pendingTcs.Task.Exception!.InnerException.Should().BeOfType<TimeoutException>();
+            instance.TakeExpiredCallbackCount().Should().Be(1);
         }
 
         [Fact]

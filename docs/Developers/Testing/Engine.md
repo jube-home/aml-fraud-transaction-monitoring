@@ -1478,8 +1478,8 @@ Category: Unit.
 | `SinceConvertsTheGapBetweenTheCurrentAndTestRecordUsingTheConfiguredIntervalType`                         | Theory | Since converts the gap between the current and test record using the configured interval type.                             |
 | `SinceParsesTheSearchFunctionKeyOnBothRecordsWhenItIsPresentAndParsable`                                  | Fact   | Since parses the search function key on both records when it is present and parsable.                                      |
 | `SinceDefaultsToDateTimeMinValueWhenNeitherTheSearchFunctionKeyNorCreatedDateArePresent`                  | Fact   | Since defaults to date time min value when neither the search function key nor created date are present.                   |
-| `SinceThrowsWhenTheFullMatchesListIsEmptyRatherThanDegradingGracefully`                                   | Fact   | Since throws when the full matches list is empty rather than degrading gracefully.                                         |
-| `SinceHasNoLocalGuardSoAnEmptyOffsetWindowIsCaughtOnlyByTheOuterErrorHandler`                             | Fact   | Since has no local guard so an empty offset window is caught only by the outer error handler.                              |
+| `SinceReturnsZeroWhenTheFullMatchesListIsEmpty`                                                           | Fact   | Since returns zero when the full matches list is empty.                                                                    |
+| `SinceReturnsZeroForAnEmptyOffsetWindowWithoutLoggingAnError`                                             | Fact   | Since returns zero for an empty offset window without logging an error.                                                    |
 | `SanitizeNumericResultZeroesOutNonFiniteValues`                                                           | Theory | Sanitize numeric result zeroes out non finite values.                                                                      |
 | `SanitizeNumericResultLeavesFiniteValuesUnchanged`                                                        | Fact   | Sanitize numeric result leaves finite values unchanged.                                                                    |
 | `AggregateSameCountTreatsAMissingPayloadFieldAsTheLiteralStringNoneWhichCanAccidentallyMatchHistoricData` | Fact   | Aggregate same count treats a missing payload field as the literal string none which can accidentally match historic data. |
@@ -3669,6 +3669,17 @@ Category: Convention.
 | `TheSlotIsReleasedWhenTheWorkThrowsAsync`                           | Fact   | The slot is released when the work throws.                                      |
 | `AMessageWaitingForASlotIsDroppedQuietlyWhenTheHostStopsAsync`      | Fact   | A message waiting for a slot is dropped quietly when the host stops.            |
 | `TheLimitComesFromAmqpPrefetchAndAnUnusableValueFallsBackWithAWarn` | Theory | The limit comes from AmqpPrefetch and an unusable value falls back with a warn. |
+
+### InterlockedSumTests
+
+`Jube.Test.Engine.Helpers.InterlockedSumTests` — 2 tests. Category: Unit.
+
+The lock free addition to a running total.
+
+| Test                            | Kind | Verifies                                                  |
+|---------------------------------|------|-----------------------------------------------------------|
+| `AddsToTheTotal`                | Fact | A value is added to the total held.                       |
+| `LosesNoAdditionUnderContention` | Fact | Additions made from many threads at once are all counted. |
 
 ### ThrottledLoggerTests
 

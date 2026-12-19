@@ -170,7 +170,7 @@ function onAction(event: GridActionEvent): void {
           :open="cards.isOpen('replayRecord:prompt')"
           @toggle="cards.toggled('replayRecord:prompt', $event)"
         >
-          <summary class="collapse-title min-h-0 py-2 text-sm font-semibold">
+          <summary class="collapse-title min-h-0 py-2 text-sm heading-title">
             {{ replay.builtInPrompt ? t('replay.promptBuiltIn') : t('replay.promptCustom') }}
             <span class="ms-2 font-mono text-xs font-normal text-base-content/70">{{
               replay.agentDefinitionHash.slice(0, 10)

@@ -236,7 +236,9 @@ const { refresh, refreshing } = useProcessRefresh(() => props.caseId)
       data-testid="case-process-next"
     >
       <div class="flex min-w-0 flex-wrap items-center gap-2">
-        <h4 class="text-xs font-semibold uppercase">{{ t('processInstances.nextStepTitle') }}</h4>
+        <h4 class="text-xs font-semibold text-secondary">
+          {{ t('processInstances.nextStepTitle') }}
+        </h4>
         <div class="ms-auto flex min-w-0 flex-wrap justify-end gap-2">
           <CaseActionLauncher
             action="step"

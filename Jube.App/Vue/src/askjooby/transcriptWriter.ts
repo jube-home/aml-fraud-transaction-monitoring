@@ -21,7 +21,9 @@ import {
   extractValidationNotes,
   metaHtml,
   neutraliseMarkdownImages,
+  parsePlan,
   planHtml,
+  planStepHtml,
   svgDiagramHtml,
   unwrapMarkdownBlocks,
   validationNoteHtml,
@@ -60,6 +62,7 @@ export interface TranscriptTimes {
 
 export function createTranscriptWriter(options: TranscriptWriterOptions) {
   let planIndex: number | null = null
+  let planStep: number | null = null
   let epoch = 0
 
   const feedbackLabels = (): FeedbackLabels => ({
@@ -119,6 +122,26 @@ export function createTranscriptWriter(options: TranscriptWriterOptions) {
 
   function resetPlan(): void {
     planIndex = null
+    planStep = null
+  }
+
+  function markStep(detail: string | null | undefined): void {
+    const plan = parsePlan(detail)
+
+    if (!plan || plan.current === planStep) return
+
+    planStep = plan.current
+
+    const step = plan.steps.find((candidate) => candidate.number === plan.current)
+
+    if (!step) return
+
+    const label = options.say('planStep', `Step ${step.number} of ${plan.steps.length}`, {
+      current: step.number,
+      total: plan.steps.length,
+    })
+
+    show({ role: 'marker', html: planStepHtml(label, step.step) })
   }
 
   function clear(): void {
@@ -137,11 +160,13 @@ export function createTranscriptWriter(options: TranscriptWriterOptions) {
 
     if (planIndex !== null) {
       options.surface()?.update(planIndex, { html })
+      markStep(detail)
       options.surface()?.scrollToBottom()
       return
     }
 
     planIndex = show({ role: activityRoles.Plan, html })
+    planStep = parsePlan(detail)?.current ?? null
   }
 
   function prose(text: string): string {

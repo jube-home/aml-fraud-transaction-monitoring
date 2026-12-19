@@ -25,14 +25,43 @@ are refused to other users likewise. Tenant isolation applies first.
 
 ## The Ask Jooby page
 
-The chat has the title of the current conversation above it. **Show Conversations** above the chat lists
-your conversations beside it, with a search box; picking one opens it. **Hide Conversations** gives the chat the full
-width
-again, and the choice is remembered in the browser. On a narrow screen the list sits
-beneath the chat. Deleting a conversation asks for confirmation. **New conversation** is available once the
-current conversation has something in it. Messages are written in the box beneath the chat: Enter sends and Shift+Enter
-starts a new line. Send is unavailable while the box is empty and nothing is attached, or while a file is uploading, and
-Stop appears beside it while a reply is being produced.
+The chat is headed by the title of the current conversation. **Show Conversations** in that heading lists your
+conversations beside the chat, with a search box; picking one opens it. **Hide Conversations** gives the chat the full
+width again, and the choice is remembered in the browser. On a narrow screen the list sits beneath the chat. Deleting a
+conversation asks for confirmation. **New conversation** is available once the current conversation has something in it.
+A line under the heading gives the figures of the open conversation: how it began, when it started and was last active,
+how many messages and runs it holds, and a link to its case or process where it has one. The menu at the end of the
+heading downloads the transcript, and for a landlord the audit record.
+
+Messages are written in the box beneath the chat: Enter sends and Shift+Enter starts a new line. Send is unavailable
+while the box is empty and nothing is attached, or while a file is uploading, and Stop appears beside it while a reply is
+being produced. While a run is working, a status line above the box shows the time taken, the step of the plan in hand
+and, when there is something to say, the run health. The keys of this page are listed in
+[Keyboard Shortcuts](../../Navigation/KeyboardShortcuts/index.html).
+
+Elsewhere in Jube the same assistant is opened from the Jooby icon beside the page name, as a panel over the page. Its
+heading starts a new conversation, opens the conversation on the Ask Jooby page, offers the same download menu and
+closes the panel; the icon and Escape close it too.
+
+## Interim answers and countermeasures
+
+Text is streamed as it is written, and it is marked as interim at its top and bottom until the run ends. Text written
+between tool calls, and the draft that is being checked, are then replaced by a note, and the final answer is shown at
+the bottom of the chat. If the run ends without a final answer, the mark says so. A chat opened again later holds only
+the final answer.
+
+The reply checker is told to give its verdict before its time limit runs out. If it still does not finish, the answer
+carries a note saying that it was not checked.
+
+The chat follows new messages only while it is scrolled to the bottom. Any scroll upwards stops it following until it
+is scrolled back to the bottom or a message is sent.
+
+Leaving the page does not stop a run. A conversation opened while its run is still going says so, shows Stop, and loads
+the answer when the run ends. A message sent in the meantime is passed to the run as guidance.
+
+When a run does too much, Ask Jooby acts and says so in the chat: near a limit the agent is told to answer with what it
+has, and at a limit its tools are removed and it wraps up. A read asked for a third time with the same arguments is not
+run again, and the agent is told to answer instead.
 
 ## Attachments
 

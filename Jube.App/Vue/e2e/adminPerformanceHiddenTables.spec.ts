@@ -1017,10 +1017,8 @@ async function stub(page: Page, mode: Mode = 'rows', landlord = true) {
     route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
   await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
-  await page.route('**/api/GridModel', (route) =>
-    route.fulfill({
-      json: [...grids.map((g) => g.area), 'EntityAnalysisAsynchronousQueueBalance'],
-    }),
+  await page.route('**/api/GridModel/All', (route) =>
+    route.fulfill({ json: [...grids.map(gridModel), queueBalance] }),
   )
 
   const respond = (rows: unknown[]) => (route: Route) => {

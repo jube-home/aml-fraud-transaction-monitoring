@@ -118,6 +118,17 @@ namespace Jube.Test.Charting.Diagrams
         }
 
         [Fact]
+        public void AnAspectRatioDoesNotStretchALayoutInWhichAnyNodeIsAnchored()
+        {
+            var anchor = DiagramSamples.ForceRing().Build().Layout().Positions[0];
+
+            var plain = DiagramSamples.ForceRing().Anchors([anchor]).Build().Layout();
+            var wide = DiagramSamples.ForceRing().Anchors([anchor]).AspectRatio(4).Build().Layout();
+
+            wide.Positions.Should().Equal(plain.Positions);
+        }
+
+        [Fact]
         public void FlowLayoutPutsNoTwoNodesOfOneLaneInOneColumnAndOrdersLanesAndTimes()
         {
             var layout = DiagramSamples.FlowChain().Build().Layout();

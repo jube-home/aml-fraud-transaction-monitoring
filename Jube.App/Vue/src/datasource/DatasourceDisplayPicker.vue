@@ -263,7 +263,7 @@ function setMany(role: ChartRole, name: string, event: Event): void {
         :open="cards.isOpen('datasourceDisplay:optional')"
         @toggle="cards.toggled('datasourceDisplay:optional', $event)"
       >
-        <summary class="collapse-title text-sm font-semibold">
+        <summary class="collapse-title text-sm heading-title">
           {{ t('datasource.show.optional') }}
         </summary>
         <div class="collapse-content grid gap-4 sm:grid-cols-2">

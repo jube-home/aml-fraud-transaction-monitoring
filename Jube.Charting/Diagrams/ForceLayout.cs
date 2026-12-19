@@ -92,6 +92,12 @@ namespace Jube.Charting.Diagrams
             var fixedNode = anchors.Select(a => a.HasValue).ToArray();
             NetworkGeometry.Separate(centres, sizes, fixedNode, 12, NetworkGeometry.LabelHeight + 6);
 
+            if (!fixedNode.Any(f => f))
+            {
+                NetworkGeometry.Stretch(centres, sizes, spec.AspectRatio);
+            }
+
+
             if (NetworkGeometry.FitExtent(centres, sizes, spec.MaxExtent))
             {
                 NetworkGeometry.Separate(centres, sizes, new bool[n], 12, NetworkGeometry.LabelHeight + 6);

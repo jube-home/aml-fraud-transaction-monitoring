@@ -430,14 +430,16 @@ namespace Jube.Test.Service.EntityAnalysisModelProcessingCounter
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
+            var at = DateTime.UtcNow.AddDays(Random.Shared.Next(30, 3000));
 
             foreach (var value in new double[] { 1, 2, 3, 4, 5 })
             {
-                await CreateRowAsync(dbContext, modelGuid, responseElevationSum: value);
+                await CreateRowAsync(dbContext, modelGuid, responseElevationSum: value, createdDate: at);
             }
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(from: DateTime.UtcNow.AddMinutes(-1));
+            var result = await service.ListAsync(from: at.AddMinutes(-1),
+                to: at.AddMinutes(1));
 
             var stats = result.Statistics.Columns["responseElevationSum"];
             stats.Min.Should().Be(1);

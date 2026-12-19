@@ -19,17 +19,17 @@ import TabStrip from '../components/TabStrip.vue'
 import PreservationMove from '../preservation/PreservationMove.vue'
 import PreservationSafeguard from '../preservation/PreservationSafeguard.vue'
 import { useJoobyPageContext } from '../composables/useJoobyPageContext'
+import { pageTabs, tabKeys } from '../layout/pageTabs'
 
-const keys = ['snapshots', 'move'] as const
+const keys = tabKeys(pageTabs.adminPreservation)
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
-const tabs = computed(() => [
-  { key: keys[0], label: t('nav.preservationSnapshots') },
-  { key: keys[1], label: t('nav.preservationMove') },
-])
+const tabs = computed(() =>
+  pageTabs.adminPreservation.tabs.map((tab) => ({ key: tab.key, label: t(tab.labelKey) })),
+)
 
 const current = computed(() => keys.find((key) => key === route.query.tab) ?? keys[0])
 

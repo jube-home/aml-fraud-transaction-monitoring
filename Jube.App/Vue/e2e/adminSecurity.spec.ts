@@ -238,8 +238,10 @@ async function stub(page: Page, overrides: Partial<typeof me> = {}) {
     route.fulfill({ json: specifications }),
   )
   await page.route('**/api/RoleRegistryPermission**', (route) => route.fulfill({ json: grants }))
-  await page.route('**/api/GridModel', (route) =>
-    route.fulfill({ json: ['UserLogin', 'UserLogout'] }),
+  await page.route('**/api/GridModel/All', (route) =>
+    route.fulfill({
+      json: [gridModel('UserLogin', 'User sign-ins'), gridModel('UserLogout', 'User sign-outs')],
+    }),
   )
   await page.route('**/api/GridModel/UserLogin', (route) =>
     route.fulfill({ json: gridModel('UserLogin', 'User sign-ins') }),

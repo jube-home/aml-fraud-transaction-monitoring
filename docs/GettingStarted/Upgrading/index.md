@@ -1052,9 +1052,8 @@ What to do: nothing, unless a client treats an empty 200 or a 204 as "not found"
 A deployment that set none of these keeps the new value. The inference, embedding and reranker endpoints default to
 `https://openrouter.ai/api/v1` (the reranker to `https://openrouter.ai/api/v1/rerank`) where they were
 `https://inference.do-ai.run/v1`, so a key issued by the earlier provider is not accepted. The models are
-`qwen/qwen3.8-27b` (`AskJoobyModel`), `google/gemma-4-26b-a4b-it` (`AskJoobyValidationModel` and
-`AskJoobyAiAnalysisModel`), `baai/bge-m3` (`AskJoobyEmbeddingModel`) and `qwen/qwen3-reranker-0.6b`
-(`AskJoobyRerankerModel`). The limits of a turn are lower: `AskJoobyMaxSpawnDepth` 4 (was 6),
+`qwen/qwen3.8-27b` (`AskJoobyModel`, `AskJoobyValidationModel` and `AskJoobyAiAnalysisModel`), `baai/bge-m3`
+(`AskJoobyEmbeddingModel`) and `qwen/qwen3-reranker-0.6b` (`AskJoobyRerankerModel`). The limits of a turn are lower: `AskJoobyMaxSpawnDepth` 4 (was 6),
 `AskJoobyMaxSearchesPerTurn` 16 (was 64) and `AskJoobyMaxIterationsPerRequest` 40 (was 200).
 
 What to do: where Ask Jooby is used, set `AskJoobyApiEndpoint`, `AskJoobyEmbeddingApiEndpoint`,

@@ -89,6 +89,7 @@ export interface GraphQueryInput {
   minimumAmount: Ref<number>
   includeHubs: Ref<boolean>
   enabled: Ref<boolean>
+  aspectRatio: Ref<number | undefined>
 }
 
 export function useGraphQueries(input: GraphQueryInput) {
@@ -171,12 +172,18 @@ export function useGraphQueries(input: GraphQueryInput) {
     anchors: [],
     dark: dark.value,
     captions: [],
+    aspectRatio: input.aspectRatio.value,
   }))
 
   const render = useQuery({
     queryKey: computed(() =>
       queryKeys.graphRender(
-        { ...request.value, flow: flowRequest.value, layoutId: layout.value },
+        {
+          ...request.value,
+          flow: flowRequest.value,
+          layoutId: layout.value,
+          aspectRatio: input.aspectRatio.value,
+        },
         dark.value,
       ),
     ),

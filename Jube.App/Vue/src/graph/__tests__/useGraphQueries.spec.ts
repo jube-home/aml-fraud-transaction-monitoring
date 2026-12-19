@@ -78,6 +78,7 @@ function queries(
     minimumAmount: ref(extra.amount ?? 0),
     includeHubs: ref(extra.hubs ?? false),
     enabled: ref(extra.enabled ?? true),
+    aspectRatio: ref<number | undefined>(),
   }
 
   hosted = runInApp(
@@ -170,6 +171,19 @@ describe('useGraphQueries requests', () => {
       expanded: undefined,
       relevance: undefined,
     })
+  })
+
+  it('sends the measured canvas shape with the render and renders again when it changes', async () => {
+    const { input } = queries(address())
+    const sent = () => graphApi.render.mock.calls.at(-1)?.[0] as { aspectRatio?: number }
+
+    await settle()
+    expect(sent().aspectRatio).toBeUndefined()
+
+    input.aspectRatio.value = 1.75
+    await settle()
+
+    expect(sent().aspectRatio).toBe(1.75)
   })
 
   it('has no flow request unless the view is flow with a numeric seed', () => {

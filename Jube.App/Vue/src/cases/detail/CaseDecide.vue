@@ -107,7 +107,7 @@ function moveFocus(event: KeyboardEvent): void {
     </div>
 
     <section
-      class="flex items-center gap-3 rounded-box bg-base-200 p-3"
+      class="flex items-center gap-3 rounded-box bg-base-200 px-4 py-3"
       data-testid="case-decide-owner"
     >
       <span class="grid size-9 shrink-0 place-items-center rounded-field bg-base-100">
@@ -191,6 +191,49 @@ function moveFocus(event: KeyboardEvent): void {
     <CaseDecisionBanner :case-id="detail.id" :user-name="userName" />
 
     <PanelCard
+      v-if="startGroupShown"
+      key="startCard"
+      compact
+      class="min-w-0"
+      :title="t('caseDetail.decide.group.start')"
+      :hint="t('caseDetail.cardHints.start')"
+      data-testid="case-decide-start-card"
+    >
+      <div
+        class="grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2"
+        data-testid="case-decide-start-tiles"
+      >
+        <CaseActionLauncher action="process" />
+        <CaseActionLauncher action="form" />
+        <CaseActionLauncher action="macro" />
+      </div>
+    </PanelCard>
+
+    <PanelCard
+      compact
+      class="min-w-0"
+      :title="t('caseDetail.decide.cards.decide')"
+      :hint="t('caseDetail.cardHints.decide')"
+      data-testid="case-decide-decide-card"
+    >
+      <div
+        class="grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2"
+        data-testid="case-decide-actions"
+      >
+        <CaseActionLauncher action="status" />
+        <CaseActionLauncher action="checklist" />
+        <CaseActionLauncher action="overrides" />
+        <CaseActionLauncher action="hold" />
+      </div>
+      <div
+        class="grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2 border-t border-base-300 pt-4"
+      >
+        <CaseActionLauncher action="close" />
+        <CaseActionLauncher action="reopen" />
+      </div>
+    </PanelCard>
+
+    <PanelCard
       compact
       class="min-w-0"
       :title="t('caseDetail.decide.cards.nextSteps')"
@@ -213,53 +256,10 @@ function moveFocus(event: KeyboardEvent): void {
       :hint="t('caseDetail.cardHints.record')"
       data-testid="case-decide-record-card"
     >
-      <div
-        class="grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2 @xl:[&>*:last-child:nth-child(odd)]:col-span-2"
-      >
+      <div class="grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2">
         <CaseActionLauncher action="note" />
         <CaseActionLauncher action="research" />
         <CaseActionLauncher action="diary" />
-      </div>
-    </PanelCard>
-
-    <PanelCard
-      compact
-      class="min-w-0"
-      :title="t('caseDetail.decide.cards.decide')"
-      :hint="t('caseDetail.cardHints.decide')"
-      data-testid="case-decide-decide-card"
-    >
-      <div
-        class="grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2 @xl:[&>*:last-child:nth-child(odd)]:col-span-2"
-        data-testid="case-decide-actions"
-      >
-        <CaseActionLauncher action="status" />
-        <CaseActionLauncher action="checklist" />
-        <CaseActionLauncher action="overrides" />
-        <CaseActionLauncher action="hold" />
-      </div>
-      <div class="border-t border-base-300 pt-3">
-        <CaseActionLauncher action="close" />
-        <CaseActionLauncher action="reopen" />
-      </div>
-    </PanelCard>
-
-    <PanelCard
-      v-if="startGroupShown"
-      key="startCard"
-      compact
-      class="min-w-0"
-      :title="t('caseDetail.decide.group.start')"
-      :hint="t('caseDetail.cardHints.start')"
-      data-testid="case-decide-start-card"
-    >
-      <div
-        class="grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2 @xl:[&>*:last-child:nth-child(odd)]:col-span-2 items-start"
-        data-testid="case-decide-start-tiles"
-      >
-        <CaseActionLauncher action="form" />
-        <CaseActionLauncher action="process" />
-        <CaseActionLauncher action="macro" />
       </div>
     </PanelCard>
 
@@ -271,7 +271,7 @@ function moveFocus(event: KeyboardEvent): void {
       data-testid="case-decide-view-card"
     >
       <div
-        class="grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2 @xl:[&>*:last-child:nth-child(odd)]:col-span-2 items-start"
+        class="grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2"
         data-testid="case-decide-cards"
       >
         <CaseActionLauncher action="triage" />
@@ -286,24 +286,22 @@ function moveFocus(event: KeyboardEvent): void {
 
     <div class="relative min-w-0">
       <details
-        class="collapse collapse-arrow rounded-box border border-base-300 bg-base-100"
+        class="group collapse collapse-arrow rounded-box border border-base-300 bg-base-100"
         data-testid="case-decide-more"
         :open="cards.isOpen('caseDecide:more')"
         @toggle="cards.toggled('caseDecide:more', $event)"
       >
         <summary
-          class="collapse-title min-h-0 rounded-t-box border-t-2 border-t-accent bg-base-200 py-2 pe-20 text-sm heading-title"
+          class="collapse-title min-h-0 rounded-box border-t-2 border-t-accent bg-base-200 py-2 pe-20 text-sm leading-6 heading-title group-open:rounded-b-none group-open:border-b group-open:border-b-base-300"
         >
           {{ t('caseDetail.decide.group.more') }}
         </summary>
-        <div
-          class="collapse-content grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2 @xl:[&>*:last-child:nth-child(odd)]:col-span-2 items-start px-2 pb-2"
-        >
+        <div class="collapse-content grid min-w-0 grid-cols-1 gap-2 *:min-w-0 @xl:grid-cols-2 pt-4">
           <CaseActionLauncher action="links" />
           <CaseActionLauncher action="reports" />
         </div>
       </details>
-      <div class="absolute end-12 top-1.5">
+      <div class="absolute end-12 top-2.5">
         <FieldHelp
           :label="t('caseDetail.decide.group.more')"
           :text="t('caseDetail.cardHints.more')"

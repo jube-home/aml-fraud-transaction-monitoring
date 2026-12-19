@@ -72,6 +72,8 @@ namespace Jube.Test.Audit.Workers.Counters
                 c.ModelResponseElevationCounter = 3;
                 c.ResponseElevationValueLimitCounter = 2;
                 c.ResponseElevationFrequencyLimitCounter = 1;
+                c.ModelResponseElevationSum = 12.5;
+                c.ResponseElevationValueGatewayLimitCounter = 4;
                 c.ModelTotalResponseTime = 7000;
                 c.MinModelResponseTime = 100;
                 c.MaxModelResponseTime = 4000;
@@ -83,6 +85,8 @@ namespace Jube.Test.Audit.Workers.Counters
             row.ResponseElevation.Should().Be(3);
             row.ResponseElevationValueLimit.Should().Be(2);
             row.ResponseElevationLimit.Should().Be(1);
+            row.ResponseElevationSum.Should().Be(12.5);
+            row.ResponseElevationValueGatewayLimit.Should().Be(4);
             row.ModelTotalResponseTime.Should().Be(7000);
             row.MinResponseTimeMicroseconds.Should().Be(100);
             row.MaxResponseTimeMicroseconds.Should().Be(4000);
@@ -98,6 +102,8 @@ namespace Jube.Test.Audit.Workers.Counters
             var max = 0L;
             var gateway = -1;
             var total = -1L;
+            var sum = -1d;
+            var gatewayLimit = -1;
             var written = DateTime.MinValue;
             var started = DateTime.UtcNow;
 
@@ -108,11 +114,15 @@ namespace Jube.Test.Audit.Workers.Counters
                 c.ModelTotalResponseTime = 7000;
                 c.MinModelResponseTime = 100;
                 c.MaxModelResponseTime = 4000;
+                c.ModelResponseElevationSum = 12.5;
+                c.ResponseElevationValueGatewayLimitCounter = 4;
             }, model =>
             {
                 invoke = model.Counters.ModelInvokeCounter;
                 gateway = model.Counters.ModelInvokeGatewayCounter;
                 total = model.Counters.ModelTotalResponseTime;
+                sum = model.Counters.ModelResponseElevationSum;
+                gatewayLimit = model.Counters.ResponseElevationValueGatewayLimitCounter;
                 min = model.Counters.MinModelResponseTime;
                 max = model.Counters.MaxModelResponseTime;
                 written = model.Counters.LastModelInvokeCountersWritten;
@@ -121,6 +131,8 @@ namespace Jube.Test.Audit.Workers.Counters
             invoke.Should().Be(0);
             gateway.Should().Be(0);
             total.Should().Be(0);
+            sum.Should().Be(0);
+            gatewayLimit.Should().Be(0);
             min.Should().Be(long.MaxValue);
             max.Should().Be(long.MinValue);
             written.Should().BeAfter(started);

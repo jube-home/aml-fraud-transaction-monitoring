@@ -15,6 +15,55 @@ long it takes, and a viability score against the baseline profile. Measure the m
 benchmark itself before relying on any figure here, because a figure is only true of the model, the provider and the
 settings it was measured with.
 
+## The suggested setup
+
+Use `qwen/qwen3.8-27b` for main chat, validation and audit analysis, with reasoning off. One chat model is loaded and
+serves every role, so Ask Jooby can run entirely on consumer grade hardware, with simple load balancing if any is needed
+at all. The roles differ only in sampling temperature: the validator runs at 0, so that the same evidence gets the same
+verdict, and the agents are left at the default of the server.
+
+| Setting                                                             | Value                        |
+|---------------------------------------------------------------------|------------------------------|
+| `AskJoobyModel`, `AskJoobyValidationModel`, `AskJoobyAiAnalysisModel` | `qwen/qwen3.8-27b`           |
+| `AskJoobyValidationApiEndpoint`, `AskJoobyAiAnalysisApiEndpoint`    | Empty, which follows chat    |
+| `AskJoobyEnableThinking`, `AskJoobyValidationEnableThinking`, `AskJoobyAiAnalysisEnableThinking`, `AskJoobyPlanningCallThinking` | `False` |
+| `AskJoobyValidationTemperature`                                     | `0.0`                        |
+| `AskJoobyTemperature`                                               | Not set                      |
+
+These are the shipped values, so a new installation that sets none of them runs this way. `qwen/qwen3.8-27b` passed the compatibility check for the main chat,
+validator, utility and JSON step roles.
+
+A local server names the model in its own way, so use the name it serves. It also usually needs a different reasoning
+dialect from the OpenRouter one that ships: for vLLM set `AskJoobyThinkingDialect` to 6 (chat template arguments). The
+validator and the audit analysis follow it. Run the [compatibility check](ModelCompatibility.md) against the server to
+confirm that reasoning really is off.
+
+### The trade offs
+
+| Choosing this                        | Gives                                                                        | Costs                                                                                                                                              |
+|--------------------------------------|------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| One model for every role             | One model to hold in graphics memory, to serve and to watch.                 | The validator shares the blind spots of the model that wrote the answer, so it is less of an independent check than a second model would be. Validation calls also queue behind chat calls on the same server. |
+| `qwen/qwen3.8-27b` for main chat     | Open weights on a 24 GB card, and more of the expected tool use than the hosted baseline (0.32 against 0.29). | About twice the tokens of the baseline, a longer median ask (38 s against 21 s) and lower tool correctness (73 against 100).                        |
+| Reasoning off                        | The best tool recall of the four reasoning settings measured.                | No thinking pass before a hard, many step question.                                                                                                 |
+| Temperature 0 for the validator only | Repeatable verdicts, with agents that can still vary their approach.         | Two runs of the same ask can take different routes.                                                                                                 |
+
+The benchmark asks run with validation off, so the figures describe the main chat role. The validator role rests on the
+compatibility check, which tests the format and the verdicts of the replies and not how many wrong answers are caught.
+The figures were also measured on a hosted endpoint. A quantised copy on your own card can differ in accuracy and speed,
+so run the [benchmark](ModelBenchmark.md) against it before relying on it.
+
+### Hardware and load
+
+The chat model needs about 17 to 20 GB at four bit quantisation, plus the cache for its context window. A 24 GB card
+holds that with little to spare, so put the embedding and reranking models on a second small card, or check that all
+three fit with the context window the compatibility check asks for. A 48 GB card, or a pair of 24 GB cards, gives room
+for all three and for a larger cache.
+
+One server answers for a small team: further requests wait their turn, and Ask Jooby limits how many runs each user and
+each tenant may have at once (see [Settings and run limits](Settings.md)). If the wait grows too long, add a second
+server with the same model behind a round robin load balancer. Every call carries its whole conversation, so no server
+has to remember anything, although keeping one conversation on one server makes better use of its prompt cache.
+
 ## What the figures mean
 
 * **Tool recall** is the share of the tools an ask is expected to use that the model actually called, over the asks both
@@ -38,11 +87,12 @@ The tiers are the graphics memory the model needs: 8 GB, 16 GB and 24 GB.
 | Role           | 8 GB                          | 16 GB            | 24 GB                       |
 |----------------|-------------------------------|------------------|-----------------------------|
 | Main chat      | `mistralai/ministral-8b-2512` | `qwen/qwen3-14b` | `qwen/qwen3.8-27b`          |
-| Validation     | `mistralai/ministral-8b-2512` | `qwen/qwen3-14b` | `google/gemma-4-26b-a4b-it` |
-| Audit analysis | `ibm-granite/granite-4.2-8b`  | `qwen/qwen3-14b` | `google/gemma-4-26b-a4b-it` |
+| Validation     | `mistralai/ministral-8b-2512` | `qwen/qwen3-14b` | `qwen/qwen3.8-27b`          |
+| Audit analysis | `ibm-granite/granite-4.2-8b`  | `qwen/qwen3-14b` | `qwen/qwen3.8-27b`          |
 
-The shipped defaults are the 24 GB column: `AskJoobyModel` is `qwen/qwen3.8-27b`, and `AskJoobyValidationModel` and
-`AskJoobyAiAnalysisModel` are `google/gemma-4-26b-a4b-it`. Every model recommended here is published with open weights.
+The 24 GB column is the suggested setup above. Where a second model can be served as well, for example on a hosted
+endpoint, `google/gemma-4-26b-a4b-it` for validation and audit analysis gives a check that is independent of the chat
+model. Every model recommended here is published with open weights.
 
 Reasoning stays off for every role. Switching reasoning on for the whole run, or only for the first model call that
 writes the plan, did not improve tool recall for `qwen/qwen3.8-27b` and cost more tokens or time, so the shipped default
@@ -123,3 +173,35 @@ model's recall equally.
 The shipped defaults embed with `baai/bge-m3` and rerank with `qwen/qwen3-reranker-0.6b`, both through the OpenRouter
 endpoint. The Qwen reranker scores from 0 to 1, where the BGE rerankers score logits that can be negative, so
 recalibrate the reranker floor settings before setting either of them.
+
+### Serving the Qwen reranker with vLLM
+
+`Qwen/Qwen3-Reranker-0.6B` is published as a language model that scores a passage by comparing the words "yes" and
+"no", unlike an encoder reranker such as `BAAI/bge-reranker-v2-m3`. vLLM has to be told this:
+
+```
+vllm serve Qwen/Qwen3-Reranker-0.6B \
+  --runner pooling \
+  --hf-overrides '{"architectures":["Qwen3ForSequenceClassification"],"classifier_from_token":["no","yes"],"is_original_qwen3_reranker":true}' \
+  --chat-template qwen3_reranker.jinja \
+  --max-model-len 2048
+```
+
+`qwen3_reranker.jinja` is in the vLLM repository under `examples/pooling/score/template`. Set
+`AskJoobyRerankerApiEndpoint` to the full address of the rerank route, such as `http://reranker:8000/v1/rerank`, and
+`AskJoobyRerankerModel` to the name the server gives the model.
+
+* **Give it an instruction.** The model follows a one line instruction about the task, and a domain instruction can
+  improve its ranking. Ask Jooby sends only the query and the passages, so put the instruction in the template, in place
+  of its default "Given a web search query, retrieve relevant passages that answer the query". For example: "Given a
+  question about fraud and anti money laundering transaction monitoring in Jube, retrieve documentation passages that
+  answer it".
+* **Cap the length.** The model accepts about 32 thousand tokens, but a query with one passage needs far fewer, because
+  `AskJoobyRagMaxCandidateCharacters` cuts each passage to 3500 characters. A limit of 1024 to 2048 tokens keeps the
+  reranker from taking graphics memory that the context cache of the chat model needs. Use 2048 unless the passages are
+  cut shorter.
+* **Share the card deliberately.** Each vLLM server reserves its own share of the memory of a card. Give each a share
+  with `--gpu-memory-utilization` when more than one runs on the same card.
+
+A reranker that fails, or takes longer than 10 seconds, does not stop a search: the retrieval order is used and a warning
+is written to the log. Watch for that warning after moving the reranker.

@@ -145,7 +145,7 @@ const summary = computed(() => {
         <p v-if="!detail.data.value.engineReachable" class="text-base-content/70 text-xs">
           {{ t('processInstances.engineDown') }}
         </p>
-        <h4 class="text-xs font-semibold uppercase">{{ t('caseProcess.pathTitle') }}</h4>
+        <h4 class="text-xs font-semibold text-secondary">{{ t('caseProcess.pathTitle') }}</h4>
         <ProcessPath v-if="steps.length > 0" :steps="steps" :details="details" />
         <p v-else class="text-base-content/70 text-sm" data-testid="case-process-no-steps">
           {{ t('caseProcess.noSteps') }}

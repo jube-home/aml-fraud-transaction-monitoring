@@ -12,15 +12,45 @@
  */
 
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
+import { useQuery, type QueryClient } from '@tanstack/vue-query'
+import { apiLanguage } from '../api/language'
 import { queryKeys } from '../api/queryKeys'
 import { typeModelCache } from '../api/typeModelCache'
 import { gridModelApi } from './api'
 
-export function useGridModel(area: MaybeRefOrGetter<string>) {
-  return useQuery({
-    queryKey: computed(() => queryKeys.gridModel(toValue(area))),
-    queryFn: () => gridModelApi.model(toValue(area)),
+function gridModelOptions(area: string) {
+  return {
+    queryKey: queryKeys.gridModel(area),
+    queryFn: () => gridModelApi.model(area),
+    ...typeModelCache,
+  }
+}
+
+export async function prefetchGridModels(
+  client: QueryClient,
+  wanted: () => boolean = () => true,
+): Promise<void> {
+  const language = apiLanguage.value
+  const queryKey = queryKeys.gridModels()
+  const models = await client.fetchQuery({
+    queryKey,
+    queryFn: gridModelApi.models,
     ...typeModelCache,
   })
+
+  if (!wanted() || apiLanguage.value !== language) return
+  if (client.getQueryData(queryKey) === undefined) return
+
+  await Promise.all(
+    models.map((model) =>
+      client.prefetchQuery({
+        ...gridModelOptions(model.area),
+        queryFn: () => Promise.resolve(model),
+      }),
+    ),
+  )
+}
+
+export function useGridModel(area: MaybeRefOrGetter<string>) {
+  return useQuery(computed(() => gridModelOptions(toValue(area))))
 }

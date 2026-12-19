@@ -31,7 +31,9 @@ namespace Jube.Test.Audit.Platform.DynamicEnvironment
             ["AskJoobyMaxSearchesPerTurn"] = "16",
             ["AskJoobyMaxIterationsPerRequest"] = "40",
             ["EnableCallback"] = null,
-            ["LoginIpRateLimitAttempts"] = "100"
+            ["LoginIpRateLimitAttempts"] = "100",
+            ["AskJoobyValidationModel"] = "qwen/qwen3.8-27b",
+            ["AskJoobyAiAnalysisModel"] = "qwen/qwen3.8-27b"
         };
 
         private static readonly HashSet<string> filledByTheHelper =

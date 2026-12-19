@@ -93,3 +93,30 @@ A: The stored topology of a trained network is read back with JSON type names, r
 that ship with Jube, so a stored document cannot name an arbitrary type. The residual is that a person who can already
 write to the database can alter the stored topology, which is also the power to alter the model itself; the database
 account of the application and its backups are therefore to be protected as the model is.
+
+**Q: Can our inspection devices read the traffic between the browser and Jube?**
+
+A: Not as shipped: the user interface speaks MessagePack, which a device that inspects JSON cannot read. Set
+`WireSerialisationMode` to `Json` and leave `WireEnvelopeEncryption` at `False`, and every request and response of the
+interface is JSON. See [Wire Format](../Concepts/API/WireFormat/index.html).
+
+**Q: What does envelope encryption protect against, and does it replace TLS?**
+
+A: It does not replace TLS. With `WireEnvelopeEncryption` set to True, a load balancer or inspection device that ends TLS
+and only observes sees ciphertext for the bodies. The path, query string, headers, cookies, sign-in, uploads, downloads
+and event streams are not sealed, an attacker able to alter the traffic is not defended against, and a caller that sends
+no envelope is still answered in the clear.
+
+**Q: Why are requests refused after envelope encryption is turned on?**
+
+A: A 400 means the envelope headers or body were at fault, the request time was more than five minutes from the server
+clock, or the envelope was a repeat; a proxy that rewrites the path or query string causes this too. A 415 means the key
+could not be unwrapped, as when nodes hold different key pairs, and a 503 that the Resp cache could not be reached.
+Each 400 and 415 is written to the application log with the reason.
+
+**Q: Is anything left in the browser after sign-out?**
+
+A: The browser's HTTP cache keeps the wire schema, the form and grid models and the dashboard configuration of the
+tenant, including tile names and the text of their queries, but no card values. Another user of the same browser profile
+is not served it by the interface. Where it must not be on disk, turn on envelope encryption, which stores only the wire
+schema, or clear the browser cache by policy.

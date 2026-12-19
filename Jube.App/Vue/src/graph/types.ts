@@ -156,6 +156,7 @@ export interface GraphRenderRequest {
   anchors: GraphAnchor[]
   dark: boolean
   captions: string[]
+  aspectRatio?: number
 }
 
 export interface GraphRenderResult {

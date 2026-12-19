@@ -591,10 +591,17 @@ describe('PromptAdditionsStory record', () => {
     await click(`grid-edit-${first}`)
     await type('prompt-additions-body', 'Draft.')
 
+    expect(harness!.byTestId('tab-settings')).toBeNull()
+
+    await click('receipt-additions')
+    useConfirmStore(harness!.pinia).answer(true)
+    await harness!.settle()
+
     const asked = vi.spyOn(useConfirmStore(harness!.pinia), 'ask')
 
     await click('tab-settings')
 
     expect(asked).not.toHaveBeenCalled()
+    expect(router!.currentRoute.value.query.tab).toBe('settings')
   })
 })

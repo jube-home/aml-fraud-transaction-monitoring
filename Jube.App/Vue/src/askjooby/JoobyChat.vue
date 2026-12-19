@@ -12,27 +12,35 @@
  -->
 
 <script setup vapor lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import 'deep-chat'
 import type { DeepChat } from 'deep-chat'
-import { joobyApi } from './api'
 import type { JoobyController } from './controller'
-import { auxiliaryStyle, avatars, chatStyle, inputAreaStyle, messageStyles } from './deepChatTheme'
+import {
+  auxiliaryStyle,
+  avatars,
+  chatStyle,
+  compactMessageStyles,
+  inputAreaStyle,
+  messageStyles,
+} from './deepChatTheme'
 import { createDeepChatSurface } from './deepChatSurface'
 import JoobyComposer from './JoobyComposer.vue'
 import JoobyHealthChip from './JoobyHealthChip.vue'
+import PlanTracker from './PlanTracker.vue'
+import { isQuiet } from './turnHealth'
 import { useDeepChatDecor } from './useDeepChatDecor'
 
 const props = withDefaults(
   defineProps<{
     controller: JoobyController
-    landlord: boolean
     offline: boolean
     attachments: boolean
     welcome?: string
+    compact?: boolean
   }>(),
-  { welcome: '' },
+  { welcome: '', compact: false },
 )
 
 const { t } = useI18n()
@@ -43,6 +51,12 @@ const seconds = ref(0)
 let timer: ReturnType<typeof setInterval> | undefined
 
 const state = props.controller.state
+
+const tracked = computed(() => (state.busy || state.resume !== null ? (state.plan ?? null) : null))
+const statusShown = computed(
+  () =>
+    state.thinking || tracked.value !== null || (state.health !== null && !isQuiet(state.health)),
+)
 
 function stopTimer(): void {
   clearInterval(timer)
@@ -114,7 +128,7 @@ onMounted(() => {
     displayLoadingBubble: false,
     chatStyle,
     inputAreaStyle,
-    messageStyles,
+    messageStyles: props.compact ? compactMessageStyles : messageStyles,
     avatars,
     auxiliaryStyle,
     textInput: { disabled: true },
@@ -136,7 +150,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="flex h-full min-h-0 flex-col gap-1.5">
+  <div class="@container flex h-full min-h-0 flex-col gap-1.5">
     <div class="relative min-h-0 flex-1">
       <deep-chat
         ref="chat"
@@ -162,133 +176,137 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <JoobyHealthChip :controller="props.controller" />
-
     <div
-      v-if="state.thinking"
-      role="status"
-      class="flex items-center gap-2 text-sm"
-      data-testid="thinking"
+      v-if="statusShown"
+      class="flex min-h-8 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+      data-testid="run-status"
     >
-      <img
-        src="/images/askjooby-avatar.png"
-        alt=""
-        class="size-7 rounded-full object-contain animate-gallop motion-reduce:animate-none"
-        width="28"
-        height="28"
-      />
-      <span class="animate-canter motion-reduce:animate-none">{{ t('askJooby.thinking') }}</span>
-      <span class="badge badge-ghost badge-sm font-mono tabular-nums">{{
-        t('askJooby.elapsed', { seconds })
-      }}</span>
+      <div
+        v-if="state.thinking"
+        role="status"
+        class="flex items-center gap-2"
+        data-testid="thinking"
+      >
+        <img
+          src="/images/askjooby-avatar.png"
+          alt=""
+          class="size-6 rounded-full object-contain animate-gallop motion-reduce:animate-none"
+          width="24"
+          height="24"
+        />
+        <span class="hidden animate-canter motion-reduce:animate-none @md:inline">{{
+          t('askJooby.thinking')
+        }}</span>
+        <span class="badge badge-ghost badge-sm font-mono tabular-nums">{{
+          t('askJooby.elapsed', { seconds })
+        }}</span>
+      </div>
+      <div v-if="tracked" class="min-w-0 flex-1 basis-32">
+        <PlanTracker :plan="tracked" :timing="state.planTiming" :running="state.busy" />
+      </div>
+      <JoobyHealthChip :controller="props.controller" class="ms-auto" />
     </div>
 
-    <section
-      v-if="state.approvals.length > 0"
-      class="flex flex-col gap-2 rounded-box border border-warning bg-base-100 p-2"
-      role="group"
-      aria-live="polite"
-      :aria-label="t('askJooby.approvalTitle')"
-      data-testid="approvals"
+    <div
+      v-if="state.approvals.length > 0 || state.resume !== null || state.options.length > 0"
+      class="flex max-h-[45%] shrink-0 flex-col gap-1.5 overflow-y-auto"
+      data-testid="decisions"
     >
-      <div v-for="approval in state.approvals" :key="approval.id" class="flex flex-col gap-2">
-        <p class="text-sm font-semibold">{{ approval.summary }}</p>
-        <p class="text-xs">
-          {{ t('askJooby.approvalTool') }}
-          <bdi dir="ltr" class="font-mono">{{ approval.tool }}</bdi>
-        </p>
-        <pre
-          dir="ltr"
-          class="max-h-40 overflow-auto rounded-field border border-base-300 bg-base-200 p-2 text-start font-mono text-xs whitespace-pre-wrap"
-          >{{ approval.detail }}</pre>
-        <div class="flex gap-2">
+      <section
+        v-if="state.approvals.length > 0"
+        class="flex shrink-0 flex-col gap-2 rounded-box border border-warning bg-base-100 p-3"
+        role="group"
+        aria-live="polite"
+        :aria-label="t('askJooby.approvalTitle')"
+        data-testid="approvals"
+      >
+        <div v-for="approval in state.approvals" :key="approval.id" class="flex flex-col gap-2">
+          <p class="text-sm font-semibold">{{ approval.summary }}</p>
+          <p class="text-xs">
+            {{ t('askJooby.approvalTool') }}
+            <bdi dir="ltr" class="font-mono">{{ approval.tool }}</bdi>
+          </p>
+          <pre
+            dir="ltr"
+            class="max-h-40 overflow-auto rounded-field border border-base-300 bg-base-200 p-2 text-start font-mono text-xs wrap-anywhere whitespace-pre-wrap"
+            >{{ approval.detail }}</pre>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              class="btn btn-sm"
+              data-testid="decline"
+              :disabled="state.busy"
+              @click="props.controller.decideApproval(approval.id, false)"
+            >
+              {{ t('askJooby.decline') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              data-testid="approve"
+              :disabled="state.busy"
+              @click="props.controller.decideApproval(approval.id, true)"
+            >
+              {{ t('askJooby.approve') }}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section
+        v-if="state.resume !== null && !state.busy"
+        class="flex shrink-0 flex-wrap items-center gap-2 rounded-box border border-base-300 bg-base-100 p-3"
+        role="group"
+        :aria-label="t('askJooby.continueTitle')"
+        data-testid="resume"
+      >
+        <p class="text-sm">{{ t('askJooby.continueHint') }}</p>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm ms-auto"
+          data-testid="continue"
+          @click="props.controller.continueTurn()"
+        >
+          {{ t('askJooby.continue') }}
+        </button>
+      </section>
+
+      <fieldset
+        v-if="state.options.length > 0"
+        class="fieldset min-w-0 shrink-0 grid-cols-[minmax(0,1fr)] rounded-box border border-base-300 bg-base-100 p-3"
+        data-testid="options"
+      >
+        <legend class="fieldset-legend">{{ t('askJooby.options') }}</legend>
+        <p v-if="state.hint" class="label">{{ state.hint }}</p>
+        <div class="flex flex-wrap gap-2">
+          <input
+            v-for="option in state.options"
+            :key="option"
+            type="checkbox"
+            class="btn btn-sm h-auto max-w-full rounded-full py-1 whitespace-normal"
+            :aria-label="option"
+            :checked="state.selected.includes(option)"
+            @change="props.controller.toggleOption(option)"
+          />
+        </div>
+        <div class="flex justify-end">
           <button
             type="button"
             class="btn btn-primary btn-sm"
-            data-testid="approve"
-            :disabled="state.busy"
-            @click="props.controller.decideApproval(approval.id, true)"
+            data-testid="go"
+            :disabled="state.selected.length === 0"
+            @click="props.controller.send('', false)"
           >
-            {{ t('askJooby.approve') }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm"
-            data-testid="decline"
-            :disabled="state.busy"
-            @click="props.controller.decideApproval(approval.id, false)"
-          >
-            {{ t('askJooby.decline') }}
+            {{ t('askJooby.go') }}
           </button>
         </div>
-      </div>
-    </section>
-
-    <section
-      v-if="state.resume !== null && !state.busy"
-      class="flex flex-wrap items-center gap-2 rounded-box border border-base-300 bg-base-100 p-2"
-      role="group"
-      :aria-label="t('askJooby.continueTitle')"
-      data-testid="resume"
-    >
-      <p class="text-sm">{{ t('askJooby.continueHint') }}</p>
-      <button
-        type="button"
-        class="btn btn-primary btn-sm"
-        data-testid="continue"
-        @click="props.controller.continueTurn()"
-      >
-        {{ t('askJooby.continue') }}
-      </button>
-    </section>
-
-    <fieldset
-      v-if="state.options.length > 0"
-      class="fieldset rounded-box border border-base-300 bg-base-100 p-2"
-      data-testid="options"
-    >
-      <legend class="fieldset-legend">{{ t('askJooby.options') }}</legend>
-      <p v-if="state.hint" class="label">{{ state.hint }}</p>
-      <div class="flex flex-wrap gap-2">
-        <input
-          v-for="option in state.options"
-          :key="option"
-          type="checkbox"
-          class="btn btn-sm rounded-full"
-          :aria-label="option"
-          :checked="state.selected.includes(option)"
-          @change="props.controller.toggleOption(option)"
-        />
-      </div>
-      <button
-        type="button"
-        class="btn btn-primary btn-sm self-start"
-        :disabled="state.selected.length === 0"
-        @click="props.controller.send('', false)"
-      >
-        {{ t('askJooby.go') }}
-      </button>
-    </fieldset>
+      </fieldset>
+    </div>
 
     <JoobyComposer
       :controller="props.controller"
       :offline="props.offline"
       :attachments="props.attachments"
     />
-
-    <p
-      v-if="state.hasExchange && state.conversationId !== null"
-      class="flex flex-wrap gap-x-4 text-xs"
-    >
-      <span v-if="props.controller.startedLabel()">
-        {{ t('askJooby.started', { time: props.controller.startedLabel() }) }}
-      </span>
-      <a class="link" :href="joobyApi.transcriptUrl(state.conversationId)">{{
-        t('askJooby.downloadTranscript')
-      }}</a>
-      <a v-if="props.landlord" class="link" :href="joobyApi.auditUrl(state.conversationId)">{{
-        t('askJooby.downloadAudit')
-      }}</a>
-    </p>
   </div>
 </template>

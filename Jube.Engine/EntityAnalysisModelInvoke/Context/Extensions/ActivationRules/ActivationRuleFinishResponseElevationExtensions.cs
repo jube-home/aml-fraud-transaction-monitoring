@@ -12,6 +12,7 @@
  */
 
 using Jube.Engine.EntityAnalysisModelInvoke.Replay;
+using Jube.Engine.Helpers;
 using System.Threading;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRules
@@ -26,6 +27,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             }
 
             Interlocked.Increment(ref context.EntityAnalysisModel.Counters.ModelResponseElevationCounter);
+            InterlockedSum.Add(ref context.EntityAnalysisModel.Counters.ModelResponseElevationSum, responseElevation);
 
             context.TraceLog(
                 $"response elevation is greater than zero and has incremented Response Elevation Counter which has a value of {context.EntityAnalysisModel.Counters.ModelResponseElevationCounter}.");

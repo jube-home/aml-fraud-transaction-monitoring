@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { createPinia } from 'pinia'
 import JubeChart from '../JubeChart.vue'
@@ -54,6 +54,16 @@ describe('JubeChart', () => {
     expect(query('script')).toBeNull()
     expect(query('[data-node="1"]')?.getAttribute('tabindex')).toBe('0')
     expect(query('[data-edge="11"]')?.getAttribute('tabindex')).toBe('0')
+  })
+
+  it('draws nothing and parses nothing while there is no SVG yet', async () => {
+    const parse = vi.spyOn(DOMParser.prototype, 'parseFromString')
+
+    await mount({ svg: '' })
+
+    expect(parse).not.toHaveBeenCalled()
+    expect(query('svg')).toBeNull()
+    parse.mockRestore()
   })
 
   it('emits pick for a node, pickEdge for an edge and pick null for the blank canvas', async () => {

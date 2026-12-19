@@ -12,7 +12,14 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { auxiliaryStyle, avatars, chatStyle, inputAreaStyle, messageStyles } from '../deepChatTheme'
+import {
+  auxiliaryStyle,
+  avatars,
+  chatStyle,
+  compactMessageStyles,
+  inputAreaStyle,
+  messageStyles,
+} from '../deepChatTheme'
 
 const roleNames = [
   'activity',
@@ -54,6 +61,13 @@ describe('messageStyles', () => {
 
     expect(thinking?.fontStyle).toBe('italic')
     expect(String(thinking?.border)).toContain('dashed')
+  })
+
+  it('widens the bubbles and narrows the indent for the narrow panel', () => {
+    expect(compactMessageStyles.default?.ai?.bubble?.maxWidth).toBe('calc(100% - 2.5rem)')
+    expect(compactMessageStyles.html?.plan?.outerContainer?.marginInlineStart).toBe('0.25rem')
+    expect(compactMessageStyles.default?.plan?.bubble?.maxWidth).toBe('100%')
+    expect(messageStyles.default?.ai?.bubble?.maxWidth).toBe('85%')
   })
 
   it('leaves the loading style unset', () => {

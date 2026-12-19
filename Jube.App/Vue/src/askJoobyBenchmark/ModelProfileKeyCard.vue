@@ -90,14 +90,6 @@ function submit(): void {
         />
       </fieldset>
       <button
-        type="submit"
-        class="btn btn-sm btn-primary"
-        :disabled="entry.trim() === '' || store.isPending.value"
-        data-testid="model-profile-key-save"
-      >
-        {{ t('askJoobyBenchmark.key.save') }}
-      </button>
-      <button
         v-if="keySet"
         key="clear"
         type="button"
@@ -107,6 +99,14 @@ function submit(): void {
         @click="clear.mutate()"
       >
         {{ t('askJoobyBenchmark.key.clear') }}
+      </button>
+      <button
+        type="submit"
+        class="btn btn-sm btn-primary"
+        :disabled="entry.trim() === '' || store.isPending.value"
+        data-testid="model-profile-key-save"
+      >
+        {{ t('askJoobyBenchmark.key.save') }}
       </button>
     </form>
   </PanelCard>

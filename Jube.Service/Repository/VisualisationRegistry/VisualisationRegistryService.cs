@@ -901,6 +901,49 @@ namespace Jube.Service.Repository.VisualisationRegistry
             }
         }
 
+        internal async Task<List<VisualisationRegistryDto>> GetActiveOnlyAsync(CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("VisualisationRegistry", "ListActiveOnly", userName,
+                tenantRegistryId, auditLog, log, serviceChangeBus);
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug($"VisualisationRegistry.ListActiveOnly: entry user={userName}");
+            }
+
+            try
+            {
+                EnsurePermitted("VisualisationRegistry.ListActiveOnly", readPermissions);
+
+                var dtos = VisualisationRegistryMapper.ToDto(
+                    await repository.GetActiveOnlyAsync(token).ConfigureAwait(false));
+                op.Rows(dtos.Count);
+
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"VisualisationRegistry.ListActiveOnly: {dtos.Count} rows user={userName}");
+                }
+
+                return dtos;
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"VisualisationRegistry.ListActiveOnly: unexpected failure user={userName}", ex);
+                throw;
+            }
+        }
+
         private void EnsurePermitted(string op, int[] specs)
         {
             if (permissionValidation.Validate(specs))

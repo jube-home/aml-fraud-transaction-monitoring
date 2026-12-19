@@ -21,6 +21,7 @@ restricted	GET	/api/UserNotification	Any signed-in user may read its own notific
 restricted	GET	/api/ServiceChange/Stream	Any signed-in user may hold the change stream, which is scoped to its own tenant (ServiceChangeStreamAuthorizationService)
 restricted	GET	/api/FormModel	The client protocol: the shape of the forms, no row of any tenant
 restricted	GET	/api/GridModel	The client protocol: the shape of the grids, no row of any tenant
+restricted	GET	/api/GridModel/All	The client protocol: the shape of the grids the caller may read, no row of any tenant
 restricted	GET	/api/WireSchema	The client protocol: the wire types, no row of any tenant
 restricted	GET	/api/QueryBuilder/Operators	The operator list of the query builder, a constant
 restricted	PUT	/api/UserNotification/ReadAll	Any signed-in user may mark its own notifications read

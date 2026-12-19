@@ -195,7 +195,7 @@ export function createAppRouter(
             name: 'adminProcesses',
             component: () => import('../process/ProcessEngineGate.vue'),
             props: { page: () => import('../process/ProcessDefinitionsPage.vue') },
-            meta: { titleKey: 'nav.adminProcesses', ...hubMeta('adminProcesses') },
+            meta: { titleKey: 'nav.adminHubProcesses', ...hubMeta('adminProcesses') },
           },
           {
             path: '/administration/processes/hooks',

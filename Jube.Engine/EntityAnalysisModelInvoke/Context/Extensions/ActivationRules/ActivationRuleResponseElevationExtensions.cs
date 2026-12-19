@@ -81,6 +81,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                     {
                         Interlocked.Increment(ref context.EntityAnalysisModel.Counters
                             .ResponseElevationFrequencyLimitCounter);
+                        Interlocked.Increment(ref context.EntityAnalysisModel.Counters
+                            .ResponseElevationValueGatewayLimitCounter);
                     }
 
                     context.TraceLog(

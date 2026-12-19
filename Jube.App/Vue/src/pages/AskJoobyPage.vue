@@ -12,18 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
-import { Plus } from 'lucide-vue-next'
+import { useRoute, useRouter } from 'vue-router'
+import { PanelRightClose, PanelRightOpen, Plus } from 'lucide-vue-next'
+import { useHotkey } from '../hotkeys/useHotkey'
 import PanelCard from '../components/PanelCard.vue'
 import { joobyApi } from '../askjooby/api'
 import { welcomeFor } from '../askjooby/welcome'
 import { pickUnpermittedWelcome } from '../askjooby/offlineWelcome'
 import { useJoobyContextStore } from '../stores/joobyContext'
-import PaneToggles from '../components/PaneToggles.vue'
 import { usePanes } from '../composables/usePanes'
-import ConversationCards from '../askjooby/ConversationCards.vue'
+import ConversationMenu from '../askjooby/ConversationMenu.vue'
+import ConversationMeta from '../askjooby/ConversationMeta.vue'
 import ConversationList from '../askjooby/ConversationList.vue'
 import JoobyChat from '../askjooby/JoobyChat.vue'
 import { conversationTitlesKey, useJooby } from '../askjooby/useJooby'
@@ -84,10 +86,55 @@ const open = (id: number, chosen: string | null): Promise<void> => {
 }
 const create = (): Promise<void> => guard(() => controller.newConversation(true))
 const remove = (id: number): Promise<void> => guard(() => controller.removeConversation(id))
+
+const route = useRoute()
+const router = useRouter()
+const page = ref<HTMLElement>()
+
+async function followAddress(): Promise<void> {
+  const id = Number(route.query.conversation)
+
+  if (!Number.isInteger(id) || id <= 0) return
+
+  await router.replace({ query: { ...route.query, conversation: undefined } })
+  await open(id, null)
+}
+
+onMounted(followAddress)
+watch(() => route.query.conversation, followAddress)
+
+const paneLabel = computed(() =>
+  t(panes.right.value ? 'panes.hide' : 'panes.show', { name: t('askJooby.conversations') }),
+)
+const newTooltip = computed(() => (canCreate.value ? '' : 'tooltip tooltip-bottom tooltip-end'))
+
+useHotkey({
+  id: 'askJooby.newConversation',
+  spec: 'n',
+  labelKey: 'hotkeys.askJooby.newConversation',
+  groupKey: 'hotkeys.group.askJooby',
+  enabled: () => canCreate.value,
+  handler: () => void create(),
+})
+useHotkey({
+  id: 'askJooby.conversations',
+  spec: ']',
+  labelKey: 'hotkeys.askJooby.conversations',
+  groupKey: 'hotkeys.group.askJooby',
+  handler: () => panes.toggleRight(),
+})
+useHotkey({
+  id: 'askJooby.message',
+  spec: '/',
+  labelKey: 'hotkeys.askJooby.message',
+  groupKey: 'hotkeys.group.askJooby',
+  handler: () =>
+    page.value?.querySelector<HTMLTextAreaElement>('[data-testid="composer-text"]')?.focus(),
+})
 </script>
 
 <template>
-  <section class="flex h-full min-h-0 flex-col gap-2">
+  <section ref="page" class="flex h-full min-h-0 flex-col gap-2">
     <h1 class="sr-only">{{ t('nav.askJooby') }}</h1>
     <p
       v-if="unpermitted"
@@ -100,12 +147,6 @@ const remove = (id: number): Promise<void> => guard(() => controller.removeConve
     <p v-else-if="offline" role="note" class="alert alert-info alert-soft" data-testid="offline">
       {{ t('askJooby.offline') }}
     </p>
-    <ConversationCards v-if="shown" key="cards" :summary="shown" own />
-    <PaneToggles
-      :right="panes.right.value"
-      :right-name="t('askJooby.conversations')"
-      @toggle-right="panes.toggleRight"
-    />
     <div
       class="grid min-h-0 flex-1 gap-4"
       :class="
@@ -123,25 +164,48 @@ const remove = (id: number): Promise<void> => guard(() => controller.removeConve
             {{ title }}
           </h2>
           <span
-            :class="canCreate ? '' : 'tooltip tooltip-bottom tooltip-left'"
+            :class="newTooltip"
             :data-tip="canCreate ? undefined : t('askJooby.newConversationUnavailable')"
           >
             <button
               type="button"
               class="btn btn-ghost btn-sm gap-2"
               :disabled="!canCreate"
+              :aria-label="t('askJooby.newConversation')"
               data-testid="new-conversation"
               @click="create"
             >
               <Plus aria-hidden="true" class="size-4" />
-              {{ t('askJooby.newConversation') }}
+              <span class="hidden sm:inline">{{ t('askJooby.newConversation') }}</span>
             </button>
           </span>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm gap-2"
+            :aria-expanded="panes.right.value"
+            :aria-label="paneLabel"
+            data-testid="pane-toggle-right"
+            @click="panes.toggleRight"
+          >
+            <PanelRightClose
+              v-if="panes.right.value"
+              key="close"
+              aria-hidden="true"
+              class="size-4"
+            />
+            <PanelRightOpen v-else key="open" aria-hidden="true" class="size-4" />
+            <span class="hidden sm:inline">{{ paneLabel }}</span>
+          </button>
+          <ConversationMenu
+            :conversation-id="state.conversationId"
+            :landlord="landlord"
+            :visible="state.hasExchange"
+          />
         </template>
+        <ConversationMeta v-if="shown" key="meta" :summary="shown" />
         <JoobyChat
           class="min-h-0 flex-1"
           :controller="controller"
-          :landlord="landlord"
           :offline="offline"
           :attachments="true"
           :welcome="welcome"

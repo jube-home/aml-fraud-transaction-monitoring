@@ -21,30 +21,13 @@ import {
   wireShapeHeader,
   messagePackType,
 } from '../wire'
+import {
+  compressedSchema as schema,
+  compressedShape as shape,
+  hexBytes as bytesOf,
+  serverCompressed,
+} from '../../test-support/wireTestKit'
 import { inflateLz4, wireCompressionHeader } from '../wireCompression'
-
-const serverCompressed =
-  'C8012363D20000053FF91ADC002893A3474554AC6170692F456E746974792F30AE4A7562652E44746F2E5468696E6793A4504F5322001C3122000C43001C3221000D43001C3322000C43001C3421000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D430007A800505468696E67'
-
-function bytesOf(hex: string): ArrayBuffer {
-  return Uint8Array.from(hex.match(/../g)!.map((pair) => parseInt(pair, 16))).buffer
-}
-
-const schema = {
-  hash: 'z',
-  types: {
-    'Jube.Dto.Query.WireSchema.WireSchemaRouteDto': {
-      fields: [
-        { index: 0, name: 'method', type: 'string' },
-        { index: 1, name: 'template', type: 'string' },
-        { index: 2, name: 'shape', type: 'string' },
-      ],
-    },
-  },
-  routes: [],
-}
-
-const shape = 'Jube.Dto.Query.WireSchema.WireSchemaRouteDto[]'
 
 describe('wire LZ4 compression', () => {
   beforeEach(() => {

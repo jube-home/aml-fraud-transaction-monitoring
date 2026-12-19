@@ -27,7 +27,7 @@ vi.mock('../../auth/me', async (original) => ({
   meQueryOptions: { queryKey: ['me-platform-hold-watch-test'], queryFn: () => me() },
 }))
 
-let hosted: HostedSetup<void> | undefined
+let hosted: HostedSetup<unknown> | undefined
 let api: ReturnType<typeof stubApi> | undefined
 let refreshed: ReturnType<typeof vi.spyOn> | undefined
 

@@ -11,23 +11,27 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
+import { useQuery, type QueryClient } from '@tanstack/vue-query'
 import { queryKeys } from '../api/queryKeys'
 import { typeModelCache } from '../api/typeModelCache'
 import { ApiError } from '../api/useApi'
 import { formModelApi } from './api'
 import type { FormModel } from './types'
 
-function useFormModelSet() {
-  return useQuery({
-    queryKey: computed(() => queryKeys.formModels()),
-    queryFn: formModelApi.models,
-    ...typeModelCache,
-  })
+function formModelSetOptions() {
+  return { queryKey: queryKeys.formModels(), queryFn: formModelApi.models, ...typeModelCache }
 }
 
-export function useFormModels() {
-  const query = useFormModelSet()
+export function prefetchFormModels(client: QueryClient): Promise<void> {
+  return client.prefetchQuery(formModelSetOptions())
+}
+
+function useFormModelSet(enabled: MaybeRefOrGetter<boolean> = true) {
+  return useQuery(computed(() => ({ ...formModelSetOptions(), enabled: toValue(enabled) })))
+}
+
+export function useFormModels(enabled?: MaybeRefOrGetter<boolean>) {
+  const query = useFormModelSet(enabled)
 
   const models = computed(() =>
     [...(query.data.value ?? [])].sort((a, b) => a.area.localeCompare(b.area)),

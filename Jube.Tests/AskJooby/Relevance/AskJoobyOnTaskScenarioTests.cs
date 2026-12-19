@@ -199,6 +199,62 @@ namespace Jube.Test.AskJooby.Relevance
         }
 
         [Fact]
+        public async Task AReviseRunThatIgnoresCancellationIsAbandonedAndTheTurnStillEndsAsync()
+        {
+            var (tenant, user) = await UserAsync();
+            var client = PlannedRoot(Failed + "ADDRESSES: YES")
+                .WhenSaw(ReviserMarker, new ScriptStep.Stall());
+            var watch = Stopwatch.StartNew();
+
+            var turn = await scenario.RunAsync(client,
+                new Dictionary<string, string> { ["AskJoobyValidationWallClockSeconds"] = "2" }, PlanScripts.Ask,
+                tenantId: tenant, userName: user, enableValidation: true);
+
+            watch.Stop();
+
+            turn.Steps.Should().Contain(s => s.Contains("Couldn't get a revised draft"));
+            turn.Text.Should().Contain("Answer text.");
+            watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(60));
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task AReviseRunThatTimesOutOrFailsLeavesNoChildRunRunningAsync(bool fails)
+        {
+            var (tenant, user) = await UserAsync();
+            var client = PlannedRoot(Failed + "ADDRESSES: YES")
+                .WhenSaw(ReviserMarker, fails ? new ScriptStep.Throw("Scripted failure.") : new ScriptStep.Stall());
+
+            var turn = await scenario.RunAsync(client,
+                new Dictionary<string, string> { ["AskJoobyValidationWallClockSeconds"] = "2" }, PlanScripts.Ask,
+                tenantId: tenant, userName: user, enableValidation: true);
+
+            await using var db = fx.GetDbContext();
+
+            var children = await db.AskJoobyRun
+                .Where(w => w.AskJoobyConversationId == turn.ConversationId && w.ParentAskJoobyRunId != null)
+                .ToListAsync();
+
+            children.Should().NotBeEmpty();
+            children.Should().NotContain(w => w.StatusId == null || w.StatusId == (byte)AskJoobyRunStatus.Running);
+            children.Should().Contain(w => w.StatusId == (byte)AskJoobyRunStatus.Failed);
+        }
+
+        [Fact]
+        public async Task AVerdictBlockedByAgentGuardIsNoVerdictAndTheAnswerSaysItWasNotCheckedAsync()
+        {
+            var (tenant, user) = await UserAsync();
+            var client = PlannedRoot(ToolCallAndResultGuardChatClient.ReplyRefusalPrefix + " 'x' rule caught it: y");
+
+            var turn = await scenario.RunAsync(client, new Dictionary<string, string>(), PlanScripts.Ask,
+                tenantId: tenant, userName: user, enableValidation: true);
+
+            turn.Text.Should().Contain("Answer text.").And.Contain("Not checked.");
+            turn.Steps.Should().NotContain(s => s.Contains("found something to fix"));
+        }
+
+        [Fact]
         public async Task OneRevisionIsAllowedByDefaultThenANoteReplacesAnotherAttemptAsync()
         {
             var (tenant, user) = await UserAsync();

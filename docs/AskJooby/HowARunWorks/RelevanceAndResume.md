@@ -189,7 +189,7 @@ the flag with the message it was made on.
 
 {% comment %}SHOT id=ask-jooby-chat-flag
      route=/ask-jooby
-     steps=click:Highest model risk this quarter
+     steps=click:Show Conversations, click:Highest model risk this quarter
      frame=viewport
      state=the Ask Jooby page with a conversation open whose answer carries the note that it addressed only part of the question, with the thumbs and the Not what I asked button under the answer
      conveys=the answer shows the note about what it left out and offers the Not what I asked button beside the thumbs

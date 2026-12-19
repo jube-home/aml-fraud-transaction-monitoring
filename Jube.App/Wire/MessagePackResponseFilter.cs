@@ -15,6 +15,7 @@ using System;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Jube.App.Wire.Models;
+using log4net;
 using MessagePack;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Json;
@@ -59,8 +60,11 @@ namespace Jube.App.Wire
                     return new MessagePackHttpResult(body, statusCode, shape, registry.Hash,
                         compression: WireSerializer.IsLz4Block(body) ? WireMediaType.Lz4 : null);
                 }
-                catch (MessagePackSerializationException)
+                catch (MessagePackSerializationException e)
                 {
+                    context.HttpContext.RequestServices?.GetService<ILog>()
+                        ?.Warn($"MessagePack serialisation of {type.Name} failed; answering as JSON", e);
+
                     return result;
                 }
             }

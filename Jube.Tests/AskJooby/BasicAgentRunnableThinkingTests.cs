@@ -13,12 +13,14 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Agents.Basic;
 using Jube.AskJooby.Agents.Models;
+using Jube.AskJooby.Observability;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Xunit;
@@ -56,7 +58,7 @@ namespace Jube.Test.AskJooby
             return new ChatResponseUpdate(ChatRole.Assistant, content) { RawRepresentation = raw };
         }
 
-        private static AIAgent BuildAgent(IReadOnlyList<ChatResponseUpdate> updates)
+        private static HarnessAgent BuildAgent(IReadOnlyList<ChatResponseUpdate> updates)
         {
             var chatClient = new FakeStreamingChatClient(updates);
 
@@ -94,6 +96,33 @@ namespace Jube.Test.AskJooby
             items.Should().Contain(i => i.Kind == AgentStreamItemKind.Text && i.Text == "Hello");
         }
 
+        [Theory]
+        [InlineData("ListQueryableTables", true, 1)]
+        [InlineData("Remember", true, 0)]
+        [InlineData("ListQueryableTables", false, 0)]
+        public async Task SaysARepeatWasStoppedOnlyWhenTheCallIsActuallySuppressedAsync(
+            string tool, bool suppressing, int expected)
+        {
+            var agent = BuildAgent(
+            [
+                new ChatResponseUpdate(ChatRole.Assistant,
+                [
+                    new FunctionCallContent("call-1", tool, new Dictionary<string, object?>()),
+                    new FunctionCallContent("call-2", tool, new Dictionary<string, object?>()),
+                    new FunctionCallContent("call-3", tool, new Dictionary<string, object?>())
+                ])
+            ]);
+            var context = new RunContext(null, null, null, _ => true,
+                RepeatedTools: suppressing ? new RepeatedToolLedger() : null);
+            var runnable = new BasicAgentRunnable(agent, "run-1", context);
+
+            var items = await CollectAsync(runnable.RunStreamingAsync("hi"));
+
+            items.Count(i => i.Kind == AgentStreamItemKind.Step &&
+                             i.Text.StartsWith("The same request was made again", StringComparison.Ordinal))
+                .Should().Be(expected);
+        }
+
         private static async Task<List<AgentStreamItem>> CollectAsync(IAsyncEnumerable<AgentStreamItem> source)
         {
             var items = new List<AgentStreamItem>();
@@ -120,6 +149,11 @@ namespace Jube.Test.AskJooby
                 [EnumeratorCancellation] CancellationToken cancellationToken = default)
             {
                 await Task.CompletedTask;
+
+                if (messages.Any(m => m.Role == ChatRole.Tool))
+                {
+                    yield break;
+                }
 
                 foreach (var update in updates)
                 {

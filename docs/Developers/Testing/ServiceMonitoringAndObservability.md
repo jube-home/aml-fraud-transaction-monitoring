@@ -1665,7 +1665,7 @@ Collection: Database.
 
 ### BackgroundQueueFlushTests
 
-`Jube.Test.Engine.Observability.BackgroundQueueFlushTests` — 12 tests. Category: Service. Collection: Database.
+`Jube.Test.Engine.Observability.BackgroundQueueFlushTests` — 13 tests. Category: Service. Collection: Database.
 
 | Test                                                                   | Kind   | Verifies                                                                          |
 |------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------|
@@ -1675,6 +1675,7 @@ Collection: Database.
 | `TheOutboxSamplerUsesTheStatusIndexAndNotASequentialScanAsync`         | Fact   | The outbox sampler uses the status index and not a sequential scan.               |
 | `ADeadOutboxRowAlwaysWarnsAndTheThresholdWarnsOnlyWhenSetAndReached`   | Fact   | A dead outbox row always warns and the threshold warns only when set and reached. |
 | `ADroppingQueueWarnsAndAnAmqpQueueWithNoConsumerWarns`                 | Fact   | A dropping queue warns and an amqp queue with no consumer warns.                  |
+| `TheQueueBalanceRowCountsTheCallbacksTimedOutSinceThePreviousRowAsync` | Fact   | The queue balance row counts the callbacks timed out since the previous row.      |
 | `TheDepthWarnThresholdParsesAndFallsBackToTheDefault`                  | Theory | The depth warn threshold parses and falls back to the default.                    |
 | `AClosedAmqpConnectionIsAThrottledWarnAndNoRowsNeverAnException`       | Fact   | A closed amqp connection is a throttled warn and no rows never an exception.      |
 | `AnAmqpConnectionThatCannotOpenAChannelIsContainedForEveryQueue`       | Fact   | An amqp connection that cannot open a channel is contained for every queue.       |

@@ -342,6 +342,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                         .ConfigureAwait(false),
                     AsynchronousCallback =
                         context.Services.CacheService.CacheCallbackPublishSubscribe.Callbacks.Count,
+                    AsynchronousCallbackTimeout = context.Services.CacheService.CacheCallbackPublishSubscribe
+                        .TakeExpiredCallbackCount(),
                     CaseCreation = await DepthAsync(context.ConcurrentQueues.PendingCases, owners, token)
                         .ConfigureAwait(false),
                     Tagging = await DepthAsync(context.ConcurrentQueues.PendingTagging, tenantOwners, token)

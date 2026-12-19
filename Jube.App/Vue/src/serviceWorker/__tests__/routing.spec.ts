@@ -82,4 +82,19 @@ describe('decideRoute', () => {
   it('treats the method case insensitively', () => {
     expect(decideRoute(input({ method: 'get' }))).toBe('cache-first')
   })
+
+  const typeModelPaths = [
+    '/api/WireSchema',
+    '/api/FormModel',
+    '/api/GridModel',
+    '/api/GridModel/Case',
+  ]
+
+  it.each(typeModelPaths)('V-W1 bypasses %s', (path) => {
+    expect(decideRoute(input({ url: origin + path }))).toBe('bypass')
+  })
+
+  it.each(typeModelPaths)('V-W2 bypasses a navigation to %s', (path) => {
+    expect(decideRoute(input({ url: origin + path, mode: 'navigate' }))).toBe('bypass')
+  })
 })

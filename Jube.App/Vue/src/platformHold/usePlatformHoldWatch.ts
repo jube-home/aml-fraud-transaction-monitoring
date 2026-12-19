@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { watch } from 'vue'
+import { computed, watch, type ComputedRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { platformHoldApi, platformHoldStatusKey, shellStatusInterval } from './platformHoldApi'
 import { createPlatformHoldHandler, notePlatformHold, platformHeld } from './platformHoldState'
 
-export function usePlatformHoldWatch(): void {
+export function usePlatformHoldWatch(): { clear: ComputedRef<boolean> } {
   const router = useRouter()
   const client = useQueryClient()
   const react = createPlatformHoldHandler(router, client)
@@ -44,4 +44,8 @@ export function usePlatformHoldWatch(): void {
   watch(platformHeld, (now, before) => {
     if (before && !now) void client.invalidateQueries()
   })
+
+  return {
+    clear: computed(() => status.isFetched.value && status.data.value?.held !== true),
+  }
 }

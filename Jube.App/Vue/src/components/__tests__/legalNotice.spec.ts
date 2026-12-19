@@ -35,7 +35,7 @@ vi.mock('../LocaleSwitcher.vue', stub)
 vi.mock('../../askjooby/JoobyLauncher.vue', stub)
 vi.mock('../../askjooby/JoobyWidget.vue', stub)
 vi.mock('../../platformHold/usePlatformHoldWatch', () => ({
-  usePlatformHoldWatch: () => {},
+  usePlatformHoldWatch: () => ({ clear: { value: false } }),
 }))
 vi.mock('../../events/appEvents', () => ({
   startAppEvents: () => {},

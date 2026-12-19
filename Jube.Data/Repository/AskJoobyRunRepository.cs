@@ -113,6 +113,17 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token).ConfigureAwait(false);
         }
 
+        public Task CloseUnfinishedChildAsync(int id, AskJoobyRunStatus status, string result,
+            CancellationToken token = default)
+        {
+            return dbContext.AskJoobyRun
+                .Where(w => w.Id == id && w.ParentAskJoobyRunId != null
+                                       && (w.StatusId == (byte)AskJoobyRunStatus.Running || w.StatusId == null))
+                .Set(s => s.StatusId, (byte)status)
+                .Set(s => s.Result, result)
+                .UpdateAsync(token);
+        }
+
         public Task HeartbeatAsync(int id, CancellationToken token = default)
         {
             return dbContext.AskJoobyRun

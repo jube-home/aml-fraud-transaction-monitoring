@@ -154,6 +154,31 @@ namespace Jube.Test.AskJooby
                 "unvalidated way to say something to the caller");
         }
 
+        [Fact]
+        public async Task TheFinalTextOfAClarificationTurnReplacesWhatWasStreamedSoTheReplyIsNotDoubledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (tenantId, userName) = await SeedPermittedUserAsync(dbContext);
+            var conversationId = await SeedConversationAsync(dbContext, tenantId, userName);
+
+            var service = await AskJoobyConversationService.CreateAsync(dbContext, userName, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), new ClarificationWithHallucinatedOptionFakeChatClient(),
+                null, true, connectionString: connectionString);
+
+            var replacing = new List<bool>();
+
+            await foreach (var item in service.SendMessageAsync(
+                               conversationId, "How many rules do I have?", token: CancellationToken.None))
+            {
+                if (item is { Kind: "Text", MessageId: not null })
+                {
+                    replacing.Add(item.Replace);
+                }
+            }
+
+            replacing.Should().Equal(true);
+        }
+
         private async Task<(int TenantId, string UserName)> SeedPermittedUserAsync(
             DbContext dbContext)
         {

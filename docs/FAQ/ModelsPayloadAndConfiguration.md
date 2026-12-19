@@ -234,3 +234,19 @@ the index has not been current for 48 hours, and keeps answering from what it ho
 A: Allow 2.5 GB on top of what Jube itself needs. Memory settles at about 950 MB and peaks higher during a full
 download. A server short of memory can set `SvirfdMode` to `Remote`, which calls the public API within its limits. See
 [Svirfd on a Model](../Configuration/Models/Svirfd/index.html).
+
+**Q: Can I go straight to a page of a model without working through the menus?**
+
+A: Yes. Press Control and K (Command and K on a Mac) and type the name of the model and of the page, such as its
+Activation Rules. The same search reaches each dashboard and graph, and the tabs and parts inside other pages. Only what
+your role allows is offered. See [Keyboard Shortcuts](../Navigation/KeyboardShortcuts/index.html).
+
+**Q: Why are no models or dashboards listed when I first open the command palette?**
+
+A: There could be very many, so they are offered only once something is typed. They are read after the palette is first
+opened, and may take a moment to appear.
+
+**Q: Can I keep a page of a model on a key?**
+
+A: Yes. With the command highlighted in the palette, press Control and Shift with a digit from one to nine. The slot is
+kept against your user, so it follows you to another computer.

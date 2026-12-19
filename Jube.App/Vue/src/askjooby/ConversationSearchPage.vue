@@ -15,12 +15,13 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
-import { ShieldAlert } from 'lucide-vue-next'
 import { hasPermission, meQueryOptions } from '../auth/me'
 import { useStoryPath } from '../composables/useStoryPath'
 import { conversationsPermissions, emptyFilter } from './conversationSearchApi'
 import type { ConversationsView } from './conversationGrid'
 import ConversationStory from './ConversationStory.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
+import ApiAlert from '../components/ApiAlert.vue'
 
 const { t } = useI18n()
 const me = useQuery(meQueryOptions)
@@ -37,28 +38,22 @@ const view = ref<ConversationsView>({ applied: { ...emptyFilter }, cursors: [nul
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminAskJoobyConversations-page">
     <h1 class="sr-only">{{ t('askJoobyConversations.title') }}</h1>
 
-    <div
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :blocks="['h-32', 'h-64']"
+      :label="t('crud.loading')"
       data-testid="conversations-loading"
-    >
-      <span class="sr-only">{{ t('crud.loading') }}</span>
-      <div class="skeleton h-32 w-full"></div>
-      <div class="skeleton h-64 w-full"></div>
-    </div>
+    />
 
-    <div
+    <ApiAlert
       v-else-if="me.isSuccess.value && !allowed"
       key="denied"
-      role="alert"
-      class="alert alert-error"
+      kind="denied"
       data-testid="conversations-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('askJoobyConversations.denied') }}</span>
-    </div>
+      {{ t('askJoobyConversations.denied') }}
+    </ApiAlert>
 
     <ConversationStory
       v-else-if="allowed"

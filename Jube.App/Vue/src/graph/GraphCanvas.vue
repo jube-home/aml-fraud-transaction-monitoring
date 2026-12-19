@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import { nextTick, useTemplateRef, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Maximize, ZoomIn, ZoomOut } from 'lucide-vue-next'
 import JubeChart from '../components/JubeChart.vue'
@@ -33,11 +33,19 @@ const props = withDefaults(
   { skeleton: false, refreshing: false, picking: false, tall: false },
 )
 
-const emit = defineEmits<{ pick: [id: string | null]; pickEdge: [id: string | null] }>()
+const emit = defineEmits<{
+  pick: [id: string | null]
+  pickEdge: [id: string | null]
+  shape: [aspectRatio: number]
+}>()
+
+const legendHeight = 40
+const shapeStep = 0.25
 
 const { t } = useI18n()
 const wrap = useTemplateRef<HTMLDivElement>('wrap')
 const scroller = useTemplateRef<HTMLDivElement>('scroller')
+const frame = useTemplateRef<HTMLDivElement>('frame')
 const viewport = useSvgViewport(wrap, scroller, { fitZoom })
 
 function fitZoom(): number {
@@ -57,6 +65,39 @@ watch(
   },
   { immediate: true },
 )
+
+let observer: ResizeObserver | null = null
+
+let shape: number | null = null
+
+function measure(): boolean {
+  const box = frame.value
+
+  if (!box || box.clientWidth <= 0 || box.clientHeight <= legendHeight) return false
+
+  const ratio = box.clientWidth / (box.clientHeight - legendHeight)
+  const next = Math.round(ratio / shapeStep) * shapeStep
+
+  if (next === shape) return false
+
+  shape = next
+  emit('shape', next)
+
+  return true
+}
+
+onMounted(() => {
+  measure()
+
+  if (!frame.value || typeof ResizeObserver === 'undefined') return
+
+  observer = new ResizeObserver(() => {
+    if (measure()) viewport.fit()
+  })
+  observer.observe(frame.value)
+})
+
+onBeforeUnmount(() => observer?.disconnect())
 
 function onPick(id: string | null): void {
   if (!viewport.dragging.value) emit('pick', id)
@@ -118,46 +159,52 @@ function onPickEdge(id: string | null): void {
     </div>
 
     <div
-      v-if="skeleton || svg === null"
-      key="skeleton"
-      class="skeleton h-96 w-full"
-      role="status"
-      :aria-label="t('graph.canvas.loading')"
-      data-testid="graph-canvas-skeleton"
-    ></div>
-    <div
-      v-else
-      ref="scroller"
-      key="chart"
-      class="min-w-0 touch-pan-x touch-pan-y overflow-auto rounded-box border border-base-300 bg-base-100 [user-select:none]"
-      :class="[
+      ref="frame"
+      :class="
         tall
           ? 'h-[clamp(24rem,calc(100dvh-20rem),56rem)]'
-          : 'h-[clamp(20rem,calc(100dvh-24rem),44rem)]',
-        viewport.dragging.value ? 'cursor-grabbing' : 'cursor-grab',
-        picking ? 'ring-2 ring-info' : '',
-      ]"
-      tabindex="0"
-      :aria-label="t('graph.canvas.label')"
-      data-testid="graph-canvas-scroller"
-      @pointerdown="viewport.onPointerDown"
-      @pointermove="viewport.onPointerMove"
-      @pointerup="viewport.onPointerUp"
-      @pointercancel="viewport.onPointerUp"
-      @keydown="viewport.onKey"
+          : 'h-[clamp(20rem,calc(100dvh-24rem),44rem)]'
+      "
     >
-      <div ref="wrap" class="mx-auto w-full">
-        <JubeChart
-          :svg="svg"
-          :label="t('graph.canvas.label')"
-          interactive
-          :selected="selected"
-          :selected-edge="selectedEdge"
-          :hidden="hidden"
-          :emphasised="emphasised"
-          @pick="onPick"
-          @pick-edge="onPickEdge"
-        />
+      <div
+        v-if="skeleton || svg === null"
+        key="skeleton"
+        class="skeleton h-full w-full"
+        role="status"
+        :aria-label="t('graph.canvas.loading')"
+        data-testid="graph-canvas-skeleton"
+      ></div>
+      <div
+        v-else
+        ref="scroller"
+        key="chart"
+        class="h-full min-w-0 touch-pan-x touch-pan-y overflow-auto rounded-box border border-base-300 bg-base-100 [user-select:none]"
+        :class="[
+          viewport.dragging.value ? 'cursor-grabbing' : 'cursor-grab',
+          picking ? 'ring-2 ring-info' : '',
+        ]"
+        tabindex="0"
+        :aria-label="t('graph.canvas.label')"
+        data-testid="graph-canvas-scroller"
+        @pointerdown="viewport.onPointerDown"
+        @pointermove="viewport.onPointerMove"
+        @pointerup="viewport.onPointerUp"
+        @pointercancel="viewport.onPointerUp"
+        @keydown="viewport.onKey"
+      >
+        <div ref="wrap" class="mx-auto w-full">
+          <JubeChart
+            :svg="svg"
+            :label="t('graph.canvas.label')"
+            interactive
+            :selected="selected"
+            :selected-edge="selectedEdge"
+            :hidden="hidden"
+            :emphasised="emphasised"
+            @pick="onPick"
+            @pick-edge="onPickEdge"
+          />
+        </div>
       </div>
     </div>
   </div>

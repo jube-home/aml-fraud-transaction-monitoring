@@ -18,10 +18,12 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Cache.Resp.Callback;
 using Jube.Data.Observability.NpgsqlEventCounterBridge;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
 using Jube.Engine.BackgroundTasks.TaskStarters;
+using Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync;
 using Jube.Engine.Observability;
 using Jube.BackgroundJobs;
 using Jube.BackgroundJobs.Models;
@@ -56,6 +58,44 @@ namespace Jube.Test.Engine.Observability
             await using var dbContext = fx.GetDbContext();
             await dbContext.BackgroundQueuePerformanceCounter.Where(w => w.Instance == Instance).DeleteAsync();
             await dbContext.ProcessOutbox.Where(w => w.BusinessKey == marker).DeleteAsync();
+            await dbContext.EntityAnalysisAsynchronousQueueBalance.Where(w => w.Instance == marker).DeleteAsync();
+        }
+
+        [Fact]
+        public async Task TheQueueBalanceRowCountsTheCallbacksTimedOutSinceThePreviousRowAsync()
+        {
+            var cacheService = TestCacheService.Create(out _);
+            var publishSubscribe = cacheService.CacheCallbackPublishSubscribe;
+
+            var expired = new TaskCompletionSource<Callback>();
+            expired.SetResult(new Callback { CreatedDate = DateTime.UtcNow.AddMinutes(-5), Payload = [] });
+            publishSubscribe.Callbacks.TryAdd(Guid.NewGuid(), expired);
+            publishSubscribe.SweepExpiredCallbacks(DateTime.UtcNow);
+
+            var log = new TestLog(false);
+
+            var starter = new InfrastructureHealthMetricsStarter(new Jube.Engine.BackgroundTasks.Context.Context
+            {
+                Services =
+                {
+                    Log = log,
+                    CacheService = cacheService,
+                    ImplicitAsyncInvocationTracker = new ImplicitAsyncInvocationTracker(log)
+                }
+            });
+
+            var flush = typeof(InfrastructureHealthMetricsStarter)
+                .GetMethod("FlushQueueBalanceAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+            await using var dbContext = fx.GetDbContext();
+
+            await (Task)flush.Invoke(starter, [dbContext, marker, DateTime.UtcNow, CancellationToken.None])!;
+            await (Task)flush.Invoke(starter, [dbContext, marker, DateTime.UtcNow, CancellationToken.None])!;
+
+            var rows = await dbContext.EntityAnalysisAsynchronousQueueBalance.Where(w => w.Instance == marker)
+                .OrderBy(w => w.Id).ToListAsync();
+
+            rows.Select(w => w.AsynchronousCallbackTimeout).Should().Equal(1, 0);
         }
 
         [Fact]

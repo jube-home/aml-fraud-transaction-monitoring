@@ -37,6 +37,7 @@ namespace Jube.Cache.Resp
         private readonly int callbackTimeout;
         private readonly RespConnectionHolder connectionHolder;
         private readonly string localCacheInstanceGuidString;
+        private int expiredCallbacks;
         private readonly ILog log;
         private readonly ConcurrentDictionary<Guid, DateTime> pendingSince = new();
         private readonly IHybridResilientRespDatabase resilientRespResilientRespDatabase;
@@ -88,39 +89,42 @@ namespace Jube.Cache.Resp
 
             while (!token.IsCancellationRequested)
             {
-                using var run = timeoutJob.Start();
-
-                try
-                {
-                    if (log.IsDebugEnabled)
-                    {
-                        log.Debug("Callback Timeout Management: Starting to inspect pending callbacks.");
-                    }
-
-                    var threshold = DateTime.UtcNow.AddMilliseconds(-callbackTimeout);
-
-                    if (log.IsDebugEnabled)
-                    {
-                        log.Debug(
-                            $"Callback Timeout Management: Threshold for timeout is {threshold} and it has been offset from now by {callbackTimeout} ms.");
-                    }
-
-                    SweepExpiredCallbacks(threshold);
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    run.Failed(ex);
-
-                    log.Error(
-                        $"Callback Timeout Management: Has created an error trying to timeout callbacks {ex}.");
-                }
-
-                run.Dispose();
+                RunTimeoutSweep();
 
                 await Task.Delay(pollDelay, token);
             }
 
             return Task.FromResult(Task.CompletedTask);
+        }
+
+        private void RunTimeoutSweep()
+        {
+            using var run = timeoutJob.Start();
+
+            try
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug("Callback Timeout Management: Starting to inspect pending callbacks.");
+                }
+
+                var threshold = DateTime.UtcNow.AddMilliseconds(-callbackTimeout);
+
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug(
+                        $"Callback Timeout Management: Threshold for timeout is {threshold} and it has been offset from now by {callbackTimeout} ms.");
+                }
+
+                SweepExpiredCallbacks(threshold);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                run.Failed(ex);
+
+                log.Error(
+                    $"Callback Timeout Management: Has created an error trying to timeout callbacks {ex}.");
+            }
         }
 
         internal void SweepExpiredCallbacks(DateTime threshold)
@@ -150,7 +154,7 @@ namespace Jube.Cache.Resp
                         log.Debug($"Callback Timeout Management: Expired callback {guid} found.");
                     }
 
-                    Callbacks.TryRemove(pendingCallback);
+                    RemoveExpired(pendingCallback);
 
                     if (log.IsDebugEnabled)
                     {
@@ -177,7 +181,7 @@ namespace Jube.Cache.Resp
                 tcs.TrySetException(
                     new TimeoutException($"Callback {guid} was never received within the configured timeout."));
 
-                Callbacks.TryRemove(pendingCallback);
+                RemoveExpired(pendingCallback);
                 pendingSince.TryRemove(guid, out _);
             }
 
@@ -187,6 +191,19 @@ namespace Jube.Cache.Resp
                 {
                     pendingSince.TryRemove(trackedGuid, out _);
                 }
+            }
+        }
+
+        public int TakeExpiredCallbackCount()
+        {
+            return Interlocked.Exchange(ref expiredCallbacks, 0);
+        }
+
+        private void RemoveExpired(KeyValuePair<Guid, TaskCompletionSource<Callback.Callback>> pendingCallback)
+        {
+            if (Callbacks.TryRemove(pendingCallback))
+            {
+                Interlocked.Increment(ref expiredCallbacks);
             }
         }
 

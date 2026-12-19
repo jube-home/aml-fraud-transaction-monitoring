@@ -22,7 +22,6 @@ import {
   FlaskConical,
   Redo2,
   Save,
-  ShieldAlert,
   StickyNote,
   Undo2,
   X,
@@ -40,6 +39,8 @@ import { definitionLabel } from './definitionName'
 import { downloadText } from './download'
 import ElementPropertiesPanel from './editor/ElementPropertiesPanel.vue'
 import TryItPanel from './editor/TryItPanel.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
+import ApiAlert from '../components/ApiAlert.vue'
 import type { TryItSaved, TryItTarget } from './editor/tryItApi'
 import {
   blankDiagram,
@@ -596,28 +597,22 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
     </header>
 
     <div class="flex min-w-0 flex-col gap-3 p-5">
-      <div
+      <ApiAlert
         v-if="me.isSuccess.value && !allowed"
         key="denied"
-        role="alert"
-        class="alert alert-error"
+        kind="denied"
         data-testid="editor-denied"
       >
-        <ShieldAlert class="size-5" aria-hidden="true" />
-        <span>{{ t('editor.denied') }}</span>
-      </div>
+        {{ t('editor.denied') }}
+      </ApiAlert>
 
-      <div
+      <LoadingBlock
         v-else-if="me.isPending.value"
         key="checking"
-        class="flex flex-col gap-3"
-        role="status"
+        :blocks="['h-10', 'h-80']"
+        :label="t('crud.loading')"
         data-testid="editor-checking"
-      >
-        <span class="sr-only">{{ t('crud.loading') }}</span>
-        <div class="skeleton h-10 w-full"></div>
-        <div class="skeleton h-80 w-full"></div>
-      </div>
+      />
 
       <template v-else-if="allowed">
         <p

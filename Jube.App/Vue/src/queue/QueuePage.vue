@@ -19,6 +19,7 @@ import { Inbox, TriangleAlert } from 'lucide-vue-next'
 import DataGrid from '../components/DataGrid.vue'
 import PanelCard from '../components/PanelCard.vue'
 import StatCard from '../components/StatCard.vue'
+import EmptyState from '../components/EmptyState.vue'
 import { useFormat } from '../composables/useFormat'
 import { useGridExpandLabels } from '../composables/useGridExpandLabels'
 import { usePagerLabels } from '../composables/usePagerLabels'
@@ -132,13 +133,9 @@ const columns = computed(() => deadColumns({ t, dateTime, requeue, remove }))
         <TriangleAlert class="size-5" aria-hidden="true" />
         <span>{{ t('queue.failed') }}</span>
       </div>
-      <p
-        v-else-if="(dead.data.value ?? []).length === 0"
-        class="text-base-content/70 py-6 text-center text-sm"
-        data-testid="queue-empty"
-      >
+      <EmptyState v-else-if="(dead.data.value ?? []).length === 0" data-testid="queue-empty">
         {{ t('queue.none') }}
-      </p>
+      </EmptyState>
       <div v-else class="min-w-0" data-testid="queue-table">
         <DataGrid
           :columns="columns"

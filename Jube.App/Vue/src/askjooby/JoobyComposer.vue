@@ -44,6 +44,8 @@ const blocked = computed(() => {
   return draft.value.trim() === '' && !ready.value ? t('askJooby.sendEmpty') : ''
 })
 
+const sendTooltip = computed(() => (blocked.value === '' ? '' : 'tooltip tooltip-top tooltip-end'))
+
 function submit(): void {
   if (blocked.value !== '') return
 
@@ -117,7 +119,7 @@ function onFilesChosen(event: Event): void {
 
 <template>
   <div
-    class="flex min-w-0 flex-col gap-1 rounded-box border border-base-300 bg-base-100 p-1 focus-within:border-primary"
+    class="flex min-w-0 flex-col rounded-box border border-base-300 bg-base-100 focus-within:border-primary"
     :class="{ 'border-dashed border-primary bg-base-200': dropping }"
     data-testid="composer"
     @dragover="onDragOver"
@@ -161,22 +163,9 @@ function onFilesChosen(event: Event): void {
         </button>
       </li>
     </ul>
-    <textarea
-      ref="box"
-      v-model="draft"
-      rows="1"
-      dir="auto"
-      class="textarea textarea-ghost field-sizing-content max-h-48 min-h-10 w-full resize-none overflow-y-auto"
-      :placeholder="t('askJooby.placeholder')"
-      :aria-label="t('askJooby.placeholder')"
-      :disabled="props.offline"
-      data-testid="composer-text"
-      @keydown.enter="onEnter"
-      @paste="onPaste"
-    ></textarea>
-    <div class="flex min-w-0 flex-wrap items-center gap-2">
+    <div class="flex min-w-0 items-end gap-1 p-1">
       <template v-if="attachable">
-        <span class="tooltip tooltip-right" :data-tip="t('askJooby.attachTypes')">
+        <span class="tooltip tooltip-top tooltip-start" :data-tip="t('askJooby.attachTypes')">
           <button
             type="button"
             class="btn btn-ghost btn-sm btn-square"
@@ -197,34 +186,45 @@ function onFilesChosen(event: Event): void {
           @change="onFilesChosen"
         />
       </template>
-      <div class="ms-auto flex items-center gap-2">
+      <textarea
+        ref="box"
+        v-model="draft"
+        rows="1"
+        dir="auto"
+        class="textarea textarea-ghost textarea-sm field-sizing-content max-h-40 min-h-8 min-w-0 flex-1 resize-none overflow-y-auto px-2 py-1.5 border-transparent! focus:bg-transparent focus:shadow-none focus:outline-none"
+        :placeholder="t('askJooby.placeholder')"
+        :aria-label="t('askJooby.placeholder')"
+        :disabled="props.offline"
+        data-testid="composer-text"
+        @keydown.enter="onEnter"
+        @paste="onPaste"
+      ></textarea>
+      <button
+        v-if="state.busy"
+        type="button"
+        class="btn btn-sm"
+        :aria-label="state.stopping ? t('askJooby.forceStop') : t('askJooby.stop')"
+        :disabled="!state.allowStop"
+        data-testid="stop"
+        @click="props.controller.stop()"
+      >
+        <Square aria-hidden="true" class="size-4" />
+        <span class="hidden @sm:inline">{{
+          state.stopping ? t('askJooby.forceStop') : t('askJooby.stop')
+        }}</span>
+      </button>
+      <span :class="sendTooltip" :data-tip="blocked !== '' ? blocked : undefined">
         <button
-          v-if="state.busy"
           type="button"
-          class="btn btn-sm"
-          :disabled="!state.allowStop"
-          data-testid="stop"
-          @click="props.controller.stop()"
+          class="btn btn-primary btn-sm btn-square"
+          :aria-label="t('askJooby.send')"
+          :disabled="blocked !== ''"
+          data-testid="composer-send"
+          @click="submit"
         >
-          <Square aria-hidden="true" class="size-4" />
-          {{ state.stopping ? t('askJooby.forceStop') : t('askJooby.stop') }}
+          <SendHorizontal aria-hidden="true" class="size-4 rtl:-scale-x-100" />
         </button>
-        <span
-          :class="blocked !== '' ? 'tooltip tooltip-left' : ''"
-          :data-tip="blocked !== '' ? blocked : undefined"
-        >
-          <button
-            type="button"
-            class="btn btn-primary btn-sm btn-square"
-            :aria-label="t('askJooby.send')"
-            :disabled="blocked !== ''"
-            data-testid="composer-send"
-            @click="submit"
-          >
-            <SendHorizontal aria-hidden="true" class="size-4 rtl:-scale-x-100" />
-          </button>
-        </span>
-      </div>
+      </span>
     </div>
   </div>
 </template>

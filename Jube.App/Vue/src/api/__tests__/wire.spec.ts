@@ -194,6 +194,48 @@ describe('wire', () => {
     expect(schemaCalls).toHaveLength(2)
   })
 
+  it('refuses to decode a response against a schema other than the one it names', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(200, schema))
+      .mockResolvedValueOnce(
+        new Response(encode(['b']) as BodyInit, {
+          status: 200,
+          headers: {
+            'Content-Type': messagePackType,
+            [wireShapeHeader]: 'Jube.Child',
+            [wireSchemaHeader]: 'def',
+          },
+        }),
+      )
+      .mockResolvedValueOnce(json(200, schema))
+
+    await expect(useApi('/api/One')).rejects.toBeInstanceOf(ApiError)
+  })
+
+  it('reloads the schema and encodes again when the server refuses the layout it was sent', async () => {
+    const next: WireSchema = { ...schema, hash: 'def' }
+
+    fetchMock
+      .mockResolvedValueOnce(json(200, { token: 'tok' }))
+      .mockResolvedValueOnce(json(200, schema))
+      .mockResolvedValueOnce(
+        new Response(null, { status: 412, headers: { [wireSchemaHeader]: 'def' } }),
+      )
+      .mockResolvedValueOnce(json(200, next))
+      .mockResolvedValueOnce(json(200, { saved: true }))
+
+    expect(await useApi('/api/Row', { method: 'POST', body: { id: 1, name: 'x' } })).toEqual({
+      saved: true,
+    })
+
+    const sends = fetchMock.mock.calls.filter(([url]) => url === '/api/Row')
+    const layouts = sends.map(
+      ([, init]) => (init!.headers as Record<string, string>)[wireSchemaHeader],
+    )
+
+    expect(layouts).toEqual([schema.hash, 'def'])
+  })
+
   it('sends the schema request with the no-cache mode and a JSON accept header', async () => {
     fetchMock
       .mockResolvedValueOnce(json(200, schema))

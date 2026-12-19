@@ -223,6 +223,10 @@ namespace Jube.Test.AskJooby.Scenario
                     await Task.Delay(Timeout.Infinite, cancellationToken);
 
                     yield break;
+                case ScriptStep.Stall:
+                    await Task.Delay(Timeout.Infinite, CancellationToken.None);
+
+                    yield break;
                 case ScriptStep.Throw failure:
                     throw new InvalidOperationException(failure.Message);
                 case ScriptStep.Text text:

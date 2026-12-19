@@ -29,13 +29,13 @@ import CasesNeedsActionPanel from '../cases/CasesNeedsActionPanel.vue'
 import CasesQueuePanel from '../cases/CasesQueuePanel.vue'
 import CasesSupervisionPanel from '../cases/CasesSupervisionPanel.vue'
 import { requestFor, tabStep, tabs, type CasesTab } from '../cases/pageState'
+import { pageTabs } from '../layout/pageTabs'
 import { loadLastUsed, saveLastUsed } from '../cases/lastUsed'
 import { useCasesState } from '../cases/useCasesState'
 import { useJoobyPageContext } from '../composables/useJoobyPageContext'
 import { queryKeys } from '../api/queryKeys'
 
 const casesPermission = 1
-const supervisionPermission = 18
 const approveSuppressionPermission = 70
 
 const { t } = useI18n()
@@ -50,7 +50,6 @@ const lastUsedScope = computed(() =>
     ? { userName: me.data.value.userName, tenantRegistryId: me.data.value.tenantRegistryId }
     : undefined,
 )
-const supervisor = computed(() => hasPermission(me.data.value, supervisionPermission))
 const approver = computed(() => hasPermission(me.data.value, approveSuppressionPermission))
 const nothingToSkim = ref(false)
 
@@ -63,7 +62,13 @@ const workflows = useQuery({
 
 const hasWorkflow = computed(() => state.value.workflow !== '')
 
-const visibleTabs = computed(() => tabs.filter((tab) => tab !== 'supervision' || supervisor.value))
+const visibleTabs = computed(() =>
+  tabs.filter((key) => {
+    const needed = pageTabs.cases.tabs.find((tab) => tab.key === key)?.permission
+
+    return needed === undefined || hasPermission(me.data.value, needed)
+  }),
+)
 
 const activeTab = computed<CasesTab>(() =>
   visibleTabs.value.includes(state.value.tab) ? state.value.tab : 'queue',
@@ -88,12 +93,8 @@ function chooseWorkflow(guid: string): void {
   go({ ...state.value, workflow: guid, caseId: null })
 }
 
-function tabLabel(tab: CasesTab): string {
-  if (tab === 'health') return t('cases.tab.health')
-  if (tab === 'quality') return t('cases.tab.quality')
-  if (tab === 'supervision') return t('cases.tab.supervision')
-
-  return t('cases.tab.queue')
+function tabLabel(key: CasesTab): string {
+  return t(pageTabs.cases.tabs.find((tab) => tab.key === key)!.labelKey)
 }
 
 function chooseTab(tab: CasesTab): void {

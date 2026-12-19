@@ -140,7 +140,7 @@ namespace Jube.Migrations.Branches.AskJooby
                 "COMMENT ON COLUMN \"AskJoobyModelCall\".\"ModelTypeId\" IS " +
                 "'See Jube.Data.Repository.Models.AskJoobyModelType. 0=Unknown (the provider reported a model " +
                 "string this deployment does not recognise), 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, " +
-                "3=BgeM3, 4=BgeRerankerV2M3. NULL behaves as 0.';");
+                "3=BgeM3, 4=BgeRerankerV2M3, 5=Qwen3Reranker06B. NULL behaves as 0.';");
         }
 
         private void CreateAskJoobyRagChunk()

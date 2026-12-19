@@ -70,6 +70,7 @@ export const queryKeys = {
   visualisationDirectory: () => ['visualisation', 'directory'] as const,
   visualisationAll: () => ['visualisation', 'all'] as const,
   visualisationSummary: () => ['visualisation', 'summary'] as const,
+  visualisationBundle: () => ['visualisation', 'bundle'] as const,
   visualisationRegistry: (guid: string) => ['visualisation', 'registry', guid] as const,
   visualisationParameters: (registryId: number) =>
     ['visualisation', 'parameters', registryId] as const,
@@ -100,6 +101,7 @@ export const queryKeys = {
     ['approval', 'changes', kind, entityId, version, against] as const,
   valueGrid: (endpoint: string, parentId: number) => ['valueGrid', endpoint, parentId] as const,
   formModels: () => [typeModelFamily, 'form', apiLanguage.value] as const,
+  gridModels: () => [typeModelFamily, 'grids', apiLanguage.value] as const,
   gridModel: (area: string) => [typeModelFamily, 'grid', area, apiLanguage.value] as const,
   gridRows: (area: string, params: Record<string, string | number>) =>
     ['gridData', area, params] as const,

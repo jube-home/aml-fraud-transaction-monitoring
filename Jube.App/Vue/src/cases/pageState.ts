@@ -11,13 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+import { pageTabs, tabKeys } from '../layout/pageTabs'
+
 import { asFilterSort } from './labels'
 
 export const defaultView = 6
 export const defaultSort = 0
 export const pageSize = 100
 
-export const tabs = ['queue', 'health', 'quality', 'supervision'] as const
+export const tabs = tabKeys(pageTabs.cases)
 
 export type CasesTab = (typeof tabs)[number]
 

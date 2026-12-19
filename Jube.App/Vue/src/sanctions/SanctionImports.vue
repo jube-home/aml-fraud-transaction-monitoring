@@ -21,6 +21,7 @@ import DataGrid from '../components/DataGrid.vue'
 import EmptyState from '../components/EmptyState.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
+import { History } from 'lucide-vue-next'
 import { useFormat } from '../composables/useFormat'
 import { useGridExpandLabels } from '../composables/useGridExpandLabels'
 import { usePagerLabels } from '../composables/usePagerLabels'
@@ -56,7 +57,10 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <PanelCard :title="t('sanctionsLoader.recent.title')" :level="2" compact :flush="rows.length > 0">
+  <PanelCard :title="t('sanctionsLoader.recent.title')" :level="2" :flush="rows.length > 0">
+    <template #icon>
+      <History class="size-4" />
+    </template>
     <template #actions>
       <FieldHelp
         :label="t('sanctionsLoader.recent.title')"

@@ -430,6 +430,23 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
         }
 
         [Fact]
+        public async Task GetRecordsTheResponseTimeAsTotalMillisecondsAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var user = fx.Seed.UserWithPermission;
+            var seeded = await SeedAsync(dbContext, user);
+            var service = await BuildServiceAsync(dbContext, user);
+
+            var elapsed = await SlowCaseQuery.RunAsync(fx.ConnectionString,
+                () => service.GetAsync(seeded.CompiledGuid));
+
+            var execution = await dbContext.GetTable<Data.Poco.SessionCaseSearchCompiledSqlExecution>()
+                .SingleAsync(e => e.SessionCaseSearchCompiledSqlId == seeded.CompiledId);
+
+            execution.ResponseTime.Should().BeInRange(SlowCaseQuery.HeldMilliseconds, elapsed);
+        }
+
+        [Fact]
         public async Task GetReturnsACaseAlreadyLockedToTheCallerAsync()
         {
             await using var dbContext = fx.GetDbContext();

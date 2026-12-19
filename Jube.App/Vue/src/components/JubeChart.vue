@@ -68,6 +68,12 @@ function mount(): void {
 
   if (!target) return
 
+  if (!props.svg) {
+    target.replaceChildren()
+
+    return
+  }
+
   const parsed = new DOMParser().parseFromString(props.svg, 'image/svg+xml')
   const root = parsed.documentElement
 

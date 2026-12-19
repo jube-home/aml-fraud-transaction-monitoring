@@ -77,8 +77,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             var context = NewContext();
 
             context.ActivationRuleFinishResponseElevation(5);
+            context.ActivationRuleFinishResponseElevation(2.5);
 
-            context.EntityAnalysisModel.Counters.ModelResponseElevationCounter.Should().Be(1);
+            context.EntityAnalysisModel.Counters.ModelResponseElevationCounter.Should().Be(2);
+            context.EntityAnalysisModel.Counters.ModelResponseElevationSum.Should().Be(7.5);
         }
 
         [Theory]
@@ -267,6 +269,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value.Should().Be(15);
             context.EntityAnalysisModel.Counters.ResponseElevationFrequencyLimitCounter.Should().Be(1);
+            context.EntityAnalysisModel.Counters.ResponseElevationValueGatewayLimitCounter.Should().Be(1);
         }
 
         [Fact]

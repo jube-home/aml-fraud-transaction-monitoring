@@ -21,7 +21,7 @@ CREATE TABLE "AskJoobyModelCall" (
     "Id" integer GENERATED ALWAYS AS IDENTITY NOT NULL,
     "AskJoobyRunId" integer,
     "ModelTypeId" smallint,
-    -- See Jube.Data.Repository.Models.AskJoobyModelType. 0=Unknown (the provider reported a model string this deployment does not recognise), 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3. NULL behaves as 0.
+    -- See Jube.Data.Repository.Models.AskJoobyModelType. 0=Unknown (the provider reported a model string this deployment does not recognise), 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3, 5=Qwen3Reranker06B. NULL behaves as 0.
     "InputTokens" integer,
     "OutputTokens" integer,
     "FinishReasonId" smallint,

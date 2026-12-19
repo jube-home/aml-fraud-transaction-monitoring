@@ -11,36 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import CanvasSectionHost from './CanvasSectionHost.vue'
 
 let harness: Harness | undefined
-let observed:
-  { callback: IntersectionObserverCallback; disconnect: ReturnType<typeof vi.fn> } | undefined
-
-beforeEach(() => {
-  observed = undefined
-})
-
 afterEach(() => {
   harness?.unmount()
   vi.unstubAllGlobals()
 })
-
-function stubObserver(): void {
-  class FakeObserver {
-    disconnect = vi.fn()
-
-    constructor(callback: IntersectionObserverCallback) {
-      observed = { callback, disconnect: this.disconnect }
-    }
-
-    observe = vi.fn()
-  }
-
-  vi.stubGlobal('IntersectionObserver', FakeObserver)
-}
 
 describe('CanvasSection', () => {
   it('is a labelled section with the title, hint and body when open', async () => {
@@ -124,37 +103,20 @@ describe('CanvasSection', () => {
     expect(harness.byTestId('field-help-text')?.textContent).toContain('How limits work')
   })
 
-  it('holds back the body until the section is near the viewport', async () => {
-    stubObserver()
+  it('fills an open section below the fold without waiting for a scroll', async () => {
+    const observe = vi.fn()
+
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = observe
+        disconnect = vi.fn()
+      },
+    )
 
     harness = await mountWith(CanvasSectionHost, { id: 'limits', title: 'Limits' })
-
-    expect(harness.byTestId('section-body')).toBeNull()
-
-    observed!.callback(
-      [{ isIntersecting: false }] as IntersectionObserverEntry[],
-      {} as IntersectionObserver,
-    )
-    await harness.settle()
-    expect(harness.byTestId('section-body')).toBeNull()
-
-    observed!.callback(
-      [{ isIntersecting: true }] as IntersectionObserverEntry[],
-      {} as IntersectionObserver,
-    )
-    await harness.settle()
 
     expect(harness.byTestId('section-body')).not.toBeNull()
-    expect(observed!.disconnect).toHaveBeenCalled()
-  })
-
-  it('stops observing when it is removed', async () => {
-    stubObserver()
-
-    harness = await mountWith(CanvasSectionHost, { id: 'limits', title: 'Limits' })
-    harness.unmount()
-    harness = undefined
-
-    expect(observed!.disconnect).toHaveBeenCalled()
+    expect(observe).not.toHaveBeenCalled()
   })
 })

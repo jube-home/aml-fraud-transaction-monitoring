@@ -748,6 +748,12 @@ describe('AskJoobySettingsPage tabs', () => {
     await open('AskJoobyRagTopK')
     await type('setting-input', '9')
 
+    expect(harness!.byTestId('tab-additions')).toBeNull()
+
+    await click('receipt-settings')
+    useConfirmStore(harness!.pinia).answer(true)
+    await harness!.settle()
+
     const asked = vi.spyOn(useConfirmStore(harness!.pinia), 'ask')
 
     await click('tab-additions')

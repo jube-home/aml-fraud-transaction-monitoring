@@ -33,7 +33,6 @@ export interface WorkerScope {
   skipWaiting(): Promise<void>
 
   clients: { claim(): Promise<void> }
-  registration: { update(): Promise<unknown> }
 
   addEventListener(type: 'install' | 'activate', listener: (event: WorkerEvent) => void): void
 
@@ -82,31 +81,33 @@ export function installWorker(scope: WorkerScope, config: WorkerConfig): void {
     await scope.clients.claim()
   }
 
-  async function checkServerBuild(): Promise<void> {
-    try {
-      const response = await scope.fetch('/build-id.txt', { cache: 'no-store' })
-      if (!response.ok) return
-      const serverBuild = (await response.text()).trim()
-      if (serverBuild && serverBuild !== config.buildId) await scope.registration.update()
-    } catch {
-      return
-    }
-  }
-
   async function serveShell(event: FetchWorkerEvent): Promise<Response> {
-    event.waitUntil(checkServerBuild())
-    const cache = await scope.caches.open(cacheName)
-    const cached = await cache.match(shellPath)
-    return cached ?? scope.fetch(event.request)
+    let response: Response | undefined
+
+    try {
+      response = await scope.fetch(event.request)
+      if (response.status < 500) return response
+    } catch (error) {
+      const cached = await scope.caches.match(shellPath, { cacheName })
+      if (cached) return cached
+
+      throw error
+    }
+
+    return (await scope.caches.match(shellPath, { cacheName })) ?? response
   }
 
   async function serveCacheFirst(request: Request): Promise<Response> {
-    const cache = await scope.caches.open(cacheName)
-    const cached = (await cache.match(request)) ?? (await scope.caches.match(request))
+    const cached =
+      (await scope.caches.match(request, { cacheName })) ?? (await scope.caches.match(request))
     if (cached) return cached
 
     const response = await scope.fetch(request)
-    if (isCacheable(response.status, response.headers.get('Vary'), response.type)) {
+    if (
+      isCacheable(response.status, response.headers.get('Vary'), response.type) &&
+      (await scope.caches.has(cacheName))
+    ) {
+      const cache = await scope.caches.open(cacheName)
       await cache.put(request, response.clone())
     }
     return response

@@ -23,6 +23,8 @@ namespace Jube.Test.AskJooby.Scenario
 
         public sealed record Hang : ScriptStep;
 
+        public sealed record Stall : ScriptStep;
+
         public sealed record Throw(string Message) : ScriptStep;
 
         public sealed record Gate(System.Threading.Tasks.Task Release, ScriptStep Then) : ScriptStep;

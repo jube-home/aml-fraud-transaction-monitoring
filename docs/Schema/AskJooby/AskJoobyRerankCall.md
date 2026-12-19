@@ -21,7 +21,7 @@ CREATE TABLE "AskJoobyRerankCall" (
     "Id" integer GENERATED ALWAYS AS IDENTITY NOT NULL,
     "AskJoobyRunId" integer,
     "ModelTypeId" smallint,
-    -- See Jube.Data.Repository.Models.AskJoobyModelType. 0=Unknown, 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3. NULL behaves as 0.
+    -- See Jube.Data.Repository.Models.AskJoobyModelType. 0=Unknown, 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3, 5=Qwen3Reranker06B. NULL behaves as 0.
     "DocumentsCompared" integer,
     "TokensCompared" integer,
     -- Set only when the reranker's own response reports a token usage figure (see BgeReranker's usage parsing) -- a provider billed per document, such as a self-hosted cross encoder with no usage field, leaves this NULL and DocumentsCompared is the figure to price against instead. See AskJoobyRerankFee.

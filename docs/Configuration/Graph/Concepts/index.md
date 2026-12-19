@@ -209,7 +209,7 @@ dense network can reach that figure at three hops, in which event whatever lies 
 and a smaller number of hops gives the more trustworthy picture.
 
 {% comment %}SHOT id=graph-concepts-neighbourhood
-     route=/graph/6f1a3c2e-9b7d-4e2a-8c3f-2d9e1b7a5c41?gk=AccountId&gq=ACC-441
+     route=/graph/c83750b0-4b89-aa57-d361-93c0e928c08b?gk=AccountId&gq=ACC-441
      steps=wait-for:Legend
      frame=page
      state=the Graph page for the Demonstration payments network seeded on AccountId ACC-441 at two hops in the Force layout, showing the device DEV-8831A between ACC-441 and three other accounts, the payment to ACC-02 and onward to ACC-77, the toolbar reading one hub hidden, the time strip and the legend
@@ -405,7 +405,7 @@ ACC-778 and ACC-915 use the same card, and each pair would therefore be proposed
 switched on (it is off by default).
 
 {% comment %}SHOT id=graph-concepts-shared-card
-     route=/graph/6f1a3c2e-9b7d-4e2a-8c3f-2d9e1b7a5c41?gk=CreditCardHash&gq=CARD-7F2A
+     route=/graph/c83750b0-4b89-aa57-d361-93c0e928c08b?gk=CreditCardHash&gq=CARD-7F2A
      steps=wait-for:Legend
      frame=page
      state=the Graph explorer drawn from the card CARD-7F2A of the demonstration network as its seed, the card at the centre joined to the accounts that use it, ACC-778 and ACC-915 among them, with their own neighbours beyond and the legend naming the kinds of node

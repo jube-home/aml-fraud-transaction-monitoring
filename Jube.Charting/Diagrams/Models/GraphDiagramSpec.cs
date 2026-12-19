@@ -60,6 +60,7 @@ namespace Jube.Charting.Diagrams.Models
         public int EdgeLabelLimit { get; init; } = 40;
         public IReadOnlyList<string> GroupOrder { get; init; } = [];
         public double MaxExtent { get; init; } = 3000;
+        public double? AspectRatio { get; init; }
         public GraphDirection Direction { get; init; }
         public int MaxPerLayer { get; init; }
         public IReadOnlyList<GraphAnchor>? Anchors { get; init; }

@@ -16,14 +16,16 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { ShieldAlert } from 'lucide-vue-next'
 import { meQueryOptions } from '../auth/me'
 import CrudPanel from '../components/CrudPanel.vue'
 import TabStrip from '../components/TabStrip.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
+import ApiAlert from '../components/ApiAlert.vue'
 import { useDirtyScope } from '../composables/useDirtyScope'
 import { useDiscardAsk } from '../composables/useDiscardAsk'
+import { pageTabs, tabKeys } from '../layout/pageTabs'
 
-const areas = ['OpenTelemetryLogCounter', 'OpenTelemetryExclude'] as const
+const areas = tabKeys(pageTabs.adminTelemetry)
 
 const { t } = useI18n()
 const route = useRoute()
@@ -32,10 +34,9 @@ const me = useQuery(meQueryOptions)
 
 const allowed = computed(() => me.data.value?.landlord === true)
 
-const tabs = computed(() => [
-  { key: areas[0], label: t('adminTelemetry.logCounters') },
-  { key: areas[1], label: t('adminTelemetry.excludes') },
-])
+const tabs = computed(() =>
+  pageTabs.adminTelemetry.tabs.map((tab) => ({ key: tab.key, label: t(tab.labelKey) })),
+)
 
 const areaOf = (value: unknown) => areas.find((area) => area === value) ?? areas[0]
 
@@ -59,28 +60,21 @@ function choose(area: string): void {
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminTelemetry-page">
     <h1 class="sr-only">{{ t('nav.adminTelemetry') }}</h1>
 
-    <div
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :label="t('adminTelemetry.loading')"
       data-testid="adminTelemetry-loading"
-    >
-      <span class="sr-only">{{ t('adminTelemetry.loading') }}</span>
-      <div class="skeleton h-10 w-full"></div>
-      <div class="skeleton h-48 w-full"></div>
-    </div>
+    />
 
-    <div
+    <ApiAlert
       v-else-if="me.isError.value || !allowed"
       key="denied"
-      role="alert"
-      class="alert alert-error"
+      kind="denied"
       data-testid="adminTelemetry-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('adminTelemetry.denied') }}</span>
-    </div>
+      {{ t('adminTelemetry.denied') }}
+    </ApiAlert>
 
     <template v-else>
       <TabStrip :label="t('nav.adminTelemetry')" :current="current" :tabs="tabs" @choose="choose" />

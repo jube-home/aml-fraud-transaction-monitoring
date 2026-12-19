@@ -26,7 +26,6 @@ import {
   HeartPulse,
   MessageSquareText,
   Send,
-  ShieldAlert,
   SlidersHorizontal,
   Square,
 } from 'lucide-vue-next'
@@ -60,6 +59,7 @@ import {
   type RunToolCall,
 } from './askJoobyRunMonitorApi'
 import ApiAlert from '../components/ApiAlert.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
 import { reliabilityText, timeSplit } from './turnGrid'
 
 const props = defineProps<{ rootRunId: number }>()
@@ -304,32 +304,26 @@ const modelColumns = computed(() => grids.modelColumns(t, when))
       />
     </div>
 
-    <div
+    <ApiAlert
       v-if="me.isSuccess.value && !allowed"
       key="denied"
-      role="alert"
-      class="alert alert-error"
+      kind="denied"
       data-testid="run-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('askJoobyRuns.denied') }}</span>
-    </div>
+      {{ t('askJoobyRuns.denied') }}
+    </ApiAlert>
 
     <ApiAlert v-else-if="loaded.isError.value" key="failed" data-testid="run-failed">
       {{ t('askJoobyRuns.detail.failed') }}
     </ApiAlert>
 
-    <div
+    <LoadingBlock
       v-else-if="me.isPending.value || loaded.isLoading.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :blocks="['h-24', 'h-64']"
+      :label="t('crud.loading')"
       data-testid="run-loading"
-    >
-      <span class="sr-only">{{ t('crud.loading') }}</span>
-      <div class="skeleton h-24 w-full"></div>
-      <div class="skeleton h-64 w-full"></div>
-    </div>
+    />
 
     <div v-else-if="detail" key="detail" class="flex min-w-0 flex-col gap-4">
       <div class="grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">

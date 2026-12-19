@@ -274,7 +274,7 @@ Database.
 
 ### CaseBySessionCaseSearchCompileServiceTests
 
-`Jube.Test.Service.Query.CaseBySessionCaseSearchCompile.CaseBySessionCaseSearchCompileServiceTests` — 20 tests.
+`Jube.Test.Service.Query.CaseBySessionCaseSearchCompile.CaseBySessionCaseSearchCompileServiceTests` — 21 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                                | Kind   | Verifies                                                                                      |
@@ -286,6 +286,7 @@ Category: Service. Collection: Database.
 | `GetReturnsTheCaseWithEveryFieldMappedAsync`                                        | Fact   | Get returns the case with every field mapped.                                                 |
 | `GetRecordsACaseEventLocksTheRetrievedCaseAndRecordsAnExecutionAsync`               | Fact   | Get records a case event locks the retrieved case and records an execution.                   |
 | `GetReturnsACaseAlreadyLockedToTheCallerAsync`                                      | Fact   | Get returns a case already locked to the caller.                                              |
+| `GetRecordsTheResponseTimeAsTotalMillisecondsAsync`                                 | Fact   | Get records the response time as total milliseconds.                                          |
 | `GetThrowsNotFoundWhenTheCaseIsLockedToAnotherUserAndStillRecordsTheExecutionAsync` | Fact   | Get throws not found when the case is locked to another user and still records the execution. |
 | `GetThrowsNotFoundWhenNoCaseMatchesAsync`                                           | Fact   | Get throws not found when no case matches.                                                    |
 | `GetWithUnknownGuidFailsAsTheLegacyNullReferenceOutcomeAndLogsErrorAsync`           | Fact   | Get with unknown guid fails as the legacy null reference outcome and logs error.              |
@@ -2109,6 +2110,27 @@ Category: Service. Collection: Database.
 | `EveryGridColumnHasATitleAndNoTwoColumnsShareAField`                                   | Theory | Every grid column has a title and no two columns share a field.                                         |
 | `TheGridTitlesColumnsAndFiltersAreTranslatedWhenARuleSaysSoAndKeepTheEnglishOtherwise` | Fact   | The grid titles, columns and filters are translated when a rule says so and keep the English otherwise. |
 
+### GridModelSetTests
+
+`Jube.Test.Service.Query.GridModel.GridModelSetTests` — 14 tests. Category: Unit.
+
+| Test                                                           | Kind   | Verifies                                                                    |
+|----------------------------------------------------------------|--------|-----------------------------------------------------------------------------|
+| `OnlyTheAreasPassedInAreReturned`                              | Fact   | Only the areas passed in are returned.                                      |
+| `UnknownAreaNamesAreIgnored`                                   | Fact   | Unknown area names are ignored.                                             |
+| `DuplicatesAndCaseVariantsCollapseToOneModelUnderItsOwnName`   | Fact   | Duplicates and case variants collapse to one model under its own name.      |
+| `TheModelsAreOrderedByAreaWhateverOrderTheyWereAskedIn`        | Fact   | The models are ordered by area whatever order they were asked in.           |
+| `TheSameSetAskedInAnotherOrderAndCasingHasTheSameTag`          | Fact   | The same set asked in another order and casing has the same tag.            |
+| `TheTagIsSixteenHexDigitsInQuotesAndTheSameFromAFreshRegistry` | Fact   | The tag is sixteen hex digits in quotes and the same from a fresh registry. |
+| `EveryDifferentAreaSetHasADifferentTag`                        | Fact   | Every different area set has a different tag.                               |
+| `TheSameSetInAnotherCultureHasAnotherTag`                      | Fact   | The same set in another culture has another tag.                            |
+| `ChangedWordingChangesTheTag`                                  | Fact   | Changed wording changes the tag.                                            |
+| `NoPermittedAreaGivesAnEmptyListThatStillCarriesATag`          | Fact   | No permitted area gives an empty list that still carries a tag.             |
+| `EachModelInTheSetIsTheOneTheSingleAreaReadGives`              | Fact   | Each model in the set is the one the single area read gives.                |
+| `NoAreaIsCalledAllSoTheBatchRouteHidesNoGrid`                  | Fact   | No area is called all so the batch route hides no grid.                     |
+| `EveryGridModelSurvivesAWireRoundTripUnchanged`                | Theory | Every grid model survives a wire round trip unchanged.                      |
+| `TheWholeSetSurvivesACompressedWireRoundTripUnchanged`         | Fact   | The whole set survives a compressed wire round trip unchanged.              |
+
 ### IconsServiceTests
 
 `Jube.Test.Service.Query.Icons.IconsServiceTests` — 15 tests. Category: Service. Collection: Database.
@@ -2274,6 +2296,21 @@ Database.
 | `AuditLogGetsExactlyOneLinePerCallAsync`                                             | Fact   | Audit log gets exactly one line per call.                                                      |
 | `ReadsAndFailuresPublishNothingAsync`                                                | Fact   | Reads and failures publish nothing.                                                            |
 | `PermissionDeniedMessageResolvesForFrenchCultureAsync`                               | Fact   | Permission denied message resolves for french culture.                                         |
+
+## Visualisation dashboard
+
+### VisualisationDashboardServiceTests
+
+`Jube.Test.Service.Query.VisualisationDashboard.VisualisationDashboardServiceTests` — 6 tests. Category: Service. Collection: Database.
+
+| Test                                                             | Kind   | Verifies                                                             |
+|------------------------------------------------------------------|--------|----------------------------------------------------------------------|
+| `GetAllReturnsEachVisibleRegistryWithItsParametersAndTilesAsync` | Fact   | Get all returns each visible registry with its parameters and tiles. |
+| `GetAllLeavesOutInactiveAndDeletedRowsAsync`                     | Fact   | Get all leaves out inactive and deleted rows.                        |
+| `GetAllIsScopedToTheCallersTenantAsync`                          | Fact   | Get all is scoped to the caller's tenant.                            |
+| `GetAllLeavesOutARegistryNoRoleOfTheCallerIsGrantedAsync`        | Fact   | Get all leaves out a registry no role of the caller is granted.      |
+| `CreateWithNullOrBlankUserNameThrowsNotAuthenticatedAsync`       | Theory | Create with null or blank user name throws not authenticated.        |
+| `GetAllWithoutPermissionThrowsForbiddenAsync`                    | Fact   | Get all without permission throws forbidden.                         |
 
 ## Visualisation registry datasource command execution
 

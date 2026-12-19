@@ -512,14 +512,16 @@ test.describe('Ask Jooby settings page', () => {
     await openSetting(page, 'AskJoobyRagTopK')
     await page.getByTestId('setting-input').fill('9')
 
-    await page.getByTestId('tab-additions').click()
+    await expect(page.getByTestId('tab-additions')).toHaveCount(0)
+    await page.getByTestId('receipt-settings').click()
     await expect(page.getByText('Discard unsaved changes?')).toHaveCount(1)
     await page.getByTestId('confirm-host-cancel').click()
     await expect(page.getByTestId('setting-input')).toHaveValue('9')
     await expect(page.getByText('Discard unsaved changes?')).toHaveCount(0)
 
-    await page.getByTestId('tab-additions').click()
+    await page.getByTestId('receipt-settings').click()
     await page.getByTestId('confirm-host-confirm').click()
+    await page.getByTestId('tab-additions').click()
     await expect(page.getByTestId('prompt-additions-list')).toBeVisible()
     await expect(page.getByText('Discard unsaved changes?')).toHaveCount(0)
   })

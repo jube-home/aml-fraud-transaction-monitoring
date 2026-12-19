@@ -232,7 +232,7 @@ const change = useMutation({
             <span class="text-xs text-base-content/70">{{ t('platformHold.reasonHelp') }}</span>
           </label>
 
-          <div class="flex flex-wrap gap-2">
+          <div class="flex flex-wrap justify-end gap-2">
             <button
               v-if="!held"
               key="hold"

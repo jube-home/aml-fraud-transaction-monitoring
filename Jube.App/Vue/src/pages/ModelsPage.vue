@@ -27,6 +27,7 @@ import OverridesTab from '../overrides/OverridesTab.vue'
 import { useOverridesAwaiting } from '../overrides/useOverridesAwaiting'
 import { awaitingOverrides } from '../overrides/pendingScope'
 import { useStoryPath } from '../composables/useStoryPath'
+import { pageTabs } from '../layout/pageTabs'
 
 const modelsPermissions = (
   menuTree.find((node) => node.key === 'models')?.permissions ?? []
@@ -51,19 +52,21 @@ const current = computed(() => {
   return route.query.tab === 'overrides' || !canModels.value ? 'overrides' : 'models'
 })
 
+const [modelsTab, overridesTab] = pageTabs.models.tabs
+
 const tabs = computed(() => {
   const waiting = awaitingOverrides(pendingOverrides.value)
 
   return [
-    ...(canModels.value ? [{ key: 'models', label: t('models.tabs.models') }] : []),
+    ...(canModels.value ? [{ key: modelsTab.key, label: t(modelsTab.labelKey) }] : []),
     ...(canOverride.value
       ? [
           {
-            key: 'overrides',
+            key: overridesTab!.key,
             label:
               waiting > 0
                 ? t('models.tabs.overridesWaiting', { count: waiting })
-                : t('models.tabs.overrides'),
+                : t(overridesTab!.labelKey),
           },
         ]
       : []),

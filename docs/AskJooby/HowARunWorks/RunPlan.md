@@ -23,6 +23,11 @@ set by the platform rather than by Jooby, when a specialist has answered a step 
 see [Sending specialists out](Delegation.html#what-the-plan-does-when-a-specialist-is-sent). If one search or one call
 answers the question, Jooby answers directly and writes no plan.
 
+While the run works, the step in hand is shown above the message box with its number and the number of steps. Opening
+it lists every step, who has it, the time it has taken and how Jooby will know the current one is done. In the chat, a
+line is written each time the run moves to another step, and a plan whose steps are all done or skipped folds to its
+heading, which opens on a click.
+
 There is one tool for this, `WritePlan`. The first call writes the plan. Every later call sends the whole list again
 with the statuses brought up to date, in the manner of a to do list, so the plan is never out of step with what has been
 done. Marking a step in progress, then done when its check passes, is the ordinary use, and it is never refused and
@@ -38,7 +43,7 @@ specialists keeps its own plan in the same way.
 
 {% comment %}SHOT id=ask-jooby-chat-plan
      route=/ask-jooby
-     steps=click:Which cases need attention this week?
+     steps=click:Show Conversations, click:Which cases need attention this week?
      frame=viewport
      state=the Ask Jooby page with a conversation open whose run wrote a three step plan, showing the plan card in the chat with the first two steps done and the third in progress, between the question and the answer
      conveys=the plan is shown in the chat as one card that is redrawn as steps are done

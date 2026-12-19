@@ -15,6 +15,7 @@
 import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { SlidersHorizontal } from 'lucide-vue-next'
 import { ApiError } from '../api/useApi'
 import ApiAlert from '../components/ApiAlert.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
@@ -303,7 +304,26 @@ function number(value: string): number | null {
             </label>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 md:col-span-2">
+          <div class="flex flex-wrap items-center justify-end gap-2 md:col-span-2">
+            <button
+              v-if="!creating"
+              key="delete"
+              type="button"
+              class="btn btn-sm btn-error btn-outline"
+              data-testid="model-profile-delete"
+              @click="confirming = true"
+            >
+              {{ t('crud.delete') }}
+            </button>
+            <button
+              v-if="creating"
+              key="cancel"
+              type="button"
+              class="btn btn-sm btn-ghost"
+              @click="emit('cancel')"
+            >
+              {{ t('crud.close') }}
+            </button>
             <button
               type="submit"
               class="btn btn-sm btn-primary"
@@ -311,25 +331,6 @@ function number(value: string): number | null {
               data-testid="model-profile-save"
             >
               {{ creating ? t('crud.create') : t('crud.save') }}
-            </button>
-            <button
-              v-if="creating"
-              key="cancel"
-              type="button"
-              class="btn btn-sm"
-              @click="emit('cancel')"
-            >
-              {{ t('crud.close') }}
-            </button>
-            <button
-              v-else
-              key="delete"
-              type="button"
-              class="btn btn-sm btn-error ms-auto"
-              data-testid="model-profile-delete"
-              @click="confirming = true"
-            >
-              {{ t('crud.delete') }}
             </button>
           </div>
         </form>
@@ -345,7 +346,7 @@ function number(value: string): number | null {
             }}</span>
             <button
               type="button"
-              class="btn btn-sm btn-primary"
+              class="btn btn-sm"
               data-testid="model-profile-start-compatibility"
               @click="emit('start', kinds.compatibility)"
             >
@@ -367,6 +368,9 @@ function number(value: string): number | null {
           :title="t('askJoobyBenchmark.platform.title')"
           :hint="t('askJoobyBenchmark.platform.hint')"
         >
+          <template #icon>
+            <SlidersHorizontal class="size-4" />
+          </template>
           <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-sm">
             <template v-for="entry in platform" :key="entry.key">
               <dt class="font-mono text-secondary">{{ entry.key }}</dt>

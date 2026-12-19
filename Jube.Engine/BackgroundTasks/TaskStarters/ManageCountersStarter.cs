@@ -451,7 +451,11 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                                 ModelInvoke = value.Counters.ModelInvokeCounter,
                                 GatewayMatch = value.Counters.ModelInvokeGatewayCounter,
                                 ResponseElevation = value.Counters.ModelResponseElevationCounter,
+                                ResponseElevationSum =
+                                    Interlocked.Exchange(ref value.Counters.ModelResponseElevationSum, 0),
                                 ResponseElevationValueLimit = value.Counters.ResponseElevationValueLimitCounter,
+                                ResponseElevationValueGatewayLimit =
+                                    value.Counters.ResponseElevationValueGatewayLimitCounter,
                                 ResponseElevationLimit = value.Counters.ResponseElevationFrequencyLimitCounter,
                                 ModelTotalResponseTime = value.Counters.ModelTotalResponseTime,
                                 MinResponseTimeMicroseconds =
@@ -522,6 +526,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     Interlocked.Exchange(ref value.Counters.ModelTotalResponseTime, 0);
                     Interlocked.Exchange(ref value.Counters.ResponseElevationValueLimitCounter, 0);
                     Interlocked.Exchange(ref value.Counters.ResponseElevationFrequencyLimitCounter, 0);
+                    Interlocked.Exchange(ref value.Counters.ResponseElevationValueGatewayLimitCounter, 0);
                     Interlocked.Exchange(ref value.Counters.ActivationWatcherCount, 0);
                     Interlocked.Exchange(ref value.Counters.ModelImplicitAsyncInvokeCounter, 0);
                     Interlocked.Exchange(ref value.Counters.ModelImplicitAsyncTimeoutCounter, 0);

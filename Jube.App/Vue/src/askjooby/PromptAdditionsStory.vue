@@ -108,6 +108,8 @@ function reopen(index: number): void {
 <template>
   <StorySpine :beats="beats" @reopen="reopen">
     <template #default="{ beat }">
+      <slot v-if="beat.id === 'additions'" name="tabs" />
+
       <PromptAdditionsTable
         v-if="beat.id === 'additions'"
         key="additions"

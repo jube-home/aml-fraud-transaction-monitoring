@@ -54,6 +54,7 @@ const roles = {
   files: flat({ width: '100%' }),
   note: flat({ width: '100%' }),
   who: flat({ fontSize: '0.75rem' }),
+  marker: flat({ width: '100%', fontSize: '0.75rem' }),
   thinking: bubble({
     backgroundColor: muted,
     color: text,
@@ -80,6 +81,28 @@ export const messageStyles: MessageStyles = {
   loading: undefined,
 }
 
+const narrowed = <T extends { outerContainer?: CustomStyle; bubble?: CustomStyle }>(
+  style: T,
+): T => ({
+  ...style,
+  ...(style.outerContainer
+    ? { outerContainer: { ...style.outerContainer, marginInlineStart: '0.25rem' } }
+    : {}),
+  bubble:
+    style.bubble?.maxWidth === '85%'
+      ? { ...style.bubble, maxWidth: 'calc(100% - 2.5rem)' }
+      : style.bubble,
+})
+
+const narrowedRoles = <T extends object>(styles: T): T =>
+  Object.fromEntries(Object.entries(styles).map(([role, style]) => [role, narrowed(style)])) as T
+
+export const compactMessageStyles: MessageStyles = {
+  default: narrowedRoles(messageStyles.default!),
+  html: narrowedRoles(messageStyles.html!),
+  loading: undefined,
+}
+
 export const chatStyle: CustomStyle = {
   width: '100%',
   height: '100%',
@@ -97,8 +120,12 @@ export const auxiliaryStyle = `
   .message-bubble code, .message-bubble pre { direction: ltr; unicode-bidi: isolate; text-align: left; }
   .jooby-pill, .jooby-stamp, .jooby-detail { direction: ltr; unicode-bidi: isolate; }
   .jooby-activity-text { unicode-bidi: plaintext; }
+  #messages::-webkit-scrollbar-track { margin-block: var(--radius-box); background: transparent; }
+  #messages::-webkit-scrollbar { width: 14px; }
+  #messages::-webkit-scrollbar-thumb { background-color: color-mix(in oklab, var(--color-base-content) 30%, transparent); background-clip: content-box; border: 4px solid transparent; border-radius: 999px; }
+  @supports not selector(::-webkit-scrollbar) { #messages { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-base-content) 30%, transparent) transparent; scrollbar-gutter: stable; } }
   .jooby-scroll-arrow { font-size: 1.2rem; user-select: none; }
-  .jooby-detail { text-align: left; }
+  .jooby-detail { text-align: left; overflow-x: auto; }
   .jooby-align-left { text-align: left; }
   .jooby-align-center { text-align: center; }
   .jooby-align-right { text-align: right; }
@@ -109,7 +136,7 @@ export const auxiliaryStyle = `
   details.jooby-activity > summary::after { content: '\\203A'; margin-inline-start: 0.25rem; }
   details.jooby-activity[open] > summary::after { content: '\\2304'; }
   .jooby-detail { margin: 0.25rem 0 0; padding: 0.5rem; white-space: pre-wrap; word-break: break-word; font-family: var(--font-mono, monospace); font-size: 0.75rem; color: var(--color-base-content); background: var(--color-base-100); border: 1px solid var(--color-base-300); border-radius: var(--radius-field); }
-  div.jooby-activity-step, details.jooby-activity-step > summary { display: inline-flex; max-width: 100%; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem; border: 1px solid var(--color-base-300); border-radius: var(--radius-selector); background: var(--color-base-100); color: var(--color-base-content); }
+  div.jooby-activity-step, details.jooby-activity-step > summary { box-sizing: border-box; display: inline-flex; max-width: 100%; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem; border: 1px solid var(--color-base-300); border-radius: var(--radius-selector); background: var(--color-base-100); color: var(--color-base-content); }
   details.jooby-activity-step { display: block; }
   details.jooby-activity-step[open] > summary { border-end-start-radius: var(--radius-field); border-end-end-radius: var(--radius-field); }
   .jooby-tool-icon { width: 1rem; height: 1rem; flex: none; }
@@ -132,7 +159,7 @@ export const auxiliaryStyle = `
   .jooby-plan-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.25rem; }
   .jooby-plan-step { display: flex; align-items: baseline; gap: 0.5rem; }
   .jooby-plan-mark { flex: none; width: 1rem; text-align: center; color: var(--color-secondary); }
-  .jooby-plan-text { min-width: 0; unicode-bidi: plaintext; }
+  .jooby-plan-text { min-width: 0; overflow-wrap: anywhere; unicode-bidi: plaintext; }
   .jooby-plan-step-in_progress { font-weight: 600; }
   .jooby-plan-step-in_progress .jooby-plan-mark { color: var(--color-primary); }
   .jooby-plan-step-done .jooby-plan-mark { color: var(--color-success); }
@@ -141,6 +168,12 @@ export const auxiliaryStyle = `
   .jooby-plan-step-blocked .jooby-plan-mark { color: var(--color-error); }
   .jooby-plan-step-returned .jooby-plan-mark { color: var(--color-warning); }
   .jooby-plan-reason { margin: 0.375rem 0 0; font-size: 0.75rem; color: var(--color-secondary); unicode-bidi: plaintext; }
+  .jooby-plan-settled > summary { cursor: pointer; list-style: none; margin-bottom: 0; }
+  .jooby-plan-settled > summary::-webkit-details-marker { display: none; }
+  .jooby-plan-settled > summary::after { content: '\\203A'; }
+  .jooby-plan-settled[open] > summary { margin-bottom: 0.375rem; }
+  .jooby-plan-settled[open] > summary::after { content: '\\2304'; }
+  .jooby-step-marker { display: flex; align-items: center; gap: 0.5rem; color: var(--color-secondary); font-weight: 600; }
   .jooby-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
   .jooby-feedback { display: inline-flex; padding: 0.25rem; border-radius: var(--radius-field); border: 1px solid transparent; background: transparent; color: inherit; cursor: pointer; }
   .jooby-feedback:hover:not([disabled]) { border-color: var(--color-base-300); background: var(--color-base-100); }
@@ -150,7 +183,7 @@ export const auxiliaryStyle = `
   .jooby-flag[disabled] { cursor: default; opacity: 0.7; }
   .jooby-chip { display: inline-flex; align-items: center; gap: 0.25rem; margin-inline-end: 0.5rem; padding: 0.125rem 0.5rem; border: 1px solid var(--color-base-300); border-radius: 2rem; background: var(--color-base-100); color: var(--color-base-content); font-size: 0.75rem; text-decoration: none; }
   .jooby-attachment { display: inline-block; margin-inline-end: 0.5rem; }
-  .jooby-attachment-image { display: block; max-width: 16rem; max-height: 12rem; border: 1px solid var(--color-base-300); border-radius: var(--radius-field); }
+  .jooby-attachment-image { display: block; max-width: min(16rem, 100%); max-height: 12rem; border: 1px solid var(--color-base-300); border-radius: var(--radius-field); }
   .jooby-note { box-sizing: border-box; width: 100%; padding: 0.5rem 0.75rem; border: 1px solid var(--color-base-300); border-inline-start: 0.25rem solid var(--color-warning); border-radius: var(--radius-field); background: var(--color-base-100); color: var(--color-base-content); unicode-bidi: plaintext; }
   .jooby-note-head { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
   .jooby-note-body p, .jooby-note-body ul { margin: 0.375rem 0 0; }
@@ -200,4 +233,5 @@ export const avatars = {
   files: noAvatar,
   note: noAvatar,
   who: noAvatar,
+  marker: noAvatar,
 }

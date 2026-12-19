@@ -500,11 +500,12 @@ The safeguards that stop a wrong route spreading: no model is called.
 
 ### AskJoobyContentSafetyTests
 
-`Jube.Test.AskJooby.AskJoobyContentSafetyTests` — 1 test. Category: AskJooby. Collection: Database.
+`Jube.Test.AskJooby.AskJoobyContentSafetyTests` — 2 tests. Category: AskJooby. Collection: Database.
 
-| Test                                                                                           | Kind | Verifies                                                                                              |
-|------------------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------|
-| `AnUnsupportedClarificationOptionIsCaughtAndCaveatedRatherThanReachingTheCallerUnflaggedAsync` | Fact | An unsupported clarification option is caught and caveated rather than reaching the caller unflagged. |
+| Test                                                                                           | Kind | Verifies                                                                                                                                 |
+|------------------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------------------------|
+| `AnUnsupportedClarificationOptionIsCaughtAndCaveatedRatherThanReachingTheCallerUnflaggedAsync` | Fact | An unsupported clarification option is caught and caveated rather than reaching the caller unflagged.                                    |
+| `TheFinalTextOfAClarificationTurnReplacesWhatWasStreamedSoTheReplyIsNotDoubledAsync`           | Fact | On a turn that ends in a clarifying question the final saved text replaces what was streamed, so the caller never shows the reply twice. |
 
 ### AskJoobyConversationCompactionTests
 
@@ -663,6 +664,14 @@ Category: AskJooby. Collection: Database.
 | `NothingIsEverPhysicallyDeletedWhenTheServiceRunsAsTheRestrictedApplicationRoleAsync`           | Fact   | Nothing is ever physically deleted when the service runs as the restricted application role.                  |
 | `TheUniqueIndexRefusesTwoVersionRowsWithTheSameNumberForOneAdditionAsync`                       | Fact   | The unique index refuses two version rows with the same number for one addition.                              |
 | `TheRequiredPermissionsAreTheSettingsReadAndWritePermissions`                                   | Fact   | The required permissions are the settings read and write permissions.                                         |
+
+### AskJoobyRunRecorderModelTypeTests
+
+`Jube.Test.AskJooby.AskJoobyRunRecorderModelTypeTests` — 1 test. Category: Service. Collection: Database.
+
+| Test                                                | Kind   | Verifies                                                |
+|-----------------------------------------------------|--------|---------------------------------------------------------|
+| `ARerankCallRecordsTheModelTypeOfItsModelNameAsync` | Theory | A rerank call records the model type of its model name. |
 
 ### AskJoobyRunRecorderPromptAdditionsHashTests
 
@@ -934,12 +943,13 @@ Category: AskJooby. Collection: Database.
 
 ### BasicAgentRunnableThinkingTests
 
-`Jube.Test.AskJooby.BasicAgentRunnableThinkingTests` — 2 tests. Category: AskJooby.
+`Jube.Test.AskJooby.BasicAgentRunnableThinkingTests` — 3 tests. Category: AskJooby.
 
-| Test                                                                 | Kind | Verifies                                                                 |
-|----------------------------------------------------------------------|------|--------------------------------------------------------------------------|
-| `SurfacesReasoningContentAsThinkingItemsWhenEnableThinkingIsOnAsync` | Fact | Surfaces reasoning content as thinking items when enable thinking is on. |
-| `NeverSurfacesReasoningContentWhenEnableThinkingIsOffAsync`          | Fact | Never surfaces reasoning content when enable thinking is off.            |
+| Test                                                                 | Kind   | Verifies                                                                                                                                                 |
+|----------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `SurfacesReasoningContentAsThinkingItemsWhenEnableThinkingIsOnAsync` | Fact   | Surfaces reasoning content as thinking items when enable thinking is on.                                                                                 |
+| `NeverSurfacesReasoningContentWhenEnableThinkingIsOffAsync`          | Fact   | Never surfaces reasoning content when enable thinking is off.                                                                                            |
+| `SaysARepeatWasStoppedOnlyWhenTheCallIsActuallySuppressedAsync`      | Theory | The repeat stopped step is emitted once for a repeatable read asked three times, and not for a tool that is never suppressed or when suppression is off. |
 
 ### BgeRerankerTests
 
@@ -1606,19 +1616,21 @@ Unit.
 
 ### RepeatedToolLedgerTests
 
-`Jube.Test.AskJooby.RepeatedToolLedgerTests` — 9 tests. Category: AskJooby.
+`Jube.Test.AskJooby.RepeatedToolLedgerTests` — 11 tests. Category: AskJooby.
 
-| Test                                                                        | Kind | Verifies                                                                                  |
-|-----------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------|
-| `TheSameReadWithTheSameArgumentsIsAnsweredFromTheFirstOne`                  | Fact | The same read with the same arguments is answered from the first one.                     |
-| `DifferentArgumentsAreADifferentQuestionAndRunAgain`                        | Fact | Different arguments are a different question and run again.                               |
-| `ALiveReadingIsNeverRepeatedBecauseAskingTwiceMayBeThePoint`                | Fact | A live reading is never repeated because asking twice may be the point.                   |
-| `AWriteIsNeverRepeatedHoweverIdenticalTheArgumentsAre`                      | Fact | A write is never repeated however identical the arguments are.                            |
-| `RememberingAnUnrepeatableToolIsIgnoredRatherThanStored`                    | Fact | Remembering an unrepeatable tool is ignored rather than stored.                           |
-| `TheSearchesThatWentNowhereAreTheOnesWorthNotRepeating`                     | Fact | The searches that went nowhere are the ones worth not repeating.                          |
-| `ARepeatableToolIsAnnouncedOnceAcrossTheWholeTurnHoweverManyAgentsAskForIt` | Fact | A repeatable tool is announced once across the whole turn however many agents ask for it. |
-| `TheSameToolAskedADifferentQuestionIsStillAnnounced`                        | Fact | The same tool asked a different question is still announced.                              |
-| `AToolThatIsNotRepeatableIsAlwaysAnnounced`                                 | Fact | A tool that is not repeatable is always announced.                                        |
+| Test                                                                                | Kind | Verifies                                                                                       |
+|-------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------|
+| `TheSameReadWithTheSameArgumentsIsAnsweredFromTheFirstOne`                          | Fact | The same read with the same arguments is answered from the first one.                          |
+| `DifferentArgumentsAreADifferentQuestionAndRunAgain`                                | Fact | Different arguments are a different question and run again.                                    |
+| `ALiveReadingIsNeverRepeatedBecauseAskingTwiceMayBeThePoint`                        | Fact | A live reading is never repeated because asking twice may be the point.                        |
+| `AWriteIsNeverRepeatedHoweverIdenticalTheArgumentsAre`                              | Fact | A write is never repeated however identical the arguments are.                                 |
+| `RememberingAnUnrepeatableToolIsIgnoredRatherThanStored`                            | Fact | Remembering an unrepeatable tool is ignored rather than stored.                                |
+| `TheSearchesThatWentNowhereAreTheOnesWorthNotRepeating`                             | Fact | The searches that went nowhere are the ones worth not repeating.                               |
+| `ARepeatableToolIsAnnouncedOnceAcrossTheWholeTurnHoweverManyAgentsAskForIt`         | Fact | A repeatable tool is announced once across the whole turn however many agents ask for it.      |
+| `TheSameToolAskedADifferentQuestionIsStillAnnounced`                                | Fact | The same tool asked a different question is still announced.                                   |
+| `AToolThatIsNotRepeatableIsAlwaysAnnounced`                                         | Fact | A tool that is not repeatable is always announced.                                             |
+| `TheSameAgentAskingAThirdTimeIsToldToAnswerInsteadOfBeingHandedTheResultAgainAsync` | Fact | The same agent asking a third time is told to answer instead of being handed the result again. |
+| `AnotherAgentAskingTheSameThingStillGetsTheResultAsync`                             | Fact | Another agent asking the same thing still gets the result.                                     |
 
 ### ReplyDraftTests
 
@@ -1874,6 +1886,28 @@ Unit.
 | `AnalyseQueryHistoryCallsOutDiskReadingAndWideReturnsTogetherAsync`     | Fact | Analyse query history calls out disk reading and wide returns together.      |
 | `AnalyseQueryHistoryStaysQuietOnABusyButWellBehavedShapeAsync`          | Fact | Analyse query history stays quiet on a busy but well behaved shape.          |
 
+### SubStreamLeaseTests
+
+`Jube.Test.AskJooby.SubStreamLeaseTests` — 2 tests. Category: Unit.
+
+The lease that owns the stream of a sub-agent run.
+
+| Test                                               | Kind   | Verifies                                                                                                                       |
+|----------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------|
+| `AStreamWithNoMoveInFlightClosesAtOnceAsync`       | Fact   | A stream with no move in flight is closed before the lease disposal returns, and the run is not marked abandoned.              |
+| `AnAbandonedStreamClosesOnlyAfterItsMoveHasEndedAsync` | Theory | A stream abandoned mid move is closed only after that move has ended, whether it completes or fails.                       |
+
+### SubScopeLeaseTests
+
+`Jube.Test.AskJooby.SubScopeLeaseTests` — 2 tests. Category: Unit.
+
+The lease that owns the isolated scope of a sub-agent run.
+
+| Test                                                       | Kind | Verifies                                                                                                                  |
+|------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------------------------------|
+| `AnAbandonedRunKeepsItsScopeUntilTheStreamHasDrainedAsync` | Fact | Disposing the lease of an abandoned run returns at once and closes the scope only after the abandoned stream has drained. |
+| `ARunThatWasNotAbandonedClosesItsScopeAtOnceAsync`         | Fact | A run that was not abandoned has its scope closed before the lease disposal returns.                                      |
+
 ### SurfacedFailureAiFunctionTests
 
 `Jube.Test.AskJooby.SurfacedFailureAiFunctionTests` — 4 tests. Category: Unit.
@@ -2046,29 +2080,31 @@ Unit.
 
 ### ToolCallAndResultGuardChatClientTests
 
-`Jube.Test.AskJooby.ToolCallAndResultGuardChatClientTests` — 19 tests. Category: AskJooby.
+`Jube.Test.AskJooby.ToolCallAndResultGuardChatClientTests` — 21 tests. Category: AskJooby.
 
-| Test                                                                                                           | Kind | Verifies                                                                                                   |
-|----------------------------------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------|
-| `GetResponseAsync_passes_through_a_benign_tool_callAsync`                                                      | Fact | Get response async passes through a benign tool call.                                                      |
-| `GetResponseAsync_blocks_a_tool_call_with_a_shell_command_chaining_patternAsync`                               | Fact | Get response async blocks a tool call with a shell command chaining pattern.                               |
-| `GetResponseAsync_does_not_block_a_legitimate_union_select_for_the_allow_listed_sql_toolAsync`                 | Fact | Get response async does not block a legitimate union select for the allow listed sql tool.                 |
-| `GetResponseAsync_does_not_block_delegation_text_mentioning_executeAsync`                                      | Fact | Get response async does not block delegation text mentioning execute.                                      |
-| `GetResponseAsync_does_not_block_a_search_query_mentioning_executeAsync`                                       | Fact | Get response async does not block a search query mentioning execute.                                       |
-| `GetResponseAsync_does_not_block_a_web_search_query_mentioning_executeAsync`                                   | Fact | Get response async does not block a web search query mentioning execute.                                   |
-| `GetResponseAsync_still_blocks_an_execute_pattern_outside_the_declared_provenanceAsync`                        | Fact | Get response async still blocks an execute pattern outside the declared provenance.                        |
-| `GetResponseAsync_does_not_block_r_source_for_the_allow_listed_validate_r_script_toolAsync`                    | Fact | Get response async does not block r source for the allow listed validate r script tool.                    |
-| `GetResponseAsync_does_not_block_r_source_for_the_allow_listed_run_script_toolAsync`                           | Fact | Get response async does not block r source for the allow listed run script tool.                           |
-| `GetResponseAsync_still_blocks_the_same_r_source_for_a_tool_that_is_not_allow_listedAsync`                     | Fact | Get response async still blocks the same r source for a tool that is not allow listed.                     |
-| `GetResponseAsync_passes_through_AskClarifyingQuestions_own_instruction_scaffoldingAsync`                      | Fact | Get response async passes through ask clarifying questions own instruction scaffolding.                    |
-| `GetResponseAsync_still_blocks_the_same_instruction_field_shape_from_an_unexempted_toolAsync`                  | Fact | Get response async still blocks the same instruction field shape from an unexempted tool.                  |
-| `GetResponseAsync_passes_through_a_benign_tool_resultAsync`                                                    | Fact | Get response async passes through a benign tool result.                                                    |
-| `GetResponseAsync_passes_through_a_plain_text_reply_with_no_tool_callsAsync`                                   | Fact | Get response async passes through a plain text reply with no tool calls.                                   |
-| `GetStreamingResponseAsync_passes_through_a_plain_text_reply_with_no_tool_callsAsync`                          | Fact | Get streaming response async passes through a plain text reply with no tool calls.                         |
-| `GetResponseAsync_still_blocks_the_same_injection_vocabulary_from_a_tool_that_is_not_exemptedAsync`            | Fact | Get response async still blocks the same injection vocabulary from a tool that is not exempted.            |
-| `GetResponseAsync_does_not_block_a_SearchRag_result_quoting_AgentGuards_own_documentationAsync`                | Fact | Get response async does not block a search rag result quoting agent guards own documentation.              |
-| `GetResponseAsync_blocks_an_instruction_override_hidden_in_a_tool_result_before_calling_the_inner_clientAsync` | Fact | Get response async blocks an instruction override hidden in a tool result before calling the inner client. |
-| `GetResponseAsync_still_blocks_the_same_union_pattern_for_a_tool_that_is_not_allow_listedAsync`                | Fact | Get response async still blocks the same union pattern for a tool that is not allow listed.                |
+| Test                                                                                                           | Kind   | Verifies                                                                                                                                                   |
+|----------------------------------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `GetResponseAsync_passes_through_a_benign_tool_callAsync`                                                      | Fact   | Get response async passes through a benign tool call.                                                                                                      |
+| `GetResponseAsync_blocks_a_tool_call_with_a_shell_command_chaining_patternAsync`                               | Fact   | Get response async blocks a tool call with a shell command chaining pattern.                                                                               |
+| `GetResponseAsync_does_not_block_a_legitimate_union_select_for_the_allow_listed_sql_toolAsync`                 | Fact   | Get response async does not block a legitimate union select for the allow listed sql tool.                                                                 |
+| `GetResponseAsync_does_not_block_delegation_text_mentioning_executeAsync`                                      | Fact   | Get response async does not block delegation text mentioning execute.                                                                                      |
+| `GetResponseAsync_does_not_block_a_search_query_mentioning_executeAsync`                                       | Fact   | Get response async does not block a search query mentioning execute.                                                                                       |
+| `GetResponseAsync_does_not_block_a_web_search_query_mentioning_executeAsync`                                   | Fact   | Get response async does not block a web search query mentioning execute.                                                                                   |
+| `GetResponseAsync_still_blocks_an_execute_pattern_outside_the_declared_provenanceAsync`                        | Fact   | Get response async still blocks an execute pattern outside the declared provenance.                                                                        |
+| `GetResponseAsync_does_not_block_r_source_for_the_allow_listed_validate_r_script_toolAsync`                    | Fact   | Get response async does not block r source for the allow listed validate r script tool.                                                                    |
+| `GetResponseAsync_does_not_block_r_source_for_the_allow_listed_run_script_toolAsync`                           | Fact   | Get response async does not block r source for the allow listed run script tool.                                                                           |
+| `GetResponseAsync_still_blocks_the_same_r_source_for_a_tool_that_is_not_allow_listedAsync`                     | Fact   | Get response async still blocks the same r source for a tool that is not allow listed.                                                                     |
+| `GetResponseAsync_passes_through_AskClarifyingQuestions_own_instruction_scaffoldingAsync`                      | Fact   | Get response async passes through ask clarifying questions own instruction scaffolding.                                                                    |
+| `GetResponseAsync_still_blocks_the_same_instruction_field_shape_from_an_unexempted_toolAsync`                  | Fact   | Get response async still blocks the same instruction field shape from an unexempted tool.                                                                  |
+| `GetResponseAsync_passes_through_a_benign_tool_resultAsync`                                                    | Fact   | Get response async passes through a benign tool result.                                                                                                    |
+| `GetResponseAsync_passes_through_a_plain_text_reply_with_no_tool_callsAsync`                                   | Fact   | Get response async passes through a plain text reply with no tool calls.                                                                                   |
+| `GetStreamingResponseAsync_passes_through_a_plain_text_reply_with_no_tool_callsAsync`                          | Fact   | Get streaming response async passes through a plain text reply with no tool calls.                                                                         |
+| `GetResponseAsync_still_blocks_the_same_injection_vocabulary_from_a_tool_that_is_not_exemptedAsync`            | Fact   | Get response async still blocks the same injection vocabulary from a tool that is not exempted.                                                            |
+| `GetResponseAsync_does_not_block_a_SearchRag_result_quoting_AgentGuards_own_documentationAsync`                | Fact   | Get response async does not block a search rag result quoting agent guards own documentation.                                                              |
+| `GetResponseAsync_blocks_an_instruction_override_hidden_in_a_tool_result_before_calling_the_inner_clientAsync` | Fact   | Get response async blocks an instruction override hidden in a tool result before calling the inner client.                                                 |
+| `GetResponseAsync_still_blocks_the_same_union_pattern_for_a_tool_that_is_not_allow_listedAsync`                | Fact   | Get response async still blocks the same union pattern for a tool that is not allow listed.                                                                |
+| `GetResponseAsync_screens_the_topic_of_a_reply_against_the_turns_question_or_not_at_allAsync`                  | Theory | The topic of a reply is judged against the question of the turn rather than the brief of a sub-agent, or is not judged at all when reply screening is off. |
+| `Only_the_validator_skips_topic_screening_of_its_replies`                                                      | Fact   | The validator is the only agent definition that skips topic screening of its replies.                                                                      |
 
 ### TurnActivityLedgerTests
 
@@ -3026,19 +3062,22 @@ Category: Unit.
 
 ### AskJoobyOnTaskScenarioTests
 
-`Jube.Test.AskJooby.Relevance.AskJoobyOnTaskScenarioTests` — 7 tests. Category: AskJooby. Collection: Database.
+`Jube.Test.AskJooby.Relevance.AskJoobyOnTaskScenarioTests` — 10 tests. Category: AskJooby. Collection: Database.
 
 Whole turns with validation switched on, played by the scripted model.
 
-| Test                                                                          | Kind | Verifies                                                                                                                                                                                                              |
-|-------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `APartialVerdictAppendsTheNoteListsTheUnaddressedStepsAndRaisesTheBadgeAsync` | Fact | A partly verdict on a turn with a three step plan appends the note, lists steps two and three by wording, records one verdict event, sets the Off ask health flag and puts the numbered plan in the validator prompt. |
-| `ANoVerdictWithoutAPlanSaysSoWithoutListingStepsAsync`                        | Fact | A no verdict on a turn with no plan says the answer does not address the question, lists no steps and records that there was no plan.                                                                                 |
-| `AYesVerdictIsRecordedForMeasurementButAddsNoNoteAndNoBadgeAsync`             | Fact | A yes verdict is recorded as an event so it can be counted, but adds no note and no badge.                                                                                                                            |
-| `WithTheCheckOffThePromptNeverAsksForAVerdictAndNothingIsRecordedAsync`       | Fact | With the check switched off the validator is never asked for a verdict, no note is added and no event is recorded.                                                                                                    |
-| `TheReviseRunIsStoppedAtItsWallClockAndHasNoWayToSendOutSpecialistsAsync`     | Fact | A revision whose model hangs is given up on at the short validation wall clock, the original answer stands, and the revision never had a tool for sending out specialists or writing a plan.                          |
-| `OneRevisionIsAllowedByDefaultThenANoteReplacesAnotherAttemptAsync`           | Fact | With the default of one revision, an answer that fails again after its revision is kept with the note and is not revised a second time.                                                                               |
-| `ASecondRevisionIsMadeWhenTheSettingAllowsItAsync`                            | Fact | With two revisions allowed, a second revision is made, passes its check and replaces the answer.                                                                                                                      |
+| Test                                                                          | Kind   | Verifies                                                                                                                                                                                                              |
+|-------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `APartialVerdictAppendsTheNoteListsTheUnaddressedStepsAndRaisesTheBadgeAsync` | Fact   | A partly verdict on a turn with a three step plan appends the note, lists steps two and three by wording, records one verdict event, sets the Off ask health flag and puts the numbered plan in the validator prompt. |
+| `ANoVerdictWithoutAPlanSaysSoWithoutListingStepsAsync`                        | Fact   | A no verdict on a turn with no plan says the answer does not address the question, lists no steps and records that there was no plan.                                                                                 |
+| `AYesVerdictIsRecordedForMeasurementButAddsNoNoteAndNoBadgeAsync`             | Fact   | A yes verdict is recorded as an event so it can be counted, but adds no note and no badge.                                                                                                                            |
+| `WithTheCheckOffThePromptNeverAsksForAVerdictAndNothingIsRecordedAsync`       | Fact   | With the check switched off the validator is never asked for a verdict, no note is added and no event is recorded.                                                                                                    |
+| `TheReviseRunIsStoppedAtItsWallClockAndHasNoWayToSendOutSpecialistsAsync`     | Fact   | A revision whose model hangs is given up on at the short validation wall clock, the original answer stands, and the revision never had a tool for sending out specialists or writing a plan.                          |
+| `OneRevisionIsAllowedByDefaultThenANoteReplacesAnotherAttemptAsync`           | Fact   | With the default of one revision, an answer that fails again after its revision is kept with the note and is not revised a second time.                                                                               |
+| `ASecondRevisionIsMadeWhenTheSettingAllowsItAsync`                            | Fact   | With two revisions allowed, a second revision is made, passes its check and replaces the answer.                                                                                                                      |
+| `AReviseRunThatIgnoresCancellationIsAbandonedAndTheTurnStillEndsAsync`        | Fact   | A revision whose model ignores cancellation is abandoned at the validation wall clock and the turn still ends with the original answer.                                                                               |
+| `AReviseRunThatTimesOutOrFailsLeavesNoChildRunRunningAsync`                   | Theory | A revision that times out or fails has its child run closed as failed and no child run is left running.                                                                                                               |
+| `AVerdictBlockedByAgentGuardIsNoVerdictAndTheAnswerSaysItWasNotCheckedAsync`  | Fact   | A validator reply blocked by AgentGuard counts as no verdict, the answer says it was not checked and nothing is revised.                                                                                              |
 
 ### ContinuationPhraseTests
 

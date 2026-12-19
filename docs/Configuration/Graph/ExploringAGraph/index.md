@@ -237,7 +237,7 @@ kinds of node of its five edges, and also Case, which arises from the In case ed
 number of a case as the Value, draws the network around that case.
 
 {% comment %}SHOT id=graph-exploring-canvas
-     route=/graph/6f1a3c2e-9b7d-4e2a-8c3f-2d9e1b7a5c41?gk=AccountId&gq=ACC-441
+     route=/graph/c83750b0-4b89-aa57-d361-93c0e928c08b?gk=AccountId&gq=ACC-441
      steps=wait-for:Legend
      frame=page
      state=the explorer for the Demonstration payments network seeded on AccountId ACC-441: the context band at the head naming the entity, the toolbar with 2 hops and Force active and the hubs badge reading 1 hub hidden, the canvas with ACC-441 at the centre joined to DEV-8831A and through it to three accounts, the time strip with its sliders, the legend, and the decide panel beside the explorer
@@ -345,6 +345,10 @@ The canvas opens in the Default layout of the graph. A layout chosen on the tool
 following the money the layout controls are replaced by those of the flow, and the Flow layout is used unless another
 was chosen beforehand.
 
+A Force or Radial picture is spread towards the shape of the canvas, so that a wide window is used to its width and a
+narrow one to its height. Changing the shape of the window draws the picture again. A Force picture that keeps the
+positions of nodes already on screen is not spread.
+
 ### Edges
 
 One button for each active edge definition of the graph, all of which are on to begin with. Switching one off removes
@@ -402,7 +406,7 @@ on, and Try again asks the server again once the render cap or the hops have bee
 answer of 400 in its own console, which is the browser and not the page reporting a fault.
 
 {% comment %}SHOT id=graph-exploring-render-too-large
-     route=/graph/6f1a3c2e-9b7d-4e2a-8c3f-2d9e1b7a5c41?gk=AccountId&gq=ACC-441
+     route=/graph/c83750b0-4b89-aa57-d361-93c0e928c08b?gk=AccountId&gq=ACC-441
      steps=click:3 hops, wait-for:too large to draw
      frame=page
      state=the demonstration network opened at ACC-441 with 3 hops, where the picture would hold more shapes than the render cap allows, so that the message The network is too large to draw legibly takes the place of the picture, with Try again
@@ -498,7 +502,7 @@ Three points of reading deserve care:
   not to be read as a community with a low rate of fraud.
 
 {% comment %}SHOT id=graph-exploring-node-panel
-     route=/graph/6f1a3c2e-9b7d-4e2a-8c3f-2d9e1b7a5c41?gk=FingerprintHash&gq=DEV-8831A
+     route=/graph/c83750b0-4b89-aa57-d361-93c0e928c08b?gk=FingerprintHash&gq=DEV-8831A
      steps=click:Explode, click:Select, click:Explode
      frame=page
      state=the explorer seeded on the device DEV-8831A with one of the four accounts that share it selected on the canvas and outlined, and the Selected node card of the decide panel showing the key and value, Neighbours, Open cases, Closed cases, Hops to confirmed, First seen, Last seen, the edge definitions with their counterparts, Why it matters and the row of actions
@@ -619,7 +623,7 @@ Keep in mind therefore that following the money traces one sum as it moves. It d
 much smaller parts, nor several sums consolidated into one, both of which are instead the business of the patterns.
 
 {% comment %}SHOT id=graph-exploring-flow
-     route=/graph/6f1a3c2e-9b7d-4e2a-8c3f-2d9e1b7a5c41?gk=AccountId&gq=ACC-02
+     route=/graph/c83750b0-4b89-aa57-d361-93c0e928c08b?gk=AccountId&gq=ACC-02
      steps=click:Explode, click:Select, click:Explode, click:Follow the money
      frame=page
      state=the explorer seeded on ACC-02 with ACC-77 selected and Follow the money active: the toolbar showing Forward, Backward, Hop window (h) of 72 and Tolerance of 0.2, the canvas drawn left to right from ACC-77 to ACC-88 to EXCH-CRYPTO-01, and the panel Money forward from the seed listing Hop 1 of 18,500 to ACC-88 marked Pass-through and Hop 2 of 18,200 to EXCH-CRYPTO-01
@@ -672,7 +676,7 @@ zero, the email address and the card at 12 transactions each first among them, a
 wifi address is listed, marked Hub, for as long as the one visit to it remains within the window.
 
 {% comment %}SHOT id=graph-exploring-explode
-     route=/graph/6f1a3c2e-9b7d-4e2a-8c3f-2d9e1b7a5c41?gk=AccountId&gq=ACC-441&gd=1
+     route=/graph/c83750b0-4b89-aa57-d361-93c0e928c08b?gk=AccountId&gq=ACC-441&gd=1
      steps=wait-for:Counterpart
      frame=page
      state=the explorer seeded on ACC-441 with Explode on: the table headed Explode ACC-441 listing the lanes CASH-BRANCH-07, ACC-02, the merchants, DEV-8831A, the email address, the card and the network addresses, with the columns Counterpart, Kind, Edges, Transactions, Total, First, Last and Hub, the public wifi address marked Hub, and Select and Pivot in each row

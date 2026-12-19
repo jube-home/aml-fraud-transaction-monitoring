@@ -71,10 +71,10 @@
       - AskJoobyModel=${DockerComposeAskJoobyModel:-qwen/qwen3.8-27b}
       - AskJoobyThinkingDialect=${DockerComposeAskJoobyThinkingDialect:-4}
       - AskJoobyValidationApiEndpoint=${DockerComposeAskJoobyValidationApiEndpoint:-}
-      - AskJoobyValidationModel=${DockerComposeAskJoobyValidationModel:-google/gemma-4-26b-a4b-it}
+      - AskJoobyValidationModel=${DockerComposeAskJoobyValidationModel:-qwen/qwen3.8-27b}
       - AskJoobyValidationApiKey=${DockerComposeAskJoobyValidationApiKey:-}
       - AskJoobyAiAnalysisApiEndpoint=${DockerComposeAskJoobyAiAnalysisApiEndpoint:-}
-      - AskJoobyAiAnalysisModel=${DockerComposeAskJoobyAiAnalysisModel:-google/gemma-4-26b-a4b-it}
+      - AskJoobyAiAnalysisModel=${DockerComposeAskJoobyAiAnalysisModel:-qwen/qwen3.8-27b}
       - AskJoobyAiAnalysisApiKey=${DockerComposeAskJoobyAiAnalysisApiKey:-}
       - AskJoobyRerankerApiEndpoint=${DockerComposeAskJoobyRerankerApiEndpoint:-https://openrouter.ai/api/v1/rerank}
       - AskJoobyRerankerModel=${DockerComposeAskJoobyRerankerModel:-qwen/qwen3-reranker-0.6b}

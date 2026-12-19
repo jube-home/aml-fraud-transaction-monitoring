@@ -15,6 +15,6 @@ using Xunit;
 
 namespace Jube.Test.Infrastructure
 {
-    [CollectionDefinition("RespMessageQueue")]
+    [CollectionDefinition("RespMessageQueue", DisableParallelization = true)]
     public sealed class RespMessageQueueCollection;
 }

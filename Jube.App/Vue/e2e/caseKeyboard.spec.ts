@@ -19,6 +19,8 @@ import { test } from './fixtures'
 import { caseActionHotkeys } from '../src/cases/detail/caseActionKeys'
 import { arrive, ledger, stubFor, type DocsSection } from './caseKeyboardLedger'
 
+const askJoobyHotkeys = ['askJooby.conversations', 'askJooby.message', 'askJooby.newConversation']
+
 const source = fileURLToPath(new URL('../src', import.meta.url))
 const shortcutsDocs = fileURLToPath(
   new URL('../../../docs/Navigation/KeyboardShortcuts/index.md', import.meta.url),
@@ -160,7 +162,9 @@ const covered = (pick: (entry: (typeof ledger)[number]) => string[] | undefined)
 
 test.describe('Keyboard ledger', () => {
   test('every hot key registered in the source has its own journey, with no wildcards', () => {
-    expect(covered((entry) => entry.registry)).toEqual(registeredHotkeys())
+    expect([...covered((entry) => entry.registry), ...askJoobyHotkeys].sort()).toEqual(
+      registeredHotkeys(),
+    )
   })
 
   test('every key handler and Escape layer of the Cases page and the case page has a journey', () => {

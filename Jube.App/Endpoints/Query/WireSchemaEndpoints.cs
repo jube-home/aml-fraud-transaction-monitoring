@@ -46,7 +46,7 @@ namespace Jube.App.Endpoints.Query
             httpContext.Response.Headers.CacheControl = "private, no-cache";
             httpContext.Response.Headers.ETag = entityTag;
 
-            return httpContext.Request.Headers.IfNoneMatch == entityTag
+            return WireEntityTag.Matches(httpContext.Request, entityTag)
                 ? TypedResults.StatusCode(StatusCodes.Status304NotModified)
                 : TypedResults.Ok(schema);
         }

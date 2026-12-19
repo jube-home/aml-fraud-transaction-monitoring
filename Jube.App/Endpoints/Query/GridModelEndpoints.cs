@@ -30,6 +30,8 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Localization;
 using Jube.App.Middlewares.Extensions;
+using Jube.App.Wire;
+using Microsoft.Net.Http.Headers;
 
 namespace Jube.App.Endpoints.Query
 {
@@ -47,6 +49,11 @@ namespace Jube.App.Endpoints.Query
             group.MapGet("", GetAreasAsync)
                 .Produces<List<string>>()
                 .WithName("GridModelGetAreas");
+
+            group.MapGet("All", GetAllAsync)
+                .Produces<List<GridModelDto>>()
+                .Produces(StatusCodes.Status304NotModified)
+                .WithName("GridModelGetAll");
 
             group.MapGet("{area}", GetByAreaAsync)
                 .RequirePermission(GridModelAccess.AnyAreaPermissions)
@@ -72,6 +79,39 @@ namespace Jube.App.Endpoints.Query
 
                 return TypedResults.Ok(registry.Areas.Where(authorization.Permits)
                     .Order(StringComparer.OrdinalIgnoreCase).ToList());
+            }
+            catch (NotAuthenticatedException e)
+            {
+                return Refuse(e.Message);
+            }
+        }
+
+        private static async Task<IResult> GetAllAsync(GridModelRegistry registry, WireTypeRegistry wireTypes,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory localizers, CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            try
+            {
+                await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                    dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+                var authorization = await GridModelAuthorizationService.CreateAsync(dbContext, user, log, localizers,
+                    token);
+
+                var set = registry.GetSetLocalised(registry.Areas.Where(authorization.Permits),
+                    CultureInfo.CurrentUICulture.Name, localizers.Create(typeof(FormModelResources)));
+
+                var entityTag = $"\"{set.EntityTag.Trim('"')}-{wireTypes.Hash}\"";
+
+                httpContext.Response.Headers.CacheControl = "private, no-cache";
+                httpContext.Response.Headers.ETag = entityTag;
+                httpContext.Response.Headers.Append(HeaderNames.Vary, "Accept, Accept-Language");
+
+                return WireEntityTag.Matches(httpContext.Request, entityTag)
+                    ? TypedResults.StatusCode(StatusCodes.Status304NotModified)
+                    : TypedResults.Ok(set.Models);
             }
             catch (NotAuthenticatedException e)
             {

@@ -16,6 +16,7 @@ import type { GridModel, GridState, PayloadResult } from './types'
 import { requestParams } from './state'
 
 export const gridModelApi = {
+  models: () => useApi<GridModel[]>('/api/GridModel/All'),
   model: (area: string) => useApi<GridModel>(`/api/GridModel/${encodeURIComponent(area)}`),
   rows: (model: GridModel, state: GridState) =>
     useApi<PayloadResult>(model.endpoint, { query: requestParams(model, state) }),

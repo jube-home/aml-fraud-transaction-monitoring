@@ -21,10 +21,12 @@ import {
   encodeWire,
   loadWireSchema,
   messagePackType,
+  reloadWireSchema,
   requestShape,
   WireSchemaError,
   wireEncryptionKey,
   wireSchemaHeader,
+  wireSchemaInUse,
   wireShapeHeader,
 } from './wire'
 import { wireCompressionHeader } from './wireCompression'
@@ -152,6 +154,28 @@ function buildUrl(path: string, query: ApiOptions['query']): string {
   return text ? `${path}?${text}` : path
 }
 
+function wireFailure(error: unknown, anonymous?: boolean): unknown {
+  if (!(error instanceof WireSchemaError)) return error
+
+  const failure = new ApiError(error.status, undefined, error.platformHold)
+
+  unauthorised(failure, anonymous)
+
+  return failure
+}
+
+async function requireWireSchema(hash: string, status: number): Promise<void> {
+  let loaded
+
+  try {
+    loaded = await loadWireSchema(hash)
+  } catch (error) {
+    throw wireFailure(error)
+  }
+
+  if (loaded.hash !== hash) throw new ApiError(status, undefined)
+}
+
 async function readBody(response: Response, sealed?: SealedRequest): Promise<unknown> {
   if (response.status === 204) return undefined
 
@@ -175,7 +199,9 @@ async function readBody(response: Response, sealed?: SealedRequest): Promise<unk
     if (shape === null || hash === null)
       throw new Error('A MessagePack response named no wire shape.')
 
-    const [, bytes] = await Promise.all([loadWireSchema(hash), opened ?? response.arrayBuffer()])
+    const bytes = opened ?? (await response.arrayBuffer())
+
+    await requireWireSchema(hash, response.status)
 
     return decodeWire(bytes, shape, response.headers.get(wireCompressionHeader))
   }
@@ -199,7 +225,7 @@ async function readBody(response: Response, sealed?: SealedRequest): Promise<unk
     if (shape === null || hash === null)
       throw new Error('A columnar JSON response named no wire shape.')
 
-    await loadWireSchema(hash)
+    await requireWireSchema(hash, response.status)
 
     return decodeColumnarJson(parsed, shape)
   }
@@ -242,6 +268,14 @@ export async function useApiResult<T = unknown>(
   path: string,
   options: ApiOptions = {},
 ): Promise<ApiResult<T>> {
+  return send<T>(path, options, true)
+}
+
+async function send<T>(
+  path: string,
+  options: ApiOptions,
+  mayReencode: boolean,
+): Promise<ApiResult<T>> {
   if (processEngineRefuses(path)) throw new ApiError(404, undefined)
 
   const method = options.method ?? 'GET'
@@ -256,21 +290,11 @@ export async function useApiResult<T = unknown>(
     headers[antiforgeryHeaderName] = await getAntiforgeryToken()
   }
 
-  const wireFailure = (error: unknown): unknown => {
-    if (!(error instanceof WireSchemaError)) return error
-
-    const failure = new ApiError(error.status, undefined, error.platformHold)
-
-    unauthorised(failure, options.anonymous)
-
-    return failure
-  }
-
   if (!options.anonymous) {
     try {
       await loadWireSchema()
     } catch (error) {
-      throw wireFailure(error)
+      throw wireFailure(error, options.anonymous)
     }
   }
 
@@ -284,6 +308,10 @@ export async function useApiResult<T = unknown>(
     }
 
     headers['Content-Type'] = packed === undefined ? 'application/json' : messagePackType
+
+    const layout = wireSchemaInUse()
+
+    if (packed !== undefined && layout !== undefined) headers[wireSchemaHeader] = layout
   }
 
   const url = buildUrl(path, options.query)
@@ -327,6 +355,21 @@ export async function useApiResult<T = unknown>(
   }
 
   noteSessionExpiry(response.headers.get(sessionExpiryHeaderName), response.headers.get('Date'))
+
+  const current = response.headers.get(wireSchemaHeader)
+
+  const staleLayout = response.status === 412 && packed !== undefined && current !== null
+  const staleEnvelope = response.status === 415 && (packed !== undefined || sealed !== undefined)
+
+  if (mayReencode && (staleLayout || staleEnvelope)) {
+    try {
+      await (staleLayout ? loadWireSchema(current) : reloadWireSchema())
+    } catch (error) {
+      throw wireFailure(error, options.anonymous)
+    }
+
+    return send<T>(path, options, false)
+  }
 
   const body = await readBody(response, sealed)
 

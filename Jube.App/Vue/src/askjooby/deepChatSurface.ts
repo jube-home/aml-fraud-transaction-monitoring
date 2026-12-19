@@ -14,9 +14,46 @@
 import type { DeepChat } from 'deep-chat'
 import type { ChatSurface } from './controller'
 
+const followThreshold = 8
+
 export function createDeepChatSurface(element: DeepChat): ChatSurface {
+  let watched: HTMLElement | null = null
+  let following = true
+  let lastTop = 0
+
+  function watch(): void {
+    const found = element.shadowRoot?.querySelector<HTMLElement>('#messages') ?? null
+
+    if (!found || found === watched) return
+
+    watched = found
+    following = true
+    lastTop = found.scrollTop
+    found.addEventListener(
+      'wheel',
+      (event) => {
+        if (event.deltaY < 0) following = false
+      },
+      { passive: true },
+    )
+    found.addEventListener(
+      'scroll',
+      () => {
+        const top = found.scrollTop
+        const gap = found.scrollHeight - top - found.clientHeight
+
+        if (top < lastTop && gap > 1) following = false
+        else if (gap <= followThreshold) following = true
+
+        lastTop = top
+      },
+      { passive: true },
+    )
+  }
+
   return {
     add(message) {
+      watch()
       element.addMessage({ role: message.role, text: message.text, html: message.html })
 
       return element.getMessages().length - 1
@@ -25,10 +62,15 @@ export function createDeepChatSurface(element: DeepChat): ChatSurface {
       element.updateMessage(message, index)
     },
     clear() {
+      following = true
       element.clearMessages(true)
     },
-    scrollToBottom() {
-      element.scrollToBottom()
+    scrollToBottom(force) {
+      watch()
+
+      if (force) following = true
+
+      if (following) element.scrollToBottom()
     },
   }
 }

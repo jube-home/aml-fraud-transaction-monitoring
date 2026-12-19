@@ -25,6 +25,7 @@ namespace Jube.Charting.Diagrams
         private string weightName = "Weight";
         private string[] groupOrder = [];
         private double maxExtent = 3000;
+        private double? aspectRatio;
         private GraphDirection direction;
         private int maxPerLayer;
         private readonly List<GraphAnchor> anchors = [];
@@ -139,6 +140,13 @@ namespace Jube.Charting.Diagrams
             return this;
         }
 
+        public GraphDiagramBuilder AspectRatio(double? widthOverHeight)
+        {
+            aspectRatio = widthOverHeight;
+
+            return this;
+        }
+
         public GraphDiagramBuilder Direction(GraphDirection value)
         {
             direction = value;
@@ -187,7 +195,7 @@ namespace Jube.Charting.Diagrams
             {
                 Options = Options, Nodes = [.. nodes], Edges = [.. edges], Layout = layout,
                 Directed = directed, WeightName = weightName, GroupOrder = groupOrder, MaxExtent = maxExtent,
-                Direction = direction, MaxPerLayer = maxPerLayer,
+                Direction = direction, MaxPerLayer = maxPerLayer, AspectRatio = aspectRatio,
                 Anchors = anchors.Count == 0 ? null : [.. anchors], SeedId = seedId,
                 Depths = depths.Count == 0 ? null : new Dictionary<string, int>(depths, StringComparer.Ordinal),
                 Lanes = lanes.Count == 0 ? null : new Dictionary<string, string>(lanes, StringComparer.Ordinal),

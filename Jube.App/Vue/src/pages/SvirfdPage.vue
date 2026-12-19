@@ -128,26 +128,29 @@ useJoobyPageContext(() => ({ pageName: 'Svirfd', state: 'search', record: undefi
       >
         {{ t('svirfd.tenantRemoteOff') }}
       </ApiAlert>
-      <dl
-        v-if="status.data.value"
-        class="flex flex-wrap items-center gap-2 text-sm"
-        data-testid="svirfd-status"
-      >
-        <dt class="text-secondary">{{ t('svirfd.status.tenantRemoteLookups') }}</dt>
-        <dd
-          :class="['badge badge-sm', tenantOff ? 'badge-warning' : 'badge-success']"
-          data-testid="svirfd-status-tenant-remote"
-        >
-          {{ tenantOff ? t('svirfd.no') : t('svirfd.yes') }}
-        </dd>
-      </dl>
       <SvirfdSearch
         :key="generation"
         :ip="params.ip"
         :remote-blocked="blocked"
         auto-run
         @search="remember"
-      />
+      >
+        <template #status>
+          <dl
+            v-if="status.data.value"
+            class="flex flex-wrap items-center gap-2 text-sm"
+            data-testid="svirfd-status"
+          >
+            <dt class="text-secondary">{{ t('svirfd.status.tenantRemoteLookups') }}</dt>
+            <dd
+              :class="['badge badge-sm', tenantOff ? 'badge-warning' : 'badge-success']"
+              data-testid="svirfd-status-tenant-remote"
+            >
+              {{ tenantOff ? t('svirfd.no') : t('svirfd.yes') }}
+            </dd>
+          </dl>
+        </template>
+      </SvirfdSearch>
     </template>
   </section>
 </template>

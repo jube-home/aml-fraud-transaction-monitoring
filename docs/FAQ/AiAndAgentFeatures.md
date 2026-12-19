@@ -19,8 +19,9 @@ stays on topic and inside its mandate. See [Ask Jooby](../AskJooby/index.html).
 
 **Q: Which AI models does it need?**
 
-A: Any OpenAI-compatible inference endpoint: an agentic model and an embedding model, with a smaller validation model, a
-reranker and an AI analysis model as optional roles, each of which inherits the key of the first unless given its own.
+A: Any OpenAI-compatible inference endpoint: an agentic model and an embedding model, with a validation model, a
+reranker and an AI analysis model as optional roles. The validation and analysis models inherit the endpoint and key of
+the first unless given their own.
 Hosted serverless inference or a local endpoint (for example Ollama on a GPU box) both work. Data-sovereignty
 requirements may rule out hosted providers outside your region, which is exactly why the endpoint is pluggable.
 
@@ -54,3 +55,61 @@ and [Data Pointer Cache](../AskJooby/Tools/DataPointerCache.html).
 
 A: No. It is considered optional and quick to add, and mostly useful for centralising prompts rather than for
 orchestration.
+
+**Q: Which model should a new installation use?**
+
+A: The shipped choice is `qwen/qwen3.8-27b` for main chat, validation and audit analysis, with reasoning off and the
+validator at temperature zero, embedding with `baai/bge-m3` and reranking with `qwen/qwen3-reranker-0.6b`. The defaults
+call OpenRouter, so a key for it is needed unless the endpoints are changed.
+See [Model recommendations](../AskJooby/Administering/ModelRecommendations.html).
+
+**Q: Can Ask Jooby run entirely on our own hardware?**
+
+A: Yes. The suggested setup loads one chat model for every role, needing about 17 to 20 GB of graphics memory at four
+bit quantisation plus its context cache, with the embedding and reranking models beside it or on a second small card. Set
+the endpoints and model names to what your server serves; a vLLM server also needs `AskJoobyThinkingDialect` set to 6.
+Run the [compatibility check](../AskJooby/Administering/ModelCompatibility.html) against it before relying on it.
+
+**Q: Should the answers be checked by a different model from the one that wrote them?**
+
+A: It is a trade. One model for every role is less to serve, but the validator then shares the blind spots of the model
+that wrote the answer. Where a second model can be served, set `AskJoobyValidationModel` and `AskJoobyAiAnalysisModel`
+to it, with their own endpoints and keys if they are served elsewhere.
+
+**Q: How do we serve the Qwen reranker ourselves?**
+
+A: It is a language model that scores a passage by comparing the words "yes" and "no", so vLLM has to be told to serve it
+as a sequence classifier with its own chat template, and `AskJoobyRerankerApiEndpoint` set to the full address of the
+rerank route. A reranker that fails or takes longer than 10 seconds does not stop a search: the retrieval order is used
+and a warning is logged.
+See [Serving the Qwen reranker with vLLM](../AskJooby/Administering/ModelRecommendations.html#serving-the-qwen-reranker-with-vllm).
+
+**Q: How can I tell how far Ask Jooby has got?**
+
+A: While a run works, a status line above the message box shows the time taken, the step of the plan in hand and, when
+there is something to say, the run health. Opening the step lists the whole plan with who has each step, the time it has
+taken and how the current one will be judged done. A question answered by one search or call has no plan.
+
+**Q: Why is part of an answer marked as interim?**
+
+A: Text is shown as it is written, and is marked as interim until the run ends. Text written between tool calls and a
+draft that is being checked are then replaced by a note, and the final answer is shown at the bottom of the chat. A
+conversation opened again later holds only the final answer. An answer that says it was not checked is one the reply
+checker did not finish with in time.
+
+**Q: What happens if I leave the page while Ask Jooby is still answering?**
+
+A: The run carries on. Opening the conversation again says that it is still going, shows Stop and loads the answer when
+it ends, and a message sent in the meantime is passed to the run as guidance.
+
+**Q: What does Ask Jooby do when a run starts going round in circles?**
+
+A: A read asked for a third time with the same arguments is not run again, and the agent is told to answer with what it
+has. Near a limit the agent is likewise told to answer, and at a limit its tools are removed and it wraps up. The chat
+says when this happens.
+
+**Q: Are there keyboard shortcuts for the chat, and where are the downloads?**
+
+A: On the Ask Jooby page N starts a new conversation, ] shows or hides the list of conversations and / moves to the
+message box. The menu at the end of the chat heading downloads the transcript, and for a landlord the audit record.
+See [Ask Jooby](../AskJooby/Using/index.html).

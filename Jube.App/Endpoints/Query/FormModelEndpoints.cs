@@ -22,6 +22,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Localization;
 using Microsoft.Net.Http.Headers;
 using Jube.App.Middlewares.Extensions;
+using Jube.App.Wire;
 
 namespace Jube.App.Endpoints.Query
 {
@@ -43,16 +44,18 @@ namespace Jube.App.Endpoints.Query
         }
 
         private static IResult GetAll(HttpContext httpContext, FormModelRegistry registry,
-            IStringLocalizerFactory localizers)
+            WireTypeRegistry wireTypes, IStringLocalizerFactory localizers)
         {
             var set = registry.GetAllLocalised(CultureInfo.CurrentUICulture.Name,
                 localizers.Create(typeof(FormModelResources)));
 
+            var entityTag = $"\"{set.EntityTag.Trim('"')}-{wireTypes.Hash}\"";
+
             httpContext.Response.Headers.CacheControl = "private, no-cache";
-            httpContext.Response.Headers.ETag = set.EntityTag;
+            httpContext.Response.Headers.ETag = entityTag;
             httpContext.Response.Headers.Append(HeaderNames.Vary, "Accept, Accept-Language");
 
-            return httpContext.Request.Headers.IfNoneMatch == set.EntityTag
+            return WireEntityTag.Matches(httpContext.Request, entityTag)
                 ? TypedResults.StatusCode(StatusCodes.Status304NotModified)
                 : TypedResults.Ok(set.Models);
         }

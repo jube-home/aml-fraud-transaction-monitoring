@@ -11,7 +11,8 @@ Every page of Jube may be reached and worked from the keyboard, and the keys tha
 at are listed on the page itself, so that none of them has to be remembered. This page describes the three ways in which
 the keyboard is used, being the shortcut sheet, which lists the keys of the current page, the command palette, which
 finds and runs any action by typing a few letters of its name, and the quick slots, which attach the actions that are
-used most to a key of their own. It then lists the keys of the Cases list and of the case page.
+used most to a key of their own. It then lists the keys of the Cases list, of the case page
+and of the Ask Jooby page.
 
 A key is a shortcut only when the focus is not in a field in which text may be typed, and only when no dialog is open,
 so that typing a case key into the find box or a note into a note dialog never triggers anything. The exceptions are
@@ -58,7 +59,10 @@ the bar is shown as a magnifier and widens across the top of the page when it is
 
 What the palette lists depends on the page. On every page it lists Go to followed by the name of each page the signed in
 user may open, which includes every page of Administration that the role allows, and it lists the keys of the current
-page. On a case it also lists the work that may be done to that case, being take or release, note, research, override,
+page. Go to also reaches the parts inside those pages, such as a tab of Cases or Models, a root of Security, a counter
+of Performance and Change password. Typing further reaches each model and the pages within it, each dashboard and each
+graph. Those are offered only once something is typed, and are read after the palette is first opened, so they may take
+a moment to appear. On a case it also lists the work that may be done to that case, being take or release, note, research, override,
 the approvals awaiting the user, status, checklist, diary, hold, start a process, each form, each macro, each next step,
 the triage recommendation, the assessment, the findings, the entity rating, tags, the quality review, legal hold, linked
 cases, regulatory reports, the tagging and saved views of the journal, and close or reopen. Each opens its lightbox,
@@ -132,7 +136,7 @@ in [Working Case Queue and Tabs](../../Configuration/CaseManagement/WorkingCaseQ
 |---------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | W                               | Goes to the next case, and the title of the new case takes the focus so that a screen reader reads where the user now is.                                                                                              |
 | G then C                        | Returns to the Cases list.                                                                                                                                                                                             |
-| G then D                        | Moves to the Decide pane and gives the focus to its first available action, as the key caps beside the Decide heading say.                                                                                             |
+| G then D                        | Moves to the Decide pane and gives the focus to the first available action of the Decide card, as the key caps beside the Decide heading say.                                                                          |
 | Down and up arrow, Home and End | Inside the Decide pane, move the focus to the next or the previous control, or to the first or the last, so that the pane is walked without Tab. Enter or Space then does what the control does.                       |
 | G then 1 to 8                   | Moves to the section of that number, as numbered in the sections index, and gives the focus to its heading, so that the next press of Tab goes into it. A number beyond the sections that the case shows does nothing. |
 | [ and ]                         | Hide and show the sections index and the Decide pane, and the buttons above them show the key.                                                                                                                         |
@@ -184,6 +188,14 @@ palette or pinned to a quick slot.
      alt=A case page with a small panel at the lower left headed G then, listing the keys that may follow and what each does{% endcomment %}
 
 ![A case page with a small panel at the lower left headed G then, listing the keys that may follow and what each does](keyboard-chord-panel.png)
+
+## The Ask Jooby page
+
+| Keys | Does                                                                |
+|------|---------------------------------------------------------------------|
+| N    | Starts a new conversation, where the open one has anything in it.   |
+| ]    | Shows or hides the list of conversations beside the chat.           |
+| /    | Moves the focus to the message box, without typing the slash in it. |
 
 ## Permissions and limits
 

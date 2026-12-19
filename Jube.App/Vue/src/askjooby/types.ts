@@ -56,7 +56,20 @@ export type PlanStepStatus = 'pending' | 'in_progress' | 'done' | 'blocked' | 's
 export interface PlanView {
   revision: number
   reason: string | null
-  steps: { step: string; status: PlanStepStatus; specialist: string | null }[]
+  current: number | null
+  replan: boolean
+  auto: boolean
+  changes: { number: number; from: PlanStepStatus; to: PlanStepStatus }[]
+  steps: PlanStep[]
+}
+
+export interface PlanStep {
+  number: number
+  step: string
+  status: PlanStepStatus
+  specialist: string | null
+  stable: string | null
+  check: string | null
 }
 
 export interface MessageStats {

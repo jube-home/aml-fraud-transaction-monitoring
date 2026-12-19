@@ -16,13 +16,14 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { ShieldAlert } from 'lucide-vue-next'
 import { hasPermission, meQueryOptions } from '../auth/me'
 import { useStoryPath } from '../composables/useStoryPath'
 import { approvePermission, authorPermission } from './processApi'
 import { encodeProcessAddress } from './story/processStoryPath'
 import ProcessStory from './story/ProcessStory.vue'
 import ProcessWaitingPanel from './story/ProcessWaitingPanel.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
+import ApiAlert from '../components/ApiAlert.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -68,28 +69,21 @@ function review(definitionId: number, versionId: number | undefined): void {
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminProcesses-page">
     <h1 v-if="ownsHeading" class="sr-only">{{ t('process.title') }}</h1>
 
-    <div
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :label="t('crud.loading')"
       data-testid="process-loading"
-    >
-      <span class="sr-only">{{ t('crud.loading') }}</span>
-      <div class="skeleton h-10 w-full"></div>
-      <div class="skeleton h-48 w-full"></div>
-    </div>
+    />
 
-    <div
+    <ApiAlert
       v-else-if="me.isError.value || !allowed"
       key="denied"
-      role="alert"
-      class="alert alert-error"
+      kind="denied"
       data-testid="process-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('process.denied') }}</span>
-    </div>
+      {{ t('process.denied') }}
+    </ApiAlert>
 
     <template v-else>
       <ProcessWaitingPanel v-if="atList" @open="review" />

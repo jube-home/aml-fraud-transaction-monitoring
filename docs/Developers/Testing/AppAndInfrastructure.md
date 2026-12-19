@@ -402,7 +402,7 @@ Category: Unit.
 
 ### WirePipelineTests
 
-`Jube.Test.App.Wire.WirePipelineTests` — 9 tests. Category: Unit.
+`Jube.Test.App.Wire.WirePipelineTests` — 10 tests. Category: Unit.
 
 | Test                                                               | Kind   | Verifies                                                                |
 |--------------------------------------------------------------------|--------|-------------------------------------------------------------------------|
@@ -412,6 +412,7 @@ Category: Unit.
 | `ANilBodyIsRejectedLikeTheJsonNullLiteralAsync`                    | Fact   | Anil body is rejected like the json null literal.                       |
 | `MalformedBytesAreRejectedAs400WithoutReachingTheEndpointAsync`    | Theory | Malformed bytes are rejected as400 without reaching the endpoint.       |
 | `ADeeplyNestedBodyIsRejectedAs400Async`                            | Fact   | Adeeply nested body is rejected as400.                                  |
+| `ABodyPackedForAnotherSchemaIsRefusedBeforeItIsDecodedAsync`       | Theory | A body packed for another schema is refused before it is decoded.       |
 | `AMessagePackBodyToAnEndpointThatTakesNoBodyIsRejectedAs415Async`  | Fact   | Amessage pack body to an endpoint that takes no body is rejected as415. |
 | `AJsonRequestPassesThroughUntouchedAsync`                          | Fact   | Ajson request passes through untouched.                                 |
 | `ANumberJsonCannotCarryIsRejectedAs400LikeTheJsonModeAsync`        | Theory | A number json cannot carry is rejected as400 like the json mode.        |
@@ -453,6 +454,165 @@ Category: Unit.
 | `EveryDtoSurvivesAMessagePackRoundTripUnchangedInItsJsonForm` | Fact | Every dto survives amessage pack round trip unchanged in its json form. |
 | `SchemaFieldsAreInKeyOrderAndNamedAsTheJsonForm`              | Fact | Schema fields are in key order and named as the json form.              |
 | `NullableValueTypesCarryAQuestionMarkAndCharHasItsOwnTag`     | Fact | Nullable value types carry aquestion mark and char has its own tag.     |
+
+### WireEncryptionCachingTests
+
+`Jube.Test.App.Wire.WireEncryptionCachingTests` — 16 tests. Category: Unit.
+
+| Test                                                                    | Kind | Verifies                                                                       |
+|-------------------------------------------------------------------------|------|--------------------------------------------------------------------------------|
+| `ASealedReadWithAMatchingTagIsServedInFullSealedAndUncacheableAsync`    | Fact | A sealed read with a matching tag is served in full sealed and uncacheable.    |
+| `TheSameReadUnsealedIsAnswered304WithItsCacheHeadersAsync`              | Fact | The same read unsealed is answered 304 with its cache headers.                 |
+| `ASealedReadWithIfModifiedSinceIsServedInFullAsync`                     | Fact | A sealed read with If-Modified-Since is served in full.                        |
+| `ASealedEndpointDoesNotSeeTheCacheConditionalsButStillSeesIfMatchAsync` | Fact | A sealed endpoint does not see the cache conditionals but still sees If-Match. |
+| `AnUnsealedEndpointSeesAllThreeConditionalsAsync`                       | Fact | An unsealed endpoint sees all three conditionals.                              |
+| `ASealedSchemaReadIgnoresItsTagAndIsNotStorableAsync`                   | Fact | A sealed schema read ignores its tag and is not storable.                      |
+| `ASealedReadKeepsItsShapeAndSchemaHeadersInClearAsync`                  | Fact | A sealed read keeps its shape and schema headers in clear.                     |
+| `ASealedErrorIsNotStorableAsync`                                        | Fact | A sealed error is not storable.                                                |
+| `ASealedNoContentAnswerIsNotSealedAsync`                                | Fact | A sealed no content answer is not sealed.                                      |
+| `ASealedEmptySuccessPassesThroughUnsealedAsync`                         | Fact | A sealed empty success passes through unsealed.                                |
+| `ASealedWriteForAnotherSchemaIsRefusedInClearNamingTheCurrentOneAsync`  | Fact | A sealed write for another schema is refused in clear naming the current one.  |
+| `RepeatingARefusedEnvelopeIsRefusedAsAReplayAsync`                      | Fact | Repeating a refused envelope is refused as a replay.                           |
+| `AFreshEnvelopeWithTheRightHashAfterARefusalSucceedsAsync`              | Fact | A fresh envelope with the right hash after a refusal succeeds.                 |
+| `ABadTimeIsRejectedBeforeAnyConditionalIsHonouredAsync`                 | Fact | A bad time is rejected before any conditional is honoured.                     |
+| `AnInvalidWrappedKeyIsRejectedBeforeAnyConditionalIsHonouredAsync`      | Fact | An invalid wrapped key is rejected before any conditional is honoured.         |
+| `ALargeSealedReadWithATagIsCompressedSealedAndUncacheableAsync`         | Fact | A large sealed read with a tag is compressed sealed and uncacheable.           |
+
+### WireFormModelEntityTagTests
+
+`Jube.Test.App.Wire.WireFormModelEntityTagTests` — 15 tests. Category: Unit.
+
+| Test                                                                        | Kind | Verifies                                                                          |
+|-----------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------|
+| `TheTagJoinsTheModelHashToTheWireSchemaHashAsync`                           | Fact | The tag joins the model hash to the wire schema hash.                             |
+| `AMessagePackResponseNamesTheSchemaThatItsTagEndsWithAsync`                 | Fact | A MessagePack response names the schema that its tag ends with.                   |
+| `TheExactTagIsAnswered304WithItsCacheHeadersAsync`                          | Fact | The exact tag is answered 304 with its cache headers.                             |
+| `TheTagFormWithoutTheSchemaHashIsNoLongerCurrentAsync`                      | Fact | The tag form without the schema hash is no longer current.                        |
+| `TwoNodesShareTheModelHashAndDifferInTheSchemaHashAsync`                    | Fact | Two nodes share the model hash and differ in the schema hash.                     |
+| `ABodyCachedFromTheOtherNodeIsNeverRevalidatedAsCurrentAsync`               | Fact | A body cached from the other node is never revalidated as current.                |
+| `TheLanguageChangesTheModelHashOnlyAsync`                                   | Fact | The language changes the model hash only.                                         |
+| `TheWeakFormOfTheTagIsAnswered304Async`                                     | Fact | The weak form of the tag is answered 304.                                         |
+| `AListOfTagsThatContainsTheCurrentOneIsAnswered304Async`                    | Fact | A list of tags that contains the current one is answered 304.                     |
+| `TheCultureCookieWinsOverTheAcceptLanguageHeaderAsync`                      | Fact | The culture cookie wins over the accept language header.                          |
+| `TheCultureQueryWinsOverTheAcceptLanguageHeaderAsync`                       | Fact | The culture query wins over the accept language header.                           |
+| `AnEnglishTagIsNotCurrentForAPolishRequestAsync`                            | Fact | An English tag is not current for a Polish request.                               |
+| `AnUnsupportedLanguageGetsTheEnglishTagAsync`                               | Fact | An unsupported language gets the English tag.                                     |
+| `ConcurrentFirstReadsAllGetOneTagAsync`                                     | Fact | Concurrent first reads all get one tag.                                           |
+| `TheJsonAndMessagePackRepresentationsShareOneTagSeparatedByVaryAcceptAsync` | Fact | The JSON and MessagePack representations share one tag separated by Vary: Accept. |
+
+### WireGoldenCorpusTests
+
+`Jube.Test.App.Wire.WireGoldenCorpusTests` — 6 tests. Category: Unit.
+
+| Test                                                                | Kind | Verifies                                                                        |
+|---------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
+| `TheCommittedServerCorpusIsExactlyWhatTheServerWouldWriteNow`       | Fact | The committed server corpus is exactly what the server would write now.         |
+| `TheCorpusCarriesTheTypesHashOfTheRegistryAndOfTheCompiledDecoders` | Fact | The corpus carries the types hash of the registry and of the compiled decoders. |
+| `GeneratingTheCorpusTwiceGivesIdenticalBytes`                       | Fact | Generating the corpus twice gives identical bytes.                              |
+| `WhatTheBrowserPacksBindsToExactlyWhatItsJsonWouldHaveBoundTo`      | Fact | What the browser packs binds to exactly what its JSON would have bound to.      |
+| `TheTwoHalvesOfTheCorpusWereGeneratedTogether`                      | Fact | The two halves of the corpus were generated together.                           |
+| `EveryRequestShapeHasBothVariantsInTheClientHalf`                   | Fact | Every request shape has both variants in the client half.                       |
+
+### WireRequestFuzzTests
+
+`Jube.Test.App.Wire.WireRequestFuzzTests` — 7 tests. Category: Unit.
+
+| Test                                                            | Kind | Verifies                                                             |
+|-----------------------------------------------------------------|------|----------------------------------------------------------------------|
+| `ASingleMutatedByteIsAnsweredOrRefusedForEveryRequestTypeAsync` | Fact | A single mutated byte is answered or refused for every request type. |
+| `ATruncatedBodyIsAnsweredOrRefusedForEveryRequestTypeAsync`     | Fact | A truncated body is answered or refused for every request type.      |
+| `RandomBytesAreAnsweredOrRefusedAsync`                          | Fact | Random bytes are answered or refused.                                |
+| `TrailingBytesAreAnsweredOrRefusedAsync`                        | Fact | Trailing bytes are answered or refused.                              |
+| `ExtraTrailingPositionsFromANewerClientAreIgnoredAsync`         | Fact | Extra trailing positions from a newer client are ignored.            |
+| `MissingTrailingPositionsFromAnOlderClientTakeTheDefaultsAsync` | Fact | Missing trailing positions from an older client take the defaults.   |
+| `AMutatedBodyForAnotherSchemaIsAlwaysAnswered412Async`          | Fact | A mutated body for another schema is always answered 412.            |
+
+### WireRollingDeployTests
+
+`Jube.Test.App.Wire.WireRollingDeployTests` — 12 tests. Category: Unit.
+
+| Test                                                           | Kind   | Verifies                                                                 |
+|----------------------------------------------------------------|--------|--------------------------------------------------------------------------|
+| `ASchemaFromANodeIsAcceptedByThatNodeAsync`                    | Fact   | A schema from a node is accepted by that node.                           |
+| `ASchemaFromTheOtherNodeIsRefusedAndTheHandlerDoesNotRunAsync` | Fact   | A schema from the other node is refused and the handler does not run.    |
+| `RefetchingAfterTheRefusalRunsTheHandlerExactlyOnceAsync`      | Fact   | Refetching after the refusal runs the handler exactly once.              |
+| `AReadFromTheOtherNodeNamesThatNodesSchemaAsync`               | Fact   | A read from the other node names that node's schema.                      |
+| `ATagFromTheOtherNodeGetsTheNewSchemaAsync`                    | Fact   | A tag from the other node gets the new schema.                           |
+| `ItsOwnTagIsAnswered304WithItsCacheHeadersAsync`               | Fact   | Its own tag is answered 304 with its cache headers.                      |
+| `NeitherNodeEverAcceptsTheOthersLayoutAsync`                   | Fact   | Neither node ever accepts the other's layout.                             |
+| `ThePutIsCheckedAsThePostIsAsync`                              | Fact   | The PUT is checked as the POST is.                                       |
+| `AJsonBodyIsPortableAcrossNodesWhateverTheHeaderSaysAsync`     | Fact   | A JSON body is portable across nodes whatever the header says.           |
+| `ANodeInJsonModeAnswers415ToAPackedBodyAsync`                  | Fact   | A node in JSON mode answers 415 to a packed body.                        |
+| `ASettingThatChangesWhatTheBrowserMustDoChangesTheHash`        | Theory | A setting that changes what the browser must do changes the hash.        |
+| `CompressionDoesNotChangeTheHashBecauseItRidesAResponseHeader` | Fact   | Compression does not change the hash because it rides a response header. |
+
+### WireSchemaEntityTagTests
+
+`Jube.Test.App.Wire.WireSchemaEntityTagTests` — 10 tests. Category: Unit.
+
+| Test                                                              | Kind   | Verifies                                                                |
+|-------------------------------------------------------------------|--------|-------------------------------------------------------------------------|
+| `TheTagIsTheQuotedSchemaHashAndTheResponseMustBeRevalidatedAsync` | Fact   | The tag is the quoted schema hash and the response must be revalidated. |
+| `TheSchemaHashIsTheOneAMessagePackResponseNamesAsync`             | Fact   | The schema hash is the one a MessagePack response names.                |
+| `TheExactTagIsAnswered304WithoutABodyAsync`                       | Fact   | The exact tag is answered 304 without a body.                           |
+| `AnotherTagGetsTheSchemaAsync`                                    | Fact   | Another tag gets the schema.                                            |
+| `TheUnquotedHashIsNotTheTagAsync`                                 | Fact   | The unquoted hash is not the tag.                                       |
+| `TwoReadsGiveTheSameTagAndTheSameBytesAsync`                      | Fact   | Two reads give the same tag and the same bytes.                         |
+| `TheWeakFormOfTheTagIsAnswered304Async`                           | Fact   | The weak form of the tag is answered 304.                               |
+| `AListOfTagsOrAStarThatMatchesIsAnswered304Async`                 | Theory | A list of tags or a star that matches is answered 304.                  |
+| `TheBodyCarriesTheRoutesTheTypesAndTheWireSettingsAsync`          | Fact   | The body carries the routes the types and the wire settings.            |
+| `AMessagePackRequestForTheSchemaKeepsTheSameTagAsync`             | Fact   | A MessagePack request for the schema keeps the same tag.                |
+
+### WireSchemaRefusalTests
+
+`Jube.Test.App.Wire.WireSchemaRefusalTests` — 16 tests. Category: Unit.
+
+| Test                                                                     | Kind   | Verifies                                                                       |
+|--------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------|
+| `AStaleHashIsAnswered412NamingTheCurrentOneWithNoBodyAsync`              | Fact   | A stale hash is answered 412 naming the current one with no body.              |
+| `TheCurrentHashIsDecodedAndHandedOnAsJsonAsync`                          | Fact   | The current hash is decoded and handed on as JSON.                             |
+| `APackedBodyWithNoSchemaHeaderIsStillDecodedAsync`                       | Fact   | A packed body with no schema header is still decoded.                          |
+| `TheHashIsComparedOrdinallySoItsLowerCaseFormIsRefusedAsync`             | Fact   | The hash is compared ordinally so its lower case form is refused.              |
+| `AHashWithSurroundingSpaceIsRefusedAsync`                                | Theory | A hash with surrounding space is refused.                                      |
+| `TheRightHashSentTwiceIsRefusedAsync`                                    | Fact   | The right hash sent twice is refused.                                          |
+| `AHostileHashIsRefusedAndNeverReflectedAsync`                            | Theory | A hostile hash is refused and never reflected.                                 |
+| `TheBodyOfARefusedRequestIsNotReadAsync`                                 | Fact   | The body of a refused request is not read.                                     |
+| `AStaleHashWinsOverGarbageBytesAsync`                                    | Fact   | A stale hash wins over garbage bytes.                                          |
+| `AStaleHashWinsOverAnEndpointThatTakesNoBodyAsync`                       | Fact   | A stale hash wins over an endpoint that takes no body.                         |
+| `AServerNotInMessagePackModeAnswers415WithoutNamingItsSchemaAsync`       | Theory | A server not in MessagePack mode answers 415 without naming its schema.        |
+| `AJsonBodyIsNotSubjectToTheSchemaCheckAsync`                             | Fact   | A JSON body is not subject to the schema check.                                |
+| `AContentTypeWithParametersIsStillCheckedAsync`                          | Fact   | A content type with parameters is still checked.                               |
+| `ARefusedRequestNeverReachesTheWafAsync`                                 | Fact   | A refused request never reaches the WAF.                                       |
+| `AHashFromADifferentlyConfiguredServerIsAnsweredWithThisServersOwnAsync` | Fact   | A hash from a differently configured server is answered with this server's own. |
+| `TheHashIsStableAcrossCallsOnOneRegistryAsync`                           | Fact   | The hash is stable across calls on one registry.                               |
+
+### WireStreamAndUploadTests
+
+`Jube.Test.App.Wire.WireStreamAndUploadTests` — 9 tests. Category: Unit.
+
+| Test                                                                      | Kind   | Verifies                                                                         |
+|---------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------|
+| `AnUploadIsNotSubjectToTheSchemaCheckAsync`                               | Fact   | An upload is not subject to the schema check.                                    |
+| `AnUploadAskingForMessagePackIsBoundAndAnsweredAsTheEndpointWroteItAsync` | Fact   | An upload asking for MessagePack is bound and answered as the endpoint wrote it. |
+| `ADownloadAskingForMessagePackIsLeftAloneAsync`                           | Fact   | A download asking for MessagePack is left alone.                                 |
+| `ASealedDownloadOpensToTheSameBytesAndKeepsItsFileNameAsync`              | Fact   | A sealed download opens to the same bytes and keeps its file name.               |
+| `AnEventStreamDeliversItsFirstEventBeforeItEndsAsync`                     | Fact   | An event stream delivers its first event before it ends.                         |
+| `ASealedEventStreamArrivesWholeAfterItEndsAsync`                          | Fact   | A sealed event stream arrives whole after it ends.                               |
+| `APackedBodyToAnEndpointThatTakesNoJsonIsRefusedAs415Async`               | Fact   | A packed body to an endpoint that takes no JSON is refused as 415.               |
+| `ASealedContentTypeWithoutAKeyIsNotOpenedAndAnswers415Async`              | Theory | A sealed content type without a key is not opened and answers 415.               |
+| `AStaleSchemaWinsOverACompressedPackedBodyAsync`                          | Fact   | A stale schema wins over a compressed packed body.                               |
+
+### WireFormatDocumentationTests
+
+`Jube.Test.Documentation.WireFormatDocumentationTests` — 5 tests. Category: Unit.
+
+| Test                                                                             | Kind   | Verifies                                                                                        |
+|----------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------|
+| `TheWireFormatPageSaysARequestNamingAnotherSchemaIsAnswered412WithTheCurrentOne` | Fact   | The wire format page says a request naming another schema is answered 412 with the current one. |
+| `TheWireFormatErrorTableDoesNotSayEvery412IsAChangedRecord`                      | Fact   | The wire format error table does not say every 412 is a changed record.                         |
+| `TheWireFormatPageSaysSealedResponsesAreNotStoredAndCarryNoEntityTag`            | Fact   | The wire format page says sealed responses are not stored and carry no entity tag.              |
+| `TheVueProtocolsPageSaysTheFormModelTagIncludesTheWireSchemaHash`                | Fact   | The Vue protocols page says the form model tag includes the wire schema hash.                   |
+| `TheVueProtocolsPageSaysTheTypeModelsAreFetchedAheadOnceTheShellIsReady`         | Theory | The Vue protocols page says the type models are fetched ahead once the shell is ready.          |
 
 ### OptimisticConcurrencyTests
 

@@ -132,7 +132,9 @@ namespace Jube.App.Code
 
         public static string Resolve(PathString path, IQueryCollection query)
         {
-            if (!Targets.TryGetValue(path.Value?.TrimEnd('/') ?? string.Empty, out var target))
+            var page = path.Value?.TrimEnd('/') ?? string.Empty;
+
+            if (!Targets.TryGetValue(page, out var target) || page.Equals(target, StringComparison.Ordinal))
             {
                 return null;
             }

@@ -62,7 +62,8 @@ benchmark to give every other model a score. See [Model benchmark](Administering
 
 ## The total cost of a run is blank
 
-*Cause:* part of the run has no price, usually the embedding band of a run that searched the documentation.
+*Cause:* part of the run has no price, usually the embedding band of a run that searched the documentation, or a
+reranker with no rate. A rate is held for `bge-reranker` models and for `qwen3-reranker-0.6b`.
 
 *Do:* set the rate on the fee table. See [Settings](Administering/Settings.md#pricing-the-calls).
 

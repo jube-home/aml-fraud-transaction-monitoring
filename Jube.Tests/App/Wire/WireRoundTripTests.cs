@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -35,17 +34,9 @@ namespace Jube.Test.App.Wire
             Converters = { new UtcDateTimeJsonConverter() }
         };
 
-        private static IEnumerable<Type> WireTypes()
-        {
-            return typeof(WireSchemaDto).Assembly.GetTypes()
-                .Where(t => t is { IsGenericTypeDefinition: false, IsAbstract: false }
-                            && t.GetCustomAttribute<MessagePackObjectAttribute>() != null)
-                .OrderBy(t => t.FullName, StringComparer.Ordinal);
-        }
-
         public static IEnumerable<object[]> Types()
         {
-            return WireTypes().Select(t => new object[] { t.FullName ?? t.Name });
+            return WireSampleFactory.WireTypes().Select(t => new object[] { t.FullName ?? t.Name });
         }
 
         [Fact]
@@ -53,7 +44,7 @@ namespace Jube.Test.App.Wire
         {
             var registry = new WireTypeRegistry();
 
-            var failures = WireTypes().Where(t => registry.ShapeOf(t) == null).Select(t => t.FullName).ToList();
+            var failures = WireSampleFactory.WireTypes().Where(t => registry.ShapeOf(t) == null).Select(t => t.FullName).ToList();
 
             failures.Should().BeEmpty("every serialised member of a DTO must itself be encodable");
         }
@@ -61,7 +52,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public void KeysAreUniqueWithinEveryHierarchy()
         {
-            var failures = WireTypes()
+            var failures = WireSampleFactory.WireTypes()
                 .Where(type =>
                 {
                     var keys = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
@@ -82,11 +73,11 @@ namespace Jube.Test.App.Wire
         {
             var failures = new List<string>();
 
-            foreach (var type in WireTypes())
+            foreach (var type in WireSampleFactory.WireTypes())
             {
                 try
                 {
-                    var source = Populate(type, 0);
+                    var source = WireSampleFactory.Populate(type, 0);
                     var bytes = MessagePackSerializer.Serialize(type, source, WireSerializer.Options);
                     var result = MessagePackSerializer.Deserialize(type, bytes, WireSerializer.Options);
 
@@ -133,141 +124,6 @@ namespace Jube.Test.App.Wire
             var fields = registry.GetSchema().Types[typeof(WireRoundTripShapeProbe).FullName!].Fields;
 
             fields.Select(f => f.Type).Should().Equal("int?", "char", "int?[]", "any{}", "date?", "any{}#", "any{}[]");
-        }
-
-        private static object? Populate(Type type, int depth)
-        {
-            type = Nullable.GetUnderlyingType(type) ?? type;
-
-            if (type == typeof(string))
-            {
-                return "text";
-            }
-
-            if (type == typeof(bool))
-            {
-                return true;
-            }
-
-            if (type == typeof(Guid))
-            {
-                return Guid.Parse("11111111-2222-3333-4444-555555555555");
-            }
-
-            if (type == typeof(DateTime))
-            {
-                return new DateTime(2026, 5, 6, 7, 8, 9, DateTimeKind.Utc);
-            }
-
-            if (type == typeof(DateTimeOffset))
-            {
-                return new DateTimeOffset(2026, 5, 6, 7, 8, 9, TimeSpan.Zero);
-            }
-
-            if (type == typeof(object))
-            {
-                return "any";
-            }
-
-            if (type == typeof(char))
-            {
-                return 'c';
-            }
-
-            if (type.IsEnum)
-            {
-                return Enum.GetValues(type).Cast<object>().FirstOrDefault() ?? Activator.CreateInstance(type);
-            }
-
-            if (type == typeof(double))
-            {
-                return 1.5d;
-            }
-
-            if (type == typeof(float))
-            {
-                return 1.5f;
-            }
-
-            if (type == typeof(decimal))
-            {
-                return 2.5m;
-            }
-
-            if (type.IsPrimitive)
-            {
-                return Convert.ChangeType(3, type);
-            }
-
-            if (type.IsArray)
-            {
-                var element = type.GetElementType()!;
-                var array = Array.CreateInstance(element, depth > 2 ? 0 : 1);
-
-                if (array.Length == 1)
-                {
-                    array.SetValue(Populate(element, depth + 1), 0);
-                }
-
-                return array;
-            }
-
-            // ReSharper disable once ConvertIfStatementToSwitchStatement
-            if (type.IsGenericType && type.GetGenericTypeDefinition() is var d
-                                   && (d == typeof(Dictionary<,>) || d == typeof(IDictionary<,>) ||
-                                       d == typeof(IReadOnlyDictionary<,>)))
-            {
-                var dictionary =
-                    (IDictionary)Activator.CreateInstance(
-                        typeof(Dictionary<,>).MakeGenericType(type.GetGenericArguments()))!;
-
-                if (depth > 2)
-                {
-                    return dictionary;
-                }
-
-                var key = type.GetGenericArguments()[0] == typeof(string)
-                    ? "k"
-                    : Populate(type.GetGenericArguments()[0], depth + 1);
-
-                dictionary[key ?? throw new InvalidOperationException("A dictionary key could not be populated.")] =
-                    Populate(type.GetGenericArguments()[1], depth + 1);
-
-                return dictionary;
-            }
-
-            if (type.IsGenericType && typeof(IEnumerable).IsAssignableFrom(type)
-                                   && type.GetGenericArguments().Length == 1)
-            {
-                var element = type.GetGenericArguments()[0];
-                var list = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(element))!;
-
-                if (depth <= 2)
-                {
-                    list.Add(Populate(element, depth + 1));
-                }
-
-                return list;
-            }
-
-            var constructor = type.GetConstructors().OrderBy(c => c.GetParameters().Length).First();
-            var instance = constructor.Invoke([
-                .. constructor.GetParameters()
-                    .Select(p => Populate(p.ParameterType, depth + 1))
-            ]);
-
-            foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                         .Where(p => p.SetMethod is { IsPublic: true } && p.GetCustomAttribute<KeyAttribute>() != null))
-            {
-                if (depth > 3 && !property.PropertyType.IsValueType && property.PropertyType != typeof(string))
-                {
-                    continue;
-                }
-
-                property.SetValue(instance, Populate(property.PropertyType, depth + 1));
-            }
-
-            return instance;
         }
     }
 }

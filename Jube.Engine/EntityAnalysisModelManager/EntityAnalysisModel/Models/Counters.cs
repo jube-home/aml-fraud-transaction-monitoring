@@ -43,9 +43,11 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         public int ModelInvokeCounter;
         public int ModelInvokeGatewayCounter;
         public int ModelResponseElevationCounter;
+        public double ModelResponseElevationSum;
         public long ModelTotalResponseTime;
         public int ResponseElevationCount;
         public int ResponseElevationFrequencyLimitCounter;
+        public int ResponseElevationValueGatewayLimitCounter;
         public int ResponseElevationValueLimitCounter;
         public DateTime LastCountersChecked { get; set; }
         public DateTime LastCountersWritten { get; set; }

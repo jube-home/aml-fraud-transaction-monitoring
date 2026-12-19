@@ -15,6 +15,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { ChartColumn, Gauge, ShieldCheck } from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import DataGrid from '../components/DataGrid.vue'
@@ -139,12 +140,15 @@ const remove = useMutation({
 
     <template v-else-if="run">
       <PanelCard :level="2" :title="t(kindLabelKey(run.kindId))">
+        <template #icon>
+          <Gauge class="size-4" />
+        </template>
         <template #actions>
           <button
             v-if="active"
             key="cancel"
             type="button"
-            class="btn btn-sm btn-error ms-auto"
+            class="btn btn-sm btn-error btn-outline ms-auto"
             :disabled="run.cancelRequested"
             data-testid="benchmark-run-cancel"
             @click="cancelling = true"
@@ -159,7 +163,7 @@ const remove = useMutation({
             v-else
             key="delete"
             type="button"
-            class="btn btn-sm btn-error ms-auto"
+            class="btn btn-sm btn-error btn-outline ms-auto"
             data-testid="benchmark-run-delete"
             @click="deleting = true"
           >
@@ -227,6 +231,9 @@ const remove = useMutation({
           :title="t('askJoobyBenchmark.viability.title')"
           :hint="t('askJoobyBenchmark.viability.hint')"
         >
+          <template #icon>
+            <ShieldCheck class="size-4" />
+          </template>
           <ViabilityTile :viability="summary.data.value.viability" />
         </PanelCard>
 
@@ -235,6 +242,9 @@ const remove = useMutation({
           :title="t('askJoobyBenchmark.summary.title')"
           :flush="summaryRows.length > 0"
         >
+          <template #icon>
+            <ChartColumn class="size-4" />
+          </template>
           <ApiAlert
             v-if="summary.isError.value"
             key="failed"

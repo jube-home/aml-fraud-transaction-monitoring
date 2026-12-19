@@ -60,6 +60,74 @@ describe('createDeepChatSurface', () => {
     expect(chat.clearMessages).toHaveBeenCalledWith(true)
   })
 
+  function scrollable(top: number) {
+    const root = document.createElement('div').attachShadow({ mode: 'open' })
+    const messages = document.createElement('div')
+
+    messages.id = 'messages'
+    root.appendChild(messages)
+
+    let scrollTop = top
+
+    Object.defineProperties(messages, {
+      scrollHeight: { value: 1000 },
+      clientHeight: { value: 200 },
+      scrollTop: { get: () => scrollTop, set: (value: number) => (scrollTop = value) },
+    })
+
+    const chat = { ...element(1), shadowRoot: root }
+
+    return { chat, messages, surface: createDeepChatSurface(chat as unknown as DeepChat) }
+  }
+
+  it('holds the place of a reader who has scrolled up', () => {
+    const { chat, messages, surface } = scrollable(800)
+
+    surface.scrollToBottom()
+    messages.scrollTop = 100
+    messages.dispatchEvent(new Event('scroll'))
+    surface.add({ role: 'ai', text: 'more' })
+    surface.scrollToBottom()
+
+    expect(messages.scrollTop).toBe(100)
+    expect(chat.scrollToBottom).toHaveBeenCalledTimes(1)
+  })
+
+  it('follows again when forced', () => {
+    const { chat, messages, surface } = scrollable(800)
+
+    surface.scrollToBottom()
+    messages.scrollTop = 100
+    messages.dispatchEvent(new Event('scroll'))
+    surface.scrollToBottom(true)
+    surface.add({ role: 'ai', text: 'more' })
+
+    expect(chat.scrollToBottom).toHaveBeenCalledTimes(2)
+  })
+
+  it('lets go of the bottom on the first small wheel movement upwards', () => {
+    const { chat, messages, surface } = scrollable(800)
+
+    surface.scrollToBottom()
+    messages.dispatchEvent(new WheelEvent('wheel', { deltaY: -10 }))
+    surface.scrollToBottom()
+
+    expect(chat.scrollToBottom).toHaveBeenCalledTimes(1)
+  })
+
+  it('follows again once the reader returns to the bottom', () => {
+    const { chat, messages, surface } = scrollable(800)
+
+    surface.scrollToBottom()
+    messages.scrollTop = 700
+    messages.dispatchEvent(new Event('scroll'))
+    messages.scrollTop = 800
+    messages.dispatchEvent(new Event('scroll'))
+    surface.scrollToBottom()
+
+    expect(chat.scrollToBottom).toHaveBeenCalledTimes(2)
+  })
+
   it('scrolls the chat to the bottom', () => {
     const chat = element()
 

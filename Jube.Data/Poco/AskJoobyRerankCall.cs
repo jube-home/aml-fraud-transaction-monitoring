@@ -45,7 +45,7 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [Nullable]
         [ColumnComment(
-            "See Jube.Data.Repository.Models.AskJoobyModelType. 0=Unknown, 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3. NULL behaves as 0.")]
+            "See Jube.Data.Repository.Models.AskJoobyModelType. 0=Unknown, 1=DeepSeekV41Flash, 2=DeepSeekV4Pro, 3=BgeM3, 4=BgeRerankerV2M3, 5=Qwen3Reranker06B. NULL behaves as 0.")]
         [Key(2)]
         public byte? ModelTypeId { get; set; }
 

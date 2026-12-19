@@ -178,9 +178,8 @@ async function stub(page: Page, requests: URLSearchParams[] = [], total = rows.l
     route.fulfill({ json: [{ id: 1, name: 'Tenant one' }] }),
   )
   await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
-  await page.route('**/api/GridModel', (route) =>
-    route.fulfill({ json: ['ArchiverStagePerformanceCounter'] }),
-  )
+  await page.route('**/api/FormModel', (route) => route.fulfill({ status: 404, json: {} }))
+  await page.route('**/api/GridModel/All', (route) => route.fulfill({ json: [model] }))
   await page.route('**/api/GridModel/ArchiverStagePerformanceCounter', (route) =>
     route.fulfill({ json: model }),
   )

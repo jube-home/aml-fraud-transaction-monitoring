@@ -34,6 +34,15 @@ export const dashboardApi = {
 
   all: () => useApi<(DirectoryEntry & { active: boolean })[]>('/api/VisualisationRegistry'),
 
+  bundle: () =>
+    useApi<
+      {
+        registry: VisualisationRegistry
+        parameters: ParameterDefinition[]
+        tiles: TileDefinition[]
+      }[]
+    >('/api/VisualisationDashboard/All'),
+
   summary: () => useApi<DirectorySummary[]>('/api/VisualisationRegistry/Summary'),
 
   parameters: (registryId: number) =>

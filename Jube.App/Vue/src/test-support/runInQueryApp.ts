@@ -20,10 +20,12 @@ export interface QueryApp<T> {
   unmount: () => void
 }
 
-export function runInQueryApp<T>(setup: () => T): QueryApp<T> {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
+export function runInQueryApp<T>(setup: () => T, shared?: QueryClient): QueryApp<T> {
+  const client =
+    shared ??
+    new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
 
   let result!: T
 

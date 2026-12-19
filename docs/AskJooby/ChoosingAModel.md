@@ -24,6 +24,11 @@ and then whether it answers quickly enough to be pleasant.
 The question is therefore not which model is best. It is which is the smallest model that still drives the loop
 properly, with how much loss, and how to know.
 
+The suggested setup is `qwen/qwen3.8-27b` for every chat role, with reasoning off and the validator at temperature zero.
+It runs on consumer grade hardware. The settings and the trade offs are on
+[Model recommendations](Administering/ModelRecommendations.html). The rest of this page is about checking that choice, or
+another, on your own server.
+
 ## Why a smaller model can be enough
 
 Three properties of the design carry most of the weight.
@@ -61,7 +66,8 @@ endpoint and model; see [Settings and run limits](Administering/Settings.html).
 
 The main chat role is the demanding one, and it is the one that sets the size. The validator, the utility calls and the
 JSON steps are short, formatted and forgiving, so a model too small for the main role can still fill them, and a
-deployment can use a smaller model for those roles than for the chat.
+deployment can use a smaller model for those roles than for the chat. Serving a second model takes memory of its own,
+which is why the suggested setup uses the chat model for them.
 
 ## How big, in memory
 

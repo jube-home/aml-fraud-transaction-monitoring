@@ -322,6 +322,45 @@ describe('planHtml', () => {
     expect(html).not.toContain('jooby-plan-reason')
   })
 
+  it('reads where the run has got to, and copes without it', () => {
+    const plan = parsePlan(
+      JSON.stringify({
+        current: 2,
+        auto: true,
+        replan: true,
+        changes: [{ number: 1, from: 'in_progress', to: 'done' }],
+        steps: [
+          { number: 1, step: 'A', status: 'done' },
+          { number: 2, step: 'B', status: 'in_progress', check: 'B is shown' },
+        ],
+      }),
+    )!
+
+    expect(plan.current).toBe(2)
+    expect(plan.auto).toBe(true)
+    expect(plan.replan).toBe(true)
+    expect(plan.changes).toEqual([{ number: 1, from: 'in_progress', to: 'done' }])
+    expect(plan.steps[1]!.check).toBe('B is shown')
+
+    const bare = parsePlan(JSON.stringify({ steps: [{ step: 'A', status: 'in_progress' }] }))!
+
+    expect(bare.current).toBe(1)
+    expect(bare.changes).toEqual([])
+  })
+
+  it('folds a plan once every step is settled', () => {
+    const html = planHtml(
+      JSON.stringify({
+        steps: [
+          { step: 'A', status: 'done' },
+          { step: 'B', status: 'skipped' },
+        ],
+      }),
+    )!
+
+    expect(html).toContain('<details class="jooby-plan jooby-plan-settled">')
+  })
+
   it('treats an unknown status as pending and refuses a detail that is not a plan', () => {
     expect(
       parsePlan(JSON.stringify({ steps: [{ step: 'A', status: 'halfway' }] }))!.steps[0]!.status,

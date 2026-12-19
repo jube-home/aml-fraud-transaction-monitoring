@@ -22,6 +22,7 @@ namespace Jube.Charting.Diagrams
         public const double LabelHeight = 16;
         public const double LabelWidth = 96;
         public const double Margin = 10;
+        private const double MaxStretch = 3;
 
         public static (double W, double H)[] Sizes(GraphDiagramSpec spec, Dictionary<string, int> index)
         {
@@ -260,6 +261,24 @@ namespace Jube.Charting.Diagrams
             }
 
             return true;
+        }
+
+        public static void Stretch((double X, double Y)[] centres, (double W, double H)[] sizes, double? aspectRatio)
+        {
+            if (aspectRatio is not { } aspect || !double.IsFinite(aspect) || aspect <= 0 || centres.Length < 2)
+            {
+                return;
+            }
+
+            var (minX, minY, maxX, maxY) = Bounds(centres, sizes);
+            var current = (maxX - minX) / (maxY - minY);
+            var across = Math.Clamp(aspect / current, 1, MaxStretch);
+            var down = Math.Clamp(current / aspect, 1, MaxStretch);
+
+            for (var i = 0; i < centres.Length; i++)
+            {
+                centres[i] = (centres[i].X * across, centres[i].Y * down);
+            }
         }
 
         public static (PlacedGraphNode[] Nodes, double Width, double Height) Place(GraphDiagramSpec spec,

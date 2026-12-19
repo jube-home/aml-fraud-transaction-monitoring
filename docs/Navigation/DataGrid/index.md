@@ -15,7 +15,8 @@ browser merely presenting what it has been given.
 
 For each such page the browser requests the definition of the grid from `GET /api/GridModel/{area}`, the area being the
 name of the data to be presented, and thereafter calls the endpoint of the area itself for the rows. The areas available
-to the user are returned by `GET /api/GridModel`.
+to the user are returned by `GET /api/GridModel`. When the application starts, the definitions of all of those areas
+are fetched together from `GET /api/GridModel/All`, so that a page seldom needs to ask for its own.
 
 ## Where it lives
 

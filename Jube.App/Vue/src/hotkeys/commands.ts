@@ -21,11 +21,13 @@ export interface Command {
   run: () => void
   enabled?: () => boolean
   hotkey?: string
+  searchOnly?: boolean
 }
 
 const entries = shallowReactive(new Map<string, Command>())
 
 export const paletteRequests = ref(0)
+export const paletteUsed = ref(false)
 
 export function openPalette(): void {
   paletteRequests.value++
